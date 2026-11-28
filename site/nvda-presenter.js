@@ -17,6 +17,9 @@
   const status = byId("nv-presenter-status");
   const progress = byId("nv-presenter-progress");
   const scrub = byId("nv-presenter-scrub");
+  const seekPreview = byId("nv-presenter-seek-preview");
+  const seekNumber = byId("nv-presenter-seek-number");
+  const seekTitle = byId("nv-presenter-seek-title");
   const play = byId("nv-presenter-toggle");
   const prev = byId("nv-presenter-prev");
   const next = byId("nv-presenter-next");
@@ -92,8 +95,19 @@
     const stop = stops[position];
     if (scrub.valueAsNumber !== number) scrub.value = String(number);
     progress.textContent = label;
+    seekPreview.hidden = previewStop === null;
+    if (!seekPreview.hidden) {
+      seekNumber.textContent = "Stop " + number;
+      seekTitle.textContent = stop.title;
+    }
     scrub.setAttribute("aria-valuetext", "Stop " + label + ", " + stop.title);
     scrub.style.setProperty("--stop-progress", (100 * position / Math.max(1, stops.length - 1)) + "%");
+  }
+
+  function previewSliderStop() {
+    if (!started) return;
+    previewStop = scrub.valueAsNumber - 1;
+    updateProgress();
   }
 
   function clearPreview() {
@@ -537,11 +551,10 @@
   prev.addEventListener("click", () => show(index - 1));
   next.addEventListener("click", () => show(index + 1));
   picker.addEventListener("change", () => show(Number(picker.value)));
-  scrub.addEventListener("input", () => {
-    if (!started) return;
-    previewStop = scrub.valueAsNumber - 1;
-    updateProgress();
+  scrub.addEventListener("pointerdown", event => {
+    if (event.isPrimary && event.button === 0) previewSliderStop();
   });
+  scrub.addEventListener("input", previewSliderStop);
   scrub.addEventListener("change", () => {
     if (!started) return;
     const position = scrub.valueAsNumber - 1;

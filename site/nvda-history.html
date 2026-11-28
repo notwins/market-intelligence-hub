@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
 <link rel="stylesheet" href="nvda-history.css?v=14">
-<link rel="stylesheet" href="nvda-presenter.css?v=5">
+<link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=3">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printtickers">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
@@ -27,7 +27,7 @@
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
 <script defer src="nvda-history.js?v=20261129.layout"></script>
-<script defer src="nvda-presenter.js?v=6"></script>
+<script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
 </head>
 <body class="nvda-history-page">
@@ -469,7 +469,12 @@
         <option value="0.75">0.75×</option><option value="1" selected>1×</option>
         <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
       </select></label>
-      <input type="range" class="nv-presenter-scrub" id="nv-presenter-scrub" min="1" step="1" value="1" aria-label="Jump to tour stop">
+      <div class="nv-presenter-rail">
+        <input type="range" class="nv-presenter-scrub" id="nv-presenter-scrub" min="1" step="1" value="1" aria-label="Jump to tour stop">
+        <span class="nv-presenter-seek-preview" id="nv-presenter-seek-preview" aria-hidden="true" hidden>
+          <strong id="nv-presenter-seek-number"></strong> <span id="nv-presenter-seek-title"></span>
+        </span>
+      </div>
     </div>
     <div class="nv-presenter-controls">
       <button type="button" id="nv-presenter-prev" aria-label="Previous stop">← Prev</button>
