@@ -120,19 +120,15 @@ async function checkPlayback(browser,width,height) {
         assert(![...chartMarkers.values()].includes(x),'Changing the fixing should move the marker.');
         chartMarkers.set(day,x);
       }
-      assert(await caption.evaluate(el=>{
+      const reading=await caption.evaluate(el=>{
         const dock=el.closest('.gld-guide-dock'), toolbar=dock.querySelector('.gld-guide-toolbar');
-        const original=dock.scrollTop, dockBottom=dock.getBoundingClientRect().bottom;
-        const halfLine=parseFloat(getComputedStyle(el).lineHeight)/2;
-        dock.scrollTop=0;
-        const first=el.getBoundingClientRect().top+halfLine;
-        const firstLine=first>=toolbar.getBoundingClientRect().bottom && first<dockBottom;
-        dock.scrollTop=Math.max(0,el.getBoundingClientRect().bottom-dockBottom+halfLine);
-        const last=el.getBoundingClientRect().bottom-halfLine;
-        const lastLine=last>=toolbar.getBoundingClientRect().bottom && last<dockBottom;
-        dock.scrollTop=original;
-        return firstLine && lastLine && el.scrollHeight<=el.clientHeight+1;
-      }), 'The full caption should be readable in the dock, with scrolling on shorter screens.');
+        const bounds=el.getBoundingClientRect();
+        return {dockScroll:dock.scrollTop,captionScroll:el.scrollTop,
+          clippedPixels:Math.max(el.scrollHeight-el.clientHeight,toolbar.getBoundingClientRect().bottom-bounds.top,
+            bounds.bottom-dock.getBoundingClientRect().bottom)};
+      });
+      assert(reading.dockScroll===0 && reading.captionScroll===0 && reading.clippedPixels<=1,
+        'The Q04 caption should fit on arrival at '+width+'px, day '+day+': '+JSON.stringify(reading));
       if (key) {
         assert.match(await target.innerText(),amount);
         assert.equal(await target.getAttribute('data-guide-post'),key);
@@ -226,8 +222,15 @@ async function checkPlayback(browser,width,height) {
     assert.equal(await spoken(4,1,coverDate),saleSpeech);
     await selected('21',coverDate,'decu',/225\.24/);
 
+    await page.locator('.gld-guide-evidence summary').tap();
+    assert(await caption.evaluate(el=>{
+      const dock=el.closest('.gld-guide-dock');
+      dock.scrollTop=dock.scrollHeight;
+      return dock.scrollTop>0;
+    }), 'Expand the workings and scroll to reproduce the next-step reset.');
     await next.tap();
     await selected('25',buyDate,'hold',/964\.16/);
+    assert.match(await caption.innerText(),/161\.71.*163\.34.*922\.58/);
     const buySpeech=await spoken(5,1,/964 US dollars and 16 cents/);
     assert.match(buySpeech,buyDate);
     const beforeStop=await page.evaluate(()=>{
