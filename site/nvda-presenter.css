@@ -73,7 +73,7 @@
 .nv-presenter button { cursor: pointer; }
 .nv-presenter button:hover:not(:disabled) { background: #e9f0e2; }
 .nv-presenter button:disabled { cursor: default; opacity: .52; }
-.nv-presenter :is(button, select, .nv-presenter-caption):focus-visible,
+.nv-presenter :is(button, select, .nv-presenter-scrub):focus-visible,
 .nv-presenter-script summary:focus-visible,
 .nv-presenter-launch:focus-visible {
   outline: 2px solid #527e43;
@@ -102,7 +102,7 @@
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;
-  gap: .65rem;
+  column-gap: .65rem;
 }
 
 .nv-presenter-progress {
@@ -112,7 +112,53 @@
   font-variant-numeric: tabular-nums;
   accent-color: var(--guide-accent);
 }
-.nv-presenter-progress:is(progress), .nv-presenter-progress progress { inline-size: 100%; }
+
+.nv-presenter-scrub {
+  --stop-progress: 0%;
+  --stop-track: linear-gradient(to right, var(--guide-accent) var(--stop-progress), #879481 var(--stop-progress));
+  grid-column: 1 / -1;
+  appearance: none;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 26px;
+  margin: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--guide-accent);
+  accent-color: var(--guide-accent);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.nv-presenter-scrub::-webkit-slider-runnable-track {
+  block-size: 4px;
+  border-radius: 99px;
+  background: var(--stop-track);
+}
+.nv-presenter-scrub::-moz-range-track {
+  block-size: 4px;
+  border-radius: 99px;
+  background: var(--stop-track);
+}
+.nv-presenter-scrub::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-block-start: -5px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nv-presenter-scrub::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (forced-colors: active) {
+  .nv-presenter-scrub { appearance: auto; }
+}
 
 .nv-presenter-caption {
   min-inline-size: 0;
