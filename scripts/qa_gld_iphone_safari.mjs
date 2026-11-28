@@ -23,8 +23,32 @@ async function until(label,probe,time=15000) {
 }
 async function tap(selector){
   await until(selector,()=>js('const e=document.querySelector(arguments[0]);return !!e && !e.disabled && !!e.getClientRects().length',selector));
-  const element=await cmd('POST','/element',{using:'css selector',value:selector});
-  await cmd('POST','/element/'+element['element-6066-11e4-a52e-4f735466cecf']+'/click',{});
+  const before=await js('return window.gldSafariQA.clicks.length');
+  const touchPoint=()=>js('const b=document.querySelector(arguments[0]).getBoundingClientRect();'+
+    'const x=Math.round(b.x+b.width/2),y=Math.round(b.y+b.height/2);return {x,y,hit:document.elementFromPoint(x,y)?.outerHTML.slice(0,160),'+
+    'scroll:scrollY,offset:visualViewport?.offsetTop};',selector);
+  function sent(){return js('return window.gldSafariQA.clicks.length>arguments[0]',before);}
+  async function click(){
+    const element=await cmd('POST','/element',{using:'css selector',value:selector});
+    await cmd('POST','/element/'+element['element-6066-11e4-a52e-4f735466cecf']+'/click',{});
+  }
+  let point=await touchPoint();
+  await click().catch(error=>console.log('Element click '+selector+' '+error.message));
+  if(await until('click',sent,550).catch(()=>false))return;
+  point=await touchPoint();
+  console.log('AppleDriver fallback '+selector+' '+JSON.stringify(point));
+  const {x,y}=point;
+  for(const pointerType of ['touch','mouse']) {
+    try {
+      await cmd('POST','/actions',{actions:[{type:'pointer',id:'finger',parameters:{pointerType},actions:[
+        {type:'pointerMove',origin:'viewport',x,y,duration:100},
+        {type:'pointerDown',button:0},{type:'pause',duration:100},{type:'pointerUp',button:0}
+      ]}]});
+      if(await until('pointer click',sent,750).catch(()=>false))return;
+    } catch(error) { console.log('Pointer '+pointerType+' '+error.message); }
+  }
+  console.log('Clicks '+JSON.stringify(await js('return window.gldSafariQA.clicks'))+' pointers '+JSON.stringify(await js('return window.gldSafariQA.pointers')));
+  throw new Error('Apple WebDriver sent no Safari click to '+selector);
 }
 const sample=()=>js('return window.gldSafariQA');
 const visualFaults=[];
@@ -84,10 +108,12 @@ try {
   await cmd('POST','/url',{url});
   console.log('Browser',await js('return navigator.userAgent'));
   await until('GLD load',()=>js('return !!document.querySelector("html.hub-primary-ready #play-walkthrough:not([disabled])")'));
-  await js('const synth=speechSynthesis,calls=window.gldSafariQA={utterances:[],clicks:[]};'+
+  await js('const synth=speechSynthesis,calls=window.gldSafariQA={utterances:[],clicks:[],pointers:[]};'+
     'const speak=synth.speak.bind(synth); synth.speak=utterance=>{ const record={text:utterance.text,active:navigator.userActivation?.isActive??null,events:[]};'+
     'calls.utterances.push(record);for(const event of ["start","end","error"])utterance.addEventListener(event,e=>record.events.push(e.error||event));'+
-    'speak(utterance);};document.addEventListener("click",e=>calls.clicks.push({button:e.target.closest("button")?.className, trusted:e.isTrusted}),true);');
+    'speak(utterance);};document.addEventListener("click",e=>calls.clicks.push({tag:e.target.tagName,id:e.target.id,button:e.target.closest("button")?.className,trusted:e.isTrusted,x:e.clientX,y:e.clientY}),true);'+
+    'for(const event of ["pointerdown","touchstart","touchend"])document.addEventListener(event,e=>calls.pointers.push({event,target:e.target.id,x:e.clientX??e.changedTouches?.[0]?.clientX,y:e.clientY??e.changedTouches?.[0]?.clientY}),true);');
+  await delay(1250);
   await tap(guide);
   const ko=await fixing('18','14 Apr 2020',null,'1,888.11');
   await staySilent('on Guide open');
