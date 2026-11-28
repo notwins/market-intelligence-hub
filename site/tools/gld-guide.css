@@ -70,10 +70,11 @@ body:has(.gld-guide-dock:not([hidden])) #play-walkthrough { visibility: hidden; 
 .gld-guide-dock[data-placement="bottom"] { bottom: calc(var(--gld-guide-safe-bottom) + max(var(--guide-gap),env(safe-area-inset-bottom,0px))); }
 .gld-guide-dock[data-placement="top"] { top: calc(var(--gld-guide-safe-top) + max(var(--guide-gap),env(safe-area-inset-top,0px))); }
 .gld-guide-dock[hidden], .gld-guide-spotlight[hidden], .gld-guide-pointer[hidden] { display: none !important; }
-.gld-guide-header {
-  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .55rem;
+.gld-guide-toolbar {
+  position: sticky; top: 0; z-index: 2; display: grid; gap: .3rem;
   min-width: 0; flex: none; background: #fff; box-shadow: 0 -.3rem 0 .3rem #fff;
 }
+.gld-guide-header { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .55rem; }
 .gld-guide-title { color: var(--ink); font: 700 .9rem/1.25 "DM Sans", system-ui, sans-serif; }
 .gld-guide-count {
   color: var(--muted); font: 500 .79rem/1.25 "IBM Plex Mono", ui-monospace, monospace;
@@ -91,18 +92,27 @@ body:has(.gld-guide-dock:not([hidden])) #play-walkthrough { visibility: hidden; 
   color: var(--muted); background: #fff; font-size: .85rem;
 }
 .gld-guide-step-title {
+  flex: none;
   margin: 0; color: var(--gld-navy); font: 600 clamp(1.2rem,2vw,1.48rem)/1.14 "STIX Two Text",Georgia,serif;
   letter-spacing: -.025em; overflow-wrap: anywhere;
 }
 .gld-guide-caption {
-  margin: 0; min-height: 1.3em; max-height: min(24dvh,8.8rem); overflow-y: auto; overscroll-behavior: contain;
+  flex: none; margin: 0; min-height: 1.3em;
   color: var(--ink); font: 450 1rem/1.48 "DM Sans",system-ui,sans-serif; overflow-wrap: anywhere;
-  scrollbar-width: thin; scrollbar-color: #8aa6be var(--pale);
 }
-.gld-guide-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .32rem; padding-top: .15rem; }
-.gld-guide-dock .gld-guide-play { background: var(--gld-navy); border-color: var(--gld-navy); color: white; }
-.gld-guide-dock .gld-guide-play:hover { background: var(--green); }
+.gld-guide-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .32rem; padding-bottom: .24rem; }
+.gld-guide-controls .gld-guide-voice { margin-left: auto; }
 .gld-guide-dock .gld-guide-voice[aria-pressed="true"] { background: var(--gld-selection); border-color: #9fb8cf; }
+.gld-guide-voice-dialog {
+  position: fixed; width: min(22rem,calc(100% - 2rem)); margin: auto; padding: 1rem;
+  border: 1px solid var(--rule); border-radius: .55rem; background: white; color: var(--ink);
+  box-shadow: 0 12px 42px #102b4342;
+}
+.gld-guide-voice-dialog::backdrop { background: #102b4359; }
+.gld-guide-voice-dialog p { margin: .45rem 0 .85rem; }
+.gld-guide-confirm-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; }
+.gld-guide-dock .gld-guide-confirm { background: var(--gld-navy); border-color: var(--gld-navy); color: white; }
+.gld-guide-dock .gld-guide-confirm:hover { background: var(--green); }
 .gld-guide-status { margin: 0; padding-top: .32rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .855rem; line-height: 1.38; }
 .gld-guide-dock :focus-visible, #play-walkthrough:focus-visible, .guide-script :focus-visible {
   outline: 3px solid var(--gld-blue); outline-offset: 2px;
@@ -140,10 +150,10 @@ body:has(.gld-guide-dock:not([hidden])) #play-walkthrough { visibility: hidden; 
   .gld-guide-dock {
     --guide-gap: .48rem; left: max(var(--guide-gap),env(safe-area-inset-left,0px));
     right: max(var(--guide-gap),env(safe-area-inset-right,0px)); width: auto;
-    max-height: min(46dvh,21rem); padding: .6rem .73rem .7rem; gap: .38rem;
+    max-height: min(49dvh,24rem); padding: .6rem .73rem .7rem; gap: .38rem;
   }
-  .gld-guide-caption { font-size: .95rem; line-height: 1.42; max-height: min(18dvh,7.1em); }
-  .gld-guide-dock button { min-height: 2.53rem; padding: .36rem .56rem; }
+  .gld-guide-caption { font-size: .95rem; line-height: 1.42; }
+  .gld-guide-dock button { min-height: 2.75rem; padding: .36rem .45rem; }
   .gld-guide-dock .gld-guide-close { min-height: 2.3rem; }
 }
 @media (max-width: 27rem) {
@@ -156,17 +166,16 @@ body:has(.gld-guide-dock:not([hidden])) #play-walkthrough { visibility: hidden; 
   .gld-guide-dock .gld-guide-close { grid-area: close; }
   .gld-guide-controls { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .28rem; }
   .gld-guide-controls > button { grid-column: span 2; min-width: 0; }
-  .gld-guide-controls > :is(.gld-guide-repeat,.gld-guide-voice) { grid-column: span 3; }
-  .gld-guide-controls:not(:has(.gld-guide-play)) > :is(.gld-guide-prev,.gld-guide-next) { grid-column: span 3; }
+  .gld-guide-controls .gld-guide-voice { margin-left: 0; }
+  .gld-guide-controls > :is(.gld-guide-prev,.gld-guide-next) { grid-column: span 3; }
   .gld-guide-settings { grid-template-columns: minmax(0,1fr); }
-  .gld-guide-dock { scroll-padding-block: 2.6rem .45rem; }
+  .gld-guide-dock { scroll-padding-block: 9rem .45rem; }
   .gld-guide-step-title { font-size: 1.18rem; }
   .guide-script { padding: .82rem; }
   #play-walkthrough { right: max(.45rem,env(safe-area-inset-right,0px)); padding-inline: .65rem; }
 }
 @media (max-height: 31rem) {
-  .gld-guide-dock { max-height: 48dvh; }
-  .gld-guide-caption { max-height: 4rem; }
+  .gld-guide-dock { max-height: 55dvh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gld-guide-dock, .gld-guide-spotlight, .gld-guide-pointer, .gld-guide-active-target { animation: none !important; transition: none !important; scroll-behavior: auto; }

@@ -1,7 +1,12 @@
 /* An on-demand, captioned walkthrough of live GLD simulator controls. */
 (function (root) {
   'use strict';
-  let current = null, voicePreference = true;
+  let current = null, speedIndex = 0;
+  const speeds = [1, 1.25, 0.85];
+  const months = {
+    Jan:'January', Feb:'February', Mar:'March', Apr:'April', May:'May', Jun:'June',
+    Jul:'July', Aug:'August', Sep:'September', Oct:'October', Nov:'November', Dec:'December'
+  };
 
   function element(tag, cls, text) {
     const node = document.createElement(tag);
@@ -19,12 +24,37 @@
   const duration = text => Math.max(3600, Math.min(120000, 1100 + text.trim().split(/\s+/).length * 355));
   const sayStatus = (s,text) => { if (s.status.textContent !== text) s.status.textContent = text; };
 
+  function spokenText(text) {
+    return text
+      .replace(/([+−-]?)(?:US)?\$([\d,]+)(?:\.(\d{2}))?/g, (_, sign, dollars, cents) => {
+        const direction=sign==='+'?'plus ':sign?'minus ':'';
+        const extra=Number(cents)||0;
+        return direction+dollars+' US '+(dollars==='1'?'dollar':'dollars')+
+          (extra?' and '+extra+(extra===1?' cent':' cents'):'');
+      })
+      .replace(/\bGLD\b/g,'G L D')
+      .replace(/\bKO\b/g,'knock-out')
+      .replace(/\bXAU\b/g,'spot gold')
+      .replace(/P&L/g,'profit and loss')
+      .replace(/\bQ(\d)(\d)\b/g,'Q $1 $2')
+      .replace(/\b(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})\b/g,
+        (date, day, month, year) => months[month] ? day+' '+months[month]+' '+year : date)
+      .replace(/\s+·\s+/g,', ');
+  }
+
   function controls(s) {
     s.prev.disabled = s.index <= 0;
     s.next.disabled = s.index >= s.steps.length-1;
-    s.voice.disabled = !s.synth;
-    s.voice.textContent = s.voiced ? 'Voice on' : 'Voice off';
+    s.repeat.disabled = !s.ready;
+    s.voice.disabled = !s.synth || !s.ready;
+    s.speed.disabled = !s.synth;
+    s.speed.textContent = speeds[speedIndex]+'× speed';
+    s.speed.setAttribute('aria-label','Narration speed '+speeds[speedIndex]+'×. Change speed for the next narration.');
+    s.voice.textContent = s.voiced ? 'Mute' : 'Voice';
     s.voice.setAttribute('aria-pressed',String(s.voiced));
+    s.voice.setAttribute('aria-label',s.voiced ? 'Mute narration' : 'Set up narration');
+    if (s.voiced) s.voice.removeAttribute('aria-haspopup');
+    else s.voice.setAttribute('aria-haspopup','dialog');
     s.caption.setAttribute('aria-live',s.voiced ? 'off' : 'polite');
   }
   function clearTimers(p) { clearTimeout(p.timer); clearTimeout(p.startWatch); }
@@ -59,11 +89,12 @@
     s.delivery = p;
     try {
       const utterance = new root.SpeechSynthesisUtterance(s.words);
+      utterance.rate = speeds[speedIndex];
       // Empty and delayed voice lists are normal. The browser can use its
       // configured default immediately, without fetching anything in the app.
       const voices = s.synth.getVoices?.() || [];
       const local = voices.filter(v=>v.localService && /^en(?:[-_]|$)/i.test(v.lang));
-      const preferred = local.find(v=>v.default) || local[0];
+      const preferred = local.find(v=>/^en[-_]sg$/i.test(v.lang)) || local.find(v=>v.default) || local[0];
       if (preferred) { utterance.voice=preferred; utterance.lang=preferred.lang; }
       else utterance.lang='en';
       p.utterance=utterance;
@@ -71,7 +102,7 @@
       utterance.onend=()=>finish(s,p);
       utterance.onerror=()=>speechFallback(s,p);
       // Engines can accept speak() without starting or delivering an end event.
-      timed(s,p,Math.max(14000,duration(s.words)*2+6000),()=>speechFallback(s,p));
+      timed(s,p,Math.max(14000,duration(s.words)*2/utterance.rate+6000),()=>speechFallback(s,p));
       p.startWatch=setTimeout(()=>{
         if (alive(s,p) && !p.started && !s.synth.speaking) speechFallback(s,p);
       },4500);
@@ -79,10 +110,25 @@
     } catch { speechFallback(s,p); }
   }
   function toggleVoice(s) {
-    if (!s.synth) return;
-    cancelDelivery(s); s.voiced=!s.voiced; voicePreference=s.voiced; controls(s);
-    sayStatus(s,s.voiced ? 'Voice on.' : 'Voice off. Captions remain available.');
-    if (s.voiced) speak(s);
+    if (current!==s || !s.synth || !s.ready) return;
+    if (!s.voiced) {
+      if (!s.confirm.open) s.confirm.showModal();
+      return;
+    }
+    cancelDelivery(s); s.voiced=false; controls(s); sayStatus(s,'');
+  }
+  function confirmVoice(s) {
+    if (current!==s || !s.confirm.open) return;
+    s.confirm.close();
+    s.voiced=true;
+    controls(s); sayStatus(s,'');
+    speak(s);
+  }
+  function replay(s) {
+    if (current!==s || !s.ready) return;
+    s.dock.scrollTop=0;
+    targetStep(s,s.target);
+    cancelDelivery(s); speak(s);
   }
 
   function intersection(a,b) {
@@ -217,8 +263,10 @@
       if (current!==s || s.version!==version) return;
       s.caption.textContent=result?.text || step.text || s.heading.textContent;
       if (result?.workings) { s.workingText.textContent=result.workings; s.evidence.hidden=false; }
-      s.words=s.heading.textContent.replace(/[.!?]+$/,'')+'. '+s.caption.textContent;
+      s.words=spokenText(s.caption.textContent);
       s.ready=true;
+      controls(s);
+      s.dock.scrollTop=0;
       targetStep(s,result?.target);
       s.leaderTargets=(result?.leaders || []).filter(node=>node?.isConnected);
       for (const node of s.leaderTargets) node.classList.add('gld-guide-leader-target');
@@ -238,6 +286,7 @@
     if (s.frame) cancelAnimationFrame(s.frame);
     for (const node of s.leaderTargets) node.classList.remove('gld-guide-leader-target');
     s.target?.classList.remove('gld-guide-active-target');
+    if (s.confirm.open) s.confirm.close();
     s.pointer.remove();s.spot.remove();s.dock.remove();
     if (restoreFocus) {
       const target=s.trigger?.isConnected ? s.trigger : s.trigger?.id ? document.getElementById(s.trigger.id) : null;
@@ -248,13 +297,14 @@
     if (!Array.isArray(steps) || !steps.length) return false;
     stop();
     const synth=typeof root.SpeechSynthesisUtterance==='function' ? root.speechSynthesis : null;
-    const s={steps,resolve,mode,trigger:trigger || document.activeElement,synth,voiced:!!synth && voicePreference,version:0,target:null,leaderTargets:[],
+    const s={steps,resolve,mode,trigger:trigger || document.activeElement,synth,voiced:false,version:0,target:null,leaderTargets:[],
       delivery:null,ready:false,frame:0,listeners:new AbortController()};
     current=s;
     const dock=s.dock=element('aside','gld-guide-dock');
     dock.tabIndex=-1;dock.dataset.mode=mode;dock.dataset.placement='bottom';dock.setAttribute('role','region');
     dock.setAttribute('aria-labelledby','gld-walkthrough-title');
     dock.setAttribute('aria-describedby','gld-walkthrough-step gld-walkthrough-caption');
+    const toolbar=element('div','gld-guide-toolbar');
     const header=element('div','gld-guide-header');
     const name=element('strong','gld-guide-title',title || 'GLD walkthrough');
     name.id='gld-walkthrough-title';
@@ -266,16 +316,32 @@
     const bar=element('div','gld-guide-controls');bar.setAttribute('role','group');bar.setAttribute('aria-label','Guide playback');
     s.prev=button('prev','Previous',()=>showStep(s,s.index-1));
     s.next=button('next',mode==='changes'?'Next change':'Next step',()=>showStep(s,s.index+1));
-    const repeat=button('repeat','Repeat',()=>showStep(s,s.index));repeat.setAttribute('aria-label','Repeat current step');
-    s.voice=button('voice','Voice on',()=>toggleVoice(s));
-    bar.append(s.prev,s.next,repeat,s.voice);
+    s.repeat=button('repeat','Replay',()=>replay(s));s.repeat.setAttribute('aria-label','Replay current stop');
+    s.speed=button('speed','',()=>{speedIndex=(speedIndex+1)%speeds.length; controls(s);});
+    s.speed.title='Applies on the next narration or Replay';
+    s.voice=button('voice','Voice',()=>toggleVoice(s));
+    bar.append(s.prev,s.next,s.repeat,s.speed,s.voice);
+    toolbar.append(header,bar);
+    const confirm=s.confirm=element('dialog','gld-guide-voice-dialog');
+    const confirmHeading=element('h3','gld-guide-step-title','Start narration?');
+    confirmHeading.id='gld-guide-confirm-title';
+    confirm.setAttribute('aria-labelledby',confirmHeading.id);
+    const prompt=element('p','','The guide will read this stop and speak again when you choose another stop.');
+    prompt.id='gld-guide-confirm-description';
+    confirm.setAttribute('aria-describedby',prompt.id);
+    const actions=element('div','gld-guide-confirm-actions');
+    const cancel=button('cancel','Stay silent',()=>confirm.close());
+    cancel.autofocus=true;
+    actions.append(button('confirm','Start voice',()=>confirmVoice(s)),cancel);
+    confirm.append(confirmHeading,prompt,actions);
     s.status=element('p','gld-guide-status');s.status.setAttribute('role','status');s.status.setAttribute('aria-live','polite');
     s.note=element('p','gld-guide-note');
     s.evidence=element('details','gld-guide-evidence');
     s.workingText=element('p','gld-guide-workings');
     s.evidence.append(element('summary','','Cash and share workings'),s.workingText);
-    dock.append(header,s.heading,s.caption,s.note,bar,s.evidence,s.status);
+    dock.append(toolbar,s.heading,s.caption,s.note,s.evidence,s.status);
     if (options) dock.append(options);
+    dock.append(confirm);
     s.spot=element('div','gld-guide-spotlight');s.pointer=element('div','gld-guide-pointer');
     for (const node of [s.spot,s.pointer]) { node.hidden=true;node.setAttribute('aria-hidden','true'); }
     document.body.append(s.spot,s.pointer,dock);
@@ -285,12 +351,15 @@
     root.visualViewport?.addEventListener('resize',()=>queueLayout(s),{signal,passive:true});
     root.visualViewport?.addEventListener('scroll',()=>queueLayout(s),{signal,passive:true});
     document.addEventListener('visibilitychange',()=>{
-      if (document.hidden && s.delivery) {
-        cancelDelivery(s); sayStatus(s,'Narration stopped while this tab was hidden. Repeat will read this step.');
+      if (document.hidden) {
+        if (s.confirm.open) s.confirm.close();
+        if (s.voiced) {
+          cancelDelivery(s); s.voiced=false; controls(s); sayStatus(s,'Voice stopped. Use Voice to start it again.');
+        }
       } else queueLayout(s);
     },{signal});
     document.addEventListener('keydown',event=>{
-      if (event.key==='Escape' && !event.defaultPrevented) { event.preventDefault();stop({restoreFocus:true}); }
+      if (event.key==='Escape' && !event.defaultPrevented && !s.confirm.open) { event.preventDefault();stop({restoreFocus:true}); }
     },{signal});
     if (root.ResizeObserver) { s.resize=new ResizeObserver(()=>queueLayout(s));s.resize.observe(dock); }
     if (root.MutationObserver) {
