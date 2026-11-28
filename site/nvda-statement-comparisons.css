@@ -730,4 +730,9 @@
   .nv-print-ranking .lab-rank-company { font-size: 7.5pt; }
   .nv-print-ranking :is(.lab-rank-guide > span, .lab-rank-direction) { font-size: 8pt; }
   .nv-print-ranking .lab-rank-identity :is(img, .nv-peer-mark) { width: 4.1mm; height: 4.1mm; }
+  .nv-print-ranking .lab-rank-identity { grid-template-columns: minmax(0, 1fr); }
+  .nv-print-ranking .lab-rank-identity > span:last-child { white-space: nowrap; }
+  .nv-print-ranking .lab-rank-bars:has(> :nth-child(25)) > :nth-child(even) .lab-rank-identity > span:last-child {
+    margin-top: 3.6mm;
+  }
 }
