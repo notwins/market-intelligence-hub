@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
 const url='https://notwins.github.io/market-intelligence-hub/tools/gld-strategy.html?mode=historical&quote=Q04&date=2020-04-14#path-rebound';
-const base='http://127.0.0.1:4444';
+const appium=process.env.Q04_APPIUM==='1';
+const base=process.env.SAFARI_WEBDRIVER_URL||'http://127.0.0.1:4444';
 let session;
 async function request(method,path,body){
-  const response=await fetch(base+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(105000)});
+  const response=await fetch(base+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(path==='/session'?210000:105000)});
   const {value}=await response.json();
   if(!response.ok || value?.error)throw new Error(method+' '+path+' '+JSON.stringify(value));
   return value;
@@ -27,7 +28,8 @@ async function tap(selector){
   const touchPoint=()=>js('const b=document.querySelector(arguments[0]).getBoundingClientRect();'+
     'const x=Math.round(b.x+b.width/2),y=Math.round(b.y+b.height/2);return {x,y,hit:document.elementFromPoint(x,y)?.outerHTML.slice(0,160),'+
     'scroll:scrollY,offset:visualViewport?.offsetTop};',selector);
-  function sent(){return js('return window.gldSafariQA.clicks.length>arguments[0]',before);}
+  function sent(){return js('return window.gldSafariQA.clicks.slice(arguments[0]).some(event=>event.trusted &&'+
+    '(arguments[1].startsWith("#") ? event.buttonId===arguments[1].slice(1) : event.button?.split(" ").includes(arguments[1].slice(1))))',before,selector);}
   async function click(){
     const element=await cmd('POST','/element',{using:'css selector',value:selector});
     await cmd('POST','/element/'+element['element-6066-11e4-a52e-4f735466cecf']+'/click',{});
@@ -35,6 +37,7 @@ async function tap(selector){
   let point=await touchPoint();
   await click().catch(error=>console.log('Element click '+selector+' '+error.message));
   if(await until('click',sent,550).catch(()=>false))return;
+  if(appium)throw Error('Appium sent no trusted tap to '+selector+' '+JSON.stringify(await touchPoint()));
   point=await touchPoint();
   console.log('AppleDriver fallback '+selector+' '+JSON.stringify(point));
   const {x,y}=point;
@@ -100,7 +103,11 @@ async function read(index,date){
 }
 try {
   const result=await request('POST','/session',{capabilities:{alwaysMatch:{
-    browserName:'Safari',platformName:'iOS','safari:useSimulator':true,'safari:deviceUDID':process.env.SAFARI_UDID
+    browserName:'Safari',platformName:'iOS',...(appium ? {
+      'appium:automationName':'XCUITest','appium:udid':process.env.SAFARI_UDID,
+      'appium:nativeWebTap':true,'appium:nativeWebTapStrict':true,
+      'appium:webviewConnectTimeout':20000,'appium:wdaLaunchTimeout':180000
+    } : {'safari:useSimulator':true,'safari:deviceUDID':process.env.SAFARI_UDID})
   }}});
   console.log('iOS Safari session',JSON.stringify(result.capabilities));
   session=result.sessionId;
@@ -111,7 +118,7 @@ try {
   await js('const synth=speechSynthesis,calls=window.gldSafariQA={utterances:[],clicks:[],pointers:[]};'+
     'const speak=synth.speak.bind(synth); synth.speak=utterance=>{ const record={text:utterance.text,active:navigator.userActivation?.isActive??null,events:[]};'+
     'calls.utterances.push(record);for(const event of ["start","end","error"])utterance.addEventListener(event,e=>record.events.push(e.error||event));'+
-    'speak(utterance);};document.addEventListener("click",e=>calls.clicks.push({tag:e.target.tagName,id:e.target.id,button:e.target.closest("button")?.className,trusted:e.isTrusted,x:e.clientX,y:e.clientY}),true);'+
+    'speak(utterance);};document.addEventListener("click",e=>{const button=e.target.closest("button");calls.clicks.push({buttonId:button?.id,button:button?.className,trusted:e.isTrusted,x:e.clientX,y:e.clientY})},true);'+
     'for(const event of ["pointerdown","touchstart","touchend"])document.addEventListener(event,e=>calls.pointers.push({event,target:e.target.id,x:e.clientX??e.changedTouches?.[0]?.clientX,y:e.clientY??e.changedTouches?.[0]?.clientY}),true);');
   await delay(1250);
   await tap(guide);
