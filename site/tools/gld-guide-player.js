@@ -222,6 +222,20 @@
   function queueLayout(s) {
     if (current===s && !s.frame) s.frame=requestAnimationFrame(()=>layout(s));
   }
+  function fitPhoneTarget(s,screen) {
+    if (s.mode!=='changes' || !root.matchMedia('(max-width: 45rem)').matches) return;
+    const target=s.target.getBoundingClientRect(), gap=16;
+    const dockHeight=s.dock.getBoundingClientRect().height;
+    // A taller caption can cover a centred cell from either edge. Make room
+    // for the cell and arrow together before drawing the spotlight.
+    if (target.top>=screen.top+dockHeight+gap || target.bottom<=screen.bottom-dockHeight-gap) return;
+    s.dock.dataset.placement='top';
+    const start=s.dock.getBoundingClientRect().bottom+gap;
+    const room=screen.bottom-start;
+    if (room<=0) return;
+    const top=start+Math.max(0,(room-target.height)/2);
+    root.scrollBy({top:target.top-top,behavior:'instant'});
+  }
   function targetStep(s,target) {
     if (s.target) { s.target.classList.remove('gld-guide-active-target'); s.resize?.unobserve(s.target); }
     s.target=target?.isConnected && typeof target.getBoundingClientRect==='function' ? target : null;
@@ -240,6 +254,7 @@
         s.target.scrollIntoView({block,inline:'center',behavior:smooth && !s.table?'smooth':'instant'});
       }
       if (!document.hidden && s.table) fitCell(s);
+      if (!document.hidden) fitPhoneTarget(s,screen);
     }
     queueLayout(s);
   }
@@ -254,6 +269,7 @@
       'Step '+(index+1)+' of '+s.steps.length;
     s.heading.textContent=step.title || 'Step '+(index+1);
     s.caption.textContent=step.text || '';
+    s.dock.scrollTop=0;
     s.evidence.open=false;s.evidence.hidden=true;s.workingText.textContent='';
     controls(s);
     s.note.textContent=step.note || '';
@@ -267,6 +283,7 @@
       s.ready=true;
       controls(s);
       s.dock.scrollTop=0;
+      s.caption.scrollTop=0;
       targetStep(s,result?.target);
       s.leaderTargets=(result?.leaders || []).filter(node=>node?.isConnected);
       for (const node of s.leaderTargets) node.classList.add('gld-guide-leader-target');
