@@ -281,6 +281,27 @@ function sharePriceHistoryView(tabs){
   </section>
  </div>`;
 }
+function eventStudiesView(tabs){
+ const jump=historyChapterJump;
+ return `<div class="history-page yield-history-page event-studies-page" data-history-topic="beta2-shares">
+  <header class="yield-masthead">
+   <div><p class="yield-kicker">Historical charts</p><h1>Event <em>studies</em></h1>
+   <p>Compare how share prices and valuations changed around five market events, from the 2017 Fed balance-sheet announcement to the 2024 rate cut.</p>
+   ${jump('history-analysis','Explore the events ↓')}</div>
+   <figure><img src="assets/desk/shares-archive.webp" width="600" height="800" alt="" fetchpriority="high"></figure>
+  </header>
+  ${tabs}
+  <nav class="yield-jump" aria-label="Event studies sections">${jump('history-analysis','Event selector')}${jump('event-studies-sources','Sources & methodology')}</nav>
+  <section class="yield-chapter yield-chart-chapter">
+   <header class="yield-chapter-head"><div><p class="yield-kicker">Event windows</p><h2>Compare market reactions</h2></div><p>Choose an event, then compare price changes, P/E or P/B across listing markets.</p></header>
+   <section id="history-analysis" tabindex="-1" aria-label="Event selector and comparison charts">${window.Beta2Shares?.view()||'<p>Event study unavailable.</p>'}</section>
+  </section>
+  <section id="event-studies-sources" class="yield-chapter" tabindex="-1">
+   <header class="yield-chapter-head"><div><p class="yield-kicker">Data & methodology</p><h2>Sources and coverage</h2></div></header>
+   <p>The study uses dated monthly Bank of Singapore equity snapshots. Each event links to its original announcement and selection report. The full study includes selection rules, chart conventions and data gaps.</p>
+  </section>
+ </div>`;
+}
 function historyView(){
  const topics=[['yield','Yield history'],['shares','Share prices'],['beta2-shares','▤ Event studies'],['beta4-shares','History pivot'],['fx','FX history'],['curves','Historical curves'],['spx','SPX index'],['si','▧ SI Pricing']];
  const tab=X.historyTab, title=topics.find(item=>item[0]===tab)?.[1].replace(/^[▤▧] /,'')||'Historical charts';
@@ -292,11 +313,11 @@ function historyView(){
  if(tab==='fx')return fxHistoryView(tabs,edition);
  if(tab==='spx')return spxHistoryView(tabs);
  if(tab==='shares')return sharePriceHistoryView(tabs);
- const descriptions={si:'Browse historical structured investment pricing and reference terms.','beta2-shares':'Explore share prices and country heat maps around historical events.','beta4-shares':'Compare share histories by security, measure and period.'};
+ if(tab==='beta2-shares')return eventStudiesView(tabs);
+ const descriptions={si:'Browse historical structured investment pricing and reference terms.','beta4-shares':'Compare share histories by security, measure and period.'};
  const intro='<header class="history-opener"><div>'+head('Historical charts',title,t(descriptions[tab]||''))+'</div><div class="history-engraving" aria-hidden="true"></div></header>';
  let content;
  if(tab==='beta4-shares')content='<section id="beta4-shares" aria-label="Share history pivot"></section>';
- else if(tab==='beta2-shares')content=window.Beta2Shares.view();
  else if(X.historyTab==='si')content=window.MarketSI?.view()||'<p>SI reference unavailable.</p>';
  else content=loading('history');
  return '<div class="history-page" data-history-topic="'+e(tab)+'">'+intro+tabs+edition+content+'</div>';
