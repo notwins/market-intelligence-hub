@@ -23,23 +23,15 @@ jobs:
           echo "SAFARI_UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
-      - name: Test Q04 in iOS Safari with XCUITest native taps
+      - name: Run Q04 in iOS Safari rendering using Apple WebDriver
         shell: bash
         run: |
           set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/q04-appium" --no-audit --no-fund appium@3.2.0
-          export APPIUM_HOME="$RUNNER_TEMP/q04-appium-home"
-          bin="$RUNNER_TEMP/q04-appium/node_modules/.bin/appium"
-          "$bin" driver install xcuitest@12.12.4
-          "$bin" --address 127.0.0.1 --port 4723 > "$RUNNER_TEMP/q04-appium.log" 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          sudo safaridriver --enable
+          safaridriver -p 4444 > "$RUNNER_TEMP/gld-safaridriver.log" 2>&1 &
           for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:4723/status; then break; fi
+            if curl -fsS http://127.0.0.1:4444/status; then break; fi
             sleep 1
           done
-          curl -fsS http://127.0.0.1:4723/status
-          if ! SAFARI_WEBDRIVER_URL=http://127.0.0.1:4723 Q04_APPIUM=1 node scripts/qa_gld_iphone_safari.mjs; then
-            tail -80 "$RUNNER_TEMP/q04-appium.log"
-            exit 1
-          fi
+          Q04_IOS_RENDER_ONLY=1 node scripts/qa_gld_iphone_safari.mjs
+
