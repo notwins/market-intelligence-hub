@@ -1,0 +1,37 @@
+name: "QA: Q04 iPhone Safari"
+on:
+  push:
+    branches: ["qa/gld-iphone-safari-20261129"]
+permissions:
+  contents: read
+jobs:
+  iphone-safari:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Boot Apple iPhone 16 simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+          fi
+          xcodebuild -version
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/iphone-devices.json"
+          udid=$(node -e 'const {devices}=require(process.argv[1]); const preferred=Object.entries(devices).sort(([a],[b])=>Number(b.endsWith("iOS-18-5"))-Number(a.endsWith("iOS-18-5"))); const list=preferred.filter(([name])=>name.includes(".iOS-")).flatMap(([,d])=>d); const phone=list.find(d=>d.name==="iPhone 16"&&d.isAvailable); if(!phone)process.exit(1); console.log(phone.udid)' "$RUNNER_TEMP/iphone-devices.json")
+          echo "SAFARI_UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+      - name: Run Q04 in iOS Safari using Apple WebDriver
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo safaridriver --enable
+          safaridriver -p 4444 > "$RUNNER_TEMP/gld-safaridriver.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4444/status; then break; fi
+            sleep 1
+          done
+          node scripts/qa_gld_iphone_safari.mjs
+

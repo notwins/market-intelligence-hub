@@ -1,0 +1,115 @@
+
+import assert from 'node:assert/strict';
+import {setTimeout as delay} from 'node:timers/promises';
+const url='https://notwins.github.io/market-intelligence-hub/tools/gld-strategy.html?mode=historical&quote=Q04&date=2020-04-14#path-rebound';
+const base='http://127.0.0.1:4444';
+let session;
+async function request(method,path,body){
+  const response=await fetch(base+path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(105000)});
+  const {value}=await response.json();
+  if(!response.ok || value?.error)throw new Error(method+' '+path+' '+JSON.stringify(value));
+  return value;
+}
+const cmd=(method,path,body)=>request(method,'/session/'+session+path,body);
+const js=(script,...args)=>cmd('POST','/execute/sync',{script,args});
+async function until(label,probe,time=15000) {
+  const end=Date.now()+time;
+  do{
+    const value=await probe();
+    if(value)return value;
+    await delay(200);
+  }while(Date.now()<end);
+  throw Error('Timed out: '+label);
+}
+async function tap(selector){
+  await until(selector,()=>js('const e=document.querySelector(arguments[0]);return !!e && !e.disabled && !!e.getClientRects().length',selector));
+  const element=await cmd('POST','/element',{using:'css selector',value:selector});
+  await cmd('POST','/element/'+element['element-6066-11e4-a52e-4f735466cecf']+'/click',{});
+}
+const sample=()=>js('return window.gldSafariQA');
+const guide='#play-walkthrough', voice='.gld-guide-voice', yes='.gld-guide-confirm', no='.gld-guide-cancel', next='.gld-guide-next', prev='.gld-guide-prev', replay='.gld-guide-repeat', stop='.gld-guide-close';
+async function staySilent(label) {
+  await delay(750);
+  assert.equal((await sample()).utterances.length,0,label);
+  console.log('PASS silent '+label);
+}
+async function fixing(day,date,choice,balance) {
+  const state=await until('highlight '+date,()=>js(
+    'const node=document.querySelector(".gld-guide-active-target"),spot=document.querySelector(".gld-guide-spotlight"),chart=document.querySelector("#path-rebound .play-chart svg"),dock=document.querySelector(".gld-guide-dock");'+
+    'if (!node||!spot||spot.hidden||!dock||!chart) return false;'+
+    'const a=node.getBoundingClientRect(),b=spot.getBoundingClientRect();'+
+    'return Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top) && {'+
+    'day:document.querySelector("#path-rebound input[type=range]").value,chart:chart.getAttribute("aria-label"),'+
+    'mark:chart.querySelector("line").getAttribute("x1"),caption:document.querySelector(".gld-guide-caption").innerText,choice:node.dataset.guidePost??null,amount:node.innerText};'
+  ));
+  assert.equal(state.day,day);
+  assert(state.chart.endsWith('Selected '+date),state.chart);
+  assert(state.caption.includes(date),state.caption);
+  assert.equal(state.choice,choice);
+  assert(state.amount.includes(balance),state.amount);
+  console.log('PASS '+date+' · '+(choice??'KO')+' · '+balance+' · marker '+state.mark);
+  return state;
+}
+const normalizedDate=date=>date.replace('Apr','April');
+const voiceResults=[];
+async function read(index,date){
+  const item=await until('speech dispatch '+date,async()=> (await sample()).utterances[index],5000);
+  assert(item.text.includes(normalizedDate(date)),JSON.stringify(item));
+  const finished=await until('native speech event '+date,async()=>{
+    const curr=(await sample()).utterances[index];
+    return curr.events.length ? curr : false;
+  },6500).catch(async()=> (await sample()).utterances[index]);
+  voiceResults.push(finished);
+  console.log('Safari speech '+date+' · gesture '+item.active+' · '+(finished.events.join(', ')||'no start event'));
+}
+try {
+  const result=await request('POST','/session',{capabilities:{alwaysMatch:{
+    browserName:'Safari',platformName:'iOS','safari:useSimulator':true,'safari:deviceUDID':process.env.SAFARI_UDID
+  }}});
+  console.log('iOS Safari session',JSON.stringify(result.capabilities));
+  session=result.sessionId;
+  assert.match(result.capabilities.platformName,/ios/i);
+  await cmd('POST','/url',{url});
+  console.log('Browser',await js('return navigator.userAgent'));
+  await until('GLD load',()=>js('return !!document.querySelector("html.hub-primary-ready #play-walkthrough:not([disabled])")'));
+  await js('const synth=speechSynthesis,calls=window.gldSafariQA={utterances:[],clicks:[]};'+
+    'const speak=synth.speak.bind(synth); synth.speak=utterance=>{ const record={text:utterance.text,active:navigator.userActivation?.isActive??null,events:[]};'+
+    'calls.utterances.push(record);for(const event of ["start","end","error"])utterance.addEventListener(event,e=>record.events.push(e.error||event));'+
+    'speak(utterance);};document.addEventListener("click",e=>calls.clicks.push({button:e.target.closest("button")?.className, trusted:e.isTrusted}),true);');
+  await tap(guide);
+  const ko=await fixing('18','14 Apr 2020',null,'1,888.11');
+  await staySilent('on Guide open');
+  await tap(voice);
+  await staySilent('with the confirmation open');
+  await tap(no);
+  await tap(replay);
+  await staySilent('after cancelling and replaying');
+  await tap(next);
+  await fixing('21','17 Apr 2020','decu','225.24');
+  await staySilent('after Next before confirmation');
+  await tap(prev);
+  await tap(voice);
+  await tap(yes);
+  await read(0,'14 Apr 2020');
+  await tap(replay);
+  assert.equal((await fixing('18','14 Apr 2020',null,'1,888.11')).mark,ko.mark);
+  await read(1,'14 Apr 2020');
+  await tap(next);
+  const sale=await fixing('21','17 Apr 2020','decu','225.24');
+  assert.notEqual(sale.mark,ko.mark);
+  await read(2,'17 Apr 2020');
+  await tap(replay);
+  assert.equal((await fixing('21','17 Apr 2020','decu','225.24')).mark,sale.mark);
+  await read(3,'17 Apr 2020');
+  await tap(next);
+  assert.notEqual((await fixing('25','23 Apr 2020','hold','964.16')).mark,sale.mark);
+  await read(4,'23 Apr 2020');
+  await tap(stop);
+  assert.equal(await js('return document.querySelector("#path-rebound input[type=range]").value'),'25');
+  assert((await sample()).clicks.filter(c=>c.button?.includes('gld-guide-')).every(c=>c.trusted),'Guide requires trusted browser interactions');
+  assert(voiceResults.every(item=>item.events.includes('start')),'Native simulator speech did not report a start for every confirmed action. '+JSON.stringify(voiceResults));
+  console.log('PASS all Q04 checks on iOS Safari');
+} finally {
+  if(session)await cmd('DELETE','').catch(e=>console.error(e.message));
+}
+
