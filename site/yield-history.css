@@ -467,7 +467,7 @@ body:has(.yield-history-page) { background: #f4f7fa; }
 .event-studies-page .beta2-toolbar a { color: var(--yield-blue); }
 .event-studies-page .beta2-toolbar :focus-visible { outline-color: var(--yield-blue); }
 .event-studies-page .beta2-status { margin-inline: var(--yield-inset); color: var(--yield-ink); }
-.event-studies-page #beta2-frame { background: var(--yield-card); }
+.event-studies-page #beta2-frame { color-scheme: light; background: var(--yield-card); }
 body:has(.event-studies-page) .event-remote > button {
   background: #102b43;
   border-color: #a8d1f2;
