@@ -173,9 +173,9 @@
   }
   const joinNames=new Intl.ListFormat('en-US',{type:'conjunction',style:'long'});
   const names={acc:'holding the delivered GLD and cash',hold:'buying more GLD',roll:'rolling the refund',
-    decu:'the covered decumulator',wait:'waiting for a dip',staged:'buying in stages'};
+    decu:'the covered sale',wait:'waiting for a dip',staged:'buying in stages'};
   const policy={acc:'the hold position',hold:'the outright purchase',roll:'the rollover',
-    decu:'the covered decumulator',wait:'the dip-buy rule',staged:'the staged purchase'};
+    decu:'the covered sale',wait:'the dip-buy rule',staged:'the staged purchase'};
   const withCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   const body=(key,values={})=>replace(lines[key][1],values);
   const moneyUS=n=>api.price(n).replace('$','US$');
