@@ -27,6 +27,7 @@ async function tap(selector){
   await cmd('POST','/element/'+element['element-6066-11e4-a52e-4f735466cecf']+'/click',{});
 }
 const sample=()=>js('return window.gldSafariQA');
+const visualFaults=[];
 const guide='#play-walkthrough', voice='.gld-guide-voice', yes='.gld-guide-confirm', no='.gld-guide-cancel', next='.gld-guide-next', prev='.gld-guide-prev', replay='.gld-guide-repeat', stop='.gld-guide-close';
 async function staySilent(label) {
   await delay(750);
@@ -34,14 +35,25 @@ async function staySilent(label) {
   console.log('PASS silent '+label);
 }
 async function fixing(day,date,choice,balance) {
-  const state=await until('highlight '+date,()=>js(
-    'const node=document.querySelector(".gld-guide-active-target"),spot=document.querySelector(".gld-guide-spotlight"),chart=document.querySelector("#path-rebound .play-chart svg"),dock=document.querySelector(".gld-guide-dock");'+
-    'if (!node||!spot||spot.hidden||!dock||!chart) return false;'+
-    'const a=node.getBoundingClientRect(),b=spot.getBoundingClientRect();'+
-    'return Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top) && {'+
-    'day:document.querySelector("#path-rebound input[type=range]").value,chart:chart.getAttribute("aria-label"),'+
-    'mark:chart.querySelector("line").getAttribute("x1"),caption:document.querySelector(".gld-guide-caption").innerText,choice:node.dataset.guidePost??null,amount:node.innerText};'
-  ));
+  const read=()=>js('return ('+function(){
+    const get=selector=>document.querySelector(selector);
+    const rect=e=>e?.getBoundingClientRect().toJSON();
+    const node=get('.gld-guide-active-target'),spot=get('.gld-guide-spotlight'),chart=get('#path-rebound .play-chart svg'),dock=get('.gld-guide-dock');
+    const a=rect(node),b=rect(spot);
+    const lit=!!(a&&b&&!spot.hidden&&Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top));
+    return {day:get('#path-rebound input[type=range]')?.value,chart:chart?.getAttribute('aria-label'),
+      mark:chart?.querySelector('line')?.getAttribute('x1'),caption:get('.gld-guide-caption')?.innerText,
+      choice:node?.dataset.guidePost??null,amount:node?.innerText,lit,target:a,dock:rect(dock),spot:b,
+      hidden:spot?.hidden,cell:node?.outerHTML.slice(0,240),scroll:scrollY,viewport:[innerWidth,innerHeight,visualViewport?.height],
+      ready:get('#play-walkthrough')?.getBoundingClientRect().toJSON(),taps:window.gldSafariQA.clicks.slice(-2)};
+  }+')()');
+  await delay(420);
+  let state=await read();
+  if(!state.lit){
+    state=await until('visible highlight',async()=>{const current=await read();return current.lit?current:false;},3800).catch(read);
+    if(!state.lit)visualFaults.push(date);
+  }
+  console.log('View '+date+' '+JSON.stringify(state));
   assert.equal(state.day,day);
   assert(state.chart.endsWith('Selected '+date),state.chart);
   assert(state.caption.includes(date),state.caption);
@@ -108,6 +120,7 @@ try {
   assert.equal(await js('return document.querySelector("#path-rebound input[type=range]").value'),'25');
   assert((await sample()).clicks.filter(c=>c.button?.includes('gld-guide-')).every(c=>c.trusted),'Guide requires trusted browser interactions');
   assert(voiceResults.every(item=>item.events.includes('start')),'Native simulator speech did not report a start for every confirmed action. '+JSON.stringify(voiceResults));
+  assert.deepEqual(visualFaults,[],'P&L highlight did not reach the viewport');
   console.log('PASS all Q04 checks on iOS Safari');
 } finally {
   if(session)await cmd('DELETE','').catch(e=>console.error(e.message));
