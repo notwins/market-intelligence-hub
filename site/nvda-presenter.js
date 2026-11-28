@@ -16,6 +16,7 @@
   const caption = byId("nv-presenter-caption");
   const status = byId("nv-presenter-status");
   const progress = byId("nv-presenter-progress");
+  const scrub = byId("nv-presenter-scrub");
   const play = byId("nv-presenter-toggle");
   const prev = byId("nv-presenter-prev");
   const next = byId("nv-presenter-next");
@@ -44,7 +45,9 @@
   if (!stops.length) return;
 
   for (const [chapter, index] of firstStops) picker.add(new Option(chapter, index));
+  scrub.max = String(stops.length);
   let index = 0;
+  let previewStop = null;
   let cueIndex = 0;
   let pageIndex = 0;
   let started = false;
@@ -82,6 +85,23 @@
     stopSpeech();
   }
 
+  function updateProgress() {
+    const position = previewStop ?? index;
+    const number = position + 1;
+    const label = number + " of " + stops.length;
+    const stop = stops[position];
+    if (scrub.valueAsNumber !== number) scrub.value = String(number);
+    progress.textContent = label;
+    scrub.setAttribute("aria-valuetext", "Stop " + label + ", " + stop.title);
+    scrub.style.setProperty("--stop-progress", (100 * position / Math.max(1, stops.length - 1)) + "%");
+  }
+
+  function clearPreview() {
+    if (previewStop === null) return;
+    previewStop = null;
+    updateProgress();
+  }
+
   function refresh() {
     panel.dataset.playing = String(playing);
     confirmation.hidden = started;
@@ -93,8 +113,7 @@
     next.disabled = index === stops.length - 1;
     panel.dataset.cue = String(cueIndex);
     picker.value = firstStops.get(stops[index].chapter);
-    progress.textContent = `${index + 1} of ${stops.length}`;
-    progress.setAttribute("aria-label", `Stop ${index + 1} of ${stops.length}, ${stops[index].chapter}`);
+    updateProgress();
     caption.setAttribute("aria-live", playing && voice.checked ? "off" : "polite");
   }
 
@@ -268,7 +287,7 @@
       return;
     }
     if (index + 1 < stops.length) {
-      show(index + 1);
+      show(index + 1, true);
       return;
     }
     stopDelivery();
@@ -459,8 +478,9 @@
     apply();
   }
 
-  function show(position) {
+  function show(position, preservePreview = false) {
     if (!started || !stops[position]) return;
+    if (!preservePreview) previewStop = null;
     index = position;
     cueIndex = 0;
     pageIndex = 0;
@@ -480,6 +500,7 @@
     stopDelivery();
     started = false;
     playing = false;
+    previewStop = null;
     spotlight(null);
     panel.hidden = true;
     launch.setAttribute("aria-expanded", "false");
@@ -516,6 +537,19 @@
   prev.addEventListener("click", () => show(index - 1));
   next.addEventListener("click", () => show(index + 1));
   picker.addEventListener("change", () => show(Number(picker.value)));
+  scrub.addEventListener("input", () => {
+    if (!started) return;
+    previewStop = scrub.valueAsNumber - 1;
+    updateProgress();
+  });
+  scrub.addEventListener("change", () => {
+    if (!started) return;
+    const position = scrub.valueAsNumber - 1;
+    if (position === index) clearPreview();
+    else show(position);
+  });
+  scrub.addEventListener("pointerup", () => requestAnimationFrame(clearPreview));
+  scrub.addEventListener("pointercancel", clearPreview);
   replay.addEventListener("click", () => show(index));
   speed.addEventListener("change", () => {
     if (started && playing) deliverCue();
