@@ -11,6 +11,7 @@
   font-weight: 100 1000;
 }
 html.hub-event-study {
+  color-scheme: light;
   --canvas: #eff5fa;
   --card: #fdfefe;
   --ink: #17314d;
@@ -78,18 +79,3 @@ html.hub-event-study {
 .hub-event-study thead .year-1 { background: var(--study-band); }
 .hub-event-study .shares-table tbody th:first-child { background: var(--card); }
 .hub-event-study thead tr:nth-child(2) > th:first-child { position: static; text-align: center; }
-@media (prefers-color-scheme: dark) {
-  html.hub-event-study {
-    --canvas: #102238;
-    --card: #172d45;
-    --ink: #e5eff8;
-    --muted: #bdcde0;
-    --border: #486783;
-    --panel: #233e58;
-    --accent: #9bcbf1;
-    --study-heading: #f4f8ff;
-    --study-active: #aad5f6;
-    --study-on-active: #102238;
-    --study-band: #31536f;
-  }
-}

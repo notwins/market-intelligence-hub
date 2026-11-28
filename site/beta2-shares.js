@@ -12,7 +12,7 @@ function applyTheme(f){
  const theme=doc.createElement('link');
  theme.id='hub-event-study-theme';
  theme.rel='stylesheet';
- theme.href=new URL('event-study-navy.css?v=1',document.baseURI).href;
+ theme.href=new URL('event-study-navy.css?v=2',document.baseURI).href;
  doc.documentElement.classList.add('hub-event-study');
  doc.head.append(theme);
 }
