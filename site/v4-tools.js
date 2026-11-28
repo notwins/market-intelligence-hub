@@ -302,6 +302,23 @@ function eventStudiesView(tabs){
   </section>
  </div>`;
 }
+function historyPivotView(tabs){
+ const jump=historyChapterJump;
+ return `<div class="history-page yield-history-page pivot-history-page" data-history-topic="beta4-shares">
+  <header class="yield-masthead">
+   <div><p class="yield-kicker">Historical charts</p><h1>History <em>pivot</em></h1>
+   <p>Filter listings, compare dated prices and valuations, and chart the history of up to six shares.</p>
+   ${jump('history-analysis','Explore the pivot ↓')}</div>
+   <figure><img src="assets/desk/sheets.png" width="1280" height="640" alt="" fetchpriority="high"></figure>
+  </header>
+  ${tabs}
+  <nav class="yield-jump" aria-label="History pivot sections">${jump('history-analysis','Pivot workspace')}${jump('history-pivot-sources','Sources & methodology')}</nav>
+  <section class="yield-chapter yield-chart-chapter">
+   <header class="yield-chapter-head"><div><p class="yield-kicker">Dated share observations</p><h2>Compare listing histories</h2></div><p>Choose a metric and browse dates in the time matrix. Select listings to chart them in Trends.</p></header>
+   <section id="history-analysis" tabindex="-1" aria-label="History pivot filters and comparisons"><div id="beta4-shares"></div></section>
+  </section>
+ </div>`;
+}
 function historyView(){
  const topics=[['yield','Yield history'],['shares','Share prices'],['beta2-shares','▤ Event studies'],['beta4-shares','History pivot'],['fx','FX history'],['curves','Historical curves'],['spx','SPX index'],['si','▧ SI Pricing']];
  const tab=X.historyTab, title=topics.find(item=>item[0]===tab)?.[1].replace(/^[▤▧] /,'')||'Historical charts';
@@ -314,11 +331,11 @@ function historyView(){
  if(tab==='spx')return spxHistoryView(tabs);
  if(tab==='shares')return sharePriceHistoryView(tabs);
  if(tab==='beta2-shares')return eventStudiesView(tabs);
- const descriptions={si:'Browse historical structured investment pricing and reference terms.','beta4-shares':'Compare share histories by security, measure and period.'};
+ if(tab==='beta4-shares')return historyPivotView(tabs);
+ const descriptions={si:'Browse historical structured investment pricing and reference terms.'};
  const intro='<header class="history-opener"><div>'+head('Historical charts',title,t(descriptions[tab]||''))+'</div><div class="history-engraving" aria-hidden="true"></div></header>';
  let content;
- if(tab==='beta4-shares')content='<section id="beta4-shares" aria-label="Share history pivot"></section>';
- else if(X.historyTab==='si')content=window.MarketSI?.view()||'<p>SI reference unavailable.</p>';
+ if(X.historyTab==='si')content=window.MarketSI?.view()||'<p>SI reference unavailable.</p>';
  else content=loading('history');
  return '<div class="history-page" data-history-topic="'+e(tab)+'">'+intro+tabs+edition+content+'</div>';
 }
