@@ -6,6 +6,12 @@
   const main = byId("main");
   const launch = byId("nv-presenter-open");
   const panel = byId("nv-presenter");
+  const heading = byId("nv-presenter-label");
+  const confirmation = byId("nv-presenter-confirm");
+  const start = byId("nv-presenter-start");
+  const deck = byId("nv-presenter-deck");
+  const speed = byId("nv-presenter-speed");
+  const replay = byId("nv-presenter-replay");
   const picker = byId("nv-presenter-chapter");
   const caption = byId("nv-presenter-caption");
   const status = byId("nv-presenter-status");
@@ -41,6 +47,7 @@
   let index = 0;
   let cueIndex = 0;
   let pageIndex = 0;
+  let started = false;
   let playing = false;
   let complete = false;
   let highlighted;
@@ -50,6 +57,7 @@
   voice.disabled = !synth;
   voice.checked = Boolean(synth);
   launch.disabled = false;
+  const playbackRate = () => Number(speed.value);
 
   function later(delay, callback) {
     const timer = setTimeout(() => {
@@ -76,7 +84,11 @@
 
   function refresh() {
     panel.dataset.playing = String(playing);
-    play.textContent = playing ? "Pause" : complete ? "Replay" : "Play";
+    confirmation.hidden = started;
+    deck.hidden = !started;
+    start.textContent = voice.checked ? "Start with voice" : "Start with captions";
+    play.textContent = playing ? "Pause" : complete ? "Restart" : "Play";
+    play.setAttribute("aria-label", complete ? "Restart tour" : play.textContent);
     prev.disabled = index === 0;
     next.disabled = index === stops.length - 1;
     panel.dataset.cue = String(cueIndex);
@@ -243,8 +255,9 @@
       return 0;
     }
     seek(fractions[0]);
-    fractions.slice(1).forEach((fraction, index) => later((index + 1) * 520, () => seek(fraction)));
-    return (fractions.length - 1) * 520;
+    const stepTime = 520 / playbackRate();
+    fractions.slice(1).forEach((fraction, index) => later((index + 1) * stepTime, () => seek(fraction)));
+    return (fractions.length - 1) * stepTime;
   }
 
   function finishCue() {
@@ -265,10 +278,28 @@
     refresh();
   }
 
+  function narrationText(words) {
+    return words
+      .replace(/\bNVIDIA\b/g, "Nvidia")
+      .replace(/\bAMD\b/g, "A M D")
+      .replace(/\b(\d+\.\d*?[1-9])0+(?= percent\b)/g, "$1")
+      .replace(/\$(\d+(?:,\d{3})*)(?:\.(\d+))?(?: (billion|million|trillion))?/g, (_, whole, fraction, scale) => {
+        const decimal = fraction ? whole + "." + fraction : whole;
+        if (scale) return decimal + " " + scale + " dollars";
+        if (fraction?.length > 2) return decimal + " dollars";
+        const cents = Number(fraction?.padEnd(2, "0")) || 0;
+        const amount = whole + (whole === "1" ? " dollar" : " dollars");
+        return cents ? amount + " and " + cents + (cents === 1 ? " cent" : " cents") : amount;
+      });
+  }
+
   function speak(words, scans, onComplete) {
-    const readingTime = Math.max(3500, 800 + words.split(/\s+/).length * 390);
+    if (!started || !playing || panel.hidden) return;
+    const rate = playbackRate();
+    const spoken = narrationText(words);
+    const readingTime = Math.max(2800, 700 + spoken.split(/\s+/).length * 390) / rate;
     let visibleUntil;
-    // A cue owns one utterance. Hold it long enough for any chart sweep to finish.
+    // Keep this caption on screen until its speech and chart sweep finish.
     function startVisuals() {
       if (visibleUntil === undefined) visibleUntil = performance.now() + Math.max(0, ...scans.map(scanChart));
     }
@@ -293,15 +324,16 @@
     const startWatch = later(4000, fallback);
     const endWatch = later(readingTime * 2 + 7000, fallback);
     try {
-      utterance = new SpeechSynthesisUtterance(words.replace(/\bAMD\b/g, "A M D"));
+      utterance = new SpeechSynthesisUtterance(spoken);
       utterance.lang = "en-US";
       const localVoices = synth.getVoices().filter(item => item.localService && /^en(?:-|$)/i.test(item.lang));
-      const local = localVoices.find(item => item.default) || localVoices[0];
+      const local = localVoices.find(item => /\b(natural|enhanced|premium)\b/i.test(item.name))
+        || localVoices.find(item => item.default) || localVoices[0];
       if (local) {
         utterance.voice = local;
         utterance.lang = local.lang;
       }
-      utterance.rate = .96;
+      utterance.rate = rate;
       utterance.onstart = () => {
         clearTimeout(startWatch);
         startVisuals();
@@ -311,7 +343,7 @@
         clearTimeout(startWatch);
         clearTimeout(endWatch);
         startVisuals();
-        later(Math.max(280, visibleUntil - performance.now() + 220), onComplete);
+        later(Math.max(230 / rate, visibleUntil - performance.now() + 200 / rate), onComplete);
       };
       utterance.onerror = fallback;
       synth.speak(utterance);
@@ -335,9 +367,20 @@
         end++;
       }
       if (end < words.length) {
-        const preferred = words.slice(start, end).findLastIndex(word => /[.!?…][”’)]?$/.test(word));
-        if (preferred + 1 >= (end - start) * .65 && words.length - start - preferred > 2) end = start + preferred + 1;
+        const segment = words.slice(start, end);
+        const sentence = segment.findLastIndex(word => /[.!?…][”’)]?$/.test(word));
+        const clause = segment.findLastIndex(word => /[;,][”’)]?$/.test(word));
+        const preferred = sentence + 1 >= segment.length * .65 ? sentence
+          : clause + 1 >= segment.length * .8 ? clause : -1;
+        if (preferred >= 0 && words.length - start - preferred > 2) end = start + preferred + 1;
         else if (words.length - end < 3 && end - start > 6) end -= 3 - (words.length - end);
+        // Keep a value and its unit together so a split cannot change how it is spoken.
+        const unit = words[end];
+        const value = words[end - 1];
+        if (end - start > 1 && (
+          (/^(?:million|billion|trillion)\b/i.test(unit) && /^\$\d[\d.,]*$/.test(value))
+          || (/^percent\b/i.test(unit) && /^\d[\d.,]*$/.test(value))
+        )) end--;
       }
       pages.push(words.slice(start, end).join(" "));
       start = end;
@@ -346,6 +389,7 @@
   }
 
   function deliverCue() {
+    if (!started) return;
     stopDelivery();
     const stop = stops[index];
     const cue = stop.cues[cueIndex];
@@ -416,6 +460,7 @@
   }
 
   function show(position) {
+    if (!started || !stops[position]) return;
     index = position;
     cueIndex = 0;
     pageIndex = 0;
@@ -433,6 +478,7 @@
 
   function closePlayer() {
     stopDelivery();
+    started = false;
     playing = false;
     spotlight(null);
     panel.hidden = true;
@@ -441,18 +487,25 @@
   }
 
   launch.addEventListener("click", () => {
-    if (!panel.hidden) {
-      play.focus({ preventScroll: true });
-      return;
+    if (panel.hidden) {
+      panel.hidden = false;
+      complete = false;
+      status.textContent = "";
+      launch.setAttribute("aria-expanded", "true");
+      refresh();
     }
-    panel.hidden = false;
-    launch.setAttribute("aria-expanded", "true");
+    heading.focus({ preventScroll: true });
+  });
+  start.addEventListener("click", () => {
+    if (panel.hidden || started) return;
+    started = true;
     playing = true;
     show(0);
     play.focus({ preventScroll: true });
   });
   close.addEventListener("click", closePlayer);
   play.addEventListener("click", () => {
+    if (!started) return;
     if (playing) pause();
     else {
       playing = true;
@@ -463,6 +516,10 @@
   prev.addEventListener("click", () => show(index - 1));
   next.addEventListener("click", () => show(index + 1));
   picker.addEventListener("change", () => show(Number(picker.value)));
+  replay.addEventListener("click", () => show(index));
+  speed.addEventListener("change", () => {
+    if (started && playing) deliverCue();
+  });
   voice.addEventListener("change", () => {
     refresh();
     if (playing) deliverCue();
@@ -496,7 +553,7 @@
     if (layoutWidth === innerWidth) return;
     layoutWidth = innerWidth;
     panel.removeAttribute("style");
-    if (!panel.hidden && !complete) {
+    if (started && !complete) {
       pageIndex = 0;
       deliverCue();
     }

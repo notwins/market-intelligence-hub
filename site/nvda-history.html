@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
 <link rel="stylesheet" href="nvda-history.css?v=14">
-<link rel="stylesheet" href="nvda-presenter.css?v=3">
+<link rel="stylesheet" href="nvda-presenter.css?v=4">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=3">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printnotes">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
@@ -27,7 +27,7 @@
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
 <script defer src="nvda-history.js?v=20261129.layout"></script>
-<script defer src="nvda-presenter.js?v=4"></script>
+<script defer src="nvda-presenter.js?v=5"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
 </head>
 <body class="nvda-history-page">
@@ -40,7 +40,7 @@
       <div class="nv-brand"><img src="assets/company-logos/NVDA.webp" width="44" height="44" alt=""><span>NASDAQ <i></i> NVDA</span></div>
       <h1>NVIDIA<br><em>in history.</em></h1>
       <p>Explore how NVIDIA’s earnings, balance sheet and valuation changed as the business scaled, and how it compares with 30 technology peers.</p>
-      <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore the financials <span aria-hidden="true">↓</span></a><a href="#peers">Compare peers <span aria-hidden="true">↗</span></a><button type="button" id="nv-presenter-open" class="nv-presenter-launch" aria-controls="nv-presenter" aria-expanded="false" disabled><span aria-hidden="true">▶</span> Play guided tour</button><button type="button" id="nv-full-print" class="nv-layout-button" disabled>Print Full NVDA Page</button></div>
+      <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore the financials <span aria-hidden="true">↓</span></a><a href="#peers">Compare peers <span aria-hidden="true">↗</span></a><button type="button" id="nv-presenter-open" class="nv-presenter-launch" aria-controls="nv-presenter" aria-expanded="false" disabled>Open guided tour</button><button type="button" id="nv-full-print" class="nv-layout-button" disabled>Print Full NVDA Page</button></div>
     </div>
     <figure class="nv-hero-image"><img src="assets/nvda-history-chip.webp" width="1200" height="800" alt="" fetchpriority="high"><figcaption><span>AI infrastructure</span><span>Concept illustration</span></figcaption></figure>
   </div>
@@ -453,20 +453,31 @@
 <footer class="nv-foot"><div class="nv-shell"><a href="desk.html">Market Intel</a><a href="v4.html#history/shares">Shares &amp; Historical ↗</a><a href="#overview">Back to top ↑</a></div></footer>
 <aside class="nv-presenter" id="nv-presenter" role="dialog" aria-labelledby="nv-presenter-label" hidden>
   <div class="nv-presenter-header" title="Drag to move the tour on desktop">
-    <h2 id="nv-presenter-label">NVIDIA guided tour</h2>
+    <h2 id="nv-presenter-label" tabindex="-1">NVIDIA guided tour</h2>
     <label class="nv-presenter-voice"><input type="checkbox" id="nv-presenter-voice" checked> Voice</label>
     <button type="button" class="nv-presenter-close" id="nv-presenter-close" aria-label="Close guided tour">×</button>
   </div>
-  <div class="nv-presenter-meta">
-    <p class="nv-presenter-progress" id="nv-presenter-progress"></p>
-    <label class="nv-presenter-pick"><span>Chapter</span><select id="nv-presenter-chapter"></select></label>
+  <div id="nv-presenter-confirm" class="nv-presenter-confirm">
+    <p id="nv-presenter-start-note">The tour scrolls and highlights the page.</p>
+    <button type="button" id="nv-presenter-start" class="nv-presenter-play" aria-describedby="nv-presenter-start-note">Start with voice</button>
   </div>
-  <div class="nv-presenter-controls">
-    <button type="button" id="nv-presenter-prev" aria-label="Previous stop">← Previous</button>
-    <button type="button" class="nv-presenter-play" id="nv-presenter-toggle">Pause</button>
-    <button type="button" id="nv-presenter-next" aria-label="Next stop">Next →</button>
+  <div id="nv-presenter-deck" class="nv-presenter-deck" hidden>
+    <div class="nv-presenter-meta">
+      <p class="nv-presenter-progress" id="nv-presenter-progress"></p>
+      <label class="nv-presenter-pick"><span>Chapter</span><select id="nv-presenter-chapter"></select></label>
+      <label class="nv-presenter-pick nv-presenter-speed"><span>Speed</span><select id="nv-presenter-speed">
+        <option value="0.75">0.75×</option><option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+      </select></label>
+    </div>
+    <div class="nv-presenter-controls">
+      <button type="button" id="nv-presenter-prev" aria-label="Previous stop">← Prev</button>
+      <button type="button" class="nv-presenter-play" id="nv-presenter-toggle">Pause</button>
+      <button type="button" id="nv-presenter-next" aria-label="Next stop">Next →</button>
+      <button type="button" id="nv-presenter-replay" aria-label="Replay this stop" title="Replay this stop"><span aria-hidden="true">↻</span> Replay</button>
+    </div>
+    <div class="nv-presenter-caption" id="nv-presenter-caption" aria-live="polite" aria-atomic="true"></div>
   </div>
-  <div class="nv-presenter-caption" id="nv-presenter-caption" aria-live="polite" aria-atomic="true"></div>
   <p class="nv-presenter-status" id="nv-presenter-status" role="status"></p>
 </aside>
 <details class="nv-presenter-script nv-shell" id="nv-presenter-script">
@@ -529,12 +540,12 @@
           ["click","#fin-rank-bars [data-ticker=\"AMD\"]"]
         ]'>
       <h3>Find AMD in the ranking</h3>
-      <p>Here’s AMD in the revenue dollar ranking. This view tells us how much each chip company sold.</p>
+      <p>Here’s AMD ranked by revenue in dollars. That tells us how much each chip company sold.</p>
       <p data-target='#fin-rank-readout'
           data-actions='[
             ["choose","#fin-rank-mode","YoY"],
             ["click","#fin-rank-bars [data-ticker=\"AMD\"]"]
-          ]'>Now sort the same companies by year-over-year revenue growth. Same chips, different scoreboard. AMD’s readout gives its growth rate and ranking.</p>
+          ]'>Now let’s sort by year-over-year revenue growth. Same chips, different scoreboard. You can see AMD’s growth rate and rank here.</p>
     </li>
     <li data-chapter="Statement comparison" data-target='#nv-statement-chart-income-1'
         data-actions='[
@@ -615,7 +626,7 @@
           ["choose","#nv-market-event-select","Blackwell platform announced"]
         ]'>
       <h3>The Blackwell announcement</h3>
-      <p>This March 2024 marker is NVIDIA’s Blackwell unveiling. Both returns start from the same $87.84 closing price on March fifteenth.</p>
+      <p>Here’s where NVIDIA announced Blackwell, in March 2024. Both returns start at the March fifteenth close of $87.84.</p>
       <p data-target='#nvda-event-2024-03-18-blackwell-platform-announced .nv-market-move-grid &gt; div:first-child'>One month later, the stock was down $3.17 per share, or 3.60 percent. That’s the red figure.</p>
       <p data-target='#nvda-event-2024-03-18-blackwell-platform-announced .nv-market-move-grid &gt; div:nth-child(2)'>Three months later, it was up $47.74, or 54.35 percent. Green this time. The headline doesn’t get all the credit.</p>
     </li>
@@ -646,7 +657,7 @@
           ["seek","#nv-peer-chart",0]
         ]'>
       <h3>NVIDIA and AMD, indexed</h3>
-      <p>Let’s follow NVIDIA and AMD over three years. The peer and range are selected here.</p>
+      <p>Let’s compare NVIDIA and AMD over three years. I’ve selected AMD and set the range here.</p>
       <p data-target='#nv-peer-chart-values'
           data-actions='[
             ["seek","#nv-peer-chart",0]
@@ -658,7 +669,7 @@
       <p data-target='#nv-peer-chart-values'
           data-actions='[
             ["seek","#nv-peer-chart",1]
-          ]'>By the November 2026 close shown here, NVIDIA reads about 302 and AMD about 275. These are indexed prices, before dividends.</p>
+          ]'>By the November 2026 close, NVIDIA is at about 302. AMD is at about 275. These are indexed prices, before dividends.</p>
     </li>
     <li data-chapter="Credit" data-target='#credit .nv-credit-metrics'>
       <h3>Read NVIDIA like a lender</h3>
