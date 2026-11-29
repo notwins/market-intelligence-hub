@@ -9,12 +9,14 @@
   <link rel="stylesheet" href="metals.css?v=20261126.goldterms1">
   <link rel="stylesheet" href="gld-quote-comparison.css?v=20261129.beta2">
   <link rel="stylesheet" href="gld-accumulator-beta.css?v=20261129.beta2">
+  <link rel="stylesheet" href="gld-accumulator-guide.css?v=20261129.guide1">
   <script defer src="metals-common.js?v=20261126.goldterms1"></script>
   <script defer src="accumulator-model.js?v=20261126.goldterms1"></script>
   <script defer src="accumulator-benchmark.js?v=1"></script>
   <script defer src="gld-quote-comparison-model.js?v=20261129.beta2"></script>
   <script defer src="gld-quote-comparison.js?v=20261129.beta2"></script>
   <script defer src="gld-accumulator-beta.js?v=20261129.beta2"></script>
+  <script defer src="gld-accumulator-guide.js?v=20261129.guide1"></script>
 </head>
 <body class="gld-beta">
 <nav class="gold-nav" aria-label="Gold workspace">
@@ -30,10 +32,10 @@
     <div class="gld-beta-spot"><span>Latest GLD close</span><strong id="gld-beta-latest">—</strong><small id="gld-beta-latest-date">Loading Gold History…</small></div>
   </header>
   <nav class="tool-jumps gld-beta-jumps" aria-label="Accumulator sections">
-    <a href="#setup">Setup</a><a href="#overview">Price path</a><a href="#library">Choose quotes</a><a href="#compare">Compare</a><a href="#movements">Share ledger</a><a href="#history">History</a><a href="#client-sheet">Client sheet</a>
+    <a href="#setup">Setup</a><a href="#overview">Price path</a><a href="#library">Choose quotes</a><a href="#compare">Compare</a><a href="#movements">Share ledger</a><a href="#history">History</a><a href="#client-sheet">Client sheet</a><a href="#how-it-works">Simple guide</a>
   </nav>
   <section class="panel" id="setup" aria-labelledby="setup-title">
-    <div class="gld-beta-heading"><h2 id="setup-title">Pricing &amp; capital</h2><a href="#assumptions">How it works</a></div>
+    <div class="gld-beta-heading"><h2 id="setup-title">Pricing &amp; capital</h2><a href="#how-it-works">How it works</a></div>
     <div class="gld-compare-controls gld-beta-controls">
       <label>Price data<select id="gld-beta-mode"><option value="scenario">Simulate GLD</option><option value="history">Replay history</option></select></label>
       <label id="gld-beta-date-label" hidden>Historical trade date<input id="gld-beta-date" type="date"></label>
@@ -116,6 +118,47 @@
     <p class="hint">The funded Normal model sizes whole daily shares and rounds initial funding up to the dollar. A close at or above the knock-out stops daily purchasing and applies the guaranteed allocation and cash refund. After knock-out or maturity, shares and cash are carried forward to the valuation month.</p>
     <p class="hint">Scenario paths interpolate daily prices between monthly inputs. Delivery sales are illustrative at the month-end or knock-out close. Fees, funding interest, quote offsets and KO+1 settlement timing are excluded.</p>
     <div class="source-links"><a href="../xau-history.html">Gold in history · XAU research</a><a href="gld-strategy.html">GLD game plan</a><a href="accumulator-beta.html">NVDA Accumulator Beta 2</a></div>
+  </section>
+  <section class="gld-simple-guide" id="how-it-works" aria-labelledby="gld-simple-title">
+    <header class="gld-simple-intro">
+      <h2 id="gld-simple-title">How an accumulator works</h2>
+      <p>You commit to buying a little GLD each day at a price you agree up front.</p>
+    </header>
+    <div class="gld-simple-layout">
+      <dl class="gld-simple-rules">
+        <div><dt>Buy at the agreed price</dt><dd>Each trading day the deal is running, you buy a set number of shares at the agreed price, called the strike.</dd></div>
+        <div><dt>A price rise can end the deal</dt><dd>If GLD closes at or above the stop level, new purchases end. This is the knock-out. You keep your shares and get unused cash back in this example.</dd></div>
+        <div><dt>A fall can leave you with a loss</dt><dd>You still pay the agreed price when GLD is cheaper in the market. If your shares end up worth less than you paid, you lose money.</dd></div>
+      </dl>
+      <div class="gld-simple-example" data-tone="steady">
+        <h3>Try five trading days</h3>
+        <p class="gld-simple-terms">GLD starts at <b>$100</b>. You set aside <b>$475</b> to buy one share a day at <b>$95</b>. A close of <b>$110</b> or more ends the deal.</p>
+        <div class="gld-simple-switch" role="group" aria-label="Choose a GLD price scenario" hidden>
+          <button type="button" data-scenario="steady" aria-pressed="true">Stays steady</button>
+          <button type="button" data-scenario="rally" aria-pressed="false">Rises early</button>
+          <button type="button" data-scenario="fall" aria-pressed="false">Falls</button>
+        </div>
+        <div class="gld-simple-outcome">
+          <p class="gld-simple-daily-label">GLD closing price and purchases</p>
+          <ol class="gld-simple-days" role="list">
+            <li data-action="buy"><span>Day 1</span><strong>$100</strong><span>Buy 1</span></li>
+            <li data-action="buy"><span>Day 2</span><strong>$101</strong><span>Buy 1</span></li>
+            <li data-action="buy"><span>Day 3</span><strong>$99</strong><span>Buy 1</span></li>
+            <li data-action="buy"><span>Day 4</span><strong>$100</strong><span>Buy 1</span></li>
+            <li data-action="buy"><span>Day 5</span><strong>$100</strong><span>Buy 1</span></li>
+          </ol>
+          <div role="status" class="gld-simple-result">
+            <p class="gld-simple-tally"><span>Profit or loss on day 5</span><strong data-guide-profit>+$25</strong></p>
+            <p data-guide-detail>Five shares are worth $500 on day 5. You paid $475 for them.</p>
+          </div>
+        </div>
+        <p class="gld-simple-footnote">Illustrative prices in USD. This example has zero fees and no minimum purchase guarantee.</p>
+      </div>
+    </div>
+    <div class="gld-simple-footer">
+      <details><summary>What is a purchase guarantee?</summary><p>Some quotes commit you to buying a minimum number of shares. You may still have to buy that minimum if the deal stops early. <a href="https://www.bocionline.com/en/info_center/education/equity_structured_product/index.shtml">Read about accumulator terms</a></p></details>
+      <a href="#setup" class="gld-simple-back">Back to the simulator <span aria-hidden="true">↑</span></a>
+    </div>
   </section>
 </main>
 </body>
