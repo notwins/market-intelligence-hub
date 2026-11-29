@@ -16,6 +16,13 @@
   let termsEdited = false;
   let scenarioDays;
   let tradeDateEdited = false;
+  const comparison = GldQuoteComparison.mount(() => {
+    if (['months', 'minimum', 'strike', 'ko', 'days'].some(id => !el(id).checkValidity())) {
+      throw Error('Enter valid tenor, strike, knock-out, guaranteed months and observations.');
+    }
+    return {months: Number(el('months').value), guarantee: el('minimum').valueAsNumber,
+      strike: el('strike').valueAsNumber, ko: el('ko').valueAsNumber, days: el('days').valueAsNumber};
+  });
 
   function readPricing(text) {
     const pricing = JSON.parse(text.replace(/^\uFEFF/, ''));
@@ -124,9 +131,12 @@
     try {
       const response = await fetch('../data/metals/gld-accumulator-pricing.json?v=20261127.pricing1');
       if (!response.ok) throw Error('Pricing request failed');
-      displayPricing(readPricing(await response.text()));
+      const pricing = readPricing(await response.text());
+      displayPricing(pricing);
+      comparison.setPricing(pricing);
     } catch {
       pricingStatus.textContent = 'Saved GLD pricing is unavailable. Enter your own terms below.';
+      comparison.setPricing();
     }
   }
 
@@ -282,4 +292,5 @@
   configure();
   renderHistory();
   render();
+  comparison.setReference(history.at(-1)?.close);
 })();
