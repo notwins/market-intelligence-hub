@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
 <link rel="stylesheet" href="nvda-history.css?v=20261129.toolbar-fit">
-<link rel="stylesheet" href="nvda-financial-focus.css?v=2">
+<link rel="stylesheet" href="nvda-financial-focus.css?v=3">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=4">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printtickers">
@@ -29,7 +29,7 @@
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
 <script defer src="nvda-history.js?v=20261129.pdf"></script>
-<script defer src="nvda-financial-focus.js?v=2"></script>
+<script defer src="nvda-financial-focus.js?v=3"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
 </head>
@@ -55,10 +55,17 @@
 <section class="nv-section nv-shell nv-summary" id="nv-quarter-summary" aria-label="Latest NVIDIA results">
   <div class="nv-section-head nv-reveal">
     <div>
-      <div class="nv-quarter-heading"><p class="nv-label">Latest actuals · Q3 FY2027</p><button type="button" class="nv-layout-button nv-fin-focus-exit" id="nv-fin-focus-exit" hidden>Exit focus</button></div>
+      <p class="nv-label">Latest actuals · Q3 FY2027</p>
       <h2>Revenue doubled year over year</h2>
     </div>
     <p>NVIDIA reported $107.6 billion in data-center revenue, roughly 93% of consolidated sales. GAAP gross margin reached 74.8% and diluted EPS was $2.70.</p>
+  </div>
+  <div class="nv-fin-focus-controls" id="nv-fin-focus-controls" role="group" aria-label="Selling-point controls" hidden>
+    <p role="status"><span id="nv-fin-focus-progress"></span><span class="nv-fin-focus-announcement" id="nv-fin-focus-announcement"></span></p>
+    <div class="nv-fin-focus-actions">
+      <button type="button" class="nv-layout-button nv-fin-focus-next" id="nv-fin-focus-next" aria-controls="nv-quarter-kpis">Next</button>
+      <button type="button" class="nv-layout-button nv-fin-focus-exit" id="nv-fin-focus-exit">Exit focus</button>
+    </div>
   </div>
   <dl class="nv-kpis nv-quarter-kpis nv-reveal" id="nv-quarter-kpis">
     <div data-fin-focus-card><dt>Revenue</dt><dd data-fin-focus-value>$115.84B</dd><small>+103% YoY · +$19.62B QoQ (+20.39%)</small></div>
