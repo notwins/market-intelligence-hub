@@ -12,7 +12,7 @@
   color: var(--guide-ink);
 }
 .gld-simple-guide a { color: var(--guide-clay); }
-.gld-simple-guide :is(.hub-nav-icon, .accumulator-beta-icon) { display: none; }
+.gld-simple-guide .workspace-icon { display: none; }
 .gld-simple-guide a:focus-visible, .gld-simple-guide summary:focus-visible,
 .gld-simple-guide .gld-simple-switch button:focus-visible {
   outline: 2px solid var(--guide-clay);
