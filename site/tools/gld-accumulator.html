@@ -1,11 +1,53 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GLD ETF accumulator | Market Intel</title><link rel="stylesheet" href="metals.css?v=20261126.goldterms1"><script defer src="metals-common.js?v=20261126.goldterms1"></script><script defer src="accumulator-model.js?v=20261126.goldterms1"></script><script defer src="accumulator-benchmark.js"></script><script defer src="gld-accumulator.js?v=20261129.plays2"></script><link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GLD ETF accumulator | Market Intel</title><link rel="stylesheet" href="metals.css?v=20261126.goldterms1"><script defer src="metals-common.js?v=20261126.goldterms1"></script><script defer src="accumulator-model.js?v=20261126.goldterms1"></script><script defer src="accumulator-benchmark.js"></script><link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
+<link rel="stylesheet" href="gld-quote-comparison.css?v=20261129compare1">
+<script defer src="gld-quote-comparison-model.js?v=20261129compare1"></script>
+<script defer src="gld-quote-comparison.js?v=20261129compare1"></script>
+<script defer src="gld-accumulator.js?v=20261129compare1"></script>
 </head>
 <body data-tool-art="gld" data-tool-style="exchange"><nav class="gold-nav" aria-label="Gold workspace"><a href="../v4.html#tools">Market Intel · Tools</a><a href="gold-charts.html">Gold charts</a><a href="xau-fcn.html">XAU SI / CLCI</a><a href="gld-accumulator.html" aria-current="page">GLD accumulator</a></nav>
 <main><header class="tool-cover"><div><h1>GLD ETF accumulator</h1><p class="intro">Size a funded Normal accumulator for your target capital. Compare the outcome with buying GLD outright using historical closes or your own monthly price path.</p>
 <p><strong><a href="gld-strategy.html">Run all saved quotes across five price paths</a></strong> or <a id="strategy-planner" href="gld-strategy-detail.html">open the single-quote planner with these terms</a>.</p></div><div class="tool-plate" aria-hidden="true"></div></header>
-<nav class="tool-jumps" aria-label="Tool sections"><a href="#pricing-title">Pricing</a><a href="#terms">Terms</a><a href="#history-title">Price history</a><a href="#tool-outcome">Outcome</a></nav>
+<nav class="tool-jumps" aria-label="Tool sections"><a href="#compare">Compare quotes</a><a href="#pricing-title">Pricing</a><a href="#terms">Terms</a><a href="#history-title">Price history</a><a href="#tool-outcome">Outcome</a></nav>
+<section class="panel gld-compare" id="compare" aria-labelledby="gld-compare-title">
+  <h2 id="gld-compare-title">Compare GLD accumulator quotes</h2>
+  <p class="hint">Drag a month on the GLD price line or enter its close. Compare selected quotes at that month and at nearby prices.</p>
+  <div class="gld-compare-controls">
+    <label>Starting GLD price (USD)<input id="gld-compare-spot" type="number" min="0.01" max="1000000" step="0.01"></label>
+    <label>Target capital per quote (USD)<input id="gld-compare-capital" type="number" min="0.01" max="100000000000" step="0.01" value="300000"></label>
+    <label>Price path<select id="gld-compare-preset"><option value="flat">Flat</option><option value="rally">Early rally</option><option value="recovery">Dip and recovery</option><option value="fall">Steady decline</option><option value="custom" hidden disabled>Custom</option></select></label>
+    <label>Rank by<select id="gld-compare-metric"><option value="profit">P&amp;L (USD)</option><option value="rate">Return on funding (%)</option></select></label>
+  </div>
+  <details class="gld-compare-picker">
+    <summary id="gld-compare-selection">Choose quotes · loading</summary>
+    <div class="gld-compare-actions"><button type="button" id="gld-compare-all">Select all</button><button type="button" id="gld-compare-clear">Clear selection</button></div>
+    <div id="gld-compare-quotes"></div>
+  </details>
+  <div class="gld-compare-chart">
+    <h3>GLD price path <span>USD per share</span></h3>
+    <svg id="gld-compare-price-chart" aria-hidden="true"></svg>
+    <div class="gld-compare-editor">
+      <label class="gld-compare-time"><span id="gld-compare-month-label">Valuation month</span><input id="gld-compare-month" type="range" min="1" max="12" value="6"></label>
+      <label>Selected month close (USD)<input id="gld-compare-close" type="number" min="0" max="1000000" step="0.01"></label>
+      <button type="button" id="gld-compare-reset">Reset to flat</button>
+    </div>
+  </div>
+  <p id="gld-compare-leader" class="gld-compare-leader" role="status"></p>
+  <div id="gld-compare-results" hidden>
+    <div class="gld-compare-chart">
+      <h3 id="gld-compare-pnl-title">P&amp;L over time</h3>
+      <svg id="gld-compare-pnl-chart" aria-hidden="true"></svg>
+    </div>
+    <div id="gld-compare-rankings" class="table-wrap" tabindex="0" role="region" aria-label="Selected month quote rankings"></div>
+    <div class="gld-compare-sensitivity">
+      <h3>What if GLD closes at a different price?</h3>
+      <p class="hint" id="gld-compare-sensitivity-note"></p>
+      <div id="gld-compare-grid" class="table-wrap" tabindex="0" role="region" aria-label="Quote comparison by GLD price"></div>
+    </div>
+  </div>
+  <p class="hint">USD per GLD share. The model interpolates daily fixings between monthly closes. It uses whole daily shares, so actual funding can differ by quote. P&amp;L marks accrued or guaranteed shares and includes unspent cash. After knock-out or maturity, the model holds the shares and cash. It excludes fees, funding interest, KO+1 settlement timing and quote offsets.</p>
+</section>
 <section class="panel" aria-labelledby="pricing-title">
 <h2 id="pricing-title">GLD accumulator pricing</h2>
 <p id="pricing-status" class="hint" role="status">Loading saved GLD pricing…</p>
@@ -26,11 +68,11 @@
 <label>Shares per trading day<input id="daily-shares" type="number" min="1" step="1" placeholder="Auto" aria-describedby="share-sizing"></label>
 </div><p id="price-reference" class="hint"></p><p id="share-sizing" class="hint" aria-live="polite">Leave shares blank to size automatically.</p>
 <details id="path"><summary>Monthly closing prices (USD)</summary><div id="month-prices" class="controls"></div></details></form>
-<p id="period" class="hint"></p></section>
+<p id="period" class="hint"></p><div class="gld-compare-actions"><button type="button" id="gld-compare-add">Add these terms to comparison</button><a href="#compare">View comparison</a><span id="gld-compare-add-status" class="hint" role="status"></span></div></section>
 <figure class="panel" id="price-history" aria-labelledby="history-title">
 <div class="history-heading"><h2 id="history-title">GLD share price history</h2><label>Chart range<select id="history-range"><option value="1">1 year</option><option value="5">5 years</option><option value="">All history</option></select></label></div>
 <div class="history-plot">Loading GLD history…</div><figcaption></figcaption>
 </figure>
 <section class="panel"><h2 id="tool-outcome">Accumulator outcome</h2><div id="result" aria-live="polite">Loading GLD history…</div></section>
 <p class="hint">The funded Normal model rounds the initial payment up to a whole dollar. A close at or above knock-out ends daily purchases and triggers the guarantee and refund calculation. Shares are valued at the end of the comparison period. The calculation assumes zero fees and funding interest and excludes KO+1 settlement timing and quote offsets.</p>
-<div class="source-links"><a href="../data/metals/gld.csv" download>Download GLD daily history</a><a href="accumulator.html">Open NVDA accumulator</a></div></main></body></html>
+<div class="source-links"><a href="../data/metals/gld.csv" download>Download GLD daily history</a><a href="accumulator-beta.html">Open NVDA Accumulator Beta 2</a></div></main></body></html>
