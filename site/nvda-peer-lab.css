@@ -43,7 +43,7 @@
 }
 
 #sim-ranking, #financial-peer-ranking { scroll-margin-top: calc(var(--hub-primary-height, 64px) + 60px); }
-.lab-fin-rank-card { margin-bottom: 14px; }
+.lab-fin-rank-card { container-type: inline-size; }
 .lab-rank-controls { align-items: end; }
 .lab-rank-controls label { min-width: min(210px, 100%); }
 .lab-rank-controls select { max-width: 100%; }
@@ -101,6 +101,13 @@
   letter-spacing: -.045em;
   pointer-events: none;
 }
+.lab-rank-stage .lab-fin-rank-watermark {
+  left: calc(var(--rank-axis-width) + 12px);
+  max-width: calc(100% - var(--rank-axis-width) - 20px);
+  font-size: clamp(1.4rem, 5.2cqi, 4.15rem);
+}
+.lab-fin-rank-watermark span { display: block; }
+.lab-fin-rank-watermark span + span { margin-top: .2em; font-size: .78em; }
 .lab-rank-window {
   position: relative;
   overflow-x: auto;
