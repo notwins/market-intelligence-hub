@@ -195,8 +195,6 @@ html[data-nav-size=compact] .bottom-nav.hub-primary {
 }
 :where(html[data-nav-style=sections]) .dashboard-links>a[data-nav-tone]:hover { background:var(--hub-nav-main);color:var(--hub-nav-ink); }
 
-.hub-primary a.gold-tools-divider { border-top: 1px solid #cfc8b4; margin-top: 4px; padding-top: 8px; }
-
 /* Quiet, decorative navigation and tool marks. Reuse the established category palette. */
 :root {
   --hub-mark-blue:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M8%2016v-4m4%204V8m4%208v-6%22%2F%3E%3C%2Fsvg%3E");
@@ -343,6 +341,24 @@ html[data-nav-style=professional] .hub-primary .hub-primary-group[data-nav-art]:
 .hub-primary .hub-primary-dropdown a .hub-nav-icon, .hub-menu-items a .hub-nav-icon {
   width:1.75rem; height:1.75rem;
 }
+:is(.hub-primary .hub-primary-dropdown, .hub-sections-menu .hub-menu-items) > a[data-tool-metal] {
+  background:var(--metal-paper);
+  color:#513600;
+}
+:is(.hub-primary .hub-primary-dropdown, .hub-sections-menu .hub-menu-items) > a[data-tool-metal]:is(:hover,:focus-visible) {
+  background:var(--metal-hover);
+}
+[data-tool-metal="xau"] { --metal-paper:#fff2b8; --metal-hover:#ffe88e; --icon-edge:#89620d; }
+[data-tool-metal="gld"] { --metal-paper:#ffdfa0; --metal-hover:#ffd178; --icon-edge:#8a470e; }
+:is(.hub-primary .hub-primary-dropdown, .hub-sections-menu .hub-menu-items) > a.hub-tool-shortcut {
+  font-weight:750;
+}
+:is(.hub-primary .hub-primary-dropdown, .hub-sections-menu .hub-menu-items) > a.hub-tool-shortcut > :is(.hub-nav-icon,.accumulator-beta-icon) {
+  box-sizing:border-box; width:2rem; height:2rem; margin:0; flex:none;
+  border:2px solid var(--icon-edge,var(--art-ink)); border-radius:8px;
+}
+.hub-primary .hub-primary-dropdown > a[data-tool-metal] { margin-block:2px; }
+.hub-primary .hub-primary-dropdown > a[data-tool-metal] + a:not([data-tool-metal]) { margin-top:6px; }
 .desk-directory nav a[data-nav-art], .dashboard-links a[data-nav-art], .tool-links a.tool-link[data-nav-art] {
   display:inline-flex; align-items:center; gap:.48rem;
 }
