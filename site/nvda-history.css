@@ -201,16 +201,27 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-fin-history-toolbar {
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 18px;
-  margin-bottom: 18px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid var(--nv-line);
+  gap: 12px 16px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--nv-line);
+  border-radius: 10px;
+  background: #f5f8f2;
 }
-.nv-revenue-compare-controls { margin-bottom: 12px; }
+.nv-fin-history-toolbar > * { min-width: 0; max-width: 100%; }
+.nv-fin-history-toolbar .nv-controls { align-items: end; }
+.nv-fin-history-toolbar .nv-statement-peer-tabs button { min-height: 39px; }
+.nv-fin-history-toolbar #nv-fin-all-toggle:disabled { opacity: .55; }
+.nv-fin-all:not([hidden]) { display: grid; gap: 14px; }
+.nv-fin-statement { min-width: 0; background: #f9fbf5; }
+.nv-fin-statement .nv-panel-head > .nv-controls { align-items: end; }
+.nv-fin-statement select { max-width: min(100%, 26ch); }
+.nv-fin-statement [data-metric-next] { min-height: 39px; }
+.nv-fin-history-toolbar [hidden], .nv-fin-statement [hidden] { display: none !important; }
 #nv-fin-compare .nv-statement-peer-details { margin-bottom: 15px; }
-.nv-revenue-peer-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nv-revenue-peer-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.nv-revenue-splitter { display: none; }
 .nv-revenue-peer-card { background: #f9fbf5; padding: clamp(14px,1.8vw,22px); }
 .nv-revenue-growth-bars { margin-top: 13px; max-height: 266px; background: var(--nv-white); }
 .nv-revenue-growth-bars .nv-statement-bar-row {
@@ -233,14 +244,51 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-revenue-share small { display: block; font-size: .75rem; color: var(--nv-muted); font-weight: 500; }
 #nv-revenue-scale-chart { min-height: 0; }
 #nv-revenue-scale-chart canvas { height: clamp(176px,20vw,222px); }
-.nv-revenue-compare-table { max-height: 300px; }
+.nv-revenue-compare-table { max-height: 300px; margin-top: 10px; }
 .nv-revenue-compare-table tbody th { min-width: 134px; }
-@media (max-width: 820px) {
-  .nv-revenue-peer-grid { grid-template-columns: minmax(0,1fr); }
+.nv-revenue-compare-table thead th { white-space: normal; }
+#nv-revenue-table-card .nv-panel-head { gap: 8px 16px; }
+#nv-revenue-table-card .nv-panel-head p { flex: 1 1 16rem; margin: 0; }
+@media screen and (min-width: 1240px) {
+  .nv-revenue-peer-grid {
+    grid-template-columns: minmax(0, var(--nv-peer-left, 55fr)) 24px minmax(0, var(--nv-peer-right, 45fr));
+    grid-template-areas: "ranking divider trend" "growth divider filings";
+    column-gap: 0;
+  }
+  #financial-peer-ranking { grid-area: ranking; }
+  #nv-revenue-scale-card { grid-area: trend; }
+  #nv-revenue-growth-card { grid-area: growth; }
+  #nv-revenue-table-card { grid-area: filings; }
+  .nv-revenue-splitter {
+    grid-area: divider;
+    position: relative;
+    display: block;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .nv-revenue-splitter::before,
+  .nv-revenue-splitter::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    border-radius: 6px;
+  }
+  .nv-revenue-splitter::before { inset-block: 5px; width: 1px; background: var(--nv-line); }
+  .nv-revenue-splitter::after {
+    inset-block-start: min(50%, 12rem);
+    width: 10px;
+    height: 40px;
+    border: 1px solid #a4b49c;
+    background: radial-gradient(circle, #55745e 1px, transparent 1.5px) center / 6px 7px #edf3e8;
+  }
+  .nv-revenue-splitter:is(:hover, :focus-visible, :active)::after { border-color: var(--nv-green); background-color: #dbe9d4; }
+  .nv-main .nv-revenue-splitter:focus-visible { outline-offset: -3px; }
 }
 @media (max-width: 520px) {
   .nv-revenue-compare-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .nv-revenue-compare-controls label { min-width: 0; }
+  .nv-revenue-compare-controls label, .nv-fin-statement .nv-controls label { min-width: 0; }
   .nv-fin-history-toolbar .nv-statement-peer-tabs button { flex: 0 1 auto; }
 }
 
@@ -274,14 +322,26 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-metric-controls [data-metric-next] { min-height: 39px; }
 .nv-metric-controls select { max-width: min(100%, 27ch); }
 .nv-fin-control-band {
-  padding: 12px;
-  border: 1px solid #d4e0d0;
-  border-radius: 10px;
-  background: #f5f8f2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  margin: 0;
+  gap: 8px 12px;
 }
-@media (min-width: 900px) {
-  .nv-fin-control-band { display: flex; flex-wrap: wrap; align-items: end; column-gap: clamp(14px, 2vw, 36px); }
+.nv-fin-control-band .nv-metric-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 39px;
 }
+.nv-statement-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  vertical-align: -.16em;
+}
+.nv-fin-statement h3 .nv-statement-icon { margin-inline-end: .35em; }
 @media (max-width: 650px) {
   #comparison-lab .lab-controls label:has(#lab-period) { flex-basis: 100%; }
 }
@@ -295,7 +355,6 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-expandable > .nv-panel-head > .nv-layout-button[aria-expanded] { margin-inline-start: auto; }
 @media (min-width: 960px) {
   .nv-expandable .nv-layout-button[aria-expanded] { display: inline-flex; align-items: center; }
-  .nv-revenue-peer-grid { align-items: start; }
   .nv-revenue-peer-card #nv-revenue-scale-chart canvas { height: clamp(278px, 25vw, 350px); }
   .nv-revenue-peer-card.nv-expanded #nv-revenue-scale-chart canvas,
   .nv-expanded .nv-chart canvas { height: clamp(430px, 58vh, 680px); }
@@ -561,9 +620,13 @@ body.nvda-history-page .nv-main > section[id] {
   .nv-market-panel.nv-expanded .nv-market-subchart canvas { height: clamp(195px, 23vh, 260px); }
 }
 @media (min-width: 1240px) {
-  body.nvda-history-page .nv-shell { width: min(110rem, calc(100% - 2 * var(--hist-gutter))); }
   .nv-market-tools { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .nv-market-layer-controls { display: contents; }
+}
+@media screen and (min-width: 1240px) {
+  body.nvda-history-page :is(.nv-section, .nv-status, .nv-jump > div, .nv-foot > div).nv-shell {
+    width: calc(100% - 2 * var(--hist-gutter));
+  }
 }
 @media (max-width: 820px) {
   .nv-market-tools { grid-template-columns: minmax(0, 1fr); }

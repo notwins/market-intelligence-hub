@@ -10,8 +10,46 @@
   const blue = "#416e9b";
   const peerColors = [blue, "#946241", "#7b568c", "#237c84"];
 
+  function bindColumnResize(divider) {
+    const grid = divider.parentElement;
+    const min = Number(divider.getAttribute("aria-valuemin"));
+    const max = Number(divider.getAttribute("aria-valuemax"));
+    const initial = Number(divider.getAttribute("aria-valuenow"));
+    let width = initial;
+    let startX, startWidth;
+
+    function resize(value) {
+      width = Math.min(max, Math.max(min, Math.round(value)));
+      grid.style.setProperty("--nv-peer-left", width + "fr");
+      grid.style.setProperty("--nv-peer-right", (100 - width) + "fr");
+      divider.setAttribute("aria-valuenow", width);
+      divider.setAttribute("aria-valuetext", "Left column " + width + "%");
+    }
+
+    divider.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      event.preventDefault();
+      divider.focus({ preventScroll: true });
+      divider.setPointerCapture(event.pointerId);
+      startX = event.clientX;
+      startWidth = width;
+    });
+    divider.addEventListener("pointermove", event => {
+      if (!divider.hasPointerCapture(event.pointerId)) return;
+      const space = grid.clientWidth - divider.offsetWidth;
+      if (space > 0) resize(startWidth + 100 * (event.clientX - startX) / space);
+    });
+    divider.addEventListener("dblclick", () => resize(initial));
+    divider.addEventListener("keydown", event => {
+      const widths = { ArrowLeft: width - 5, ArrowRight: width + 5, Home: min, End: max, Enter: initial };
+      if (!Object.hasOwn(widths, event.key)) return;
+      event.preventDefault();
+      resize(widths[event.key]);
+    });
+  }
+
   function mount({ financial, companies, nvidiaPeriods, groups, descriptors, metricControls, nativeField, usd, fmt, dollar,
-    companyCell, companyMark, element, options }) {
+    companyCell, companyMark, element, options, renderAllStatements }) {
     const periods = financial.periods;
     const dateKey = "Period ending";
     const get = (period, key, i) => periods[period][key]?.[i] ?? null;
@@ -22,6 +60,7 @@
     const growthPct = signed(pct);
     const signedPoints = signed(points);
     const compare = $("nv-fin-compare");
+    bindColumnResize($("nv-revenue-splitter"));
     const chooser = $("nv-revenue-period");
     const basis = $("nv-revenue-growth-basis");
     const lookback = $("nv-revenue-range");
@@ -282,6 +321,7 @@
           company: companies[row.i], i: row.i, featured: row.i === 0,
           value: actual ? row.amount : row.growth[mode],
           context: row.end ? "Filing ended " + charts.date(row.end) : "",
+          filingEnd: row.end,
         }));
         const count = entries.filter(row => Number.isFinite(row.value)).length;
         const unit = rankingMode.selectedOptions[0].textContent;
@@ -330,19 +370,26 @@
       });
     }
 
-    function show(value) {
-      isComparing = value;
-      const changedMetric = metricControls.setFilter(value ? isComparable : () => true);
-      $("nv-fin-solo").hidden = value;
-      compare.hidden = !value;
-      $("nv-fin-solo-toggle").setAttribute("aria-pressed", String(!value));
-      $("nv-fin-peer-toggle").setAttribute("aria-pressed", String(value));
+    function show(view) {
+      isComparing = view === true;
+      const all = view === "all";
+      const solo = !all && !isComparing;
+      const changedMetric = metricControls.setFilter(isComparing ? isComparable : () => true);
+      $("nv-fin-solo").hidden = $("nv-fin-solo-filters").hidden = !solo;
+      $("nv-fin-all").hidden = !all;
+      $("nv-fin-metric-controls").hidden = all;
+      compare.hidden = $("nv-fin-peer-filters").hidden = !isComparing;
+      $("nv-fin-solo-toggle").setAttribute("aria-pressed", String(solo));
+      $("nv-fin-peer-toggle").setAttribute("aria-pressed", String(isComparing));
+      $("nv-fin-all-toggle").setAttribute("aria-pressed", String(all));
       if (changedMetric) metric.dispatchEvent(new Event("change"));
       else render();
+      if (all) renderAllStatements();
     }
 
     $("nv-fin-solo-toggle").onclick = () => show(false);
     $("nv-fin-peer-toggle").onclick = () => show(true);
+    $("nv-fin-all-toggle").onclick = () => show("all");
     [$("nv-frequency"), metric, basis, lookback, units].forEach(control => control.addEventListener("change", render));
 
     const preset = $("nv-revenue-peer-preset");

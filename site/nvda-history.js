@@ -111,23 +111,23 @@
     return null;
   }
 
-  function financialPlot() {
+  function drawFinancialHistory({ metric, view, detail, chart, title }) {
     const annual = $("nv-frequency").value === "annual";
     const list = nvidiaPeriods[annual ? "annual" : "quarterly"];
     const dates = list.map(period => endDate(period));
-    const descriptor = descriptors.get($("nv-fin-metric").value);
-    options($("nv-fin-mode"), modeChoices(descriptor, annual));
-    const mode = $("nv-fin-mode").value;
+    const descriptor = descriptors.get(metric.value);
+    options(view, modeChoices(descriptor, annual));
+    const mode = view.value;
     const [interval, measure] = mode.split("-");
     const type = measure === "rate" ? "pct" : measure === "points" ? "points" : descriptor.type;
     const data = list.map(period => mode === "actual"
       ? actual(period, descriptor.field)
       : change(period, descriptor, interval, measure === "rate" ? "rate" : "amount"));
     const seriesName = descriptor.name + (mode === "actual" ? "" : " · " + interval);
-    $("nv-fin-chart-title").textContent = descriptor.name + " history";
-    $("nv-fin-detail").textContent = (annual ? "Annual" : "Quarterly") + " · " + $("nv-fin-mode").selectedOptions[0].text;
+    if (title) title.textContent = descriptor.name + " history";
+    detail.textContent = (annual ? "Annual" : "Quarterly") + " · " + view.selectedOptions[0].text;
     const display = value => mode === "actual" ? financialAmount(value, type) : signed(value, n => financialAmount(n, type));
-    charts.render($("nv-fin-chart"), { title: seriesName, dates, bars: true,
+    charts.render(chart, { title: seriesName, dates, bars: true,
       zero: type === "money", format: display, axis: n => financialAmount(n, type, true),
       series: [{ label: seriesName, values: data, color: colors[0] }],
       extra: mode === "actual" ? undefined : list.map(period => {
@@ -135,6 +135,13 @@
         return prior ? "vs. " + charts.date(prior) : "";
       }),
     });
+  }
+
+  function financialPlot() {
+    drawFinancialHistory({ metric: $("nv-fin-metric"), view: $("nv-fin-mode"),
+      chart: $("nv-fin-chart"), title: $("nv-fin-chart-title"), detail: $("nv-fin-detail") });
+    const list = nvidiaPeriods[$("nv-frequency").value];
+    const dates = list.map(period => endDate(period));
     charts.render($("nv-balance-chart"), { title: "Assets, liabilities and equity", dates, zero: true,
       format: n => financialAmount(n, "money"), axis: n => dollar(scaleBn(n), 1) + "B",
       series: ["Total assets", "Total liabilities", "Total equity"].map((metric, i) => ({
@@ -393,18 +400,18 @@
 
   function financialMetricFamilies() {
     const layout = [
-      ["Income statement", [
+      ["Income statement", "earnings", "Revenue", [
         ["Sales & earnings", ["Revenue", "Gross profit", "Operating income", "Pretax income", "Net income to parent", "Consolidated net income", "EBITDA proxy", "Interest income"], ["Revenue", "Operating income", "Net income to parent"]],
         ["Expenses", ["Cost of revenue", "Research and development", "Total operating expenses", "Selling, general and administrative", "Sales and marketing", "General and administrative", "Interest expense", "Income tax expense"], ["Cost of revenue", "Research and development", "Total operating expenses"]],
         ["Margins & returns", ["Gross margin %", "Operating margin %", "Net margin %", "R&D as % of revenue", "Effective tax rate %", "Return on ending assets %", "Return on ending equity %"], ["Gross margin %", "Operating margin %", "Net margin %"]],
         ["Per share", ["Basic EPS", "Diluted EPS", "Basic weighted-average shares", "Diluted weighted-average shares"], ["Basic EPS", "Diluted EPS"]],
       ]],
-      ["Balance sheet", [
+      ["Balance sheet", "scales", "Total assets", [
         ["Assets", ["Total assets", "Total current assets", "Net accounts receivable", "Inventories", "Net property, plant and equipment", "Goodwill", "Intangibles excluding goodwill"], ["Total assets", "Net accounts receivable", "Inventories"]],
         ["Liabilities & debt", ["Total liabilities", "Total current liabilities", "Total debt", "Accounts payable", "Deferred revenue, current", "Current debt", "Long-term debt", "Net debt"], ["Total liabilities", "Total current liabilities", "Total debt"]],
         ["Cash & equity", ["Cash and cash equivalents", "Short-term investments", "Total equity", "Parent shareholders' equity", "Retained earnings", "Common shares outstanding", "Current ratio", "Debt to equity"], ["Cash and cash equivalents", "Total equity", "Current ratio"]],
       ]],
-      ["Cash flow", [
+      ["Cash flow", "cashflow", "Free cash flow", [
         ["Cash generation", ["Operating cash flow", "Investing cash flow", "Financing cash flow", "Free cash flow", "Capital expenditures", "Change in cash and restricted cash"], ["Operating cash flow", "Free cash flow", "Capital expenditures"]],
         ["Capital allocation", ["Cash dividends paid", "Share repurchases", "Business acquisitions, net", "Debt issuance proceeds", "Long-term debt repayments", "Stock-based compensation", "Depreciation and amortization"], ["Cash dividends paid", "Share repurchases", "Debt issuance proceeds"]],
         ["Cash flow ratios", ["Operating cash flow margin %", "Free cash flow margin %", "Capex as % of revenue", "Cash dividends as % of net income"], ["Operating cash flow margin %", "Free cash flow margin %"]],
@@ -412,8 +419,8 @@
     ];
     const lookup = new Map([...descriptors.values()].map(desc => [desc.name, desc.field]));
     const displayed = new Set();
-    const families = layout.map(([label, groups]) => ({
-      label, groups: groups.map(([name, metrics, quick]) => {
+    const families = layout.map(([label, icon, initial, groups]) => ({
+      label, icon, initial: lookup.get(initial), groups: groups.map(([name, metrics, quick]) => {
         const items = metrics.filter(metric => lookup.has(metric)).map(metric => {
           const field = lookup.get(metric);
           displayed.add(field);
@@ -447,6 +454,34 @@
     })), "0");
   }
 
+  function mountAllStatements(families) {
+    const page = $("nv-fin-all");
+    const template = $("nv-fin-statement-template");
+    const controls = window.NvdaChartControls;
+    const plots = families.map(family => {
+      const card = template.content.firstElementChild.cloneNode(true);
+      const title = card.querySelector("[data-statement-title]");
+      title.append(controls.statementIcon(family.icon), family.label);
+      const metric = card.querySelector("[data-statement-metric]");
+      const view = card.querySelector("[data-statement-mode]");
+      const chart = card.querySelector("[data-statement-chart]");
+      const detail = card.querySelector("[data-statement-detail]");
+      page.append(card);
+      controls.mount(metric, [family], family.initial);
+      controls.expandable(card, family.label);
+      const draw = () => drawFinancialHistory({ metric, view, chart, detail });
+      metric.addEventListener("change", draw);
+      view.addEventListener("change", draw);
+      return draw;
+    });
+    function render() {
+      if (!page.hidden) plots.forEach(draw => draw());
+    }
+    $("nv-frequency").addEventListener("change", render);
+    $("nv-fin-all-toggle").disabled = false;
+    return render;
+  }
+
   function mountDesktopExpansion() {
     const targets = [
       ["nv-revenue-growth-bars", "peer growth chart"],
@@ -476,7 +511,9 @@
       return [frequency, periods];
     }));
     monthKeys = Object.keys(market.months).sort();
-    const metricControls = window.NvdaChartControls.mount("nv-fin-metric", financialMetricFamilies(), nativeField("Income statement", "Revenue"));
+    const families = financialMetricFamilies();
+    const metricControls = window.NvdaChartControls.mount("nv-fin-metric", families, families[0].initial);
+    const renderAllStatements = mountAllStatements(families);
     const dates = [...nvidiaPeriods.quarterly, ...nvidiaPeriods.annual]
       .sort((a, b) => endDate(b).localeCompare(endDate(a)) || a.localeCompare(b));
     options($("nv-filing-select"), dates.map(p => [p, (p.startsWith("Quarterly") ? "Quarter · " : "Annual · ") + charts.date(endDate(p))]), nvidiaPeriods.quarterly.at(-1));
@@ -501,7 +538,7 @@
       render();
     }
     const revenueComparison = window.NvidiaRevenuePeerHistory.mount({
-      financial, companies, nvidiaPeriods, groups, descriptors, metricControls, nativeField, usd, fmt, dollar, companyCell, companyMark, element, options,
+      financial, companies, nvidiaPeriods, groups, descriptors, metricControls, nativeField, usd, fmt, dollar, companyCell, companyMark, element, options, renderAllStatements,
     });
     for (const story of document.querySelectorAll("[data-story]")) {
       story.onclick = () => {

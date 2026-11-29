@@ -7,27 +7,27 @@
 <title>NVIDIA Historical · Market Intel Shares</title>
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
-<link rel="stylesheet" href="nvda-history.css?v=14">
+<link rel="stylesheet" href="nvda-history.css?v=16">
 <link rel="stylesheet" href="nvda-financial-focus.css?v=1">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
-<link rel="stylesheet" href="nvda-peer-lab.css?v=3">
+<link rel="stylesheet" href="nvda-peer-lab.css?v=4">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printtickers">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
-<script defer src="nvda-chart-controls.js?v=1"></script>
+<script defer src="nvda-chart-controls.js?v=2"></script>
 <script defer src="nvda-history-charts.js?v=12"></script>
 <script defer src="nvda-valuation.js?v=1"></script>
-<script defer src="nvda-logo-ranking.js?v=1"></script>
+<script defer src="nvda-logo-ranking.js?v=2"></script>
 <script defer src="nvda-peer-lab.js?v=20261128.shared-rankings"></script>
 <script defer src="nvda-full-print.js?v=4"></script>
 <script defer src="nvda-statement-print.js?v=6"></script>
 <script defer src="nvda-statement-comparisons.js?v=20261129.methods"></script>
-<script defer src="nvda-revenue-peer-history.js?v=10"></script>
+<script defer src="nvda-revenue-peer-history.js?v=12"></script>
 <script defer src="nvda-market-events.js?v=2"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
 <script defer src="nvda-market-event-prices.js?v=2"></script>
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
-<script defer src="nvda-history.js?v=20261129.layout"></script>
+<script defer src="nvda-history.js?v=20261129.statements"></script>
 <script defer src="nvda-financial-focus.js?v=1"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
@@ -77,71 +77,88 @@
       <div class="nv-statement-peer-tabs" role="group" aria-label="Financial history view">
         <button type="button" id="nv-fin-solo-toggle" aria-controls="nv-fin-solo" aria-pressed="true">NVIDIA history</button>
         <button type="button" id="nv-fin-peer-toggle" aria-controls="nv-fin-compare" aria-pressed="false">Compare competitors</button>
+        <button type="button" id="nv-fin-all-toggle" aria-controls="nv-fin-all" aria-pressed="false" disabled>Show all three</button>
       </div>
       <div class="nv-controls"><label>Period type<select id="nv-frequency"><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></label></div>
-    </div>
-    <div class="nv-metric-controls nv-fin-control-band" data-metric-controls>
+      <div class="nv-metric-controls nv-fin-control-band" id="nv-fin-metric-controls" data-metric-controls>
         <div class="nv-metric-tabs" data-metric-families role="group" aria-label="Financial metric categories"></div>
         <div class="nv-controls">
           <label hidden>Metric group<select data-metric-subgroup></select></label>
           <label>Metric<select id="nv-fin-metric"></select></label><button type="button" class="nv-layout-button" data-metric-next hidden>Next <span aria-hidden="true">→</span></button>
         </div>
       </div>
-    <div id="nv-fin-solo">
-      <div class="nv-panel-head"><div><h3 id="nv-fin-chart-title">Revenue history</h3><p id="nv-fin-detail" class="nv-muted"></p></div>
-        <div class="nv-controls"><label>View<select id="nv-fin-mode"></select></label></div>
-      </div>
-      <div class="nv-chart" id="nv-fin-chart"></div>
-    </div>
-    <div id="nv-fin-compare" hidden>
-      <div class="nv-controls nv-revenue-compare-controls">
+      <div class="nv-controls" id="nv-fin-solo-filters"><label>View<select id="nv-fin-mode"></select></label></div>
+      <div class="nv-controls nv-revenue-compare-controls" id="nv-fin-peer-filters" hidden>
         <label>NVIDIA period end<select id="nv-revenue-period"></select></label>
         <label><span id="nv-revenue-basis-label">Growth basis</span><select id="nv-revenue-growth-basis"><option value="YoY">Year over year</option><option value="QoQ">Quarter over quarter</option></select></label>
         <label>Chart range<select id="nv-revenue-range"><option value="8">Last 8 periods</option><option value="16">Last 16 periods</option><option value="99">All periods</option></select></label>
         <label>Peer set<select id="nv-revenue-peer-preset"></select></label>
       </div>
+    </div>
+    <div id="nv-fin-solo">
+      <div class="nv-panel-head"><div><h3 id="nv-fin-chart-title">Revenue history</h3><p id="nv-fin-detail" class="nv-muted"></p></div></div>
+      <div class="nv-chart" id="nv-fin-chart"></div>
+    </div>
+    <div id="nv-fin-all" class="nv-fin-all" aria-label="All three NVIDIA statements" role="region" hidden></div>
+    <template id="nv-fin-statement-template">
+      <article class="nv-panel nv-fin-statement" data-metric-controls>
+        <div class="nv-panel-head">
+          <div><h3 data-statement-title></h3><p class="nv-muted" data-statement-detail></p></div>
+          <div class="nv-controls">
+            <label>Metric group<select data-metric-subgroup></select></label>
+            <label>Metric<select data-statement-metric></select></label>
+            <label>View<select data-statement-mode></select></label>
+            <button type="button" class="nv-layout-button" data-metric-next hidden>Next <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class="nv-chart" data-statement-chart></div>
+      </article>
+    </template>
+    <div id="nv-fin-compare" hidden>
       <details class="nv-statement-peer-details">
         <summary>Choose individual peers <span id="nv-revenue-peer-count"></span></summary>
         <div class="nv-statement-peer-options" id="nv-revenue-peer-options"></div>
       </details>
-      <article class="nv-panel nv-revenue-peer-card lab-fin-rank-card" id="financial-peer-ranking" aria-labelledby="fin-rank-title">
-        <div class="nv-panel-head">
-          <div>
-            <h3 id="fin-rank-title">Company ranking</h3>
-            <p class="nv-muted" id="fin-rank-summary"></p>
-          </div>
-          <div class="nv-controls lab-rank-controls">
-            <label>Rank by<select id="fin-rank-mode">
-              <option value="actual">Actual USD</option>
-              <option value="QoQ">QoQ growth</option>
-              <option value="YoY">YoY growth</option>
-            </select></label>
-            <button type="button" class="nv-layout-button" id="fin-rank-next">Next <span aria-hidden="true">→</span></button>
-          </div>
-        </div>
-        <figure id="fin-rank-chart" class="lab-rank-figure" aria-labelledby="fin-rank-title" aria-describedby="fin-rank-summary">
-          <div id="fin-rank-chart-data" hidden>
-            <div class="lab-rank-direction"><span>Lower values</span><strong>Higher values →</strong></div>
-            <div class="lab-rank-stage">
-              <div class="lab-rank-guides" id="fin-rank-guides" aria-hidden="true"></div>
-              <span class="lab-rank-watermark" id="fin-rank-watermark" aria-hidden="true"></span>
-              <div class="lab-rank-window" id="fin-rank-window">
-                <div class="lab-rank-bars" id="fin-rank-bars" role="group" aria-label="Company financial ranking"></div>
-              </div>
-            </div>
-            <p class="lab-rank-overflow-note">Scroll sideways to see all companies.</p>
-          </div>
-          <p class="nv-muted" id="fin-rank-empty" hidden>No comparable values for this measure and period.</p>
-          <figcaption class="lab-rank-readout" id="fin-rank-readout" aria-live="polite" hidden></figcaption>
-        </figure>
-      </article>
       <div class="nv-revenue-peer-grid">
-        <article class="nv-panel nv-revenue-peer-card" aria-labelledby="nv-revenue-growth-title">
-          <div class="nv-panel-head"><h3 id="nv-revenue-growth-title">Revenue growth</h3></div>
-          <p class="nv-muted" id="nv-revenue-growth-detail"></p>
-          <div class="nv-statement-bar-body nv-revenue-growth-bars" id="nv-revenue-growth-bars" role="group" aria-label="Revenue growth by company"></div>
+        <article class="nv-panel nv-revenue-peer-card lab-fin-rank-card" id="financial-peer-ranking" aria-labelledby="fin-rank-title">
+          <div class="nv-panel-head">
+            <div>
+              <h3 id="fin-rank-title">Company ranking</h3>
+              <p class="nv-muted" id="fin-rank-summary"></p>
+            </div>
+            <div class="nv-controls lab-rank-controls">
+              <label>Rank by<select id="fin-rank-mode">
+                <option value="actual">Actual USD</option>
+                <option value="QoQ">QoQ growth</option>
+                <option value="YoY">YoY growth</option>
+              </select></label>
+              <button type="button" class="nv-layout-button" id="fin-rank-next">Next <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <figure id="fin-rank-chart" class="lab-rank-figure" aria-labelledby="fin-rank-title" aria-describedby="fin-rank-summary">
+            <div id="fin-rank-chart-data" hidden>
+              <div class="lab-rank-direction"><span>Lower values</span><strong>Higher values →</strong></div>
+              <div class="lab-rank-stage">
+                <div class="lab-rank-guides" id="fin-rank-guides" aria-hidden="true"></div>
+                <div class="lab-rank-watermark lab-fin-rank-watermark" aria-hidden="true">
+                  <span id="fin-rank-watermark"></span>
+                  <span id="fin-rank-filing-month"></span>
+                </div>
+                <div class="lab-rank-window" id="fin-rank-window">
+                  <div class="lab-rank-bars" id="fin-rank-bars" role="group" aria-label="Company financial ranking"></div>
+                </div>
+              </div>
+              <p class="lab-rank-overflow-note">Scroll sideways to see all companies.</p>
+            </div>
+            <p class="nv-muted" id="fin-rank-empty" hidden>No comparable values for this measure and period.</p>
+            <figcaption class="lab-rank-readout" id="fin-rank-readout" aria-live="polite" hidden></figcaption>
+          </figure>
         </article>
-        <article class="nv-panel nv-revenue-peer-card" aria-labelledby="nv-revenue-scale-title">
+        <div id="nv-revenue-splitter" class="nv-revenue-splitter" role="separator" tabindex="0"
+          aria-orientation="vertical" aria-label="Financial comparison column widths" aria-controls="financial-peer-ranking nv-revenue-growth-card"
+          aria-valuemin="35" aria-valuemax="65" aria-valuenow="55" aria-valuetext="Left column 55%"
+          title="Drag or use arrow keys to resize columns. Double-click or press Enter to reset."></div>
+        <article id="nv-revenue-scale-card" class="nv-panel nv-revenue-peer-card" aria-labelledby="nv-revenue-scale-title">
           <div class="nv-panel-head">
             <h3 id="nv-revenue-scale-title">Revenue scale and share</h3>
           </div>
@@ -150,13 +167,18 @@
           <p class="nv-muted" id="nv-revenue-coverage"></p>
           <div class="nv-chart nv-chart-small" id="nv-revenue-scale-chart"></div>
         </article>
-      </div>
-      <p class="nv-muted">Select a chart period to update the table, or choose a bar to find its filing row.</p>
-      <div id="nv-revenue-table-card">
-        <div class="nv-table-scroll nv-revenue-compare-table nv-statement-chart-table" tabindex="0" role="region" aria-label="Financial metric comparison figures" aria-describedby="nv-revenue-method">
-        <table class="nv-table nv-peer-table">
-          <thead><tr><th scope="col">Company</th><th scope="col">Filing period end</th><th scope="col" id="nv-revenue-amount-column">Revenue (USD)</th><th scope="col" id="nv-revenue-qoq-column">QoQ growth</th><th scope="col" id="nv-revenue-growth-column">YoY growth</th><th scope="col" id="nv-revenue-share-column">Share of selected revenue</th></tr></thead><tbody id="nv-revenue-rows"></tbody>
-        </table>
+        <article id="nv-revenue-growth-card" class="nv-panel nv-revenue-peer-card" aria-labelledby="nv-revenue-growth-title">
+          <div class="nv-panel-head"><h3 id="nv-revenue-growth-title">Revenue growth</h3></div>
+          <p class="nv-muted" id="nv-revenue-growth-detail"></p>
+          <div class="nv-statement-bar-body nv-revenue-growth-bars" id="nv-revenue-growth-bars" role="group" aria-label="Revenue growth by company"></div>
+        </article>
+        <div class="nv-panel nv-revenue-peer-card" id="nv-revenue-table-card">
+          <div class="nv-panel-head"><p class="nv-muted">Select a chart period to update the table, or choose a bar to find its filing row.</p></div>
+          <div class="nv-table-scroll nv-revenue-compare-table nv-statement-chart-table" tabindex="0" role="region" aria-label="Financial metric comparison figures" aria-describedby="nv-revenue-method">
+            <table class="nv-table nv-peer-table">
+              <thead><tr><th scope="col">Company</th><th scope="col">Filing period end</th><th scope="col" id="nv-revenue-amount-column">Revenue (USD)</th><th scope="col" id="nv-revenue-qoq-column">QoQ growth</th><th scope="col" id="nv-revenue-growth-column">YoY growth</th><th scope="col" id="nv-revenue-share-column">Share of selected revenue</th></tr></thead><tbody id="nv-revenue-rows"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
