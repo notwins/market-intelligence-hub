@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare GLD accumulator knock-out timing, break down your principal and model selling shares on delivery.">
+<title>GLD ETF Accumulator Beta 3 | Market Intelligence Hub</title>
+<link rel="icon" type="image/svg+xml" href="gld-accumulator-beta3-icon.svg">
+<link rel="stylesheet" href="accumulator-comparison.css?v=5">
+<link rel="stylesheet" href="accumulator-nvda-context.css?v=2">
+<link rel="stylesheet" href="accumulator-guide.css?v=1">
+<style>
+.quote-grids.gld-beta3-quote-grid{grid-template-columns:minmax(0,1fr)}.gld-beta3-evidence{margin-top:12px}.gld-beta3-evidence .metrics{margin:10px 0}.gld-beta3-evidence details{margin-top:10px}
+:root{color-scheme:light;--paper:#F2F6FA;--ink:#172A42;--muted:#4A5C6E;--line:#D8E2EB;--equity:#0E7490;--risk:#B91C1C;--teal:#306162;--soft:#E9F5F6;--lav:#665778;--ochre:#86602e;font:16px/1.5 "Inter",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.top{background:#fff;border-bottom:1px solid var(--line)}nav.wrap{display:flex;gap:11px;align-items:center;min-height:48px;font-size:.875rem}a{color:var(--equity);text-underline-offset:3px}nav a{text-decoration:none}nav span{color:#97a8ae}.hero{padding:36px 8px 28px;display:flex;align-items:center;justify-content:space-between;gap:28px}.hero h1{font-size:clamp(2.2rem,5.2vw,3.75rem);line-height:1.05;letter-spacing:-.055em;margin:4px 0 12px}.hero p{margin:0;max-width:710px;color:var(--muted);font-size:1.06rem}.hero .eyebrow{font-size:.74rem;font-weight:800;letter-spacing:.15em;color:var(--equity)}.hero-side{min-width:178px;border-left:3px solid #98b7bf;padding:4px 0 4px 20px;display:grid}.hero-side span,.hero-side small{color:var(--muted)}.hero-side strong{font-size:1.8rem;color:var(--equity);letter-spacing:-.04em}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px 25px;margin:0 0 15px;box-shadow:0 3px 12px #284c5b06;min-width:0}h2,h3,p{margin:0}h2{font-size:clamp(1.24rem,2.5vw,1.55rem);line-height:1.22;letter-spacing:-.033em}h3{font-size:1.06rem;line-height:1.32}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.heading p,.panel>p,.aftergrid p,.scenario p{color:var(--muted)}.heading p{margin-top:5px}.heading a{font-size:.875rem}.inputs,.editor{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;align-items:end}label{display:grid;gap:4px;font-size:.875rem;font-weight:650}input,select,button{font:inherit;color:inherit}input:not([type=checkbox]),select{width:100%;height:44px;border:1px solid #a3b7be;background:#fff;border-radius:7px;padding:7px 10px;font-size:1rem}button{border-radius:7px;border:1px solid #b8cbcf;background:#f7fafa;font-size:.875rem;font-weight:600;padding:6px 13px;cursor:pointer;min-height:34px}button:hover{background:#e3efef}button:disabled{opacity:.55;cursor:default}.primary,button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}.primary{min-height:44px}.primary:hover,button[aria-pressed=true]:hover{background:#125957}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #387fb8;outline-offset:2px}.inline,.legend,.chart-tools,.termstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.inline span,.small,.jump{color:var(--muted);font-size:.855rem}.actions,.quick,.jump{margin-top:12px}.termstrip{margin-top:16px;background:var(--soft);border-radius:9px;padding:10px 14px;gap:8px 21px}.termstrip b{color:#165955}.termstrip span{font-size:.92rem}details{margin-top:12px;color:var(--muted);font-size:.9rem}summary{cursor:pointer;font-weight:620;color:var(--ink)}details p{margin:8px 0;max-width:95ch}.editor{grid-template-columns:minmax(130px,200px) minmax(160px,245px) auto;justify-content:start}.chip{font-size:.8rem;border-radius:99px;background:#edf2f6;color:#455e70;padding:4px 10px;font-weight:650}.month-result,.formula{margin-top:13px!important;border-left:3px solid #8ab7ae;padding:6px 12px;background:#f4f8f7}.chart-tools{gap:12px 22px;align-items:end}.chart-tools select{width:137px}.check{display:flex;align-items:center;gap:7px;min-height:44px}.check input{width:17px;height:17px;accent-color:var(--teal)}.legend{font-size:.82rem;margin:12px 0;gap:8px 16px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend span:before{content:"";width:17px;border-top:3px solid}.hist:before{color:#617d93}.path:before{color:#0b7377}.strike:before{color:var(--ochre);border-top-style:dashed!important}.ko:before{color:var(--lav);border-top-style:dashed!important}.band:before{color:#c3dcdf;border-top-width:8px!important}.chartFrame{display:flex;background:#f9fbfc;border:1px solid #dbe5e8;border-radius:9px;overflow:hidden;min-width:0}.axis{width:54px;flex:0 0 54px;background:#f4f8f9;border-right:1px solid #d4e0e3;z-index:1}.axis svg,#plot svg{display:block}#plotScroll{flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#plot svg text,.axis svg text{font-family:inherit}#plot svg [data-month]{cursor:pointer}#plot svg [data-month]:focus{outline:2px solid var(--teal)}.jump button{font-size:.8rem;min-height:30px}.chartpanel>.small,.panel>.small{margin-top:11px}.tableScroll{overflow-x:auto;max-width:100%;border:1px solid #dce6e7;border-radius:9px}table{border-collapse:collapse;width:100%;font-size:.87rem;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #e0e8eb;white-space:nowrap}th{color:#4e6570;background:#f0f5f6;font-size:.785rem}th:first-child,td:first-child,th:nth-child(3),#rows td:nth-child(3){text-align:left}#library th:nth-child(3){text-align:right}tbody tr:last-child td{border-bottom:0}#rows tr.active td{background:#eaf5f1}#rows button{min-height:29px;padding:2px 8px}.sub{margin:19px 0 8px}.metrics,.scenario-grid,.aftergrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metrics article,.scenario,.aftergrid article{border:1px solid var(--line);padding:12px;border-radius:9px}.metrics article{background:#f6f9fa}.metrics span,.scenario small{display:block;color:var(--muted);font-size:.82rem}.metrics strong{font-size:clamp(1.05rem,2.25vw,1.65rem);letter-spacing:-.035em;overflow-wrap:anywhere}.scenario-grid,.aftergrid{grid-template-columns:repeat(3,minmax(0,1fr))}.scenario{display:flex;flex-direction:column;align-items:flex-start;gap:9px}.scenario .return{font-size:1.65rem;line-height:1.1;letter-spacing:-.03em;font-weight:700}.positive{color:#216858}.negative,.error{color:var(--risk)}.scenario p,.aftergrid p{font-size:.92rem}.scenario button{margin-top:auto}.aftergrid{margin-top:14px}.aftergrid p{margin-top:6px}.risk{margin-top:12px!important;padding:12px 14px;background:#faf2f1;border-radius:8px;color:#6f3f3b!important}.error{padding:10px 0}.formula{font-variant-numeric:tabular-nums}#library{margin-bottom:36px}[hidden]{display:none!important}
+@media(max-width:700px){.wrap{width:calc(100% - 20px)}.hero{padding:24px 4px 18px}.hero-side{display:none}.hero p{font-size:1rem}.panel{padding:16px 13px;border-radius:11px}.inputs{grid-template-columns:1fr 1fr;gap:10px}.inputs label:first-child{grid-column:1/-1}.editor{grid-template-columns:1fr 1.2fr}.editor .primary{grid-column:1/-1}.heading{align-items:flex-start}.metrics{grid-template-columns:1fr 1fr}.scenario-grid,.aftergrid{grid-template-columns:1fr}.scenario{display:grid;grid-template-columns:1fr auto;align-items:center}.scenario .return{justify-self:end}.scenario small,.scenario p{grid-column:1/-1}.scenario button{justify-self:start}.chart-tools{align-items:center;gap:6px 14px}.chart-tools .small{flex-basis:100%}.inline{gap:7px}.chartFrame{margin-left:-4px;margin-right:-4px}.axis{width:49px;flex-basis:49px}.heading a{white-space:nowrap}}
+#library{margin-bottom:15px;scroll-margin-top:12px}
+#library .quote-grids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#library .quote-issuer{border-top:3px solid var(--teal);padding-top:12px;min-width:0}
+#library .quote-issuer.sn{border-color:var(--ink)}
+#library .quote-issuer h3{font-size:1.12rem}
+#library .pricing-note,#library .quote-grid-note{font-size:.875rem;color:var(--muted);margin:.35rem 0 .65rem}
+#library .quote-term{font-size:.96rem;margin:1rem 0 .35rem}
+#library .priceMatrix{table-layout:fixed}
+#library .priceMatrix th,#library .priceMatrix td{text-align:center;white-space:normal;padding:6px 4px}
+#library .priceMatrix thead th{line-height:1.2;font-weight:700}
+#library .priceMatrix thead small{display:block;margin-top:3px;font-size:.76rem;line-height:1.1;font-weight:500}
+#library .priceMatrix tbody th{background:#fff;color:var(--ink)}
+#library .unquoted{display:inline-block;font-size:.76rem;color:var(--muted)}
+#library .strike-button{width:100%;max-width:112px;min-height:40px;padding:.3rem .1rem;font-variant-numeric:tabular-nums;font-weight:700;font-size:.92rem}
+#library .strike-button[aria-pressed=true]::after{content:" ✓";font-size:.8em}
+#library .quote-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:.65rem .85rem;margin:.75rem 0;background:var(--soft);border-radius:8px}
+#library .quote-actions a{font-weight:650}
+#pricingStatus{color:var(--teal);font-weight:650}
+#compare .report-actions{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+#chartTitle{scroll-margin-top:14px}
+@media(max-width:800px){#library .quote-grids{grid-template-columns:1fr}#library .quote-actions{position:sticky;top:0;z-index:3;gap:5px 12px;box-shadow:0 1px 0 var(--line)}#library .quote-actions a{font-size:.85rem}}
+:is(#plot,#overviewPlot) svg [data-price-handle]{touch-action:none;cursor:ns-resize;outline:none}
+:is(#plot,#overviewPlot) svg [data-price-handle]:focus-visible .handle-hit{stroke:#172a42;stroke-width:2;stroke-dasharray:3 2}
+:is(#plot,#overviewPlot) svg [data-price-handle] text{pointer-events:none}
+.month-editor{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.month-editor .heading{margin-bottom:9px}
+#rows tr.ko-row td.event-cell,#rows tr.ko-row td:first-child{background:#eee9f6;color:#4a3267;font-weight:700}
+#rows tr td.refund-cell{background:#e2f3eb;color:#185b42;font-weight:700}
+#rows tr.maturity-row td.event-cell{font-weight:700}
+:is(#movements,#overview) button.ledger-figure{display:inline-block;min-height:0;min-width:0;padding:4px 2px;border:0;border-radius:3px;background:transparent;color:inherit;font:inherit;text-decoration:underline dotted;text-underline-offset:3px;white-space:nowrap}
+:is(#movements,#overview) button.ledger-figure:hover,:is(#movements,#overview) button.ledger-figure:focus-visible{background:#e4efef}
+.scenario.best-path{border-top:3px solid #25664f}
+.scenario.worst-path{border-top:3px solid #9d3b39}
+.scenario .rank{font-size:.77rem;font-weight:700;color:#345952;display:block}
+.scenario.worst-path .rank{color:#932f2f}
+.scenario .scenario-profit{display:block;font-weight:700}
+.hero .section-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:14px}
+.section-links a{display:inline-flex;align-items:center;min-height:32px;font-size:.9rem;font-weight:650}
+.quote-case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:1rem 0 0;padding:.85rem 0;border-block:1px solid var(--line)}
+.quote-case article{padding:0 1rem;border-left:1px solid var(--line)}
+.quote-case article:first-child{border-left:0;padding-left:0}
+.quote-case h3{font-size:.875rem;color:var(--muted)}
+.quote-case strong{display:block;margin:.12rem 0;font-size:1.28rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.quote-case p,.scenario .direct-case{font-size:.875rem;color:var(--muted)}
+.scenario .direct-case{border-top:1px solid var(--line);padding-top:.5rem;align-self:stretch}
+@media(max-width:700px){
+ .quote-case{grid-template-columns:1fr;gap:.65rem}
+ .quote-case article,.quote-case article:first-child{padding:0;border:0}
+ .quote-case article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:baseline}
+ .quote-case strong{margin:0;font-size:1.04rem}
+ .quote-case p{grid-column:1/-1}
+ .hero .section-links{gap:1px 14px;margin-top:8px}
+}
+
+#overview .heading{margin-bottom:5px}
+#overview .scenario-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,350px);gap:12px 24px;align-items:start}
+#client-sheet{padding:12px 14px;background:var(--beta-subtle);border:1px solid var(--line);border-radius:9px;scroll-margin-top:110px}
+#client-sheet .report-actions{margin-top:7px;gap:7px}
+#client-sheet .report-actions button{min-height:40px}
+#client-sheet .small{margin-top:5px}
+#sheet-status:empty{margin:0}
+@media(max-width:920px){#overview .scenario-header{grid-template-columns:1fr}}
+#overview .legend{margin:4px 0 7px}
+#overview .legend .hist::before{border-color:#6D28D9}
+#overviewHistoryNote{margin:6px 0}
+#overviewScroll{flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+#overviewPlot svg{display:block}
+#overview .tableScroll{margin:6px 0}
+#overview .quick{margin:5px 0}
+#overview .quick button{padding:4px 9px}
+@media(max-width:700px){#overview .tableScroll{max-height:34vh}#overview th{position:sticky;top:0}#overview th{white-space:normal;line-height:1.15}#overview .tableScroll table{min-width:35rem}}
+#overview th,#overview td{padding:4px 7px;text-align:right}
+#overview th:first-child,#overview td:first-child{text-align:left}
+#overview h3{margin:14px 0 3px}
+#overview .ko-row td:first-child{background:#eee9f6;color:#4a3267;font-weight:700}
+#overview td.refund-cell{background:#e2f3eb;color:#185b42}
+#overview tr.active td:first-child{box-shadow:inset 3px 0 var(--teal)}
+#notes-and-terms{scroll-margin-top:1rem}
+#notes-and-terms h2{margin-bottom:1rem}
+#notes-and-terms details{border-top:1px solid var(--line);margin:0;padding:.6rem 0;font-size:1rem;color:var(--ink)}
+#notes-and-terms summary{cursor:pointer;font-weight:650;padding:.18rem 0}
+#notes-and-terms p{max-width:80ch;margin:.6rem 0;line-height:1.6;font-size:1rem;color:var(--ink)}
+#notes-and-terms p:empty{display:none}
+#notes-and-terms h3{margin:1rem 0 .35rem}
+#marketStatus,#overviewTerms,#overviewHistoryNote,#saleBasis,#chartTerms,#graphSource,#chartNote,#historyStamp,#exitValue,#library .pricing-note,.quote-case p{font-size:.9375rem;color:var(--ink)}
+</style>
+<link rel="stylesheet" href="accumulator-beta.css?v=20261127-sale-pnl">
+<link rel="stylesheet" href="accumulator-nvda-chart.css?v=20261127-sale-pnl">
+<link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261127-scenario-highlights">
+<link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
+<link rel="stylesheet" href="../tool-editions.css?v=1">
+</head>
+<body data-accumulator-asset="GLD" data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
+<div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="gold-charts.html">Gold History</a><span>/</span><b aria-current="page">GLD Beta 3</b></nav></div>
+<main class="wrap">
+<header class="hero tool-cover"><div><p class="eyebrow">GOLD ETF STRUCTURED NOTES</p><h1><img class="beta-page-icon" src="gld-accumulator-beta3-icon.svg" width="42" height="42" alt="">GLD ETF Accumulator <span class="beta-version">Beta 3</span></h1><p>Would you buy GLD shares at a discount to their starting price? A GLD accumulator fixes that buying price. You commit to the purchases even through a fall, while a rally can end them early.</p><nav class="section-links" aria-label="Simulator sections"><a href="#setup">Pricing &amp; capital</a><a href="#library">Choose quotes</a><a href="#compare">KO comparison</a><a href="#chartTitle">Edit price path</a><a href="#delivery-sales-title">Sell on delivery</a><a href="#nvda-stress-context">Downside evidence</a><a href="#client-sheet">Client PDF</a><a href="#notes-and-terms">Notes &amp; terms</a></nav></div><div class="hero-side"><span>Underlying</span><strong>GLD</strong><small>SPDR Gold Shares · NYSE Arca · USD</small></div><div class="tool-plate" aria-hidden="true"></div></header>
+<div class="beta-display" aria-label="Accumulator display and export">
+  <div class="beta-styles" role="group" aria-label="Page colour style">
+    <span class="beta-style-label" aria-hidden="true">Page style</span>
+    <button type="button" data-beta-style="harbour" aria-pressed="true" title="Navy, teal and amber">Harbour</button>
+    <button type="button" data-beta-style="sage" aria-pressed="false" title="Moss, indigo and terracotta">Sage</button>
+    <button type="button" data-beta-style="plum" aria-pressed="false" title="Plum, jade and copper">Plum</button>
+  </div>
+  <button type="button" class="primary" id="beta-quick-open" aria-haspopup="dialog" disabled>Quick PDF</button>
+</div>
+<section class="panel" aria-labelledby="setup"><div class="heading"><h2 id="setup">Pricing &amp; capital</h2><a href="#accumulator-guide">How to use</a></div>
+<div class="inputs"><label>Indicative structure<select id="quote"></select></label><label>Starting price · USD<input id="spot" type="number" placeholder="Dated GLD close" min="0.01" max="100000" step="0.01" required></label><label>Target budget · USD<input id="capital" type="number" value="300000" min="0.01" max="1000000000" step="0.01" required></label></div>
+<div class="inline actions"><button type="button" id="close">Use dated GLD close</button><button id="reset">Restore $100 example</button><button type="button" id="beta-setups-open" aria-haspopup="dialog">Saved setups</button><span id="marketStatus" class="small" role="status"></span></div>
+<p id="beta-setup-loaded" class="small" role="status"></p>
+<div class="quote-case" id="quote-case" role="group" aria-label="Economics of the selected quote" hidden>
+  <article><h3>Saving per share at the start</h3><strong id="case-saving"></strong><p id="case-saving-note"></p></article>
+  <article><h3>If GLD finishes flat</h3><strong id="case-flat"></strong><p id="case-flat-note"></p></article>
+  <article><h3>Refund on the rally path</h3><strong id="case-refund"></strong><p id="case-refund-note"></p></article>
+</div>
+<div id="termStrip" class="termstrip"></div>
+<p id="setupError" class="small" role="status">Loading GLD pricing and daily closes…</p></section>
+<section class="panel" id="overview" aria-labelledby="overviewTitle">
+<div class="scenario-header">
+<div>
+<div class="heading"><div><h2 id="overviewTitle">Price path, share purchases &amp; P&amp;L</h2><p class="small" id="overviewTerms"></p></div></div>
+<div class="inline quick" id="overviewPaths" aria-label="Simulate a price path" hidden></div>
+<div class="nvda-overlay-controls" id="overview-overlays" role="group" aria-label="GLD chart overlays" hidden>
+<label class="check"><input type="checkbox" data-nvda-overlay="prices" checked>Past GLD prices</label>
+<label class="check"><input type="checkbox" data-nvda-overlay="sma50">50-day moving average</label>
+<label class="check"><input type="checkbox" data-nvda-overlay="sma200">200-day moving average</label>
+
+</div>
+</div>
+<aside id="client-sheet" aria-labelledby="clientSheetTitle" data-scenario-export>
+<h3 id="clientSheetTitle">Client pricing &amp; payoff sheet</h3>
+<div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing" aria-label="Download 1-page PDF" disabled>1-page PDF</button><button type="button" id="sheet-research" aria-label="Download 2-page PDF with GLD history" disabled>2-page PDF</button></div>
+<p class="small" id="sheet-selection">Both include this scenario. The second page adds GLD price history and downside evidence.</p>
+<p class="small" id="sheet-status" role="status"></p>
+</aside>
+</div>
+<div id="overview-scenario" hidden>
+<div class="legend"><span class="hist">Historical GLD close</span><span class="path">Simulated GLD · drag a monthly dot</span><span class="strike">Strike</span><span class="ko">Knock-out</span><span class="after-ko" id="overviewAfterKo" hidden>After KO · purchases ended</span><span class="nvda-target-key" data-nvda-legend="sma50" hidden>50-day average</span><span class="nvda-earnings-key" data-nvda-legend="sma200" hidden>200-day average</span></div>
+<div class="beta-chart-capital">
+<div class="chartFrame"><div class="axis" id="overviewAxis" aria-hidden="true"></div><div id="overviewScroll" tabindex="0" aria-label="Historical and simulated GLD prices. Scroll horizontally to explore." aria-describedby="overviewHistoryNote"><div id="overviewPlot"></div></div></div>
+<aside class="monthly-cash" aria-labelledby="monthly-cash-title">
+  <h3 id="monthly-cash-title">Where capital goes</h3>
+  <div class="monthly-cash-bar" aria-hidden="true"><span></span><span></span></div>
+  <dl class="monthly-cash-totals">
+    <div><dt>Shares at cost</dt><dd id="monthly-cash-spent"></dd></div>
+    <div><dt>Cash returned</dt><dd id="monthly-cash-refund"></dd></div>
+  </dl>
+  <div id="monthly-cash-tranches" class="monthly-cash-tranches"></div>
+</aside>
+</div>
+<p class="beta-ko-summary" id="overviewKoSummary" role="status" hidden></p>
+<p class="small" data-nvda-overlay-status role="status" hidden></p>
+<div class="beta-overview-grid">
+<div class="beta-exit-summary" role="group" aria-labelledby="endingMonth">
+  <h3 id="endingMonth">Exit summary</h3>
+  <div class="metrics" id="summary">
+    <article><span>Total shares bought</span><strong id="overview-total-shares"></strong></article>
+    <article><span>Exit value</span><strong id="overview-exit-value"></strong></article>
+    <article><span>Cost value</span><strong id="overview-cost-value"></strong></article>
+    <article><span>Cash refunded</span><strong id="overview-cash-refunded"></strong></article>
+    <article><span id="overview-pnl-label"></span><strong id="overview-pnl"></strong><small class="chart-sale-basis" id="overview-pnl-basis"></small></article>
+    <article id="chart-sale-pnl" aria-live="polite" aria-atomic="true"><span>P&amp;L if sold at chart price</span><strong>—</strong><small class="chart-sale-basis"></small></article>
+  </div>
+</div>
+<section class="delivery-sales" aria-labelledby="delivery-sales-title">
+  <h3 id="delivery-sales-title">Sell shares on delivery</h3>
+  <p class="small">Choose any delivery before KO or maturity to sell those shares. The default sale price is that month’s modelled close. Sale proceeds are held in cash.</p>
+  <p class="small" id="delivery-sales-empty" hidden></p>
+  <div class="tableScroll" id="delivery-sales-table" tabindex="0" aria-label="Early sale choices and prices by delivery month">
+    <table><thead><tr><th scope="col">Delivery</th><th scope="col">Shares</th><th scope="col">Sell</th><th scope="col">Sale price · USD</th></tr></thead><tbody id="delivery-sales-rows"></tbody></table>
+  </div>
+  <p class="small" id="delivery-sales-status" role="status"></p>
+</section>
+</div>
+<div class="tableScroll beta-share-ledger" tabindex="0" aria-label="Monthly share purchases, sales and cumulative profit or loss"><table><thead><tr><th>Month / event</th><th>GLD · USD</th><th>Shares bought</th><th>Total shares bought</th><th data-beta-column="shares-sold">Shares sold</th><th data-beta-column="sale-cash">Cash received from sales · USD</th><th data-beta-column="shares-held">Shares still held</th><th data-beta-column="4">Cash needed for shares · USD</th><th data-beta-column="5">Cash refunded · USD</th><th data-beta-column="6">Total value · USD</th><th data-beta-column="7">P&amp;L · USD</th></tr></thead><tbody id="overviewRows"></tbody></table></div>
+<div class="beta-sale-range">
+<h3>What if you sell at a different price at exit?</h3>
+<div id="beta-sale-sensitivity" class="tableScroll" tabindex="0" aria-label="Alternative exit prices for shares held until exit"><table><thead><tr><th>GLD sale price</th><th>Shares sold at exit</th><th>Market value at exit</th><th id="beta-early-proceeds" hidden>Earlier sale proceeds</th><th>Share profit / loss</th><th>Cash refunded</th><th>Total value</th><th>Total P&amp;L</th></tr></thead><tbody id="saleRange"></tbody></table></div>
+</div>
+</div>
+</section>
+<section class="panel" id="library" aria-labelledby="pricingTitle">
+<div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p><strong id="quote-dates">Indicative quotes</strong></p><p>A lower strike buys shares more cheaply. The guarantee sets your minimum purchases even if the note ends early. Compare that commitment alongside the discount. Your invested capital is at risk.</p></div></div>
+<div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
+<div class="quote-grids gld-beta3-quote-grid">
+<section class="quote-issuer sn" aria-labelledby="snTitle"><h3 id="snTitle">Saved GLD quotes</h3><p class="pricing-note" id="gld-quote-metadata"></p><div id="snQuotes"></div><div id="quotesTable"></div></section>
+</div>
+</section>
+<section class="panel" id="compare" aria-label="Compare GLD quotes"><div id="sn-comparison"></div>
+<div class="report-actions inline"><button type="button" id="generate-report" class="primary">Download scenario PDF</button><span id="report-status" role="status"></span></div></section>
+<section class="panel" id="accumulator-guide" aria-label="Step-by-step guide"><details><summary>Step-by-step guide</summary><ol><li>Check the dated GLD close and enter your target budget.</li><li>Choose strikes to compare. Check the length of the note, its knock-out price, and its minimum purchase period.</li><li>Load a scenario or drag a monthly price dot. Watch how many shares you buy and how much cash is refunded.</li><li>Open the workings for any payout or download the scenario PDF.</li></ol></details></section>
+<div id="sim" hidden>
+<section class="panel chartpanel" aria-labelledby="chartTitle"><div class="heading"><div><h2 id="chartTitle" tabindex="-1">Price path &amp; share purchases</h2><p>Drag a monthly dot above the knock-out line to see when purchases stop. Pull it below strike to see what buying at the fixed price costs during a fall.</p><p id="chartTerms" class="small"></p><p id="graphSource" class="small" role="status"></p></div></div>
+<div class="chart-tools"><label>GLD history<select id="years"><option value="0">Hide history</option><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option><option value="10">10 years</option><option value="20">20 years</option></select></label><label class="check"><input type="checkbox" id="band" checked>Show 80% probability cone</label><span id="historyStamp" class="small"></span></div>
+<div class="nvda-overlay-controls" role="group" aria-label="GLD chart overlays">
+<label class="check"><input type="checkbox" data-nvda-overlay="sma50">50-day moving average</label>
+<label class="check"><input type="checkbox" data-nvda-overlay="sma200">200-day moving average</label>
+
+</div>
+<div class="legend"><span class="hist">Historical close</span><span class="path">Simulated price</span><span class="strike">Strike</span><span class="ko">Knock-out</span><span class="after-ko" id="chartAfterKo" hidden>After KO · purchases ended</span><span class="band" id="bandLegend" hidden>10th–90th percentiles</span><span class="nvda-target-key" data-nvda-legend="sma50" hidden>50-day average</span><span class="nvda-earnings-key" data-nvda-legend="sma200" hidden>200-day average</span></div>
+<div class="chartFrame"><div class="axis" id="axis" aria-hidden="true"></div><div id="plotScroll" tabindex="0" aria-label="Price chart. Scroll horizontally to explore history and future months"><div id="plot"></div></div></div>
+<p class="beta-ko-summary" id="chartKoSummary" role="status" hidden></p>
+<div class="inline jump"><span>Jump to</span><button data-jump="history">History</button><button data-jump="start">Trade start</button><button data-jump="end" id="endJump">Month 12</button></div>
+<p class="small" id="chartNote"></p>
+<p class="small" data-nvda-overlay-status role="status" hidden></p>
+<div class="month-editor" role="group" aria-labelledby="edit"><div class="heading"><h3 id="edit">Simulate a monthly price</h3><span id="pathName" class="chip"></span></div>
+<form id="editForm" class="editor"><label>Month to edit<select id="month"></select></label><label>Simulated GLD price · USD<input id="price" type="number" min="0" max="1000000" step="0.01" required></label><button class="primary" type="submit">Apply price</button></form>
+<div class="inline quick"><span>Set this month to</span><button data-price="down">10% below strike</button><button data-price="strike">Strike</button><button data-price="ko">Knock-out</button></div>
+<details id="overrideDetails"><summary>Set a single trading-day close</summary>
+<p>Use a price spike to test a knock-out between two month ends. Every other daily close follows the original path. Loading a preset or another quote clears the override.</p>
+<form id="dayForm" class="editor"><label>Trading day<input type="number" id="dayIndex" min="1" max="251" step="1" value="10" required></label><label>Daily close · USD<input type="number" id="dayPrice" min="0" max="1000000" step="0.01" required></label><button type="submit" class="primary">Apply daily close</button></form>
+<div class="inline quick"><button type="button" id="clearDay" disabled>Clear override</button><span id="dayStatus" role="status"></span></div></details>
+<div class="inline quick" id="quickPaths" aria-label="Quick scenario prices"></div>
+<div id="monthResult" class="month-result" aria-live="polite"></div></div>
+</section>
+<section class="panel" aria-labelledby="ledger"><div class="heading"><div><h2 id="ledger">Capital &amp; share movements</h2><p>See how much of your payment goes into shares and how much comes back as unspent cash. The highlighted knock-out month gives the trigger day and price. Tinted refund cells show capital returned. Tap any amount for the calculation.</p></div></div>
+<div class="tableScroll" tabindex="0" aria-label="Monthly capital and share movements"><table id="movements"><thead><tr><th>Month</th><th>Month-end<br>price · USD</th><th>Event</th><th>Shares<br>bought</th><th>Capital<br>used · USD</th><th>Cash refunded<br>USD</th><th data-beta-column="shares-sold">Shares sold</th><th data-beta-column="6">Share sale<br>proceeds · USD</th><th data-beta-column="7">Capital left<br>in note · USD</th><th data-beta-column="8">Shares still<br>held</th><th data-beta-column="9">Refunded<br>to date · USD</th><th data-beta-column="10">Holdings<a href="#holdings-note" aria-label="How holdings are valued"><sup>1</sup></a><br>USD</th><th data-beta-column="11">Total shares<br>bought</th><th data-beta-column="12">P&amp;L<br>USD</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section class="panel" aria-labelledby="scenario-returns"><div class="heading"><div><h2 id="scenario-returns">Three scenarios to try</h2><p>Compare the note with buying whole GLD shares at the start and keeping the change in cash. Both use the same payment and assume a sale at the same knock-out or maturity close.</p></div></div><div class="scenario-grid" id="scenarios"></div></section>
+<section id="nvda-stress-context" class="panel" aria-label="GLD historical declines and test sale price" data-stress-price-evidence></section>
+
+</div>
+<section class="panel" aria-labelledby="after"><div class="heading"><h2 id="after">If you receive shares below strike</h2></div><p>Your purchase price is the strike. After delivery you own GLD shares. The price can recover or fall further. Decide how much stock you want to keep and what sale price you would accept.</p><div class="aftergrid"><article><h3>Keep the shares</h3><p>You retain the full effect of later price moves. A fall below the strike is a loss at today’s valuation, even if you continue to hold.</p></article><article><h3>Write a covered call</h3><p>A call premium can offset part of the loss. You keep the stock downside and may have to sell at the call strike if assigned, giving up a larger rebound on those shares.</p></article><article><h3>Consider a decumulator</h3><p>A separate sale note can sell share-equivalent quantities at an agreed price over time. You may sell below a rising market. Check funding, remaining exposure and issuer risk.</p></article></div><p class="risk"><strong>Capital is at risk.</strong> If the normal note runs to maturity, the investor purchases the full scheduled share quantity. A falling share price reduces its value, and worthless shares can mean losing the amount invested in them. Issuer default can cause a total loss. Early exit can return less than the capital committed.</p></section>
+<section class="panel" id="pricing-archive"><h2>Pricing archive</h2><details><summary id="gld-archive-stamp">Saved GLD indicative pricing</summary><p><a href="../data/metals/gld-accumulator-pricing.json" download>Download the dated GLD quote sheet</a></p></details></section>
+<section class="panel" id="notes-and-terms" aria-labelledby="notesTitle">
+<h2 id="notesTitle">Notes, assumptions &amp; sources</h2>
+<details id="beta-overview-notes" hidden><summary>Overview calculations and chart sources</summary>
+<p>Overview cards show whole shares and rounded dollars. The calculations use exact cents. Displayed rounded amounts can differ by a dollar when added.</p>
+<p id="monthly-cash-reconcile"></p><p id="monthly-cash-rounding" hidden></p><p id="monthly-cash-timing" hidden></p>
+<p id="saleBasis"></p><p id="valuation"></p><p id="exitValue"></p>
+<p id="delivery-sales-scope" hidden>Sale cash enters the ledger in the month you sell. The ledger values unsold shares at each month’s close and assumes the remaining shares sell at KO or maturity.</p>
+<p id="overviewHistoryNote"></p>
+<details class="nvda-overlay-details" id="nvda-overlay-details" hidden><summary>Chart overlay dates and sources</summary><div></div></details>
+</details>
+<details><summary>Indicative strikes and guarantee periods</summary>
+<p>Strike and KO are percentages of the trade-day price. A 95% strike buys each delivered share at a 5% discount to the trade-day reference price.</p>
+<p>GLD quotes state the guarantee in months. Scenario dates are estimated from the quoted number of trading observations.</p>
+</details>
+<details><summary>How share sizing and daily knock-out work</summary>
+<p id="sizingDetail"></p>
+<p>Round the purchase strike to cents. Divide the target budget by the strike and the number of trading observations, then round to the nearest whole daily share. Daily shares × strike × trading observations gives the cash commitment. Round that commitment up to the next whole dollar for the payment. This can put the payment a little above or below the target.</p>
+<p>A normal accumulator buys the full scheduled quantity while active, including when GLD trades above the purchase strike. The purchase price stays at the strike. The chart joins your month-end prices with evenly spaced daily closes and checks every trading day. A daily close at or above the knock-out level ends accumulation, subject to the minimum period.</p>
+<p>For an early knock-out, the model counts all guaranteed shares and refunds unused cash. After the minimum, purchases through the trading day before knock-out count. The same whole-share lot accrues at each eligible daily fixing. The default exit assumes the shares sell at the knock-out close or, if there is no knock-out, at the maturity close. Actual fixing schedules, share allocation and settlement dates follow the final terms.</p></details>
+<details><summary>Holdings, cash refunds and P&amp;L</summary>
+<p>All amounts in USD. At exit, total P&amp;L equals proceeds from all share sales plus cash refunded, less the actual payment. The refund returns unused capital and counts once.</p>
+<p id="holdings-note">Holdings value includes shares still held at the month-end price, sale proceeds and refunds received to date, and capital still in the note at face value. Cash and simulated prices display to the nearest dollar. P&amp;L and percentage returns round down. Tap a figure for the underlying calculation. An early unwind can have a different value.</p>
+</details>
+<details><summary>Probability cone</summary><p id="method"></p><p>The shaded range is a model interval for the share price at each future month. It assumes independent normal log returns and a flat median price. It does not estimate the chance of a knock-out or a positive note return. Large gaps, volatility changes and unusual returns can put actual prices outside the cone.</p></details>
+<details><summary>Comparing payouts and reinvestment scenarios</summary>
+<div id="comparison-method-notes"></div></details>
+<details><summary>GLD prices and historical assumptions</summary><p>The history, trailing volatility and moving averages use daily GLD exchange closes from Gold History. Moving averages are in USD per GLD share. The two series use 50 and 200 recorded sessions respectively.</p><p><a href="gold-charts.html">Gold History</a> · <a href="../data/metals/gld.csv" download>Download daily GLD closes</a></p></details>
+<h3>Scenario limits and further reading</h3>
+<p>Scenarios are educational and use USD. Actual sale prices can differ. Examples exclude dividends, interest, taxes and trading costs. Reference levels can change before a trade.</p>
+<p><a href="gold-charts.html">GLD price history</a> · <a href="https://www.moneysense.gov.sg/investments/understanding-structured-notes/">MoneySense on structured notes</a> · <a href="https://www.optionseducation.org/strategies/all-strategies/covered-call-buy-write">OIC on covered calls</a>.</p>
+</section>
+</main>
+<script src="gld-beta3-market.js?v=20261130.beta3"></script>
+<script src="accumulator-format.js?v=2"></script>
+<script src="accumulator-nvda-chart.js?v=20261127-sale-pnl"></script>
+<script src="accumulator-benchmark.js?v=1"></script>
+<script src="accumulator-beta-model.js?v=20261126-ko"></script>
+<script src="accumulator-beta-ledger-workings.js?v=20261130.beta3"></script>
+<script src="accumulator-beta.js?v=20261127-overview-pdf"></script>
+<script src="accumulator-beta-saved-setups.js?v=20261130.beta3"></script>
+<script src="accumulator-beta-table-view.js?v=20261127-saved-setups"></script>
+<script src="gld-quote-comparison-model.js?v=20261129.beta2"></script>
+<script>
+(async () => {
+'use strict';
+const {table: gldPricing, daily: dailyCloses, pricing: sheet}=await GldBeta3Market.load();
+const Accumulator = (() => {
+  const pricingTables = [gldPricing];
+  const quoteId = (table, row, minimum) => [table.id, row.months, row.ko, minimum].join('-');
+  const tableQuotes = pricingTables.flatMap(table =>
+    table.rows.flatMap(row => (row.guarantees || table.guarantees).flatMap((minimum, column) => {
+      const strike = row.strikes[column];
+      return strike === null ? [] : [{
+        id:quoteId(table,row,minimum), product:table.label, asOf:table.asOf, months:row.months, days:row.days,
+        label:'Normal', sizing:'daily', strike, ko:row.ko, multiple:1, minimum,
+        knownMonthEnds:table.guaranteeDays?.[row.months] || [], guaranteedDays:table.guaranteeDays?.[row.months]?.[column] ?? null
+      }];
+    }))
+  );
+  function indicationDates(quotes){
+    const dates=[...new Set(quotes.map(q=>q.asOf))];
+    const label=date=>date ? new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z')) : 'date unavailable';
+    if(dates.length===1)return label(dates[0]);
+    return [...new Set(quotes.map(q=>(q.product||q.label)+' '+label(q.asOf)))].join(' / ');
+  }
+  const earlierQuotes = [];
+  const quotes = [...tableQuotes, ...earlierQuotes];
+  const scenarios = [
+    {id:'recover', name:'Dip, then recover', prices:[90,75,90,94,96,98,95,97,99,100,101,100]},
+    {id:'rally', name:'Rally & knock-out', prices:[110,135,130,128,127,125,130,135,137,138,139,140]},
+    {id:'fall', name:'Sustained decline', prices:[95,88,82,78,74,72,70,68,65,62,60,55]}
+  ];
+  const precision = n => Number(n.toFixed(6));
+  const scale = (prices,spot) => prices.map(p=>precision(spot*p/100));
+  const {terms,simulate}=window.AccumulatorModel;
+  function history(monthly,daily){
+    const byMonth=new Map();
+    [...monthly,...daily].forEach(p=>{
+      const key=p[0].slice(0,7),prev=byMonth.get(key);
+      if(!prev||prev[0]<=p[0]) byMonth.set(key,p);
+    });
+    const ordered=[...byMonth.values()].sort((a,b)=>a[0].localeCompare(b[0]));
+    const recent=daily.slice(-253),returns=[];
+    for(let i=1;i<recent.length;i++){
+      const gap=Date.parse(recent[i][0])-Date.parse(recent[i-1][0]);
+      if(gap>0&&gap<=7*86400000) returns.push(Math.log(recent[i][1]/recent[i-1][1]));
+    }
+    const mean=returns.reduce((a,b)=>a+b,0)/returns.length;
+    const variance=returns.reduce((a,b)=>a+(b-mean)**2,0)/(returns.length-1);
+    const vol=returns.length>=60?Math.sqrt(252*variance):null;
+    return {ordered,daily,latest:daily[daily.length-1],vol,volStart:recent[0]?.[0] || null,sessions:returns.length};
+  }
+  function cone(spot,vol,month){
+    const step=1.2815515655446004*vol*Math.sqrt(month/12);
+    return [spot*Math.exp(-step),spot*Math.exp(step)];
+  }
+  return {quotes,earlierQuotes,pricingTables,quoteId,indicationDates,scenarios,scale,terms,simulate,history,cone,precision};
+})();
+window.Accumulator=Accumulator;
+const A=Accumulator, el=id=>document.getElementById(id);
+const fmt=window.AccumulatorFormat;
+const nvdaChart=window.AccumulatorNvdaChart;
+const nvdaContext=GldBeta3Market.mount(dailyCloses,drawChart);
+const dollars=fmt.money, exact=fmt.price, percent=fmt.signedRate;
+const count={format:fmt.shares};
+const tagged=(tag,content)=>'<'+tag+'>'+content+'</'+tag+'>';
+const chosen=()=>A.quotes.find(q=>q.id===el('quote').value);
+const market=A.history([],dailyCloses), origin='Gold History daily close';
+let stressContext=null,usingDatedSpot=true,previousInputs='';
+const chartScales=new Map();
+let drag=null;
+window.AccumulatorMarket={getState:()=>({...market,source:origin}),getStressContext:()=>stressContext,getBosArchive:()=>Promise.resolve(null)};
+let ratios=A.scenarios[0].prices.slice(), preset='recover', month=1, spot,capital;
+let simulation=null,tradeX=0,unit=60,dailyOverride=null,comparisonPath=null,sourceNotice='',scenarioResults=[];
+function updateClientSheet(){
+  el('sheet-selection').textContent=simulation
+    ? 'Both include this scenario. The second page adds GLD price history and downside evidence.'
+    : 'Enter a valid starting price and budget under Pricing & capital to prepare the sheet.';
+  el('sheet-pricing').disabled=el('sheet-research').disabled=!simulation;
+  el('overviewPaths').hidden=el('overview-overlays').hidden=el('overview-scenario').hidden=!simulation;
+  if(!simulation) el('overviewTerms').textContent='';
+  if(!el('client-sheet').hasAttribute('aria-busy')) el('sheet-status').textContent='';
+}
+window.AccumulatorMarket.getClientSelection=()=>simulation && ({
+  quote:chosen(),spot,capital,simulation,path:el('pathName').textContent,usingDatedSpot,scenarioResults
+});
+
+function savedQuote(raw){
+  const id=raw?.originalId||raw?.id;
+  if(typeof id!=='string'||!/^[-a-z0-9]{1,80}$/.test(id)||!/^[A-Za-z0-9 &.()/+-]{1,65}$/.test(raw.product ?? '')||
+    !Number.isInteger(raw.months)||raw.months<1||raw.months>12||!Number.isInteger(raw.days)||raw.days<raw.months||raw.days>366||
+    !Number.isInteger(raw.minimum)||raw.minimum<0||raw.minimum>raw.months||
+    ![raw.strike,raw.ko].every(v=>Number.isFinite(v)&&v>0&&v<=1000)||
+    !Array.isArray(raw.knownMonthEnds)||raw.knownMonthEnds.length>raw.months||
+    !raw.knownMonthEnds.every((day,i,days)=>Number.isInteger(day)&&day>(days[i-1]||0)&&day<=raw.days))return null;
+  const asOf=typeof raw.asOf==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.asOf)&&Number.isFinite(Date.parse(raw.asOf))?raw.asOf:null;
+  return {id,product:raw.product,asOf,months:raw.months,days:raw.days,label:'Normal',sizing:'daily',strike:raw.strike,
+    ko:raw.ko,multiple:1,minimum:raw.minimum,knownMonthEnds:raw.knownMonthEnds.slice(),
+    guaranteedDays:Number.isInteger(raw.guaranteedDays)?raw.guaranteedDays:null};
+}
+
+function registerSavedQuote(raw){
+  const quote=savedQuote(raw);
+  if(!quote)return null;
+  const terms=JSON.stringify(quote);
+  const matching=A.quotes.find(item=>JSON.stringify(savedQuote(item))===terms);
+  if(matching)return matching;
+  const id=['saved',quote.id,quote.asOf||'undated',quote.strike,quote.days,
+    ...quote.knownMonthEnds,quote.guaranteedDays||0].join('-').replaceAll('.','-');
+  const archived={...quote,id,originalId:quote.id};
+  A.quotes.push(archived);
+  el('quote').add(new Option('Saved quote · '+quote.product+' · '+quote.months+'M · '+fmt.quote(quote.strike)+
+    ' strike / '+fmt.quote(quote.ko)+' KO · '+quote.minimum+'M guarantee',id));
+  return archived;
+}
+
+window.AccumulatorBetaScenario={
+  capture(){
+    return simulation&&{
+      quote:chosen(),spot,capital,payment:simulation.payment,ratios:ratios.slice(),preset,month,
+      pathLabel:el('pathName').textContent,dailyOverride,comparisonPath,
+      comparison:window.AccumulatorComparison?.captureSetup(),deliveries:window.AccumulatorMonthlyCash.captureChoices(),
+      chart:{years:el('years').value,band:el('band').checked,overlays:{...nvdaContext.enabled}}
+    };
+  },
+  restore(setup){
+    const draft=savedQuote(setup?.quote);
+    if(!draft||!Number.isFinite(setup.spot)||setup.spot<.01||setup.spot>100000||
+      !Number.isFinite(setup.capital)||setup.capital<.01||setup.capital>1000000000||
+      !Array.isArray(setup.ratios)||setup.ratios.length!==A.scenarios[0].prices.length||
+      !setup.ratios.every(v=>Number.isFinite(v)&&v>=0))throw Error('Invalid saved inputs.');
+    const step=setup.dailyOverride;
+    const override=Number.isInteger(step?.day)&&step.day>0&&step.day<=draft.days&&
+      Number.isFinite(step.price)&&step.price>=0&&step.price<=1000000?{day:step.day,price:step.price}:null;
+    const path=setup.comparisonPath;
+    const imported=Array.isArray(path?.daily)&&path.daily.length===draft.days&&path.daily.every(v=>Number.isFinite(v)&&v>=0)
+      ? {daily:path.daily.slice(),name:String(path.name||'Comparison scenario').slice(0,180),spot:setup.spot,
+        completeMonthAtKO:Number.isInteger(path.completeMonthAtKO)?path.completeMonthAtKO:undefined}:null;
+    dailySimulation(draft,setup.spot,setup.capital,A.scale(setup.ratios.slice(0,draft.months),setup.spot),override,imported);
+
+    const q=registerSavedQuote(setup.quote);
+    const aliases=new Map([[setup.quote.id,q.id]]);
+    el('quote').value=q.id;
+    el('spot').value=setup.spot;
+    el('capital').value=setup.capital;
+    usingDatedSpot=false;
+    ratios=setup.ratios.slice();
+    preset=A.scenarios.some(item=>item.id===setup.preset)?setup.preset:'custom';
+    month=Number.isInteger(setup.month)?Math.max(1,Math.min(q.months,setup.month)):1;
+    comparisonPath=imported&&{...imported,quoteId:q.id};
+    dailyOverride=override&&{...override,quoteId:q.id};
+    if(override){el('dayIndex').value=override.day;el('dayPrice').value=override.price;}
+    sourceNotice='Loaded saved setup.';
+    window.AccumulatorMonthlyCash.restoreChoices(q.id,setup.deliveries);
+    window.AccumulatorComparison?.restoreSetup(setup.comparison, raw=>{
+      const quote=registerSavedQuote(raw);
+      if(quote)aliases.set(raw.id,quote.id);
+      return quote;
+    });
+    if(Array.from(el('years').options).some(option=>option.value===setup.chart?.years))el('years').value=setup.chart.years;
+    el('band').checked=setup.chart?.band===true;
+    render();
+    for(const key of Object.keys(nvdaContext.enabled)){
+      const enabled=setup.chart?.overlays?.[key];
+      if(typeof enabled!=='boolean'||enabled===nvdaContext.enabled[key])continue;
+      const input=document.querySelector('[data-nvda-overlay="'+key+'"]');
+      if(input){input.checked=enabled;input.dispatchEvent(new Event('change'));}
+    }
+    jump('start');
+    return aliases;
+  }
+};
+const explanations={
+ recover:'The price dips and then recovers. The share count follows the schedule. The recovery changes the value of the shares acquired at strike.',
+ rally:'The rally reaches knock-out. Guaranteed purchases still apply and remaining capital comes back. The model sells the shares at the knock-out close.',
+ fall:'The price keeps falling. Each purchase still goes through at strike, even when GLD is cheaper in the market. The shares can be worth less than the payment at maturity.'
+};
+const defaultQuoteId=A.quotes.find(q=>q.id==='sn-9-120-1')?.id??A.quotes[0].id;
+const cash=fmt.money, signedCash=fmt.returnMoney;
+function strikeButton(id,strike,description){
+  const name=description+' at '+fmt.quote(strike)+' strike';
+  return '<button type="button" class="strike-button" data-quote="'+id+'" data-name="'+name+'" aria-pressed="false" aria-label="Add '+name+' to comparison">'+fmt.quote(strike)+'</button>';
+}
+function tenorTable(table, months, rows, guarantees=table.guarantees, earlier=false){
+  const days=rows[0].days;
+  const title=months+' months'+(days?' · '+days+' trading days':'')+(earlier?' · earlier quote':'');
+  const columns=guarantees.map(guarantee=>{
+    const actualDays=table.guaranteeDays?.[months]?.[guarantee-1];
+    return '<th scope="col">'+guarantee+'-month guarantee'+(actualDays?'<small>'+actualDays+' days</small>':'')+'</th>';
+  });
+  const body=rows.map(row=>{
+    const cells=row.strikes.map((strike,column)=>{
+      if(strike===null) return '<td><span class="unquoted">'+(row.missing?.[column] || 'No strike supplied')+'</span></td>';
+      const minimum=guarantees[column];
+      const description=table.label+', '+months+' months, '+fmt.quote(row.ko)+' KO, '+minimum+'-month guarantee';
+      const id=row.quoteId || A.quoteId(table,row,minimum);
+      return '<td>'+strikeButton(id,strike,description)+'</td>';
+    });
+    return '<tr><th scope="row">'+fmt.quote(row.ko)+'</th>'+cells.join('')+'</tr>';
+  });
+  return '<h4 class="quote-term">'+title+'</h4><div class="tableScroll" tabindex="0" aria-label="'+table.label+', '+title+'"><table class="priceMatrix"><thead><tr><th scope="col">KO</th>'+columns.join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table></div>';
+}
+function renderPricingTable(table){
+  const tenors=[...new Set(table.rows.map(row=>row.months))];
+  el(table.id+'Quotes').innerHTML=tenors.map(months=>{
+    const rows=table.rows.filter(v=>v.months===months);
+    const markup=tenorTable(table,months,rows,rows[0].guarantees || table.guarantees);
+    return rows.every(row=>row.strikes.every(strike=>strike===null))
+      ? '<details><summary>'+months+'-month requests with no strike</summary>'+markup+'</details>' : markup;
+  }).join('');
+}
+function populate(){
+  el('quote').innerHTML=A.quotes.map(q=>'<option value="'+q.id+'">'+q.product+' · '+q.months+'M · '+fmt.quote(q.strike)+' strike / '+fmt.quote(q.ko)+' KO · '+q.minimum+'M guarantee'+(q.id==='nv9086'?' · earlier quote':'')+'</option>').join('');
+  el('quote').value=defaultQuoteId;
+  el('quote-dates').textContent='Indicative quotes · '+A.indicationDates(A.pricingTables);
+  el('snTitle').textContent=gldPricing.label+' · GLD accumulator';
+  el('gld-quote-metadata').textContent='Normal · Monthly settlement · '+(sheet.koPlusOne?'Quoted KO+1 settlement cycle · ':'')+'Quoted offset '+sheet.offset;
+  el('gld-archive-stamp').textContent=gldPricing.asOf+' · '+gldPricing.label+' · GLD indicative pricing';
+  A.pricingTables.forEach(renderPricingTable);
+  const sn=A.pricingTables.find(t=>t.id==='sn');
+  el('quotesTable').innerHTML=A.earlierQuotes.map(q=>tenorTable(sn,q.months,[{days:q.days,ko:q.ko,strikes:[q.strike],quoteId:q.id}],[q.minimum],true)).join('');
+  el('overviewPaths').innerHTML=el('quickPaths').innerHTML=A.scenarios.map(s=>'<button data-scenario="'+s.id+'">'+s.name+'</button>').join('');
+}
+let compared=new Set();
+document.addEventListener('accumulator:selection',event=>{
+  const ids=event.detail?.ids;
+  if(!Array.isArray(ids))return;
+  compared=new Set(ids);
+  document.querySelectorAll('#library [data-quote]').forEach(button=>{
+    const added=compared.has(button.dataset.quote);
+    button.setAttribute('aria-pressed',String(added));
+    button.setAttribute('aria-label',added ? button.dataset.name+' is in the comparison. Load this graph.' : 'Add '+button.dataset.name+' to comparison');
+  });
+  el('pricingStatus').textContent=compared.size+' selected';
+});
+function selectMonth(n,focus=false){
+  month=n; el('month').value=n;
+  el('price').value=simulation.rows[n-1].price.toFixed(2);
+  drawSelection(); drawChart();
+  if(focus){el('edit').scrollIntoView({block:'nearest'});el('price').focus({preventScroll:true});}
+}
+function drawSelection(){
+  const r=simulation.rows[month-1];
+  el('monthResult').innerHTML='<strong>Month '+month+' · '+r.status+'</strong> &nbsp; '+count.format(r.bought)+' shares bought at '+exact(simulation.strike)+' · '+cash(r.cost)+' used · '+cash(r.refund)+' refunded.'+(r.extra?' Includes '+count.format(r.extra)+' shares for remaining minimum-period fixings.':'');
+  for(const tr of document.querySelectorAll('#rows tr,#overviewRows tr')) tr.classList.toggle('active',Number(tr.dataset.row)===month);
+  nvdaChart.updateChartSale(simulation,month,window.AccumulatorMonthlyCash.getOverview().salePlan);
+}
+function leaveComparison(){
+  if(comparisonPath) sourceNotice='The graph now uses the editable monthly path.';
+  comparisonPath=null;
+}
+function assignScenario(id){
+  const s=A.scenarios.find(v=>v.id===id);
+  if(!s)return;
+  leaveComparison();dailyOverride=null;ratios=s.prices.slice();preset=id;render();
+}
+function dailySimulation(q, spot, target, anchors, override=null, imported=null){
+  const daily=imported?imported.daily.slice():window.AccumulatorModel.monthlyPath(q,spot,anchors).map(v=>Math.round((v+Number.EPSILON*v)*100)/100);
+  if(override) daily[override.day-1]=override.price;
+  return {...window.AccumulatorModel.simulateDaily(q,spot,target,daily,imported?.completeMonthAtKO),daily};
+}
+function render(){
+  const q=chosen();
+  if(dailyOverride && dailyOverride.quoteId!==q.id) dailyOverride=null;
+  const months=q.months;
+  month=Math.min(month,months);
+  if(el('month').options.length!==months){
+    el('month').innerHTML=Array.from({length:months},(_,i)=>'<option value="'+(i+1)+'">Month '+(i+1)+'</option>').join('');
+  }
+  el('endJump').textContent='Month '+months;
+  spot=el('spot').valueAsNumber; capital=el('capital').valueAsNumber;
+  if(comparisonPath && (comparisonPath.quoteId!==q.id || comparisonPath.spot!==spot)) leaveComparison();
+  const inputs=[q.id,spot,capital].join('|');
+  if(inputs!==previousInputs){
+    previousInputs=inputs;
+    document.dispatchEvent(new Event('accumulator:inputs'));
+  }
+  const error=el('setupError');
+  try{
+    if(!el('spot').checkValidity()||!el('capital').checkValidity()) throw Error('Enter a starting price and capital within the displayed input limits, in USD cents.');
+    simulation=dailySimulation(q,spot,capital,A.scale(ratios.slice(0,months),spot),dailyOverride,comparisonPath);
+  }catch(e){
+    simulation=null;updateStress(null);error.textContent=e.message;error.hidden=false;el('sim').hidden=true;el('beta-overview-notes').hidden=true;el('quote-case').hidden=true;el('termStrip').textContent='';el('sizingDetail').textContent='';el('method').textContent='';updateClientSheet();return;
+  }
+  error.hidden=true;el('sim').hidden=false;
+  updateClientSheet();
+  el('dayIndex').max=simulation.days;
+  if(el('dayIndex').valueAsNumber>simulation.days) el('dayIndex').value=simulation.days;
+  if(!el('dayPrice').value) el('dayPrice').value=simulation.ko.toFixed(2);
+  el('clearDay').disabled=!dailyOverride;
+  el('dayStatus').textContent=dailyOverride?'Day '+dailyOverride.day+' close set to '+exact(dailyOverride.price)+'.':'Available trading days 1–'+simulation.days+'.';
+  const difference=simulation.payment-capital;
+  const budgetGap=difference===0?'on target':exact(Math.abs(difference))+(difference>0?' over target':' under target');
+  el('termStrip').innerHTML=['Strike <b>'+exact(simulation.strike)+'</b>','Daily knock-out <b>'+exact(simulation.ko)+'</b>','Daily quantity <b>'+count.format(simulation.maximum)+' shares</b>','Actual payment <b>'+dollars(simulation.payment)+'</b> ('+budgetGap+')'].map(x=>tagged('span',x)).join('');
+  el('sizingDetail').textContent=count.format(simulation.maximum)+' shares × '+exact(simulation.strike)+' × '+simulation.days+' observations = '+exact(simulation.committed)+' committed. Payment rounded up to '+dollars(simulation.payment)+' ('+(difference===0?'on target':dollars(Math.abs(difference))+(difference>0?' over':' under')+' target')+'). Any cash left from rounding is refunded.';
+  el('chartTerms').innerHTML=nvdaChart.pricingTerms(q,simulation);
+  el('graphSource').textContent=comparisonPath?'Comparison path · '+comparisonPath.name+'. This chart values the original accumulator through knock-out or maturity. Any later hold or decumulator outcome is shown in the comparison table.':sourceNotice;
+  el('pathName').textContent=comparisonPath?comparisonPath.name:(A.scenarios.find(s=>s.id===preset)?.name||'Custom price path')+(dailyOverride?' · day '+dailyOverride.day+' override':'');
+  document.querySelectorAll('#quickPaths button,#overviewPaths button').forEach(b=>b.setAttribute('aria-pressed',String(!dailyOverride && b.dataset.scenario===preset)));
+  updateOverview();
+  renderScenarios(q);
+  selectMonth(month);
+}
+function renderMonthlyLedger(salePlan){
+  const sim=simulation, exit=sim.exit;
+  const ledger=salePlan?.ledger;
+  const exitLabel=sim.koDay?'KO on day '+sim.koDay:'Maturity';
+  const overview=[], detailed=[];
+  for(const r of sim.rows.slice(0,exit.month)){
+    const ended=r.month===exit.month, knockedOut=ended&&sim.koDay;
+    const flow=ledger?.[r.month-1];
+    const sold=flow?fmt.shares(flow.sharesSold):'—';
+    const received=flow?exact(flow.cashReceivedCents/100):'—';
+    const held=flow?fmt.shares(flow.sharesHeld):'—';
+    const value=flow?dollars(flow.valueCents/100):'—';
+    const pnl=flow?signedCash(flow.pnlCents/100):'—';
+    const heat=flow?window.AccumulatorBetaTable.heat(flow.pnlCents/100,sim.payment):'';
+    const refundCell='<td class="'+(r.refund>0?'refund-cell':'')+'">'+cash(r.refund)+'</td>';
+    const classes=(knockedOut?'ko-row':ended?'maturity-row':'')+(r.month===month?' active':'');
+    const start='<tr data-row="'+r.month+'" class="'+classes.trim()+'">';
+    const rowTitle='M'+r.month+(ended?' · '+exitLabel:'');
+    overview.push(start+'<td>'+rowTitle+'</td><td>'+dollars(ended?exit.price:r.price)+'</td><td>'+fmt.shares(r.bought)+'</td><td>'+fmt.shares(r.shares)+'</td><td>'+sold+'</td><td>'+received+'</td><td>'+held+'</td><td>'+dollars(r.cost)+'</td>'+refundCell+'<td>'+value+'</td><td'+heat+'>'+pnl+'</td></tr>');
+    const event=knockedOut?r.status+' · day '+sim.koDay+' at '+dollars(exit.price):r.status;
+    detailed.push(start+'<td><button data-edit="'+r.month+'" aria-label="Edit month '+r.month+'">M'+r.month+'</button></td>'+
+      '<td>'+dollars(r.price)+'</td><td class="event-cell">'+event+'</td><td>'+fmt.shares(r.bought)+'</td><td>'+dollars(r.cost)+'</td>'+refundCell+
+      '<td>'+sold+'</td><td>'+received+'</td><td>'+dollars(r.remaining)+'</td><td>'+held+'</td><td>'+cash(r.refunded)+'</td><td>'+value+'</td><td>'+fmt.shares(r.shares)+'</td><td'+heat+'>'+pnl+'</td></tr>');
+  }
+  el('overviewRows').innerHTML=overview.join('');
+  el('rows').innerHTML=detailed.join('');
+  const state={simulation:sim,quote:chosen(),spot,target:capital,ledger};
+  const workings=window.AccumulatorLedgerWorkings;
+  workings.bind(el('overviewRows'),state,[null,'mark','bought','cumulative','sharesSold','sold','held','cost','refund','value','pnl']);
+  workings.bind(el('rows'),state);
+}
+function updateOverview(){
+  const quote=chosen();
+  el('beta-overview-notes').hidden=false;
+  el('overviewTerms').innerHTML=nvdaChart.pricingTerms(quote,simulation,el('pathName').textContent);
+  window.AccumulatorMonthlyCash.render(simulation,quote.id,updateSaleRange);
+}
+function updateSaleRange(salePlan){
+  const sim=simulation, exit=sim.exit;
+  renderMonthlyLedger(salePlan);
+  const pnlField=el('overview-pnl');
+  const pnlCents=salePlan?.pnlCents ?? 0;
+  el('overview-total-shares').textContent=fmt.shares(exit.shares);
+  el('overview-cost-value').textContent=dollars(exit.spent);
+  el('overview-cash-refunded').textContent=dollars(exit.refunded);
+  el('overview-exit-value').textContent=salePlan?dollars(salePlan.exitValueCents/100):'—';
+  el('overview-pnl-label').textContent=sim.koDay?'P&L at knock-out':'P&L at maturity';
+  el('overview-pnl-basis').textContent=salePlan?.remainingShares
+    ? fmt.shares(salePlan.remainingShares)+' shares at '+exact(exit.price)+' per share'
+    : '';
+  pnlField.textContent=salePlan?signedCash(pnlCents/100):'—';
+  pnlField.className=pnlCents<0?'negative':pnlCents>0?'positive':'';
+  nvdaChart.updateChartSale(sim,month,salePlan);
+  el('beta-sale-sensitivity').hidden=!salePlan;
+  if(!salePlan){
+    el('saleBasis').textContent='Check the delivery sale prices to see the exit outcomes.';
+    el('valuation').textContent=el('exitValue').textContent='';
+    return;
+  }
+  const exitLabel=sim.koDay?'KO on day '+sim.koDay:'Maturity';
+  const {soldShares, proceedsCents, remainingShares, remainingValueCents, exitValueCents}=salePlan;
+  el('beta-early-proceeds').hidden=!soldShares;
+  const early=soldShares?fmt.shares(soldShares)+' shares sold earlier for '+exact(proceedsCents/100)+'. ':'';
+  el('saleBasis').textContent=exitLabel+' · Month '+exit.month+' · '+fmt.shares(exit.shares)+' shares bought at '+exact(sim.strike)+'. '+early;
+  el('valuation').textContent='Exit sale: '+fmt.shares(remainingShares)+' shares × '+exact(exit.price)+' = '+exact(remainingValueCents/100)+
+    '. Total exit value including cash refunded'+(soldShares?' and early sale proceeds':'')+' is '+exact(exitValueCents/100)+'.';
+  el('exitValue').textContent='Exit P&L is '+exact(pnlCents/100)+' after deducting the payment of '+exact(sim.payment)+'.';
+  const step=niceStep(Math.max(5,exit.price/2));
+  const centre=Math.round(exit.price/step)*step;
+  const prices=new Set([0,Math.round(exit.price), Math.round(sim.strike)]);
+  for(let i=-3;i<=3;i++) prices.add(Math.max(0,centre+i*step));
+  el('saleRange').innerHTML=[...prices].sort((a,b)=>a-b).map(price=>{
+    const marketCents=remainingShares*price*100;
+    const profit=(marketCents+proceedsCents-Math.round(exit.spent*100))/100;
+    const value=(marketCents+proceedsCents+Math.round(exit.refunded*100))/100;
+    const pnl=Math.round((value-sim.payment)*100)/100;
+    const saleCell=soldShares?'<td>'+dollars(proceedsCents/100)+'</td>':'<td hidden></td>';
+    const heat=window.AccumulatorBetaTable.heat;
+    return '<tr><td>'+cash(price)+'</td><td>'+fmt.shares(remainingShares)+'</td><td>'+cash(marketCents/100)+'</td>'+saleCell+'<td'+heat(profit,sim.payment)+'>'+signedCash(profit)+'</td><td class="'+(exit.refunded>0?'refund-cell':'')+'">'+cash(exit.refunded)+'</td><td>'+cash(value)+'</td><td'+heat(pnl,sim.payment)+'>'+signedCash(pnl)+'</td></tr>';
+  }).join('');
+}
+function updateStress(value,force=false){
+  if(!force&&JSON.stringify(value)===JSON.stringify(stressContext))return;
+  stressContext=value;
+  document.dispatchEvent(new CustomEvent('accumulator:stress-context',{detail:value}));
+}
+function showQuoteCase(q, rally) {
+  const terms = simulation;
+  const spotCents = Math.round(spot * 100);
+  const savingCents = spotCents - Math.round(terms.strike * 100);
+  const fullShares = terms.maximum * terms.days;
+  const reference = usingDatedSpot ? 'the '+market.latest[0]+' close' : 'your starting price';
+  el('case-saving').textContent = exact(savingCents / 100);
+  const gap = savingCents === 0 ? 'equals' : 'is '+fmt.quote(savingCents / spotCents * 100)+' below';
+  el('case-saving-note').textContent = 'The '+exact(terms.strike)+' strike '+gap+' '+reference+' of '+exact(spot)+'.';
+  if (spot < terms.ko) {
+    el('case-flat').textContent = signedCash(fullShares * savingCents / 100)+' P&L';
+    el('case-flat-note').textContent = 'With no knock-out, all '+count.format(fullShares)+' shares sell at '+exact(spot)+'. Break-even is '+exact(terms.strike)+' per share before costs. A lower sale price creates a loss.';
+  } else {
+    el('case-flat').textContent = 'Knock-out';
+    el('case-flat-note').textContent = 'At the rounded starting price, the first unchanged daily close already meets the '+exact(terms.ko)+' knock-out level.';
+  }
+  el('case-refund').textContent = cash(rally.exit.refunded);
+  el('case-refund-note').textContent = rally.koDay
+    ? 'Day '+rally.koDay+' knock-out buys '+count.format(rally.exit.shares)+' of the '+count.format(fullShares)+' scheduled shares. Only shares bought participate in the rally up to the assumed sale.'
+    : 'All '+count.format(rally.exit.shares)+' shares are bought through maturity on this path. Any unused cash is returned.';
+  el('quote-case').hidden = false;
+}
+function renderScenarios(q){
+  const results=A.scenarios.map(s=>{
+    const m=dailySimulation(q,spot,capital,A.scale(s.prices.slice(0,q.months),spot));
+    return {s,m,outright:window.AccumulatorBenchmark.buyAndHold(m.payment,spot,m.exit.price)};
+  });
+  scenarioResults=results;
+  showQuoteCase(q,results.find(({s})=>s.id==='rally').m);
+  const profits=results.map(({m})=>m.exit.profit);
+  const high=Math.max(...profits),low=Math.min(...profits);
+  el('scenarios').innerHTML=results.map(({s,m,outright})=>{
+    const e=m.exit,rank=high===low?'Tied across all three paths':e.profit===high?'Best of these three paths':e.profit===low?'Worst of these three paths':'';
+    const cls=high===low?'':e.profit===high?' best-path':e.profit===low?' worst-path':'';
+    const risk=s.id==='fall'?' The assumed exit is '+exact(e.price)+'. At $0 the shares would be worthless.':'';
+    const advantage=(Math.round(e.profit*100)-Math.round(outright.pnl*100))/100;
+    const comparison=advantage===0?'Both finish with the same value.':'Note P&L minus direct-share P&L is '+signedCash(advantage)+'.';
+    return '<article class="scenario'+cls+'"><h3>'+s.name+(rank?'<span class="rank">'+rank+'</span>':'')+'</h3><strong class="return '+(e.profit<0?'negative':'positive')+'">'+percent(e.rate)+'</strong><small><span class="scenario-profit">'+signedCash(e.profit)+' P&amp;L on '+cash(m.payment)+' paid</span>Exit value <b>'+cash(e.value)+'</b> · '+count.format(e.shares)+' shares sold · '+cash(e.refunded)+' refunded<br>Sale price '+exact(e.price)+' · '+(m.koMonth?'KO on day '+m.koDay+' (M'+m.koMonth+')':'Maturity on day '+e.day+' (M'+e.month+')')+'</small><p>'+explanations[s.id]+risk+'</p><p class="direct-case">Buying GLD outright gives <b>'+signedCash(outright.pnl)+' P&amp;L</b>. '+comparison+'</p><button data-scenario="'+s.id+'" aria-pressed="'+(!comparisonPath&&!dailyOverride&&s.id===preset)+'">Load scenario</button></article>';
+  }).join('');
+  const m=results.find(({s})=>s.id==='fall').m,e=m.exit;
+  const priorDay=m.monthEnds[e.month-2]||0;
+  const exitMonth=e.month-1+(e.day-priorDay)/(m.monthEnds[e.month-1]-priorDay);
+  const downsidePath=[{month:0,price:spot},...m.rows.filter(row=>row.day<e.day).map(({month,price})=>({month,price})),{month:exitMonth,price:e.price}];
+  updateStress({quoteId:q.id,product:q.product,spot,referenceMode:usingDatedSpot?'dated':'manual',payment:m.payment,exitPrice:e.price,exitShares:e.shares,refund:e.refunded,exitValue:e.value,pnl:e.profit,tenor:q.months,knockOutDay:m.koDay,knockOutPrice:m.ko,downsidePath});
+}
+function niceStep(max){
+  const raw=Math.max(1,max/5),power=10**Math.floor(Math.log10(raw));
+  return ([1,2,5,10].find(x=>x*power>=raw)||10)*power;
+}
+function drawChart(){
+  if(!simulation)return;
+  const {koDay,exit}=simulation;
+  for(const id of ['overviewKoSummary','chartKoSummary']){
+    const display=id==='overviewKoSummary'?dollars:exact;
+    const summary=koDay?'Knock-out · Day '+koDay+' · Month '+exit.month+' · '+display(exit.price)+' KO price · '+count.format(exit.shares)+' shares bought in total · '+display(exit.refunded)+' cash refunded':'';
+    const status=el(id);
+    status.hidden=!koDay;
+    if(status.textContent!==summary)status.textContent=summary;
+  }
+  drawPriceChart(false);
+  drawPriceChart(true);
+}
+function drawPriceChart(compact){
+  const months=simulation.rows.length;
+  const plot=el(compact?'overviewPlot':'plot');
+  const plotWidth=plot.parentElement.clientWidth;
+  const {prices,earnings,calls}=nvdaContext.enabled;
+  const pricesVisible=!compact||prices;
+  const historyYears=compact?Number(prices||earnings||calls):Number(el('years').value);
+  const last=market.latest,haveCone=Number.isFinite(market.vol);
+  const cutoff=new Date(nvdaChart.day(last[0]));
+  cutoff.setUTCFullYear(cutoff.getUTCFullYear()-historyYears);
+  const first=historyYears?cutoff.toISOString().slice(0,10):undefined;
+  const history=first?market.ordered.filter(p=>p[0]>=first):[];
+  const events=nvdaContext.overlays(compact,first,last[0],pricesVisible);
+  const priceHistory=pricesVisible&&compact&&first
+    ? history.filter(p=>p[0]<market.daily[0][0]).concat(market.daily.filter(p=>p[0]>=first))
+    : pricesVisible?history:[];
+  el('band').disabled=!haveCone;
+  const show=!compact&&el('band').checked&&haveCone;
+  if(!compact)el('bandLegend').hidden=!show;
+  const rows=simulation.rows,values=[spot,simulation.ko,...simulation.daily,...priceHistory.map(p=>p[1])];
+  if(show)values.push(A.cone(spot,market.vol,months)[1]);
+  for(const average of events.averages)values.push(...average.points.map(point=>point[1]));
+  const maximum=Math.max(...values);
+  const lockedScale=drag?.plot===plot?drag.scale:null;
+  const step=lockedScale?.step||niceStep(maximum),top=lockedScale?.top||Math.ceil(maximum*1.06/step)*step;
+  const markerRows=Number(Boolean(events.earnings.length))+Number(Boolean(events.house.length));
+  const chartHeight=compact?350:289;
+  const H=chartHeight+19*markerRows,yt=29,yb=chartHeight-43,y=v=>yb-(yb-yt)*v/top;
+  chartScales.set(plot,{step,top,heightRatio:(yb-yt)/H});
+  const historyWidth=Math.max(142,Math.min(260,plotWidth*.23));
+  const hSpacing=history.length<=13?21:history.length<=61?13:9;
+  const hp=18,historyEnd=first?hp+(compact?historyWidth:Math.max(1,history.length-1)*hSpacing):0;
+  const startX=first?historyEnd+(compact?32:55):28;
+  const dateStart=nvdaChart.day(first),dateEnd=nvdaChart.day(last[0]);
+  const hx=date=>hp+(nvdaChart.day(date)-dateStart)/(dateEnd-dateStart||1)*(historyEnd-hp);
+  const spacing=Math.max(compact?44:65,(plotWidth-startX-46)/months);
+  if(!compact){tradeX=startX;unit=spacing;}
+  const sx=i=>startX+i*spacing,w=Math.ceil(sx(months)+46);
+  const attrs=(x)=>Number(x).toFixed(2);
+  const pointX=(day,monthIndex)=>{
+    const prior=monthIndex?simulation.monthEnds[monthIndex-1]:0;
+    return sx(monthIndex+(day-prior)/(simulation.monthEnds[monthIndex]-prior));
+  };
+  const koX=simulation.koDay?pointX(simulation.koDay,simulation.koMonth-1):null;
+  const afterKo=koX!==null&&simulation.koDay<simulation.days;
+  el(compact?'overviewAfterKo':'chartAfterKo').hidden=!afterKo;
+  const line=(x1,y1,x2,y2,stroke,extra='')=>'<line x1="'+attrs(x1)+'" y1="'+attrs(y1)+'" x2="'+attrs(x2)+'" y2="'+attrs(y2)+'" stroke="'+stroke+'" '+extra+'/>';
+  const label=(x,y1,t,extra='')=>'<text x="'+attrs(x)+'" y="'+attrs(y1)+'" '+extra+'>'+t+'</text>';
+  const points=arr=>arr.map(p=>p.map(attrs).join(',')).join(' ');
+  const poly=(arr,color,width,dash='')=>'<polyline points="'+points(arr)+'" fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+  let grid='',axis=label(43,15,'USD','text-anchor="end" font-weight="700" fill="#536975" font-size="13"');
+  for(let v=0;v<=top;v+=step){
+    grid+=line(0,y(v),w,y(v),'#d9e4e6');
+    axis+=label(44,y(v)+4,count.format(v),'text-anchor="end" font-size="14" fill="#4d6570"');
+  }
+  el(compact?'overviewAxis':'axis').innerHTML='<svg width="100%" height="'+H+'">'+axis+'</svg>';
+  let svg='<rect width="'+w+'" height="'+H+'" fill="#fbfdfd"/>';
+  if(afterKo)svg+='<rect class="after-ko-shade" x="'+attrs(koX)+'" y="'+yt+'" width="'+attrs(sx(months)-koX)+'" height="'+(yb-yt)+'"><title>After knock-out: no further purchases</title></rect>';
+  svg+=grid;
+  if(first){
+    const historyColour=compact?'#6D28D9':'#617d93';
+    svg+=label(hp,16,'GLD HISTORY','font-size="12" fill="'+historyColour+'" font-weight="700"');
+    for(const average of events.averages)svg+=poly(average.points.map(([date,price])=>[hx(date),y(price)]),average.color,1.7,'6 4');
+    if(priceHistory.length){
+      svg+=poly(priceHistory.map(([date,price])=>[hx(date),y(price)]),historyColour,2.4);
+      if(compact)svg+='<circle cx="'+attrs(historyEnd)+'" cy="'+attrs(y(last[1]))+'" r="3.5" fill="'+historyColour+'"><title>'+last[0]+' · '+exact(last[1])+'</title></circle>';
+    }
+    let previousTick=-Infinity;
+    for(const date of new Set([first,...history.map(p=>p[0])])){
+      const x=hx(date);
+      if(x-previousTick<86||(compact&&date!==first&&historyEnd-x<112))continue;
+      svg+=label(x,yb+21,date.slice(0,7),'font-size="13" fill="#536975"');
+      previousTick=x;
+    }
+    if(compact&&history.length>1)svg+=label(historyEnd,yb+21,last[0].slice(0,7),'font-size="13" fill="#536975" text-anchor="end"');
+  }
+  svg+=line(startX,yt-5,startX,yb,'#9fb1b8','stroke-dasharray="3 3"');
+  svg+=label(startX+7,16,'SIMULATED DAILY CLOSES','font-size="12" fill="#176b68" font-weight="700"');
+  if(show){
+    const upper=[],lower=[];
+    for(let i=0;i<=months;i+=.25){const b=A.cone(spot,market.vol,i);upper.push([sx(i),y(b[1])]);lower.push([sx(i),y(b[0])]);}
+    svg+='<polygon points="'+points(upper.concat(lower.reverse()))+'" fill="#b8d9da" opacity=".52"/>';
+  }
+  svg+=line(startX,y(simulation.strike),sx(months),y(simulation.strike),'#86602e','stroke-dasharray="5 4" stroke-width="1.6"');
+  svg+=line(startX,y(simulation.ko),sx(months),y(simulation.ko),'#665778','stroke-dasharray="8 4" stroke-width="1.6"');
+  if(events.fairValue){
+    const level=y(events.fairValue.value);
+    svg+='<g data-nvda-price-target><title>Analyst fair value · '+exact(events.fairValue.value)+' · '+events.fairValue.date+'</title>'+
+      line(startX,level,sx(months),level,'#a34621','stroke-dasharray="6 4 2 4" stroke-width="1.7"')+'</g>';
+  }
+  const path=[[startX,y(spot)]];
+  rows.forEach((row,i)=>{
+    const prior=i?simulation.monthEnds[i-1]:0;
+    for(let day=prior+1;day<=simulation.monthEnds[i];day++) path.push([pointX(day,i),y(simulation.daily[day-1])]);
+  });
+  if(simulation.koDay){
+    const d=simulation.koDay,[x,py]=path[d];
+    if(afterKo)svg+=line(x,yt,x,yb,'#665778','class="after-ko-boundary" stroke-dasharray="3 4"');
+    svg+=poly(path.slice(0,d+1),'#0b7377',3);
+    if(afterKo)svg+=poly(path.slice(d),'#69888a',2,'5 4');
+    svg+='<g><title>Knock-out on trading day '+d+' at '+exact(simulation.exit.price)+' · '+count.format(simulation.exit.bought)+' shares bought in the KO month · '+cash(simulation.exit.refund)+' refunded</title><circle cx="'+x+'" cy="'+py+'" r="6" fill="white" stroke="#665778" stroke-width="2"/></g>';
+    svg+=label(x,Math.min(yb-6,py+20),'KO day '+d,'text-anchor="middle" font-size="13" fill="#665778" font-weight="700" stroke="white" stroke-width="3" paint-order="stroke"');
+  }else svg+=poly(path,'#0b7377',3);
+  if(dailyOverride && dailyOverride.day!==simulation.koDay){
+    const [x,py]=path[dailyOverride.day];
+    svg+='<circle cx="'+x+'" cy="'+py+'" r="4" fill="white" stroke="#665778" stroke-width="2"><title>Edited day '+dailyOverride.day+' at '+exact(dailyOverride.price)+'</title></circle>';
+    svg+=label(x,Math.min(yb-6,py+20),'Day '+dailyOverride.day,'text-anchor="middle" font-size="13" fill="#665778" font-weight="700" stroke="white" stroke-width="3" paint-order="stroke"');
+  }
+  svg+=label(startX,yb+20,'Start','font-size="13" fill="#536975" text-anchor="middle"');
+  rows.forEach(r=>{
+    const x=sx(r.month),py=y(r.price),active=r.month===month;
+    const trading=!simulation.koDay||simulation.monthEnds[r.month-1]<=simulation.koDay;
+    const detail=trading?', '+count.format(r.bought)+' shares bought, '+cash(r.refund)+' refunded':', hypothetical after knock-out';
+    const title='Month '+r.month+', '+dollars(r.price)+detail;
+    svg+='<g data-month="'+r.month+'" data-price-handle tabindex="0" role="slider" aria-orientation="vertical" aria-label="Month '+r.month+' closing price in USD" aria-valuemin="0" aria-valuemax="1000000" aria-valuenow="'+r.price+'" aria-valuetext="'+title+'"><title>'+title+' · Drag vertically or use the arrow keys</title>';
+    if(active)svg+='<circle cx="'+x+'" cy="'+py+'" r="9" fill="#daeeeb" stroke="'+(trading?'#3b8f83':'#69888a')+'"/>';
+    svg+='<circle cx="'+x+'" cy="'+py+'" r="4" fill="'+(trading?'#0b7377':'#69888a')+'"/>';
+    if(r.bought||r.month===simulation.koMonth){
+      const [boughtX,boughtY]=r.month===simulation.koMonth?path[simulation.koDay]:[x,py];
+      svg+=label(boughtX,Math.max(yt+8,boughtY-13),'+'+count.format(r.bought),'font-weight="700" text-anchor="middle" fill="#185a57" font-size="13" stroke="white" stroke-width="3" paint-order="stroke"');
+    }
+    if(active)svg+=label(x,py>yb-20?py-28:py+22,dollars(r.price),'text-anchor="middle" font-size="14" font-weight="700" fill="#172a42" stroke="white" stroke-width="4" paint-order="stroke"');
+    svg+='<circle class="handle-hit" cx="'+x+'" cy="'+py+'" r="21" fill="transparent"/></g>';
+    svg+=label(x,yb+20,'M'+r.month,'font-size="14" fill="#294656" text-anchor="middle"');
+  });
+  plot.innerHTML='<svg width="'+w+'" height="'+H+'" aria-label="GLD prices, simulated price path and share purchases'+(afterKo?'. Shaded after knock-out on trading day '+simulation.koDay:'')+'">'+svg+'</svg>';
+  if(compact){
+    el('overviewHistoryNote').textContent=(priceHistory.length?'Historical GLD closes through '+last[0]+' ('+origin+'). ':'')+'The simulation starts at '+exact(spot)+'.';
+    return;
+  }
+  el('chartNote').textContent=(history.length?'History ends at '+exact(last[1])+' on '+last[0]+'. The simulation starts separately at '+exact(spot)+'. ':'')+'Drag a dot vertically or enter a price below. On a focused dot, use ↑ or ↓ for $1 steps, or hold Shift for $10 steps.'+(afterKo?' The shaded period shows hypothetical prices after knock-out.':'');
+  el('method').textContent=haveCone?'The 10th–90th percentile band uses '+fmt.rate(market.vol*100)+' annualised volatility from '+market.sessions+' daily log returns through '+last[0]+'. Daily sample volatility is multiplied by √252. At month m the endpoints are starting price × exp(±1.28155 × volatility × √(m/12)). Changing the history window only changes the chart view.':'At least 60 usable daily returns are needed for the cone.';
+}
+function jump(where){
+  const sc=el('plotScroll');
+  const left=where==='history'?0:where==='start'?Math.max(0,tradeX-26):sc.scrollWidth;
+  sc.scrollTo({left,behavior:'auto'});
+}
+function marketLabel(){
+  const p=market.latest;
+  el('marketStatus').textContent=origin+' · '+p[0]+' · '+exact(p[1]);
+  el('historyStamp').textContent='Dated closes through '+p[0];
+}
+function editPrice(value,preview=false){
+  if(!simulation||!Number.isFinite(value)||value<0||value>1000000)return;
+  leaveComparison();
+  if(dailyOverride?.day===simulation.monthEnds[month-1])dailyOverride=null;
+  ratios[month-1]=Math.round(value*100)/spot;preset='custom';
+  if(!preview){render();return;}
+  const q=chosen();
+  simulation=dailySimulation(q,spot,capital,A.scale(ratios.slice(0,q.months),spot),dailyOverride);
+  updateOverview();
+  selectMonth(month);
+}
+populate();marketLabel();el('spot').value=market.latest[1].toFixed(2);render();jump('start');
+el('quote').addEventListener('change',render);
+el('spot').addEventListener('input',()=>{usingDatedSpot=false;render();});
+el('capital').addEventListener('input',render);
+el('close').addEventListener('click',()=>{usingDatedSpot=true;el('spot').value=market.latest[1].toFixed(2);render();});
+el('reset').addEventListener('click',()=>{
+  usingDatedSpot=false;el('quote').value=defaultQuoteId;el('spot').value=100;el('capital').value=300000;
+  month=1;assignScenario('recover');jump('start');
+});
+el('dayForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!simulation || !el('dayForm').checkValidity()) return;
+  leaveComparison();
+  dailyOverride={day:el('dayIndex').valueAsNumber,price:el('dayPrice').valueAsNumber,quoteId:chosen().id};
+  render();
+});
+el('clearDay').addEventListener('click',()=>{dailyOverride=null;render();});
+el('month').addEventListener('change',()=>selectMonth(Number(el('month').value)));
+el('editForm').addEventListener('submit',e=>{e.preventDefault();editPrice(el('price').valueAsNumber);});
+el('years').addEventListener('change',()=>{drawChart();jump(Number(el('years').value)?'history':'start');});
+el('band').addEventListener('change',drawChart);
+document.addEventListener('click',e=>{
+  const node=e.target.closest('[data-scenario],[data-quote],[data-edit],[data-month],[data-price],[data-jump]');
+  if(!node)return;
+  if(node.dataset.quote){
+    const id=node.dataset.quote, already=compared.has(id);
+    el('quote').value=id;leaveComparison();dailyOverride=null;sourceNotice='';
+    render();
+    document.dispatchEvent(new CustomEvent('accumulator:add-quote',{detail:{quoteId:id}}));
+    const q=chosen();
+    el('pricingStatus').textContent=q.product+' '+fmt.quote(q.strike)+(already?' already selected':' added')+' · '+compared.size+' selected';
+    if(simulation) jump('start');
+  }else if(node.dataset.scenario){
+    assignScenario(node.dataset.scenario);
+    if(node.closest('#scenarios')||e.target.closest('.scenario'))el('edit').scrollIntoView();
+  }else if(node.dataset.edit)selectMonth(Number(node.dataset.edit),true);
+  else if(node.dataset.month)selectMonth(Number(node.dataset.month));
+  else if(node.dataset.jump)jump(node.dataset.jump);
+  else if(node.dataset.price)editPrice({down:A.precision(simulation.strike*.9),strike:simulation.strike,ko:simulation.ko}[node.dataset.price]);
+});
+document.addEventListener('accumulator:plot-comparison',event=>{
+  const pick=event.detail;
+  const q=A.quotes.find(row=>row.id===pick?.quoteId);
+  if(!q || !Array.isArray(pick.daily) || !Number.isFinite(spot) || spot<=0) return;
+  const {days,monthEnds}=window.AccumulatorModel.observationSchedule(q);
+  const daily=pick.daily.slice(0,days);
+  if(daily.length!==days || !daily.every(price=>Number.isFinite(price) && price>=0))return;
+  comparisonPath={quoteId:q.id,spot,daily,name:String(pick.name||'Comparison scenario'),completeMonthAtKO:pick.completeMonthAtKO};
+  sourceNotice='';dailyOverride=null;preset='custom';
+  monthEnds.forEach((day,index)=>{ratios[index]=daily[day-1]*100/spot;});
+  el('quote').value=q.id;
+  render();
+  if(!simulation)return;
+  selectMonth(simulation.exit.month);
+  const sc=el('plotScroll');
+  const from=simulation.exit.month>1?monthEnds[simulation.exit.month-2]:0;
+  const monthFraction=(simulation.exit.day-from)/(monthEnds[simulation.exit.month-1]-from);
+  sc.scrollTo({left:Math.max(0,tradeX+(simulation.exit.month-1+monthFraction)*unit-sc.clientWidth/2),behavior:'auto'});
+  el('chartTitle').focus({preventScroll:true});el('chartTitle').scrollIntoView({block:'start'});
+});
+for(const plot of [el('plot'),el('overviewPlot')]) bindPriceHandles(plot);
+function bindPriceHandles(plot){
+plot.addEventListener('pointerdown',event=>{
+  const handle=event.target.closest('[data-price-handle]');
+  if(!handle||!simulation||drag||event.button!==0||event.isPrimary===false)return;
+  const bounds=handle.ownerSVGElement.getBoundingClientRect();
+  if(!bounds.height)return;
+  event.preventDefault();
+  const index=Number(handle.dataset.month);
+  const scale=chartScales.get(plot);
+  drag={id:event.pointerId,plot,index,startY:event.clientY,startPrice:simulation.rows[index-1].price,scale,pixels:bounds.height*scale.heightRatio,frame:0,y:event.clientY,moved:false};
+  plot.setPointerCapture(event.pointerId);
+  selectMonth(index);
+});
+function dragPrice(y){
+  const price=drag.startPrice+(drag.startY-y)*drag.scale.top/drag.pixels;
+  return Math.max(0,Math.min(1000000,drag.scale.top,Math.round(price*100)/100));
+}
+function updateDrag(){
+  drag.frame=0;
+  const price=dragPrice(drag.y);
+  if(drag.moved&&price!==simulation.rows[month-1].price)editPrice(price,true);
+}
+plot.addEventListener('pointermove',event=>{
+  if(!drag||event.pointerId!==drag.id)return;
+  drag.y=event.clientY;
+  drag.moved=drag.moved||Math.abs(drag.y-drag.startY)>=2;
+  if(drag.moved&&!drag.frame)drag.frame=requestAnimationFrame(updateDrag);
+});
+function finishDrag(event){
+  if(!drag||event.pointerId!==drag.id)return;
+  if(drag.frame)cancelAnimationFrame(drag.frame);
+  if(event.type==='pointerup'){
+    drag.y=event.clientY;
+    drag.moved=drag.moved||Math.abs(drag.y-drag.startY)>=2;
+    updateDrag();
+  }
+  const {id,moved}=drag;drag=null;
+  if(plot.hasPointerCapture(id))plot.releasePointerCapture(id);
+  if(moved)render();else drawChart();
+}
+plot.addEventListener('pointerup',finishDrag);
+plot.addEventListener('pointercancel',finishDrag);
+plot.addEventListener('lostpointercapture',finishDrag);
+plot.addEventListener('keydown',event=>{
+  const handle=event.target.closest('[data-price-handle]');
+  if(!handle||!simulation)return;
+  const key=event.key,index=Number(handle.dataset.month);
+  if(key==='Enter'||key===' '){event.preventDefault();selectMonth(index,true);return;}
+  if(!['ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(key))return;
+  event.preventDefault();
+  if(key==='ArrowRight'||key==='ArrowLeft'){
+    selectMonth(Math.max(1,Math.min(simulation.rows.length,index+(key==='ArrowRight'?1:-1))));
+  }else{
+    month=index;
+    editPrice(Math.max(0,Math.min(1000000,simulation.rows[index-1].price+(key==='ArrowUp'?1:-1)*(event.shiftKey?10:1))));
+  }
+  plot.querySelector('[data-month="'+month+'"]')?.focus({preventScroll:true});
+});
+}
+let resizeTimer;
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawChart,100);});
+await import('./accumulator-beta-comparison.js?v=20261130.beta3');
+})().catch(error=>{
+  const status=document.getElementById('setupError');
+  status.hidden=false;
+  status.textContent=error.message;
+});
+</script>
+<script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
+<script src="accumulator-beta-report.js?v=20261130.beta3" defer></script>
+<script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
+<script src="gld-beta3-evidence.js?v=20261130.beta3" defer></script>
+<script src="../financial-display.js" defer></script>
+<script src="accumulator-beta-pdf-graphics.js?v=20261130-scenario" defer></script>
+<script src="accumulator-client-sheet.js?v=20261130.beta3" defer></script>
+<dialog id="beta-setups" aria-labelledby="beta-setups-title">
+  <div class="beta-setups-heading">
+    <h2 id="beta-setups-title">Saved setups</h2>
+    <button type="button" id="beta-setups-close">Close</button>
+  </div>
+  <p class="small">Saved in this browser only.</p>
+  <form id="beta-setup-form">
+    <p class="small" id="beta-setup-version-of" hidden></p>
+    <label>Description<textarea id="beta-setup-description" maxlength="180" rows="2" placeholder="For example, lower starting price" autofocus></textarea></label>
+    <div class="beta-setup-actions">
+      <button type="submit" class="primary" id="beta-setup-save">Save current setup</button>
+      <button type="button" id="beta-setup-separate" hidden>Save separately</button>
+      <span class="small" id="beta-setup-current"></span>
+    </div>
+  </form>
+  <p class="small" id="beta-setup-status" role="status"></p>
+  <div id="beta-setup-list" aria-label="Saved setup history"></div>
+</dialog>
+<dialog id="beta-columns" aria-labelledby="beta-columns-title">
+  <form>
+    <h2 id="beta-columns-title">Column options</h2>
+    <label>Column<select id="beta-column-picker"></select></label>
+    <div class="beta-column-flags">
+      <label><input type="checkbox" id="beta-column-hide"> Hide column</label>
+      <label><input type="checkbox" id="beta-column-emphasis"> Emphasise</label>
+    </div>
+    <label>Width (px)<input id="beta-column-width" type="number" min="88" max="640" step="1" placeholder="Auto"></label>
+    <div class="beta-column-actions">
+      <button type="button" id="beta-column-left">Move left</button>
+      <button type="button" id="beta-column-right">Move right</button>
+      <button type="button" id="beta-column-reset">Reset table</button>
+    </div>
+    <div class="beta-column-actions">
+      <button type="button" id="beta-column-close">Close</button>
+      <button type="submit" class="primary">Apply</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="beta-quick-pdf" aria-labelledby="beta-quick-title" aria-describedby="beta-quick-help">
+  <form>
+    <h2 id="beta-quick-title">Quick PDF</h2>
+    <div class="beta-pdf-edition">
+      <label for="beta-quick-edition">PDF version</label>
+      <select id="beta-quick-edition" aria-describedby="beta-quick-help" autofocus>
+        <option value="client">Client one-pager</option>
+        <option value="brief" selected>Section brief</option>
+        <option value="pack">All-in-one GLD accumulator pack</option>
+      </select>
+    </div>
+    <p id="beta-quick-help">Create a short client brief from the selected sections and current figures.</p>
+    <p class="beta-pdf-style">Page style <strong id="beta-quick-style"></strong></p>
+    <fieldset>
+      <legend>Sections to include</legend>
+      <label class="beta-whole-page"><input type="checkbox" id="beta-quick-all" checked>Whole page</label>
+      <div id="beta-quick-sections"></div>
+    </fieldset>
+    <label id="beta-quick-appendix-option"><input type="checkbox" id="beta-quick-appendix">Add full tables, charts and open details</label>
+    <p id="beta-quick-status" role="status"></p>
+    <div class="beta-pdf-actions">
+      <button type="button" id="beta-quick-close">Cancel</button>
+      <button type="submit" class="primary" id="beta-quick-download">Download PDF</button>
+    </div>
+  </form>
+</dialog>
+<script src="accumulator-beta-appearance.js?v=20261127-saved-setups" defer></script>
+<script src="accumulator-beta-quick-brief.js?v=20261130.beta3" defer></script>
+<script src="accumulator-beta-pdf-editions.js?v=20261130.beta3" defer></script>
+<script src="accumulator-beta-quick-pdf.js?v=20261130.beta3" defer></script>
+</body></html>

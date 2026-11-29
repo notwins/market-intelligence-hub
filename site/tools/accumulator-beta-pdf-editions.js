@@ -1,11 +1,12 @@
 (() => {
   'use strict';
+  const symbol = window.AccumulatorBetaProfile?.symbol ?? 'NVDA';
   const fmt = window.AccumulatorFormat;
   const iso = value => new Date(value + 'T00:00:00Z');
   const date = value => Number.isFinite(iso(value).getTime()) ?
     new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}).format(iso(value)) : 'Unavailable';
   const monthWithYear = new Intl.DateTimeFormat('en-GB', {month:'short', year:'numeric', timeZone:'UTC'});
-  const riskText = 'Purchases at strike can produce losses when NVDA falls. A knock-out ends further purchases, subject to the guarantee. Issuer default can cause a total loss.';
+  const riskText = 'Purchases at strike can produce losses when ' + symbol + ' falls. A knock-out ends further purchases, subject to the guarantee. Issuer default can cause a total loss.';
 
   function history(market, years = 3) {
     const latest = market.latest?.[0];
@@ -67,7 +68,7 @@
       fill('tertiary', pageWidth * .78, 0, pageWidth * .22, 2.2);
       fill('hero', 0, 2.2, pageWidth, 38);
       fill('secondaryLight', pageWidth - 47, 2.2, 47, 38);
-      logo('NVDA', pageWidth - 40, 5, 27);
+      logo(symbol, pageWidth - 40, 5, 27);
       write(kicker, left, 11, {size:8, tone:'accent', weight:'bold'});
       write(title, left, 25, {size:29, family:'times', weight:'bold', span:width - 34});
       write(subtitle || stamp, left, 34, {size:8.7, tone:'muted', span:width - 34});
@@ -175,18 +176,18 @@
     const {quote, spot, simulation, scenarioResults} = live;
     const gap = Math.round((spot - simulation.strike) * 100) / 100;
     const discount = fmt.quote(Math.abs(gap) / spot * 100);
-    w.page('CLIENT ONE-PAGER  /  INDICATIVE STRUCTURE', 'NVDA accumulator',
+    w.page('CLIENT ONE-PAGER  /  INDICATIVE STRUCTURE', symbol + ' accumulator',
       quote.product + '  /  ' + quote.months + ' months  /  ' + quote.minimum + '-month guarantee  /  Quote ' + date(quote.asOf));
     w.cards([
       {label:gap >= 0 ? 'ENTRY DISCOUNT' : 'ENTRY PREMIUM',value:discount,
         note:fmt.price(simulation.strike) + ' strike vs ' + fmt.price(spot) + ' starting price'},
-      {label:'UPFRONT CASH REQUIRED',value:fmt.money(simulation.payment),note:'USD  /  ' + fmt.shares(simulation.maximum) + ' shares per month'}
+      {label:'UPFRONT CASH REQUIRED',value:fmt.money(simulation.payment),note:'USD  /  ' + fmt.shares(simulation.maximum) + ' shares per ' + (simulation.dailyShares ? 'trading day' : 'month')}
     ], 47, {height:33, size:27});
     w.write('Daily knock-out  ' + fmt.price(simulation.ko), w.left, 89, {size:10.5, weight:'bold', tone:'tertiary'});
     w.heading('Three possible outcomes', 103);
     const order = ['fall', 'recover', 'rally'];
     const outcomes = [...scenarioResults].sort((a,b) => order.indexOf(a.s.id) - order.indexOf(b.s.id));
-    const columns = [{label:'Illustration',width:64},{label:'NVDA at exit',width:34,align:'right'},
+    const columns = [{label:'Illustration',width:64},{label:symbol + ' at exit',width:34,align:'right'},
       {label:'Gross P&L',width:44,align:'right'},{label:'Return',width:w.width - 142,align:'right'}];
     w.table(109, columns, outcomes.map(({s,m}) => {
       const {exit} = m;
@@ -196,7 +197,7 @@
     }), {rowHeight:11,size:11});
     w.paragraph('Gross illustrations on upfront cash, assuming disposal at the modelled exit price.', 160, {size:8.8});
     const points = history(market);
-    w.heading('NVDA price history  /  3 years', 173);
+    w.heading(symbol + ' price history  /  3 years', 173);
     w.chart([{tone:'accent',values:points}], 180, 60);
     const range = points.length > 1 ? date(points[0][0]) + ' to ' + date(points.at(-1)[0]) : 'History unavailable';
     w.paragraph(range + '  /  Split-adjusted USD closes  /  ' + (market.source || 'Hub history'), 244, {size:8});

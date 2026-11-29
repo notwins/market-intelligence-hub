@@ -1,6 +1,9 @@
 (() => {
   'use strict';
   const {snapshotSvg, rasterize} = window.AccumulatorBetaPdfGraphics;
+  const profile = window.AccumulatorBetaProfile;
+  const symbol = profile?.symbol ?? 'NVDA';
+  const editionLabel = profile?.edition ?? 'Beta 2';
   const byId = id => document.getElementById(id);
   const modal = byId('beta-quick-pdf');
   const form = modal.querySelector('form');
@@ -18,16 +21,16 @@
   let sections = [];
   let busy = false;
   const editions = {
-    client: {title:'NVDA Accumulator - Client One-Pager', suffix:'Client-One-Pager',
-      help:'Discount, cash needed, three outcomes and three years of NVIDIA prices.'},
-    brief: {title:'NVDA Accumulator Beta 2 - Quick PDF', suffix:'',
+    client: {title:symbol + ' Accumulator - Client One-Pager', suffix:'Client-One-Pager',
+      help:'Discount, cash needed, three outcomes and three years of ' + (profile?.symbol ?? 'NVIDIA') + ' prices.'},
+    brief: {title:symbol + ' Accumulator ' + editionLabel + ' - Quick PDF', suffix:'',
       help:'Create a short client brief from the selected sections and current figures.'},
     equity: {title:'NVIDIA Equity Report', suffix:'NVIDIA-Equity-Report',
       help:'Review the business, reported results, three statements, valuation and downside.'},
     competitors: {title:'NVIDIA Competitor Analysis', suffix:'Competitor-Analysis',
       help:'Compare NVIDIA, AMD, Broadcom and Intel, with a look at cloud-designed chips.'},
-    pack: {title:'NVDA Accumulator - All-in-One Pack', suffix:'All-in-One-Pack',
-      help:'Include the client sheet, accumulator analysis, NVIDIA equity report and competitor analysis.'}
+    pack: {title:symbol + ' Accumulator - All-in-One Pack', suffix:'All-in-One-Pack',
+      help:profile ? 'Include the client sheet, accumulator analysis, GLD price history and selected supporting tables.' : 'Include the client sheet, accumulator analysis, NVIDIA equity report and competitor analysis.'}
   };
 
   const skip = 'script, style, [hidden], [aria-hidden="true"], dialog, nav, .report-actions, .heading > a, .quote-actions a, .cmp-tools a, [data-cmp-plot]';
@@ -276,10 +279,10 @@
     const stamp = new Intl.DateTimeFormat('en-SG', {
       dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Singapore'
     }).format(new Date()) + ' SGT';
-    const needsResearch = ['equity', 'competitors', 'pack'].includes(mode);
+    const needsResearch = !profile && ['equity', 'competitors', 'pack'].includes(mode);
     const [logos, images, research] = await Promise.all([
-      Promise.all(['NVDA', 'JPM', 'O39.SI'].map(async name =>
-        [name, await rasterize({url: '../assets/company-logos/' + name + '.webp'}).catch(() => null)])).then(Object.fromEntries),
+      Promise.all([symbol, 'JPM', ...(profile ? [] : ['O39.SI'])].map(async name =>
+        [name, await rasterize({url: profile && name === symbol ? profile.mark : '../assets/company-logos/' + name + '.webp'}).catch(() => null)])).then(Object.fromEntries),
       Promise.all(snapshot.flatMap(section => section.content).filter(block => block.kind === 'image')
         .map(async block => [block, await rasterize(block).catch(() => null)])).then(rows => new Map(rows)),
       needsResearch ? window.AccumulatorPdfResearch.load() : null
@@ -313,7 +316,7 @@
         doc.rect(x, 0, bandWidth, 2.2, 'F');
         x += bandWidth;
       }
-      logo('NVDA', pageWidth - margin - 9, 3, 9);
+      logo(symbol, pageWidth - margin - 9, 3, 9);
       font(11, 'ink', 'bold', 'times');
       doc.text(title, margin, 10);
       y = 22;
@@ -409,11 +412,11 @@
       const brief = mode === 'pack' ? {...view, deal:false} : view;
       window.AccumulatorQuickBrief.render({doc, colour, view:brief, style, stamp, logo, printText, append:mode === 'pack'});
     }
-    if (mode === 'equity' || mode === 'pack') {
+    if (needsResearch && (mode === 'equity' || mode === 'pack')) {
       packBookmark('NVIDIA equity report');
       window.AccumulatorPdfResearch.equity(writer, research, market, stress);
     }
-    if (mode === 'competitors' || mode === 'pack') {
+    if (needsResearch && (mode === 'competitors' || mode === 'pack')) {
       packBookmark('Competitor analysis');
       window.AccumulatorPdfResearch.competitors(writer, research);
     }
@@ -492,7 +495,7 @@
     }
     const version = editions[mode];
     doc.setProperties({title:version.title, subject:style + ' page style', author:'Market Intelligence Hub'});
-    doc.save(['NVDA-Accumulator-Beta-2', version.suffix, style].filter(Boolean).join('-') + '.pdf');
+    doc.save([symbol + '-Accumulator-' + editionLabel.replace(' ', '-'), version.suffix, style].filter(Boolean).join('-') + '.pdf');
     return Boolean(missedFigures || research?.partial);
   }
 
