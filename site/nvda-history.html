@@ -7,13 +7,13 @@
 <title>NVIDIA Historical · Market Intel Shares</title>
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
-<link rel="stylesheet" href="nvda-history.css?v=15">
+<link rel="stylesheet" href="nvda-history.css?v=16">
 <link rel="stylesheet" href="nvda-financial-focus.css?v=1">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=4">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printtickers">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
-<script defer src="nvda-chart-controls.js?v=1"></script>
+<script defer src="nvda-chart-controls.js?v=2"></script>
 <script defer src="nvda-history-charts.js?v=12"></script>
 <script defer src="nvda-valuation.js?v=1"></script>
 <script defer src="nvda-logo-ranking.js?v=2"></script>
@@ -21,13 +21,13 @@
 <script defer src="nvda-full-print.js?v=4"></script>
 <script defer src="nvda-statement-print.js?v=6"></script>
 <script defer src="nvda-statement-comparisons.js?v=20261129.methods"></script>
-<script defer src="nvda-revenue-peer-history.js?v=11"></script>
+<script defer src="nvda-revenue-peer-history.js?v=12"></script>
 <script defer src="nvda-market-events.js?v=2"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
 <script defer src="nvda-market-event-prices.js?v=2"></script>
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
-<script defer src="nvda-history.js?v=20261129.layout"></script>
+<script defer src="nvda-history.js?v=20261129.statements"></script>
 <script defer src="nvda-financial-focus.js?v=1"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
@@ -77,29 +77,44 @@
       <div class="nv-statement-peer-tabs" role="group" aria-label="Financial history view">
         <button type="button" id="nv-fin-solo-toggle" aria-controls="nv-fin-solo" aria-pressed="true">NVIDIA history</button>
         <button type="button" id="nv-fin-peer-toggle" aria-controls="nv-fin-compare" aria-pressed="false">Compare competitors</button>
+        <button type="button" id="nv-fin-all-toggle" aria-controls="nv-fin-all" aria-pressed="false" disabled>Show all three</button>
       </div>
       <div class="nv-controls"><label>Period type<select id="nv-frequency"><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></label></div>
-    </div>
-    <div class="nv-metric-controls nv-fin-control-band" data-metric-controls>
+      <div class="nv-metric-controls nv-fin-control-band" id="nv-fin-metric-controls" data-metric-controls>
         <div class="nv-metric-tabs" data-metric-families role="group" aria-label="Financial metric categories"></div>
         <div class="nv-controls">
           <label hidden>Metric group<select data-metric-subgroup></select></label>
           <label>Metric<select id="nv-fin-metric"></select></label><button type="button" class="nv-layout-button" data-metric-next hidden>Next <span aria-hidden="true">→</span></button>
         </div>
       </div>
-    <div id="nv-fin-solo">
-      <div class="nv-panel-head"><div><h3 id="nv-fin-chart-title">Revenue history</h3><p id="nv-fin-detail" class="nv-muted"></p></div>
-        <div class="nv-controls"><label>View<select id="nv-fin-mode"></select></label></div>
-      </div>
-      <div class="nv-chart" id="nv-fin-chart"></div>
-    </div>
-    <div id="nv-fin-compare" hidden>
-      <div class="nv-controls nv-revenue-compare-controls">
+      <div class="nv-controls" id="nv-fin-solo-filters"><label>View<select id="nv-fin-mode"></select></label></div>
+      <div class="nv-controls nv-revenue-compare-controls" id="nv-fin-peer-filters" hidden>
         <label>NVIDIA period end<select id="nv-revenue-period"></select></label>
         <label><span id="nv-revenue-basis-label">Growth basis</span><select id="nv-revenue-growth-basis"><option value="YoY">Year over year</option><option value="QoQ">Quarter over quarter</option></select></label>
         <label>Chart range<select id="nv-revenue-range"><option value="8">Last 8 periods</option><option value="16">Last 16 periods</option><option value="99">All periods</option></select></label>
         <label>Peer set<select id="nv-revenue-peer-preset"></select></label>
       </div>
+    </div>
+    <div id="nv-fin-solo">
+      <div class="nv-panel-head"><div><h3 id="nv-fin-chart-title">Revenue history</h3><p id="nv-fin-detail" class="nv-muted"></p></div></div>
+      <div class="nv-chart" id="nv-fin-chart"></div>
+    </div>
+    <div id="nv-fin-all" class="nv-fin-all" aria-label="All three NVIDIA statements" role="region" hidden></div>
+    <template id="nv-fin-statement-template">
+      <article class="nv-panel nv-fin-statement" data-metric-controls>
+        <div class="nv-panel-head">
+          <div><h3 data-statement-title></h3><p class="nv-muted" data-statement-detail></p></div>
+          <div class="nv-controls">
+            <label>Metric group<select data-metric-subgroup></select></label>
+            <label>Metric<select data-statement-metric></select></label>
+            <label>View<select data-statement-mode></select></label>
+            <button type="button" class="nv-layout-button" data-metric-next hidden>Next <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class="nv-chart" data-statement-chart></div>
+      </article>
+    </template>
+    <div id="nv-fin-compare" hidden>
       <details class="nv-statement-peer-details">
         <summary>Choose individual peers <span id="nv-revenue-peer-count"></span></summary>
         <div class="nv-statement-peer-options" id="nv-revenue-peer-options"></div>

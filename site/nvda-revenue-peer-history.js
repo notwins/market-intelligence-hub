@@ -49,7 +49,7 @@
   }
 
   function mount({ financial, companies, nvidiaPeriods, groups, descriptors, metricControls, nativeField, usd, fmt, dollar,
-    companyCell, companyMark, element, options }) {
+    companyCell, companyMark, element, options, renderAllStatements }) {
     const periods = financial.periods;
     const dateKey = "Period ending";
     const get = (period, key, i) => periods[period][key]?.[i] ?? null;
@@ -370,19 +370,26 @@
       });
     }
 
-    function show(value) {
-      isComparing = value;
-      const changedMetric = metricControls.setFilter(value ? isComparable : () => true);
-      $("nv-fin-solo").hidden = value;
-      compare.hidden = !value;
-      $("nv-fin-solo-toggle").setAttribute("aria-pressed", String(!value));
-      $("nv-fin-peer-toggle").setAttribute("aria-pressed", String(value));
+    function show(view) {
+      isComparing = view === true;
+      const all = view === "all";
+      const solo = !all && !isComparing;
+      const changedMetric = metricControls.setFilter(isComparing ? isComparable : () => true);
+      $("nv-fin-solo").hidden = $("nv-fin-solo-filters").hidden = !solo;
+      $("nv-fin-all").hidden = !all;
+      $("nv-fin-metric-controls").hidden = all;
+      compare.hidden = $("nv-fin-peer-filters").hidden = !isComparing;
+      $("nv-fin-solo-toggle").setAttribute("aria-pressed", String(solo));
+      $("nv-fin-peer-toggle").setAttribute("aria-pressed", String(isComparing));
+      $("nv-fin-all-toggle").setAttribute("aria-pressed", String(all));
       if (changedMetric) metric.dispatchEvent(new Event("change"));
       else render();
+      if (all) renderAllStatements();
     }
 
     $("nv-fin-solo-toggle").onclick = () => show(false);
     $("nv-fin-peer-toggle").onclick = () => show(true);
+    $("nv-fin-all-toggle").onclick = () => show("all");
     [$("nv-frequency"), metric, basis, lookback, units].forEach(control => control.addEventListener("change", render));
 
     const preset = $("nv-revenue-peer-preset");

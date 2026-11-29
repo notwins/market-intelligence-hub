@@ -1,8 +1,21 @@
 (() => {
   "use strict";
 
-  function mount(id, families, initial) {
-    const select = document.getElementById(id);
+  function statementIcon(name) {
+    const ns = "http://www.w3.org/2000/svg";
+    const icon = document.createElementNS(ns, "svg");
+    icon.setAttribute("viewBox", "0 0 32 32");
+    icon.setAttribute("aria-hidden", "true");
+    icon.setAttribute("focusable", "false");
+    icon.classList.add("nv-statement-icon");
+    const use = document.createElementNS(ns, "use");
+    use.setAttribute("href", "assets/navigation-atlas.svg?v=menu-art1#" + name);
+    icon.append(use);
+    return icon;
+  }
+
+  function mount(target, families, initial) {
+    const select = typeof target === "string" ? document.getElementById(target) : target;
     const root = select.closest("[data-metric-controls]");
     const tabs = root.querySelector("[data-metric-families]");
     const subgroup = root.querySelector("[data-metric-subgroup]");
@@ -42,7 +55,7 @@
     }
 
     function render(value) {
-      for (const [index, button] of Array.from(tabs.children).entries()) {
+      for (const [index, button] of Array.from(tabs?.children ?? []).entries()) {
         const family = families[index];
         button.setAttribute("aria-pressed", String(family === activeFamily));
         button.hidden = !family.groups.some(group => choices(group).length);
@@ -63,10 +76,11 @@
       select.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
-    tabs.replaceChildren(...families.map(family => {
+    tabs?.replaceChildren(...families.map(family => {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = family.label;
+      if (family.icon) button.prepend(statementIcon(family.icon));
       button.addEventListener("click", () => {
         if (family === activeFamily) return;
         activeFamily = family;
@@ -126,5 +140,5 @@
     toolbar.append(button);
   }
 
-  window.NvdaChartControls = { mount, expandable };
+  window.NvdaChartControls = { mount, expandable, statementIcon };
 })();
