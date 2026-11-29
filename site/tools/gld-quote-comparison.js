@@ -117,7 +117,10 @@
     const priceChart = $('price-chart'), pnlChart = $('pnl-chart');
     const overrides = new Map(), selected = new Set();
     const availablePaths = {...presets, ...scenarioPaths};
-    let quotes = [], customCount = 0, preset = 'flat', pricingStatus = 'Loading saved quotes…';
+    const startingPreset = $('preset').value;
+    let preset = Object.hasOwn(availablePaths, startingPreset) ? startingPreset : 'flat';
+    $('preset').value = preset;
+    let quotes = [], customCount = 0, pricingStatus = 'Loading saved quotes…';
     let priceScale, pnlScale, drag, frame, replay, replayError;
 
     function schedule() {
