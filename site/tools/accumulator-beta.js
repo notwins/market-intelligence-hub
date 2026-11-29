@@ -36,16 +36,18 @@
   }
 
   function renderCapital() {
-    const {maximum, strike, rows, exit, payment, roundingCash} = simulation;
+    const {maximum, dailyShares, monthEnds, strike, rows, exit, payment, roundingCash} = simulation;
     const strikeCents = toCents(strike);
-    const fundingPerTranche = maximum * strikeCents;
-    const tranches = rows.map(({month}) => ({month, quantity:0, delivery:0}));
+    const tranches = rows.map(({month}, index) => {
+      const fundedShares = dailyShares ? dailyShares * (monthEnds[index] - (monthEnds[index - 1] ?? 0)) : maximum;
+      return {month, fundedShares, quantity:0, delivery:0};
+    });
     for (const {month, bought} of rows) {
       let remaining = bought;
       // A KO guarantee top-up can bring forward later tranches to the KO delivery.
       for (let index = month - 1; remaining > 0 && index < tranches.length; index++) {
         const tranche = tranches[index];
-        const quantity = Math.min(maximum - tranche.quantity, remaining);
+        const quantity = Math.min(tranche.fundedShares - tranche.quantity, remaining);
         tranche.quantity += quantity;
         tranche.delivery = month;
         remaining -= quantity;
@@ -58,16 +60,16 @@
     refundBand.style.flexBasis = (100 * exit.refunded / payment) + '%';
     capitalTranches = tranches.map(tranche => ({
       ...tranche,
-      cashBack: (fundingPerTranche - tranche.quantity * strikeCents) / 100
+      cashBack: (tranche.fundedShares - tranche.quantity) * strikeCents / 100
     }));
-    byId('monthly-cash-tranches').innerHTML = capitalTranches.map(({month, quantity, cashBack}) => {
+    byId('monthly-cash-tranches').innerHTML = capitalTranches.map(({month, fundedShares, quantity, cashBack}) => {
       const refunded = !quantity ? ' cash-tranche--refunded' : '';
       const returned = money(cashBack);
       return `<article class="cash-tranche${refunded}">
         <span class="cash-tranche-month">M${month}${quantity ? '' : ' · Refund'}</span>
         <strong>${quantity ? shares(quantity) + ' shares' : returned}</strong>
         ${quantity && cashBack >= .5 ? '<span class="cash-tranche-return">' + returned + ' back</span>' : ''}
-        <div class="cash-tranche-bar" aria-hidden="true"><span style="width:${100 * quantity / maximum}%"></span></div>
+        <div class="cash-tranche-bar" aria-hidden="true"><span style="width:${100 * quantity / fundedShares}%"></span></div>
       </article>`;
     }).join('');
     byId('monthly-cash-reconcile').textContent = 'Principal check · ' + price(exit.spent) + ' + ' + price(exit.refunded) + ' = ' + price(payment) + '.';
