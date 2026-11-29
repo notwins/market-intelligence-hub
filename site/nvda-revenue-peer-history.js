@@ -12,6 +12,7 @@
 
   function bindColumnResize(divider) {
     const grid = divider.parentElement;
+    const storageKey = "mih-nvda-financial-divider";
     const min = Number(divider.getAttribute("aria-valuemin"));
     const max = Number(divider.getAttribute("aria-valuemax"));
     const initial = Number(divider.getAttribute("aria-valuenow"));
@@ -26,6 +27,18 @@
       divider.setAttribute("aria-valuetext", "Left column " + width + "%");
     }
 
+    function saveWidth() {
+      try {
+        if (width === initial) localStorage.removeItem(storageKey);
+        else localStorage.setItem(storageKey, String(width));
+      } catch { /* The divider still works without browser storage. */ }
+    }
+
+    try {
+      const savedWidth = Number(localStorage.getItem(storageKey));
+      if (Number.isInteger(savedWidth) && savedWidth >= min && savedWidth <= max) resize(savedWidth);
+    } catch { /* Keep the default split when storage is unavailable. */ }
+
     divider.addEventListener("pointerdown", event => {
       if (!event.isPrimary || event.button !== 0) return;
       event.preventDefault();
@@ -39,12 +52,19 @@
       const space = grid.clientWidth - divider.offsetWidth;
       if (space > 0) resize(startWidth + 100 * (event.clientX - startX) / space);
     });
-    divider.addEventListener("dblclick", () => resize(initial));
+    divider.addEventListener("lostpointercapture", () => {
+      if (width !== startWidth) saveWidth();
+    });
+    divider.addEventListener("dblclick", () => {
+      resize(initial);
+      saveWidth();
+    });
     divider.addEventListener("keydown", event => {
       const widths = { ArrowLeft: width - 5, ArrowRight: width + 5, Home: min, End: max, Enter: initial };
       if (!Object.hasOwn(widths, event.key)) return;
       event.preventDefault();
       resize(widths[event.key]);
+      saveWidth();
     });
   }
 
