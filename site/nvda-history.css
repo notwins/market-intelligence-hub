@@ -213,6 +213,17 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-fin-history-toolbar .nv-controls { align-items: end; }
 .nv-fin-history-toolbar .nv-statement-peer-tabs button { min-height: 39px; }
 .nv-fin-history-toolbar #nv-fin-all-toggle:disabled { opacity: .55; }
+@media (min-width: 1240px) {
+  .nv-fin-history-toolbar, .nv-fin-history-toolbar .nv-controls { column-gap: 9px; }
+  .nv-fin-history-toolbar .nv-statement-peer-tabs button,
+  .nv-fin-history-toolbar .nv-metric-tabs button { padding-inline: .5rem; font-size: .8rem; }
+  .nv-fin-history-toolbar .nv-controls label { min-width: 0; }
+  .nv-fin-history-toolbar [data-metric-next] { margin-inline: 0; }
+  .nv-fin-history-toolbar :is([data-metric-subgroup], #nv-revenue-growth-basis) { max-width: 9rem; }
+  .nv-fin-history-toolbar :is(#nv-fin-metric, #nv-revenue-peer-preset) { max-width: 12rem; }
+}
+#financial-peer-ranking > .nv-panel-head > :first-child { flex: 1 1 14rem; }
+#financial-peer-ranking .lab-rank-controls label { min-width: 0; }
 .nv-fin-all:not([hidden]) { display: grid; gap: 14px; }
 .nv-fin-statement { min-width: 0; background: #f9fbf5; }
 .nv-fin-statement .nv-panel-head > .nv-controls { align-items: end; }
