@@ -76,7 +76,7 @@
     4: [['Cash for', 'shares'], 18], 5: [['Cash', 'refunded'], 17], 6: [['Total', 'value'], 18], 7: [['P&L'], 16]
   };
   const sensitivityColumns = [
-    [[symbol+' sale', 'price'], 22], [['Shares sold', 'at exit'], 22], [['Market value', 'at exit'], 23],
+    [[symbol+' sale', 'price'], symbol==='NVDA'?42:22], [['Shares sold', 'at exit'], 22], [['Market value', 'at exit'], 23],
     [['Earlier sale', 'proceeds'], 23], [['Share profit', '/ loss'], 22], [['Cash', 'refunded'], 23],
     [['Total value'], 23], [['Total P&L'], 22]
   ];
@@ -228,17 +228,18 @@
 
     const scheduledShares=sim.maximum*(sim.dailyShares ? sim.days : q.months);
     function scenarioPricing() {
+      const scenarioPrice=symbol==='NVDA'?fmt.money:price;
       const {image,legend,historyNote,ledger,sensitivity,outcome:[shares,refund,value,pnl]}=scenario;
       header(symbol+' pricing & payoffs',1);
       text(q.product+'  /  '+q.months+' months  /  '+q.minimum+'-month guarantee  /  Normal accumulator  /  Monthly settlement',15,40,10,ink,true);
       text('Indicative pricing as of '+Accumulator.indicationDates([q])+'  /  '+fmt.shares(sim.maximum)+
         (sim.dailyShares?' shares per trading day  /  ':' shares per month  /  ')+fmt.shares(scheduledShares)+' scheduled shares',15,45,9,muted);
-      metric(15,49,43,'Reference price',price(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
-      metric(60.7,49,43,'Purchase strike',price(sim.strike),fmt.quote(q.strike)+' of reference',strike);
-      metric(106.4,49,43,'Daily knock-out',price(sim.ko),fmt.quote(q.ko)+' of reference',ko);
+      metric(15,49,43,'Reference price',scenarioPrice(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
+      metric(60.7,49,43,'Purchase strike',scenarioPrice(sim.strike),fmt.quote(q.strike)+' of reference',strike);
+      metric(106.4,49,43,'Daily knock-out',scenarioPrice(sim.ko),fmt.quote(q.ko)+' of reference',ko);
       metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
       const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
-      text(path+'  /  '+exit+' at '+price(sim.exit.price),15,77,11,navy,true);
+      text(path+'  /  '+exit+' at '+scenarioPrice(sim.exit.price),15,77,11,navy,true);
       text(shares+' shares bought  /  '+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L',
         15,82,9.5,ink,true);
 
@@ -275,6 +276,7 @@
       text('Monthly share ledger (USD)',15,y,11,navy,true);
       y=scenarioTable(y+2,ledger)+6;
       text('What if you sell at a different price at exit? (USD)',15,y,11,navy,true);
+      if(symbol==='NVDA') text('Prices rounded to the nearest dollar',195,y,8,muted,false,'right');
       y=scenarioTable(y+2,sensitivity);
       const early=window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
       const atReference=(cents(spot)-cents(sim.strike))*scheduledShares/100;
@@ -457,6 +459,7 @@
     panel.setAttribute('aria-busy','true');
     status.textContent='Preparing client PDF…';
     try {
+      await window.AccumulatorMarket.getBosTarget?.();
       const selection=window.AccumulatorMarket.getClientSelection();
       if (!selection) throw Error('Enter a valid starting price and budget to prepare the sheet.');
       const market=window.AccumulatorMarket.getState();

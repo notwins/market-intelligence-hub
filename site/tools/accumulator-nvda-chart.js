@@ -21,7 +21,7 @@
     return response.json();
   }
 
-  function pricingTerms(quote, simulation, path) {
+  function pricingTerms(quote, simulation, path, formatPrice = money) {
     const fields = [
       ['product', quote.product],
       ['term', quote.months + ' months'],
@@ -30,8 +30,8 @@
     if (quote.id === 'nv9086') fields.push(['term', 'Earlier quote']);
     const percent = window.AccumulatorFormat.quote;
     fields.push(
-      ['strike', 'Quoted strike ' + percent(quote.strike) + ' (' + money(simulation.strike) + ')'],
-      ['ko', 'Daily KO ' + percent(quote.ko) + ' (' + money(simulation.ko) + ')']
+      ['strike', 'Quoted strike ' + percent(quote.strike) + ' (' + formatPrice(simulation.strike) + ')'],
+      ['ko', 'Daily KO ' + percent(quote.ko) + ' (' + formatPrice(simulation.ko) + ')']
     );
     if (path) fields.push(['path', path]);
     return fields.map(([style, text]) =>
@@ -39,7 +39,7 @@
     ).join('<span class="nvda-term-divider"> · </span>');
   }
 
-  function mount(redraw) {
+  function mount(redraw, formatPrice = money, onTargetChange) {
     const controls = [...document.querySelectorAll('[data-nvda-overlay]')];
     const valuation = document.getElementById('nvda-chart-valuation');
     const details = document.getElementById('nvda-overlay-details');
@@ -91,12 +91,20 @@
     }
 
     function loadTarget() {
+      if (target) return Promise.resolve(target);
+      if (targetRequest) return targetRequest;
       targetRequest = read('stocks-beta2-research-briefs.json?v=20261121.full1').then(data => {
         const brief = data.briefs[ticker];
         const value = window.StocksBeta2Charts.researchConeTarget(brief, 'USD');
         if (!value || !Number.isFinite(day(brief.target.date))) throw Error('Fair value unavailable');
         target = {...value, date: brief.target.date};
-      }).catch(() => { target = null; }).finally(() => { targetRequest = null; redraw(); });
+        return target;
+      }).catch(() => { target = null; return target; }).finally(() => {
+        targetRequest = null;
+        redraw();
+        onTargetChange?.(target);
+      });
+      return targetRequest;
     }
 
     for (const input of controls) {
@@ -122,7 +130,7 @@
       const house = enabled.calls && first ? (calls || []).filter(inRange) : [];
       const fairValue = enabled.target ? target : undefined;
       const legend = area.querySelector('[data-nvda-legend="target"]');
-      legend.textContent = fairValue ? fairValue.provider + ' fair value · ' + money(fairValue.value) : '';
+      legend.textContent = fairValue ? fairValue.provider + ' fair value · ' + formatPrice(fairValue.value) : '';
       legend.hidden = !fairValue;
       area.querySelector('.legend .hist').hidden = !pricesVisible || !first;
       area.querySelector('[data-nvda-legend="earnings"]').hidden = !earnings.length;
@@ -150,7 +158,7 @@
           house.map(({date, rating}) => dateLabel(date) + ' · ' + rating).join(' / ') +
           ' · ' + marketLink + '</p>');
         if (fairValue) sections.push('<p><strong>' + escape(fairValue.provider) + ' fair value</strong> ' +
-          money(fairValue.value) + ' · ' + dateLabel(fairValue.date) + ' · ' +
+          formatPrice(fairValue.value) + ' · ' + dateLabel(fairValue.date) + ' · ' +
           (fairValue.source ? '<a href="' + escape(fairValue.source) + '">Analyst report</a>' : marketLink) + '</p>');
         const content = sections.join('');
         if (detailsContent !== content) {
@@ -162,7 +170,7 @@
       return {earnings, house, fairValue};
     }
 
-    return {enabled, overlays, archive: archiveRequest};
+    return {enabled, overlays, archive: archiveRequest, loadTarget};
   }
 
   function markers(events, x, top, bottom, line, label) {
@@ -184,7 +192,7 @@
     return svg;
   }
 
-  function updateChartSale(simulation, month, salePlan) {
+  function updateChartSale(simulation, month, salePlan, formatPrice = money) {
     const {exit} = simulation;
     const fmt = window.AccumulatorFormat;
     const card = document.getElementById('chart-sale-pnl');
@@ -199,7 +207,7 @@
       pnl = fmt.returnMoney(alternateCents / 100);
       tone = alternateCents < 0 ? 'negative' : alternateCents > 0 ? 'positive' : '';
       description = remainingShares
-        ? 'M' + month + ' close · ' + fmt.price(chartPrice) + ' per share · ' + fmt.shares(remainingShares) + ' shares at exit'
+        ? 'M' + month + ' close · ' + formatPrice(chartPrice) + ' per share · ' + fmt.shares(remainingShares) + ' shares at exit'
         : 'No shares remain to sell at exit.';
     }
     if (result.textContent !== pnl) result.textContent = pnl;
