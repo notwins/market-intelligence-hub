@@ -12,7 +12,7 @@
     return;
   }
   const base = new URL('./', document.currentScript.src);
-  const version = '?v=20261129.tools2';
+  const version = '?v=20261129.gldbeta2';
   const css = document.createElement('link');
   css.id = 'hub-primary-assets';
   css.rel = 'stylesheet';

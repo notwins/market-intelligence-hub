@@ -52,7 +52,8 @@
 .gld-compare-chart svg { display: block; width: 100%; height: 190px; touch-action: pan-y; user-select: none; }
 #gld-compare-price-chart { height: 230px; }
 .gld-compare-chart svg text { fill: #465a54; font: 11px "Segoe UI", system-ui, sans-serif; }
-.gld-compare-chart svg [data-month] { cursor: ns-resize; touch-action: none; }
+.gld-compare-chart svg [data-month] { cursor: pointer; }
+.gld-compare-chart svg [data-editable=true] { cursor: ns-resize; touch-action: none; }
 #gld-compare-pnl-chart { cursor: crosshair; }
 .gld-chart-rule { stroke: #dce3dc; }
 .gld-chart-zero { stroke: #87958e; }
