@@ -89,6 +89,18 @@
   const nvidiaHistory = ['NVIDIA Historical', 'nvda-history.html'];
   const siPrivateLink = ['SI Private', 'https://si-private.winstonnggw.chatgpt.site/'];
   const accumulatorBeta = ['NVDA Accumulator Beta 2', 'tools/accumulator-beta.html', {src:'tools/accumulator-beta-icon.svg'}];
+  const xauCoupon = ['XAU fixed coupon note', 'tools/xau-fcn.html'];
+  const toolShortcuts = [
+    accumulatorBeta,
+    ['NVDA History', nvidiaHistory[1]],
+    ['GLD ETF accumulator', 'tools/gld-accumulator.html'],
+    ['Gold in History · XAU', 'xau-history.html']
+  ];
+  const toolMetals = new Map([
+    ['tools/gld-accumulator.html', 'gld'],
+    ['xau-history.html', 'xau'],
+    [xauCoupon[1], 'xau']
+  ]);
   const watchlist = ['Bonds & shares watchlist', 'v4.html#watchlist'];
   const crossMarketRoute = /^cross-market-history(?:-beta2)?\.html(?:#|$)/;
   const newsLinks = [
@@ -120,7 +132,7 @@
       treasury, ['SI pricing', 'v4.html#history/si'], ['SI BETA 2', 'si-beta2.html'],
       ['Security master', 'v4.html#master/explore'], ['Saved securities', 'saved-securities.html']
     ], 'green', 'shares'],
-    ['Tools', [accumulatorBeta, siPrivateLink], 'blue', 'tools'],
+    ['Tools', [...toolShortcuts, xauCoupon, siPrivateLink], 'blue', 'tools'],
     ['Historical charts', [
       ['Cross-market history', 'cross-market-history.html'], ['Cross-Market History Beta 2', 'cross-market-history-beta2.html'],
       ['Gold charts', 'tools/gold-charts.html'],
@@ -144,15 +156,12 @@
     ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
     ['Tools', [
       ['All tools & simulators', 'v4.html#tools'],
+      ...toolShortcuts,
+      xauCoupon,
       ['NVDA Accumulator', 'tools/accumulator.html'],
       ['NVDA Accumulator 3D pricing', 'tools/accumulator-3d.html'],
-      accumulatorBeta,
       ['NVDA Normal accumulator capital', 'tools/accumulator-capital.html'],
-      ['NVDA SI Capital Flow & SOFR', 'tools/accumulator-si-flow.html'],
-      nvidiaHistory,
-      ['XAU fixed coupon note', 'tools/xau-fcn.html'],
-      ['XAU gold history', 'xau-history.html'],
-      ['GLD ETF accumulator', 'tools/gld-accumulator.html']
+      ['NVDA SI Capital Flow & SOFR', 'tools/accumulator-si-flow.html']
     ]],
     ['News', newsLinks],
     ['Shares', [
@@ -433,11 +442,15 @@
     control.dataset.navArt = key;
     control.prepend(destinationPicture(key, brandedIcon));
   }
-  function link(label, href, {art = artFor(href), tone, brandedIcon} = {}) {
+  function link(label, href, {art = artFor(href), tone, brandedIcon, inTools = false} = {}) {
     const a = document.createElement('a');
     a.href = new URL(href, base);
     if (tone) a.dataset.navTone = tone;
-    if (href === 'tools/xau-fcn.html') a.classList.add('gold-tools-divider');
+    if (inTools) {
+      if (toolShortcuts.some(([, route]) => route === href)) a.classList.add('hub-tool-shortcut');
+      const metal = toolMetals.get(href);
+      if (metal) a.dataset.toolMetal = metal;
+    }
     addIcon(a, art, brandedIcon);
     a.append(document.createTextNode(label));
     return a;
@@ -587,7 +600,8 @@
     const panel = document.createElement('div'); panel.className = 'hub-primary-dropdown';
     panel.id = 'hub-primary-subsections-' + index;
     panel.hidden = true;
-    panel.append(...links.map(([label, route, brandedIcon]) => link(label, route, {art: artFor(route, art), tone: toneFor(route, tone), brandedIcon})));
+    panel.append(...links.map(([label, route, brandedIcon]) =>
+      link(label, route, {art: artFor(route, art), tone: toneFor(route, tone), brandedIcon, inTools: name === 'Tools'})));
     button.type = 'button';
     button.setAttribute('aria-label', name + ' subsections');
     button.setAttribute('aria-controls', panel.id);
@@ -764,7 +778,8 @@
     addIcon(heading, art);
     const items = document.createElement('div');
     items.className = 'hub-menu-items';
-    items.append(...links.map(([name, href, brandedIcon]) => link(name, href, {art: artFor(href, art), tone: toneFor(href, tone), brandedIcon})));
+    items.append(...links.map(([name, href, brandedIcon]) =>
+      link(name, href, {art: artFor(href, art), tone: toneFor(href, tone), brandedIcon, inTools: title === 'Tools'})));
     group.append(heading, items);
     destinations.append(group);
   });
