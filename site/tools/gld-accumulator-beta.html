@@ -8,14 +8,16 @@
   <link rel="icon" href="gld-accumulator-beta-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="metals.css?v=20261126.goldterms1">
   <link rel="stylesheet" href="gld-quote-comparison.css?v=20261129.beta2">
-  <link rel="stylesheet" href="gld-accumulator-beta.css?v=20261129.beta2">
+  <link rel="stylesheet" href="gld-accumulator-beta.css?v=20261130.chart1">
   <link rel="stylesheet" href="gld-accumulator-guide.css?v=20261129.guide1">
   <script defer src="metals-common.js?v=20261126.goldterms1"></script>
   <script defer src="accumulator-model.js?v=20261126.goldterms1"></script>
   <script defer src="accumulator-benchmark.js?v=1"></script>
   <script defer src="gld-quote-comparison-model.js?v=20261129.beta2"></script>
-  <script defer src="gld-quote-comparison.js?v=20261129.beta2"></script>
-  <script defer src="gld-accumulator-beta.js?v=20261129.beta2"></script>
+  <script defer src="gld-quote-comparison.js?v=20261130.chart1"></script>
+  <script defer src="gld-beta-price-model.js?v=20261130.chart1"></script>
+  <script defer src="gld-beta-price-chart.js?v=20261130.chart1"></script>
+  <script defer src="gld-accumulator-beta.js?v=20261130.chart1"></script>
   <script defer src="gld-accumulator-guide.js?v=20261129.guide1"></script>
 </head>
 <body class="gld-beta">
@@ -41,7 +43,7 @@
       <label id="gld-beta-date-label" hidden>Historical trade date<input id="gld-beta-date" type="date"></label>
       <label id="gld-beta-spot-label">Starting GLD price (USD)<input id="gld-compare-spot" type="number" min="0.01" max="1000000" step="0.01"></label>
       <label>Target capital per quote (USD)<input id="gld-compare-capital" type="number" min="0.01" max="100000000000" step="0.01" value="300000"></label>
-      <label id="gld-beta-preset-label">Price path<select id="gld-compare-preset"><option value="flat">Flat</option><option value="rally">Early rally</option><option value="recovery">Dip and recovery</option><option value="fall">Steady decline</option><option value="custom" hidden disabled>Custom</option></select></label>
+      <label id="gld-beta-preset-label">Price path<select id="gld-compare-preset"><option value="flat">Flat</option><option value="nvda-recover" selected>Dip, then recover</option><option value="nvda-rally">Rally &amp; knock-out</option><option value="nvda-fall">Sustained decline</option><optgroup label="Earlier GLD paths"><option value="rally">Early rally</option><option value="recovery">Dip and recovery</option><option value="fall">Steady decline</option></optgroup><option value="custom" hidden disabled>Custom</option></select></label>
     </div>
     <p class="hint" id="gld-beta-reference" role="status"></p>
     <details class="gld-beta-setups"><summary>Saved setups</summary>
@@ -52,9 +54,32 @@
   <section class="panel" id="overview" aria-labelledby="overview-title">
     <h2 id="overview-title">Price path, share purchases &amp; P&amp;L</h2>
     <p id="gld-beta-path-help" class="hint">Drag a month on the price line or enter its close. Move the slider to value all selected quotes on that month.</p>
+    <div class="gld-compare-actions gld-beta-path-buttons" role="group" aria-label="Simulate a GLD price path">
+      <button type="button" data-gld-case="nvda-recover" aria-pressed="false">Dip, then recover</button>
+      <button type="button" data-gld-case="nvda-rally" aria-pressed="false">Rally &amp; knock-out</button>
+      <button type="button" data-gld-case="nvda-fall" aria-pressed="false">Sustained decline</button>
+    </div>
     <div class="gld-compare-chart">
       <h3 id="gld-beta-price-title">GLD price path <span>USD per share</span></h3>
-      <svg id="gld-compare-price-chart" aria-hidden="true"></svg>
+      <div class="gld-beta-chart-tools">
+        <label>GLD history<select id="gld-beta-chart-years"><option value="0">Hide history</option><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option><option value="10">10 years</option><option value="20">20 years</option></select></label>
+        <label class="gld-beta-cone-control"><input type="checkbox" id="gld-beta-chart-cone" checked disabled>Show 80% probability cone</label>
+      </div>
+      <p class="hint"><span id="gld-beta-chart-inspect-note"></span> <a href="#movements">Choose chart quote</a></p>
+      <ul class="gld-beta-chart-legend" aria-label="Chart legend">
+        <li id="gld-beta-chart-history-key" data-key="history" hidden>Historical GLD close</li><li id="gld-beta-chart-path-key" data-key="path">Simulated GLD</li>
+        <li id="gld-beta-chart-levels" hidden><span data-key="strike">Strike</span><span data-key="ko">Knock-out</span></li>
+        <li id="gld-beta-chart-after-ko" data-key="after" hidden>After KO · purchases ended</li><li id="gld-beta-chart-band-key" data-key="cone" hidden>10th–90th percentiles</li>
+      </ul>
+      <div class="gld-beta-chart-frame">
+        <svg id="gld-beta-price-axis" aria-hidden="true"></svg>
+        <div id="gld-beta-price-scroll" tabindex="0" role="region" aria-label="Historical and simulated GLD prices. Scroll horizontally to explore." aria-describedby="gld-beta-chart-source"><svg id="gld-compare-price-chart" aria-hidden="true"></svg></div>
+      </div>
+      <p class="gld-beta-chart-ko-summary" id="gld-beta-chart-ko-summary" role="status" hidden></p>
+      <div class="gld-compare-actions gld-beta-chart-jumps" id="gld-beta-chart-jump" aria-label="Jump along the GLD chart">
+        <button type="button" id="gld-beta-chart-history-jump" data-gld-jump="history" disabled>History</button><button type="button" data-gld-jump="trade">Trade start</button><button type="button" data-gld-jump="end">Month 12</button>
+      </div>
+      <p id="gld-beta-chart-source" class="hint"></p>
       <div class="gld-compare-editor">
         <label class="gld-compare-time"><span id="gld-compare-month-label">Valuation month</span><input id="gld-compare-month" type="range" min="1" max="12" value="6"></label>
         <label id="gld-beta-close-label">Selected month close (USD)<input id="gld-compare-close" type="number" min="0" max="1000000" step="0.01"></label>
@@ -103,7 +128,7 @@
       <div id="gld-beta-ledger" class="table-wrap" tabindex="0" role="region" aria-label="Monthly share and cash ledger"></div>
     </div>
   </section>
-  <section class="panel" id="scenarios" aria-labelledby="scenarios-title"><h2 id="scenarios-title">Three scenarios to try</h2><p class="hint">Compare the inspected quote with buying GLD outright using the same initial funding. Scenario cards use the quote’s tenor.</p><div class="gld-beta-scenarios" id="gld-beta-scenarios"></div></section>
+  <section class="panel" id="scenarios" aria-labelledby="scenarios-title"><h2 id="scenarios-title">Three scenarios to try</h2><p class="hint">Compare the inspected quote with buying GLD outright. Both start with the same funding and value the shares at the same knock-out or maturity close.</p><div class="gld-beta-scenarios" id="gld-beta-scenarios"></div></section>
   <section class="panel" id="history" aria-labelledby="history-title">
     <figure id="gld-beta-history"><div class="gld-beta-heading"><h2 id="history-title">Gold History · GLD daily closes</h2><label>Chart range<select id="gld-beta-range"><option value="1">1 year</option><option value="5">5 years</option><option value="">All history</option></select></label></div><div class="history-plot">Loading GLD history…</div><figcaption></figcaption></figure>
     <div class="gld-compare-actions"><button type="button" id="gld-beta-open-replay" disabled>Replay historical closes</button><a href="gold-charts.html">Open Gold History</a><a href="../data/metals/gld.csv" download>Download GLD daily history</a></div>
@@ -117,6 +142,7 @@
     <p class="hint">Historical replay applies the selected quote terms to actual GLD exchange closes. A weekend entry rolls to the next available close. Each month uses the final available close on or before the trade-date anniversary.</p>
     <p class="hint">The funded Normal model sizes whole daily shares and rounds initial funding up to the dollar. A close at or above the knock-out stops daily purchasing and applies the guaranteed allocation and cash refund. After knock-out or maturity, shares and cash are carried forward to the valuation month.</p>
     <p class="hint">Scenario paths interpolate daily prices between monthly inputs. Delivery sales are illustrative at the month-end or knock-out close. Fees, funding interest, quote offsets and KO+1 settlement timing are excluded.</p>
+    <details><summary>How the probability cone is calculated</summary><p class="hint">The cone shows the model’s 10th to 90th percentiles for the GLD share price at each future month. It uses up to 252 recent daily log returns from Gold History, with a flat median and constant annualised volatility. The interval describes possible prices under those assumptions. It gives no estimate of knock-out odds or the chance of making a profit.</p></details>
     <div class="source-links"><a href="../xau-history.html">Gold in history · XAU research</a><a href="gld-strategy.html">GLD game plan</a><a href="accumulator-beta.html">NVDA Accumulator Beta 2</a></div>
   </section>
   <section class="gld-simple-guide" id="how-it-works" aria-labelledby="gld-simple-title">

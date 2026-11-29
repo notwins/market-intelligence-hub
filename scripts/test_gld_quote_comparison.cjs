@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const comparison = require('../site/tools/gld-quote-comparison-model.js');
+const chart = require('../site/tools/gld-beta-price-model.js');
 const accumulator = require('../site/tools/accumulator-model.js');
 const pricing = require('../site/data/metals/gld-accumulator-pricing.json');
 const fs = require('node:fs');
@@ -82,4 +83,37 @@ test('delivery sales use the knock-out close and carry proceeds beyond expiry', 
   assert.equal(sold[1].proceeds, Math.round(sold[1].soldNow * compared.outcome.exit.price * 100) / 100);
   assert.equal(sold[1].pnl, sold.at(-1).pnl);
   assert.equal(sold[1].saleCash, sold.at(-1).saleCash);
+});
+
+test('matches the three NVDA scenario paths and uses the first daily knock-out as the exit', () => {
+  const reference = fs.readFileSync(path.join(__dirname, '../site/tools/accumulator-beta.html'), 'utf8');
+  for (const {id, name, prices} of chart.scenarios) {
+    const expected = reference.match(new RegExp(`\\{id:'${id.slice(5)}', name:'([^']+)', prices:(\\[[^\\]]+\\])\\}`));
+    assert.ok(expected, id);
+    assert.equal(name, expected[1]);
+    assert.deepEqual(prices, JSON.parse(expected[2]));
+  }
+  const {outcome, daily} = run(sixMonth, chart.paths['nvda-rally']);
+  assert.equal(outcome.koDay, 10);
+  assert.equal(outcome.exit.price, 105);
+  const points = chart.dailyPoints(daily, outcome.monthEnds);
+  assert.deepEqual(points[outcome.koDay - 1], [.5, 105]);
+  assert.deepEqual(points[outcome.monthEnds[5] - 1], [6, 125]);
+});
+
+test('the cone uses the trailing 252 valid returns and expands around a flat median', () => {
+  const daily = Array.from({length: 270}, (_, i) => ({
+    date: new Date(Date.UTC(2025, 1, i + 1)).toISOString().slice(0, 10),
+    close: i % 2 === 0 ? 100 : 102
+  }));
+  const stats = chart.volatility(daily);
+  assert.equal(stats.sessions, 252);
+  assert.equal(stats.date, daily.at(-1).date);
+  assert.ok(Math.abs(stats.annualised - Math.sqrt(252 * 252 / 251) * Math.log(1.02)) < 1e-10);
+  assert.equal(chart.volatility(daily.slice(0, 60)), null);
+  assert.deepEqual(chart.cone(spot, stats.annualised, 0), [spot, spot]);
+  const [midLow, midHigh] = chart.cone(spot, stats.annualised, 6);
+  const [low, high] = chart.cone(spot, stats.annualised, 12);
+  assert.ok(low < midLow && midHigh < high);
+  assert.ok(Math.abs(low * high - spot ** 2) < 1e-8);
 });

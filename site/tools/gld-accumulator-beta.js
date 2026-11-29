@@ -10,7 +10,7 @@
   const pnl = value => (value > 0 ? '+' : '') + money(value);
   const percent = value => (value > 0 ? '+' : '') + value.toFixed(2) + '%';
   const quoteName = q => `${q.id} · ${q.months}M · ${q.strike}% strike · ${q.ko}% KO · ${q.guarantee}M guaranteed`;
-  const scenarioPresets = [['fall', 'Steady decline'], ['flat', 'Flat'], ['rally', 'Early rally']];
+  const {scenarios, paths: scenarioPaths} = GldBetaPriceModel;
   let history = [], historicalError = 'Loading Gold History…', latestStart, result, inspect;
   let setups = readSetups();
 
@@ -115,25 +115,34 @@
   function renderScenarios(quote, state) {
     const fragment = document.createDocumentFragment();
     const rows = [];
-    for (const [preset, label] of scenarioPresets) {
-      const closes = GldQuoteComparison.scenarioPath(state.spot, preset);
+    const cases = scenarios.map(scenario => {
+      const closes = GldQuoteComparison.scenarioPath(state.spot, scenario.id, scenarioPaths);
       const {outcome} = model.simulate(quote, state.spot, state.capital, closes);
-      const outright = AccumulatorBenchmark.buyAndHold(outcome.payment, state.spot, outcome.end.price);
+      const outright = AccumulatorBenchmark.buyAndHold(outcome.payment, state.spot, outcome.exit.price);
+      return {scenario, outcome, outright};
+    });
+    const best = Math.max(...cases.map(({outcome}) => outcome.exit.profit));
+    const worst = Math.min(...cases.map(({outcome}) => outcome.exit.profit));
+    for (const {scenario, outcome, outright} of cases) {
+      const {exit, koDay} = outcome;
       const card = node('article', undefined, 'gld-beta-card');
-      const button = node('button', 'Use this price path');
+      const title = node('h3', scenario.name);
+      const rank = best === worst ? 'Tied across all three paths' : exit.profit === best ? 'Best of these three paths' :
+        exit.profit === worst ? 'Worst of these three paths' : '';
+      if (rank) title.append(node('small', rank, 'gld-beta-path-rank'));
+      if (best !== worst && exit.profit === best) card.classList.add('gld-beta-best-path');
+      if (best !== worst && exit.profit === worst) card.classList.add('gld-beta-worst-path');
+      const button = node('button', 'Load scenario');
       button.type = 'button';
-      button.addEventListener('click', () => {
-        if ($('mode').value === 'history') navCompare('spot').value = state.spot;
-        $('mode').value = 'scenario';
-        configureMode();
-        comparison.setPreset(preset);
-        location.hash = 'overview';
-      });
-      card.append(node('h3', label), node('strong', pnl(outcome.profit), outcome.profit < 0 ? 'gld-beta-down' : 'gld-beta-up'),
-        node('p', `Buy GLD outright ${pnl(outright.pnl)}`),
-        node('p', `${outcome.koDay ? 'KO M' + outcome.koMonth : 'Maturity'} · Month ${quote.months} mark ${money(outcome.end.price)}`), button);
+      button.setAttribute('aria-label', 'Load ' + scenario.name);
+      button.addEventListener('click', () => loadScenario(scenario.id, true));
+      card.append(title, node('strong', percent(exit.rate), exit.profit < 0 ? 'gld-beta-down' : 'gld-beta-up'),
+        node('p', `${pnl(exit.profit)} P&L on ${money(outcome.payment)} paid`),
+        node('p', `${koDay ? 'Knock-out on day ' + koDay : 'Maturity'} · M${exit.month} · ${money(exit.price)} per share`),
+        node('p', `${number.format(exit.shares)} shares · ${money(exit.refunded)} refunded`),
+        node('p', scenario.description), node('p', `Buy GLD outright ${pnl(outright.pnl)} P&L`, 'gld-beta-direct-case'), button);
       fragment.append(card);
-      rows.push([label, money(outcome.end.price), pnl(outcome.profit), pnl(outright.pnl)]);
+      rows.push([scenario.name, money(exit.price), pnl(exit.profit), pnl(outright.pnl)]);
     }
     $('scenarios').replaceChildren(fragment);
     return rows;
@@ -181,8 +190,8 @@
     $('client').prepend(node('p', `${valuation} · ${result.replay ? 'Historical GLD replay' : 'Simulated GLD prices'} · ${sell}% sold on delivery`, 'hint'));
     $('client').prepend(node('p', quoteName(quote), 'gld-beta-client-name'));
     const table = node('div', undefined, 'table-wrap');
-    $('client').append(table, node('p', 'Illustrative funded Normal model. Scenario table holds acquired shares through the quoted tenor.', 'hint'));
-    const body = makeTable(table, 'Scenario prices and P&L at the quoted tenor', ['Scenario', 'GLD close', 'Accumulator', 'Buy GLD outright']);
+    $('client').append(table, node('p', 'Illustrative funded Normal model. Scenario rows value acquired shares at knock-out or maturity.', 'hint'));
+    const body = makeTable(table, 'Scenario prices and P&L at exit', ['Scenario', 'GLD close', 'Accumulator', 'Buy GLD outright']);
     for (const [label, ...values] of cases) addRow(body, label, values);
   }
 
@@ -226,12 +235,30 @@
     } catch { $('save-status').textContent = 'This browser could not save your setup.'; }
   }
 
-  const comparison = GldQuoteComparison.mount(readTerms, {onUpdate(next) { result = next; renderDetail(); }});
+  function loadScenario(preset, scroll = false) {
+    if ($('mode').value === 'history') {
+      if (result?.replay) navCompare('spot').value = result.spot;
+      $('mode').value = 'scenario';
+      configureMode();
+    }
+    comparison.setPreset(preset);
+    if (scroll) location.hash = 'overview';
+  }
+
+  const presetButtons = [...document.querySelectorAll('[data-gld-case]')];
+  const priceView = GldBetaPriceChart.mount({getHistory: () => history, getQuote: () => inspect, refresh: () => comparison.refresh()});
+  const comparison = GldQuoteComparison.mount(readTerms, {priceView, scenarioPaths, onUpdate(next) {
+    result = next;
+    const preset = $('mode').value === 'scenario' ? navCompare('preset').value : null;
+    for (const button of presetButtons) button.setAttribute('aria-pressed', String(button.dataset.gldCase === preset));
+    renderDetail();
+  }});
+  for (const button of presetButtons) button.addEventListener('click', () => loadScenario(button.dataset.gldCase));
   $('mode').addEventListener('change', configureMode);
   $('date').addEventListener('change', configureMode);
   $('tenor').addEventListener('change', setTenor);
   $('custom').addEventListener('submit', event => { event.preventDefault(); navCompare('add').click(); });
-  $('inspect').addEventListener('change', () => { inspect = $('inspect').value; renderDetail(); });
+  $('inspect').addEventListener('change', () => { inspect = $('inspect').value; comparison.refresh(); });
   $('sell').addEventListener('input', renderDetail);
   $('range').addEventListener('change', renderHistory);
   $('print').addEventListener('click', () => window.print());
