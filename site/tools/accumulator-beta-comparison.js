@@ -3,10 +3,13 @@
   'use strict';
   const root = document.getElementById('sn-comparison');
   if (!root) return;
+  const profile = window.AccumulatorBetaProfile;
+  const symbol = profile?.symbol ?? 'NVDA';
   const model = window.AccumulatorModel;
   const quotes = Accumulator.quotes.filter(q => q.multiple === 1);
   const quoteById = new Map(quotes.map(q => [q.id, q]));
-  const initial = ['sn-9-120-1', 'sn-9-120-2', 'sn-9-105-1', 'sn-6-120-1', 'sn-9-130-1'];
+  const initial = (profile?.initial ?? ['sn-9-120-1', 'sn-9-120-2', 'sn-9-105-1', 'sn-6-120-1', 'sn-9-130-1']).filter(id => quoteById.has(id));
+  if (!initial.length && quotes.length) initial.push(quotes[0].id);
   const selected = new Set(initial.filter(id => quoteById.has(id)));
   const {money, signedMoney, returnMoney:signed, quote:quotePct, price, shares:units, signedRate:signedPct} = window.AccumulatorFormat;
   const cents = n => Math.round((n + Number.EPSILON) * 100);
@@ -31,8 +34,8 @@
   let currentSettings = null;
 
   root.innerHTML = `
-    <div class="heading"><div><h2 id="sn-compare-title">Compare SI and SN payouts</h2>
-      <p>Compare what a lower buying price is worth when NVDA falls, stays flat or rallies. The payout detail shows what buying NVDA outright would earn on the same payment.</p>
+    <div class="heading"><div><h2 id="sn-compare-title">Compare ${profile ? symbol : 'SI and SN'} payouts</h2>
+      <p>Compare what a lower buying price is worth when ${symbol} falls, stays flat or rallies. The payout detail shows what buying ${symbol} outright would earn on the same payment.</p>
     </div></div>
     <div class="cmp-tools"><a href="#library">Choose strikes in pricing tables</a><button type="button" id="cmp-clear">Clear selection</button></div>
     <div id="cmp-basket" aria-label="Selected structures"></div>
@@ -45,7 +48,7 @@
     <div id="cmp-content">
       <p>Tap a figure for its calculation. Use Plot to see the selected scenario on the price chart.</p>
       <div class="tableScroll cmp-funding" tabindex="0" aria-label="Selected structure terms and funded amounts">
-        <table><thead><tr><th scope="col">Structure</th><th scope="col">Tenor / guarantee</th><th scope="col">Strike</th><th scope="col">KO</th><th scope="col">Shares / month</th><th scope="col">Payment</th><th scope="col">vs. target</th></tr></thead><tbody id="cmp-terms"></tbody></table>
+        <table><thead><tr><th scope="col">Structure</th><th scope="col">Tenor / guarantee</th><th scope="col">Strike</th><th scope="col">KO</th><th scope="col">Shares / ${profile ? 'day' : 'month'}</th><th scope="col">Payment</th><th scope="col">vs. target</th></tr></thead><tbody id="cmp-terms"></tbody></table>
       </div>
       <details class="cmp-assumptions"><summary>Scenario prices &amp; observation days</summary>
         <p>Leave a field blank to use its default. Day 1 is the first simulated trading day.</p>
@@ -66,10 +69,10 @@
       <div class="tableScroll cmp-results" tabindex="0" aria-labelledby="cmp-detail-title"><table id="cmp-detail"></table></div>
       <details class="cmp-assumptions"><summary>Cash and share breakdown</summary><div class="tableScroll cmp-results" tabindex="0" aria-label="Cash and share calculation inputs"><table id="cmp-breakdown"></table></div></details>
       <details class="cmp-assumptions"><summary>Holding or selling shares after maturity</summary>
-        <p>Choose the maturity price, then compare keeping all shares with selling a chosen quantity through an illustrative decumulator. Both use the same later NVDA price.</p>
+        <p>Choose the maturity price, then compare keeping all shares with selling a chosen quantity through an illustrative decumulator. Both use the same later ${symbol} price.</p>
         <div class="cmp-inputs">
           <label>Starting maturity case<select id="cmp-origin"><option value="down">Below strike</option><option value="flat">Trade-day spot</option></select></label>
-          <label>Later NVDA price · USD<input id="cmp-recovery" type="number" min="0" max="1000000" step="0.01"></label>
+          <label>Later ${symbol} price · USD<input id="cmp-recovery" type="number" min="0" max="1000000" step="0.01"></label>
           <label>Decumulator sale strike · USD<input id="cmp-sale-strike" type="number" min="0.01" max="1000000" step="0.01"></label>
           <label>Shares assumed sold per structure<input id="cmp-sale-units" type="number" min="0" max="10000000000" step="1"></label>
         </div>
@@ -88,10 +91,10 @@
     <p>The default scenario prices use the five original JPM notes as the reference. Enter an optional trading day to add a custom rally row.</p>
     <p>P&amp;L and percentage returns round down to whole numbers. Rankings use the underlying amounts. A lower strike reduces the price paid for each share. An earlier knock-out can leave more cash to reinvest and fewer shares in a rally. Contract outcomes use each note’s exit price. Share strategies use the later valuation.</p>
     <p>The fixed KO scenarios use the same rally price for every quote. The rally occurs on day 1 or just after the scheduled purchases for the stated month. The 3-month row caps the guarantee at three months. GM means guaranteed months and M means total tenor.</p>
-    <p>P&amp;L measures the gain or loss on the actual payment since purchase. Change since the structure ended measures the difference from its exit value. The direct NVDA comparison uses whole shares and excludes dividends, interest and fees.</p>
+    <p>P&amp;L measures the gain or loss on the actual payment since purchase. Change since the structure ended measures the difference from its exit value. The direct ${symbol} comparison uses whole shares and excludes dividends, interest and fees.</p>
     <p>A normal accumulator buys its full scheduled share quantity at the strike. A daily KO in the guarantee fills the guaranteed months. After the guarantee, a mid-month KO keeps whole shares accrued through the preceding trading day. The model spreads shares across each month’s observation days and returns payment less the cost of all shares bought.</p>
     <p>Each comparison assumes USD cash earns 0% after refund or sale. Sale proceeds at KO use the observed market price, including any gap above the barrier. Actual execution and settlement can differ. Holding shares keeps the downside as well as any recovery.</p>
-    <p>The decumulator example assumes the stated quantity actually sells at its sale strike. The default sale request is half the smallest full-tenor quantity across the original five JPM quotes, rounded down. Each sale is capped at available shares. Unsold shares use the later NVDA price. The training example is cash-funded by selling the shares and subscribing with the proceeds. This is a hypothetical sale allocation. An actual quote sets the sale quantity, timing and settlement. Unsold shares can fall further, and shares sold at the strike miss any larger rebound.</p>`;
+    <p>The decumulator example assumes the stated quantity actually sells at its sale strike. The default sale request is half the smallest full-tenor quantity across the ${profile ? 'default GLD quotes' : 'original five JPM quotes'}, rounded down. Each sale is capped at available shares. Unsold shares use the later ${symbol} price. The training example is cash-funded by selling the shares and subscribing with the proceeds. This is a hypothetical sale allocation. An actual quote sets the sale quantity, timing and settlement. Unsold shares can fall further, and shares sold at the strike miss any larger rebound.</p>`;
   if (comparisonNotes) comparisonNotes.innerHTML = notesMarkup;
   else root.insertAdjacentHTML('beforeend', notesMarkup);
 
@@ -133,24 +136,24 @@
       const fraction = Math.min(1, (i + 1) / rampDay);
       return cents(spot + (end - spot) * fraction) / 100;
     });
-    const ramp = `NVDA moves from ${price(spot)} to the stated price by trading day ${rampDay}, then stays there. A shorter note ends at its own earlier close.`;
+    const ramp = `${symbol} moves from ${price(spot)} to the stated price by trading day ${rampDay}, then stays there. A shorter note ends at its own earlier close.`;
     currentSettings = {earlyDay:early, lateDay:late, rally, down, near, rampDay, nearReferenceLabel:referenceName, referenceId:reference.value, gap:byId('cmp-gap').value};
     const fixed = milestones.map(([month, name]) => ({
       id:'ko-' + month, name, month, shareLabel:month <= 3,
       description:month
-        ? `NVDA holds at ${price(spot)} and moves to ${price(rally)} after the scheduled purchases for month ${month} on each quote’s month-end observation.`
-        : `NVDA moves to ${price(rally)} on the first trading day. The guarantee determines how many shares are bought.`,
+        ? `${symbol} holds at ${price(spot)} and moves to ${price(rally)} after the scheduled purchases for month ${month} on each quote’s month-end observation.`
+        : `${symbol} moves to ${price(rally)} on the first trading day. The guarantee determines how many shares are bought.`,
       pathFor: terms => jump(month ? terms.monthEnds[month - 1] : 1)
     }));
     const custom = [['early', early, 'Custom early rally'], ['late', late, 'Custom later rally']]
       .filter(([,day]) => day !== null)
       .map(([id,day,name]) => ({
         id, name, short:'Trading day ' + day, path:jump(day),
-        description:`NVDA holds at ${price(spot)} until it moves to ${price(rally)} on trading day ${day}. A shorter note may already have matured.`
+        description:`${symbol} holds at ${price(spot)} until it moves to ${price(rally)} on trading day ${day}. A shorter note may already have matured.`
       }));
     return [...fixed, ...custom,
       {id:'down', name:'Below strike', short:'Maturity', path:glide(down), description:`The selected downside target is ${price(down)}. ${ramp}`},
-      {id:'flat', name:'Trade-day spot', short:'Maturity', path:glide(spot), description:`NVDA stays at its trade-day price of ${price(spot)} through every daily observation.`},
+      {id:'flat', name:'Trade-day spot', short:'Maturity', path:glide(spot), description:`${symbol} stays at its trade-day price of ${price(spot)} through every daily observation.`},
       {id:'near', name:'Below reference KO', short:'Maturity', path:glide(near), description:`Target ${price(near)}, ${useBp ? '0.01% below ' + referenceName + ', rounded to the nearest cent with at least a one-cent gap' : '$0.01 below ' + referenceName}. A structure with a lower barrier can knock out earlier. ${ramp}`}
     ];
   }
@@ -219,6 +222,7 @@
     const saleStrike = read('sale-strike', Math.max(0.01, cents(spot * 1.05) / 100));
     const scheduledShares = initial.map(id => {
       const q = quoteById.get(id);
+      if (q.sizing === 'daily') return model.terms(q, spot, notes[0].target).dailyShares * q.days;
       return Math.round(cents(notes[0].target) / (cents(quoteTerms.get(id).strike) * q.months)) * q.months;
     });
     const saleUnits = read('sale-units', Math.floor(Math.min(...scheduledShares) / 2));
@@ -250,13 +254,13 @@
 
   const labels = {
     tenure:'Tenor and guarantee', strike:'Strike price', ko:'Knock-out level',
-    monthly:'Shares bought per complete month', payment:'Actual payment', difference:'Payment versus target',
-    timing:'When the structure ends', exitSpot:'NVDA at the end of the structure', exitValue:'Value when the structure ends',
-    exitPnl:'P&L when the structure ends', laterSpot:'Later NVDA valuation price', shares:'Shares bought at strike',
+    monthly:profile ? 'Shares per trading day' : 'Shares bought per complete month', payment:'Actual payment', difference:'Payment versus target',
+    timing:'When the structure ends', exitSpot:symbol + ' at the end of the structure', exitValue:'Value when the structure ends',
+    exitPnl:'P&L when the structure ends', laterSpot:'Later ' + symbol + ' valuation price', shares:'Shares bought at strike',
     spent:'Capital used at strike', refund:'Cash refunded', sold:'Shares assumed sold', proceeds:'Assumed sale proceeds',
     retained:'Shares still held', retainedValue:'Value of shares still held', nav:'Total value', pnl:'P&L since investment',
     rate:'Return on actual payment', change:'Change since the structure ended',
-    directPnl:'P&L buying NVDA outright', noteAdvantage:'Note P&L less outright P&L'
+    directPnl:'P&L buying ' + symbol + ' outright', noteAdvantage:'Note P&L less outright P&L'
   };
 
   function resultButton(rowId, i, key, displayed, name=labels[key]) {
@@ -360,7 +364,7 @@
     const table = fields => headings + '<tbody>' + fields.map(key=>detailRow(key,row,notes)).join('') + '</tbody>';
     const comparisonDates = row.follow ? 'Both positions valued at the later observation.' : 'Both positions valued on that note’s exit day.';
     byId('cmp-detail').innerHTML = table(summary) + '<tbody>' +
-      sectionRow('Buy NVDA outright with the same payment',notes.length,comparisonDates) +
+      sectionRow('Buy ' + symbol + ' outright with the same payment',notes.length,comparisonDates) +
       detailRow('directPnl',row,notes) + detailRow('noteAdvantage',row,notes) + '</tbody>';
     byId('cmp-breakdown').innerHTML = table(details);
   }
@@ -377,12 +381,17 @@
     const origin = sim.koDay
       ? `Day ${end.day} in month ${end.month} is the first close at or above the ${cash(t.ko)} knock-out. The observed close is ${cash(end.price)}.`
       : `No observed close reached the ${cash(t.ko)} knock-out. The contract matured in month ${q.months} on trading day ${end.day} at ${cash(end.price)}.`;
-    const monthly = `Divide the ${cash(note.target)} target by (${cash(t.strike)} strike × ${q.months} months). Round to the nearest whole share to get ${u(t.maximum)} shares per month.`;
-    const committed = `${u(t.maximum)} shares × ${q.months} months × ${cash(t.strike)} = ${cash(t.committed)} committed.`;
+    const periods = q.sizing === 'daily' ? q.days + ' trading days' : q.months + ' months';
+    const interval = q.sizing === 'daily' ? 'trading day' : 'month';
+    const monthly = `Divide the ${cash(note.target)} target by (${cash(t.strike)} strike × ${periods}). Round to the nearest whole share to get ${u(t.maximum)} shares per ${interval}.`;
+    const committed = `${u(t.maximum)} shares × ${periods} × ${cash(t.strike)} = ${cash(t.committed)} committed.`;
     const paid = `Round ${cash(t.committed)} up to a whole dollar for the actual payment of ${cash(t.payment)}. The ${cash(t.roundingCash)} difference remains refundable.`;
     const sizing=[monthly,committed,paid];
     const position = [origin];
-    if (!sim.koDay) position.push(`${u(t.maximum)} shares per month × ${q.months} completed months = ${u(v.shares)} shares.`);
+    if (t.dailyShares) {
+      const eligible = sim.koDay ? sim.koDay - Number(!sim.koAfterMonthEnd) : t.days;
+      position.push(eligible + ' eligible daily fixings × ' + u(t.dailyShares) + ' shares, plus ' + u(end.extra) + ' guaranteed shares = ' + u(v.shares) + ' shares.');
+    } else if (!sim.koDay) position.push(`${u(t.maximum)} shares per month × ${q.months} completed months = ${u(v.shares)} shares.`);
     else if (sim.koAfterMonthEnd) position.push(
       `${sim.koMonth} completed months × ${u(t.maximum)} shares per month = ${u(sim.koMonth * t.maximum)} shares before KO. The guarantee adds ${u(end.extra)} shares, giving ${u(v.shares)} shares in total.`
     );
@@ -418,7 +427,7 @@
       case 'exitSpot': return [origin,`The daily scenario path on day ${end.day} supplies the ${cash(end.price)} exit price.`];
       case 'exitValue': return [origin,exitShares,refund,exitValue];
       case 'exitPnl': return [exitValue,`${cash(end.value)} exit value − ${cash(t.payment)} paid = ${cash(end.profit)} P&L when the note ended.`];
-      case 'laterSpot':return [origin,v.retained?`The later-price scenario input is ${cash(later)} per share. It applies to ${u(v.retained)} retained shares.`:'All shares have been sold. A later NVDA price change leaves the cash proceeds unchanged.'];
+      case 'laterSpot':return [origin,v.retained?`The later-price scenario input is ${cash(later)} per share. It applies to ${u(v.retained)} retained shares.`:'All shares have been sold. A later ' + symbol + ' price change leaves the cash proceeds unchanged.'];
       case 'shares':return [monthly,...position];
       case 'spent':return [...position,spent];
       case 'refund':return [paid,spent,refund,'This refund is returned principal. It enters total value once.'];
@@ -434,13 +443,13 @@
         const d = v.direct;
         const markDay = row.follow ? 'the later valuation' : `the note’s exit on trading day ${end.day}`;
         const steps = [
-          `Start with the same ${cash(t.payment)} payment. Buy ${u(d.quantity)} whole NVDA shares at ${cash(d.start)} on day zero and keep ${cash(d.residualCash)} change.`,
+          `Start with the same ${cash(t.payment)} payment. Buy ${u(d.quantity)} whole ${symbol} shares at ${cash(d.start)} on day zero and keep ${cash(d.residualCash)} change.`,
           `At ${markDay}, ${u(d.quantity)} shares × ${cash(d.mark)} + ${cash(d.residualCash)} cash = ${cash(d.nav)}.`,
           `${cash(d.nav)} value − ${cash(t.payment)} paid = ${cash(d.pnl)} P&L on the direct purchase.`
         ];
         if(row.follow && sim.koDay) steps.push(`The note sold on day ${sim.koDay} and kept the proceeds and refund in cash. Direct ownership kept the shares until the later price.`);
         if(key==='noteAdvantage') steps.push(`${cash(v.pnl)} note P&L − ${cash(d.pnl)} outright P&L = ${cash(d.noteAdvantage)}. `+
-          (d.noteAdvantage>0?'The note finished ahead.':d.noteAdvantage<0?'Owning NVDA outright finished ahead.':'The two outcomes were equal.'));
+          (d.noteAdvantage>0?'The note finished ahead.':d.noteAdvantage<0?'Owning ' + symbol + ' outright finished ahead.':'The two outcomes were equal.'));
         steps.push('Both alternatives exclude dividends, fees and taxes. Idle USD earns 0%.');
         return steps;
       }

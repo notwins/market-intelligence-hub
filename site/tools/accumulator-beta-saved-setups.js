@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const prefix = 'mih:accumulator-beta2:1:';
+  const prefix = window.AccumulatorBetaProfile?.storage ?? 'mih:accumulator-beta2:1:';
   const byId = id => document.getElementById(id);
   function read(key, fallback) {
     try {

@@ -1,6 +1,8 @@
 // Printable, vector report of the exact comparison state. All currency values are USD.
 (() => {
   'use strict';
+  const profile = window.AccumulatorBetaProfile;
+  const symbol = profile?.symbol ?? 'NVDA';
   const margin = 15;
   const width = 180;
   const navy = '#172A42', forest = '#235C51', rose = '#986552';
@@ -16,7 +18,7 @@
     const fmt = window.AccumulatorFormat;
     const market = window.AccumulatorMarket.getState();
     const doc = new window.jspdf.jsPDF({format:'a4', unit:'mm', compress:true, putOnlyUsedFonts:true});
-    doc.setProperties({title:'NVDA normal accumulator | Scenario comparison', author:'Market Intelligence Hub',
+    doc.setProperties({title:symbol + ' normal accumulator | Scenario comparison', author:'Market Intelligence Hub',
       subject:'Illustrative payouts, price paths and a historical-volatility cone'});
     const date = new Intl.DateTimeFormat('en-SG',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Singapore'}).format(new Date());
     const all = state.notes.map((note,index) => ({...note, index, letter:String.fromCharCode(65+index)}));
@@ -51,13 +53,13 @@
       page++;
       fill(0,0,210,3,navy);
       text('MARKET INTELLIGENCE HUB',margin,15,9,forest,true);
-      text('NVDA  /  NORMAL ACCUMULATOR',195,15,8.5,muted,true,'right');
+      text(symbol + '  /  NORMAL ACCUMULATOR',195,15,8.5,muted,true,'right');
       rule(margin,19,195,19);
       text(title,margin,34,24,navy,true);
       const y=wrap(subtitle,margin,43,width,10.5,muted,false,5.1);
       rule(margin,279,195,279);
       text('USD   |   Report generated '+date+' SGT',margin,285,8.2,muted);
-      const scope=group ? 'Notes '+group.map(n=>n.letter).join(', ') : 'Shared NVDA context';
+      const scope=group ? 'Notes '+group.map(n=>n.letter).join(', ') : 'Shared ' + symbol + ' context';
       text(scope+'    /    '+page+' of '+numberOfPages,195,285,8.2,muted,false,'right');
       return y+4;
     }
@@ -130,7 +132,7 @@
         bold:!!rank,fill:best&&worst?paper:best?mint:worst?blush:null,color:best&&worst?ink:best?forest:worst?rose:ink};
     }
     function overview() {
-      let y=startPage('Your NVDA comparison','For an investor prepared to buy NVDA over time, the note fixes the purchase price today. Purchases continue below that price and can end early in a rally.');
+      let y=startPage('Your ' + symbol + ' comparison','For an investor prepared to buy ' + symbol + ' over time, the note fixes the purchase price today. Purchases continue below that price and can end early in a rally.');
       const cells=[['TARGET BUDGET',cash(state.target)],['TRADE-DAY PRICE',asPrice(state.spot)],['STRUCTURES SELECTED',quantity(all.length)]];
       cells.forEach(([label,value],i)=>{
         const x=margin+i*61;
@@ -138,17 +140,19 @@
         text(label,x+4,y+7,8,muted,true);text(value,x+4,y+16,16,navy,true);
       });
       if(market.latest) {
-        text('Dated NVDA close on '+market.latest[0]+': '+asPrice(market.latest[1]),margin,y+28,8.7,muted);
+        text('Dated ' + symbol + ' close on '+market.latest[0]+': '+asPrice(market.latest[1]),margin,y+28,8.7,muted);
       }
       y=heading('Indicative terms and actual payment',y+38);
-      y=table(y,['Structure','Tenor /\nguarantee','Strike','Daily KO','Shares /\nmonth','Payment'],[26,27,30,28,26,43],
+      y=table(y,['Structure','Tenor /\nguarantee','Strike','Daily KO',profile ? 'Shares /\nday' : 'Shares /\nmonth','Payment'],[26,27,30,28,26,43],
         group.map(n=>[name(n),n.quote.months+'m / '+n.quote.minimum+'m'+(Number.isInteger(n.quote.guaranteedDays)?'\n'+n.quote.guaranteedDays+' quoted days':''),
           asPrice(n.terms.strike)+'\n'+fmt.quote(n.quote.strike),asPrice(n.terms.ko)+'\n'+fmt.quote(n.quote.ko),
           quantity(n.terms.maximum),{value:cash(n.terms.payment),bold:true}]),{rowHeight:10,headerHeight:10});
-      y=wrap('Indicative quotes, '+Accumulator.indicationDates(group.map(note=>note.quote))+'. Percentages refer to the trade-day price. JPM SN is a structured note. OCBC SI is a structured investment. Both settle monthly.',margin,y+1,width,9.3,muted,false,4.3)+3;
+      y=wrap('Indicative quotes, '+Accumulator.indicationDates(group.map(note=>note.quote))+'. Percentages refer to the trade-day price. '+(profile?'GLD indicative quotes settle monthly.':'JPM SN is a structured note. OCBC SI is a structured investment. Both settle monthly.'),margin,y+1,width,9.3,muted,false,4.3)+3;
       const example=group[0], t=example.terms, q=example.quote;
+      const periods=t.dailyShares?t.days:q.months;
+      const interval=t.dailyShares?'trading days':'months';
       y=box('How '+example.letter+' is sized',
-        cash(state.target)+' ÷ '+asPrice(t.strike)+' ÷ '+q.months+' months gives '+quantity(t.maximum)+' shares per month after rounding. '+quantity(t.maximum)+' × '+asPrice(t.strike)+' × '+q.months+' = '+asPrice(t.committed)+'. Payment rounds up to '+cash(t.payment)+'. The difference is refundable.',y);
+        cash(state.target)+' ÷ '+asPrice(t.strike)+' ÷ '+periods+' '+interval+' gives '+quantity(t.maximum)+' shares per '+(t.dailyShares?'day':'month')+' after rounding. '+quantity(t.maximum)+' × '+asPrice(t.strike)+' × '+periods+' = '+asPrice(t.committed)+'. Payment rounds up to '+cash(t.payment)+'. The difference is refundable.',y);
       const gap=state.spot-t.strike;
       y=wrap('At the trade-day price, '+example.letter+' buys each scheduled share '+asPrice(Math.abs(gap))+(gap>=0?' below':' above')+' spot. If all shares are bought, a sale at '+asPrice(t.strike)+' breaks even before costs. A knock-out returns unused cash and ends further purchases.',margin,y,width,9.7,ink,false,4.5)+5;
       y=heading('Best and worst at the end of each note',y);
@@ -184,13 +188,13 @@
       y=matrix(y,'USD unless stated',42,[
         detail('Structure ends',(v,n)=>exitTiming(n,n.index,r)),
         detail('Shares bought',v=>v.shareLabel || quantity(v.shares)),
-        detail('NVDA at exit',v=>cash(v.exitSpot)),
+        detail(symbol + ' at exit',v=>cash(v.exitSpot)),
         detail('Cash refunded',v=>cash(v.refund)),
         detail('Sale proceeds',v=>cash(v.proceeds)),
         detail('Value of shares held',v=>cash(v.retainedValue)),
         detail('Total value',v=>({value:cash(v.nav),bold:true})),
         detail('P&L since investment',v=>profit(v.pnl)),
-        detail('Buy NVDA outright · P&L',v=>profit(v.direct.pnl)),
+        detail('Buy ' + symbol + ' outright · P&L',v=>profit(v.direct.pnl)),
         detail('Note minus direct stock',v=>profit(v.direct.noteAdvantage))
       ],{rowHeight:9});
       wrap('Direct stock uses each note’s payment to buy whole shares at the starting price, keeps spare cash and measures P&L at the same valuation point. Cash earns 0%. Dividends, fees and tax are excluded.',margin,y,width,9.1,muted,false,4.2);
@@ -255,7 +259,7 @@
       }
     }
     function paths() {
-      let y=startPage('The NVDA price paths','The timing of a rally changes how many discounted shares you collect. Month-end observations can differ by structure.');
+      let y=startPage('The ' + symbol + ' price paths','The timing of a rally changes how many discounted shares you collect. Month-end observations can differ by structure.');
       y=heading('Paths used for the payouts',y+2)+2;
       const cases=[
         [rows['ko-0'],forest,'Immediate KO'], [rows['ko-3'],rose,'Month 3 KO'], [rows.down,navy,'Maturity case']
@@ -298,7 +302,7 @@
         band:haveVol?band:null,marker:active.exits[n.index]?.koDay?{day:active.exits[n.index].koDay,price:active.exits[n.index].price}:null,levels:[{value:n.terms.strike,color:rose,dash:[1.6,1.1]},{value:n.terms.ko,color:forest,dash:[2,1.1]}]});
       y+=79;
       const range=market.volStart?' between '+market.volStart+' and ':' through ';
-      const note=haveVol?'The shaded middle 80% is a model range for NVDA at each future date. It uses '+fmt.rate(market.vol*100)+' annualised volatility from '+market.sessions+' daily log returns'+range+market.latest[0]+', assuming a flat median price. The stock can move outside the range. The band cannot tell you the probability of your note reaching KO or making a profit.'
+      const note=haveVol?'The shaded middle 80% is a model range for ' + symbol + ' at each future date. It uses '+fmt.rate(market.vol*100)+' annualised volatility from '+market.sessions+' daily log returns'+range+market.latest[0]+', assuming a flat median price. The stock can move outside the range. The band cannot tell you the probability of your note reaching KO or making a profit.'
                           :'A historical-volatility estimate is unavailable. Only the selected scenario, strike and KO are drawn.';
       box('How to read the shaded range',note,y,paper);
     }
@@ -310,10 +314,10 @@
       const show=(label,get)=>[label,...group.map(n=>get(n,n.index))];
       y=matrix(y,'Valuation point',46,[
         show('Original structure ends',(n,i)=>exitTiming(n,i,basis)),
-        show('NVDA at original exit',(n,i)=>cash(basis.values[i].exitSpot)),
+        show(symbol + ' at original exit',(n,i)=>cash(basis.values[i].exitSpot)),
         show('Value at original exit',(n,i)=>cash(basis.values[i].nav)),
         show('Shares still held',(n,i)=>quantity(hold.values[i].retained)),
-        show('Later NVDA price',()=>cash(s.laterSpot)),
+        show('Later ' + symbol + ' price',()=>cash(s.laterSpot)),
         show('Later total value',(n,i)=>({value:cash(hold.values[i].nav),bold:true})),
         show('Change since exit',(n,i)=>profit(hold.values[i].change)),
         show('P&L since investment',(n,i)=>profit(hold.values[i].pnl))
@@ -336,7 +340,7 @@
     }
     function downsideEvidence(){
       group=null;
-      let y=startPage('What would a sharp fall require?','Use past stock moves to judge the size of a decline. Use reported earnings to see which valuation would support the test price.');
+      let y=startPage('What would a sharp fall require?',profile ? 'Use past GLD closes to compare the size of a possible decline.' : 'Use past stock moves to judge the size of a decline. Use reported earnings to see which valuation would support the test price.');
       const input=document.getElementById('nv-stress-price');
       const valid=input && input.value!=='' && input.checkValidity() && Number.isSafeInteger(Math.round(input.valueAsNumber*100)) && input.valueAsNumber>=0;
       const test=valid?input.valueAsNumber:null;
@@ -345,7 +349,7 @@
       const history=window.AccumulatorHistoryRisk;
       const risk=valid && market.latest && history ? history.analyze(market.ordered,market.latest[0],close,test) : null;
       if(test===null || !(close>0)){
-        box('Choose the prices to compare','Set a valid sale price in NVIDIA at the stress price and load a dated NVDA close to compare the size of the move and its earnings valuation.',y,paper);
+        box('Choose the prices to compare',profile ? 'Set a valid GLD sale price to compare past price moves.' : 'Set a valid sale price in NVIDIA at the stress price and load a dated NVDA close to compare the size of the move and its earnings valuation.',y,paper);
         return;
       }
       y=heading('From the dated close to your test price',y+2);
@@ -356,7 +360,7 @@
       const plotted=window.AccumulatorMarket.getStressContext?.();
       const example=all.find(n=>n.quote.id===plotted?.quoteId)||all[0];
       if(test<example.terms.ko){
-        const shares=example.terms.maximum*example.quote.months;
+        const shares=example.terms.maximum*(example.terms.dailyShares?example.terms.days:example.quote.months);
         const payment=example.terms.payment;
         const refund=example.terms.roundingCash;
         const proceedsCents=shares*Math.round(test*100)+Math.round(refund*100);
@@ -372,7 +376,7 @@
         y=table(y,['Selected tenor','Ended down this much','A month closed down this much'],[42,64,74],
           risk.rows.filter(r=>tenors.has(r.months)).map(r=>[r.months+' months',frequency(r.endHits,r.total),frequency(r.touchHits,r.total)]),
           {rowHeight:9,headerHeight:10});
-        y=wrap('Split-adjusted monthly closes, '+risk.startMonth+' to '+risk.endMonth+'. Each window starts at a month-end. The last column counts windows that reached the decline at any later month-end before or at the horizon. Overlapping windows share months. Daily lows can be lower. These observations cannot give the chance of loss or knock-out on a new note.',margin,y,width,9.45,muted,false,4.45)+4;
+        y=wrap((profile?'GLD monthly closes, ':'Split-adjusted monthly closes, ')+risk.startMonth+' to '+risk.endMonth+'. Each window starts at a month-end. The last column counts windows that reached the decline at any later month-end before or at the horizon. Overlapping windows share months. Daily lows can be lower. These observations cannot give the chance of loss or knock-out on a new note.',margin,y,width,9.45,muted,false,4.45)+4;
       }else{
         y=wrap(test>=close?'The test price is at or above the dated close. Choose a lower price to compare historical declines.':'The available monthly history does not provide a complete window for the requested decline.',margin,y,width,9.6,muted,false,4.5)+5;
       }
@@ -408,7 +412,7 @@
     const status=document.getElementById('report-status');
     try {
       const pdf=generate();
-      const name='NVDA_Accumulator_Scenarios.pdf';
+      const name=symbol + '_Accumulator_Scenarios.pdf';
       pdf.save(name);
       if(status)status.textContent=pdf.getNumberOfPages()+'-page PDF generated. Open '+name+' in your downloads.';
     } catch(error) {

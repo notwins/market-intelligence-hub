@@ -36,7 +36,8 @@ class SiteMapTests(unittest.TestCase):
         self.assertEqual(len(original), 40)
         self.assertTrue(set(current) >= {'desk.html#'+part for part in ('daily','reading','archive')} | set(original) | {'v4.html#master', 'v4.html#history', 'v4.html#history/shares', 'v4.html#history/beta2-shares','v4.html#history/beta4-shares','fred/','fred/market-desk.html','fred/risk-observatory.html','fred/signal-review.html','fred/cross-market-replay.html','fred/data.html','historical-fred.html','fred-1.html','fred-2.html','fred-3.html'})
         self.assertIn('tools/gld-accumulator-beta.html', current)
-        self.assertEqual(len(current), 100)
+        self.assertIn('tools/gld-accumulator-beta3.html', current)
+        self.assertEqual(len(current), 101)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):
@@ -63,6 +64,7 @@ class SiteMapTests(unittest.TestCase):
         branded_icons = {
             'accumulator-beta': 'tools/accumulator-beta-icon.svg',
             'gld-accumulator-beta': 'tools/gld-accumulator-beta-icon.svg',
+            'gld-accumulator-beta3': 'tools/gld-accumulator-beta3-icon.svg',
         }
         for href, picture in re.findall(r'<a class="map-link" href="([^"]+)"[^>]*><span class="node-icon">(.*?)</span>', self.html):
             if routes[href] in branded_icons:

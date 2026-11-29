@@ -1,10 +1,11 @@
 // Workings for the monthly ledger use the same simulation snapshot as its displayed row.
 (() => {
   'use strict';
+  const symbol = window.AccumulatorBetaProfile?.symbol ?? 'NVDA';
 
   const names = {
-    mark:'NVDA valuation price', cumulative:'Total shares bought', pnl:'Profit or loss on payment',
-    price: 'Month-end NVDA price',
+    mark:symbol + ' valuation price', cumulative:'Total shares bought', pnl:'Profit or loss on payment',
+    price: 'Month-end ' + symbol + ' price',
     bought: 'Shares bought this month',
     cost: 'Capital used this month',
     refund: 'Cash refunded this month',
@@ -53,12 +54,12 @@
       case 'price':
         steps = [
           'Month ' + month + ' ends on simulated trading day ' + row.day + '.',
-          'The NVDA closing price for that day on the selected path is ' + usd(row.price) + ' per share.'
+          'The ' + symbol + ' closing price for that day on the selected path is ' + usd(row.price) + ' per share.'
         ];
         if (atKO && sim.koDay !== row.day) {
           steps.push('The note ended earlier in the month on day ' + sim.koDay + '. The model sells at that day’s close of ' + usd(exit.price) + '.');
         } else if (afterExit) {
-          steps.push('The note already ended at ' + saleDay + '. This later NVDA price does not change the cash held.');
+          steps.push('The note already ended at ' + saleDay + '. This later ' + symbol + ' price does not change the cash held.');
         }
         break;
       case 'bought':

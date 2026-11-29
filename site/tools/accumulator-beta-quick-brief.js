@@ -1,12 +1,15 @@
 (() => {
   'use strict';
+  const profile = window.AccumulatorBetaProfile;
+  const symbol = profile?.symbol ?? 'NVDA';
+  const edition = profile?.edition ?? 'Beta 2';
   const fmt = window.AccumulatorFormat;
-  const reportUrl = 'https://notwins.github.io/market-intelligence-hub/tools/accumulator-beta';
+  const reportUrl = 'https://notwins.github.io/market-intelligence-hub/tools/' + (profile ? 'gld-accumulator-beta3.html' : 'accumulator-beta');
   const read = selector => document.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() || '';
   const date = value => value ? new Intl.DateTimeFormat('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
   }).format(new Date(value + 'T00:00:00Z')) : '';
-  const risk = 'The commitment to buy at strike can produce losses if NVIDIA falls. Issuer default can cause a total loss.';
+  const risk = 'The commitment to buy at strike can produce losses if ' + (profile?.symbol ?? 'NVIDIA') + ' falls. Issuer default can cause a total loss.';
   const timing = sim => sim.koDay ? 'Knock-out on day ' + sim.koDay : 'Maturity in month ' + sim.exit.month;
 
   function captureStress() {
@@ -59,7 +62,7 @@
     if (view.stress) {
       Object.assign(view, captureStress());
       view.stressBasis = read('#nv-history-frequency > p').split(' The note uses')[0];
-      view.stressFrequency = Array.from(document.querySelectorAll('.nv-frequency-pair > div'), node => ({
+      view.stressFrequency = Array.from(document.querySelectorAll('.nv-frequency-pair > :is(div, article)'), node => ({
         value: node.querySelector('strong').textContent.trim(),
         label: node.querySelector('span').textContent.trim()
       }));
@@ -144,9 +147,9 @@
       const panelHeight = first ? 42 : 31;
       fill('hero', 0, 2.2, w, panelHeight);
       fill('secondaryLight', w - 50, 2.2, 50, panelHeight);
-      logo('NVDA', w - 43, first ? 5.5 : 4, first ? 30 : 24);
+      logo(symbol, w - 43, first ? 5.5 : 4, first ? 30 : 24);
       if (first) {
-        text('NVDA ACCUMULATOR  /  BETA 2', margin, 11.5, 8, 'accent', {weight:'bold'});
+        text(symbol + ' ACCUMULATOR  /  ' + edition.toUpperCase(), margin, 11.5, 8, 'accent', {weight:'bold'});
         fitted(title, margin, 26.5, width - 39, 28, 'ink', 'times');
         wrap(subtitle || (style + ' colour style  /  ' + stamp), margin, 32, width - 40, 9, 'muted');
       } else fitted(title, margin, 21, width - 39, 27, 'ink', 'times');
@@ -203,7 +206,7 @@
       const x = day => start + (plotRight - start) * day / sim.days;
       const v = price => plotTop + (ceiling - price) * plotHeight / (ceiling - floor);
       fill('panel', left, top, span, height, 2);
-      if (compact) text('NVDA price path', left + 4, top + 7, 11, 'accent', {weight:'bold'});
+      if (compact) text(symbol + ' price path', left + 4, top + 7, 11, 'accent', {weight:'bold'});
       if (sim.koDay && sim.koDay < sim.days) fill('refundLight', x(sim.koDay), plotTop, plotRight - x(sim.koDay), plotHeight);
       for (let tick = 0; tick <= 4; tick++) {
         const value = floor + (ceiling - floor) * tick / 4;
@@ -249,7 +252,7 @@
         (i % tickStep === 0 && (!compact || i < labels.length - 2))).forEach(({day, name}) =>
         text(name, x(day), plotTop + plotHeight + 4.5, compact ? 7 : 8, 'muted', {align:'center'}));
       const legend = [['accent','Modelled close'], ['tertiary','Strike'], ['ko','Knock-out']];
-      if (hasHistory) legend.push(['secondary','NVDA history']);
+      if (hasHistory) legend.push(['secondary',symbol + ' history']);
       if (end < sim.days) legend.push(['refund','After knock-out']);
       const legendLeft = left + (compact ? 4 : 0);
       const legendTop = compact ? top + height - 10 : top + height + 4;
@@ -386,7 +389,7 @@
       const results = [...live.scenarioResults].sort((a, b) =>
         ['fall', 'recover', 'rally'].indexOf(a.s.id) - ['fall', 'recover', 'rally'].indexOf(b.s.id));
       if (!results.length) return;
-      heading('Three outcomes to compare', 'Gross return on payment. Straight NVDA uses the same starting cash and assumed exit price.', 87);
+      heading('Three outcomes to compare', 'Gross return on payment. Straight ' + symbol + ' uses the same starting cash and assumed exit price.', 87);
       const maxRate = Math.max(1, ...results.map(({m}) => Math.abs(m.exit.rate)));
       const left = margin + 54;
       const right = w - margin - 46;
@@ -401,7 +404,7 @@
         text(fmt.price(exit.price) + ' exit  /  ' + (m.koDay ? 'KO day ' + m.koDay : 'Maturity'), margin, y + 10, 8.3, 'muted');
         if (extent) fill(tone, exit.rate < 0 ? zero - extent : zero, y + 2, extent, 5);
         text(fmt.signedRate(exit.rate) + '   ' + fmt.returnMoney(exit.profit), w - margin, y + 6, 11, tone, {weight:'bold', align:'right'});
-        text('Straight NVDA  ' + fmt.returnMoney(outright.pnl), w - margin, y + 11, 8.3, 'muted', {align:'right'});
+        text('Straight ' + symbol + '  ' + fmt.returnMoney(outright.pnl), w - margin, y + 11, 8.3, 'muted', {align:'right'});
         y += 19;
       });
       y += 4;
@@ -459,7 +462,7 @@
     const evidence = view.compare || view.library || view.stress || view.archive || view.guide || view.after || view.notes;
     if (view.deal || path) {
       const quote = live?.quote;
-      page(deal ? 'Buy NVDA at ' + fmt.price(sim.strike) : path ? live.path : 'Pricing & capital',
+      page(deal ? 'Buy ' + symbol + ' at ' + fmt.price(sim.strike) : path ? live.path : 'Pricing & capital',
         deal ? quote.product + '  /  ' + quote.months + ' months  /  ' + quote.minimum + '-month guarantee  /  ' + style + ' colour style  /  ' + stamp : null);
       if (deal) {
         const gap = Math.round((live.spot - sim.strike) * 100) / 100;
@@ -468,7 +471,7 @@
         text(entry, margin, y + 7, 24, 'secondary', {family:'times', weight:'bold'});
         y += 14;
         cards([['STARTING PRICE', fmt.price(live.spot)], ['DAILY KNOCK-OUT', fmt.price(sim.ko)], ['CASH UPFRONT', fmt.money(sim.payment)]]);
-        y = wrap(fmt.shares(sim.maximum) + ' shares per month  /  ' + fmt.money(live.capital) + ' target budget' +
+        y = wrap(fmt.shares(sim.maximum) + ' shares per ' + (sim.dailyShares ? 'trading day' : 'month') + '  /  ' + fmt.money(live.capital) + ' target budget' +
           (quote.asOf ? '  /  Indicative quote ' + date(quote.asOf) : ''), margin, y - 2, width, 10, 'ink', 'bold') + 9;
       } else if (view.deal) {
         y = wrap(view.setupError || 'Enter a valid starting price and budget for a priced illustration.', margin, y, width) + 10;
@@ -556,7 +559,7 @@
         } else callout('Capital at risk', risk);
       }
     }
-    if (first) page('NVDA structured note');
+    if (first) page(symbol + ' structured note');
   }
 
   window.AccumulatorQuickBrief = {capture, captureStress, render};
