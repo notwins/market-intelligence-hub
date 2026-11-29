@@ -7,7 +7,7 @@
   const monthPrices = el('month-prices');
   const monthOverrides = new Map();
   const spotOverrides = new Map();
-  const supportedTenors = [...el('months').options].map(option => Number(option.value));
+  const {readPricing, anniversary} = GldQuoteComparisonModel;
   const dateLabel = date => new Intl.DateTimeFormat('en-GB', {
     dateStyle: 'long', timeZone: 'UTC'
   }).format(new Date(date + 'T00:00:00Z'));
@@ -23,31 +23,6 @@
     return {months: Number(el('months').value), guarantee: el('minimum').valueAsNumber,
       strike: el('strike').valueAsNumber, ko: el('ko').valueAsNumber, days: el('days').valueAsNumber};
   });
-
-  function readPricing(text) {
-    const pricing = JSON.parse(text.replace(/^\uFEFF/, ''));
-    const pricingDate = pricing?.addedDate ?? pricing?.requestDate;
-    const date = Date.parse(pricingDate);
-    if (pricing?.kind !== 'gld-accumulator-pricing' || pricing.version !== 1 ||
-        !Number.isFinite(date) || new Date(date).toISOString().slice(0, 10) !== pricingDate ||
-        (pricing.issuer !== undefined && (typeof pricing.issuer !== 'string' || !pricing.issuer.trim())) ||
-        pricing.settlementFrequency !== 'monthly' || typeof pricing.koPlusOne !== 'boolean' ||
-        !Number.isFinite(pricing.offset) || !Array.isArray(pricing.rows) || !pricing.rows.length) {
-      throw Error('Invalid GLD pricing header.');
-    }
-    const keys = new Set();
-    for (const row of pricing.rows) {
-      const {months, ko, days, guarantee, strike} = row ?? {};
-      const key = [months, ko, guarantee].join('/');
-      if (!supportedTenors.includes(months) || !Number.isFinite(ko) || ko <= 100 || ko > 1000 ||
-          !Number.isInteger(days) || days < 1 || !Number.isInteger(guarantee) || guarantee < 0 || guarantee > months ||
-          (strike !== null && (!Number.isFinite(strike) || strike <= 0 || strike > 100)) || keys.has(key)) {
-        throw Error('Invalid GLD pricing row.');
-      }
-      keys.add(key);
-    }
-    return pricing;
-  }
 
   function applyQuote(quote, button) {
     activeQuote?.setAttribute('aria-pressed', 'false');
@@ -140,12 +115,6 @@
     }
   }
 
-  function anniversary(day, months) {
-    const d = new Date(day+'T00:00:00Z');
-    const end = new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+months+1,0));
-    end.setUTCDate(Math.min(d.getUTCDate(), end.getUTCDate()));
-    return end.toISOString().slice(0,10);
-  }
   function monthlyInputs() {
     const count = Number(el('months').value);
     monthPrices.replaceChildren();

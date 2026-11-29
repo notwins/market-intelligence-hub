@@ -89,14 +89,17 @@
   const nvidiaHistory = ['NVIDIA Historical', 'nvda-history.html'];
   const siPrivateLink = ['SI Private', 'https://si-private.winstonnggw.chatgpt.site/'];
   const accumulatorBeta = ['NVDA Accumulator Beta 2', 'tools/accumulator-beta.html', {src:'tools/accumulator-beta-icon.svg'}];
+  const gldAccumulatorBeta = ['GLD ETF Accumulator Beta 2', 'tools/gld-accumulator-beta.html', {src:'tools/gld-accumulator-beta-icon.svg'}];
   const xauCoupon = ['XAU fixed coupon note', 'tools/xau-fcn.html'];
   const toolShortcuts = [
     accumulatorBeta,
     ['NVDA History', nvidiaHistory[1]],
+    gldAccumulatorBeta,
     ['GLD ETF accumulator', 'tools/gld-accumulator.html'],
     ['Gold in History · XAU', 'xau-history.html']
   ];
   const toolMetals = new Map([
+    [gldAccumulatorBeta[1], 'gld'],
     ['tools/gld-accumulator.html', 'gld'],
     ['xau-history.html', 'xau'],
     [xauCoupon[1], 'xau']
@@ -370,6 +373,7 @@
     "tools/accumulator.html": "ladder",
     "tools/xau-fcn.html": "coupon",
     "tools/gld-accumulator.html": "etf",
+    "tools/gld-accumulator-beta.html": "gld-accumulator-beta",
     "tools/gold-charts.html": "gold",
     "cross-market-history.html": "cross",
     "cross-market-history-beta2.html": "exchange",
@@ -428,7 +432,8 @@
     svg.append(picture);
     return svg;
   }
-  function destinationPicture(key, brandedIcon = key === 'accumulator-beta' ? accumulatorBeta[2] : null) {
+  const betaIcons = {'accumulator-beta': accumulatorBeta[2], 'gld-accumulator-beta': gldAccumulatorBeta[2]};
+  function destinationPicture(key, brandedIcon = betaIcons[key]) {
     if (!brandedIcon?.src) return navigationIcon(key);
     const image = document.createElement('img');
     image.className = 'accumulator-beta-icon';

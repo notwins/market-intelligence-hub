@@ -3,6 +3,8 @@ const test = require('node:test');
 const comparison = require('../site/tools/gld-quote-comparison-model.js');
 const accumulator = require('../site/tools/accumulator-model.js');
 const pricing = require('../site/data/metals/gld-accumulator-pricing.json');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const spot = 100;
 const capital = 100000;
@@ -44,4 +46,40 @@ test('rankings follow the selected metric and use the displayed precision for ti
   assert.equal(comparison.rank([{series: [{rate: -1.125}]}], 1, 'rate')[0].score, -113);
   assert.deepEqual(comparison.alternatives(100, 100), [90, 95, 100, 105, 110]);
   assert.deepEqual(comparison.alternatives(100, 0), [0, 5, 10]);
+});
+
+test('uses Gold History trading closes and actual monthly session counts for replay', () => {
+  const csv = fs.readFileSync(path.join(__dirname, '../site/data/metals/gld.csv'), 'utf8');
+  const history = csv.trim().split(/\r?\n/).slice(1).map(line => {
+    const [date, , , , close] = line.split(',');
+    return {date, close: Number(close)};
+  });
+  const replay = comparison.historicalWindow(history, '2020-03-21');
+  assert.equal(replay.first.date, '2020-03-23');
+  assert.equal(replay.marks[0].date, '2020-04-23');
+  assert.equal(replay.marks[1].date, '2020-05-22');
+  assert.equal(replay.marks[11].date, '2021-03-23');
+  assert.equal(comparison.historicalWindow(history, history.at(-1).date), null);
+  assert.equal(comparison.anniversary('2020-01-31', 1), '2020-02-29');
+  const closes = replay.marks.map(row => row.close);
+  const withHistory = comparison.simulate(sixMonth, replay.first.close, capital, closes, replay);
+  assert.equal(withHistory.outcome.days, replay.monthEnds[5]);
+  assert.equal(withHistory.outcome.guaranteeDay, replay.monthEnds[1]);
+  const expectedTrigger = replay.observations.slice(0, replay.monthEnds[5]).findIndex(row => row.close >= withHistory.outcome.ko) + 1;
+  assert.equal(withHistory.outcome.koDay, expectedTrigger);
+  assert.ok(expectedTrigger > 0);
+  assert.equal(withHistory.outcome.exit.price, replay.observations[expectedTrigger - 1].close);
+  assert.equal(withHistory.series.at(-1).shares, withHistory.outcome.exit.shares);
+});
+
+test('delivery sales use the knock-out close and carry proceeds beyond expiry', () => {
+  const closes = [100, 112, 90, ...flat.slice(3)];
+  const compared = run(sixMonth, closes);
+  const held = comparison.deliveryLedger(compared, closes, 0);
+  assert.deepEqual(held.map(row => row.pnl), compared.series.map(row => row.profit));
+  const sold = comparison.deliveryLedger(compared, closes, 100);
+  assert.equal(sold[1].held, 0);
+  assert.equal(sold[1].proceeds, Math.round(sold[1].soldNow * compared.outcome.exit.price * 100) / 100);
+  assert.equal(sold[1].pnl, sold.at(-1).pnl);
+  assert.equal(sold[1].saleCash, sold.at(-1).saleCash);
 });

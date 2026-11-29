@@ -39,14 +39,14 @@
     return el;
   }
 
-  function pathCloses(spot, preset, overrides) {
+  function pathCloses(spot, preset, overrides = new Map()) {
     return Array.from({length: 12}, (_, i) => {
       const m = i + 1, left = Math.min(3, Math.floor(m / 3)), t = m / 3 - left;
       return overrides.get(m) ?? clampPrice(spot * (1 + preset[left] + t * (preset[left + 1] - preset[left])));
     });
   }
 
-  function chart(svg, lines, selectedMonth, {isPrice = false, frozen, format}) {
+  function chart(svg, lines, selectedMonth, {isPrice = false, frozen, format, editable = isPrice}) {
     const width = Math.max(220, svg.clientWidth), height = isPrice ? 230 : 190;
     const narrow = width < 480;
     const left = narrow ? 57 : 76, right = width - 15, top = 15, bottom = height - 32;
@@ -79,7 +79,8 @@
       const markers = isPrice ? line.values.keys() : [selectedMonth];
       for (const m of markers) {
         const active = m === selectedMonth;
-        if (isPrice && m > 0) content.push(svgNode('circle', {cx: x(m), cy: y(line.values[m]), r: 13, fill: 'transparent', 'data-month': m}));
+        if (isPrice && m > 0) content.push(svgNode('circle', {cx: x(m), cy: y(line.values[m]), r: 13, fill: 'transparent',
+          'data-month': m, 'data-editable': String(editable)}));
         content.push(svgNode('circle', {cx: x(m), cy: y(line.values[m]), r: active ? 5.4 : 3.3,
           fill: active ? line.color : '#fff', stroke: line.color, 'stroke-width': 2, 'pointer-events': 'none'}));
       }
@@ -111,11 +112,11 @@
     row.append(name);
   }
 
-  function mount(readTerms) {
+  function mount(readTerms, {onUpdate} = {}) {
     const priceChart = $('price-chart'), pnlChart = $('pnl-chart');
     const overrides = new Map(), selected = new Set();
     let quotes = [], customCount = 0, preset = 'flat', pricingStatus = 'Loading saved quotes…';
-    let priceScale, pnlScale, drag, frame;
+    let priceScale, pnlScale, drag, frame, replay, replayError;
 
     function schedule() {
       if (frame === undefined) frame = requestAnimationFrame(() => { frame = undefined; render(); });
@@ -185,6 +186,16 @@
       return {...row, id, source, color: colors[(index + 3 * group) % colors.length], dash: dashes[group % dashes.length]};
     }
 
+    function chooseQuote(row) {
+      let quote = quotes.find(candidate => quoteKey(candidate) === quoteKey(row));
+      if (!quote) {
+        quote = makeQuote(row, 'Custom ' + ++customCount, 'Terms added from the calculator', quotes.length);
+        quotes.push(quote);
+      }
+      selected.add(quote.id);
+      return quote;
+    }
+
     function setPricing(pricing) {
       const date = pricing?.addedDate ?? pricing?.requestDate;
       const source = `${pricing?.issuer ?? 'Saved GLD quotes'} · ${date}`;
@@ -206,12 +217,7 @@
     function addQuote() {
       try {
         const row = readTerms();
-        let quote = quotes.find(candidate => quoteKey(candidate) === quoteKey(row));
-        if (!quote) {
-          quote = makeQuote(row, 'Custom ' + ++customCount, 'Terms added from the calculator', quotes.length);
-          quotes.push(quote);
-        }
-        selected.add(quote.id);
+        const quote = chooseQuote(row);
         $('add-status').textContent = `${quote.id} selected for comparison.`;
         renderPicker();
         schedule();
@@ -286,34 +292,41 @@
     }
 
     function render() {
-      const spot = $('spot').valueAsNumber, capital = $('capital').valueAsNumber, markMonth = month();
-      $('month-label').textContent = `Valuation month · ${markMonth} of 12`;
-      $('month').setAttribute('aria-valuetext', `Month ${markMonth}`);
+      const spot = replay?.first.close ?? $('spot').valueAsNumber, capital = $('capital').valueAsNumber, markMonth = month();
+      const date = replay?.marks[markMonth - 1].date;
+      $('month-label').textContent = date ? `Valuation month · ${markMonth} · ${date}` : `Valuation month · ${markMonth} of 12`;
+      $('month').setAttribute('aria-valuetext', `Month ${markMonth}${date ? ' · ' + date : ''}`);
       $('results').hidden = true;
-      if (!$('spot').checkValidity() || !(spot > 0)) {
-        priceChart.replaceChildren();
-        priceScale = undefined;
-        $('leader').textContent = 'Enter a valid starting GLD price to plot the path.';
-        return;
+
+      function empty(message, clearPrice = false) {
+        $('leader').textContent = message;
+        if (clearPrice) {
+          priceChart.replaceChildren();
+          priceScale = undefined;
+        }
+        onUpdate?.(null);
       }
-      const closes = pathCloses(spot, presets[preset], overrides);
+
+      if (replayError) return empty(replayError, true);
+      if ((!replay && !$('spot').checkValidity()) || !(spot > 0)) {
+        return empty('Enter a valid starting GLD price to plot the path.', true);
+      }
+      const closes = replay ? replay.marks.map(row => row.close) : pathCloses(spot, presets[preset], overrides);
       const close = closes[markMonth - 1];
       if (document.activeElement !== $('close') || !$('close').matches(':invalid')) {
         if ($('close').valueAsNumber !== close) $('close').value = close;
       }
       priceScale = chart(priceChart, [{values: [spot, ...closes], color: '#826326'}], markMonth,
-        {isPrice: true, frozen: drag?.scale, format: n => '$' + compact.format(n)});
+        {isPrice: true, editable: !replay, frozen: drag?.scale, format: n => '$' + compact.format(n)});
       if (!$('capital').checkValidity() || !(capital > 0)) {
-        $('leader').textContent = 'Enter valid target capital to compare quotes.';
-        return;
+        return empty('Enter valid target capital to compare quotes.');
       }
       if (!selected.size) {
-        $('leader').textContent = 'Select quotes to compare their P&L.';
-        return;
+        return empty('Select quotes to compare their P&L.');
       }
       const metric = $('metric').value;
       try {
-        const runs = quotes.filter(q => selected.has(q.id)).map(quote => model.simulate(quote, spot, capital, closes));
+        const runs = quotes.filter(q => selected.has(q.id)).map(quote => model.simulate(quote, spot, capital, closes, replay));
         const ranked = model.rank(runs, markMonth, metric);
         $('results').hidden = false;
         $('leader').textContent = bestMessage(ranked, markMonth, close, metric);
@@ -321,10 +334,12 @@
         const lines = runs.map(({quote, series}) => ({...quote, values: [0, ...series.map(mark => mark[metric])]}));
         pnlScale = chart(pnlChart, lines, markMonth, {format: n => metric === 'rate' ? compact.format(n) + '%' : '$' + compact.format(n)});
         renderRankings(ranked, markMonth, metric);
-        renderSensitivity(ranked, spot, capital, closes, markMonth, metric);
+        $('grid').parentElement.hidden = Boolean(replay);
+        if (!replay) renderSensitivity(ranked, spot, capital, closes, markMonth, metric);
+        onUpdate?.({ranked, spot, capital, closes, month: markMonth, replay});
       } catch (error) {
         $('results').hidden = true;
-        $('leader').textContent = error.message;
+        empty(error.message);
       }
     }
 
@@ -358,7 +373,7 @@
       if (event.button !== 0 || !priceScale || drag) return;
       const m = Number(event.target.dataset.month);
       setMonth(m || priceScale.monthAt(event.clientX - priceChart.getBoundingClientRect().left));
-      if (!m) return;
+      if (!m || replay) return;
       drag = {id: event.pointerId, y: event.clientY, scale: priceScale};
       priceChart.setPointerCapture(event.pointerId);
     });
@@ -373,11 +388,41 @@
     renderPicker();
     schedule();
 
-    return {setPricing, setReference(spot) {
-      if (!$('spot').value && spot > 0) $('spot').value = rounded(spot);
-      schedule();
-    }};
+    return {
+      setPricing,
+      setReference(spot) {
+        if (!$('spot').value && spot > 0) $('spot').value = rounded(spot);
+        schedule();
+      },
+      setReplay(window, message) {
+        replay = window;
+        replayError = message;
+        for (const name of ['spot', 'preset', 'close', 'reset']) $(name).disabled = Boolean(window || message);
+        schedule();
+      },
+      setPreset,
+      getSetup() {
+        const terms = quotes.filter(quote => selected.has(quote.id)).map(({months, ko, guarantee, strike, days}) =>
+          ({months, ko, guarantee, strike, days}));
+        return {terms, preset, overrides: [...overrides], spot: $('spot').value, capital: $('capital').value,
+          metric: $('metric').value, month: month()};
+      },
+      loadSetup(setup) {
+        setPreset(Object.hasOwn(presets, setup.preset) ? setup.preset : 'flat');
+        for (const [m, price] of setup.overrides ?? []) {
+          if (Number.isInteger(m) && m >= 1 && m <= 12 && Number.isFinite(price)) overrides.set(m, clampPrice(price));
+        }
+        if (overrides.size) $('preset').value = 'custom';
+        $('spot').value = setup.spot;
+        $('capital').value = setup.capital;
+        $('metric').value = setup.metric === 'rate' ? 'rate' : 'profit';
+        setMonth(setup.month);
+        selected.clear();
+        for (const terms of setup.terms.filter(row => model.validQuote(row))) chooseQuote(terms);
+        renderPicker();
+      }
+    };
   }
 
-  window.GldQuoteComparison = {mount};
+  window.GldQuoteComparison = {mount, scenarioPath: (spot, preset) => pathCloses(spot, presets[preset])};
 })();
