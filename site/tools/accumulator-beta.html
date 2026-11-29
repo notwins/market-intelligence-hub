@@ -67,6 +67,13 @@
 }
 
 #overview .heading{margin-bottom:5px}
+#overview .scenario-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,350px);gap:12px 24px;align-items:start}
+#client-sheet{padding:12px 14px;background:var(--beta-subtle);border:1px solid var(--line);border-radius:9px;scroll-margin-top:110px}
+#client-sheet .report-actions{margin-top:7px;gap:7px}
+#client-sheet .report-actions button{min-height:40px}
+#client-sheet .small{margin-top:5px}
+#sheet-status:empty{margin:0}
+@media(max-width:920px){#overview .scenario-header{grid-template-columns:1fr}}
 #overview .legend{margin:4px 0 7px}
 #overview .legend .hist::before{border-color:#6D28D9}
 #overviewHistoryNote{margin:6px 0}
@@ -123,15 +130,26 @@
 </div>
 <div id="termStrip" class="termstrip"></div>
 <p id="setupError" class="error" role="alert" hidden></p></section>
-<section class="panel" id="overview" aria-labelledby="overviewTitle" hidden>
+<section class="panel" id="overview" aria-labelledby="overviewTitle">
+<div class="scenario-header">
+<div>
 <div class="heading"><div><h2 id="overviewTitle">Price path, share purchases &amp; P&amp;L</h2><p class="small" id="overviewTerms"></p></div></div>
-<div class="inline quick" id="overviewPaths" aria-label="Simulate a price path"></div>
-<div class="nvda-overlay-controls" role="group" aria-label="NVDA chart overlays">
+<div class="inline quick" id="overviewPaths" aria-label="Simulate a price path" hidden></div>
+<div class="nvda-overlay-controls" id="overview-overlays" role="group" aria-label="NVDA chart overlays" hidden>
 <label class="check"><input type="checkbox" data-nvda-overlay="prices" checked>Past NVDA prices</label>
 <label class="check"><input type="checkbox" data-nvda-overlay="earnings">Past earnings dates</label>
 <label class="check"><input type="checkbox" data-nvda-overlay="calls">Past house calls</label>
 <label class="check"><input type="checkbox" data-nvda-overlay="target">Price target</label>
 </div>
+</div>
+<aside id="client-sheet" aria-labelledby="clientSheetTitle" data-scenario-export>
+<h3 id="clientSheetTitle">Client pricing &amp; payoff sheet</h3>
+<div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing" aria-label="Download 1-page PDF" disabled>1-page PDF</button><button type="button" id="sheet-research" aria-label="Download 2-page PDF with research" disabled>2-page PDF</button></div>
+<p class="small" id="sheet-selection">Both include this scenario. The second page adds NVIDIA research.</p>
+<p class="small" id="sheet-status" role="status"></p>
+</aside>
+</div>
+<div id="overview-scenario" hidden>
 <div class="legend"><span class="hist">Historical NVDA close</span><span class="path">Simulated NVDA · drag a monthly dot</span><span class="strike">Strike</span><span class="ko">Knock-out</span><span class="after-ko" id="overviewAfterKo" hidden>After KO · purchases ended</span><span class="nvda-earnings-key" data-nvda-legend="earnings" hidden>Earnings · E</span><span class="nvda-calls-key" data-nvda-legend="calls" hidden>BOS calls · Buy / Hold / Sell</span><span class="nvda-target-key" data-nvda-legend="target" hidden></span></div>
 <div class="beta-chart-capital">
 <div class="chartFrame"><div class="axis" id="overviewAxis" aria-hidden="true"></div><div id="overviewScroll" tabindex="0" aria-label="Historical and simulated NVDA prices. Scroll horizontally to explore." aria-describedby="overviewHistoryNote"><div id="overviewPlot"></div></div></div>
@@ -173,6 +191,7 @@
 <div class="beta-sale-range">
 <h3>What if you sell at a different price at exit?</h3>
 <div id="beta-sale-sensitivity" class="tableScroll" tabindex="0" aria-label="Alternative exit prices for shares held until exit"><table><thead><tr><th>NVDA sale price</th><th>Shares sold at exit</th><th>Market value at exit</th><th id="beta-early-proceeds" hidden>Earlier sale proceeds</th><th>Share profit / loss</th><th>Cash refunded</th><th>Total value</th><th>Total P&amp;L</th></tr></thead><tbody id="saleRange"></tbody></table></div>
+</div>
 </div>
 </section>
 <section class="panel" id="library" aria-labelledby="pricingTitle">
@@ -257,11 +276,6 @@
 </template>
 </div>
 <section class="panel" aria-labelledby="after"><div class="heading"><h2 id="after">If you receive shares below strike</h2></div><p>Your purchase price is the strike. After delivery you own NVIDIA shares. The price can recover or fall further. Decide how much stock you want to keep and what sale price you would accept.</p><div class="aftergrid"><article><h3>Keep the shares</h3><p>You retain the full effect of later price moves. A fall below the strike is a loss at today’s valuation, even if you continue to hold.</p></article><article><h3>Write a covered call</h3><p>A call premium can offset part of the loss. You keep the stock downside and may have to sell at the call strike if assigned, giving up a larger rebound on those shares.</p></article><article><h3>Consider a decumulator</h3><p>A separate sale note can sell share-equivalent quantities at an agreed price over time. You may sell below a rising market. Check funding, remaining exposure and issuer risk.</p></article></div><p class="risk"><strong>Capital is at risk.</strong> If the normal note runs to maturity, the investor purchases the full scheduled share quantity. A falling share price reduces its value, and worthless shares can mean losing the amount invested in them. Issuer default can cause a total loss. Early exit can return less than the capital committed.</p></section>
-<section class="panel" id="client-sheet" aria-labelledby="clientSheetTitle">
-<div class="heading"><div><h2 id="clientSheetTitle">Client pricing &amp; payoff sheet</h2><p id="sheet-selection"></p></div></div>
-<p>Page one shows your selected terms, capital required, and what you could gain or lose. Add a second page for NVDA price and valuation history, financial results and peer comparisons.</p>
-<div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing">Download 1-page PDF</button><button type="button" id="sheet-research">Download 2-page PDF with research</button></div>
-<p id="sheet-status" role="status"></p></section>
 <section class="panel" id="pricing-archive"><h2>Pricing archive</h2>
 <details><summary>24 November 2026 · JPM SN indicative strikes</summary>
 <p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7</p>
@@ -411,12 +425,13 @@ window.AccumulatorMarket={getState:()=>({...market,source:origin}),getStressCont
 let ratios=A.scenarios[0].prices.slice(), preset='recover', month=1, spot,capital;
 let simulation=null,tradeX=0,unit=60,dailyOverride=null,comparisonPath=null,sourceNotice='',scenarioResults=[];
 function updateClientSheet(){
-  const q=chosen();
   el('sheet-selection').textContent=simulation
-    ? q.product+' · '+q.months+' months · '+fmt.quote(q.strike)+' strike · '+fmt.quote(q.ko)+' knock-out · '+q.minimum+'-month guarantee · '+dollars(simulation.payment)+' payment'
+    ? 'Both include this scenario. The second page adds NVIDIA research.'
     : 'Enter a valid starting price and budget under Pricing & capital to prepare the sheet.';
   el('sheet-pricing').disabled=el('sheet-research').disabled=!simulation;
-  el('sheet-status').textContent='';
+  el('overviewPaths').hidden=el('overview-overlays').hidden=el('overview-scenario').hidden=!simulation;
+  if(!simulation) el('overviewTerms').textContent='';
+  if(!el('client-sheet').hasAttribute('aria-busy')) el('sheet-status').textContent='';
 }
 window.AccumulatorMarket.getClientSelection=()=>simulation && ({
   quote:chosen(),spot,capital,simulation,path:el('pathName').textContent,usingDatedSpot,scenarioResults
@@ -614,9 +629,9 @@ function render(){
     if(!el('spot').checkValidity()||!el('capital').checkValidity()) throw Error('Enter a starting price and capital within the displayed input limits, in USD cents.');
     simulation=dailySimulation(q,spot,capital,A.scale(ratios.slice(0,months),spot),dailyOverride,comparisonPath);
   }catch(e){
-    simulation=null;updateStress(null);error.textContent=e.message;error.hidden=false;el('sim').hidden=true;el('overview').hidden=true;el('beta-overview-notes').hidden=true;el('quote-case').hidden=true;el('termStrip').textContent='';el('sizingDetail').textContent='';el('method').textContent='';updateClientSheet();return;
+    simulation=null;updateStress(null);error.textContent=e.message;error.hidden=false;el('sim').hidden=true;el('beta-overview-notes').hidden=true;el('quote-case').hidden=true;el('termStrip').textContent='';el('sizingDetail').textContent='';el('method').textContent='';updateClientSheet();return;
   }
-  error.hidden=true;el('sim').hidden=false;el('overview').hidden=false;
+  error.hidden=true;el('sim').hidden=false;
   updateClientSheet();
   el('dayIndex').max=simulation.days;
   if(el('dayIndex').valueAsNumber>simulation.days) el('dayIndex').value=simulation.days;
@@ -1090,7 +1105,8 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../shares-quarterly-core.js?v=1" defer></script>
 <script src="../stocks-beta3-quarterly-charts.js?v=20261127.revenue-labels" defer></script>
 <script src="accumulator-beta-nvda-analysis.js?v=20261127-test-price" defer></script>
-<script src="accumulator-client-sheet.js?v=20261126-research" defer></script>
+<script src="accumulator-beta-pdf-graphics.js?v=20261130-scenario" defer></script>
+<script src="accumulator-client-sheet.js?v=20261130-scenario" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">
     <h2 id="beta-setups-title">Saved setups</h2>
@@ -1161,5 +1177,5 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-quick-brief.js?v=20261127-overview-pdf" defer></script>
 <script src="accumulator-beta-pdf-editions.js?v=20261127-full-years" defer></script>
 <script src="accumulator-beta-pdf-research.js?v=20261127-test-price" defer></script>
-<script src="accumulator-beta-quick-pdf.js?v=20261127-overview-pdf" defer></script>
+<script src="accumulator-beta-quick-pdf.js?v=20261130-scenario" defer></script>
 </body></html>
