@@ -34,6 +34,11 @@
     return { pct, ticks };
   }
 
+  function orderEntries(entries, higher) {
+    return entries.filter(entry => Number.isFinite(entry.value)).sort((a, b) =>
+      (higher ? a.value - b.value : b.value - a.value) || a.company.ticker.localeCompare(b.company.ticker));
+  }
+
   function mount(prefix, { companyMark, element }) {
     const part = suffix => $(prefix + "-" + suffix);
     const figure = part("chart");
@@ -52,8 +57,7 @@
       groupKey = key;
       const oldScroll = viewport.scrollLeft;
       const atRight = oldScroll >= viewport.scrollWidth - viewport.clientWidth - 1;
-      const eligible = entries.filter(entry => Number.isFinite(entry.value)).sort((a, b) =>
-        (higher ? a.value - b.value : b.value - a.value) || a.company.ticker.localeCompare(b.company.ticker));
+      const eligible = orderEntries(entries, higher);
       content.hidden = readout.hidden = eligible.length === 0;
       part("empty").hidden = eligible.length > 0;
       if (!eligible.length) {
@@ -134,6 +138,6 @@
     return { render };
   }
 
-  window.NvidiaLogoRanking = { mount, bindNext };
+  window.NvidiaLogoRanking = { mount, bindNext, axis, orderEntries };
 })();
 

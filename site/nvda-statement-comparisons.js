@@ -157,7 +157,7 @@
     return period.startsWith("Half-year ") ? period.slice(10, 14) + "-06-30" : period.slice(7, 11) + "-12-31";
   }
 
-  function mount({ financial, groups, usd, companyCell, element, options, printFilings, preparePeerPrint }) {
+  function mount({ financial, groups, usd, companyCell, element, options, printFilings, preparePeerPrint, pdfRankings }) {
     const hosts = new Map();
     const companies = financial.companies;
     const periods = Object.keys(financial.periods);
@@ -590,7 +590,7 @@
         asOf: financial.asOf,
         printFilings,
       };
-    });
+    }, pdfRankings);
   }
 
   window.NvidiaStatementComparisons = { mount };

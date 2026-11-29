@@ -16,18 +16,19 @@
 <script defer src="nvda-chart-controls.js?v=2"></script>
 <script defer src="nvda-history-charts.js?v=12"></script>
 <script defer src="nvda-valuation.js?v=1"></script>
-<script defer src="nvda-logo-ranking.js?v=2"></script>
-<script defer src="nvda-peer-lab.js?v=20261128.shared-rankings"></script>
-<script defer src="nvda-full-print.js?v=4"></script>
-<script defer src="nvda-statement-print.js?v=6"></script>
-<script defer src="nvda-statement-comparisons.js?v=20261129.methods"></script>
-<script defer src="nvda-revenue-peer-history.js?v=12"></script>
+<script defer src="nvda-logo-ranking.js?v=3"></script>
+<script defer src="nvda-peer-lab.js?v=20261129.pdf"></script>
+<script defer src="nvda-full-print.js?v=5"></script>
+<script defer src="nvda-pdf-download.js?v=1"></script>
+<script defer src="nvda-statement-print.js?v=7"></script>
+<script defer src="nvda-statement-comparisons.js?v=20261129.pdf"></script>
+<script defer src="nvda-revenue-peer-history.js?v=13"></script>
 <script defer src="nvda-market-events.js?v=2"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
 <script defer src="nvda-market-event-prices.js?v=2"></script>
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
-<script defer src="nvda-history.js?v=20261129.statements"></script>
+<script defer src="nvda-history.js?v=20261129.pdf"></script>
 <script defer src="nvda-financial-focus.js?v=1"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
@@ -42,7 +43,8 @@
       <div class="nv-brand"><img src="assets/company-logos/NVDA.webp" width="44" height="44" alt=""><span>NASDAQ <i></i> NVDA</span></div>
       <h1>NVIDIA<br><em>in history.</em></h1>
       <p>Explore how NVIDIA’s earnings, balance sheet and valuation changed as the business scaled, and how it compares with 30 technology peers.</p>
-      <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore the financials <span aria-hidden="true">↓</span></a><a href="#peers">Compare peers <span aria-hidden="true">↗</span></a><button type="button" id="nv-presenter-open" class="nv-presenter-launch" aria-controls="nv-presenter" aria-expanded="false" disabled>Open guided tour</button><button type="button" id="nv-full-print" class="nv-layout-button" disabled>Print Full NVDA Page</button></div>
+      <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore the financials <span aria-hidden="true">↓</span></a><a href="#peers">Compare peers <span aria-hidden="true">↗</span></a><button type="button" id="nv-presenter-open" class="nv-presenter-launch" aria-controls="nv-presenter" aria-expanded="false" disabled>Open guided tour</button><button type="button" id="nv-full-print" class="nv-layout-button" data-nv-pdf-download disabled>Download full NVIDIA PDF</button></div>
+      <div role="status" data-nv-pdf-status></div>
     </div>
     <figure class="nv-hero-image"><img src="assets/nvda-history-chip.webp" width="1200" height="800" alt="" fetchpriority="high"><figcaption><span>AI infrastructure</span><span>Concept illustration</span></figcaption></figure>
   </div>
@@ -69,7 +71,8 @@
     <div><p class="nv-label">Company filings</p><div class="nv-fin-focus-heading">
       <h2>Financial history</h2>
       <button type="button" class="nv-layout-button nv-fin-focus-launch" id="nv-fin-focus-launch" aria-haspopup="dialog" aria-controls="nv-fin-focus" hidden>Focus · 5 selling points</button>
-    </div></div>
+      <button type="button" class="nv-layout-button" data-nv-pdf-download disabled>Download PDF</button>
+    </div><div role="status" data-nv-pdf-status></div></div>
     <p>Switch between reported amounts, dollar changes and growth rates. The actual period end appears with each observation.</p>
   </div>
   <div class="nv-panel nv-reveal">
@@ -209,7 +212,7 @@
         <button type="button" data-statement="cash" aria-pressed="false">Cash flow</button>
         <button type="button" data-statement="all" aria-pressed="false">All statements</button>
       </div>
-      <button type="button" id="nv-statement-peer-print" class="nv-layout-button" disabled>Print / Save PDF</button>
+      <button type="button" id="nv-statement-peer-print" class="nv-layout-button" disabled>Print comparison</button>
     </div>
     <div class="nv-controls">
       <label>Filing period<select id="nv-statement-peer-period"></select></label>

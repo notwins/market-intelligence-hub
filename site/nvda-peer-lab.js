@@ -246,6 +246,22 @@
     for (const details of document.querySelectorAll("[data-desk]")) details.ontoggle = () => loadDesk(details);
     $("lab-desk-group").onchange = () => loadDesk(document.querySelector('[data-desk="3"]'));
     matrix(); trend(); simulate();
+    return {
+      pdfRankings() {
+        const entered = $("sim-price").valueAsNumber;
+        const price = Number.isFinite(entered) && entered >= .01 ? entered : nv.price;
+        const chosen = model.valuations(nv, price);
+        return model.metrics.map(metric => ({
+          title: metric.label,
+          detail: "NVIDIA at " + dollar(price) + " per share",
+          higher: metric.higher,
+          format: value => point(value, metric.unit),
+          entries: companies.map((company, i) => ({
+            company, featured: i === 0, value: (i ? observed[i] : chosen)[metric.id],
+          })),
+        }));
+      },
+    };
   }
   window.NvidiaPeerLab = { mount };
 })();
