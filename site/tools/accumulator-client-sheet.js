@@ -65,7 +65,65 @@
     }));
   }
 
-  function generate(selection, market, withResearch, logos, valuation) {
+  const ledgerColumns = {
+    0: [['Month / event'], 27], 1: [['NVDA', 'price'], 13], 2: [['Shares', 'bought'], 13],
+    3: [['Total shares', 'bought'], 14], 'shares-sold': [['Shares', 'sold'], 12],
+    'sale-cash': [['Cash from', 'sales'], 20], 'shares-held': [['Shares', 'held'], 12],
+    4: [['Cash for', 'shares'], 18], 5: [['Cash', 'refunded'], 17], 6: [['Total', 'value'], 18], 7: [['P&L'], 16]
+  };
+  const sensitivityColumns = [
+    [['NVDA sale', 'price'], 22], [['Shares sold', 'at exit'], 22], [['Market value', 'at exit'], 23],
+    [['Earlier sale', 'proceeds'], 23], [['Share profit', '/ loss'], 22], [['Cash', 'refunded'], 23],
+    [['Total value'], 23], [['Total P&L'], 22]
+  ];
+
+  function captureTable(body, definitions) {
+    const shown = cell => !cell.hidden && !cell.classList.contains('beta-column-hidden');
+    const table = body.closest('table');
+    const columns = Array.from(table.tHead.rows[0].cells).flatMap((cell, index) => {
+      if (!shown(cell)) return [];
+      const [label, width] = definitions[cell.dataset.betaSlot || cell.dataset.betaColumn || index];
+      return [{label,width,numeric:index>0}];
+    });
+    const rows = Array.from(body.rows, row => Array.from(row.cells).filter(shown).map(cell => ({
+      value:cell.textContent.trim().replace(/[\u2010-\u2015\u2212]/g,'-'),
+      refund:cell.classList.contains('refund-cell'),
+      heat:cell.dataset.betaHeat
+    })));
+    return {columns,rows};
+  }
+
+  function captureScenario() {
+    if (document.getElementById('beta-sale-sensitivity').hidden) {
+      throw Error('Enter valid delivery sale prices to include the scenario tables.');
+    }
+    const frame = document.querySelector('#overview .chartFrame');
+    const svg = frame.querySelector('#overviewPlot svg');
+    if (!svg) throw Error('The scenario chart is loading. Please try again.');
+    const {snapshotSvg} = window.AccumulatorBetaPdfGraphics;
+    const axis = snapshotSvg(frame.querySelector('.axis svg'));
+    const plot = snapshotSvg(svg);
+    plot.copy.setAttribute('x', axis.width);
+    const chart = '<svg xmlns="http://www.w3.org/2000/svg" width="'+(axis.width+plot.width)+'" height="'+plot.height+'">'+
+      axis.copy.outerHTML+plot.copy.outerHTML+'</svg>';
+    const legend = Array.from(document.querySelectorAll('#overview .legend span:not([hidden])'), item => {
+      const style = getComputedStyle(item, '::before');
+      return {
+        label: item.classList.contains('path') ? 'Simulated NVDA' : item.textContent.trim(),
+        color: style.borderTopColor.match(/\d+/g).slice(0,3).map(Number),
+        stroke: style.borderTopStyle
+      };
+    });
+    const contents = id => document.getElementById(id).textContent.trim();
+    return {
+      chart, legend, historyNote:contents('overviewHistoryNote'),
+      ledger:captureTable(document.getElementById('overviewRows'),ledgerColumns),
+      sensitivity:captureTable(document.getElementById('saleRange'),sensitivityColumns),
+      outcome:['overview-total-shares','overview-cash-refunded','overview-exit-value','overview-pnl'].map(contents)
+    };
+  }
+
+  function generate(selection, market, withResearch, logos, valuation, scenario) {
     if (!selection) throw Error('Enter a valid starting price and budget to prepare the sheet.');
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is loading. Please try again.');
     const {quote:q, spot, capital, simulation:sim, path, usingDatedSpot} = selection;
@@ -134,52 +192,142 @@
       return y;
     }
 
-    const qty = sim.maximum*q.months;
-    header('NVDA pricing & payoffs',1);
-    text(q.product+'   /   '+q.months+' months   /   Monthly settlement   /   Normal accumulator',15,41,11,ink,true);
-    text('Indicative pricing as of '+Accumulator.indicationDates([q]),15,48,10,muted);
-    const perShare=(cents(spot)-cents(sim.strike))/100;
-    const flatProfit=qty*(cents(spot)-cents(sim.strike))/100;
-    fill(15,53,180,25,lavender);
-    fill(15,53,1,25,ai);
-    text(perShare>0?'Build an NVIDIA position at a '+pct(100*perShare/spot)+' discount':'Build an NVIDIA position at a fixed strike',19,60,13,navy,true);
-    text((perShare===0?'Strike equals the reference.':price(Math.abs(perShare))+' '+(perShare>0?'below':'above')+' reference per share.')+
-      ' If NVDA stays flat through maturity, gross P&L is '+signed(flatProfit)+'.',
-      19,67,10,ink,true,'left',172);
-    text('A sale below strike incurs a loss. A rally can end purchases early and limit participation.',
-      19,73,9.5,muted,false,'left',172);
-    metric(15,83,43,'Reference price',price(spot),
-      usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
-    metric(60.7,83,43,'Purchase strike',price(sim.strike),fmt.quote(q.strike)+' of reference',strike);
-    metric(106.4,83,43,'Daily knock-out',price(sim.ko),fmt.quote(q.ko)+' of reference',ko);
-    metric(152,83,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
-    text('Share commitment',15,114,13,navy,true);
-    text(fmt.shares(sim.maximum)+' shares per month   /   '+fmt.shares(qty)+' shares over the full tenor',15,120,10.5,ink,true);
-    text(q.minimum+'-month guarantee: '+fmt.shares(sim.maximum*q.minimum)+' shares. '+sim.days+' trading days in the model.',15,126,9.5,muted);
-    rule(15,131,195,131);
-    text('If NVDA knocks out during the guarantee',15,138,13,navy,true);
-    const early = window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
-    text('Assume the first daily close reaches '+price(sim.ko)+' and the '+fmt.shares(early.shares)+' guaranteed shares sell at that price.',15,144,9.5);
-    text('Unused capital refunded',15,152,9,muted); text('Gross profit on the shares',108,152,9,muted);
-    text(money(early.refunded),15,159,14,ink,true); text(signed(early.profit),108,159,14,early.profit<0?loss:teal,true);
-    text('If all shares are purchased',15,173,13,navy,true);
-    text('Assume no knock-out before maturity. Sell all '+fmt.shares(qty)+' shares at the price shown.',15,179,9.5);
-    const values=[['35% below reference',Math.round(cents(spot)*.65)],
-      ['15% below reference',Math.round(cents(spot)*.85)],['Break-even',cents(sim.strike)],
-      ['Flat at reference',cents(spot)]];
-    if (cents(sim.ko)-cents(spot)>1) {
-      values.push(['Halfway to knock-out', Math.floor((cents(spot)+cents(sim.ko))/2)]);
+    const headerHeight=7.3, rowHeight=3.65;
+    function scenarioTable(y, {columns,rows}) {
+      const span=columns.reduce((sum,{width})=>sum+width,0);
+      let x=15;
+      const layout=columns.map(({label,width,numeric})=>{
+        const w=180*width/span;
+        const column={label,numeric,x,w,cx:numeric?x+w-1.5:x+1.5,align:numeric?'right':'left'};
+        x+=w;
+        return column;
+      });
+      fill(15,y,180,headerHeight,navy);
+      layout.forEach(({label,cx,align,w})=>{
+        label.forEach((part,i)=>{
+          text(part,cx,y+(label.length===1?4.8:3+i*2.9),7.9,'#FFFFFF',true,align,w-3);
+        });
+      });
+      rows.forEach((row,i)=>{
+        const top=y+headerHeight+i*rowHeight;
+        if(i%2===0) fill(15,top,180,rowHeight,pale);
+        row.forEach(({value,refund,heat},index)=>{
+          const {x,w,cx,align,numeric}=layout[index];
+          const tone=heat?.startsWith('loss')?loss:heat?.startsWith('gain')?ko:ink;
+          const shade=refund?'#EEEAF8':heat?.startsWith('loss')?'#FAEEF0':heat?.startsWith('gain')?'#EDF4EE':null;
+          if(shade) fill(x,top,w,rowHeight,shade);
+          text(value,cx,top+2.7,9,tone,!numeric||Boolean(heat),align,w-3);
+        });
+      });
+      return y+headerHeight+rows.length*rowHeight;
     }
-    values.sort((a,b)=>a[1]-b[1]);
-    const payouts=values.map(([label,saleCents])=>[label,price(saleCents/100),money(qty*saleCents/100),
-      signed(qty*(saleCents-cents(sim.strike))/100)]);
-    table(183,[62,34,43,41],['At sale','NVDA price','Share proceeds','Gross P&L'],payouts,1);
-    text('Your selected path',15,237,12,navy,true);
-    const current=sim.exit;
-    text(path+'  /  '+(sim.koDay?'Knock-out on day '+sim.koDay:'Maturity')+' at '+price(current.price),15,243,10);
-    text(fmt.shares(current.shares)+' shares   /   '+money(current.refunded)+' refunded   /   '+signed(current.profit)+' gross P&L',15,249,10,ink,true);
-    paragraph('Display precision varies by size. Figures use the simulator values before display rounding.',256,180,9);
-    paragraph('Capital is at risk. Buying continues through a fall until maturity or knock-out. Worthless shares or issuer default can cause a total loss. Scenarios exclude fees, taxes, dividends and interest. Final issuer terms govern.',265,180,9.2);
+
+    function scenarioPricing() {
+      const {image,legend,historyNote,ledger,sensitivity,outcome:[shares,refund,value,pnl]}=scenario;
+      header('NVDA pricing & payoffs',1);
+      text(q.product+'  /  '+q.months+' months  /  '+q.minimum+'-month guarantee  /  Normal accumulator  /  Monthly settlement',15,40,10,ink,true);
+      text('Indicative pricing as of '+Accumulator.indicationDates([q])+'  /  '+fmt.shares(sim.maximum)+
+        ' shares per month  /  '+fmt.shares(sim.maximum*q.months)+' scheduled shares',15,45,9,muted);
+      metric(15,49,43,'Reference price',price(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
+      metric(60.7,49,43,'Purchase strike',price(sim.strike),fmt.quote(q.strike)+' of reference',strike);
+      metric(106.4,49,43,'Daily knock-out',price(sim.ko),fmt.quote(q.ko)+' of reference',ko);
+      metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
+      const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
+      text(path+'  /  '+exit+' at '+price(sim.exit.price),15,77,11,navy,true);
+      text(shares+' shares bought  /  '+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L',
+        15,82,9.5,ink,true);
+
+      const chartTop=85;
+      let keyX=15, keyOffset=0;
+      const keys=legend.map(({label,color,stroke})=>{
+        type(8,false,muted);
+        const keyWidth=doc.getTextWidth(label)+10;
+        if (keyX+keyWidth>198) { keyX=15; keyOffset+=4; }
+        const key={label,color,stroke,x:keyX,offset:keyOffset};
+        keyX+=keyWidth;
+        return key;
+      });
+      // Reserve space through the payoff examples above the risk disclosure.
+      const tablesHeight=2*headerHeight+(ledger.rows.length+sensitivity.rows.length)*rowHeight;
+      const maxChartHeight=262-chartTop-keyOffset-tablesHeight-29;
+      const chartHeight=Math.min(60,180/image.ratio,maxChartHeight);
+      const chartWidth=chartHeight*image.ratio;
+      fill(15,chartTop,180,chartHeight,pale);
+      doc.addImage(image.data,'PNG',15+(180-chartWidth)/2,chartTop,chartWidth,chartHeight);
+      const legendTop=chartTop+chartHeight+4;
+      keys.forEach(({label,color,stroke,x,offset})=>{
+        const y=legendTop+offset;
+        doc.setDrawColor(...color);
+        doc.setLineWidth(.5);
+        doc.setLineDashPattern(stroke==='dashed'?[1.3,.8]:stroke==='dotted'?[.35,.65]:[],0);
+        doc.line(x,y-1,x+4,y-1);
+        doc.setLineDashPattern([],0);
+        text(label,x+5,y,8,muted);
+      });
+      const keyY=legendTop+keyOffset;
+      text(historyNote,15,keyY+4,8,muted);
+      let y=keyY+10;
+      text('Monthly share ledger (USD)',15,y,11,navy,true);
+      y=scenarioTable(y+2,ledger)+6;
+      text('What if you sell at a different price at exit? (USD)',15,y,11,navy,true);
+      y=scenarioTable(y+2,sensitivity);
+      const early=window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
+      const atReference=(cents(spot)-cents(sim.strike))*sim.maximum*q.months/100;
+      text('If all shares are bought and sold at the reference price: '+signed(atReference)+' gross P&L. '+
+        'First-day KO at the barrier: '+money(early.refunded)+' refunded, '+signed(early.profit)+' gross P&L.',
+        15,y+5,8.5,muted);
+    }
+
+    function legacyPricing() {
+      const qty = sim.maximum*q.months;
+      header('NVDA pricing & payoffs',1);
+      text(q.product+'   /   '+q.months+' months   /   Monthly settlement   /   Normal accumulator',15,41,11,ink,true);
+      text('Indicative pricing as of '+Accumulator.indicationDates([q]),15,48,10,muted);
+      const perShare=(cents(spot)-cents(sim.strike))/100;
+      const flatProfit=qty*(cents(spot)-cents(sim.strike))/100;
+      fill(15,53,180,25,lavender);
+      fill(15,53,1,25,ai);
+      text(perShare>0?'Build an NVIDIA position at a '+pct(100*perShare/spot)+' discount':'Build an NVIDIA position at a fixed strike',19,60,13,navy,true);
+      text((perShare===0?'Strike equals the reference.':price(Math.abs(perShare))+' '+(perShare>0?'below':'above')+' reference per share.')+
+        ' If NVDA stays flat through maturity, gross P&L is '+signed(flatProfit)+'.',
+        19,67,10,ink,true,'left',172);
+      text('A sale below strike incurs a loss. A rally can end purchases early and limit participation.',
+        19,73,9.5,muted,false,'left',172);
+      metric(15,83,43,'Reference price',price(spot),
+        usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
+      metric(60.7,83,43,'Purchase strike',price(sim.strike),fmt.quote(q.strike)+' of reference',strike);
+      metric(106.4,83,43,'Daily knock-out',price(sim.ko),fmt.quote(q.ko)+' of reference',ko);
+      metric(152,83,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
+      text('Share commitment',15,114,13,navy,true);
+      text(fmt.shares(sim.maximum)+' shares per month   /   '+fmt.shares(qty)+' shares over the full tenor',15,120,10.5,ink,true);
+      text(q.minimum+'-month guarantee: '+fmt.shares(sim.maximum*q.minimum)+' shares. '+sim.days+' trading days in the model.',15,126,9.5,muted);
+      rule(15,131,195,131);
+      text('If NVDA knocks out during the guarantee',15,138,13,navy,true);
+      const early = window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
+      text('Assume the first daily close reaches '+price(sim.ko)+' and the '+fmt.shares(early.shares)+' guaranteed shares sell at that price.',15,144,9.5);
+      text('Unused capital refunded',15,152,9,muted); text('Gross profit on the shares',108,152,9,muted);
+      text(money(early.refunded),15,159,14,ink,true); text(signed(early.profit),108,159,14,early.profit<0?loss:teal,true);
+      text('If all shares are purchased',15,173,13,navy,true);
+      text('Assume no knock-out before maturity. Sell all '+fmt.shares(qty)+' shares at the price shown.',15,179,9.5);
+      const values=[['35% below reference',Math.round(cents(spot)*.65)],
+        ['15% below reference',Math.round(cents(spot)*.85)],['Break-even',cents(sim.strike)],
+        ['Flat at reference',cents(spot)]];
+      if (cents(sim.ko)-cents(spot)>1) {
+        values.push(['Halfway to knock-out', Math.floor((cents(spot)+cents(sim.ko))/2)]);
+      }
+      values.sort((a,b)=>a[1]-b[1]);
+      const payouts=values.map(([label,saleCents])=>[label,price(saleCents/100),money(qty*saleCents/100),
+        signed(qty*(saleCents-cents(sim.strike))/100)]);
+      table(183,[62,34,43,41],['At sale','NVDA price','Share proceeds','Gross P&L'],payouts,1);
+      text('Your selected path',15,237,12,navy,true);
+      const current=sim.exit;
+      text(path+'  /  '+(sim.koDay?'Knock-out on day '+sim.koDay:'Maturity')+' at '+price(current.price),15,243,10);
+      text(fmt.shares(current.shares)+' shares   /   '+money(current.refunded)+' refunded   /   '+signed(current.profit)+' gross P&L',15,249,10,ink,true);
+      paragraph('Display precision varies by size. Figures use the simulator values before display rounding.',256,180,9);
+    }
+    if (scenario) scenarioPricing();
+    else legacyPricing();
+    paragraph('Capital is at risk. Buying continues through a fall until maturity or knock-out. Worthless shares or issuer default can cause a total loss. Scenarios exclude fees, taxes, dividends and interest. Final issuer terms govern.',scenario?268:265,180,9.2);
     if (!withResearch) return doc;
 
     doc.addPage();
@@ -286,13 +434,15 @@
       const selection=window.AccumulatorMarket.getClientSelection();
       if (!selection) throw Error('Enter a valid starting price and budget to prepare the sheet.');
       const market=window.AccumulatorMarket.getState();
+      const scenario=panel.hasAttribute('data-scenario-export')?captureScenario():null;
       const tickers=withResearch?['NVDA','AMD','AVGO']:['NVDA'];
-      const [images,valuation]=await Promise.all([
+      const [images,valuation,chart]=await Promise.all([
         Promise.all(tickers.map(logo)),
-        withResearch?valuations().catch(()=>null):null
+        withResearch?valuations().catch(()=>null):null,
+        scenario?window.AccumulatorBetaPdfGraphics.rasterize({svg:scenario.chart},3000):null
       ]);
       const logos=Object.fromEntries(tickers.map((ticker,index)=>[ticker,images[index]]));
-      const pdf=generate(selection,market,withResearch,logos,valuation);
+      const pdf=generate(selection,market,withResearch,logos,valuation,scenario && {...scenario,image:chart});
       pdf.save(withResearch?'NVDA_Pricing_Payoffs_and_Research.pdf':'NVDA_Pricing_and_Payoffs.pdf');
       status.textContent=withResearch?'Two-page client PDF downloaded.':'One-page client PDF downloaded.';
     } catch(error) {
