@@ -8,6 +8,7 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
 <link rel="stylesheet" href="nvda-history.css?v=14">
+<link rel="stylesheet" href="nvda-financial-focus.css?v=1">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=3">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printtickers">
@@ -27,6 +28,7 @@
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
 <script defer src="nvda-history.js?v=20261129.layout"></script>
+<script defer src="nvda-financial-focus.js?v=1"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
 </head>
@@ -63,7 +65,13 @@
   </div>
 </section>
 <section class="nv-section nv-shell" id="financials">
-  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Company filings</p><h2>Financial history</h2></div><p>Switch between reported amounts, dollar changes and growth rates. The actual period end appears with each observation.</p></div>
+  <div class="nv-section-head nv-reveal">
+    <div><p class="nv-label">Company filings</p><div class="nv-fin-focus-heading">
+      <h2>Financial history</h2>
+      <button type="button" class="nv-layout-button nv-fin-focus-launch" id="nv-fin-focus-launch" aria-haspopup="dialog" aria-controls="nv-fin-focus" hidden>Focus · 5 selling points</button>
+    </div></div>
+    <p>Switch between reported amounts, dollar changes and growth rates. The actual period end appears with each observation.</p>
+  </div>
   <div class="nv-panel nv-reveal">
     <div class="nv-fin-history-toolbar">
       <div class="nv-statement-peer-tabs" role="group" aria-label="Financial history view">
@@ -451,6 +459,43 @@
 <noscript><p class="nv-shell nv-note">Enable JavaScript to use the historical charts and tables.</p></noscript>
 </main>
 <footer class="nv-foot"><div class="nv-shell"><a href="desk.html">Market Intel</a><a href="v4.html#history/shares">Shares &amp; Historical ↗</a><a href="#overview">Back to top ↑</a></div></footer>
+<dialog class="nv-fin-focus" id="nv-fin-focus" aria-labelledby="nv-fin-focus-title" aria-describedby="nv-fin-focus-period">
+  <header class="nv-fin-focus-header">
+    <div>
+      <p id="nv-fin-focus-period">Q3 FY2027 · Quarter ended 25 October 2026</p>
+      <h2 id="nv-fin-focus-title">NVIDIA’s five selling points</h2>
+    </div>
+    <form method="dialog"><button type="submit" class="nv-layout-button" autofocus>Exit focus</button></form>
+  </header>
+  <ul class="nv-fin-focus-cards" role="list">
+    <li>
+      <h3>Revenue growth</h3>
+      <strong>$115.8B</strong>
+      <p>Quarterly revenue rose 103% year over year.</p>
+    </li>
+    <li>
+      <h3>Data Center demand</h3>
+      <strong>$107.6B</strong>
+      <p>Data Center sales grew 110% year over year and made up 93% of total revenue.</p>
+    </li>
+    <li>
+      <h3>GAAP gross margin</h3>
+      <strong>74.8%</strong>
+      <p>Gross margin rose 1.4 percentage points year over year.</p>
+    </li>
+    <li>
+      <h3>GAAP net income</h3>
+      <strong>$65.3B</strong>
+      <p>Net income rose 105% year over year. Diluted EPS reached $2.70.</p>
+    </li>
+    <li>
+      <h3>Free cash flow</h3>
+      <strong>$43.78B</strong>
+      <p>NVIDIA’s reported free cash flow rose 98% year over year.</p>
+    </li>
+  </ul>
+  <a class="nv-fin-focus-source" href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/" target="_blank" rel="noopener noreferrer">NVIDIA earnings release <span aria-hidden="true">↗</span></a>
+</dialog>
 <aside class="nv-presenter" id="nv-presenter" role="dialog" aria-labelledby="nv-presenter-label" hidden>
   <div class="nv-presenter-header" title="Drag to move the tour on desktop">
     <h2 id="nv-presenter-label" tabindex="-1">NVIDIA guided tour</h2>
