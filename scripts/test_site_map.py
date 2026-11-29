@@ -35,7 +35,8 @@ class SiteMapTests(unittest.TestCase):
         current = [a['href'] for a in self.nodes]
         self.assertEqual(len(original), 40)
         self.assertTrue(set(current) >= {'desk.html#'+part for part in ('daily','reading','archive')} | set(original) | {'v4.html#master', 'v4.html#history', 'v4.html#history/shares', 'v4.html#history/beta2-shares','v4.html#history/beta4-shares','fred/','fred/market-desk.html','fred/risk-observatory.html','fred/signal-review.html','fred/cross-market-replay.html','fred/data.html','historical-fred.html','fred-1.html','fred-2.html','fred-3.html'})
-        self.assertEqual(len(current), 99)
+        self.assertIn('tools/gld-accumulator-beta.html', current)
+        self.assertEqual(len(current), 100)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):
@@ -59,9 +60,13 @@ class SiteMapTests(unittest.TestCase):
         keys = {symbol.attrib['id'] for symbol in artwork.getroot()}
         nav = next((ROOT / 'site').glob('Primary Navigation - Type JS*')).read_text(encoding='utf-8')
         routes = json.loads(nav.split('const destinationArt = ', 1)[1].split(';', 1)[0])
+        branded_icons = {
+            'accumulator-beta': 'tools/accumulator-beta-icon.svg',
+            'gld-accumulator-beta': 'tools/gld-accumulator-beta-icon.svg',
+        }
         for href, picture in re.findall(r'<a class="map-link" href="([^"]+)"[^>]*><span class="node-icon">(.*?)</span>', self.html):
-            if routes[href] == 'accumulator-beta':
-                self.assertIn('src="tools/accumulator-beta-icon.svg"', picture)
+            if routes[href] in branded_icons:
+                self.assertIn(f'src="{branded_icons[routes[href]]}"', picture, href)
             else:
                 self.assertIn(routes[href], keys)
                 self.assertIn('navigation-atlas.svg?v=2#' + routes[href] + '"', picture, href)
