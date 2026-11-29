@@ -35,7 +35,7 @@
   <section class="panel" id="setup" aria-labelledby="setup-title">
     <div class="gld-beta-heading"><h2 id="setup-title">Pricing &amp; capital</h2><a href="#assumptions">How it works</a></div>
     <div class="gld-compare-controls gld-beta-controls">
-      <label>Price data<select id="gld-beta-mode"><option value="scenario">Simulated GLD prices</option><option value="history">Historical GLD replay</option></select></label>
+      <label>Price data<select id="gld-beta-mode"><option value="scenario">Simulate GLD</option><option value="history">Replay history</option></select></label>
       <label id="gld-beta-date-label" hidden>Historical trade date<input id="gld-beta-date" type="date"></label>
       <label id="gld-beta-spot-label">Starting GLD price (USD)<input id="gld-compare-spot" type="number" min="0.01" max="1000000" step="0.01"></label>
       <label>Target capital per quote (USD)<input id="gld-compare-capital" type="number" min="0.01" max="100000000000" step="0.01" value="300000"></label>
@@ -107,7 +107,7 @@
     <div class="gld-compare-actions"><button type="button" id="gld-beta-open-replay" disabled>Replay historical closes</button><a href="gold-charts.html">Open Gold History</a><a href="../data/metals/gld.csv" download>Download GLD daily history</a></div>
   </section>
   <section class="panel" id="client-sheet" aria-labelledby="client-title">
-    <div class="gld-beta-heading"><h2 id="client-title">Client pricing &amp; payoff sheet</h2><button type="button" class="gld-beta-no-print" id="gld-beta-print" disabled>Print / save PDF</button></div>
+    <div class="gld-beta-heading"><h2 id="client-title">GLD client pricing &amp; payoff sheet</h2><button type="button" class="gld-beta-no-print" id="gld-beta-print" disabled>Print / save PDF</button></div>
     <div id="gld-beta-client"><p class="hint">Choose a quote and price path to prepare the sheet.</p></div>
   </section>
   <section class="panel" id="assumptions" aria-labelledby="assumptions-title">
