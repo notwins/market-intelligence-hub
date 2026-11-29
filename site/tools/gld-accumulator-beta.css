@@ -81,6 +81,59 @@
 .gld-beta-down { color: #913a3a; }
 .gld-beta-client-name { margin: .7rem 0 .4rem; font-weight: 720; }
 .gld-beta #gld-beta-client table { margin-top: .65rem; }
+.gld-beta-path-buttons { margin: .75rem 0; }
+.gld-beta .gld-beta-path-buttons button[aria-pressed=true] { color: #fff; background: #2a6161; border-color: #2a6161; }
+.gld-beta-chart-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 18px; margin-top: 10px; }
+.gld-beta-chart-tools select { min-width: 132px; }
+.gld-beta .gld-beta-cone-control { display: flex; align-items: center; gap: 7px; min-height: 42px; }
+.gld-beta .gld-beta-cone-control input { width: 17px; min-height: 0; height: 17px; margin: 0; accent-color: #2a6161; }
+.gld-beta-chart-legend { display: flex; flex-wrap: wrap; gap: 3px 13px; margin: 8px 0 7px; padding: 0; list-style: none; font-size: .8rem; color: #4a5961; }
+.gld-beta-chart-legend #gld-beta-chart-levels { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.gld-beta-chart-legend [data-key] { display: inline-flex; align-items: center; gap: 5px; }
+.gld-beta-chart-legend [data-key]::before { content: ''; width: 15px; border-top: 2px solid #0b7377; }
+.gld-beta-chart-legend [data-key=history]::before { border-color: #6b4a8f; }
+.gld-beta-chart-legend [data-key=strike]::before { border-color: #86602e; border-top-style: dashed; }
+.gld-beta-chart-legend [data-key=ko]::before { border-color: #6d567f; border-top-style: dashed; }
+.gld-beta-chart-legend [data-key=after]::before { border-color: #69888a; border-top-style: dashed; }
+.gld-beta-chart-legend [data-key=cone]::before { border-top: 8px solid #c6dfe1; }
+.gld-beta-chart-frame {
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr);
+  border: 1px solid #d4e0e3;
+  border-radius: 8px;
+  background: #fbfdfd;
+  overflow: hidden;
+}
+.gld-beta-chart-frame #gld-beta-price-axis { width: 55px; background: #f1f6f7; border-right: 1px solid #d4e0e3; }
+.gld-beta-chart-frame #gld-beta-price-scroll { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; }
+.gld-beta-chart-frame #gld-compare-price-chart { max-width: none; touch-action: auto; }
+.gld-beta-chart-frame #gld-compare-price-chart [data-editable=true] { touch-action: none; }
+.gld-beta-chart-frame .gld-beta-history-label { fill: #69488c; font-weight: 750; }
+.gld-beta-chart-frame .gld-beta-path-label { fill: #166e6b; font-weight: 750; }
+.gld-beta-chart-frame .gld-beta-axis-label { fill: #516671; }
+.gld-beta-chart-history { fill: none; stroke: #6b4a8f; stroke-width: 2.2; stroke-linejoin: round; }
+.gld-beta-chart-cone { fill: #b8d9da; fill-opacity: .52; }
+.gld-beta-chart-strike { stroke: #86602e; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.gld-beta-chart-ko { stroke: #6d567f; stroke-width: 1.5; stroke-dasharray: 8 4; }
+.gld-beta-chart-after { fill: #ede7f3; fill-opacity: .64; }
+.gld-beta-chart-path, .gld-beta-chart-carried { fill: none; stroke: #0b7377; stroke-width: 2.7; stroke-linejoin: round; }
+.gld-beta-chart-carried { stroke: #69888a; stroke-width: 2; stroke-dasharray: 5 4; }
+.gld-beta-chart-dot { fill: #fff; stroke: #0b7377; stroke-width: 2; }
+.gld-beta-chart-dot.active { fill: #0b7377; }
+.gld-beta-chart-ko-dot { fill: #fff; stroke: #6d567f; stroke-width: 2; }
+.gld-beta-chart-frame .gld-beta-ko-label { fill: #584269; stroke: #fff; stroke-width: 3; paint-order: stroke; font-weight: 750; }
+.gld-beta-chart-ko-summary { margin-top: .55rem; padding: 6px 9px; color: #523b6a; background: #eee8f4; border-radius: 6px; font-size: .85rem; font-weight: 650; }
+.gld-beta-chart-jumps { margin-top: .5rem; }
+.gld-beta-chart-jumps button { min-height: 34px; }
+.gld-beta-chart-jumps + .hint { margin: .5rem 0; }
+.gld-beta-card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.gld-beta-card button { margin-top: auto; }
+.gld-beta-card .gld-beta-direct-case { margin: .4rem 0; padding-top: .4rem; border-top: 1px solid #dce2dc; align-self: stretch; }
+.gld-beta-path-rank { display: block; font-size: .76rem; color: #456456; }
+.gld-beta-best-path { border-top: 3px solid #2f7252; }
+.gld-beta-worst-path { border-top: 3px solid #983f3f; }
+.gld-beta-worst-path .gld-beta-path-rank { color: #8a3c3c; }
+#assumptions details { margin-top: .65rem; }
 @media (max-width: 640px) {
   .gld-beta-hero { grid-template-columns: 1fr; border-radius: 10px; padding: 16px; }
   .gld-beta-spot { padding-left: 10px; }

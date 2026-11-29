@@ -41,6 +41,7 @@
 
   function pathCloses(spot, preset, overrides = new Map()) {
     return Array.from({length: 12}, (_, i) => {
+      if (preset.length === 12) return overrides.get(i + 1) ?? clampPrice(spot * preset[i] / 100);
       const m = i + 1, left = Math.min(3, Math.floor(m / 3)), t = m / 3 - left;
       return overrides.get(m) ?? clampPrice(spot * (1 + preset[left] + t * (preset[left + 1] - preset[left])));
     });
@@ -112,9 +113,10 @@
     row.append(name);
   }
 
-  function mount(readTerms, {onUpdate} = {}) {
+  function mount(readTerms, {onUpdate, priceView, scenarioPaths} = {}) {
     const priceChart = $('price-chart'), pnlChart = $('pnl-chart');
     const overrides = new Map(), selected = new Set();
+    const availablePaths = {...presets, ...scenarioPaths};
     let quotes = [], customCount = 0, preset = 'flat', pricingStatus = 'Loading saved quotes…';
     let priceScale, pnlScale, drag, frame, replay, replayError;
 
@@ -301,7 +303,8 @@
       function empty(message, clearPrice = false) {
         $('leader').textContent = message;
         if (clearPrice) {
-          priceChart.replaceChildren();
+          if (priceView) priceView.clear(priceChart);
+          else priceChart.replaceChildren();
           priceScale = undefined;
         }
         onUpdate?.(null);
@@ -311,23 +314,29 @@
       if ((!replay && !$('spot').checkValidity()) || !(spot > 0)) {
         return empty('Enter a valid starting GLD price to plot the path.', true);
       }
-      const closes = replay ? replay.marks.map(row => row.close) : pathCloses(spot, presets[preset], overrides);
+      const closes = replay ? replay.marks.map(row => row.close) : pathCloses(spot, availablePaths[preset], overrides);
       const close = closes[markMonth - 1];
       if (document.activeElement !== $('close') || !$('close').matches(':invalid')) {
         if ($('close').valueAsNumber !== close) $('close').value = close;
       }
-      priceScale = chart(priceChart, [{values: [spot, ...closes], color: '#826326'}], markMonth,
-        {isPrice: true, editable: !replay, frozen: drag?.scale, format: n => '$' + compact.format(n)});
+      const drawPrice = (ranked = []) => {
+        priceScale = priceView ? priceView.draw(priceChart, {spot, closes, month: markMonth, replay, ranked, frozen: drag?.scale}) :
+          chart(priceChart, [{values: [spot, ...closes], color: '#826326'}], markMonth,
+            {isPrice: true, editable: !replay, frozen: drag?.scale, format: n => '$' + compact.format(n)});
+      };
       if (!$('capital').checkValidity() || !(capital > 0)) {
+        drawPrice();
         return empty('Enter valid target capital to compare quotes.');
       }
       if (!selected.size) {
+        drawPrice();
         return empty('Select quotes to compare their P&L.');
       }
       const metric = $('metric').value;
       try {
         const runs = quotes.filter(q => selected.has(q.id)).map(quote => model.simulate(quote, spot, capital, closes, replay));
         const ranked = model.rank(runs, markMonth, metric);
+        drawPrice(ranked);
         $('results').hidden = false;
         $('leader').textContent = bestMessage(ranked, markMonth, close, metric);
         $('pnl-title').textContent = metric === 'rate' ? 'Return on funding over time' : 'P&L over time';
@@ -339,6 +348,7 @@
         onUpdate?.({ranked, spot, capital, closes, month: markMonth, replay});
       } catch (error) {
         $('results').hidden = true;
+        drawPrice();
         empty(error.message);
       }
     }
@@ -372,7 +382,9 @@
     priceChart.addEventListener('pointerdown', event => {
       if (event.button !== 0 || !priceScale || drag) return;
       const m = Number(event.target.dataset.month);
-      setMonth(m || priceScale.monthAt(event.clientX - priceChart.getBoundingClientRect().left));
+      const selectedMonth = m || priceScale.monthAt(event.clientX - priceChart.getBoundingClientRect().left);
+      if (!selectedMonth) return;
+      setMonth(selectedMonth);
       if (!m || replay) return;
       drag = {id: event.pointerId, y: event.clientY, scale: priceScale};
       priceChart.setPointerCapture(event.pointerId);
@@ -384,7 +396,7 @@
     });
     priceChart.addEventListener('lostpointercapture', () => { drag = undefined; schedule(); });
     pnlChart.addEventListener('click', event => setMonth(pnlScale.monthAt(event.clientX - pnlChart.getBoundingClientRect().left)));
-    new ResizeObserver(schedule).observe(priceChart);
+    new ResizeObserver(schedule).observe(priceView?.resizeTarget ?? priceChart);
     renderPicker();
     schedule();
 
@@ -401,6 +413,7 @@
         schedule();
       },
       setPreset,
+      refresh: schedule,
       getSetup() {
         const terms = quotes.filter(quote => selected.has(quote.id)).map(({months, ko, guarantee, strike, days}) =>
           ({months, ko, guarantee, strike, days}));
@@ -408,7 +421,7 @@
           metric: $('metric').value, month: month()};
       },
       loadSetup(setup) {
-        setPreset(Object.hasOwn(presets, setup.preset) ? setup.preset : 'flat');
+        setPreset(Object.hasOwn(availablePaths, setup.preset) ? setup.preset : 'flat');
         for (const [m, price] of setup.overrides ?? []) {
           if (Number.isInteger(m) && m >= 1 && m <= 12 && Number.isFinite(price)) overrides.set(m, clampPrice(price));
         }
@@ -424,5 +437,5 @@
     };
   }
 
-  window.GldQuoteComparison = {mount, scenarioPath: (spot, preset) => pathCloses(spot, presets[preset])};
+  window.GldQuoteComparison = {mount, scenarioPath: (spot, preset, paths = presets) => pathCloses(spot, paths[preset])};
 })();
