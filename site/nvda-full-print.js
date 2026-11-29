@@ -137,11 +137,14 @@
       make("p", text("nv-revenue-growth-detail"), "nv-print-description"), barFigure);
     growth.append(pair(chart("nv-revenue-scale-chart", text("nv-revenue-scale-title")), growthBars));
 
-    sheet("Peer comparisons", "Company financial ranking", "peers", text("fin-rank-summary")).append(ranking("fin-rank"));
+    const financialRanking = sheet("Peer comparisons", "Company financial ranking", "peers", text("fin-rank-summary"));
+    financialRanking.dataset.pdfRankings = "0";
+    financialRanking.append(ranking("fin-rank"));
     const comparative = sheet("Peer comparisons", "Historical peer trend", "peers", choice("lab-trend-peer"));
     comparative.append(chart("lab-trend", choice("lab-trend-metric"), "", true));
-    sheet("Peer comparisons", "Valuation ranking at the simulated price", "peers", text("sim-rank-summary"))
-      .append(ranking("sim-rank"));
+    const valuationRanking = sheet("Peer comparisons", "Valuation ranking at the simulated price", "peers", text("sim-rank-summary"));
+    valuationRanking.dataset.pdfRankings = "1";
+    valuationRanking.append(ranking("sim-rank"));
 
     const market = sheet("Market history", "Price & valuation", "market", choice("nv-market-range") + " · " + text("nv-market-detail"));
     market.append(copy($("nv-market-kpis")), chart("nv-market-chart", text("nv-market-title"), "", true));

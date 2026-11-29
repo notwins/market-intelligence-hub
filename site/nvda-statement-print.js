@@ -74,9 +74,10 @@
     return article;
   }
 
-  function mount(selection) {
-    const buttons = [document.getElementById("nv-statement-peer-print"), document.getElementById("nv-full-print")];
-    let full = false;
+  function mount(selection, pdfRankings) {
+    const printButton = document.getElementById("nv-statement-peer-print");
+    const downloadButtons = [...document.querySelectorAll("[data-nv-pdf-download]")];
+    const statuses = [...document.querySelectorAll("[data-nv-pdf-status]")];
     const report = make("main", "", "nv-statement-print");
     report.id = "nv-statement-print";
     document.body.append(report);
@@ -93,7 +94,7 @@
         return logo.decode();
       }),
     ]);
-    const prepare = () => {
+    const prepare = (full, target) => {
       const { groups, statements, filing, range, coverage, asOf, printFilings } = selection(full);
       const intro = make("header", "", "nv-print-intro");
       if (issuerLogo) intro.append(issuerLogo.cloneNode(false));
@@ -105,29 +106,43 @@
       if (!full) copy.append(make("p", filing + " · " + range + " · " + coverage));
       copy.append(make("p", "Financial archive as of " + window.NvidiaCharts.date(asOf) + (full ? "" : " · Dollar amounts in USD billions")));
       intro.append(copy);
-      report.classList.toggle("nv-print-full", full);
-      report.replaceChildren(intro);
+      target.classList.toggle("nv-print-full", full);
+      target.replaceChildren(intro);
       const peerCards = groups.flatMap(([key, section]) =>
         Array.from(section.querySelectorAll(".nv-statement-peer-card"), card => printCard(card, statements[key], full)));
-      if (full) window.NvdaFullPrint.append(report, { make, printFigure, printTable, printFilings, peerCards, filing, range, coverage });
-      else report.append(...peerCards);
-      document.body.classList.add("nv-statement-printing");
+      if (full) window.NvdaFullPrint.append(target, { make, printFigure, printTable, printFilings, peerCards, filing, range, coverage });
+      else target.append(...peerCards);
+      return asOf;
     };
-    window.addEventListener("beforeprint", prepare);
+    window.addEventListener("beforeprint", () => {
+      prepare(false, report);
+      document.body.classList.add("nv-statement-printing");
+    });
     window.addEventListener("afterprint", () => {
-      full = false;
       document.body.classList.remove("nv-statement-printing");
       report.replaceChildren();
     });
-    buttons.forEach((button, index) => {
+    printButton.addEventListener("click", async () => {
+      await artworkReady;
+      window.print();
+    });
+    printButton.disabled = false;
+    const status = message => statuses.forEach(node => { node.textContent = message; });
+    downloadButtons.forEach(button => {
       button.addEventListener("click", async () => {
-        buttons.forEach(item => { item.disabled = true; });
+        downloadButtons.forEach(item => { item.disabled = true; });
+        status("Preparing PDF…");
         try {
           await artworkReady;
-          full = index === 1;
-          window.print();
+          const exportReport = make("main", "", "nv-statement-print");
+          const asOf = prepare(true, exportReport);
+          await window.NvdaPdfDownload.save(exportReport, pdfRankings(), asOf, status);
+          status("PDF downloaded.");
+        } catch (error) {
+          console.error("NVIDIA PDF export failed", error);
+          status("The PDF could not be prepared. Try again.");
         } finally {
-          buttons.forEach(item => { item.disabled = false; });
+          downloadButtons.forEach(item => { item.disabled = false; });
         }
       });
       button.disabled = false;

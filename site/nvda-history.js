@@ -551,8 +551,11 @@
       };
     }
     marketKpis();
-    window.NvidiaPeerLab.mount({ financial, market, groups, companyCell, companyMark, usd, fmt, dollar, element, options });
-    window.NvidiaStatementComparisons.mount({ financial, groups, companyCell, usd, element, options, printFilings, preparePeerPrint: revenueComparison.preparePrint });
+    const peerLab = window.NvidiaPeerLab.mount({ financial, market, groups, companyCell, companyMark, usd, fmt, dollar, element, options });
+    window.NvidiaStatementComparisons.mount({
+      financial, groups, companyCell, usd, element, options, printFilings, preparePeerPrint: revenueComparison.preparePrint,
+      pdfRankings: () => [revenueComparison.pdfRankings(), peerLab.pdfRankings()],
+    });
     mountDesktopExpansion();
   }
 
