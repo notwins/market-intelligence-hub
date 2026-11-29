@@ -143,13 +143,15 @@
   const subsections = new Map([
     ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
     ['Tools', [
-      accumulatorBeta,
       ['All tools & simulators', 'v4.html#tools'],
+      ['NVDA Accumulator', 'tools/accumulator.html'],
+      ['NVDA Accumulator 3D pricing', 'tools/accumulator-3d.html'],
+      accumulatorBeta,
       ['NVDA Normal accumulator capital', 'tools/accumulator-capital.html'],
       ['NVDA SI Capital Flow & SOFR', 'tools/accumulator-si-flow.html'],
-      ['NVDA Accumulator 3D pricing', 'tools/accumulator-3d.html'],
-      ['NVDA Accumulator', 'tools/accumulator.html'],
+      nvidiaHistory,
       ['XAU fixed coupon note', 'tools/xau-fcn.html'],
+      ['XAU gold history', 'xau-history.html'],
       ['GLD ETF accumulator', 'tools/gld-accumulator.html']
     ]],
     ['News', newsLinks],
@@ -345,6 +347,7 @@
     "stocks-beta2.html": "compare",
     "stocks-beta3.html": "filing",
     "nvda-history.html": "chip",
+    "xau-history.html": "gold",
     "si-beta2.html": "vault",
     "si-beta2.html#si-library": "cabinet",
     "bonds-beta.html": "bonds",
@@ -1022,7 +1025,7 @@
     const onWorkspace = relative === 'v4.html';
     const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'nvda-history.html'].includes(relative)
       || (onWorkspace && route === '#history/si');
-    const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');
+    const tools = relative.startsWith('tools/') || relative === 'xau-history.html' || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
       : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
