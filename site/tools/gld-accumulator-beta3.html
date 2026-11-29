@@ -351,12 +351,13 @@ window.AccumulatorMarket={getState:()=>({...market,source:origin}),getStressCont
 let ratios=A.scenarios[0].prices.slice(), preset='recover', month=1, spot,capital;
 let simulation=null,tradeX=0,unit=60,dailyOverride=null,comparisonPath=null,sourceNotice='',scenarioResults=[];
 function updateClientSheet(){
-  const q=chosen();
   el('sheet-selection').textContent=simulation
-    ? q.product+' · '+q.months+' months · '+fmt.quote(q.strike)+' strike · '+fmt.quote(q.ko)+' knock-out · '+q.minimum+'-month guarantee · '+dollars(simulation.payment)+' payment'
+    ? 'Both include this scenario. The second page adds GLD price history and downside evidence.'
     : 'Enter a valid starting price and budget under Pricing & capital to prepare the sheet.';
   el('sheet-pricing').disabled=el('sheet-research').disabled=!simulation;
-  el('sheet-status').textContent='';
+  el('overviewPaths').hidden=el('overview-overlays').hidden=el('overview-scenario').hidden=!simulation;
+  if(!simulation) el('overviewTerms').textContent='';
+  if(!el('client-sheet').hasAttribute('aria-busy')) el('sheet-status').textContent='';
 }
 window.AccumulatorMarket.getClientSelection=()=>simulation && ({
   quote:chosen(),spot,capital,simulation,path:el('pathName').textContent,usingDatedSpot,scenarioResults
