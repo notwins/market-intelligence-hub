@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
+  const monthYear = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
   function bindNext({ select, button, choices, setValue = value => { select.value = value; } }) {
     const upcoming = () => choices[(choices.findIndex(([value]) => value === select.value) + 1) % choices.length];
     function update() {
@@ -40,6 +41,7 @@
     const viewport = part("window");
     const bars = part("bars");
     const readout = part("readout");
+    const filingMonth = part("filing-month");
     let groupKey, selectedTicker;
     const updateOverflow = () => figure.classList.toggle("lab-rank-scrollable", viewport.scrollWidth > viewport.clientWidth + 1);
     new ResizeObserver(updateOverflow).observe(viewport);
@@ -105,8 +107,9 @@
       });
 
       function activate(index) {
-        const { company, value, context } = eligible[index];
+        const { company, value, context, filingEnd } = eligible[index];
         selectedTicker = company.ticker;
+        if (filingMonth) filingMonth.textContent = filingEnd ? monthYear.format(new Date(filingEnd)) : "";
         buttons.forEach((button, i) => {
           button.tabIndex = i === index ? 0 : -1;
           button.setAttribute("aria-pressed", String(i === index));
