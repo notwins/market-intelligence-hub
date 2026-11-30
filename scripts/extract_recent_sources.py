@@ -28,7 +28,8 @@ PRIVATE_HOSTS = ('chatgpt.com', 'chat.openai.com', 'oaiusercontent.com',
                  'blob.core.windows.net', 'amazonaws.com', 'localhost',
                  'example.com', 'example.org', 'example.net', 'docs.google.com',
                  'drive.google.com', 'dropbox.com', 'box.com', 'sharepoint.com',
-                 'onedrive.live.com', '1drv.ms', 'notion.so')
+                 'onedrive.live.com', '1drv.ms', 'notion.so',
+                 'owner-pricing-vault.winstonnggw.chatgpt.site')
 PRIVATE_SUFFIXES = ('.local', '.internal', '.localhost', '.invalid', '.test', '.onion')
 TRACKING_KEYS = {'gclid', 'dclid', 'fbclid', 'msclkid', 'mc_cid', 'mc_eid',
                  'igshid', 'guce_referrer', 'guce_referrer_sig', 'guccounter', '.tsrc', 'ltr'}
