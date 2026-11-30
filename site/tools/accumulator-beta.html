@@ -13,26 +13,37 @@
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}.wrap{width:min(1180px,calc(100% - 48px));margin:auto}.top{background:#fff;border-bottom:1px solid var(--line)}nav.wrap{display:flex;gap:11px;align-items:center;min-height:48px;font-size:.875rem}a{color:var(--equity);text-underline-offset:3px}nav a{text-decoration:none}nav span{color:#97a8ae}.hero{padding:36px 8px 28px;display:flex;align-items:center;justify-content:space-between;gap:28px}.hero h1{font-size:clamp(2.2rem,5.2vw,3.75rem);line-height:1.05;letter-spacing:-.055em;margin:4px 0 12px}.hero p{margin:0;max-width:710px;color:var(--muted);font-size:1.06rem}.hero .eyebrow{font-size:.74rem;font-weight:800;letter-spacing:.15em;color:var(--equity)}.hero-side{min-width:178px;border-left:3px solid #98b7bf;padding:4px 0 4px 20px;display:grid}.hero-side span,.hero-side small{color:var(--muted)}.hero-side strong{font-size:1.8rem;color:var(--equity);letter-spacing:-.04em}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px 25px;margin:0 0 15px;box-shadow:0 3px 12px #284c5b06;min-width:0}h2,h3,p{margin:0}h2{font-size:clamp(1.24rem,2.5vw,1.55rem);line-height:1.22;letter-spacing:-.033em}h3{font-size:1.06rem;line-height:1.32}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.heading p,.panel>p,.aftergrid p,.scenario p{color:var(--muted)}.heading p{margin-top:5px}.heading a{font-size:.875rem}.inputs,.editor{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;align-items:end}label{display:grid;gap:4px;font-size:.875rem;font-weight:650}input,select,button{font:inherit;color:inherit}input:not([type=checkbox]),select{width:100%;height:44px;border:1px solid #a3b7be;background:#fff;border-radius:7px;padding:7px 10px;font-size:1rem}button{border-radius:7px;border:1px solid #b8cbcf;background:#f7fafa;font-size:.875rem;font-weight:600;padding:6px 13px;cursor:pointer;min-height:34px}button:hover{background:#e3efef}button:disabled{opacity:.55;cursor:default}.primary,button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}.primary{min-height:44px}.primary:hover,button[aria-pressed=true]:hover{background:#125957}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #387fb8;outline-offset:2px}.inline,.legend,.chart-tools,.termstrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.inline span,.small,.jump{color:var(--muted);font-size:.855rem}.actions,.quick,.jump{margin-top:12px}.termstrip{margin-top:16px;background:var(--soft);border-radius:9px;padding:10px 14px;gap:8px 21px}.termstrip b{color:#165955}.termstrip span{font-size:.92rem}details{margin-top:12px;color:var(--muted);font-size:.9rem}summary{cursor:pointer;font-weight:620;color:var(--ink)}details p{margin:8px 0;max-width:95ch}.editor{grid-template-columns:minmax(130px,200px) minmax(160px,245px) auto;justify-content:start}.chip{font-size:.8rem;border-radius:99px;background:#edf2f6;color:#455e70;padding:4px 10px;font-weight:650}.month-result,.formula{margin-top:13px!important;border-left:3px solid #8ab7ae;padding:6px 12px;background:#f4f8f7}.chart-tools{gap:12px 22px;align-items:end}.chart-tools select{width:137px}.check{display:flex;align-items:center;gap:7px;min-height:44px}.check input{width:17px;height:17px;accent-color:var(--teal)}.legend{font-size:.82rem;margin:12px 0;gap:8px 16px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend span:before{content:"";width:17px;border-top:3px solid}.hist:before{color:#617d93}.path:before{color:#0b7377}.strike:before{color:var(--ochre);border-top-style:dashed!important}.ko:before{color:var(--lav);border-top-style:dashed!important}.band:before{color:#c3dcdf;border-top-width:8px!important}.chartFrame{display:flex;background:#f9fbfc;border:1px solid #dbe5e8;border-radius:9px;overflow:hidden;min-width:0}.axis{width:54px;flex:0 0 54px;background:#f4f8f9;border-right:1px solid #d4e0e3;z-index:1}.axis svg,#plot svg{display:block}#plotScroll{flex:1;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#plot svg text,.axis svg text{font-family:inherit}#plot svg [data-month]{cursor:pointer}#plot svg [data-month]:focus{outline:2px solid var(--teal)}.jump button{font-size:.8rem;min-height:30px}.chartpanel>.small,.panel>.small{margin-top:11px}.tableScroll{overflow-x:auto;max-width:100%;border:1px solid #dce6e7;border-radius:9px}table{border-collapse:collapse;width:100%;font-size:.87rem;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #e0e8eb;white-space:nowrap}th{color:#4e6570;background:#f0f5f6;font-size:.785rem}th:first-child,td:first-child,th:nth-child(3),#rows td:nth-child(3){text-align:left}#library th:nth-child(3){text-align:right}tbody tr:last-child td{border-bottom:0}#rows tr.active td{background:#eaf5f1}#rows button{min-height:29px;padding:2px 8px}.sub{margin:19px 0 8px}.metrics,.scenario-grid,.aftergrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metrics article,.scenario,.aftergrid article{border:1px solid var(--line);padding:12px;border-radius:9px}.metrics article{background:#f6f9fa}.metrics span,.scenario small{display:block;color:var(--muted);font-size:.82rem}.metrics strong{font-size:clamp(1.05rem,2.25vw,1.65rem);letter-spacing:-.035em;overflow-wrap:anywhere}.scenario-grid,.aftergrid{grid-template-columns:repeat(3,minmax(0,1fr))}.scenario{display:flex;flex-direction:column;align-items:flex-start;gap:9px}.scenario .return{font-size:1.65rem;line-height:1.1;letter-spacing:-.03em;font-weight:700}.positive{color:#216858}.negative,.error{color:var(--risk)}.scenario p,.aftergrid p{font-size:.92rem}.scenario button{margin-top:auto}.aftergrid{margin-top:14px}.aftergrid p{margin-top:6px}.risk{margin-top:12px!important;padding:12px 14px;background:#faf2f1;border-radius:8px;color:#6f3f3b!important}.error{padding:10px 0}.formula{font-variant-numeric:tabular-nums}#library{margin-bottom:36px}[hidden]{display:none!important}
 @media(max-width:700px){.wrap{width:calc(100% - 20px)}.hero{padding:24px 4px 18px}.hero-side{display:none}.hero p{font-size:1rem}.panel{padding:16px 13px;border-radius:11px}.inputs{grid-template-columns:1fr 1fr;gap:10px}.inputs label:first-child{grid-column:1/-1}.editor{grid-template-columns:1fr 1.2fr}.editor .primary{grid-column:1/-1}.heading{align-items:flex-start}.metrics{grid-template-columns:1fr 1fr}.scenario-grid,.aftergrid{grid-template-columns:1fr}.scenario{display:grid;grid-template-columns:1fr auto;align-items:center}.scenario .return{justify-self:end}.scenario small,.scenario p{grid-column:1/-1}.scenario button{justify-self:start}.chart-tools{align-items:center;gap:6px 14px}.chart-tools .small{flex-basis:100%}.inline{gap:7px}.chartFrame{margin-left:-4px;margin-right:-4px}.axis{width:49px;flex-basis:49px}.heading a{white-space:nowrap}}
 #library{margin-bottom:15px;scroll-margin-top:12px}
-#library .quote-grids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-#library .quote-issuer{border-top:3px solid var(--teal);padding-top:12px;min-width:0}
-#library .quote-issuer.sn{border-color:var(--ink)}
-#library .quote-issuer h3{font-size:1.12rem}
-#library .pricing-note,#library .quote-grid-note{font-size:.875rem;color:var(--muted);margin:.35rem 0 .65rem}
-#library .quote-term{font-size:.96rem;margin:1rem 0 .35rem}
-#library .priceMatrix{table-layout:fixed}
-#library .priceMatrix th,#library .priceMatrix td{text-align:center;white-space:normal;padding:6px 4px}
-#library .priceMatrix thead th{line-height:1.2;font-weight:700}
-#library .priceMatrix thead small{display:block;margin-top:3px;font-size:.76rem;line-height:1.1;font-weight:500}
-#library .priceMatrix tbody th{background:#fff;color:var(--ink)}
-#library .unquoted{display:inline-block;font-size:.76rem;color:var(--muted)}
-#library .strike-button{width:100%;max-width:112px;min-height:40px;padding:.3rem .1rem;font-variant-numeric:tabular-nums;font-weight:700;font-size:.92rem}
-#library .strike-button[aria-pressed=true]::after{content:" ✓";font-size:.8em}
+.quote-matrices .quote-grids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.quote-matrices .quote-issuer{border-top:3px solid var(--teal);padding-top:12px;min-width:0}
+.quote-matrices .quote-issuer.sn{border-color:var(--ink)}
+.quote-matrices .quote-issuer h3{font-size:1.12rem}
+.quote-matrices .pricing-note,.quote-matrices .quote-grid-note{font-size:.875rem;color:var(--muted);margin:.35rem 0 .65rem}
+.quote-matrices .quote-term{font-size:.96rem;margin:1rem 0 .35rem}
+.quote-matrices .priceMatrix{table-layout:fixed}
+.quote-matrices .priceMatrix th,.quote-matrices .priceMatrix td{text-align:center;white-space:normal;padding:6px 4px}
+.quote-matrices .priceMatrix thead th{line-height:1.2;font-weight:700}
+.quote-matrices .priceMatrix thead small{display:block;margin-top:3px;font-size:.76rem;line-height:1.1;font-weight:500}
+.quote-matrices .priceMatrix tbody th{background:#fff;color:var(--ink)}
+.quote-matrices .unquoted{display:inline-block;font-size:.76rem;color:var(--muted)}
+.quote-matrices .strike-button{width:100%;max-width:112px;min-height:40px;padding:.3rem .1rem;font-variant-numeric:tabular-nums;font-weight:700;font-size:.92rem}
+.quote-matrices .strike-button:is([aria-pressed="true"], [aria-current="true"])::after{content:" ✓";font-size:.8em}
+#pricing-inputs{position:relative}
+#quote-field{min-width:0}
+#quote-field-label{display:block;margin-bottom:4px;font-size:.875rem;font-weight:650}
+#quote-picker-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:7px 12px;text-align:left;font-size:1rem}
+#quote-picker-toggle::after{content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#quote-picker-toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#quote-picker{position:absolute;inset-inline:0;z-index:10;max-height:min(540px,55dvh);overflow:auto;overscroll-behavior:contain;margin-top:6px;padding:14px;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px #172a4226}
+#quote-picker .strike-button{min-height:44px}
+#quote-picker-saved{margin-bottom:14px}
+#quote-picker-saved button{display:block;text-align:left;margin-top:4px}
+@media(max-width:700px){#quote-field{grid-column:1/-1}#quote-picker{padding:10px}}
 #library .quote-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:.65rem .85rem;margin:.75rem 0;background:var(--soft);border-radius:8px}
 #library .quote-actions a{font-weight:650}
 #pricingStatus{color:var(--teal);font-weight:650}
 #compare .report-actions{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 #chartTitle{scroll-margin-top:14px}
-@media(max-width:800px){#library .quote-grids{grid-template-columns:1fr}#library .quote-actions{position:sticky;top:0;z-index:3;gap:5px 12px;box-shadow:0 1px 0 var(--line)}#library .quote-actions a{font-size:.85rem}}
+@media(max-width:800px){.quote-matrices .quote-grids{grid-template-columns:1fr}#library .quote-actions{position:sticky;top:0;z-index:3;gap:5px 12px;box-shadow:0 1px 0 var(--line)}#library .quote-actions a{font-size:.85rem}}
 :is(#plot,#overviewPlot) svg [data-price-handle]{touch-action:none;cursor:ns-resize;outline:none}
 :is(#plot,#overviewPlot) svg [data-price-handle]:focus-visible .handle-hit{stroke:#172a42;stroke-width:2;stroke-dasharray:3 2}
 :is(#plot,#overviewPlot) svg [data-price-handle] text{pointer-events:none}
@@ -106,7 +117,7 @@
 <link rel="stylesheet" href="accumulator-nvda-chart.css?v=20261127-sale-pnl">
 <link rel="stylesheet" href="../stocks-beta3-quarterly-charts.css?v=20261127.revenue-labels">
 <link rel="stylesheet" href="accumulator-beta-nvda-analysis.css?v=20261127-test-price">
-<link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261127-scenario-highlights">
+<link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261130-strike-dropdown">
 <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 </head>
@@ -124,7 +135,16 @@
   <button type="button" class="primary" id="beta-quick-open" aria-haspopup="dialog" disabled>Quick PDF</button>
 </div>
 <section class="panel" aria-labelledby="setup"><div class="heading"><h2 id="setup">Pricing &amp; capital</h2><a href="#accumulator-guide">How to use</a></div>
-<div class="inputs"><label>Indicative structure<select id="quote"></select></label><label>Starting price · USD<input id="spot" type="number" placeholder="Dated NVDA close" min="0.01" max="100000" step="0.01" required></label><label>Target budget · USD<input id="capital" type="number" value="300000" min="0.01" max="1000000000" step="0.01" required></label></div>
+<div class="inputs" id="pricing-inputs">
+<div id="quote-field">
+  <span id="quote-field-label">Indicative structure</span>
+  <button type="button" id="quote-picker-toggle" aria-expanded="false" aria-controls="quote-picker" aria-labelledby="quote-field-label quote-picker-value"><span id="quote-picker-value">Choose a strike</span></button>
+  <select id="quote" hidden aria-labelledby="quote-field-label"></select>
+  <div id="quote-picker" class="quote-matrices" role="region" aria-labelledby="quote-field-label" hidden>
+    <div id="quote-picker-saved" hidden><h3>Saved quotes</h3></div>
+    <div id="quote-picker-grids" class="quote-grids"></div>
+  </div>
+</div><label>Starting price · USD<input id="spot" type="number" placeholder="Dated NVDA close" min="0.01" max="100000" step="0.01" required></label><label>Target budget · USD<input id="capital" type="number" value="300000" min="0.01" max="1000000000" step="0.01" required></label></div>
 <div class="inline actions"><button type="button" id="close">Use dated NVDA close</button><button id="reset">Restore $100 example</button><button type="button" id="beta-setups-open" aria-haspopup="dialog">Saved setups</button><a href="accumulator-saved-pricing.html">Saved Pricing (Actual Trades)</a><span id="marketStatus" class="small" role="status"></span></div>
 <p id="beta-setup-loaded" class="small" role="status"></p>
 <div class="quote-case" id="quote-case" role="group" aria-label="Economics of the selected quote" hidden>
@@ -210,7 +230,7 @@
 </div>
 </div>
 </section>
-<section class="panel" id="library" aria-labelledby="pricingTitle">
+<section class="panel quote-matrices" id="library" aria-labelledby="pricingTitle">
 <div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p><strong id="quote-dates">Indicative quotes</strong></p><p>A lower strike buys shares more cheaply. The guarantee sets your minimum purchases even if the note ends early. Compare that commitment alongside the discount. Your invested capital is at risk.</p><p>Click a selected strike again to remove it from the comparison.</p></div></div>
 <div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
 <div class="quote-grids">
@@ -496,8 +516,15 @@ function registerSavedQuote(raw){
     ...quote.knownMonthEnds,quote.guaranteedDays||0].join('-').replaceAll('.','-');
   const archived={...quote,id,originalId:quote.id};
   A.quotes.push(archived);
-  el('quote').add(new Option('Saved quote · '+quote.product+' · '+quote.months+'M · '+fmt.quote(quote.strike)+
-    ' strike / '+fmt.quote(quote.ko)+' KO · '+quote.minimum+'M guarantee',id));
+  const label=quoteLabel(archived);
+  el('quote').add(new Option(label,id));
+  const button=document.createElement('button');
+  button.type='button';
+  button.dataset.loadQuote=id;
+  button.textContent=label;
+  const saved=el('quote-picker-saved');
+  saved.append(button);
+  saved.hidden=false;
   return archived;
 }
 
@@ -564,11 +591,16 @@ const explanations={
 };
 const defaultQuoteId='sn-9-120-1';
 const cash=fmt.money, signedCash=fmt.returnMoney;
-function strikeButton(id,strike,description){
-  const name=description+' at '+fmt.quote(strike)+' strike';
-  return '<button type="button" class="strike-button" data-quote="'+id+'" aria-pressed="false" aria-label="Compare '+name+'">'+fmt.quote(strike)+'</button>';
+function quoteLabel(q){
+  return (q.originalId?'Saved quote · ':'')+q.product+' · '+q.months+'M · '+fmt.quote(q.strike)+
+    ' strike / '+fmt.quote(q.ko)+' KO · '+q.minimum+'M guarantee'+(q.id==='nv9086'?' · earlier quote':'');
 }
-function tenorTable(table, months, rows, guarantees=table.guarantees, earlier=false){
+function strikeButton(id,strike,description,loading){
+  const action=loading?'data-load-quote="'+id+'"':'data-quote="'+id+'" aria-pressed="false"';
+  const label=(loading?'Load ':'Compare ')+description+' at '+fmt.quote(strike)+' strike';
+  return '<button type="button" class="strike-button" '+action+' aria-label="'+label+'">'+fmt.quote(strike)+'</button>';
+}
+function tenorTable(table, months, rows, guarantees, loading, earlier=false){
   const days=rows[0].days;
   const title=months+' months'+(days?' · '+days+' trading days':'')+(earlier?' · earlier quote':'');
   const columns=guarantees.map(guarantee=>{
@@ -581,28 +613,37 @@ function tenorTable(table, months, rows, guarantees=table.guarantees, earlier=fa
       const minimum=guarantees[column];
       const description=table.label+', '+months+' months, '+fmt.quote(row.ko)+' KO, '+minimum+'-month guarantee';
       const id=row.quoteId || A.quoteId(table,row,minimum);
-      return '<td>'+strikeButton(id,strike,description)+'</td>';
+      return '<td>'+strikeButton(id,strike,description,loading)+'</td>';
     });
     return '<tr><th scope="row">'+fmt.quote(row.ko)+'</th>'+cells.join('')+'</tr>';
   });
   return '<h4 class="quote-term">'+title+'</h4><div class="tableScroll" tabindex="0" aria-label="'+table.label+', '+title+'"><table class="priceMatrix"><thead><tr><th scope="col">KO</th>'+columns.join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table></div>';
 }
-function renderPricingTable(table){
+function pricingTableMarkup(table,loading){
   const tenors=[...new Set(table.rows.map(row=>row.months))];
-  el(table.id+'Quotes').innerHTML=tenors.map(months=>{
+  return tenors.map(months=>{
     const rows=table.rows.filter(v=>v.months===months);
-    const markup=tenorTable(table,months,rows,rows[0].guarantees || table.guarantees);
+    const markup=tenorTable(table,months,rows,rows[0].guarantees || table.guarantees,loading);
     return rows.every(row=>row.strikes.every(strike=>strike===null))
       ? '<details><summary>'+months+'-month requests with no strike</summary>'+markup+'</details>' : markup;
   }).join('');
 }
 function populate(){
-  el('quote').innerHTML=A.quotes.map(q=>'<option value="'+q.id+'">'+q.product+' · '+q.months+'M · '+fmt.quote(q.strike)+' strike / '+fmt.quote(q.ko)+' KO · '+q.minimum+'M guarantee'+(q.id==='nv9086'?' · earlier quote':'')+'</option>').join('');
+  A.quotes.forEach(q=>el('quote').add(new Option(quoteLabel(q),q.id)));
   el('quote').value=defaultQuoteId;
   el('quote-dates').textContent='Indicative quotes · '+A.indicationDates(A.pricingTables);
-  A.pricingTables.forEach(renderPricingTable);
-  const sn=A.pricingTables.find(t=>t.id==='sn');
-  el('quotesTable').innerHTML=A.earlierQuotes.map(q=>tenorTable(sn,q.months,[{days:q.days,ko:q.ko,strikes:[q.strike],quoteId:q.id}],[q.minimum],true)).join('');
+  const earlier=(table,loading)=>A.earlierQuotes.map(q=>
+    tenorTable(table,q.months,[{days:q.days,ko:q.ko,strikes:[q.strike],quoteId:q.id}],[q.minimum],loading,true)).join('');
+  el('quote-picker-grids').innerHTML=A.pricingTables.map(table=>{
+    const list=el(table.id+'Quotes');
+    list.innerHTML=pricingTableMarkup(table,false);
+    const issuer=list.closest('.quote-issuer');
+    const title=issuer.querySelector('h3').textContent;
+    const note=issuer.querySelector('.pricing-note').textContent;
+    if(table.id==='sn') el('quotesTable').innerHTML=earlier(table,false);
+    return '<section class="quote-issuer '+table.id+'"><h3>'+title+'</h3><p class="pricing-note">'+note+
+      '</p>'+pricingTableMarkup(table,true)+(table.id==='sn'?earlier(table,true):'')+'</section>';
+  }).join('');
   el('overviewPaths').innerHTML=el('quickPaths').innerHTML=A.scenarios.map(s=>'<button data-scenario="'+s.id+'">'+s.name+'</button>').join('');
 }
 let compared=new Set();
@@ -643,6 +684,7 @@ function dailySimulation(q, spot, target, anchors, override=null, imported=null)
 }
 function render(){
   const q=chosen();
+  updateQuotePicker(q.id);
   if(dailyOverride && dailyOverride.quoteId!==q.id) dailyOverride=null;
   const months=q.months;
   month=Math.min(month,months);
@@ -992,8 +1034,43 @@ function editPrice(value,preview=false){
   updateOverview();
   selectMonth(month);
 }
+const quotePicker=el('quote-picker'), quoteToggle=el('quote-picker-toggle');
+let activePickerStrike;
+function updateQuotePicker(id){
+  if(activePickerStrike?.dataset.loadQuote===id)return;
+  activePickerStrike?.removeAttribute('aria-current');
+  activePickerStrike=quotePicker.querySelector('[data-load-quote="'+CSS.escape(id)+'"]');
+  activePickerStrike?.setAttribute('aria-current','true');
+  el('quote-picker-value').textContent=el('quote').selectedOptions[0].text;
+}
+function setQuotePicker(open,restoreFocus=false){
+  quotePicker.hidden=!open;
+  quoteToggle.setAttribute('aria-expanded',String(open));
+  if(open) quotePicker.scrollIntoView({block:'nearest',behavior:'instant'});
+  if(restoreFocus) quoteToggle.focus({preventScroll:true});
+}
 populate();marketLabel();el('spot').value=market.latest[1].toFixed(2);render();jump('start');
 el('quote').addEventListener('change',render);
+quoteToggle.addEventListener('click',()=>setQuotePicker(quotePicker.hidden));
+quotePicker.addEventListener('click',event=>{
+  const strike=event.target.closest('[data-load-quote]');
+  if(!strike)return;
+  el('quote').value=strike.dataset.loadQuote;
+  render();
+  setQuotePicker(false,true);
+});
+el('quote-field').addEventListener('focusout',event=>{
+  if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))setQuotePicker(false);
+});
+document.addEventListener('click',event=>{
+  if(!quotePicker.hidden&&!el('quote-field').contains(event.target))setQuotePicker(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!quotePicker.hidden){
+    event.preventDefault();
+    setQuotePicker(false,true);
+  }
+});
 el('spot').addEventListener('input',()=>{usingDatedSpot=false;render();});
 el('capital').addEventListener('input',render);
 el('close').addEventListener('click',()=>{usingDatedSpot=true;el('spot').value=market.latest[1].toFixed(2);render();});
