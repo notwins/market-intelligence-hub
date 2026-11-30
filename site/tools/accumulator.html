@@ -92,6 +92,8 @@
 <link rel="stylesheet" href="accumulator-nvda-chart.css?v=20261127-sale-pnl">
 <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
+<link rel="stylesheet" href="../company-fundamentals.css?v=20261130.filing-history">
+<script defer src="../company-fundamentals.js?v=20261130.filing-history"></script>
 </head>
 <body data-tool-art="accumulator" data-tool-style="exchange">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><b>Accumulator</b><span>/</span><a href="accumulator-3d.html">3D pricing</a></nav></div>
@@ -169,6 +171,7 @@
 <div class="heading sub"><h3 id="endingMonth">At the end of month 12</h3></div><div class="metrics" id="summary"></div><p id="valuation" class="formula"></p><p id="exitValue" class="small"></p></section>
 <section class="panel" aria-labelledby="scenario-returns"><div class="heading"><div><h2 id="scenario-returns">Three scenarios to try</h2><p>Compare the note with buying whole NVDA shares at the start and keeping the change in cash. Both use the same payment and assume a sale at the same knock-out or maturity close.</p></div></div><div class="scenario-grid" id="scenarios"></div></section>
 <section id="nvda-stress-context" class="panel" aria-label="NVDA financial statements and stress price"></section>
+          <market-statement-history id="nvda-filed-statements" data-listing="NVDA US"></market-statement-history>
 </div>
 <section class="panel" aria-labelledby="after"><div class="heading"><h2 id="after">If you receive shares below strike</h2></div><p>Your purchase price is the strike. After delivery you own NVIDIA shares. The price can recover or fall further. Decide how much stock you want to keep and what sale price you would accept.</p><div class="aftergrid"><article><h3>Keep the shares</h3><p>You retain the full effect of later price moves. A fall below the strike is a loss at today’s valuation, even if you continue to hold.</p></article><article><h3>Write a covered call</h3><p>A call premium can offset part of the loss. You keep the stock downside and may have to sell at the call strike if assigned, giving up a larger rebound on those shares.</p></article><article><h3>Consider a decumulator</h3><p>A separate sale note can sell share-equivalent quantities at an agreed price over time. You may sell below a rising market. Check funding, remaining exposure and issuer risk.</p></article></div><p class="risk"><strong>Capital is at risk.</strong> If the normal note runs to maturity, the investor purchases the full scheduled share quantity. A falling share price reduces its value, and worthless shares can mean losing the amount invested in them. Issuer default can cause a total loss. Early exit can return less than the capital committed.</p></section>
 <section class="panel" id="client-sheet" aria-labelledby="clientSheetTitle">

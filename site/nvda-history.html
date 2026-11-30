@@ -32,6 +32,8 @@
 <script defer src="nvda-financial-focus.js?v=4"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
+<link rel="stylesheet" href="company-fundamentals.css?v=20261130.filing-history">
+<script defer src="company-fundamentals.js?v=20261130.filing-history"></script>
 </head>
 <body class="nvda-history-page">
 <a class="nv-skip" href="#main">Skip to analysis</a>
@@ -101,6 +103,7 @@
     </div><div role="status" data-nv-pdf-status></div></div>
     <p>Switch between reported amounts, dollar changes and growth rates. The actual period end appears with each observation.</p>
   </div>
+  <market-statement-history id="nvda-filed-statements" data-listing="NVDA US" data-open></market-statement-history>
   <div class="nv-panel nv-reveal">
     <div class="nv-fin-history-toolbar">
       <div class="nv-statement-peer-tabs" role="group" aria-label="Financial history view">

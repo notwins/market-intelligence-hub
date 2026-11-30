@@ -144,6 +144,16 @@
     $('open-bos').hidden=!c.report;
     $('companies').innerHTML='<div class="column-label"><strong>Comparison item</strong></div>'+
       cos.map((co,i)=>`<div class="company-id" style="--company-color:${colors[i]}">${c.score.winners.includes(i)?'<span class="head-leader" title="Checklist leader" aria-label="Checklist leader">✓</span>':''}<span class="company-brand">${logo(c.ids[i],co.name)}<span class="company-name" title="${esc(co.name)}">${esc(co.name)}</span>${c.bonus[i]?'<small class="bonus-tag">Bonus</small>':''}</span></div>`).join('');
+    const historyListing = $('filing-history-listing');
+    const statementHistory = $('filing-history');
+    const priorHistory = historyListing.value;
+    historyListing.replaceChildren(...cos.map((company, i) => new Option(company.name, c.ticker[i])));
+    historyListing.value = c.ticker.includes(priorHistory) ? priorHistory : c.ticker[0];
+    const selectHistory = () => {
+      if (statementHistory.dataset.listing !== historyListing.value) statementHistory.dataset.listing = historyListing.value;
+    };
+    historyListing.onchange = selectHistory;
+    selectHistory();
     renderCompanyContext(c,reason);
     renderDashboard(c);drawNotes(c);renderTables(c);renderSources(c);updateURL();
   }

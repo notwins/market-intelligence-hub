@@ -19,6 +19,16 @@
   const currency = value => /^(GBX|GBp)$/.test(value) ? 'GBP' : value;
   const fields = ['bbTicker', 'instrumentId', 'ticker', 'publicTicker', 'symbol', 'id'];
   const doc = root.document;
+  const assets = doc?.currentScript?.src;
+  const asset = path => assets ? new URL(path, assets).href : path;
+  let historyModule;
+  function loadHistory() {
+    historyModule ??= import(asset('./historical-statements.js?v=1')).catch(error => {
+      historyModule = null;
+      throw error;
+    });
+    return historyModule;
+  }
   const figures = root.FinancialDisplay || (typeof module !== 'undefined' ? require('./financial-display.js') : null);
   let directoryRequest, databaseRequest, loadRequest, researchRequest, memory, publicStatements, publicRequest;
   let publicState;
@@ -380,7 +390,7 @@
   }
 
   function directory() {
-    return directoryRequest ??= root.fetch('data/company-fundamentals-listings.json?v=1')
+    return directoryRequest ??= root.fetch(asset('data/company-fundamentals-listings.json?v=1'))
       .then(response => {
         if (!response.ok) throw new Error('The listing index is unavailable.');
         return response.json();
@@ -412,6 +422,7 @@
   }
 
   const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+  const perShareNumber = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 6 });
   const valueText = (value, scale) => value === null ? '—' : number.format(value / scale);
   const reportValue = (value, scale, report) => report.compact ? figures.amount(value, scale) : valueText(value, scale);
 
@@ -453,7 +464,9 @@
   ]);
 
   function table(report, layout, grouped = false, quarterly = false) {
-    const columns = periods(report);
+    const columns = report.filings
+      ? report.periods.map((label, index) => ({ label, index }))
+      : periods(report);
     const outline = grouped ? statementHierarchy(report.rows) : [];
     const controls = grouped ? tableControls(outline.some(row => row.expandable)) : '';
     const growthRows = new Map();
@@ -467,19 +480,23 @@
       + (grouped ? ' data-fund-resizable' : '') + '><table class="fund-table"'
       + (layout ? ' data-tc-layout="annual-statement-' + esc(layout) + '" data-tc-fixed-rows' : '')
       + ' style="--fund-periods:' + columns.length + '">'
-      + '<thead><tr><th scope="col">Reported line item</th>' + columns.map(({ label }) => (
-        '<th scope="col" data-table-kind="mixed"' + (label === 'TTM' ? ' class="fund-ttm"' : '') + '>' + esc(label) + '</th>'
+      + '<thead><tr><th scope="col">Reported line item</th>' + columns.map(({ label, index }) => (
+        '<th scope="col" data-table-kind="mixed"' + (label === 'TTM' ? ' class="fund-ttm"' : '') + '>' + esc(label) + (report.filings?.[index]?.end
+          ? '<small class="fund-filing-date">' + esc(report.filings[index].end) + '</small>' : '') + '</th>'
       )).join('') + '</tr></thead><tbody>'
       + report.rows.map(([depth, label, values], index) => {
         const parent = report.rows[index + 1]?.[0] > depth;
         const rowClass = depth === 0 ? 'fund-group' : parent || /^(?:Total|Net)\b/.test(label) ? 'fund-subtotal' : '';
-        const { scale, text } = unit(label, report, values);
+        const rowUnit = report.units?.[index];
+        const { scale, text } = rowUnit === 'shares' ? { scale: 1e6, text: 'million shares' }
+          : rowUnit === 'per share' ? { scale: 1, text: 'per share' }
+          : rowUnit ? { scale: 1e6, text: rowUnit + ' millions' } : unit(label, report, values);
         const available = values.some(Number.isFinite);
         const keyTotal = available && keyStatementTotals.has(label.toLowerCase());
         const entry = outline[index];
         const toggle = entry?.expandable ? '<button type="button" class="fund-row-toggle" data-fund-toggle aria-expanded="false" aria-label="Details for '
           + esc(label) + '"></button>' : '';
-        const labelHtml = available
+        const labelHtml = available && !report.historical
           ? '<button type="button" data-fund-row="' + index + '" title="Chart ' + esc(label) + '">' + esc(label) + '</button>'
           : esc(label);
         const treeAttrs = entry ? ' data-fund-index="' + index + '"'
@@ -487,13 +504,13 @@
         const metric = '<tr class="' + rowClass + '" style="--fund-depth:' + Math.min(depth, 5) + '"'
           + (keyTotal ? ' data-fund-key-total' : '') + treeAttrs + '>'
           + '<th scope="row">' + (toggle ? '<div class="fund-line-label">' + toggle + '<span>' + labelHtml + '</span></div>' : labelHtml)
-          + (report.compact && available ? '<small class="fund-display-unit">' + esc(text) + '</small>' : '')
+          + ((report.compact || report.units?.[index]) && available ? '<small class="fund-display-unit">' + esc(text) + '</small>' : '')
           + '</th>' + columns.map(({ index: column, label: period }) => {
             const value = values[column];
             const classes = [period === 'TTM' ? 'fund-ttm' : '', value === null ? 'fund-missing' : value < 0 ? 'fund-negative' : ''];
             return '<td class="' + classes.join(' ') + '"' + (value === null ? ' aria-label="Unavailable"' :
               ' title="' + esc(value) + '"' + (report.compact ? ' data-tc-value="' + esc(value) + '"' : ''))
-              + '>' + esc(reportValue(value, scale, report)) + '</td>';
+              + '>' + esc(rowUnit === 'per share' && value !== null ? perShareNumber.format(value) : reportValue(value, scale, report)) + '</td>';
           }).join('') + '</tr>';
         const growth = growthRows.get(index);
         if (!growth) return metric;
@@ -507,7 +524,14 @@
             return '<td class="fund-change-value" data-direction="' + figures.direction(change)
               + '" data-tc-value="' + esc(change) + '">' + esc(figures.changeText(change)) + '</td>';
           }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div>';
+      }).join('') + '</tbody>' + (report.filings ? '<tfoot><tr><th scope="row">Source</th>'
+        + report.filings.map(filing => {
+          if (!filing?.url?.startsWith('https://')) return '<td>—</td>';
+          return '<td><a href="' + esc(filing.url) + '" target="_blank" rel="noopener noreferrer"'
+            + ' aria-label="' + esc(filing.label + ' ' + filing.form) + '">' + esc(filing.form) + '</a>'
+            + (filing.filed ? '<small>' + esc(filing.filed) + '</small>' : '')
+            + (filing.basis ? '<small>' + esc(filing.basis) + '</small>' : '') + '</td>';
+        }).join('') + '</tr></tfoot>' : '') + '</table></div>';
   }
 
   function chart(report, index) {
@@ -824,7 +848,21 @@
     const sizeLabel = body.querySelector('.fund-table-controls output');
     const expanded = button => button.getAttribute('aria-expanded') === 'true';
 
+    const search = body.querySelector('[data-fund-search]');
     function syncRows() {
+      const term = search?.value.trim().toLowerCase();
+      if (term) {
+        const parents = new Map(rows.map(row => [row.dataset.fundIndex, row.dataset.fundParent]));
+        const included = new Set();
+        for (const row of rows) {
+          if (!row.querySelector('th').textContent.toLowerCase().includes(term)) continue;
+          for (let index = row.dataset.fundIndex; index != null; index = parents.get(index)) included.add(index);
+        }
+        rows.forEach(row => { row.hidden = !included.has(row.dataset.fundIndex); });
+        body.querySelector('[data-fund-search-empty]').hidden = included.size > 0;
+        return;
+      }
+      if (search) body.querySelector('[data-fund-search-empty]').hidden = true;
       const open = new Set();
       for (const row of rows) {
         const {fundParent, fundIndex} = row.dataset;
@@ -845,7 +883,11 @@
       toggles.forEach(toggle => toggle.setAttribute('aria-expanded', String(show)));
       syncRows();
     }
-    all?.addEventListener('click', () => setAll(!toggles.every(expanded)));
+    search?.addEventListener('input', syncRows);
+    all?.addEventListener('click', () => {
+      if (search) search.value = '';
+      setAll(!toggles.every(expanded));
+    });
     area.addEventListener('fund-set-details', event => setAll(event.detail === true));
     if (area.closest('[data-fund-expand-details]')) setAll(true);
 
@@ -919,6 +961,7 @@
     return '<section class="fund-inline" data-no-ticker-links>'
       + (label ? '<h4 class="fund-card-heading">' + esc(label) + '</h4>' : '')
       + '<div data-fund-core></div>'
+      + '<market-statement-history data-listing="' + esc(id) + '"></market-statement-history>'
       + (!doc?.querySelector('[data-fund-frequency]') ? '<div class="fund-period-control" role="group" aria-label="Statement period">'
         + '<button type="button" data-fund-period="quarterly" aria-pressed="true">Quarterly</button>'
         + '<button type="button" data-fund-period="annual" aria-pressed="false">Annual</button></div>' : '')
@@ -947,10 +990,43 @@
         + encodeURIComponent(symbol.toLowerCase()) + '/financials' };
   }
 
+  const historyServices = { directory, readPublic, table, bindTableControls };
   const api = { button: section, snapshot, refreshPublic: () => readPublic(true), findListing, unpack, unit, table, chart, researchLink, reportContent, rowsFor, breakdown, statementHierarchy };
   root.CompanyFundamentals = api;
   if (typeof module !== 'undefined') module.exports = api;
   if (!doc || !root.customElements) return;
+  root.customElements.define('market-statement-history', class extends root.HTMLElement {
+    static observedAttributes = ['data-listing'];
+    connectedCallback() { this.reset(); }
+    attributeChangedCallback() { if (this.isConnected && this.historyDetails) this.reset(); }
+
+    reset() {
+      const details = doc.createElement('details');
+      details.className = 'fund-history';
+      details.open = this.historyDetails?.open ?? this.hasAttribute('data-open');
+      details.innerHTML = '<summary>Historical financial statements</summary><div class="fund-history-body"></div>';
+      this.replaceChildren(details);
+      this.historyDetails = details;
+      const body = details.lastElementChild;
+      let loaded = false;
+      const open = async () => {
+        if (!details.open || loaded) return;
+        loaded = true;
+        body.innerHTML = '<p class="fund-note" role="status">Loading filing history…</p>';
+        try {
+          const module = await loadHistory();
+          if (!this.isConnected || this.historyDetails !== details) return;
+          await module.mount(body, this.dataset.listing, historyServices);
+        } catch {
+          loaded = false;
+          body.innerHTML = '<p class="fund-note" role="status">Historical statements could not load.</p><button type="button">Retry</button>';
+          body.lastElementChild.addEventListener('click', open);
+        }
+      };
+      details.addEventListener('toggle', open);
+      open();
+    }
+  });
   const importPanel = doc.querySelector('[data-fund-import-panel]');
   if (importPanel) {
     const revealImport = () => {
@@ -997,7 +1073,17 @@
       const item = JSON.parse(this.dataset.identity);
       directory().then(rows => {
         const match = findListing(item, rows);
-        if (!match || !this.isConnected) return;
+        if (!this.isConnected) return;
+        if (!match) {
+          if (!/conflict|unresolved/i.test(item.identityStatus || '') &&
+              (item.asset_type === 'equity' || !item.asset_type) &&
+              (!item.instrumentType || /^(stock|equity)$/i.test(item.instrumentType))) {
+            const history = doc.createElement('market-statement-history');
+            history.dataset.listing = item.bbTicker || item.ticker || item.instrumentId || item.symbol || '';
+            if (history.dataset.listing) this.replaceChildren(history);
+          }
+          return;
+        }
         this.innerHTML = rowsFor(match, this.hasAttribute('data-bos-research'), this.dataset.label);
         const refresh = () => {
           const quarter = this.querySelector('[data-fund-core]');
