@@ -1,0 +1,373 @@
+{
+  "reviewed": "2026-11-30",
+  "unit": "Millions of issuer reporting currency",
+  "periodBasis": "Annual fiscal periods as shown. Each issuer's period end can differ.",
+  "method": {
+    "freeCashFlow": "Operating cash flow less gross cash capex. Equipment obtained through new leases and other noncash arrangements is excluded. This can differ from issuer-reported free cash flow.",
+    "grossMargin": "Gross profit divided by revenue. Where issuers present no subtotal, gross profit equals revenue less reported cost of revenue or sales. Classifications differ.",
+    "operatingMargin": "Operating income divided by revenue.",
+    "liabilitiesToAssets": "Year-end total liabilities divided by year-end total assets.",
+    "geographicShare": "Reported geographic revenue divided by consolidated annual revenue. Disclosure bases vary. Rounding can affect totals."
+  },
+  "companies": {
+    "NVDA": {
+      "name": "NVIDIA",
+      "sector": "GPU platforms",
+      "currency": "USD",
+      "form": "10-K",
+      "fiscalEnd": "2026-01-25",
+      "filing": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm#i82ea215a7c1f4862b6518f1348ddc832_3370",
+      "logo": "NVDA",
+      "amounts": {
+        "revenue": 215938,
+        "grossProfit": 153463,
+        "operatingIncome": 130387,
+        "operatingCashFlow": 102718,
+        "cashCapex": 6042,
+        "assets": 206803,
+        "liabilities": 49510
+      },
+      "geographyBasis": "Direct customer headquarters",
+      "geography": {
+        "United States": 149617,
+        "Taiwan": 42345,
+        "China (including Hong Kong)": 19677,
+        "Other": 4299
+      },
+      "notes": {
+        "cashCapex": "Purchases of property and equipment and intangible assets, as grouped in the filing."
+      }
+    },
+    "GOOGL": {
+      "name": "Alphabet",
+      "sector": "Search, cloud & custom chips",
+      "currency": "USD",
+      "form": "10-K",
+      "fiscalEnd": "2025-12-31",
+      "filing": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm#i6be430fe3ebf411481dcec8b0abe9149_220",
+      "beta3PeerId": "GOOG-US",
+      "logo": "GOOG",
+      "amounts": {
+        "revenue": 402836,
+        "grossProfit": 240301,
+        "operatingIncome": 129039,
+        "operatingCashFlow": 164713,
+        "cashCapex": 91447,
+        "assets": 595281,
+        "liabilities": 180016
+      },
+      "geographyBasis": "Customer address",
+      "geography": {
+        "United States": 194229,
+        "EMEA": 117152,
+        "Asia-Pacific": 67680,
+        "Other Americas": 23902,
+        "Hedging loss": -127
+      },
+      "notes": {
+        "grossProfit": "Revenue less reported cost of revenues."
+      },
+      "caseFor": "Search is a reason to own it. Search & other supplied 55.7% of FY2025 sales and can fund Cloud, Gemini and TPUs. Alphabet brought in more total revenue and operating cash than NVIDIA.",
+      "tradeoff": "You take on the risk that AI answers change Search ad economics, plus rising data center spending. If you want more direct exposure to sales of AI systems across cloud providers, NVIDIA is the closer fit.",
+      "businessSource": "https://abc.xyz/investor/events/event-details/2026/2026-Q3-Earnings-Call-2026-Ujou16CTw9/default.aspx"
+    },
+    "MSFT": {
+      "name": "Microsoft",
+      "sector": "Enterprise software & cloud",
+      "currency": "USD",
+      "form": "10-K",
+      "fiscalEnd": "2026-06-30",
+      "filing": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm#F_0f684079-a162-44f4-8e52-ffea959471df",
+      "beta3PeerId": "MSFT-US",
+      "logo": "MSFT",
+      "amounts": {
+        "revenue": 331839,
+        "grossProfit": 225465,
+        "operatingIncome": 155237,
+        "operatingCashFlow": 182935,
+        "cashCapex": 115948,
+        "assets": 758376,
+        "liabilities": 315989
+      },
+      "geographyBasis": "Customer location, with some OEM and multinational billings assigned to the United States",
+      "geography": {
+        "United States": 170794,
+        "Other countries": 161045
+      },
+      "caseFor": "Azure, Microsoft 365 and security give Microsoft existing channels to sell AI to businesses. The annual filing shows more operating cash and operating income than NVIDIA in these periods.",
+      "tradeoff": "Microsoft spent $115.95B in cash capex during its fiscal year. Azure and Copilot need to earn a return on datacenter investment. The OpenAI stake and cloud relationship add exposure to the same counterparty.",
+      "financingSource": "https://blogs.microsoft.com/blog/2026/04/27/the-next-phase-of-the-microsoft-openai-partnership/"
+    },
+    "TSM": {
+      "name": "TSMC",
+      "sector": "Leading-edge foundry",
+      "currency": "TWD",
+      "form": "20-F",
+      "fiscalEnd": "2025-12-31",
+      "filing": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm#i23baf6a49bb94407ab303bcc047de7e5_685",
+      "beta3PeerId": "TSM-US",
+      "logo": "TSM",
+      "amounts": {
+        "revenue": 3809054.3,
+        "grossProfit": 2281294,
+        "operatingIncome": 1936091.7,
+        "operatingCashFlow": 2274975.6,
+        "cashCapex": 1272410.5,
+        "assets": 7932842.5,
+        "liabilities": 2536623.3
+      },
+      "geographyBasis": "Mainly customer headquarters",
+      "geography": {
+        "United States": 2834692.1,
+        "China": 327502.8,
+        "Taiwan": 299445.8,
+        "Japan": 150427.9,
+        "EMEA": 126584.1,
+        "Other": 70401.6
+      },
+      "notes": {
+        "accounting": "IFRS as issued by the IASB."
+      },
+      "caseFor": "Buy exposure to leading-edge manufacturing and advanced packaging across chip designers. TSMC can benefit whether NVIDIA GPUs, a rival accelerator or a cloud provider’s custom chip wins the order.",
+      "tradeoff": "TSMC’s foundries absorb heavy capital spending and much of the operational risk sits in Taiwan. The filing puts about 80% of the noncurrent assets in its geographic table in Taiwan, even though Taiwan-headquartered customers account for just 7.9% of sales."
+    },
+    "AMD": {
+      "name": "AMD",
+      "sector": "GPUs & server CPUs",
+      "currency": "USD",
+      "form": "10-K",
+      "fiscalEnd": "2025-12-27",
+      "filing": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm#i597c59c6d5f1435f9e98177202b657fc_148",
+      "beta3PeerId": "AMD-US",
+      "logo": "AMD",
+      "amounts": {
+        "revenue": 34639,
+        "grossProfit": 17152,
+        "operatingIncome": 3694,
+        "operatingCashFlow": 7709,
+        "cashCapex": 974,
+        "assets": 76926,
+        "liabilities": 13927
+      },
+      "geographyBasis": "Customer billing location",
+      "geography": {
+        "United States": 11363,
+        "China (including Hong Kong)": 7751,
+        "Taiwan": 5186,
+        "Singapore": 4284,
+        "Other regions": 6055
+      },
+      "notes": {
+        "liabilities": "Assets less reported total equity."
+      },
+      "caseFor": "The closest listed alternative for a bet on GPU market-share gains. Instinct and EPYC address AI accelerators and server CPUs. Its 18.1% liabilities-to-assets ratio was below NVIDIA’s 23.9%.",
+      "tradeoff": "AMD’s annual operating and cash margins were considerably lower. The OpenAI warrant ties potential dilution to purchases and other milestones, so investors need to track deployments and per-share returns.",
+      "financingSource": "https://ir.amd.com/financial-information/sec-filings/content/0001193125-26-472370/d171551ds3asr.htm"
+    },
+    "AVGO": {
+      "name": "Broadcom",
+      "sector": "Custom accelerators & networking",
+      "currency": "USD",
+      "form": "10-K",
+      "fiscalEnd": "2025-11-02",
+      "filing": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm#:~:text=Net%20revenue%20by%20country%20is%20based%20primarily",
+      "beta3PeerId": "AVGO-US",
+      "logo": "AVGO",
+      "amounts": {
+        "revenue": 63887,
+        "grossProfit": 43294,
+        "operatingIncome": 25484,
+        "operatingCashFlow": 27537,
+        "cashCapex": 623,
+        "assets": 171092,
+        "liabilities": 89800
+      },
+      "geographyBasis": "Shipment or delivery location specified by customers and channels",
+      "geography": {
+        "United States": 16506,
+        "China (including Hong Kong)": 11155,
+        "Singapore": 10796,
+        "Taiwan": 6451,
+        "Other foreign countries": 18979
+      },
+      "caseFor": "Custom accelerators and networking are a way to benefit if large clouds move more workloads to their own silicon. VMware adds a software business. Its 42.1% free-cash-flow margin was close to NVIDIA’s.",
+      "tradeoff": "Custom programs depend on a small set of large buyers and their deployment schedules. Broadcom’s annual liabilities were 52.5% of assets, more than twice NVIDIA’s ratio.",
+      "businessSource": "https://abc.xyz/investor/events/event-details/2026/2026-Q3-Earnings-Call-2026-Ujou16CTw9/default.aspx"
+    },
+    "ASML": {
+      "name": "ASML",
+      "sector": "Lithography equipment",
+      "currency": "EUR",
+      "form": "20-F",
+      "fiscalEnd": "2025-12-31",
+      "filing": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011377/asml-2025xannualxreportx.htm#:~:text=For%20geographical%20reporting%2C%20total%20net%20sales",
+      "beta3PeerId": "ASML-US",
+      "logo": "ASML",
+      "amounts": {
+        "revenue": 32667.3,
+        "grossProfit": 17258,
+        "operatingIncome": 11301.4,
+        "operatingCashFlow": 12658.5,
+        "cashCapex": 1573.6,
+        "assets": 50566.6,
+        "liabilities": 30954.4
+      },
+      "geographyBasis": "Location of customer facilities",
+      "geography": {
+        "China": 9519.7,
+        "Taiwan": 8337.9,
+        "South Korea": 8159.6,
+        "United States": 4089.1,
+        "Japan": 1420.9,
+        "Singapore": 608.4,
+        "EMEA (excluding the Netherlands)": 524.3,
+        "Netherlands": 4.7,
+        "Rest of Asia": 2.7
+      },
+      "notes": {
+        "accounting": "US GAAP financial statements in the 20-F. The separate annual review supplies the same geographic sales figures."
+      },
+      "caseFor": "EUV equipment gives exposure to advanced manufacturing across multiple chip designers. Servicing installed machines provides revenue alongside new system orders.",
+      "tradeoff": "Foundry spending cycles, order timing and export licences matter. China, Taiwan and South Korea each represented about a quarter of sales or more. Its annual operating and cash margins were below NVIDIA’s."
+    },
+    "MU": {
+      "name": "Micron",
+      "sector": "High-bandwidth memory",
+      "currency": "USD",
+      "form": "10-K",
+      "fiscalEnd": "2026-09-03",
+      "filing": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm#i040712e026c64f58aeafc73ff3d78e99_214",
+      "beta3PeerId": "MU-US",
+      "logo": "MU",
+      "amounts": {
+        "revenue": 133188,
+        "grossProfit": 107504,
+        "operatingIncome": 99340,
+        "operatingCashFlow": 89675,
+        "cashCapex": 30712,
+        "assets": 195888,
+        "liabilities": 57510
+      },
+      "geographyBasis": "Customer headquarters",
+      "geography": {
+        "United States": 91323,
+        "Taiwan": 16950,
+        "Mainland China (excluding Hong Kong)": 8338,
+        "Hong Kong": 6289,
+        "Other Asia-Pacific": 5777,
+        "Japan": 2066,
+        "Europe": 1716,
+        "Other": 729
+      },
+      "notes": {
+        "cashCapex": "Gross cash purchases before government incentives and other proceeds."
+      },
+      "caseFor": "High-bandwidth memory benefits from more memory per AI accelerator. Micron’s FY2026 gross and operating margins exceeded NVIDIA’s annual benchmarks, and its cash margin came close.",
+      "tradeoff": "Memory pricing and supply can turn quickly. Micron spent $30.71B on cash capex compared with NVIDIA’s $6.04B for the annual periods shown. The margins come from different fiscal windows."
+    },
+    "ARM": {
+      "name": "Arm",
+      "sector": "Chip architecture & royalties",
+      "currency": "USD",
+      "form": "20-F",
+      "fiscalEnd": "2026-03-31",
+      "filing": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm#ib9af17d82a7d413cb442a95770d4890b_160",
+      "beta3PeerId": "ARM-US",
+      "logo": "ARM",
+      "amounts": {
+        "revenue": 4920,
+        "grossProfit": 4799,
+        "operatingIncome": 900,
+        "operatingCashFlow": 1524,
+        "cashCapex": 545,
+        "assets": 10703,
+        "liabilities": 2417
+      },
+      "geographyBasis": "Principal customer headquarters",
+      "geography": {
+        "United States": 1761,
+        "China (PRC)": 874,
+        "Japan": 825,
+        "Taiwan": 695,
+        "South Korea": 392,
+        "Other countries": 373
+      },
+      "caseFor": "Licensing and royalties offer exposure to chip designs for phones, servers and edge devices. Arm’s gross margin was the highest in the group.",
+      "tradeoff": "High gross margin leaves out R&D and other operating costs. Arm’s much smaller revenue base produced an 18.3% operating margin. Its relationship with Arm China adds concentration and commercial risk."
+    },
+    "AMZN": {
+      "name": "Amazon",
+      "sector": "AWS, Trainium & retail",
+      "currency": "USD",
+      "form": "10-K",
+      "fiscalEnd": "2025-12-31",
+      "filing": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm#i9e7c0f1183ed47abbb1f061fe4864e14_334",
+      "beta3PeerId": "AMZN-US",
+      "logo": "AMZN",
+      "amounts": {
+        "revenue": 716924,
+        "grossProfit": 360510,
+        "operatingIncome": 79975,
+        "operatingCashFlow": 139514,
+        "cashCapex": 131819,
+        "assets": 818042,
+        "liabilities": 406977
+      },
+      "geographyBasis": "Country-focused stores or, for AWS, the selling entity",
+      "geography": {
+        "United States": 489657,
+        "Germany": 45900,
+        "United Kingdom": 43212,
+        "Japan": 30688,
+        "Rest of world": 107467
+      },
+      "notes": {
+        "liabilities": "Assets less reported total equity.",
+        "grossProfit": "Revenue less cost of sales. AWS operating costs are primarily classified separately."
+      },
+      "caseFor": "AWS lets you own the cloud that bills for AI usage, with Trainium providing an alternative to merchant GPUs. AWS earned $45.61B of Amazon’s $79.98B in FY2025 operating income.",
+      "tradeoff": "Retail dominates total sales and cash capex absorbs most group operating cash. The OpenAI investment and expanded AWS purchase agreement link Amazon’s investment exposure and its cloud sales.",
+      "financingSource": "https://openai.com/index/amazon-partnership/"
+    },
+    "CRWV": {
+      "name": "CoreWeave",
+      "sector": "GPU cloud",
+      "currency": "USD",
+      "form": "10-K",
+      "fiscalEnd": "2025-12-31",
+      "filing": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm",
+      "geographySource": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm#idd1fd6cfb87c4ecf846af60aff8a7506_199",
+      "logo": "CRWV",
+      "amounts": {
+        "revenue": 5131,
+        "grossProfit": 3678,
+        "operatingIncome": -46,
+        "operatingCashFlow": 3058,
+        "cashCapex": 10309,
+        "assets": 49302,
+        "liabilities": 45967
+      },
+      "geographyBasis": "Customer address specified in the contract",
+      "geography": {
+        "United States": 4801,
+        "All other countries": 330
+      },
+      "notes": {
+        "grossProfit": "Revenue less cost of revenue. Several operating expense categories are reported separately."
+      },
+      "caseFor": "A direct bet on GPU rental demand and contract utilization. A sustained rise in utilization could spread datacenter costs over more billable usage.",
+      "tradeoff": "Cash capex exceeded operating cash flow by $7.25B. Liabilities were 93.2% of assets and Microsoft supplied about 67% of FY2025 revenue. NVIDIA’s equity investment and residual-capacity deal link the two businesses.",
+      "financingSource": "https://www.sec.gov/Archives/edgar/data/1769628/000176962825000047/crwv-20250909.htm"
+    }
+  }
+}

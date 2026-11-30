@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="nvda-financial-focus.css?v=5">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=4">
+<link rel="stylesheet" href="nvda-investment-alternatives.css?v=1">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printtickers">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
@@ -18,6 +19,7 @@
 <script defer src="nvda-valuation.js?v=1"></script>
 <script defer src="nvda-logo-ranking.js?v=3"></script>
 <script defer src="nvda-peer-lab.js?v=20261129.pdf"></script>
+<script defer src="nvda-investment-alternatives.js?v=1"></script>
 <script defer src="nvda-full-print.js?v=6"></script>
 <script defer src="nvda-pdf-download.js?v=2"></script>
 <script defer src="nvda-statement-print.js?v=8"></script>
@@ -80,7 +82,7 @@
     </div>
   </form>
 </dialog>
-<nav class="nv-jump" aria-label="NVIDIA sections"><div class="nv-shell"><a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#statement-comparisons">Statement comparison</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#credit">Credit</a><a href="#comparison-lab">Full comparison</a><a href="#price-simulator">Price simulator</a><a href="#sources">Sources</a><a href="#related-research">Related research</a></div></nav>
+<nav class="nv-jump" aria-label="NVIDIA sections"><div class="nv-shell"><a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#statement-comparisons">Statement comparison</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#credit">Credit</a><a href="#investment-alternatives">Why NVIDIA?</a><a href="#comparison-lab">Full comparison</a><a href="#price-simulator">Price simulator</a><a href="#sources">Sources</a><a href="#related-research">Related research</a></div></nav>
 <div class="nv-shell nv-status" id="nv-status" role="status" hidden><span></span><button type="button" id="nv-retry" hidden>Retry</button></div>
 <section class="nv-section nv-shell nv-summary" id="nv-quarter-summary" aria-label="Latest NVIDIA results">
   <div class="nv-section-head nv-reveal">
@@ -428,6 +430,58 @@
     <article><h3>Customer concentration</h3><p>Two direct customers accounted for 36% of FY2026 sales.</p></article>
   </div>
 </div></section>
+<section id="investment-alternatives" class="nv-section nv-shell nv-alt" aria-labelledby="nv-alt-title">
+  <div class="nv-section-head">
+    <div><h2 id="nv-alt-title">Why NVIDIA? Ten alternatives to buy</h2></div>
+    <p>Compare the businesses behind AI chips, manufacturing and cloud services. Open a card for the exact numbers and country revenue.</p>
+  </div>
+  <div class="nv-alt-benchmark">
+    <div>
+      <h3>Where NVIDIA earns its place</h3>
+      <p>NVIDIA pairs its CUDA software and networking with the GPUs that train and run AI models. It generated the most free cash per dollar of annual sales in this group. Micron earned a higher operating margin in its fiscal year, and Microsoft and Alphabet generated more operating cash before capex.</p>
+      <p>Choose based on where you expect the profit to land. Alphabet and Microsoft sell AI through established businesses, TSMC manufactures chips for competing designers, and Broadcom supplies custom accelerators. Share prices can change which offers the best value.</p>
+    </div>
+    <div>
+      <div id="nv-alt-benchmark-data"></div>
+      <p class="nv-alt-links"><a href="#price-simulator">Test NVIDIA’s valuation</a><a href="#comparison-lab">Open the 31-company comparison</a></p>
+    </div>
+  </div>
+  <div class="nv-alt-risk">
+    <h3>Circular financing and credit support</h3>
+    <p>When a company funds a customer that also buys its chips or cloud capacity, sales can grow while the seller still carries part of the customer’s funding risk. The test is whether independent end users generate enough cash to pay for that capacity over time.</p>
+    <p>NVIDIA disclosed <strong>$118B maximum gross guarantee exposure</strong> at 25 October 2026, including $105B of phased credit support for the SB Energy campus leased to OpenAI. The company separately disclosed $32B of conditional neocloud commitments. The same quarter showed $372.19B of assets, $105.52B of recorded liabilities and $48.25B of operating cash flow. Guarantee caps depend on contract triggers and timing. Adding them to reported liabilities would mix different accounting measures.</p>
+    <details>
+      <summary>Compare the financing arrangements</summary>
+      <ul>
+        <li><strong>NVIDIA and OpenAI.</strong> OpenAI announced $30B from NVIDIA in its February 2026 round alongside an NVIDIA compute agreement. The later guarantee supports a site that will host NVIDIA infrastructure for OpenAI. <a href="https://openai.com/index/scaling-ai-for-everyone/">OpenAI funding announcement</a></li>
+        <li><strong>CoreWeave.</strong> NVIDIA invested $2B in January 2026. A September 2025 capacity arrangement with an initial value of $6.3B gives NVIDIA access to, and a purchase obligation for, residual unsold capacity under specified conditions. <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962825000047/crwv-20250909.htm">CoreWeave capacity filing</a> · <a href="https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm#:~:text=In%20January%202026%2C%20NVIDIA">CoreWeave investment disclosure</a></li>
+        <li><strong>AMD.</strong> OpenAI can earn warrants for up to 160 million shares subject to GPU purchase and other milestones. The investor trade-off is the volume gained versus possible dilution. <a href="https://ir.amd.com/financial-information/sec-filings/content/0001193125-26-472370/d171551ds3asr.htm">AMD warrant terms</a></li>
+        <li><strong>Microsoft and Amazon.</strong> Microsoft is an OpenAI shareholder and primary cloud partner under the April amendment. Amazon’s February announcement paired a $50B OpenAI investment commitment with an expansion of the AWS agreement by $100B over eight years. A commitment becomes realized revenue as the relevant services are delivered and recognized. <a href="https://blogs.microsoft.com/blog/2026/04/27/the-next-phase-of-the-microsoft-openai-partnership/">Microsoft agreement</a> · <a href="https://openai.com/index/amazon-partnership/">Amazon agreement</a></li>
+      </ul>
+      <p>Watch customer concentration, days to collect receivables and cash generation after capex. For an issuer with guarantees, also check what conditions have to be met before guarantees take effect and when they expire.</p>
+    </details>
+    <p class="nv-alt-links"><a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm">NVIDIA guarantee disclosures</a><a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm">October-quarter financial statements</a></p>
+  </div>
+  <div class="nv-alt-list-head">
+    <h3>Ten alternatives compared with NVIDIA</h3>
+    <a href="data/nvda-investment-alternatives-2026-11-30.json" download>Download exact data (JSON)</a>
+  </div>
+  <p class="nv-muted nv-alt-period">Annual filings available as of 30 November 2026. Fiscal year-ends vary. Amounts use each issuer’s reporting currency.</p>
+  <p class="nv-note" id="nv-alt-status" role="status">Loading the filing comparisons…</p>
+  <div class="nv-alt-grid" id="nv-alt-cards"></div>
+  <noscript><p>Open the linked JSON for all eleven companies’ filing data and source URLs.</p></noscript>
+  <div class="nv-methods nv-alt-methods">
+    <details>
+      <summary>How to compare country exposure</summary>
+      <p>Every company has country risk. Look at where its sales are assigned, where its factories or data centers sit, and which governments can restrict shipments or operations. NVIDIA estimates that 76% of FY2026 data center revenue from Taiwan-headquartered customers was attributable to end customers in the U.S. and Europe. NVIDIA still depends on Taiwanese manufacturing. TSMC’s sales exposure and the location of its plant and equipment tell different parts of the story. Regional aggregates are shown as filed. <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/R25.htm">NVIDIA geography and asset disclosure</a> · <a href="https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm#i23baf6a49bb94407ab303bcc047de7e5_742">TSMC noncurrent assets by geography</a></p>
+    </details>
+    <details>
+      <summary>Financial definitions and source notes</summary>
+      <p>Free cash flow is operating cash flow less gross cash capex. It can differ from company-reported FCF and excludes equipment acquired through new leases or other noncash arrangements. Gross and operating margins divide gross profit and operating income by sales. Published cost classifications vary. Alphabet, Amazon and CoreWeave gross margins use sales less reported cost of revenue or sales. AMD and Amazon total liabilities are calculated from assets less total equity.</p>
+      <p>Each card links the original annual filing and the geography disclosure. Financials reflect consolidated issuers. TSMC reports in Taiwan dollars under IFRS and ASML uses its U.S. GAAP statements in euros. Compare percentages across issuers and read currency labels before comparing money amounts.</p>
+    </details>
+  </div>
+</section>
 <section id="comparison-lab" class="nv-section nv-shell">
   <div class="nv-section-head nv-reveal"><div><p class="nv-label">Historical peer comparison</p><h2>Inside the numbers</h2></div><p>Read a filing line across all 31 companies, then open the original research views for revenue mix, debt maturities and guidance.</p></div>
   <article class="nv-panel nv-reveal">
