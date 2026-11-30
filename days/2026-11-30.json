@@ -1,5 +1,93 @@
 {
   "checks": {
+    "manual-133635642525": {
+      "checked_at_sgt": "2026-11-30T13:36:35+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-11-30T03:07:58+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-11-27",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "2 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-11-27",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 180,
+          "refreshed_sgt": "2026-11-30T06:04:49.556551+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-11-27",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-11-28"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "bond-credit-full-2026-11-30",
+          "state": "passed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-11-30",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "us-earnings-full-2026-11-30",
+          "state": "passed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-11-30T08:09:16+08:00",
+          "id": "standalone-bonds-credit-30-day-2026-11-30",
+          "recorded_sgt": "2026-11-30T08:17:27+08:00",
+          "title": "30-Day Bonds & Credit Review · 1–30 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-bonds-credit-30-day-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T08:03:01+08:00",
+          "id": "central-banks-policy-full-2026-11-30",
+          "recorded_sgt": "2026-11-30T13:12:46+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 30 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T08:00:31+08:00",
+          "id": "bond-credit-full-2026-11-30",
+          "recorded_sgt": "2026-11-30T13:25:04+08:00",
+          "title": "Bonds & Credit · Global Markets & Credit Research · 30 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T08:04:56+08:00",
+          "id": "us-earnings-full-2026-11-30",
+          "recorded_sgt": "2026-11-30T13:25:04+08:00",
+          "title": "US Earnings · Cyber Monday, oil policy & financing risk · 30 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-11-30/index.html"
+        }
+      ],
+      "scheduled_sgt": null
+    },
     "manual-46355653312": {
       "checked_at_sgt": "2026-11-30T12:49:33+08:00",
       "feeds": {
