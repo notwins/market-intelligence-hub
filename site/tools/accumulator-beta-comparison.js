@@ -650,6 +650,7 @@
     root.querySelector('.cmp-tools a')?.focus({preventScroll:true});
   });
   document.addEventListener('accumulator:add-quote', e => add(e.detail?.quoteId));
+  document.addEventListener('accumulator:remove-quote', e => remove(e.detail?.quoteId));
   root.addEventListener('change', e => {
     const id = e.target.dataset.cmpQuote;
     if (id) {
