@@ -8,11 +8,17 @@ let count=0,legal=0,preserved=0;
 for(const filename of walk(root).filter(p=>p.toLowerCase().endsWith('.html'))){
   const rel=path.relative(root,filename).replace(/\\/g,'/'),s=fs.readFileSync(filename,'utf8');
   if(protectedPaths.has(rel)){preserved++;continue}
+  const privateTradeVault=rel==='tools/accumulator-saved-pricing.html';
   const decoded=s.replace(/%20/gi,' ');
   const navigation=(decoded.match(/src="[^"]*Primary Navigation - Type JS - 16-Nov-16\.06\.js(?:\?[^"]*)?"/g)||[]).length;
   const styles=(decoded.match(/href="[^"]*Primary Navigation - Type CSS - 16-Nov-16\.06\.css(?:\?[^"]*)?"/g)||[]).length;
   assert(navigation<=1&&styles<=1,rel+' duplicate primary navigation');
-  if(rel==='research-reader.html'){
+  if(privateTradeVault){
+    assert.equal(navigation+styles,0,rel+' vault must use its own navigation');
+    assert.deepEqual([...s.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1]),
+      ['../share-prices.js','accumulator-saved-pricing.js?v=1'],rel+' vault script allowlist');
+    assert(!s.includes('id="mih-usage"')&&!s.includes('id="mih-blueprint-access"'),rel+' shared runtime scripts present');
+  }else if(rel==='research-reader.html'){
     assert.equal(navigation+styles,0,rel+' compact reader must use its own toolbar');
     assert(s.includes('class="reader-library"')&&s.includes('class="reader-frame"'),rel+' reader navigation absent');
   }else if(!/<script\b[^>]*\bsrc="[^"]*\blegacy-redirect\.js\b/.test(s)){
@@ -34,7 +40,7 @@ for(const filename of walk(root).filter(p=>p.toLowerCase().endsWith('.html'))){
   assert(/^<!-- MIH_LEGAL_FOOTER_V1 -->\s*<footer\b[\s\S]*<\/footer>\s*(?:<\/body\s*>\s*)?<\/html\s*>\s*$/i.test(tail),rel+' footer must be last');
   assert(!/<\/(?:main|body|html)\b/i.test(tail.slice(0,tail.lastIndexOf('</footer>'))),rel+' invalid footer placement');
   assert(tail.includes('legal/privacy.html')&&tail.includes('legal/risk-disclosures.html')&&tail.includes('legal/terms.html'),rel+' legal links absent');
-  if(access){assert(tail.includes(access.owner_url)&&tail.includes('blueprint.html'),rel+' blueprint footer links absent');assert(s.includes('id="mih-blueprint-access"'),rel+' shared blueprint navigation absent');}
+  if(access&&!privateTradeVault){assert(tail.includes(access.owner_url)&&tail.includes('blueprint.html'),rel+' blueprint footer links absent');assert(s.includes('id="mih-blueprint-access"'),rel+' shared blueprint navigation absent');}
   assert(!/<\/footer>\s*\S[\s\S]*<\/footer>/i.test(tail),rel+' duplicate nested footer');
   count++;
 }

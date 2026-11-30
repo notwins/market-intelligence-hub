@@ -22,6 +22,8 @@ for (const filename of walk(root).filter(p => p.toLowerCase().endsWith('.html'))
   const relative = path.relative(root, filename).split(path.sep).join('/');
   if (protectedPaths.has(relative)) { preserved++; continue; }
   if (relative.startsWith('legal/')) { legal++; continue; }
+  // The actual-trade vault has its own navigation and a restricted network policy.
+  const privateTradeVault = relative === 'tools/accumulator-saved-pricing.html';
   let content = fs.readFileSync(filename, 'utf8');
   const directory = path.posix.dirname(relative);
   const dependencies = content.slice(0, content.search(/<\/head\s*>/i)).replace(/%20/gi, ' ');
@@ -30,7 +32,7 @@ for (const filename of walk(root).filter(p => p.toLowerCase().endsWith('.html'))
   let assets = '';
   // The article reader has its own compact toolbar and reading pane.
   // Retired entry points immediately forward to a page with the shared navigation.
-  if (relative !== 'research-reader.html' && !/<script\b[^>]*\bsrc="[^"]*\blegacy-redirect\.js\b/.test(content)) {
+  if (!privateTradeVault && relative !== 'research-reader.html' && !/<script\b[^>]*\bsrc="[^"]*\blegacy-redirect\.js\b/.test(content)) {
     if (!dependencies.includes(navigationCSS)) assets += '<link id="hub-primary-assets" rel="stylesheet" href="' + addPath(navigationCSS) + navigationVersion + '">';
     if (!dependencies.includes(navigationJS)) assets += addScript(navigationJS + navigationVersion);
   }
@@ -43,14 +45,14 @@ for (const filename of walk(root).filter(p => p.toLowerCase().endsWith('.html'))
   content = content.replace(/((?:href|src)="[^"]*Primary(?:%20| )Navigation(?:%20| )-(?:%20| )Type(?:%20| )(?:CSS|JS)(?:%20| )-(?:%20| )16-Nov-16\.06\.(?:css|js))(?:\?[^"]*)?"/g, '$1' + navigationVersion + '"');
   content = content.replace(/(\bsrc="[^"]*\/?(?:research-feed|company-dashboard)\.js)(?:\?[^"]*)?"/g, '$1' + navigationVersion + '"');
   // The standalone CPF calculator runs its model entirely in the browser.
-  if (relative !== 'tools/cpf-life-ra.html' && !content.includes('id="mih-usage"') && !/(?:-preview|-backup)\.html$/i.test(relative)) {
+  if (!privateTradeVault && relative !== 'tools/cpf-life-ra.html' && !content.includes('id="mih-usage"') && !/(?:-preview|-backup)\.html$/i.test(relative)) {
     const script = path.posix.relative(directory, 'hub-usage.js');
     content = content.replace(/<\/head\s*>/i, '<script id="mih-usage" defer src="' + script + '?v=3"></script></head>');
   }
   const legalBase = path.posix.relative(directory, 'legal') + '/';
   const css = path.posix.relative(directory, 'legal-footer.css');
   const bootstrap=path.posix.relative(directory,'blueprint-access.js')+settingsVersion;
-  if(access&&!content.includes('id="mih-blueprint-access"'))content=content.replace(/<\/head\s*>/i,'<script id="mih-blueprint-access" src="'+bootstrap+'" defer></script></head>');
+  if(access&&!privateTradeVault&&!content.includes('id="mih-blueprint-access"'))content=content.replace(/<\/head\s*>/i,'<script id="mih-blueprint-access" src="'+bootstrap+'" defer></script></head>');
   if(access)content=content.replace(/(<script\b[^>]*\bid="mih-blueprint-access"[^>]*\bsrc="[^"]*blueprint-access\.js)(?:\?[^"]*)?"/g,'$1'+settingsVersion+'"');
   if (!/<\/head\s*>/i.test(content)) throw new Error('Cannot attach footer stylesheet: ' + relative);
   if(!content.includes('<link rel="stylesheet" href="'+css+'">'))content = content.replace(/<\/head\s*>/i, '<link rel="stylesheet" href="' + css + '"></head>');
@@ -59,7 +61,7 @@ for (const filename of walk(root).filter(p => p.toLowerCase().endsWith('.html'))
     'Market data and simulations may be delayed, hypothetical or incomplete.</p>' +
     '<nav aria-label="Legal and disclosure information">' +
     links.map(([file, title]) => '<a href="' + legalBase + file + '">' + title + '</a>').join(' ') +
-    '</nav>'+(access?'<details class="mih-blueprint-nav" data-blueprint-footer><summary>Settings</summary><nav aria-label="Site tools"><a href="'+path.posix.relative(directory,'blueprint.html')+'" target="_blank" rel="noopener noreferrer">◈ System Atlas</a><a href="'+access.owner_url+'" target="_blank" rel="noopener noreferrer">🔒 Private owner blueprint · password required</a></nav></details>':'')+'</div></footer>';
+    '</nav>'+(access&&!privateTradeVault?'<details class="mih-blueprint-nav" data-blueprint-footer><summary>Settings</summary><nav aria-label="Site tools"><a href="'+path.posix.relative(directory,'blueprint.html')+'" target="_blank" rel="noopener noreferrer">◈ System Atlas</a><a href="'+access.owner_url+'" target="_blank" rel="noopener noreferrer">🔒 Private owner blueprint · password required</a></nav></details>':'')+'</div></footer>';
   if(content.includes(marker)){const start=content.lastIndexOf(marker),end=content.indexOf('</footer>',start);if(end<0)throw Error('Existing footer is incomplete');content=content.slice(0,start)+footer+content.slice(end+9);fs.writeFileSync(filename,content,'utf8');unchanged++;continue;}
   const bodies = [...content.matchAll(/<\/body\s*>/gi)], endings = [...content.matchAll(/<\/html\s*>/gi)];
   if (!bodies.length && !endings.length) throw new Error('Cannot place footer at document end: ' + relative);
