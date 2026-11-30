@@ -21,6 +21,19 @@
     return response.json();
   }
 
+  function priceScale(values, locked) {
+    const minimum = Math.min(...values);
+    const preferredBottom = locked?.bottom ?? 100;
+    const maximum = Math.max(...values);
+    const span = Math.max(1, maximum - Math.min(minimum, preferredBottom));
+    const raw = Math.max(1, span / 5);
+    const power = 10 ** Math.floor(Math.log10(raw));
+    const step = locked?.step ?? [1, 2, 5, 10].map(n => n * power).find(n => n >= raw);
+    const bottom = Math.max(0, preferredBottom - Math.max(0, Math.ceil((preferredBottom - minimum) / step)) * step);
+    const top = locked?.top ?? bottom + Math.ceil((maximum - bottom + span * .06) / step) * step;
+    return {bottom, top, step};
+  }
+
   function pricingTerms(quote, simulation, path, formatPrice = money) {
     const fields = [
       ['product', quote.product],
@@ -215,5 +228,5 @@
     result.className = tone;
   }
 
-  window.AccumulatorNvdaChart = {mount, pricingTerms, markers, day, updateChartSale};
+  window.AccumulatorNvdaChart = {mount, pricingTerms, markers, day, priceScale, updateChartSale};
 })();
