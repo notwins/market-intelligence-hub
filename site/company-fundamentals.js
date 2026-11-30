@@ -227,7 +227,7 @@
     publicRequest = (async () => {
       try {
         const response = await root.fetch(publicArchiveUrl, {
-          cache: 'no-cache', credentials: 'omit', signal: AbortSignal.timeout?.(10000)
+          cache: 'no-cache', credentials: 'omit', signal: AbortSignal.timeout?.(45000)
         });
         if (!response.ok) throw new Error('Statement feed is unavailable');
         publicStatements = await validateCompleteArchive(await response.json());
