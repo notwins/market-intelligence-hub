@@ -79,7 +79,13 @@
     0: [[symbol+' sale', 'price'], symbol==='NVDA'?42:22], 1: [['Shares sold', 'at exit'], 22], 2: [['Market value', 'at exit'], 23],
     3: [['Earlier sale', 'proceeds'], 23], 4: [['Share profit', '/ loss'], 22], 5: [['Cash', 'refunded'], 23],
     6: [['Total value'], 23], 7: [['Total P&L'], 22],
-    'share-return': [['Return on', 'shares'], 20], 'investment-return': [['Return on', 'total invested'], 23]
+    'share-return': [['Return on', 'shares'], 20], 'investment-return': [['Return on', 'total invested'], 23],
+    'market-cap': [['Implied', 'market cap'], 21], pe: [['Trailing', 'P/E'], 15], pb: [['P/B'], 14]
+  };
+  const valuationColors = {
+    'market-cap': ['#095C62', '#E9F6F5'],
+    pe: ['#5A3877', '#F4EDFA'],
+    pb: ['#744B1C', '#FDF3E3']
   };
 
   function captureTable(body, definitions) {
@@ -88,7 +94,7 @@
     const columns = Array.from(table.tHead.rows[0].cells).flatMap((cell, index) => {
       if (!shown(cell)) return [];
       const [label, width] = definitions[cell.dataset.betaSlot || cell.dataset.betaColumn || index];
-      return [{label,width,numeric:index>0}];
+      return [{label,width,numeric:index>0,valuation:valuationColors[cell.dataset.exitValuation]}];
     });
     const rows = Array.from(body.rows, row => Array.from(row.cells).filter(shown).map(cell => ({
       value:cell.textContent.trim().replace(/[\u2010-\u2015\u2212]/g,'-'),
@@ -198,33 +204,34 @@
     }
 
     const headerHeight=7.3, rowHeight=3.65;
-    function scenarioTable(y, {columns,rows}) {
+    function scenarioTable(y, {columns,rows}, height=rowHeight) {
       const span=columns.reduce((sum,{width})=>sum+width,0);
       let x=15;
-      const layout=columns.map(({label,width,numeric})=>{
+      const layout=columns.map(({label,width,numeric,valuation})=>{
         const w=180*width/span;
-        const column={label,numeric,x,w,cx:numeric?x+w-1.5:x+1.5,align:numeric?'right':'left'};
+        const column={label,numeric,x,w,cx:numeric?x+w-1.5:x+1.5,align:numeric?'right':'left',valuation};
         x+=w;
         return column;
       });
       fill(15,y,180,headerHeight,navy);
-      layout.forEach(({label,cx,align,w})=>{
+      layout.forEach(({label,cx,align,x,w,valuation})=>{
+        if (valuation) fill(x,y,w,headerHeight,valuation[0]);
         label.forEach((part,i)=>{
           text(part,cx,y+(label.length===1?4.8:3+i*2.9),7.9,'#FFFFFF',true,align,w-3);
         });
       });
       rows.forEach((row,i)=>{
-        const top=y+headerHeight+i*rowHeight;
-        if(i%2===0) fill(15,top,180,rowHeight,pale);
+        const top=y+headerHeight+i*height;
+        if(i%2===0) fill(15,top,180,height,pale);
         row.forEach(({value,refund,heat},index)=>{
-          const {x,w,cx,align,numeric}=layout[index];
-          const tone=heat?.startsWith('loss')?loss:heat?.startsWith('gain')?ko:ink;
-          const shade=refund?'#EEEAF8':heat?.startsWith('loss')?'#FAEEF0':heat?.startsWith('gain')?'#EDF4EE':null;
-          if(shade) fill(x,top,w,rowHeight,shade);
-          text(value,cx,top+2.7,9,tone,!numeric||Boolean(heat),align,w-3);
+          const {x,w,cx,align,numeric,valuation}=layout[index];
+          const tone=valuation?.[0] ?? (heat?.startsWith('loss')?loss:heat?.startsWith('gain')?ko:ink);
+          const shade=valuation?.[1] ?? (refund?'#EEEAF8':heat?.startsWith('loss')?'#FAEEF0':heat?.startsWith('gain')?'#EDF4EE':null);
+          if(shade) fill(x,top,w,height,shade);
+          text(value,cx,top+height-.95,height<rowHeight?8.2:9,tone,!numeric||Boolean(heat||valuation),align,w-3);
         });
       });
-      return y+headerHeight+rows.length*rowHeight;
+      return y+headerHeight+rows.length*height;
     }
 
     const scheduledShares=sim.maximum*(sim.dailyShares ? sim.days : q.months);
@@ -255,8 +262,9 @@
         return key;
       });
       // Reserve space through the payoff examples above the risk disclosure.
-      const tablesHeight=2*headerHeight+(ledger.rows.length+sensitivity.rows.length)*rowHeight;
-      const maxChartHeight=262-chartTop-keyOffset-tablesHeight-29;
+      const sensitivityHeight=symbol==='NVDA'?3.25:rowHeight;
+      const tablesHeight=2*headerHeight+ledger.rows.length*rowHeight+sensitivity.rows.length*sensitivityHeight;
+      const maxChartHeight=262-chartTop-keyOffset-tablesHeight-29-(symbol==='NVDA'?4.4:0);
       const chartHeight=Math.min(60,180/image.ratio,maxChartHeight);
       const chartWidth=chartHeight*image.ratio;
       fill(15,chartTop,180,chartHeight,pale);
@@ -278,12 +286,18 @@
       y=scenarioTable(y+2,ledger)+6;
       text('What if you sell at a different price at exit? (USD)',15,y,11,navy,true);
       if(symbol==='NVDA') text('Prices rounded to the nearest dollar',195,y,8,muted,false,'right');
-      y=scenarioTable(y+2,sensitivity);
+      y=scenarioTable(y+2,sensitivity,sensitivityHeight);
       const early=window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
       const atReference=(cents(spot)-cents(sim.strike))*scheduledShares/100;
       text('If all shares are bought and sold at the reference price: '+signed(atReference)+' gross P&L. '+
         'First-day KO at the barrier: '+money(early.refunded)+' refunded, '+signed(early.profit)+' gross P&L.',
         15,y+5,8.5,muted);
+      if(symbol==='NVDA') {
+        const {quarter,periodEnd,balance,income}=window.AccumulatorNvdaFinancialData;
+        text('Valuations hold '+(balance.sharesOutstanding/1000)+'B shares, '+price(income.trailingDilutedEps)+
+          ' trailing EPS and '+price(balance.equity/balance.sharesOutstanding)+' book value per share fixed. '+quarter+' ended '+asDate(periodEnd)+'.',
+          15,y+9.4,8.2,muted);
+      }
     }
 
     function legacyPricing() {

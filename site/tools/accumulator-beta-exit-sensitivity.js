@@ -7,6 +7,65 @@
   const wholeCash = value => money(value / 100);
   const step = (label, value) => ({label, value});
   const tone = value => value > 0 ? 'gain' : value < 0 ? 'loss' : '';
+  const finance = window.AccumulatorNvdaFinancialData;
+  const valuationNumber = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  const multiple = new Intl.NumberFormat('en-US', {maximumFractionDigits: 1});
+
+  function priceLadder({spot, references, bosTarget}) {
+    const closingHigh = references.find(({id}) => id === 'closing-high').price;
+    const upper = Math.max(300, spot * 1.5, closingHigh * 1.2, (bosTarget || 0) * 1.2);
+    const intervals = 12;
+    const increment = Math.ceil(upper / intervals / 5) * 5;
+    // A reference replaces a nearby rung when both would have the same dollar label.
+    const referenceDollars = new Set(references.map(({price}) => Math.round(price)));
+    if (!references.some(({price}) => price === 0)) referenceDollars.delete(0);
+    const ladder = Array.from({length: intervals + 1}, (_, index) => ({price: index * increment}));
+    return [...ladder.filter(({price}) => !referenceDollars.has(price)), ...references]
+      .sort((a, b) => a.price - b.price);
+  }
+
+  function valuationFigures(sale) {
+    const {earningsQuarters, income, balance, periodEnd} = finance;
+    const {equity, sharesOutstanding, sharesOutstandingDate} = balance;
+    const eps = income.trailingDilutedEps;
+    const price = sale / 100;
+    const cap = price * sharesOutstanding;
+    const capDisplay = cap >= 1e6 ? '$' + valuationNumber.format(cap / 1e6) + 'T'
+      : cap > 0 ? '$' + valuationNumber.format(cap / 1e3) + 'B' : '$0';
+    const equityLabel = '$' + valuationNumber.format(equity) + ' million';
+    const shareLabel = valuationNumber.format(sharesOutstanding) + ' million shares';
+    const bookPerShare = equity / sharesOutstanding;
+    const priceLabel = exact(price);
+    return [
+      {
+        title: 'Implied market cap', value: capDisplay, valuation: 'market-cap',
+        note: 'This estimate uses the same reported share count at every exit price.',
+        steps: [
+          step('Assumed NVDA exit price', priceLabel + ' per share'),
+          step('Common shares outstanding', shareLabel + ' as of ' + sharesOutstandingDate),
+          step('Company equity market value', priceLabel + ' × ' + shareLabel + ' = $' + valuationNumber.format(cap) + ' million')
+        ]
+      },
+      {
+        title: 'Trailing P/E', value: multiple.format(price / eps) + '×', valuation: 'pe',
+        note: 'The denominator uses the last four reported quarters of GAAP diluted earnings per share.',
+        steps: [
+          step('Assumed NVDA exit price', priceLabel + ' per share'),
+          step('Trailing diluted EPS through ' + periodEnd, earningsQuarters.map(q => exact(q.eps)).join(' + ') + ' = ' + exact(eps)),
+          step('Price ÷ earnings per share', priceLabel + ' ÷ ' + exact(eps))
+        ]
+      },
+      {
+        title: 'Price-to-book (P/B)', value: multiple.format(price / bookPerShare) + '×', valuation: 'pb',
+        note: 'The ratio uses unrounded book value per share.',
+        steps: [
+          step('Shareholders’ equity as of ' + periodEnd, equityLabel),
+          step('Book value per share', equityLabel + ' ÷ ' + shareLabel + ' ≈ ' + exact(bookPerShare)),
+          step('Price ÷ book value per share', priceLabel + ' ÷ (' + equityLabel + ' ÷ ' + shareLabel + ')')
+        ]
+      }
+    ];
+  }
 
   function returnFigure(title, numerator, denominator, numeratorLabel, denominatorLabel) {
     const percentage = denominator > 0 ? (numerator / denominator) * 100 : NaN;
@@ -94,28 +153,31 @@
         step('Total profit / loss', cash(value) + ' − ' + cash(paid) + ' = ' + cash(pnl))
       ]},
       returnFigure('Return on shares', profit, spent, 'Share profit / loss', 'Cost of shares bought, excluding refunded cash'),
-      returnFigure('Return on total invested', pnl, paid, 'Total profit / loss', 'Full original payment, including cash later refunded')
+      returnFigure('Return on total invested', pnl, paid, 'Total profit / loss', 'Full original payment, including cash later refunded'),
+      ...valuationFigures(sale)
     ];
   }
 
   function render(body, state) {
     const heat = window.AccumulatorBetaTable.heat;
-    const rows = state.outcomes.map(outcome => figuresFor(outcome, state));
+    const outcomes = priceLadder(state);
+    const rows = outcomes.map(outcome => figuresFor(outcome, state));
     const button = (figure, index) => '<button type="button" class="exit-figure" data-exit-figure="' + index +
       '" aria-haspopup="dialog">' + figure.value + '</button>';
-    body.innerHTML = state.outcomes.map(({id,label}, index) => {
+    body.innerHTML = outcomes.map(({id,label}, index) => {
       const [price, ...figures] = rows[index];
       const reference = label ? ' <span class="exit-reference">· ' + label + '</span>' : '';
       const source = id === 'bos-target' && state.bosSource ? '<a data-bos-exit-source>' + reference + '</a>' : reference;
       const cells = figures.map((figure, column) => {
         if (figure.hidden) return '<td hidden></td>';
         const appearance = figure.refund ? ' class="refund-cell"' : figure.heat ? heat(...figure.heat) : '';
-        return '<td' + appearance + '>' + button(figure, column + 1) + '</td>';
+        const valuation = figure.valuation ? ' data-exit-valuation="' + figure.valuation + '"' : '';
+        return '<td' + appearance + valuation + '>' + button(figure, column + 1) + '</td>';
       }).join('');
       return '<tr' + (id ? ' data-exit-reference="' + id + '"' : '') + '><th scope="row">' + button(price, 0) + source + '</th>' + cells + '</tr>';
     }).join('');
     for (const [index, row] of Array.from(body.rows).entries()) {
-      const {label, date} = state.outcomes[index];
+      const {label, date} = outcomes[index];
       const sale = rows[index][0].value;
       if (date) row.cells[0].title = date;
       for (const control of row.querySelectorAll('button[data-exit-figure]')) {
@@ -129,12 +191,13 @@
       const control = event.target.closest('button[data-exit-figure]');
       if (!control) return;
       const row = rows[control.closest('tr').sectionRowIndex];
-      const {title, value, tone, steps} = row[control.dataset.exitFigure];
+      const figure = row[control.dataset.exitFigure];
+      const {title, value, tone, steps, valuation} = figure;
       const {simulation: sim} = state;
       const exit = sim.koDay ? 'KO on day ' + sim.koDay : 'Maturity';
       window.AccumulatorCalculationDialog.open({
-        title, context: row[0].value + ' assumed exit · ' + exit + ' · USD', steps, note,
-        result: {value, tone}, opener: control
+        title, context: row[0].value + ' assumed exit · ' + exit + ' · USD', steps, note: figure.note ?? note,
+        result: {value, tone: valuation || tone}, opener: control
       });
     };
   }
