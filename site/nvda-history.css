@@ -53,6 +53,24 @@ body.nvda-history-page .nv-main > section[id] {
   .nv-main { --nv-jump-clearance: max(0px, calc(var(--hub-primary-size, 0px) - var(--hub-primary-height, 0px))); }
 }
 .nv-section { padding-block: var(--nv-section-padding); }
+.nv-related-research { --nv-section-padding: clamp(28px,4vw,48px); }
+.nv-related-research-card { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,.85fr); gap: clamp(28px,4vw,56px); padding: clamp(24px,4vw,48px); border: 1px solid var(--nv-line); border-radius: 16px; background: var(--nv-sage); }
+.nv-section.nv-related-research h2 { max-width: 19ch; font-size: clamp(2rem,3.6vw,3.65rem); }
+.nv-related-research .nv-label { font-size: .875rem; }
+.nv-related-research-copy > p:not(.nv-label) { color: var(--nv-muted); max-width: 56ch; }
+.nv-related-research-date { margin: 0 0 20px; font-size: .875rem; }
+.nv-main .nv-related-research-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 12px 18px; border-radius: 7px; background: var(--nv-green); color: var(--nv-white); font-weight: 700; text-decoration: none; }
+.nv-main .nv-related-research-link:hover { background: var(--nv-navy); text-decoration: underline; }
+.nv-related-research-topics { align-self: center; padding-inline-start: clamp(24px,3vw,40px); border-inline-start: 1px solid var(--nv-line); }
+.nv-related-research-topics dl { margin: 0; }
+.nv-related-research-topics dl > div { padding-block: 14px; }
+.nv-related-research-topics dl > div + div { border-top: 1px solid var(--nv-line); }
+.nv-related-research-topics dt { margin-bottom: 4px; font-weight: 750; }
+.nv-related-research-topics dd { margin: 0; color: var(--nv-muted); font-size: .94rem; }
+@media (max-width: 760px) {
+  .nv-related-research-card { grid-template-columns: minmax(0,1fr); }
+  .nv-related-research-topics { padding: 22px 0 0; border-inline-start: 0; border-top: 1px solid var(--nv-line); }
+}
 .nv-summary { padding-bottom: 18px; }
 .nv-section-head { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 20px 52px; align-items: end; margin-bottom: 27px; }
 .nv-label { text-transform: uppercase; letter-spacing: .13em; font-size: .72rem; line-height: 1.3; color: #4a683c; font-weight: 800; margin: 0 0 12px; }

@@ -36,6 +36,11 @@
   margin: .5rem 0 0;
 }
 
+.nvda-article-current {
+  padding-block-start: .5rem;
+  border-block-start: 1px solid #d8e9ee;
+}
+
 .nvda-article-banner small,
 .nvda-article-related small {
   display: block;

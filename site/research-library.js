@@ -147,7 +147,7 @@ function addNvidiaReading() {
  if(location.hash==='#my-thoughts')reveal(location.hash,true);
 }
 
-import('./nvda-article.js?v=20261121').then(addNvidiaReading).catch(error=>console.error('Could not load Nvidia reading link',error));
+import('./nvda-article.js?v=20261130.related-research').then(addNvidiaReading).catch(error=>console.error('Could not load Nvidia reading link',error));
 
 // Print the complete dated material, then restore the reader's choices.
 let printState=[];window.addEventListener('beforeprint',()=>{printState=Array.from(root.querySelectorAll('details.library-group')).map(node=>[node,node.open]);printState.forEach(([node])=>node.open=true);});window.addEventListener('afterprint',()=>printState.forEach(([node,open])=>node.open=open));
