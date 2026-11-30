@@ -100,6 +100,12 @@
     ['GLD ETF accumulator', 'tools/gld-accumulator.html'],
     ['Gold in History · XAU', 'xau-history.html']
   ];
+  const financeToolLinks = [
+    ['Mortgage Amortisation', 'tools/mortgage.html'],
+    ['Single Bond Cashflow', 'bond-cashflow.html'],
+    ['Single Bond Heat Map', 'bond-cashflow.html#bond-heat-maps'],
+    ['Yield History', 'v4.html#history/yield']
+  ];
   const toolMetals = new Map([
     [gldAccumulatorBeta3[1], 'gld'],
     [gldAccumulatorBeta[1], 'gld'],
@@ -138,7 +144,7 @@
       treasury, ['SI pricing', 'v4.html#history/si'], ['SI BETA 2', 'si-beta2.html'],
       ['Security master', 'v4.html#master/explore'], ['Saved securities', 'saved-securities.html']
     ], 'green', 'shares'],
-    ['Tools', [...toolShortcuts, xauCoupon, siPrivateLink], 'blue', 'tools'],
+    ['Tools', [...toolShortcuts, xauCoupon, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
     ['Historical charts', [
       ['Cross-market history', 'cross-market-history.html'], ['Cross-Market History Beta 2', 'cross-market-history-beta2.html'],
       ['Gold charts', 'tools/gold-charts.html'],
@@ -194,11 +200,7 @@
     ]],
     ["Tools", [
       ["CPF LIFE & RA Modelling", "tools/cpf-life-ra.html"],
-      ["Coloured tag & event tree", "tag-map.html"],
-      ["V3 Colour map & research templates", "colour-templates-v3/"],
-      ["Colour & tag reference", "colour-reference.html"],
-      ["External sources", "external-sources.html"],
-      ["Data & uploads", "v4.html#feeds"],
+      ...financeToolLinks,
     ]],
     ["News", [
       ["Scheduled reports", "v4.html#reports"],
@@ -368,6 +370,7 @@
     "bonds-beta.html": "bonds",
     "bonds-beta.html#bb-cards": "certificates",
     "bond-cashflow.html": "cashflow",
+    "bond-cashflow.html#bond-heat-maps": "matrix",
     "bos-monthly.html": "folio",
     "tools/accumulator-beta.html": "accumulator-beta",
     "tools/accumulator-capital.html": "capital",
