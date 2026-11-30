@@ -49,6 +49,65 @@
 #overview .beta-sale-range { margin-top: 12px; }
 #overview :is(.beta-sale-range, .delivery-sales, .beta-exit-summary) h3 { margin-top: 0; }
 
+#overview #beta-sale-sensitivity table { min-width: 54rem; }
+#overview #beta-sale-sensitivity thead th { white-space: normal; line-height: 1.2; }
+#overview #saleRange th { white-space: nowrap; }
+#overview #saleRange button.exit-figure {
+  display: inline-block;
+  min-width: 0;
+  min-height: 30px;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#overview #saleRange button.exit-figure:hover { background: var(--soft); }
+#overview #saleRange button.exit-figure:focus-visible { outline: 2px solid var(--beta-focus); outline-offset: 0; }
+
+.accumulator-beta #sn-comparison .cmp-calculation-figures {
+  width: min(34rem, calc(100% - 24px));
+  box-sizing: border-box;
+  background: var(--beta-panel);
+  padding: clamp(.9rem, 3vw, 1.4rem);
+}
+.accumulator-beta #sn-comparison .cmp-calculation-figures form { position: sticky; top: 0; }
+.cmp-calculation-figures #cmp-calculation-context { margin: .15rem 0 .35rem; }
+.cmp-calculation-figures #cmp-calculation-title { color: var(--beta-deep); }
+.cmp-calculation-figures #cmp-calculation-result {
+  margin: 0 0 .85rem;
+  color: var(--beta-deep);
+  font-size: 1.75rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.cmp-calculation-figures #cmp-calculation-result[data-tone="gain"] { color: var(--beta-positive); }
+.cmp-calculation-figures #cmp-calculation-result[data-tone="loss"] { color: var(--beta-negative); }
+.cmp-calculation-figures #cmp-calculation-result[data-tone="refund"] { color: var(--beta-refund); }
+.accumulator-beta #sn-comparison .cmp-calculation-figures ol {
+  margin: 0;
+  padding: .65rem .7rem .65rem 2.1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--beta-subtle);
+}
+.cmp-calculation-figures li::marker { color: var(--teal); font-weight: 700; }
+.cmp-calculation-figures li > strong {
+  display: block;
+  color: var(--teal);
+  font-size: .85rem;
+}
+.cmp-calculation-figures li > span {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cmp-calculation-figures #cmp-calculation-note { margin: .7rem 0 0; color: var(--muted); }
+
 .monthly-cash {
   display: flex;
   flex-direction: column;
