@@ -25,11 +25,11 @@ function observeStage(root, selector) {
   const playing = new Map();
   let enabled = allowed();
 
-  function play(node, kind) {
+  function play(node, kind, direction = 0) {
     if (!enabled || !node.getClientRects().length || node.contains(document.activeElement)) return;
     playing.get(node)?.cancel();
     const {opacity, distance, duration} = presets[kind];
-    const start = {opacity, translate: '0 ' + distance + 'px'};
+    const start = {opacity, translate: direction ? (direction * 24) + 'px 0' : '0 ' + distance + 'px'};
     const finish = {opacity: 1, translate: '0 0'};
     if (kind === 'image') {
       start.clipPath = 'inset(0 0 14% 0 round 15px)';
@@ -53,10 +53,11 @@ function observeStage(root, selector) {
       if (!isIntersecting) continue;
       observer.unobserve(target);
       seen.add(target);
+      const chapter = target.matches('.nv-section-head, .nv-alt-band-head');
+      if (chapter) target.classList.add('nv-stage-arrived');
       const jump = document.getElementById(location.hash.slice(1));
       if (jump && target.contains(jump)) continue;
-      play(target, target.dataset.nvStage ||
-        (target.matches('.nv-section-head, .nv-alt-band-head') ? 'chapter' : 'card'));
+      play(target, target.dataset.nvStage || (chapter ? 'chapter' : 'card'));
     }
   }, {rootMargin: '0px 0px -8% 0px'});
 
@@ -79,7 +80,7 @@ function observeStage(root, selector) {
   }
 
   root.addEventListener('focusin', onFocus);
-  root.addEventListener('nvda-report-ready', event => play(event.target, 'report'));
+  root.addEventListener('nvda-report-ready', event => play(event.target, 'report', event.detail?.direction));
   window.addEventListener('beforeprint', () => {
     for (const animation of playing.values()) animation.cancel();
   });
@@ -97,16 +98,17 @@ export function presentNvidiaHistory(root) {
   const setting = toggle.closest('label');
   readingPreference(toggle, note, () => {
     root.classList.toggle('nv-stage-enabled', toggle.checked);
+    if (!reduced.matches) {
+      note.textContent = 'Animate chapter headings, sideways cards and article changes. This setting also applies to the research library and desk.';
+    }
   });
   setting.hidden = false;
-  root.querySelectorAll('.nv-alt-topic-rail, .nv-alt-index, .nv-peer-list').forEach(rail => {
-    [...rail.children].forEach((card, index) => {
-      card.dataset.nvStageDelay = String((index % 4) * 65);
-    });
+  root.querySelectorAll('.nv-peer-list > li').forEach((card, index) => {
+    card.dataset.nvStageDelay = String((index % 4) * 65);
   });
   observeStage(root, [
-    '[data-nv-stage]', '.nv-section-head', '.nv-alt-band-head', '.nv-alt-index-card',
-    '.nv-alt-topic-rail > article', '.nv-peer-list > li', '.nv-related-research-card',
+    '[data-nv-stage]', '.nv-section-head', '.nv-alt-band-head', '.nv-panel.nv-reveal',
+    '.nv-peer-list > li', '.nv-related-research-card',
     '.nv-kpis', '.g9-intro', '.g9-figure'
   ].join(','));
 }

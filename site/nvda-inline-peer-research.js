@@ -119,7 +119,8 @@
     frame.title = link.textContent.trim();
     const fragment = source.hash.slice(1);
     source.hash = "";
-    active = { group, index, link, frame, source, fragment, full: !fragment };
+    const direction = active?.group === group ? Math.sign(index - active.index) : 0;
+    active = { group, index, link, frame, source, fragment, direction, full: !fragment };
     reader.id = hash.slice(1);
     if (reader.parentElement !== entry.host) entry.host.querySelector(".nv-alt-topic-rail").closest(".nv-alt-rail-frame").after(reader);
     link.setAttribute("aria-current", "true");
@@ -170,8 +171,9 @@
   function revealSelectedTopic(link) {
     const track = link.closest(".nv-alt-topic-rail");
     const card = link.closest("article");
+    const animated = !reduceMotion.matches && track.closest(".nv-stage-enabled");
     track.scrollTo({ left: card.offsetLeft - track.firstElementChild.offsetLeft,
-      behavior: reduceMotion.matches ? "instant" : "smooth" });
+      behavior: animated ? "smooth" : "instant" });
   }
 
   function findSection(doc, id) {
@@ -245,7 +247,7 @@
     style.textContent = code.join("\n");
     const fonts = doc.createElement("link");
     fonts.rel = "stylesheet";
-    fonts.href = new URL("nvda-presentation.css?v=2", location.href).href;
+    fonts.href = new URL("nvda-presentation.css?v=3", location.href).href;
     doc.head.append(fonts, style);
     const selected = active.fragment && findSection(doc, active.fragment);
     if (selected) {
@@ -273,7 +275,10 @@
     setMode(!selected || active.full);
     switchView.hidden = !selected;
     status.textContent = "";
-    body.dispatchEvent(new Event("nvda-report-ready", { bubbles: true }));
+    body.dispatchEvent(new CustomEvent("nvda-report-ready", {
+      bubbles: true,
+      detail: { direction: active.direction }
+    }));
     doc.addEventListener("click", event => {
       const link = event.target.closest?.("a[href]");
       if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.hasAttribute("download")) return;

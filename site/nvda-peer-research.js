@@ -1,5 +1,5 @@
 import {icon} from './research-cover.js?v=1';
-import {presentNvidiaArticle, presentNvidiaHistory} from './nvda-presentation.js?v=1';
+import {presentNvidiaArticle, presentNvidiaHistory} from './nvda-presentation.js?v=2';
 
 const hub = new URL('./', import.meta.url);
 const content = new URL('../market-intelligence-content/research/', hub);
@@ -111,7 +111,7 @@ export function stylePeerArticle() {
   title.before(context);
   const presentation = document.createElement('link');
   presentation.rel = 'stylesheet';
-  presentation.href = new URL('nvda-presentation.css?v=2', hub);
+  presentation.href = new URL('nvda-presentation.css?v=3', hub);
   document.head.append(presentation);
   presentNvidiaArticle(hero);
 }
