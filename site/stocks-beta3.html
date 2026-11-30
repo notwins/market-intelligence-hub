@@ -25,8 +25,10 @@
   <script defer src="stocks-beta3-comparison.js?v=20261127.usd1"></script>
   <script defer src="stocks-beta3-model.js?v=4"></script>
   <script defer src="stocks-beta3-usd.js?v=20261127.quarter-scale"></script>
-  <script defer src="stocks-beta3.js?v=20261127.nvda-history"></script>
+  <script defer src="stocks-beta3.js?v=20261130.filing-history"></script>
 <link rel="stylesheet" href="market-editions.css?v=1">
+<link rel="stylesheet" href="company-fundamentals.css?v=20261130.filing-history">
+<script defer src="company-fundamentals.js?v=20261130.filing-history"></script>
 </head>
 <body data-market="shares" data-edition="archive" class="filings-page">
   <a class="skip" href="#main">Skip to filing comparison</a>
@@ -125,6 +127,8 @@
               <label>Company column width <output for="company-width" id="company-width-value"></output><input id="company-width" type="range" min="115" max="260" step="5"></label>
               <button id="reset-layout" type="button">Reset layout</button></div></details></div>
           <div id="statement-groups"></div>
+          <label class="fund-history-listing">Company statement history <select id="filing-history-listing"></select></label>
+          <market-statement-history id="filing-history"></market-statement-history>
         </section>
         <section class="filing-section" id="checklist"><header class="block-heading"><h2>Fundamentals checklist</h2></header>
           <div class="check-result" id="check-result" aria-live="polite"></div>

@@ -240,3 +240,27 @@ market-fundamentals:empty { display: none; }
 }
 .fund-period-control button[aria-pressed="true"] { background: #e1f0ef; color: #124f4a; border-color: #7eb0aa; }
 .fund-period-control button:focus-visible { outline: 2px solid #1e5b84; outline-offset: 1px; }
+
+market-statement-history { display: block; min-width: 0; width: 100%; }
+.fund-history { margin: .65rem 0; border: 1px solid #c6d7e1; border-radius: .65rem; background: #fff; color: #183342; }
+.fund-history > summary { padding: .8rem 1rem; font-weight: 750; font-size: 1rem; cursor: pointer; }
+.fund-history[open] > summary { border-bottom: 1px solid #dce7ee; }
+.fund-history-body { padding: .8rem; min-width: 0; }
+.fund-history-tools, .fund-history-tabs { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .45rem; }
+.fund-history-tools label, .fund-history-search { display: grid; gap: .24rem; font-size: .875rem; font-weight: 650; }
+.fund-history button, .fund-history select, .fund-history input[type="search"] {
+  border: 1px solid #abc3d3; border-radius: .4rem; color: #183342; background: #fff; font: inherit;
+}
+.fund-history-tools button, .fund-history select, .fund-history input[type="search"] { padding: .48rem .55rem; min-height: 2.3rem; }
+.fund-history-tabs button { font-size: .875rem; font-weight: 650; cursor: pointer; }
+.fund-history-tabs button[aria-pressed="true"] { color: #fff; border-color: #264d64; background: #264d64; }
+.fund-history-search { max-width: 19rem; }
+.fund-history .fund-filing-date, .fund-history tfoot small { display: block; font-size: .75rem; font-weight: 500; }
+.fund-history tfoot td { white-space: normal; vertical-align: top; }
+.fund-history tfoot a { color: #175988; text-decoration: underline; }
+.fund-history .fund-table tbody .fund-display-unit { font-weight: 500; }
+.fund-history .fund-table td, .fund-history .fund-table thead th { font-variant-numeric: tabular-nums; }
+.fund-history .fund-table { --fund-label-width: clamp(145px, 40vw, 255px); }
+.fund-history .fund-table .fund-row-toggle { background: #f5faff; }
+.fund-history .fund-table .fund-row-toggle:hover { background: #e3eff5; }
+.fund-history-listing { display: inline-grid; gap: .25rem; margin-top: .75rem; font-size: .875rem; font-weight: 650; }
