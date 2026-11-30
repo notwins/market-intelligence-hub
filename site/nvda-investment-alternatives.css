@@ -79,3 +79,10 @@
 }
 .nv-alt-peer-cards .nv-alt-card { gap: 7px; }
 .nv-alt-peer-cards p { margin: 0; line-height: 1.48; }
+
+.nv-alt-report-series, #nv-peer-report-directory {
+  scroll-margin-top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px) + 15px);
+}
+.nv-alt-report-grid { align-items: stretch; }
+.nv-alt-report-grid .nv-alt-card { align-content: start; gap: 7px; }
+.nv-alt-report-grid .nv-alt-card p { margin: 0; line-height: 1.5; }
