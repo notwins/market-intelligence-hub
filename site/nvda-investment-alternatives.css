@@ -73,3 +73,9 @@
   .nv-alt-grid, .nv-alt-benchmark { grid-template-columns: minmax(0, 1fr); }
   .nv-alt-benchmark { gap: 15px; }
 }
+
+.nv-alt-peer-group {
+  scroll-margin-top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px) + 15px);
+}
+.nv-alt-peer-cards .nv-alt-card { gap: 7px; }
+.nv-alt-peer-cards p { margin: 0; line-height: 1.48; }
