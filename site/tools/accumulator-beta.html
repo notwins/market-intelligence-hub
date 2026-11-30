@@ -102,7 +102,7 @@
 #notes-and-terms h3{margin:1rem 0 .35rem}
 #marketStatus,#overviewTerms,#overviewHistoryNote,#saleBasis,#chartTerms,#graphSource,#chartNote,#historyStamp,#exitValue,#library .pricing-note,.quote-case p{font-size:.9375rem;color:var(--ink)}
 </style>
-<link rel="stylesheet" href="accumulator-beta.css?v=20261130-exit-returns">
+<link rel="stylesheet" href="accumulator-beta.css?v=20261130-exit-valuation">
 <link rel="stylesheet" href="accumulator-nvda-chart.css?v=20261127-sale-pnl">
 <link rel="stylesheet" href="../stocks-beta3-quarterly-charts.css?v=20261127.revenue-labels">
 <link rel="stylesheet" href="accumulator-beta-nvda-analysis.css?v=20261127-test-price">
@@ -194,8 +194,18 @@
 <div class="tableScroll beta-share-ledger" tabindex="0" aria-label="Monthly share purchases, sales and cumulative profit or loss"><table><thead><tr><th>Month / event</th><th>NVDA · USD</th><th>Shares bought</th><th>Total shares bought</th><th data-beta-column="shares-sold">Shares sold</th><th data-beta-column="sale-cash">Cash received from sales · USD</th><th data-beta-column="shares-held">Shares still held</th><th data-beta-column="4">Cash needed for shares · USD</th><th data-beta-column="5">Cash refunded · USD</th><th data-beta-column="6">Total value · USD</th><th data-beta-column="7">P&amp;L · USD</th></tr></thead><tbody id="overviewRows"></tbody></table></div>
 <div class="beta-sale-range">
 <h3 id="exit-price-pnl">What if you sell at a different price at exit?</h3>
-<div id="beta-sale-sensitivity" class="tableScroll" tabindex="0" aria-label="Alternative exit prices for shares held until exit"><table><thead><tr><th scope="col">NVDA sale price</th><th scope="col">Shares sold at exit</th><th scope="col">Market value at exit</th><th scope="col" id="beta-early-proceeds" hidden>Earlier sale proceeds</th><th scope="col">Share profit / loss</th><th scope="col">Cash refunded</th><th scope="col">Total value</th><th scope="col">Total P&amp;L</th><th scope="col" data-beta-column="share-return">Return on shares</th><th scope="col" data-beta-column="investment-return">Return on total invested</th></tr></thead><tbody id="saleRange"></tbody></table></div>
-<p class="small" id="sale-price-note">Select any figure for the calculation. Prices are shown to the nearest dollar and returns to the nearest whole percent.</p>
+<div id="beta-sale-sensitivity" class="tableScroll" tabindex="0" aria-label="Alternative exit prices for shares held until exit">
+<table><thead><tr>
+  <th scope="col">NVDA sale price</th><th scope="col">Shares sold at exit</th><th scope="col">Market value at exit</th>
+  <th scope="col" id="beta-early-proceeds" hidden>Earlier sale proceeds</th>
+  <th scope="col">Share profit / loss</th><th scope="col">Cash refunded</th><th scope="col">Total value</th><th scope="col">Total P&amp;L</th>
+  <th scope="col" data-beta-column="share-return">Return on shares</th><th scope="col" data-beta-column="investment-return">Return on total invested</th>
+  <th scope="col" data-beta-column="market-cap" data-exit-valuation="market-cap">Implied market cap</th>
+  <th scope="col" data-beta-column="pe" data-exit-valuation="pe">Trailing P/E</th>
+  <th scope="col" data-beta-column="pb" data-exit-valuation="pb">P/B</th>
+</tr></thead><tbody id="saleRange"></tbody></table></div>
+<p class="small" id="sale-price-note">Select any figure for the calculation. The table shows whole-dollar prices and whole-percent returns. Calculations use the exact prices.</p>
+<p class="small" id="sale-valuation-note">Implied valuations hold NVIDIA’s reported share count, trailing earnings and book value fixed across exit prices.</p>
 <p class="small" id="sale-target-status" role="status"></p>
 </div>
 </div>
@@ -356,7 +366,8 @@
 <script src="accumulator-benchmark.js?v=1"></script>
 <script src="accumulator-beta-model.js?v=20261126-ko"></script>
 <script src="accumulator-beta-ledger-workings.js?v=20261127-monthly-sales"></script>
-<script src="accumulator-beta-exit-sensitivity.js?v=20261130"></script>
+<script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
+<script src="accumulator-beta-exit-sensitivity.js?v=20261130-exit-valuation"></script>
 <script src="accumulator-beta.js?v=20261127-overview-pdf"></script>
 <script src="accumulator-beta-saved-setups.js?v=20261127-grouped-setups"></script>
 <script src="accumulator-beta-table-view.js?v=20261127-saved-setups"></script>
@@ -753,17 +764,8 @@ function renderSaleSensitivity(salePlan){
     {id:'closing-high',label:'52-week closing high',date:highDate,price:highClose}
   ];
   if(bosTarget) references.push({id:'bos-target',label:'BOS price target',date:bosTarget.date,price:bosTarget.value});
-  const step=nvdaChart.niceStep(Math.max(5,exit.price/2));
-  const centre=Math.round(exit.price/step)*step;
-  const prices=new Set([0]);
-  for(let i=-3;i<=3;i++) prices.add(Math.max(0,centre+i*step));
-  for(const {price} of references){
-    const rounded=Math.round(price);
-    if(rounded!==0||price===0) prices.delete(rounded);
-  }
-  const outcomes=[...Array.from(prices,price=>({price})),...references].sort((a,b)=>a.price-b.price);
   window.AccumulatorBetaExitSensitivity.render(el('saleRange'),{
-    simulation:sim, salePlan, outcomes, spot, quote:chosen(), bosSource:bosTarget?.source
+    simulation:sim, salePlan, references, spot, quote:chosen(), bosTarget:bosTarget?.value, bosSource:bosTarget?.source
   });
 }
 function updateStress(value,force=false){
@@ -1122,7 +1124,6 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-guide.js?v=20261124" defer></script>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
 <script src="accumulator-beta-report.js?v=20261126-ko" defer></script>
-<script src="accumulator-nvda-financial-data.js?v=20261126-earnings" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>
 <script src="accumulator-beta-stress-fundamentals.js?v=20261127-ratio-colours" defer></script>
@@ -1134,7 +1135,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../stocks-beta3-quarterly-charts.js?v=20261127.revenue-labels" defer></script>
 <script src="accumulator-beta-nvda-analysis.js?v=20261127-test-price" defer></script>
 <script src="accumulator-beta-pdf-graphics.js?v=20261130-scenario" defer></script>
-<script src="accumulator-client-sheet.js?v=20261130-exit-returns" defer></script>
+<script src="accumulator-client-sheet.js?v=20261130-exit-valuation" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">
     <h2 id="beta-setups-title">Saved setups</h2>

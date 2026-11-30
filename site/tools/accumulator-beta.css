@@ -49,9 +49,41 @@
 #overview .beta-sale-range { margin-top: 12px; }
 #overview :is(.beta-sale-range, .delivery-sales, .beta-exit-summary) h3 { margin-top: 0; }
 
-#overview #beta-sale-sensitivity table { min-width: 54rem; }
-#overview #beta-sale-sensitivity thead th { white-space: normal; line-height: 1.2; }
-#overview #saleRange th { white-space: nowrap; }
+#overview #beta-sale-sensitivity table { min-width: 68rem; }
+#overview #beta-sale-sensitivity thead th { white-space: normal; line-height: 1.2; z-index: 1; }
+#overview #saleRange th { position: static; white-space: nowrap; }
+#overview #sale-valuation-note { margin-top: .3rem; }
+@media (max-width: 700px) {
+  #overview #beta-sale-sensitivity { max-height: 48svh; }
+}
+
+.beta-sale-range [data-exit-valuation="market-cap"],
+.cmp-calculation-figures [data-tone="market-cap"] {
+  --valuation-ink: #095c62;
+  --valuation-fill: #e9f6f5;
+  --valuation-head: #d5ecec;
+}
+.beta-sale-range [data-exit-valuation="pe"],
+.cmp-calculation-figures [data-tone="pe"] {
+  --valuation-ink: #5a3877;
+  --valuation-fill: #f4edfa;
+  --valuation-head: #eadef4;
+}
+.beta-sale-range [data-exit-valuation="pb"],
+.cmp-calculation-figures [data-tone="pb"] {
+  --valuation-ink: #744b1c;
+  --valuation-fill: #fdf3e3;
+  --valuation-head: #f6e7ca;
+}
+#overview #beta-sale-sensitivity [data-exit-valuation] {
+  background: var(--valuation-fill);
+  color: var(--valuation-ink);
+  font-weight: 700;
+}
+#overview #beta-sale-sensitivity th[data-exit-valuation] { background: var(--valuation-head); }
+#overview #beta-sale-sensitivity [data-exit-valuation] button.exit-figure:hover {
+  background: var(--valuation-head);
+}
 #overview #saleRange button.exit-figure {
   display: inline-block;
   min-width: 0;
@@ -80,7 +112,7 @@
 .cmp-calculation-figures #cmp-calculation-title { color: var(--beta-deep); }
 .cmp-calculation-figures #cmp-calculation-result {
   margin: 0 0 .85rem;
-  color: var(--beta-deep);
+  color: var(--valuation-ink, var(--beta-deep));
   font-size: 1.75rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
