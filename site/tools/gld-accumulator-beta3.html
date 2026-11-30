@@ -151,7 +151,7 @@
 <div id="overview-scenario" hidden>
 <div class="legend"><span class="hist">Historical GLD close</span><span class="path">Simulated GLD · drag a monthly dot</span><span class="strike">Strike</span><span class="ko">Knock-out</span><span class="after-ko" id="overviewAfterKo" hidden>After KO · purchases ended</span><span class="nvda-target-key" data-nvda-legend="sma50" hidden>50-day average</span><span class="nvda-earnings-key" data-nvda-legend="sma200" hidden>200-day average</span></div>
 <div class="beta-chart-capital">
-<div class="chartFrame"><div class="axis" id="overviewAxis" aria-hidden="true"></div><div id="overviewScroll" tabindex="0" aria-label="Historical and simulated GLD prices. Scroll horizontally to explore." aria-describedby="overviewHistoryNote"><div id="overviewPlot"></div></div></div>
+<div class="chartFrame"><div class="axis" id="overviewAxis" aria-hidden="true"></div><div id="overviewScroll" tabindex="0" aria-label="Historical and simulated GLD prices" aria-describedby="overviewScrollHint"><div id="overviewPlot"></div></div></div>
 <aside class="monthly-cash" aria-labelledby="monthly-cash-title">
   <h3 id="monthly-cash-title">Where capital goes</h3>
   <div class="monthly-cash-bar" aria-hidden="true"><span></span><span></span></div>
@@ -161,6 +161,11 @@
   </dl>
   <div id="monthly-cash-tranches" class="monthly-cash-tranches"></div>
 </aside>
+</div>
+<div class="inline jump" id="overviewChartJumps" aria-label="Jump along the GLD overview chart" role="group">
+<span id="overviewScrollHint">Scroll left for five years of daily GLD closes.</span>
+<button type="button" id="overviewHistoryJump">Oldest prices</button>
+<button type="button" id="overviewRecentJump">Recent prices &amp; simulation</button>
 </div>
 <p class="beta-ko-summary" id="overviewKoSummary" role="status" hidden></p>
 <p class="small" data-nvda-overlay-status role="status" hidden></p>
@@ -205,7 +210,7 @@
 <section class="panel" id="accumulator-guide" aria-label="Step-by-step guide"><details><summary>Step-by-step guide</summary><ol><li>Check the dated GLD close and enter your target budget.</li><li>Choose strikes to compare. Check the length of the note, its knock-out price, and its minimum purchase period.</li><li>Load a scenario or drag a monthly price dot. Watch how many shares you buy and how much cash is refunded.</li><li>Open the workings for any payout or download the scenario PDF.</li></ol></details></section>
 <div id="sim" hidden>
 <section class="panel chartpanel" aria-labelledby="chartTitle"><div class="heading"><div><h2 id="chartTitle" tabindex="-1">Price path &amp; share purchases</h2><p>Drag a monthly dot above the knock-out line to see when purchases stop. Pull it below strike to see what buying at the fixed price costs during a fall.</p><p id="chartTerms" class="small"></p><p id="graphSource" class="small" role="status"></p></div></div>
-<div class="chart-tools"><label>GLD history<select id="years"><option value="0">Hide history</option><option value="1" selected>1 year</option><option value="3">3 years</option><option value="5">5 years</option><option value="10">10 years</option><option value="20">20 years</option></select></label><label class="check"><input type="checkbox" id="band" checked>Show 80% probability cone</label><span id="historyStamp" class="small"></span></div>
+<div class="chart-tools"><label>GLD history<select id="years"><option value="0">Hide history</option><option value="1">1 year</option><option value="3">3 years</option><option value="5" selected>5 years</option><option value="10">10 years</option><option value="20">20 years</option></select></label><label class="check"><input type="checkbox" id="band" checked>Show 80% probability cone</label><span id="historyStamp" class="small"></span></div>
 <div class="nvda-overlay-controls" role="group" aria-label="GLD chart overlays">
 <label class="check"><input type="checkbox" data-nvda-overlay="sma50">50-day moving average</label>
 <label class="check"><input type="checkbox" data-nvda-overlay="sma200">200-day moving average</label>
@@ -270,7 +275,7 @@
 </main>
 <script src="gld-beta3-market.js?v=20261130.beta3"></script>
 <script src="accumulator-format.js?v=2"></script>
-<script src="accumulator-nvda-chart.js?v=20261127-sale-pnl"></script>
+<script src="accumulator-nvda-chart.js?v=20261130-chart-scale"></script>
 <script src="accumulator-benchmark.js?v=1"></script>
 <script src="accumulator-beta-model.js?v=20261126-ko"></script>
 <script src="accumulator-beta-ledger-workings.js?v=20261130.beta3"></script>
@@ -346,7 +351,7 @@ const chosen=()=>A.quotes.find(q=>q.id===el('quote').value);
 const market=A.history([],dailyCloses), origin='Gold History daily close';
 let stressContext=null,usingDatedSpot=true,previousInputs='';
 const chartScales=new Map();
-let drag=null;
+let drag=null, recentOverviewX=0;
 window.AccumulatorMarket={getState:()=>({...market,source:origin}),getStressContext:()=>stressContext,getBosArchive:()=>Promise.resolve(null)};
 let ratios=A.scenarios[0].prices.slice(), preset='recover', month=1, spot,capital;
 let simulation=null,tradeX=0,unit=60,dailyOverride=null,comparisonPath=null,sourceNotice='',scenarioResults=[];
@@ -646,7 +651,7 @@ function updateSaleRange(salePlan){
   el('valuation').textContent='Exit sale: '+fmt.shares(remainingShares)+' shares × '+exact(exit.price)+' = '+exact(remainingValueCents/100)+
     '. Total exit value including cash refunded'+(soldShares?' and early sale proceeds':'')+' is '+exact(exitValueCents/100)+'.';
   el('exitValue').textContent='Exit P&L is '+exact(pnlCents/100)+' after deducting the payment of '+exact(sim.payment)+'.';
-  const step=niceStep(Math.max(5,exit.price/2));
+  const step=nvdaChart.niceStep(Math.max(5,exit.price/2));
   const centre=Math.round(exit.price/step)*step;
   const prices=new Set([0,Math.round(exit.price), Math.round(sim.strike)]);
   for(let i=-3;i<=3;i++) prices.add(Math.max(0,centre+i*step));
@@ -710,10 +715,6 @@ function renderScenarios(q){
   const downsidePath=[{month:0,price:spot},...m.rows.filter(row=>row.day<e.day).map(({month,price})=>({month,price})),{month:exitMonth,price:e.price}];
   updateStress({quoteId:q.id,product:q.product,spot,referenceMode:usingDatedSpot?'dated':'manual',payment:m.payment,exitPrice:e.price,exitShares:e.shares,refund:e.refunded,exitValue:e.value,pnl:e.profit,tenor:q.months,knockOutDay:m.koDay,knockOutPrice:m.ko,downsidePath});
 }
-function niceStep(max){
-  const raw=Math.max(1,max/5),power=10**Math.floor(Math.log10(raw));
-  return ([1,2,5,10].find(x=>x*power>=raw)||10)*power;
-}
 function drawChart(){
   if(!simulation)return;
   const {koDay,exit}=simulation;
@@ -730,10 +731,12 @@ function drawChart(){
 function drawPriceChart(compact){
   const months=simulation.rows.length;
   const plot=el(compact?'overviewPlot':'plot');
-  const plotWidth=plot.parentElement.clientWidth;
-  const {prices,earnings,calls}=nvdaContext.enabled;
+  const scroll=plot.parentElement;
+  const plotWidth=scroll.clientWidth;
+  const keepRecent=compact&&(recentOverviewX===0||Math.abs(scroll.scrollLeft-recentOverviewX)<=1);
+  const {prices,sma50,sma200}=nvdaContext.enabled;
   const pricesVisible=!compact||prices;
-  const historyYears=compact?Number(prices||earnings||calls):Number(el('years').value);
+  const historyYears=compact?(prices||sma50||sma200?5:0):Number(el('years').value);
   const last=market.latest,haveCone=Number.isFinite(market.vol);
   const cutoff=new Date(nvdaChart.day(last[0]));
   cutoff.setUTCFullYear(cutoff.getUTCFullYear()-historyYears);
@@ -746,23 +749,22 @@ function drawPriceChart(compact){
   el('band').disabled=!haveCone;
   const show=!compact&&el('band').checked&&haveCone;
   if(!compact)el('bandLegend').hidden=!show;
-  const rows=simulation.rows,values=[spot,simulation.ko,...simulation.daily,...priceHistory.map(p=>p[1])];
-  if(show)values.push(A.cone(spot,market.vol,months)[1]);
+  const rows=simulation.rows,values=[spot,simulation.strike,simulation.ko,...simulation.daily,...priceHistory.map(p=>p[1])];
+  if(show)values.push(...A.cone(spot,market.vol,months));
   for(const average of events.averages)values.push(...average.points.map(point=>point[1]));
-  const maximum=Math.max(...values);
-  const lockedScale=drag?.plot===plot?drag.scale:null;
-  const step=lockedScale?.step||niceStep(maximum),top=lockedScale?.top||Math.ceil(maximum*1.06/step)*step;
+  const {bottom,top,step}=nvdaChart.priceScale(values,drag?.plot===plot?drag.scale:null);
   const markerRows=Number(Boolean(events.earnings.length))+Number(Boolean(events.house.length));
   const chartHeight=compact?350:289;
-  const H=chartHeight+19*markerRows,yt=29,yb=chartHeight-43,y=v=>yb-(yb-yt)*v/top;
-  chartScales.set(plot,{step,top,heightRatio:(yb-yt)/H});
+  const H=chartHeight+19*markerRows,yt=29,yb=chartHeight-43,y=v=>yb-(yb-yt)*(v-bottom)/(top-bottom);
+  chartScales.set(plot,{bottom,top,step,heightRatio:(yb-yt)/H});
   const historyWidth=Math.max(142,Math.min(260,plotWidth*.23));
   const hSpacing=history.length<=13?21:history.length<=61?13:9;
-  const hp=18,historyEnd=first?hp+(compact?historyWidth:Math.max(1,history.length-1)*hSpacing):0;
+  const hp=18,historyEnd=first?hp+(compact?historyWidth*historyYears:Math.max(1,history.length-1)*hSpacing):0;
   const startX=first?historyEnd+(compact?32:55):28;
+  const recentX=compact&&first?historyWidth*(historyYears-1):0;
   const dateStart=nvdaChart.day(first),dateEnd=nvdaChart.day(last[0]);
   const hx=date=>hp+(nvdaChart.day(date)-dateStart)/(dateEnd-dateStart||1)*(historyEnd-hp);
-  const spacing=Math.max(compact?44:65,(plotWidth-startX-46)/months);
+  const spacing=Math.max(compact?44:65,(plotWidth-(startX-recentX)-46)/months);
   if(!compact){tradeX=startX;unit=spacing;}
   const sx=i=>startX+i*spacing,w=Math.ceil(sx(months)+46);
   const attrs=(x)=>Number(x).toFixed(2);
@@ -778,7 +780,7 @@ function drawPriceChart(compact){
   const points=arr=>arr.map(p=>p.map(attrs).join(',')).join(' ');
   const poly=(arr,color,width,dash='')=>'<polyline points="'+points(arr)+'" fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
   let grid='',axis=label(43,15,'USD','text-anchor="end" font-weight="700" fill="#536975" font-size="13"');
-  for(let v=0;v<=top;v+=step){
+  for(let v=bottom;v<=top;v+=step){
     grid+=line(0,y(v),w,y(v),'#d9e4e6');
     axis+=label(44,y(v)+4,count.format(v),'text-anchor="end" font-size="14" fill="#4d6570"');
   }
@@ -854,6 +856,9 @@ function drawPriceChart(compact){
   });
   plot.innerHTML='<svg width="'+w+'" height="'+H+'" aria-label="GLD prices, simulated price path and share purchases'+(afterKo?'. Shaded after knock-out on trading day '+simulation.koDay:'')+'">'+svg+'</svg>';
   if(compact){
+    el('overviewChartJumps').hidden=!first;
+    if(recentX!==recentOverviewX&&(!first||keepRecent)) scroll.scrollLeft=recentX;
+    recentOverviewX=recentX;
     el('overviewHistoryNote').textContent=(priceHistory.length?'Historical GLD closes through '+last[0]+' ('+origin+'). ':'')+'The simulation starts at '+exact(spot)+'.';
     return;
   }
@@ -900,6 +905,8 @@ el('dayForm').addEventListener('submit',e=>{
 el('clearDay').addEventListener('click',()=>{dailyOverride=null;render();});
 el('month').addEventListener('change',()=>selectMonth(Number(el('month').value)));
 el('editForm').addEventListener('submit',e=>{e.preventDefault();editPrice(el('price').valueAsNumber);});
+el('overviewHistoryJump').addEventListener('click',()=>{el('overviewScroll').scrollLeft=0;});
+el('overviewRecentJump').addEventListener('click',()=>{el('overviewScroll').scrollLeft=recentOverviewX;});
 el('years').addEventListener('change',()=>{drawChart();jump(Number(el('years').value)?'history':'start');});
 el('band').addEventListener('change',drawChart);
 document.addEventListener('click',e=>{
@@ -956,7 +963,7 @@ plot.addEventListener('pointerdown',event=>{
   selectMonth(index);
 });
 function dragPrice(y){
-  const price=drag.startPrice+(drag.startY-y)*drag.scale.top/drag.pixels;
+  const price=drag.startPrice+(drag.startY-y)*(drag.scale.top-drag.scale.bottom)/drag.pixels;
   return Math.max(0,Math.min(1000000,drag.scale.top,Math.round(price*100)/100));
 }
 function updateDrag(){
