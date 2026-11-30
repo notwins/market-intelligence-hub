@@ -211,7 +211,7 @@
 </div>
 </section>
 <section class="panel" id="library" aria-labelledby="pricingTitle">
-<div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p><strong id="quote-dates">Indicative quotes</strong></p><p>A lower strike buys shares more cheaply. The guarantee sets your minimum purchases even if the note ends early. Compare that commitment alongside the discount. Your invested capital is at risk.</p></div></div>
+<div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p><strong id="quote-dates">Indicative quotes</strong></p><p>A lower strike buys shares more cheaply. The guarantee sets your minimum purchases even if the note ends early. Compare that commitment alongside the discount. Your invested capital is at risk.</p><p>Click a selected strike again to remove it from the comparison.</p></div></div>
 <div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
 <div class="quote-grids">
 <section class="quote-issuer sn" aria-labelledby="snTitle"><h3 id="snTitle">JPM SN · Structured note</h3><p class="pricing-note">Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7</p><div id="snQuotes"></div><div id="quotesTable"></div></section>
@@ -566,7 +566,7 @@ const defaultQuoteId='sn-9-120-1';
 const cash=fmt.money, signedCash=fmt.returnMoney;
 function strikeButton(id,strike,description){
   const name=description+' at '+fmt.quote(strike)+' strike';
-  return '<button type="button" class="strike-button" data-quote="'+id+'" data-name="'+name+'" aria-pressed="false" aria-label="Add '+name+' to comparison">'+fmt.quote(strike)+'</button>';
+  return '<button type="button" class="strike-button" data-quote="'+id+'" aria-pressed="false" aria-label="Compare '+name+'">'+fmt.quote(strike)+'</button>';
 }
 function tenorTable(table, months, rows, guarantees=table.guarantees, earlier=false){
   const days=rows[0].days;
@@ -611,9 +611,7 @@ document.addEventListener('accumulator:selection',event=>{
   if(!Array.isArray(ids))return;
   compared=new Set(ids);
   document.querySelectorAll('#library [data-quote]').forEach(button=>{
-    const added=compared.has(button.dataset.quote);
-    button.setAttribute('aria-pressed',String(added));
-    button.setAttribute('aria-label',added ? button.dataset.name+' is in the comparison. Load this graph.' : 'Add '+button.dataset.name+' to comparison');
+    button.setAttribute('aria-pressed',String(compared.has(button.dataset.quote)));
   });
   el('pricingStatus').textContent=compared.size+' selected';
 });
@@ -1019,12 +1017,14 @@ document.addEventListener('click',e=>{
   const node=e.target.closest('[data-scenario],[data-quote],[data-edit],[data-month],[data-price],[data-jump]');
   if(!node)return;
   if(node.dataset.quote){
-    const id=node.dataset.quote, already=compared.has(id);
+    const id=node.dataset.quote;
+    if(compared.has(id)){
+      document.dispatchEvent(new CustomEvent('accumulator:remove-quote',{detail:{quoteId:id}}));
+      return;
+    }
     el('quote').value=id;leaveComparison();dailyOverride=null;sourceNotice='';
     render();
     document.dispatchEvent(new CustomEvent('accumulator:add-quote',{detail:{quoteId:id}}));
-    const q=chosen();
-    el('pricingStatus').textContent=q.product+' '+fmt.quote(q.strike)+(already?' already selected':' added')+' · '+compared.size+' selected';
     if(simulation) jump('start');
   }else if(node.dataset.scenario){
     assignScenario(node.dataset.scenario);
@@ -1120,7 +1120,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
   const lib=document.createElement('script');lib.src='../share-prices.js';lib.setAttribute('data-price-render-only','');lib.onload=refreshHistory;document.head.append(lib);
 }
 </script>
-<script src="accumulator-beta-comparison.js?v=20261130-exit-returns"></script>
+<script src="accumulator-beta-comparison.js?v=20261130-quote-toggle"></script>
 <script src="accumulator-guide.js?v=20261124" defer></script>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
 <script src="accumulator-beta-report.js?v=20261126-ko" defer></script>
