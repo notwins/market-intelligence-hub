@@ -261,8 +261,15 @@
     padding-inline: 6px;
   }
   .nv-alt-slide-copy { display: contents; }
-  .nv-alt-slide-icon { width: 21px; height: 20px; font-size: .93rem; }
-  .nv-alt-slide-label { grid-row: 1; font-size: .72rem; }
+  .nv-alt-slide-icon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 21px;
+    height: 20px;
+    font-size: .93rem;
+  }
+  .nv-alt-slide-label { grid-column: 2; grid-row: 1; font-size: .72rem; }
+  .nv-alt-slide-button:last-child .nv-alt-slide-label { grid-column: 1; }
   .nv-alt-slide-copy > .nv-alt-slide-title {
     grid-column: 1 / -1;
     grid-row: 2;
