@@ -112,7 +112,7 @@
     background: #f3f8eb;
     outline: 2px solid var(--nv-green);
     outline-offset: -2px;
-    scroll-margin-top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px) + var(--nv-fin-focus-controls-height, 0px) + 1.25rem);
+    scroll-margin-top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px) + var(--nv-fin-focus-controls-height, 0px) + 2.25rem);
     scroll-margin-bottom: calc(var(--hub-primary-bottom, 0px) + .75rem);
   }
 }
