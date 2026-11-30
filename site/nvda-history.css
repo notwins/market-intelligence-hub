@@ -40,10 +40,11 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-hero-links > .nv-primary { background: #233f2d; color: #fff; padding: 13px 15px; text-decoration: none; border-radius: 7px; }
 .nv-primary:hover { background: #365c39; }
 .nv-pdf-sections {
+  --nv-pdf-padding: clamp(1rem, 4vw, 1.75rem);
   box-sizing: border-box;
   width: min(34rem, calc(100% - 2rem));
   max-height: calc(100% - 2rem);
-  padding: clamp(1rem, 4vw, 1.75rem);
+  padding: var(--nv-pdf-padding);
   color: var(--nv-ink);
   background: var(--nv-white);
   border: 1px solid var(--nv-line);
@@ -51,14 +52,22 @@ body.nvda-history-page .nv-main > section[id] {
   box-shadow: 0 16px 64px #17251c35;
 }
 .nv-pdf-sections::backdrop { background: #17251c88; }
+.nv-pdf-sections form {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - 2rem - 2 * var(--nv-pdf-padding) - 2px);
+}
 .nv-pdf-sections h2 { margin: 0; font: 620 1.9rem/1.1 var(--nv-serif); }
 .nv-pdf-sections p { margin: .45rem 0 1rem; color: var(--nv-muted); }
+.nv-pdf-options { overflow-y: auto; }
 .nv-pdf-sections fieldset { margin: 0 0 .8rem; padding: .3rem .75rem; border: 1px solid var(--nv-line); border-radius: 8px; }
+.nv-pdf-sections fieldset:last-child { margin-bottom: 0; }
 .nv-pdf-sections legend { color: var(--nv-green); font-weight: 720; }
 .nv-pdf-sections label { display: flex; align-items: center; gap: .65rem; padding: .25rem 0; cursor: pointer; }
 .nv-pdf-sections input { flex: none; width: 1rem; height: 1rem; margin: 0; accent-color: var(--nv-green); }
 .nv-pdf-sections :is(input, button):focus-visible { outline: 2px solid #4c7c35; outline-offset: 3px; }
 .nv-pdf-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .65rem; margin-top: 1.15rem; }
+.nv-pdf-actions button { min-height: 2.75rem; }
 .nv-pdf-actions button[type="submit"] { color: #fff; background: var(--nv-green); border-color: var(--nv-green); }
 .nv-pdf-actions button:disabled { opacity: .55; cursor: default; }
 .nv-hero-image { margin: 0; overflow: hidden; background: #18221a; border-radius: 15px; box-shadow: 0 14px 48px #17251c22; position: relative; }

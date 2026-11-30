@@ -7,7 +7,7 @@
 <title>NVIDIA Historical · Market Intel Shares</title>
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
-<link rel="stylesheet" href="nvda-history.css?v=20261130.pdf-sections">
+<link rel="stylesheet" href="nvda-history.css?v=20261130.pdf-sections2">
 <link rel="stylesheet" href="nvda-financial-focus.css?v=5">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=4">
@@ -56,22 +56,24 @@
   <form id="nv-pdf-form">
     <h2 id="nv-pdf-title">Choose PDF sections</h2>
     <p id="nv-pdf-description">Select what to include in the A4 portrait PDF.</p>
-    <fieldset>
-      <legend>Report sections</legend>
-      <label><input type="checkbox" name="section" value="financials" checked> NVIDIA financial history</label>
-      <label><input type="checkbox" name="section" value="peers" checked> Peer financials and valuation overview</label>
-      <label><input type="checkbox" name="section" value="rankings" checked> Financial peer rankings</label>
-      <label><input type="checkbox" name="section" value="market" checked> Market history</label>
-      <label><input type="checkbox" name="section" value="credit" checked> Credit and liquidity</label>
-      <label><input type="checkbox" name="section" value="sources" checked> Sources and methodology</label>
-    </fieldset>
-    <fieldset>
-      <legend>Additional detail</legend>
-      <label><input type="checkbox" name="section" value="income"> Peer income statement comparisons</label>
-      <label><input type="checkbox" name="section" value="balance"> Peer balance sheet comparisons</label>
-      <label><input type="checkbox" name="section" value="cash"> Peer cash flow comparisons</label>
-      <label><input type="checkbox" name="section" value="simulation"> Simulated price rankings</label>
-    </fieldset>
+    <div class="nv-pdf-options">
+      <fieldset>
+        <legend>Report sections</legend>
+        <label><input type="checkbox" name="section" value="financials" checked> NVIDIA financial history</label>
+        <label><input type="checkbox" name="section" value="peers" checked> Peer financials and valuation overview</label>
+        <label><input type="checkbox" name="section" value="rankings" checked> Financial peer rankings</label>
+        <label><input type="checkbox" name="section" value="market" checked> Market history</label>
+        <label><input type="checkbox" name="section" value="credit" checked> Credit and liquidity</label>
+        <label><input type="checkbox" name="section" value="sources" checked> Sources and methodology</label>
+      </fieldset>
+      <fieldset>
+        <legend>Additional detail</legend>
+        <label><input type="checkbox" name="section" value="income"> Peer income statement comparisons</label>
+        <label><input type="checkbox" name="section" value="balance"> Peer balance sheet comparisons</label>
+        <label><input type="checkbox" name="section" value="cash"> Peer cash flow comparisons</label>
+        <label><input type="checkbox" name="section" value="simulation"> Simulated price rankings</label>
+      </fieldset>
+    </div>
     <div class="nv-pdf-actions">
       <button type="button" class="nv-layout-button" id="nv-pdf-cancel">Cancel</button>
       <button type="submit" class="nv-layout-button">Download PDF</button>
