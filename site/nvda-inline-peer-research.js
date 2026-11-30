@@ -243,7 +243,10 @@
       "body.nv-embed-focused .nv-embed-selected { min-width:0!important; max-width:100%!important; }",
     ];
     style.textContent = code.join("\n");
-    doc.head.append(style);
+    const fonts = doc.createElement("link");
+    fonts.rel = "stylesheet";
+    fonts.href = new URL("nvda-presentation.css?v=1", location.href).href;
+    doc.head.append(fonts, style);
     const selected = active.fragment && findSection(doc, active.fragment);
     if (selected) {
       selected.classList.add("nv-embed-selected");
@@ -270,6 +273,7 @@
     setMode(!selected || active.full);
     switchView.hidden = !selected;
     status.textContent = "";
+    body.dispatchEvent(new Event("nvda-report-ready", { bubbles: true }));
     doc.addEventListener("click", event => {
       const link = event.target.closest?.("a[href]");
       if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.hasAttribute("download")) return;

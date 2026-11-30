@@ -124,7 +124,7 @@ import('./research-editorial-gallery.js?v=4');
 import('./research-quick-preview.js?v=2').then(module=>module.libraryQuickPreviews()).catch(()=>{});
 const thoughtsFeed=thoughts.querySelector('[data-thoughts-feed]');
 let isPeerThoughtEdition;
-import('./nvda-peer-research.js?v=1').then(module=>{
+import('./nvda-peer-research.js?v=2').then(module=>{
  module.mountPeerGroups(thoughts.querySelector('[data-thoughts-nvda]'));
  isPeerThoughtEdition=module.isPeerThoughtEdition;
  renderThoughts(window.MIH_RESEARCH_FEED);

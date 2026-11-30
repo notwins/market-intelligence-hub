@@ -1,0 +1,127 @@
+/* Locally hosted fonts keep the live dashboard and its reports on the same type system. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("assets/desk/dm-sans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("assets/desk/stix-two-text.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+body.nvda-history-page .nv-main {
+  --nv-paper: #f5f6ee;
+  --nv-white: #fffefa;
+  --nv-sage: #e6eee0;
+  --nv-muted: #3e5548;
+  --nv-line: #d2ddd0;
+  --nv-green: #20553a;
+  background: var(--nv-paper);
+}
+.nv-main .nv-hero {
+  --nv-hero-ink: #f6f8f0;
+  --nv-hero-muted: #d2e3d6;
+  --nv-hero-accent: #d1f293;
+  border-bottom: 1px solid #324f41;
+  color: var(--nv-hero-ink);
+  background:
+    radial-gradient(ellipse at 76% 42%, #2c5843 0, transparent 52%),
+    linear-gradient(118deg, #101d17, #142920 82%);
+}
+.nv-main .nv-hero :is(.nv-crumb, .nv-crumb [aria-current], .nv-hero-copy > p, .nv-hero-foot) {
+  color: var(--nv-hero-muted);
+}
+.nv-main .nv-hero :is(.nv-crumb a, .nv-hero-foot a, .nv-hero-links > a) { color: var(--nv-hero-ink); }
+.nv-main .nv-hero h1 {
+  color: var(--nv-hero-ink);
+  font-weight: 540;
+  letter-spacing: -.067em;
+}
+.nv-main .nv-hero h1 em { color: var(--nv-hero-accent); letter-spacing: -.065em; }
+.nv-main .nv-hero :is(.nv-brand, .nv-hero-foot) i { background: var(--nv-hero-accent); }
+.nv-main .nv-hero .nv-hero-foot { border-color: #567364; }
+.nv-main .nv-hero .nv-hero-links > a.nv-primary {
+  color: #14291c;
+  background: var(--nv-hero-accent);
+}
+.nv-main .nv-hero .nv-hero-links > a.nv-primary:hover { background: #e2f8b8; }
+.nv-main .nv-hero .nv-hero-image {
+  border: 1px solid #709276;
+  box-shadow: 0 20px 52px #07130ba8, 0 0 46px #add07a20;
+}
+.nv-main .nv-hero :is(a, button, input):focus-visible { outline-color: #d1f293; }
+.nv-stage-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.nv-stage-settings[hidden] { display: none; }
+.nv-stage-settings input { width: 1rem; height: 1rem; margin: 0; accent-color: #c5ec88; }
+.nv-stage-settings input:disabled { cursor: default; }
+
+.nv-main .nv-section h2 { font-weight: 555; letter-spacing: -.054em; }
+.nv-main .nv-alt-group {
+  --nv-alt-band-fill: #e6eee0;
+  --nv-alt-accent: #668763;
+  border-color: var(--nv-line);
+  border-inline-start-color: var(--nv-alt-accent);
+}
+.nv-main .nv-alt-group:nth-of-type(even) {
+  --nv-alt-band-fill: #eef0e5;
+  --nv-alt-accent: #7a8058;
+}
+.nv-main .nv-alt-group:is(.is-active, :target) { border-inline-start-color: var(--nv-green); }
+.nv-main .nv-alt-band .nv-peer-group-title {
+  font-size: clamp(1.75rem, 3.3vw, 2.8rem);
+  font-weight: 625;
+  text-wrap: balance;
+}
+
+html.nv-peer-article:not(.dark) body:not(.dark) .nv-peer-article-hero {
+  background: linear-gradient(124deg, #e1eddd, #f2f6ea);
+  border-block-start-color: #6e9467;
+  box-shadow: inset 0 3px #6e9467;
+}
+.nv-peer-article .nv-peer-article-title {
+  font-weight: 600;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.nv-peer-article :is(main, body > header) :is(h2, h3) {
+  font-family: var(--peer-serif);
+  letter-spacing: -.021em;
+}
+.nv-peer-article main { font-family: var(--peer-sans); }
+
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .nv-stage-enabled .nv-jump::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 3px;
+      background: linear-gradient(90deg, #287351, #72a73b, #427851);
+      transform-origin: left;
+      animation: nv-reading-progress linear both;
+      animation-timeline: scroll(root);
+      pointer-events: none;
+    }
+  }
+}
+@keyframes nv-reading-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media print {
+  .nv-stage-settings { display: none; }
+  .nv-main .nv-hero { background: #fff; color: #171f1a; }
+  .nv-main .nv-hero :is(.nv-crumb, .nv-crumb a, .nv-crumb [aria-current], h1, h1 em, .nv-hero-copy > p, .nv-hero-foot, .nv-hero-foot a) {
+    color: #171f1a;
+  }
+}

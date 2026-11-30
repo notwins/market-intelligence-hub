@@ -206,8 +206,6 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-foot { background: #18271e; color: #e7efe4; }
 .nv-foot .nv-shell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 22px; }
 .nv-foot a { color: inherit; font-size: .86rem; }
-.nv-motion .nv-reveal { opacity: 0; transform: translateY(16px); transition: opacity .48s ease, transform .48s cubic-bezier(.24,.55,.3,1); }
-.nv-motion .nv-reveal.nv-seen, .nv-motion .nv-reveal:focus-within { opacity: 1; transform: none; }
 @media (max-width: 850px) {
   .nv-shell { width: min(100% - 48px, 1280px); }
   .nv-hero-grid { column-gap: 24px; }
@@ -244,7 +242,6 @@ body.nvda-history-page .nv-main > section[id] {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .nv-motion .nv-reveal { opacity: 1; transform: none; transition: none; }
 }
 
 .nv-fin-history-toolbar {
