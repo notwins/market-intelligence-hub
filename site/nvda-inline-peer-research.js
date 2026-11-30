@@ -116,13 +116,11 @@
     observer?.disconnect();
     active?.link.removeAttribute("aria-current");
     const frame = node("iframe", "", "nv-inline-frame");
-    if (active?.group === group && active.index !== index) {
-      frame.style.setProperty("--nv-reader-offset", (index > active.index ? 24 : -24) + "px");
-    }
     frame.title = link.textContent.trim();
     const fragment = source.hash.slice(1);
     source.hash = "";
-    active = { group, index, link, frame, source, fragment, full: !fragment };
+    const direction = active?.group === group ? Math.sign(index - active.index) : 0;
+    active = { group, index, link, frame, source, fragment, direction, full: !fragment };
     reader.id = hash.slice(1);
     if (reader.parentElement !== entry.host) entry.host.querySelector(".nv-alt-topic-rail").closest(".nv-alt-rail-frame").after(reader);
     link.setAttribute("aria-current", "true");
@@ -173,8 +171,9 @@
   function revealSelectedTopic(link) {
     const track = link.closest(".nv-alt-topic-rail");
     const card = link.closest("article");
+    const animated = !reduceMotion.matches && track.closest(".nv-stage-enabled");
     track.scrollTo({ left: card.offsetLeft - track.firstElementChild.offsetLeft,
-      behavior: reduceMotion.matches ? "instant" : "smooth" });
+      behavior: animated ? "smooth" : "instant" });
   }
 
   function findSection(doc, id) {
@@ -246,7 +245,10 @@
       "body.nv-embed-focused .nv-embed-selected { min-width:0!important; max-width:100%!important; }",
     ];
     style.textContent = code.join("\n");
-    doc.head.append(style);
+    const fonts = doc.createElement("link");
+    fonts.rel = "stylesheet";
+    fonts.href = new URL("nvda-presentation.css?v=3", location.href).href;
+    doc.head.append(fonts, style);
     const selected = active.fragment && findSection(doc, active.fragment);
     if (selected) {
       selected.classList.add("nv-embed-selected");
@@ -273,7 +275,10 @@
     setMode(!selected || active.full);
     switchView.hidden = !selected;
     status.textContent = "";
-    frame.classList.add("nv-inline-enter");
+    body.dispatchEvent(new CustomEvent("nvda-report-ready", {
+      bubbles: true,
+      detail: { direction: active.direction }
+    }));
     doc.addEventListener("click", event => {
       const link = event.target.closest?.("a[href]");
       if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.hasAttribute("download")) return;

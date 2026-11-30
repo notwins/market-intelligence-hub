@@ -187,7 +187,10 @@
     const topics = items.map(item => item.querySelector("h5, h4, strong")?.textContent.trim() || item.textContent.trim());
     const position = item => item.offsetLeft - items[0].offsetLeft;
     const max = () => Math.max(0, track.scrollWidth - track.clientWidth);
-    const goTo = left => track.scrollTo({ left, behavior: reducedMotion.matches ? "instant" : "smooth" });
+    const goTo = left => {
+      const animated = !reducedMotion.matches && track.closest(".nv-stage-enabled");
+      track.scrollTo({ left, behavior: animated ? "smooth" : "instant" });
+    };
     function move(direction) {
       const current = track.scrollLeft;
       const target = direction > 0

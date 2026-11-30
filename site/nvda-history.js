@@ -564,23 +564,7 @@
     mountDesktopExpansion();
   }
 
-  function scrollEnhancements() {
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const reveal = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("nv-seen");
-          reveal.unobserve(entry.target);
-        }
-      }
-    }, { rootMargin: "0px 0px -4% 0px" });
-    function enable() {
-      document.body.classList.toggle("nv-motion", !reduced.matches);
-      if (reduced.matches) reveal.disconnect();
-      else document.querySelectorAll(".nv-reveal:not(.nv-seen)").forEach(node => reveal.observe(node));
-    }
-    enable();
-    reduced.addEventListener("change", enable);
+  function trackChapter() {
     const nav = document.querySelector(".nv-jump");
     const track = nav.firstElementChild;
     const desktop = matchMedia("(min-width: 761px)");
@@ -665,6 +649,6 @@
   }
 
   $("nv-retry").onclick = start;
-  if (window.IntersectionObserver) scrollEnhancements();
+  if (window.ResizeObserver) trackChapter();
   start();
 })();

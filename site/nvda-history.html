@@ -7,12 +7,12 @@
 <title>NVIDIA Historical · Market Intel Shares</title>
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
-<link rel="stylesheet" href="nvda-history.css?v=20261201.presentation">
+<link rel="stylesheet" href="nvda-history.css?v=20261201.scroll">
 <link rel="stylesheet" href="nvda-financial-focus.css?v=5">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=4">
 <link rel="stylesheet" href="nvda-investment-alternatives.css?v=20261201.presentation">
-<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261201.presentation">
+<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261201.1">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printtickers">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
@@ -23,7 +23,7 @@
 <script defer src="nvda-investment-alternatives.js?v=20261201.presentation"></script>
 <script defer src="nvda-inline-peer-research.js?v=20261201.presentation"></script>
 <script defer src="nvda-peer-pairs.js?v=20261201.1"></script>
-<script type="module" src="nvda-peer-research.js?v=1"></script>
+<script type="module" src="nvda-peer-research.js?v=4"></script>
 <script defer src="nvda-full-print.js?v=6"></script>
 <script defer src="nvda-pdf-download.js?v=2"></script>
 <script defer src="nvda-statement-print.js?v=8"></script>
@@ -34,7 +34,7 @@
 <script defer src="nvda-market-event-prices.js?v=2"></script>
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
-<script defer src="nvda-history.js?v=20261130.pdf-sections"></script>
+<script defer src="nvda-history.js?v=20261201.scroll"></script>
 <script defer src="nvda-financial-focus.js?v=4"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
@@ -42,6 +42,7 @@
 <script defer src="company-fundamentals.js?v=20261201.explorer"></script>
 <link rel="stylesheet" href="nvda-group09-visual.css?v=20261201.light">
 <script defer src="nvda-group09-visual.js?v=20261201.peer-terms"></script>
+<link id="nvda-presentation-styles" rel="stylesheet" href="nvda-presentation.css?v=3">
 </head>
 <body class="nvda-history-page">
 <a class="nv-skip" href="#main">Skip to analysis</a>
@@ -51,14 +52,14 @@
   <div class="nv-hero-grid">
     <div class="nv-hero-copy">
       <div class="nv-brand"><img src="assets/company-logos/NVDA.webp" width="44" height="44" alt=""><span>NASDAQ <i></i> NVDA</span></div>
-      <h1>NVIDIA<br><em>in history.</em></h1>
-      <p>Explore how NVIDIA’s earnings, balance sheet and valuation changed as the business scaled, and how it compares with 30 technology peers.</p>
+      <h1 data-nv-stage="chapter">NVIDIA<br><em>in history.</em></h1>
+      <p data-nv-stage="chapter" data-nv-stage-delay="95">Explore how NVIDIA’s earnings, balance sheet and valuation changed as the business scaled, and how it compares with 30 technology peers.</p>
       <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore the financials <span aria-hidden="true">↓</span></a><a href="#peers">Compare peers <span aria-hidden="true">↗</span></a><button type="button" id="nv-presenter-open" class="nv-presenter-launch" aria-controls="nv-presenter" aria-expanded="false" disabled>Open guided tour</button><button type="button" id="nv-full-print" class="nv-layout-button" data-nv-pdf-download aria-haspopup="dialog" aria-controls="nv-pdf-sections" disabled>Download NVIDIA PDF</button></div>
       <div role="status" data-nv-pdf-status></div>
     </div>
-    <figure class="nv-hero-image"><img src="assets/nvda-history-chip.webp" width="1200" height="800" alt="" fetchpriority="high"><figcaption><span>AI infrastructure</span><span>Concept illustration</span></figcaption></figure>
+    <figure class="nv-hero-image" data-nv-stage="image" data-nv-stage-delay="130"><img src="assets/nvda-history-chip.webp" width="1200" height="800" alt="" fetchpriority="high"><figcaption><span>AI infrastructure</span><span>Concept illustration</span></figcaption></figure>
   </div>
-  <div class="nv-hero-foot"><span><i></i> 27 November 2026 snapshot</span><span>Quarter ended <strong>25 Oct 2026</strong></span><a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm">Earnings filing ↗</a></div>
+  <div class="nv-hero-foot"><span><i></i> 27 November 2026 snapshot</span><span>Quarter ended <strong>25 Oct 2026</strong></span><a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm">Earnings filing ↗</a><label class="nv-stage-settings" hidden><input id="nv-scroll-effects" type="checkbox" aria-describedby="nv-scroll-effects-note">Scroll effects</label><span id="nv-scroll-effects-note" hidden></span></div>
 </div></header>
 <dialog id="nv-pdf-sections" class="nv-pdf-sections" aria-labelledby="nv-pdf-title" aria-describedby="nv-pdf-description">
   <form id="nv-pdf-form">
@@ -437,7 +438,7 @@
   </div>
 </div></section>
 <section id="investment-alternatives" class="nv-section nv-shell nv-alt" aria-labelledby="nv-alt-title">
-  <div class="nv-section-head nv-reveal">
+  <div class="nv-section-head">
     <div><h2 id="nv-alt-title">Why NVIDIA? Ten alternatives to buy</h2></div>
     <p>Compare the businesses behind AI chips, manufacturing and cloud services. Open a card for the exact numbers and country revenue. <a href="#nv-alternative-companies">Company cards</a> · <a href="#nv-peer-report-directory">Peer research groups</a> · <a href="#nv-peer-pair-comparison">Compare two companies</a></p>
   </div>
@@ -479,7 +480,7 @@
   <noscript><p>Open the linked JSON for all eleven companies’ filing data and source URLs.</p></noscript>
   </section>
   <section class="nv-alt-band nv-alt-directory" id="nv-peer-report-directory" aria-labelledby="nv-peer-report-directory-title">
-    <div class="nv-alt-list-head nv-reveal">
+    <div class="nv-alt-list-head">
       <h3 id="nv-peer-report-directory-title">Peer research groups</h3>
       <a href="#comparison-lab">Historical comparison tools</a>
     </div>
@@ -498,7 +499,7 @@
     </div>
   </section>
   <section id="nv-peer-pair-comparison" class="nv-alt-band nv-pair" aria-labelledby="nv-pair-title">
-    <div class="nv-alt-list-head nv-reveal"><h3 id="nv-pair-title">Compare two companies</h3><a href="data/nvda-peer-pairs-2026-12-01.json" download>Download exact figures</a></div>
+    <div class="nv-alt-list-head"><h3 id="nv-pair-title">Compare two companies</h3><a href="data/nvda-peer-pairs-2026-12-01.json" download>Download exact figures</a></div>
     <div class="nv-pair-controls" hidden>
       <label>Peer group<select id="nv-pair-group"></select></label>
       <label>First company<select id="nv-pair-left"></select></label>
@@ -513,7 +514,7 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-1" aria-labelledby="nv-peer-group-1-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 01</p>
       <h4 id="nv-peer-group-1-title">Direct chip competitors</h4>
       <p class="nv-alt-tickers">NVDA · AMD · INTC</p>
@@ -537,7 +538,7 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-2" aria-labelledby="nvda-peer-group-2-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 02</p>
       <h4 id="nvda-peer-group-2-title">Custom AI silicon</h4>
       <p class="nv-alt-tickers">NVDA · AVGO · MRVL · GOOGL</p>
@@ -563,7 +564,7 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-3" aria-labelledby="nvda-peer-group-3-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 03</p>
       <h4 id="nvda-peer-group-3-title">Semiconductor manufacturing</h4>
       <p class="nv-alt-tickers">NVDA · TSM · ASML · AMAT</p>
@@ -586,7 +587,7 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-4" aria-labelledby="nvda-peer-group-4-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 04</p>
       <h4 id="nvda-peer-group-4-title">AI memory and HBM</h4>
       <p class="nv-alt-tickers">NVDA · MU · SK hynix · Samsung Electronics</p>
@@ -610,7 +611,7 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-5" aria-labelledby="nvda-peer-group-5-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 05</p>
       <h4 id="nvda-peer-group-5-title">AI networking</h4>
       <p class="nv-alt-tickers">NVDA · ANET · AVGO · MRVL</p>
@@ -634,7 +635,7 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-6" aria-labelledby="nv-peer-group-6-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 06 · 1 December 2026</p>
       <h4 id="nv-peer-group-6-title">Hyperscalers and AI monetisation</h4>
       <p class="nv-alt-tickers">NVDA · MSFT · GOOGL · AMZN · META</p>
@@ -656,7 +657,7 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-7" aria-labelledby="nv-peer-group-7-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 07 · 1 Dec 2026</p>
       <h4 id="nv-peer-group-7-title">AI servers and hardware</h4>
       <p class="nv-alt-tickers">NVDA · DELL · HPE · SMCI</p>
@@ -678,7 +679,7 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-8" aria-labelledby="nvda-peer-group-8-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 08</p>
       <h4 id="nvda-peer-group-8-title">AI cloud and circular financing</h4>
       <p class="nv-alt-tickers">NVDA · ORCL · CRWV · NBIS</p>
@@ -701,7 +702,7 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-9" aria-labelledby="nv-peer-group-9-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 09</p>
       <h4 id="nv-peer-group-9-title">Edge AI and chip architecture</h4>
       <p class="nv-alt-tickers">NVDA · ARM · QCOM · AAPL</p>
@@ -767,7 +768,7 @@
 </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-10" aria-labelledby="nv-peer-group-10-title">
-    <header class="nv-alt-band-head nv-reveal">
+    <header class="nv-alt-band-head">
       <p class="nv-label">Group 10</p>
       <h4 id="nv-peer-group-10-title">AI software and applications</h4>
       <p class="nv-alt-tickers">NVDA · PLTR · NOW · CRM</p>
@@ -864,7 +865,7 @@
   </article>
 </div></section>
 <section class="nv-section nv-shell nv-related-research" id="related-research" aria-labelledby="nv-thoughts-title">
-  <div class="nv-section-head nv-reveal"><h2 id="nv-thoughts-title">My thoughts</h2></div>
+  <div class="nv-section-head"><h2 id="nv-thoughts-title">My thoughts</h2></div>
   <article class="nv-related-research-card" aria-labelledby="nv-risk-research-title">
     <div class="nv-related-research-copy">
       <p class="nv-related-research-date"><time datetime="2026-11-30">30 November 2026</time> · Source-linked analysis</p>

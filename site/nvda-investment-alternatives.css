@@ -259,11 +259,11 @@
   .nv-alt-slide-title { font-size: .67rem; }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .nv-alt-rail > * {
+  .nv-stage-enabled .nv-alt-rail > * {
     opacity: calc(.54 + var(--nv-rail-presence, 1) * .46);
     scale: calc(.94 + var(--nv-rail-presence, 1) * .06);
   }
-  .nv-alt-rail > :is(:focus-within, :focus-visible) { opacity: 1; scale: 1; }
+  .nv-stage-enabled .nv-alt-rail > :is(:focus-within, :focus-visible) { opacity: 1; scale: 1; }
 }
 .nv-alt .nv-alt-index-card {
   display: grid;

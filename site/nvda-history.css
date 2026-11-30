@@ -206,8 +206,6 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-foot { background: #18271e; color: #e7efe4; }
 .nv-foot .nv-shell { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 22px; }
 .nv-foot a { color: inherit; font-size: .86rem; }
-.nv-motion .nv-reveal { opacity: 0; transform: translateY(24px); transition: opacity .58s ease, transform .65s cubic-bezier(.18,.76,.26,.98); }
-.nv-motion .nv-reveal.nv-seen, .nv-motion .nv-reveal:focus-within { opacity: 1; transform: none; }
 @media (max-width: 850px) {
   .nv-shell { width: min(100% - 48px, 1280px); }
   .nv-hero-grid { column-gap: 24px; }
@@ -244,7 +242,6 @@ body.nvda-history-page .nv-main > section[id] {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .nv-motion .nv-reveal { opacity: 1; transform: none; transition: none; }
 }
 
 .nv-fin-history-toolbar {
@@ -697,43 +694,4 @@ body.nvda-history-page .nv-main > section[id] {
   .nv-market-event-caption span { flex: 1 1 100%; }
   .nv-market-event-links { font-size: .8rem; }
   #nv-market-chart canvas { height: clamp(255px, 38vh, 340px); }
-}
-
-@media screen and (prefers-reduced-motion: no-preference) {
-  .nv-motion .nv-reveal:not(.nv-seen, :focus-within) { transition: none; }
-  .nv-motion :is(.nv-section-head, .nv-alt-band-head).nv-reveal { position: relative; transition-duration: .7s; }
-  .nv-motion :is(.nv-section-head, .nv-alt-band-head).nv-reveal:not(.nv-seen, :focus-within) {
-    transform: translateY(29px);
-  }
-  .nv-motion :is(.nv-section-head, .nv-alt-band-head).nv-reveal::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-start: -11px;
-    width: 45px;
-    height: 3px;
-    border-radius: 10px;
-    background: var(--nv-scene-line, #759355);
-    transform-origin: left;
-    transform: scaleX(0);
-    transition: transform .58s cubic-bezier(.18,.76,.26,.98);
-  }
-  .nv-motion :is(.nv-section-head, .nv-alt-band-head).nv-reveal:is(.nv-seen, :focus-within)::before {
-    transform: scaleX(1);
-  }
-  .nv-motion :is(.nv-dark, .nv-credit-band) .nv-section-head { --nv-scene-line: var(--nv-lime); }
-  .nv-motion .nv-section-head.nv-reveal > p,
-  .nv-motion .nv-alt-band-head.nv-reveal > :is(h4, .nv-alt-tickers) {
-    opacity: .08;
-    transform: translateY(11px);
-    transition: opacity .5s ease .11s, transform .62s cubic-bezier(.18,.76,.26,.98) .11s;
-  }
-  .nv-motion .nv-section-head.nv-reveal:is(.nv-seen, :focus-within) > p,
-  .nv-motion .nv-alt-band-head.nv-reveal:is(.nv-seen, :focus-within) > :is(h4, .nv-alt-tickers) {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media print {
-  .nv-motion .nv-reveal { opacity: 1; transform: none; transition: none; }
 }
