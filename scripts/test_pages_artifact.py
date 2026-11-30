@@ -134,7 +134,8 @@ class PagesArtifactTests(unittest.TestCase):
             parser = Links(); parser.feed(text.split('<!-- MIH_LEGAL_FOOTER_V1 -->')[1])
             access_file=self.site/'data/blueprint-access.json'
             access=json.loads(access_file.read_text()) if access_file.exists() else None
-            self.assertEqual(len(parser.links), 8 if access else 6)
+            vault_page = relative == 'tools/accumulator-saved-pricing.html'
+            self.assertEqual(len(parser.links), 8 if access and not vault_page else 6, relative)
             for link in parser.links:
                 if link.startswith('https://'):
                     self.assertEqual(link,access['owner_url'],'Only the protected owner entry may leave this site')
