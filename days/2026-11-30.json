@@ -271,6 +271,277 @@
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/46484159100",
       "scheduled_sgt": "14:00"
     },
+    "1800": {
+      "checked_at_sgt": "2026-12-01T07:10:27+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-11-30T03:07:58+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-11-27",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "2 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-11-27",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-01T01:26:45.543146+08:00",
+          "state": "unknown"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-11-27",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-11-28"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "bond-credit-full-2026-11-30",
+          "state": "passed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-11-30",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "us-earnings-full-2026-11-30",
+          "state": "passed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-11-30T08:09:16+08:00",
+          "id": "standalone-bonds-credit-30-day-2026-11-30",
+          "recorded_sgt": "2026-11-30T08:17:27+08:00",
+          "title": "30-Day Bonds & Credit Review · 1–30 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-bonds-credit-30-day-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T08:03:01+08:00",
+          "id": "central-banks-policy-full-2026-11-30",
+          "recorded_sgt": "2026-11-30T13:12:46+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 30 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T08:00:31+08:00",
+          "id": "bond-credit-full-2026-11-30",
+          "recorded_sgt": "2026-11-30T13:25:04+08:00",
+          "title": "Bonds & Credit · Global Markets & Credit Research · 30 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T08:04:56+08:00",
+          "id": "us-earnings-full-2026-11-30",
+          "recorded_sgt": "2026-11-30T13:25:04+08:00",
+          "title": "US Earnings · Cyber Monday, oil policy & financing risk · 30 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T15:07:00+08:00",
+          "id": "standalone-nvda-earnings-quality-risk-2026-11-30-r2",
+          "recorded_sgt": "2026-11-30T20:15:00+08:00",
+          "title": "NVIDIA risk, explained in plain English",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-earnings-quality-risk-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-peer-group-5-ai-networking-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:01:47+08:00",
+          "title": "Group 5 · AI networking peers",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-5-ai-networking-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:00:54+08:00",
+          "id": "standalone-nvda-direct-chip-competitors-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:01:58+08:00",
+          "title": "Why NVIDIA over AMD or Intel?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-direct-chip-competitors-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:01:57+08:00",
+          "id": "standalone-nvda-peer-group-6-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:02:45+08:00",
+          "title": "Group 6 | Who earns the cash from AI?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-6-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:01:41+08:00",
+          "id": "standalone-nvda-peer-group-7-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:03:01+08:00",
+          "title": "Group 7 · AI servers and hardware",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-7-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:01:38+08:00",
+          "id": "standalone-nvda-peer-group-8-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:04:39+08:00",
+          "title": "NVIDIA Peer Research Group 8 · AI cloud and circular financing",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-8-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:59:52+08:00",
+          "id": "standalone-nvda-ai-memory-hbm-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:04:45+08:00",
+          "title": "NVIDIA vs AI memory and HBM",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-ai-memory-hbm-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:02:07+08:00",
+          "id": "standalone-nvda-peer-group-10-ai-software-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:04:51+08:00",
+          "title": "NVIDIA vs AI software and applications",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:04:20+08:00",
+          "id": "standalone-nvda-peer-group-3-manufacturing-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:05:41+08:00",
+          "title": "Semiconductor manufacturing · NVIDIA vs TSMC, ASML and Applied Materials",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-3-manufacturing-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:27+08:00",
+          "id": "nvda-peer-group-02-custom-ai-silicon-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:08:03+08:00",
+          "title": "NVDA Peer Group 02: Custom AI silicon, Broadcom, Marvell and Alphabet",
+          "url": "https://notwins.github.io/market-intelligence-content/research/nvda-peer-group-02-custom-ai-silicon-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-cash-flow-and-solvency-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "Which company turns revenue into cash?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-cash-flow-and-solvency-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-country-exposure-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "Where the sales are booked and where risk sits",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-country-exposure-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-customer-funding-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "Who finances the buyer?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-customer-funding-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-local-vs-cloud-inference-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "What makes inference cheaper on a device?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-local-vs-cloud-inference-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-nvidia-vs-apple-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "NVIDIA vs Apple: infrastructure or the customer relationship?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-nvidia-vs-apple-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-nvidia-vs-arm-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "NVIDIA vs Arm: systems or architecture royalties?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-nvidia-vs-arm-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-nvidia-vs-qualcomm-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "NVIDIA vs Qualcomm: AI racks or Snapdragon?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-nvidia-vs-qualcomm-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-revenue-mix-market-share-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "What revenue mix and market share really measure",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-revenue-mix-market-share-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-valuation-and-scorecard-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "What has to go right for each share?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-valuation-and-scorecard-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-group-09-where-the-profit-lands-2026-11-30",
+          "recorded_sgt": "2026-11-30T22:09:16+08:00",
+          "title": "Who gets paid when AI moves to the device?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-where-the-profit-lands-2026-11-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:13:49+08:00",
+          "id": "standalone-nvda-ai-memory-hbm-2026-11-30-r2",
+          "recorded_sgt": "2026-11-30T22:14:49+08:00",
+          "title": "NVIDIA vs AI memory and HBM",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-ai-memory-hbm-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:02:07+08:00",
+          "id": "standalone-nvda-peer-group-10-ai-software-2026-11-30-r2",
+          "recorded_sgt": "2026-12-01T01:36:04+08:00",
+          "title": "NVIDIA vs AI software: Group 10 visual guide",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-peer-group-5-ai-networking-2026-11-30-r2",
+          "recorded_sgt": "2026-12-01T01:48:18+08:00",
+          "title": "Group 5 · AI networking peers — visual comparison and price calculator",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-5-ai-networking-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:01:38+08:00",
+          "id": "standalone-nvda-peer-group-8-2026-11-30-r2",
+          "recorded_sgt": "2026-12-01T01:52:07+08:00",
+          "title": "NVIDIA Peer Research Group 8 · AI cloud and circular financing · visual review",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-8-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:00:54+08:00",
+          "id": "standalone-nvda-direct-chip-competitors-2026-11-30-r2",
+          "recorded_sgt": "2026-12-01T01:53:07+08:00",
+          "title": "Why NVIDIA over AMD or Intel? — revised visual comparison",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-direct-chip-competitors-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:01:38+08:00",
+          "id": "standalone-nvda-peer-group-8-2026-11-30-r3",
+          "recorded_sgt": "2026-12-01T02:04:31+08:00",
+          "title": "NVIDIA Peer Research Group 8 · AI cloud and circular financing · visual review",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-8-2026-11-30-r3/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/46534134652",
+      "scheduled_sgt": "18:00"
+    },
     "manual-133635642525": {
       "checked_at_sgt": "2026-11-30T13:36:35+08:00",
       "feeds": {
