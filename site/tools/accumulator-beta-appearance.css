@@ -141,11 +141,11 @@
 .accumulator-beta .section-links :is([href="#library"], [href="#compare"], [href="#chartTitle"]) { color: var(--beta-secondary); }
 .accumulator-beta .section-links :is([href="#delivery-sales-title"], [href="#nvda-stress-context"], [href="#client-sheet"]) { color: var(--beta-tertiary); }
 
-.accumulator-beta :is(.hero, #library .quote-issuer, #nvda-stress-context) { --beta-watermark: url("../assets/company-logos/NVDA.webp"); }
-.accumulator-beta #library .sn { --beta-watermark: url("../assets/company-logos/JPM.webp"); }
-.accumulator-beta #library .si { --beta-watermark: url("../assets/company-logos/O39.SI.webp"); }
-.accumulator-beta :is(#library .quote-issuer, #nvda-stress-context) { position: relative; isolation: isolate; }
-.accumulator-beta :is(.hero, #library .quote-issuer, #nvda-stress-context)::before {
+.accumulator-beta :is(.hero, #nvda-stress-context) { --beta-watermark: url("../assets/company-logos/NVDA.webp"); }
+.accumulator-beta .quote-matrices .sn { --beta-watermark: url("../assets/company-logos/JPM.webp"); }
+.accumulator-beta .quote-matrices .si { --beta-watermark: url("../assets/company-logos/O39.SI.webp"); }
+.accumulator-beta :is(.quote-matrices .quote-issuer, #nvda-stress-context) { position: relative; isolation: isolate; }
+.accumulator-beta :is(.hero, .quote-matrices .quote-issuer, #nvda-stress-context)::before {
   content: "";
   position: absolute;
   inset: 8px 14px auto auto;
@@ -252,6 +252,14 @@
 .accumulator-beta .beta-display ~ .panel,
 .accumulator-beta main :is(#sim > .panel, [id]) { scroll-margin-top: 70px; }
 .accumulator-beta #library .quote-actions { position: static; }
+.accumulator-beta :is(#quote-picker-toggle, #quote-picker) {
+  background: var(--beta-panel);
+  border-color: var(--beta-hero-edge);
+}
+.accumulator-beta #quote-picker-saved button[aria-current="true"] {
+  background: var(--teal);
+  color: white;
+}
 
 .accumulator-beta :is(input:not([type="checkbox"]), select) {
   background: var(--beta-panel);
@@ -299,28 +307,28 @@
   color: var(--ink);
   background: var(--soft);
 }
-.accumulator-beta :is(#library .priceMatrix tbody th, #sn-comparison .cmp-results tbody th:first-child, #overview .delivery-sales table),
+.accumulator-beta :is(.quote-matrices .priceMatrix tbody th, #sn-comparison .cmp-results tbody th:first-child, #overview .delivery-sales table),
 .accumulator-beta .cash-tranche {
   background: var(--beta-panel);
 }
-.accumulator-beta #library .quote-issuer.sn {
+.accumulator-beta .quote-matrices .quote-issuer.sn {
   --quote-ink: var(--beta-secondary);
   --quote-fill: var(--beta-secondary-light);
   --quote-edge: var(--beta-secondary-edge);
 }
-.accumulator-beta #library .quote-issuer.si {
+.accumulator-beta .quote-matrices .quote-issuer.si {
   --quote-ink: var(--beta-tertiary);
   --quote-fill: var(--beta-tertiary-light);
   --quote-edge: var(--beta-tertiary-edge);
 }
-.accumulator-beta #library .quote-issuer { border-color: var(--quote-ink); }
-.accumulator-beta #library .quote-issuer :is(h3, .quote-term) { color: var(--quote-ink); }
-.accumulator-beta #library .quote-issuer :is(thead th, .strike-button) {
+.accumulator-beta .quote-matrices .quote-issuer { border-color: var(--quote-ink); }
+.accumulator-beta .quote-matrices .quote-issuer :is(h3, .quote-term) { color: var(--quote-ink); }
+.accumulator-beta .quote-matrices .quote-issuer :is(thead th, .strike-button) {
   background: var(--quote-fill);
   color: var(--quote-ink);
 }
-.accumulator-beta #library .quote-issuer .strike-button { border-color: var(--quote-edge); }
-.accumulator-beta #library .quote-issuer .strike-button:is([aria-pressed="true"], :hover) {
+.accumulator-beta .quote-matrices .quote-issuer .strike-button { border-color: var(--quote-edge); }
+.accumulator-beta .quote-matrices .quote-issuer .strike-button:is([aria-pressed="true"], [aria-current="true"], :hover) {
   background: var(--quote-ink);
   border-color: var(--quote-ink);
   color: white;
