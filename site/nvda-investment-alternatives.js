@@ -144,13 +144,134 @@
     return article;
   }
 
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function setupRail(track) {
+    const items = Array.from(track.children);
+    if (!items.length) return;
+    const label = track.getAttribute("aria-label") ||
+      document.getElementById(track.getAttribute("aria-labelledby")).textContent.trim();
+
+    track.setAttribute("role", "region");
+    const controls = el("div", "", "nv-alt-scroll-controls");
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", label + " scroll controls");
+    const count = el("span", "", "nv-alt-scroll-count");
+
+    const back = el("button", "←", "nv-alt-slide-button");
+    const next = el("button", "→", "nv-alt-slide-button");
+    for (const [button, direction] of [[back, "previous"], [next, "next"]]) {
+      button.type = "button";
+      button.setAttribute("aria-label", "Scroll to " + direction + " card");
+      button.setAttribute("aria-controls", track.id);
+    }
+    controls.append(count, back, next);
+    const frame = el("div", "", "nv-alt-rail-frame");
+    track.before(controls, frame);
+    frame.append(track);
+
+    const position = item => item.offsetLeft - items[0].offsetLeft;
+    const max = () => Math.max(0, track.scrollWidth - track.clientWidth);
+    const lead = () => {
+      const current = track.scrollLeft;
+      const nextIndex = items.findIndex(item => position(item) >= current - 2);
+      return nextIndex < 0 ? items.length - 1 : nextIndex;
+    };
+    const goTo = left => track.scrollTo({ left, behavior: reducedMotion.matches ? "instant" : "smooth" });
+    function move(direction) {
+      const current = track.scrollLeft;
+      const target = direction > 0
+        ? items.find(item => position(item) > current + 2)
+        : items.findLast(item => position(item) < current - 2);
+      goTo(target ? position(target) : direction > 0 ? max() : 0);
+    }
+
+    let queued = false;
+    function update() {
+      queued = false;
+      const total = max();
+      back.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= total - 2;
+      controls.hidden = total <= 2;
+      frame.classList.toggle("has-more-left", !back.disabled);
+      frame.classList.toggle("has-more-right", !next.disabled);
+      const first = lead();
+      const last = Math.max(first, items.findLastIndex(item =>
+        item.offsetLeft + item.offsetWidth <= track.scrollLeft + track.clientWidth + 2));
+      count.textContent = (first === last ? String(first + 1) : (first + 1) + "–" + (last + 1)) + " of " + items.length;
+    }
+    function queueUpdate() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    }
+
+    back.onclick = () => move(-1);
+    next.onclick = () => move(1);
+    track.addEventListener("scroll", queueUpdate, { passive: true });
+    track.addEventListener("keydown", event => {
+      if (event.target !== track) return;
+      switch (event.key) {
+        case "ArrowLeft": move(-1); break;
+        case "ArrowRight": move(1); break;
+        case "Home": goTo(0); break;
+        case "End": goTo(max()); break;
+        default: return;
+      }
+      event.preventDefault();
+    });
+    new ResizeObserver(queueUpdate).observe(track);
+    update();
+  }
+
+  function markVisibleGroups() {
+    const groupLinks = new Map([...section.querySelectorAll(".nv-alt-index-card")].map(link => [link.hash, link]));
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        target.classList.toggle("is-active", isIntersecting);
+        const link = groupLinks.get("#" + target.id);
+        if (!link) continue;
+        if (isIntersecting) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }, { rootMargin: "-24% 0px -30% 0px" });
+    section.querySelectorAll(".nv-alt-band").forEach(band => observer.observe(band));
+  }
+
+  function alignInitialSectionLink() {
+    const hash = location.hash;
+    const target = document.getElementById(hash.slice(1));
+    if (!target || !section.contains(target)) return;
+
+    const events = new AbortController();
+    const align = () => {
+      if (!events.signal.aborted && location.hash === hash) {
+        target.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
+      }
+    };
+    // The charts above this section can grow after the browser's first fragment scroll.
+    const historyReady = new MutationObserver(() => {
+      historyReady.disconnect();
+      requestAnimationFrame(align);
+    });
+    historyReady.observe(document.body, { attributes: true, attributeFilter: ["data-nvda-history"] });
+    for (const name of ["pointerdown", "wheel", "keydown", "hashchange"]) {
+      window.addEventListener(name, () => {
+        events.abort();
+        historyReady.disconnect();
+      }, { once: true, passive: true, signal: events.signal });
+    }
+    window.addEventListener("load", align, { once: true, signal: events.signal });
+    requestAnimationFrame(align);
+  }
+
   function openLinkedCard() {
     const hash = location.hash;
     if (!/^#alternative-[a-z]+$/.test(hash)) return;
     const target = document.getElementById(hash.slice(1));
     if (!target) return;
     target.querySelector("details").open = true;
-    target.scrollIntoView({ block: "start" });
+    target.scrollIntoView({ block: "start", inline: "start", behavior: "instant" });
   }
 
   async function render() {
@@ -164,6 +285,7 @@
       locations.append(el("summary", "NVIDIA revenue by country or region"), geography(benchmark));
       benchmarkData.append(reference, metrics(benchmark), locations);
       cards.replaceChildren(...Object.entries(alternatives).map(([ticker, company]) => card(ticker, company, benchmark)));
+      setupRail(cards);
       status.hidden = true;
       openLinkedCard();
     } catch (error) {
@@ -172,6 +294,9 @@
     }
   }
 
+  section.querySelectorAll("[data-nv-alt-rail]:not(#nv-alt-cards)").forEach(setupRail);
+  markVisibleGroups();
+  alignInitialSectionLink();
   window.addEventListener("hashchange", openLinkedCard);
   render();
 })();
