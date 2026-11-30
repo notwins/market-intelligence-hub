@@ -2,6 +2,12 @@
 (() => {
   'use strict';
   if (window.self !== window.top) return;
+  const path = location.pathname;
+  if (path.startsWith('/market-intelligence-content/research/standalone-nvda-')) {
+    import('./nvda-peer-research.js?v=1')
+      .then(module => module.stylePeerArticle())
+      .catch(() => {}); // Keep the archived report readable without the shared presentation.
+  }
   function reader() {
     import('./research-direct-reader.js?v=3')
       .then(module => module.openDirectReader())
