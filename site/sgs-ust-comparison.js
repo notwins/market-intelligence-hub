@@ -89,7 +89,7 @@
 
   function dateTicks(start, end, width) {
     const span = (end - start) / day;
-    const slots = width < 480 ? 4 : 7;
+    const slots = width < 400 ? 3 : width < 560 ? 4 : 7;
     const dataStart = new Date(start);
     const firstMonth = dataStart.getUTCFullYear() * 12 + dataStart.getUTCMonth();
     const step = [1, 2, 3, 6, 12, 24, 36, 60, 120].find(n => n >= span / 30.4375 / slots) || 120;
@@ -162,16 +162,16 @@
       (spread ? value + ' bp' : percent(value)) + '</text>').join('');
     const labels = dates.map(({value,label}) => {
       const px = x(value);
+      const labelX = Math.max(30,Math.min(width - 30,px));
       return '<line class="sgsc-grid sgsc-date-grid" x1="' + px + '" x2="' + px + '" y1="' + top + '" y2="' + bottom + '"/>' +
-        '<text class="sgsc-tick" x="' + px + '" y="' + (bottom + 20) + '" text-anchor="' +
-        (px - left < 25 ? 'start' : right - px < 25 ? 'end' : 'middle') + '">' + label + '</text>';
+        '<text class="sgsc-tick" x="' + labelX + '" y="' + (bottom + 20) + '" text-anchor="middle">' + label + '</text>';
     }).join('');
     const paths = traces.map(([name, read]) => {
       const last = points.at(-1);
       return '<path class="sgsc-' + name + '" d="' + pathSegments(points,x,y,read) + '"/>' +
         '<circle class="sgsc-end sgsc-' + name + '" cx="' + x(Date.parse(last.date)) + '" cy="' + y(read(last)) + '" r="3"/>';
     }).join('');
-    return '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="' +
+    return '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" data-year-subject="history" aria-label="' +
       (spread ? 'Month-end UST minus SGS spread in basis points' : 'Month-end U.S. Treasury and SGS yields in percent') +
       '">' + grids + labels + markup(bottom) + paths + '</svg>';
   }
@@ -186,7 +186,7 @@
   const assetBase = new URL('.', scriptUrl || location.href);
   const marketBase = assetBase.hostname === hubData.hostname ? new URL('data/', assetBase) : hubData;
   const getJson = async url => {
-    const response = await fetch(url, {signal:AbortSignal.timeout(18000)});
+    const response = await fetch(url, {signal:globalThis.AbortSignal?.timeout?.(12000)});
     if (!response.ok) throw new Error('Market data request failed');
     return response.json();
   };
@@ -298,11 +298,12 @@
           '<li><a href="' + url + '" target="_blank" rel="noopener"><span>' + (index + 1) +
           '</span> ' + label + ' · ' + displayDate(date) + '</a></li>').join('') + '</ul>' :
         (this.querySelector('[data-events]').checked ? '<p>No selected events in this history window.</p>' : '');
-      this.querySelector('.sgsc-data > div').innerHTML = '<table><thead><tr><th scope="col">Month</th><th scope="col">UST date</th>' +
-        '<th scope="col">UST</th><th scope="col">SGS</th><th scope="col">UST − SGS</th></tr></thead><tbody>' +
-        [...points].reverse().map(point => '<tr><th scope="row">' + displayMonth(point.date) + '</th><td>' +
-          displayDate(point.usDate) + '</td><td>' + point.ust.toFixed(2) + '%</td><td>' + point.sgs.toFixed(2) +
-          '%</td><td>' + signed(spreadOf(point)) + ' bp</td></tr>').join('') + '</tbody></table>';
+      this.querySelector('.sgsc-data > div').innerHTML = '<div class="sgsc-observations" role="table" aria-label="Month-end observations">' +
+        '<div role="row">' + ['Month','UST date','UST','SGS','UST − SGS'].map(label => '<strong role="columnheader">' + label + '</strong>').join('') + '</div>' +
+        [...points].reverse().map(point => '<div role="row">' +
+          '<strong role="rowheader">' + displayMonth(point.date) + '</strong>' +
+          [displayDate(point.usDate), point.ust.toFixed(2) + '%', point.sgs.toFixed(2) + '%', signed(spreadOf(point)) + ' bp']
+            .map(value => '<span role="cell">' + value + '</span>').join('') + '</div>').join('') + '</div>';
       this.draw();
     }
 
