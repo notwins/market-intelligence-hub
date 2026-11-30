@@ -1,14 +1,15 @@
 """Project primary statement figures from local public filings, with original source links."""
 
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 import csv
 from datetime import date
 from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
-from urllib.parse import urlparse
+from build_nvda_history import public_url
 
 
 RELEASE_URL = ('https://nvidianews.nvidia.com/news/'
@@ -254,8 +255,7 @@ def extract_html(path, row):
 
 
 def valid_link(value):
-    url = urlparse(value)
-    return url.scheme == 'https' and bool(url.netloc)
+    return bool(public_url(value))
 
 
 def filing_record(row, label, report, column=0, basis=''):
@@ -316,7 +316,7 @@ def quarter_record(row, label, kind, rows, previous):
     return None
 
 
-def archive_reports(root, release):
+def read_archive_reports(root, release):
     with (root / 'Filing Index.csv').open(encoding='utf-8-sig', newline='') as stream:
         filings = list(csv.DictReader(stream))
     filings.append(dict(ticker='NVDA', company='NVIDIA', form='Issuer earnings release',
@@ -325,39 +325,43 @@ def archive_reports(root, release):
     by_ticker = defaultdict(list)
     for row in filings:
         by_ticker[row['ticker']].append(row)
-    result = {}
-    for ticker, sources in by_ticker.items():
-        company = dict(name=sources[0]['company'], quarterly={}, annual={})
-        result[ticker] = company
-        annual = sorted(date.fromisoformat(row['period_end']) for row in sources
-                        if row['form'] in {'10-K', '20-F'} or row['form'].startswith('Annual'))
-        previous = {}
-        for row in sorted(sources, key=lambda row: row['period_end']):
-            path = root / row['relative_path']
-            if path.suffix.lower() not in {'.htm', '.html'} or not valid_link(row['source_url']):
+    jobs = [(root, ticker, sources) for ticker, sources in by_ticker.items()]
+    with ProcessPoolExecutor(max_workers=4) as workers:
+        return dict(workers.map(archive_company, jobs))
+
+
+def archive_company(job):
+    root, ticker, sources = job
+    company = dict(name=sources[0]['company'], quarterly={}, annual={})
+    annual = sorted(date.fromisoformat(row['period_end']) for row in sources
+                    if row['form'] in {'10-K', '20-F'} or row['form'].startswith('Annual'))
+    previous = {}
+    for row in sorted(sources, key=lambda row: row['period_end']):
+        path = root / row['relative_path']
+        if path.suffix.lower() not in {'.htm', '.html'} or not valid_link(row['source_url']):
+            continue
+        reports = extract_html(path, row)
+        label = fiscal_label(row['period_end'], annual, ticker, row['form'])
+        is_annual = label.isdigit() and len(label) == 4
+        for kind, rows in reports.items():
+            if is_annual:
+                record = filing_record(row, 'FY ' + label, rows)
+                company['annual'].setdefault(kind, {})[row['period_end']] = record
+                if kind == 'balance':
+                    company['quarterly'].setdefault(kind, {})[row['period_end']] = {
+                        **record, 'label': 'Q4 ' + label}
                 continue
-            reports = extract_html(path, row)
-            label = fiscal_label(row['period_end'], annual, ticker, row['form'])
-            is_annual = label.isdigit() and len(label) == 4
-            for kind, rows in reports.items():
-                if is_annual:
-                    record = filing_record(row, 'FY ' + label, rows)
-                    company['annual'].setdefault(kind, {})[row['period_end']] = record
-                    if kind == 'balance':
-                        company['quarterly'].setdefault(kind, {})[row['period_end']] = {
-                            **record, 'label': 'Q4 ' + label}
-                    continue
-                if kind == 'cash' and row['form'] == 'Issuer earnings release':
-                    record = filing_record(row, label, rows, basis='Standalone quarter from issuer earnings release')
-                else:
-                    record = quarter_record(row, label, kind, rows, previous.get((label[1:2], label[-4:])))
-                if kind == 'cash' and re.match(r'^Q[12] ', label):
-                    previous[(str(int(label[1]) + 1), label[-4:])] = rows
-                if record:
-                    company['quarterly'].setdefault(kind, {})[row['period_end']] = record
-        print(ticker, *(f'{freq} ' + '/'.join(str(len(company[freq].get(k, {}))) for k in ANCHORS)
-                        for freq in ('annual', 'quarterly')), flush=True)
-    return result
+            if kind == 'cash' and row['form'] == 'Issuer earnings release':
+                record = filing_record(row, label, rows, basis='Standalone quarter from issuer earnings release')
+            else:
+                record = quarter_record(row, label, kind, rows, previous.get((label[1:2], label[-4:])))
+            if kind == 'cash' and re.match(r'^Q[12] ', label):
+                previous[(str(int(label[1]) + 1), label[-4:])] = rows
+            if record:
+                company['quarterly'].setdefault(kind, {})[row['period_end']] = record
+    print(ticker, *(f'{freq} ' + '/'.join(str(len(company[freq].get(k, {}))) for k in ANCHORS)
+                    for freq in ('annual', 'quarterly')), flush=True)
+    return ticker, company
 
 
 PEER_SECTIONS = {'Income statement': 'income', 'Balance sheet': 'balance', 'Cash flow': 'cash'}
@@ -433,7 +437,7 @@ def supplement_peer_history(result, path):
             elif date.fromisoformat(end) in ends[ticker]:
                 fiscal = 'Q4 ' + end[:4]
             else:
-                fiscal = fiscal_label(end, sorted(ends[ticker]), ticker, form)
+                fiscal = fiscal_label(end, sorted(ends[ticker]), ticker, 'Interim')
             rows = defaultdict(list)
             for key, series in period.items():
                 section, separator, field = key.partition(' / ')
@@ -496,8 +500,8 @@ def top_quarter_reports(root, result, listings):
             target = periods[accession][kind].setdefault(basis, {})
             value = float(fact['value_numeric'])
             displayed = fact['displayed_value'].strip('$€¥£ ')
-            if value and NUMBER.fullmatch(displayed) and number(displayed) != 0:
-                value = abs(value) if number(displayed) > 0 else -abs(value)
+            if value and NUMBER.fullmatch(displayed) and number(displayed) < 0:
+                value = -abs(value)
             if value == value and abs(value) < 1e16:
                 target.setdefault((label, unit), value)
 
@@ -518,10 +522,10 @@ def top_quarter_reports(root, result, listings):
         for kind, observations in report_set.items():
             shared = company['quarterly'].setdefault(kind, {})
             for role, end, label, note in (
-                ('current_quarter', row['period_end'], f"{filing['fiscal_period']} {filing['fiscal_year']}", ''),
+                ('current_quarter', row['period_end'], f"{filing['fiscal_period']} {filing['fiscal_year']}", 'Tagged values from the filing'),
                 ('prior_year_quarter', filing['prior_year_quarter_end'],
                  f"{filing['fiscal_period']} {int(filing['fiscal_year']) - 1}", 'Prior-year comparison in linked filing'),
-                ('current_quarter_close', row['period_end'], f"{filing['fiscal_period']} {filing['fiscal_year']}", ''),
+                ('current_quarter_close', row['period_end'], f"{filing['fiscal_period']} {filing['fiscal_year']}", 'Tagged values from the filing'),
                 ('current_ytd', row['period_end'], f"{filing['fiscal_period']} {filing['fiscal_year']}",
                  'Year-to-date cash flow as filed'),
             ):
@@ -569,7 +573,7 @@ def main():
     args = parser.parse_args()
     directory = Path(__file__).resolve().parents[1] / 'site/data/company-fundamentals-listings.json'
     listings = json.loads(directory.read_text(encoding='utf-8'))
-    companies = archive_reports(args.peer_archive, args.nvidia_release.resolve())
+    companies = read_archive_reports(args.peer_archive, args.nvidia_release.resolve())
     supplement_peer_history(companies, args.reviewed_peer_history)
     write_bundle(top_quarter_reports(args.quarter_archive, companies, listings), listings, args.destination)
 

@@ -135,13 +135,13 @@ export async function mount(body, listing, services) {
   const view = body.querySelector('[data-history-view]');
   const note = body.querySelector('[data-history-note]');
   let kind = 'income';
+  let preferredSource;
   let request = 0;
   const filed = () => issuer?.[frequency.value]?.[kind] || [];
   if (!filed().length && !match) {
     if (issuer?.interim?.income?.length) frequency.value = 'interim';
     else if (issuer?.annual?.income?.length) frequency.value = 'annual';
   }
-  source.value = filed().length || !match ? 'filings' : 'archive';
 
   async function paint() {
     const revision = ++request;
@@ -151,8 +151,11 @@ export async function mount(body, listing, services) {
     }
     source.options[0].disabled = periods.length === 0;
     source.options[1].disabled = !match || frequency.value === 'interim';
-    if (source.selectedOptions[0]?.disabled && !source.options[0].disabled) source.value = 'filings';
-    if (source.selectedOptions[0]?.disabled && !source.options[1].disabled) source.value = 'archive';
+    const defaultSource = periods.length >= 4 || source.options[1].disabled ? 'filings' : 'archive';
+    source.value = preferredSource || defaultSource;
+    if (source.selectedOptions[0]?.disabled) {
+      source.value = source.options[0].disabled ? 'archive' : 'filings';
+    }
     view.replaceChildren();
 
     let report;
@@ -180,6 +183,10 @@ export async function mount(body, listing, services) {
           const captured = quarterly ? company.quarterlyCapturedAt : company.capturedAt.slice(0, 10);
           note.textContent = 'Morningstar historical snapshot · ' + match[0] + ' · Captured ' + captured
             + ' · Amounts in millions of reported units, except per-share data.';
+        } else if (periods.length) {
+          source.value = 'filings';
+          preferredSource = 'filings';
+          return paint();
         } else {
           note.textContent = 'This statement has no ' + frequency.value + ' figures in the public history.';
         }
@@ -210,6 +217,9 @@ export async function mount(body, listing, services) {
     paint();
   });
   frequency.addEventListener('change', paint);
-  source.addEventListener('change', paint);
+  source.addEventListener('change', () => {
+    preferredSource = source.value;
+    paint();
+  });
   await paint();
 }
