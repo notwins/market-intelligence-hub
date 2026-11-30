@@ -264,6 +264,7 @@ jobs:
           node scripts/test_content_delivery.cjs
           node scripts/test_stocks_beta.cjs
           node scripts/test_read_up_reader.cjs
+          node scripts/test_accumulator_daily_schedule.cjs
           node scripts/test_desk_ui.cjs
           node scripts/test_desk_release.cjs
           node scripts/test_company_dashboard.cjs

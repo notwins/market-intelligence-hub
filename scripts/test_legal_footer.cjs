@@ -16,7 +16,7 @@ for(const filename of walk(root).filter(p=>p.toLowerCase().endsWith('.html'))){
   if(privateTradeVault){
     assert.equal(navigation+styles,0,rel+' vault must use its own navigation');
     assert.deepEqual([...s.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(match=>match[1]),
-      ['../share-prices.js','accumulator-saved-pricing.js?v=1'],rel+' vault script allowlist');
+      ['../share-prices.js','accumulator-saved-pricing-schedule.js?v=1','accumulator-saved-pricing.js?v=2'],rel+' vault script allowlist');
     assert(!s.includes('id="mih-usage"')&&!s.includes('id="mih-blueprint-access"'),rel+' shared runtime scripts present');
   }else if(rel==='research-reader.html'){
     assert.equal(navigation+styles,0,rel+' compact reader must use its own toolbar');

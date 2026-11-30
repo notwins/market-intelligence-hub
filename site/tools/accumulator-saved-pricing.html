@@ -8,9 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/; form-action 'none'; base-uri 'none'">
   <title>Saved Pricing · Accumulator</title>
   <link rel="icon" href="accumulator-beta-icon.svg">
-  <link rel="stylesheet" href="accumulator-saved-pricing.css?v=1">
+  <link rel="stylesheet" href="accumulator-saved-pricing.css?v=2">
   <script src="../share-prices.js" data-price-render-only defer></script>
-  <script src="accumulator-saved-pricing.js?v=1" defer></script>
+  <script src="accumulator-saved-pricing-schedule.js?v=1" defer></script>
+  <script src="accumulator-saved-pricing.js?v=2" defer></script>
 </head>
 <body>
   <main class="pricing">
@@ -51,6 +52,7 @@
       </div>
       <p class="message" id="workspace-message" role="status"></p>
       <p class="price-note" id="price-note" role="status"></p>
+      <p class="recorded-total" id="nvda-total" hidden></p>
       <div class="empty panel" id="empty">
         <h3>No trades saved</h3>
         <p>Add an actual trade from your JPM or OCBC execution confirmation.</p>
@@ -79,6 +81,8 @@
           <label>Scheduled trading days<input name="tradingDays" type="number" min="1" max="5000" step="1"></label>
           <label>Guarantee months<input name="guarantee" type="number" min="0" max="120" step="1"></label>
           <label>Maturity date<input name="maturity" type="date"></label>
+          <label>First KO observation date<input name="firstObservation" type="date"></label>
+          <label>Last KO observation date<input name="lastObservation" type="date"></label>
         </div>
       </fieldset>
       <fieldset>
