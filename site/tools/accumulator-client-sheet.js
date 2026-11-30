@@ -75,11 +75,12 @@
     'sale-cash': [['Cash from', 'sales'], 20], 'shares-held': [['Shares', 'held'], 12],
     4: [['Cash for', 'shares'], 18], 5: [['Cash', 'refunded'], 17], 6: [['Total', 'value'], 18], 7: [['P&L'], 16]
   };
-  const sensitivityColumns = [
-    [[symbol+' sale', 'price'], symbol==='NVDA'?42:22], [['Shares sold', 'at exit'], 22], [['Market value', 'at exit'], 23],
-    [['Earlier sale', 'proceeds'], 23], [['Share profit', '/ loss'], 22], [['Cash', 'refunded'], 23],
-    [['Total value'], 23], [['Total P&L'], 22]
-  ];
+  const sensitivityColumns = {
+    0: [[symbol+' sale', 'price'], symbol==='NVDA'?42:22], 1: [['Shares sold', 'at exit'], 22], 2: [['Market value', 'at exit'], 23],
+    3: [['Earlier sale', 'proceeds'], 23], 4: [['Share profit', '/ loss'], 22], 5: [['Cash', 'refunded'], 23],
+    6: [['Total value'], 23], 7: [['Total P&L'], 22],
+    'share-return': [['Return on', 'shares'], 20], 'investment-return': [['Return on', 'total invested'], 23]
+  };
 
   function captureTable(body, definitions) {
     const shown = cell => !cell.hidden && !cell.classList.contains('beta-column-hidden');

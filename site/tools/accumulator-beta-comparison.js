@@ -82,6 +82,7 @@
       <form method="dialog"><button type="submit" aria-label="Close calculation">Close</button></form>
       <p class="small" id="cmp-calculation-context"></p>
       <h3 id="cmp-calculation-title"></h3>
+      <p id="cmp-calculation-result" hidden></p>
       <ol id="cmp-calculation-steps"></ol>
       <p class="small" id="cmp-calculation-note"></p>
     </dialog>`;
@@ -464,15 +465,28 @@
   }
 
   let calculationOpener;
-  function openCalculation({title,context,steps,opener,note}) {
+  function openCalculation({title,context,steps,opener,note,result}) {
     const dialog = byId('cmp-calculation');
+    const resultLine = byId('cmp-calculation-result');
     calculationOpener = opener || document.activeElement;
     byId('cmp-calculation-title').textContent = title;
     byId('cmp-calculation-context').textContent = context;
+    resultLine.hidden = !result;
+    resultLine.textContent = result?.value ?? '';
+    resultLine.dataset.tone = result?.tone ?? '';
+    dialog.classList.toggle('cmp-calculation-figures',Boolean(result));
     byId('cmp-calculation-note').textContent = note ?? 'Amounts below one dollar are included. Summary rows round each figure separately.';
-    byId('cmp-calculation-steps').replaceChildren(...steps.map(text => {
+    byId('cmp-calculation-steps').replaceChildren(...steps.map(step => {
       const li = document.createElement('li');
-      li.textContent = text;
+      if (typeof step === 'string') {
+        li.textContent = step;
+      } else {
+        const label = document.createElement('strong');
+        const value = document.createElement('span');
+        label.textContent = step.label;
+        value.textContent = step.value;
+        li.append(label,value);
+      }
       return li;
     }));
     if (!dialog.open) dialog.showModal();
