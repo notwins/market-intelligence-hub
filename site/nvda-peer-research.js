@@ -111,7 +111,7 @@ export function stylePeerArticle() {
   title.before(context);
   const presentation = document.createElement('link');
   presentation.rel = 'stylesheet';
-  presentation.href = new URL('nvda-presentation.css?v=1', hub);
+  presentation.href = new URL('nvda-presentation.css?v=2', hub);
   document.head.append(presentation);
   presentNvidiaArticle(hero);
 }

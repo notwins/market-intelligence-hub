@@ -97,7 +97,7 @@ html.nv-peer-article:not(.dark) body:not(.dark) .nv-peer-article-hero {
   font-family: var(--peer-serif);
   letter-spacing: -.021em;
 }
-.nv-peer-article main { font-family: var(--peer-sans); }
+.nv-peer-article :is(main, .group02 main.report) { font-family: var(--peer-sans); }
 
 @supports (animation-timeline: scroll()) {
   @media screen and (prefers-reduced-motion: no-preference) {

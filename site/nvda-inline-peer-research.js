@@ -245,7 +245,7 @@
     style.textContent = code.join("\n");
     const fonts = doc.createElement("link");
     fonts.rel = "stylesheet";
-    fonts.href = new URL("nvda-presentation.css?v=1", location.href).href;
+    fonts.href = new URL("nvda-presentation.css?v=2", location.href).href;
     doc.head.append(fonts, style);
     const selected = active.fragment && findSection(doc, active.fragment);
     if (selected) {
