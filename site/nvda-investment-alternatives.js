@@ -157,26 +157,36 @@
     controls.setAttribute("role", "group");
     controls.setAttribute("aria-label", label + " scroll controls");
     const count = el("span", "", "nv-alt-scroll-count");
+    const positionTrack = el("span", "", "nv-alt-position-track");
+    const positionThumb = el("span", "", "nv-alt-position-thumb");
+    positionTrack.setAttribute("aria-hidden", "true");
+    positionTrack.append(positionThumb);
+    const progress = el("div", "", "nv-alt-scroll-progress");
+    progress.append(count, positionTrack);
 
-    const back = el("button", "←", "nv-alt-slide-button");
-    const next = el("button", "→", "nv-alt-slide-button");
-    for (const [button, direction] of [[back, "previous"], [next, "next"]]) {
+    const buttons = ["previous", "next"].map((direction, i) => {
+      const button = el("button", "", "nv-alt-slide-button");
+      const mark = el("span", i ? "→" : "←", "nv-alt-slide-icon");
+      mark.setAttribute("aria-hidden", "true");
+      const label = el("span", i ? "Next" : "Previous", "nv-alt-slide-label");
+      const hint = el("span", "", "nv-alt-slide-title");
+      const copy = el("span", "", "nv-alt-slide-copy");
+      copy.append(label, hint);
+      button.append(mark, copy);
       button.type = "button";
       button.setAttribute("aria-label", "Scroll to " + direction + " card");
       button.setAttribute("aria-controls", track.id);
-    }
-    controls.append(count, back, next);
+      return { button, hint };
+    });
+    const [{ button: back, hint: backHint }, { button: next, hint: nextHint }] = buttons;
+    controls.append(back, progress, next);
     const frame = el("div", "", "nv-alt-rail-frame");
     track.before(controls, frame);
     frame.append(track);
 
+    const topics = items.map(item => item.querySelector("h5, h4, strong")?.textContent.trim() || item.textContent.trim());
     const position = item => item.offsetLeft - items[0].offsetLeft;
     const max = () => Math.max(0, track.scrollWidth - track.clientWidth);
-    const lead = () => {
-      const current = track.scrollLeft;
-      const nextIndex = items.findIndex(item => position(item) >= current - 2);
-      return nextIndex < 0 ? items.length - 1 : nextIndex;
-    };
     const goTo = left => track.scrollTo({ left, behavior: reducedMotion.matches ? "instant" : "smooth" });
     function move(direction) {
       const current = track.scrollLeft;
@@ -189,16 +199,37 @@
     let queued = false;
     function update() {
       queued = false;
-      const total = max();
-      back.disabled = track.scrollLeft <= 2;
-      next.disabled = track.scrollLeft >= total - 2;
+      const start = track.scrollLeft;
+      const width = track.clientWidth;
+      if (!width) return;
+      const end = start + width;
+      const scrollWidth = track.scrollWidth;
+      const total = scrollWidth - width;
+      const offsets = items.map(item => ({ left: item.offsetLeft, width: item.offsetWidth }));
+      back.disabled = start <= 2;
+      next.disabled = start >= total - 2;
       controls.hidden = total <= 2;
       frame.classList.toggle("has-more-left", !back.disabled);
       frame.classList.toggle("has-more-right", !next.disabled);
-      const first = lead();
-      const last = Math.max(first, items.findLastIndex(item =>
-        item.offsetLeft + item.offsetWidth <= track.scrollLeft + track.clientWidth + 2));
+
+      const fullyVisible = offsets.map(({ left, width }) => left >= start - 2 && left + width <= end + 2);
+      let first = fullyVisible.indexOf(true);
+      if (first < 0) first = Math.max(0, offsets.findIndex(({ left, width }) => left + width / 2 >= start));
+      const last = Math.max(first, fullyVisible.lastIndexOf(true));
       count.textContent = (first === last ? String(first + 1) : (first + 1) + "–" + (last + 1)) + " of " + items.length;
+      positionThumb.style.insetInlineStart = 100 * start / scrollWidth + "%";
+      positionThumb.style.width = 100 * width / scrollWidth + "%";
+      for (const [button, hint, index] of [[back, backHint, first - 1], [next, nextHint, last + 1]]) {
+        const title = button.disabled ? "" : topics[index] || "";
+        hint.textContent = title;
+        button.title = title;
+        button.setAttribute("aria-description", title);
+      }
+
+      offsets.forEach(({ left, width }, i) => {
+        const ratio = width > 0 ? Math.max(0, Math.min(1, (Math.min(end, left + width) - Math.max(start, left)) / width)) : 1;
+        items[i].style.setProperty("--nv-rail-presence", reducedMotion.matches ? 1 : ratio.toFixed(3));
+      });
     }
     function queueUpdate() {
       if (queued) return;
@@ -221,6 +252,7 @@
       event.preventDefault();
     });
     new ResizeObserver(queueUpdate).observe(track);
+    reducedMotion.addEventListener("change", queueUpdate);
     update();
   }
 

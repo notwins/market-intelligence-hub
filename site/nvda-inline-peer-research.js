@@ -116,6 +116,9 @@
     observer?.disconnect();
     active?.link.removeAttribute("aria-current");
     const frame = node("iframe", "", "nv-inline-frame");
+    if (active?.group === group && active.index !== index) {
+      frame.style.setProperty("--nv-reader-offset", (index > active.index ? 24 : -24) + "px");
+    }
     frame.title = link.textContent.trim();
     const fragment = source.hash.slice(1);
     source.hash = "";
@@ -270,6 +273,7 @@
     setMode(!selected || active.full);
     switchView.hidden = !selected;
     status.textContent = "";
+    frame.classList.add("nv-inline-enter");
     doc.addEventListener("click", event => {
       const link = event.target.closest?.("a[href]");
       if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.hasAttribute("download")) return;
