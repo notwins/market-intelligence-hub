@@ -23,7 +23,7 @@
   const asset = path => assets ? new URL(path, assets).href : path;
   let historyModule;
   function loadHistory() {
-    historyModule ??= import(asset('./historical-statements.js?v=1')).catch(error => {
+    historyModule ??= import(asset('./historical-statements.js?v=20261201.explorer')).catch(error => {
       historyModule = null;
       throw error;
     });
@@ -463,7 +463,7 @@
     'cash and cash equivalents, end of period',
   ]);
 
-  function table(report, layout, grouped = false, quarterly = false) {
+  function table(report, layout, grouped = false, quarterly = false, explorer) {
     const columns = report.filings
       ? report.periods.map((label, index) => ({ label, index }))
       : periods(report);
@@ -480,10 +480,12 @@
       + (grouped ? ' data-fund-resizable' : '') + '><table class="fund-table"'
       + (layout ? ' data-tc-layout="annual-statement-' + esc(layout) + '" data-tc-fixed-rows' : '')
       + ' style="--fund-periods:' + columns.length + '">'
-      + '<thead><tr><th scope="col">Reported line item</th>' + columns.map(({ label, index }) => (
-        '<th scope="col" data-table-kind="mixed"' + (label === 'TTM' ? ' class="fund-ttm"' : '') + '>' + esc(label) + (report.filings?.[index]?.end
-          ? '<small class="fund-filing-date">' + esc(report.filings[index].end) + '</small>' : '') + '</th>'
-      )).join('') + '</tr></thead><tbody>'
+      + '<thead><tr><th scope="col">' + (explorer?.head('Line item') ?? 'Reported line item') + '</th>'
+      + columns.map(({ label, index }) => {
+        const heading = explorer?.head(label, index) ?? (esc(label) + (report.filings?.[index]?.end
+          ? '<small class="fund-filing-date">' + esc(report.filings[index].end) + '</small>' : ''));
+        return '<th scope="col" data-table-kind="mixed"' + (label === 'TTM' ? ' class="fund-ttm"' : '') + '>' + heading + '</th>';
+      }).join('') + '</tr></thead><tbody>'
       + report.rows.map(([depth, label, values], index) => {
         const parent = report.rows[index + 1]?.[0] > depth;
         const rowClass = depth === 0 ? 'fund-group' : parent || /^(?:Total|Net)\b/.test(label) ? 'fund-subtotal' : '';
@@ -498,19 +500,21 @@
           + esc(label) + '"></button>' : '';
         const labelHtml = available && !report.historical
           ? '<button type="button" data-fund-row="' + index + '" title="Chart ' + esc(label) + '">' + esc(label) + '</button>'
-          : esc(label);
+          : explorer?.name(label, index) ?? esc(label);
         const treeAttrs = entry ? ' data-fund-index="' + index + '"'
           + (entry.parent == null ? '' : ' data-fund-parent="' + entry.parent + '" hidden') : '';
         const metric = '<tr class="' + rowClass + '" style="--fund-depth:' + Math.min(depth, 5) + '"'
-          + (keyTotal ? ' data-fund-key-total' : '') + treeAttrs + '>'
+          + (keyTotal ? ' data-fund-key-total' : '') + (explorer?.rowAttributes(index, entry?.expandable) || '') + treeAttrs + '>'
           + '<th scope="row">' + (toggle ? '<div class="fund-line-label">' + toggle + '<span>' + labelHtml + '</span></div>' : labelHtml)
-          + ((report.compact || report.units?.[index]) && available ? '<small class="fund-display-unit">' + esc(text) + '</small>' : '')
+          + (!explorer && (report.compact || report.units?.[index]) && available ? '<small class="fund-display-unit">' + esc(text) + '</small>' : '')
           + '</th>' + columns.map(({ index: column, label: period }) => {
             const value = values[column];
             const classes = [period === 'TTM' ? 'fund-ttm' : '', value === null ? 'fund-missing' : value < 0 ? 'fund-negative' : ''];
+            const display = explorer?.cell(value, index, column)
+              ?? esc(rowUnit === 'per share' && value !== null ? perShareNumber.format(value) : reportValue(value, scale, report));
             return '<td class="' + classes.join(' ') + '"' + (value === null ? ' aria-label="Unavailable"' :
-              ' title="' + esc(value) + '"' + (report.compact ? ' data-tc-value="' + esc(value) + '"' : ''))
-              + '>' + esc(rowUnit === 'per share' && value !== null ? perShareNumber.format(value) : reportValue(value, scale, report)) + '</td>';
+              (explorer ? '' : ' title="' + esc(value) + '"') + (report.compact ? ' data-tc-value="' + esc(value) + '"' : ''))
+              + '>' + display + '</td>';
           }).join('') + '</tr>';
         const growth = growthRows.get(index);
         if (!growth) return metric;

@@ -1,4 +1,5 @@
 /* Reuse the share-card statement grid for historical filing columns. */
+import { addDialog, createExplorer, enhanceGrid, showRatios } from './historical-statement-ui.js?v=1';
 const base = new URL('./data/historical-statements/', import.meta.url);
 const types = { income: 'Income statement', balance: 'Balance sheet', cash: 'Cash flow' };
 const requests = new Map();
@@ -115,15 +116,15 @@ export async function mount(body, listing, services) {
   const issuer = slug ? await load(slug + '.json') : null;
   body.innerHTML = '<div class="fund-history-tools">'
     + '<div class="fund-history-tabs" role="group" aria-label="Statement type"></div>'
-    + '<label>Periods <select data-history-frequency><option value="quarterly">Quarterly</option>'
+    + '<label>Periods <select aria-label="Periods" data-history-frequency><option value="quarterly">Quarterly</option>'
     + '<option value="annual">Annual</option>'
     + (issuer?.interim ? '<option value="interim">Half-year</option>' : '') + '</select></label>'
-    + '<label>Source <select data-history-source><option value="filings">Company filings</option>'
+    + '<label>Source <select aria-label="Source" data-history-source><option value="filings">Company filings</option>'
     + '<option value="archive">Historical market data</option></select></label></div>'
     + '<p class="fund-note" data-history-note role="status"></p><div data-history-view></div>';
 
   const tabs = body.querySelector('.fund-history-tabs');
-  for (const [key, name] of Object.entries(types)) {
+  for (const [key, name] of Object.entries({...types, ratios: 'Financial ratios'})) {
     const button = document.createElement('button');
     button.type = 'button';
     button.dataset.historyType = key;
@@ -135,9 +136,30 @@ export async function mount(body, listing, services) {
   const view = body.querySelector('[data-history-view]');
   const note = body.querySelector('[data-history-note]');
   let kind = 'income';
+  let reports = {};
+  let explorer, disposeGrid;
+  const state = { frequency: 'quarterly', format: 'compact', change: false, ratioPeriod: '' };
+  const showDetail = addDialog(body, period => {
+    state.ratioPeriod = period;
+    kind = 'ratios';
+    paint().then(() => tabs.querySelector('[data-history-type="ratios"]').focus());
+  });
+  view.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-fund-explain]');
+    if (trigger && explorer) showDetail(explorer.explain(trigger, reports));
+  });
   let preferredSource;
   let request = 0;
-  const filed = () => issuer?.[frequency.value]?.[kind] || [];
+  const filed = () => issuer?.[frequency.value]?.[kind] ||
+    (kind === 'ratios' ? Object.values(issuer?.[frequency.value] || {}).sort((a, b) => b.length - a.length)[0] : []) || [];
+  const filingReports = new Map();
+  const reportsFromFilings = value => {
+    if (!filingReports.has(value)) {
+      const statements = Object.entries(issuer?.[value] || {}).filter(([, periods]) => periods.length);
+      filingReports.set(value, Object.fromEntries(statements.map(([type, periods]) => [type, filingTable(type, periods, value)])));
+    }
+    return filingReports.get(value);
+  };
   if (!filed().length && !match) {
     if (issuer?.interim?.income?.length) frequency.value = 'interim';
     else if (issuer?.annual?.income?.length) frequency.value = 'annual';
@@ -146,6 +168,11 @@ export async function mount(body, listing, services) {
   async function paint() {
     const revision = ++request;
     const periods = filed();
+    state.frequency = frequency.value;
+    disposeGrid?.();
+    disposeGrid = null;
+    explorer = null;
+    reports = {};
     for (const button of tabs.children) {
       button.setAttribute('aria-pressed', String(button.dataset.historyType === kind));
     }
@@ -156,18 +183,17 @@ export async function mount(body, listing, services) {
     if (source.selectedOptions[0]?.disabled) {
       source.value = source.options[0].disabled ? 'archive' : 'filings';
     }
+    source.disabled = [...source.options].every(option => option.disabled);
     view.replaceChildren();
 
-    let report;
     if (source.value === 'filings' && periods.length) {
-      report = filingTable(kind, periods, frequency.value);
+      reports = reportsFromFilings(frequency.value);
+      const report = reports[kind];
+      const currencies = [...new Set(Object.values(reports).map(item => item.currency).filter(Boolean))];
       const notes = [
         issuer.name,
-        report.currency && report.currency + ' in millions',
-        'Period end dates and original sources appear in the table.',
-        periods.some(period => period.basis?.startsWith('Year-to-date')) && 'Some cash flow columns show year-to-date amounts as marked.',
-        report.periods.includes('TTM') && 'TTM sums four consecutive fiscal quarters for comparable flow items.',
-        'Per-share figures use the share basis reported for each period.'
+        (report?.currency || currencies.join(' / ')) && 'Reporting currency ' + (report?.currency || currencies.join(' / ')),
+        kind === 'cash' && periods.some(period => period.basis?.startsWith('Year-to-date')) && 'Year-to-date cash flow periods are marked in their source details.'
       ];
       note.textContent = notes.filter(Boolean).join(' · ');
     } else if (source.value === 'archive' && match) {
@@ -177,12 +203,12 @@ export async function mount(body, listing, services) {
         if (revision !== request) return;
         const company = archive.companies[match[0]];
         const quarterly = frequency.value === 'quarterly';
-        const original = (quarterly ? company?.quarterly : company?.statements)?.[kind];
-        if (original) {
-          report = { ...original, historical: true, currency: '' };
+        const available = quarterly ? company?.quarterly : company?.statements;
+        reports = Object.fromEntries(Object.entries(available || {}).filter(([, item]) => item)
+          .map(([type, item]) => [type, {...item, dataCurrency: item.currency, historical: true, currency: ''}]));
+        if (reports[kind] || (kind === 'ratios' && Object.keys(reports).length)) {
           const captured = quarterly ? company.quarterlyCapturedAt : company.capturedAt.slice(0, 10);
-          note.textContent = 'Morningstar historical snapshot · ' + match[0] + ' · Captured ' + captured
-            + ' · Amounts in millions of reported units, except per-share data.';
+          note.textContent = 'Morningstar historical snapshot · ' + match[0] + ' · Captured ' + captured + ' · Figures use reported units.';
         } else if (periods.length) {
           source.value = 'filings';
           preferredSource = 'filings';
@@ -200,14 +226,28 @@ export async function mount(body, listing, services) {
         view.replaceChildren(retry);
       }
     } else {
-      note.textContent = 'No verified ' + frequency.value + ' ' + types[kind].toLowerCase() + ' history is available for ' + ticker + '.';
+      note.textContent = 'No verified ' + frequency.value + ' ' + (types[kind] || 'statement').toLowerCase() + ' history is available for ' + ticker + '.';
     }
+    if (!Object.keys(reports).length) return;
+    if (kind === 'ratios') {
+      showRatios(view, reports, state, showDetail);
+      return;
+    }
+    const report = reports[kind];
     if (!report) return;
-    view.innerHTML = '<label class="fund-history-search">Find a line item <input type="search" data-fund-search></label>'
+    explorer = createExplorer(kind, report, state);
+    view.innerHTML = '<div class="fund-history-options"><label class="fund-history-search">Find a line item <input type="search" data-fund-search></label>'
+      + '<label>Amounts <select aria-label="Amounts" data-fund-amount-style><option value="compact">Compact</option><option value="millions">Millions</option></select></label>'
+      + '<button type="button" data-fund-qoq title="Shows a percentage when the prior value is positive">Change from last quarter</button></div>'
+      + '<div class="fund-navigator" data-fund-navigator aria-label="Scroll reporting periods">'
+      + '<span data-fund-section-name aria-hidden="true"></span><div><button type="button" data-fund-page="newer">Newer</button>'
+      + '<button type="button" data-fund-page="older">Older</button></div></div>'
       + '<p class="fund-note" data-fund-search-empty hidden>No matching line items.</p>'
-      + services.table(report, null, true)
-      + '<p class="fund-note">Scroll horizontally for older periods. A dash marks an unavailable figure.</p>';
+      + services.table(report, null, true, false, explorer)
+      + '<p class="fund-note">Select a value or column heading to see its explanation. ◆ marks key figures. Per-share amounts stay in per-share units.</p>';
+    view.querySelector('[data-fund-amount-style]').value = state.format;
     services.bindTableControls(view);
+    disposeGrid = enhanceGrid(view, state, explorer);
   }
 
   tabs.addEventListener('click', event => {
