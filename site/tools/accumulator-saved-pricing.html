@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/; form-action 'none'; base-uri 'none'">
+  <title>Saved Pricing · Accumulator</title>
+  <link rel="icon" href="accumulator-beta-icon.svg">
+  <link rel="stylesheet" href="accumulator-saved-pricing.css?v=1">
+  <script src="../share-prices.js" data-price-render-only defer></script>
+  <script src="accumulator-saved-pricing.js?v=1" defer></script>
+</head>
+<body>
+  <main class="pricing">
+    <nav aria-label="Accumulator"><a href="accumulator-beta.html">Accumulator Beta 2</a></nav>
+    <header class="masthead">
+      <div>
+        <p class="eyebrow">Actual accumulator trades</p>
+        <h1>Saved Pricing</h1>
+        <p>Record executed terms, track share purchases and monitor distance to knock-out.</p>
+      </div>
+      <span class="badge">Encrypted browser vault</span>
+    </header>
+
+    <section class="panel vault" id="vault" aria-labelledby="vault-title">
+      <h2 id="vault-title">Private trade vault</h2>
+      <p id="vault-help">Your entries are encrypted in this browser profile. Use a unique passphrase. Clearing site data or losing the passphrase makes the records unrecoverable.</p>
+      <form id="vault-form" autocomplete="off" hidden>
+        <label>Vault passphrase
+          <input id="passphrase" type="password" autocomplete="off" maxlength="256" required aria-describedby="vault-help">
+        </label>
+        <label id="confirm-field" hidden>Confirm passphrase
+          <input id="confirmation" type="password" autocomplete="off" maxlength="256">
+        </label>
+        <div><button type="submit" id="vault-submit">Unlock vault</button></div>
+      </form>
+      <p class="message" id="vault-message" role="status">Checking browser storage…</p>
+    </section>
+
+    <section id="workspace" aria-labelledby="trades-title" hidden>
+      <div class="workspace-head">
+        <div><h2 id="trades-title">Trades <span class="count" id="trade-count"></span></h2>
+          <p>Use the execution confirmation for trade terms and KO or settlement dates.</p></div>
+        <div class="actions">
+          <button type="button" id="refresh-prices" class="secondary">Refresh closes</button>
+          <button type="button" id="lock-vault" class="secondary">Lock</button>
+          <button type="button" id="add-trade">Add trade</button>
+        </div>
+      </div>
+      <p class="message" id="workspace-message" role="status"></p>
+      <p class="price-note" id="price-note" role="status"></p>
+      <div class="empty panel" id="empty">
+        <h3>No trades saved</h3>
+        <p>Add an actual trade from your JPM or OCBC execution confirmation.</p>
+      </div>
+      <div class="tracker" id="tracker" hidden>
+        <section class="panel trade-list" aria-label="Saved trades" id="trade-list"></section>
+        <section class="panel trade-detail" aria-label="Selected trade" id="trade-detail"></section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="trade-dialog" aria-labelledby="trade-title">
+    <form id="trade-form" autocomplete="off">
+      <h2 id="trade-title">Add trade</h2>
+      <fieldset>
+        <legend>Execution</legend>
+        <div class="fields">
+          <label>Issuer / product
+            <select name="issuer" required><option value="">Select issuer</option><option value="JPM">JPM structured note</option><option value="OCBC">OCBC structured investment</option></select>
+          </label>
+          <label>Underlying ticker<input name="symbol" list="public-tickers" pattern="[A-Za-z0-9][A-Za-z0-9.\-]{0,14}" maxlength="15" placeholder="e.g. NVDA" required></label>
+          <label>Trade date<input name="tradeDate" type="date" required></label>
+          <label>Currency<select name="currency" required><option value="">Select currency</option><option>USD</option><option>SGD</option><option>HKD</option><option>JPY</option><option>EUR</option><option>GBP</option><option>CHF</option><option>AUD</option><option>CAD</option></select></label>
+          <label>Invested amount / commitment<input name="amount" type="number" min="0.01" max="1000000000000" step="0.01" required></label>
+          <label>Tenor in months<input name="tenor" type="number" min="1" max="120" step="1"></label>
+          <label>Scheduled trading days<input name="tradingDays" type="number" min="1" max="5000" step="1"></label>
+          <label>Guarantee months<input name="guarantee" type="number" min="0" max="120" step="1"></label>
+          <label>Maturity date<input name="maturity" type="date"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Pricing terms</legend>
+        <div class="fields">
+          <label>Strike and KO quoted as<select name="basis" required><option value="price">Price per share</option><option value="percent">% of initial fixing</option></select></label>
+          <label>Initial fixing price<input name="fixing" type="number" min="0.000001" max="1000000000" step="any"></label>
+          <label><span id="strike-label">Strike price per share</span><input name="strike" type="number" min="0.000001" max="1000000000" step="any" required></label>
+          <label><span id="ko-label">KO price per share</span><input name="ko" type="number" min="0.000001" max="1000000000" step="any" required></label>
+          <label>Daily shares<input name="dailyShares" type="number" min="1" max="1000000000" step="1" required></label>
+          <label>Daily shares below strike<input name="belowShares" type="number" min="1" max="1000000000" step="1"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Trade status</legend>
+        <div class="fields">
+          <label>Status<select name="status"><option value="active">Active</option><option value="ko">KO confirmed</option><option value="matured">Matured</option><option value="closed">Closed early</option></select></label>
+          <label id="event-date-field" hidden>Confirmed event date<input name="eventDate" type="date"></label>
+        </div>
+      </fieldset>
+      <p class="message" id="trade-message" role="status"></p>
+      <div class="actions"><button type="button" class="secondary" data-cancel>Cancel</button><button type="submit">Save trade</button></div>
+    </form>
+  </dialog>
+
+  <datalist id="public-tickers"></datalist>
+
+  <dialog id="purchase-dialog" aria-labelledby="purchase-title">
+    <form id="purchase-form" autocomplete="off">
+      <h2 id="purchase-title">Record daily purchase</h2>
+      <p>Enter the actual shares bought for this observation date.</p>
+      <div class="fields">
+        <label>Observation date<input name="date" type="date" required></label>
+        <label>Shares bought<input name="shares" type="number" min="1" max="1000000000" step="1" required></label>
+        <label><span id="purchase-price-label">Buy price per share</span><input name="price" type="number" min="0.000001" max="1000000000" step="any" required></label>
+      </div>
+      <p class="message" id="purchase-message" role="status"></p>
+      <div class="actions"><button type="button" class="secondary" data-cancel>Cancel</button><button type="submit">Save purchase</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
