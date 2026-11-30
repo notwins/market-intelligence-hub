@@ -56,11 +56,11 @@
     ).join('<span class="nvda-term-divider"> · </span>');
   }
 
-  function mount(redraw, formatPrice = money, onTargetChange) {
+  function mount(redraw, formatPrice = money, onTargetChange, {fixedOverlays = false} = {}) {
     const controls = [...document.querySelectorAll('[data-nvda-overlay]')];
     const valuation = document.getElementById('nvda-chart-valuation');
     const details = document.getElementById('nvda-overlay-details');
-    const enabled = {prices: true, earnings: false, calls: false, target: false};
+    const enabled = {prices: true, earnings: fixedOverlays, calls: false, target: fixedOverlays};
     let archive, calls, target, callRequest, targetRequest;
     let detailsContent = '';
 
@@ -147,11 +147,13 @@
       const house = enabled.calls && first ? (calls || []).filter(inRange) : [];
       const fairValue = enabled.target ? target : undefined;
       const legend = area.querySelector('[data-nvda-legend="target"]');
-      legend.textContent = fairValue ? fairValue.provider + ' fair value · ' + formatPrice(fairValue.value) : '';
+      const targetLabel = fairValue && (fixedOverlays ? 'BOS / ' : '') + fairValue.provider + ' fair value';
+      legend.textContent = fairValue ? targetLabel + ' · ' + formatPrice(fairValue.value) : '';
       legend.hidden = !fairValue;
       area.querySelector('.legend .hist').hidden = !pricesVisible || !first;
       area.querySelector('[data-nvda-legend="earnings"]').hidden = !earnings.length;
-      area.querySelector('[data-nvda-legend="calls"]').hidden = !house.length;
+      const callsLegend = area.querySelector('[data-nvda-legend="calls"]');
+      if (callsLegend) callsLegend.hidden = !house.length;
 
       const notes = [];
       if (enabled.calls && first && callRequest) notes.push('Loading house calls…');
@@ -159,7 +161,9 @@
       if (enabled.calls && first && calls && !house.length) notes.push('No saved house calls in this window.');
       if (enabled.earnings && first && !earnings.length) notes.push('No verified earnings dates in this window.');
       if (enabled.target && targetRequest) notes.push('Loading the analyst price target…');
-      if (enabled.target && target === null && !targetRequest) notes.push('Price target unavailable. Toggle to retry.');
+      if (enabled.target && target === null && !targetRequest) {
+        notes.push(fixedOverlays ? 'BOS price target unavailable.' : 'Price target unavailable. Toggle to retry.');
+      }
       if ((enabled.earnings || enabled.calls) && !first) notes.push('Select a history window to see past events.');
       const status = area.querySelector('[data-nvda-overlay-status]');
       const message = notes.join(' ');
@@ -174,7 +178,7 @@
         if (house.length) sections.push('<p><strong>BOS monthly calls</strong> ' +
           house.map(({date, rating}) => dateLabel(date) + ' · ' + rating).join(' / ') +
           ' · ' + marketLink + '</p>');
-        if (fairValue) sections.push('<p><strong>' + escape(fairValue.provider) + ' fair value</strong> ' +
+        if (fairValue) sections.push('<p><strong>' + escape(targetLabel) + '</strong> ' +
           formatPrice(fairValue.value) + ' · ' + dateLabel(fairValue.date) + ' · ' +
           (fairValue.source ? '<a href="' + escape(fairValue.source) + '">Analyst report</a>' : marketLink) + '</p>');
         const content = sections.join('');

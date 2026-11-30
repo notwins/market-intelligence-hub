@@ -47,14 +47,18 @@
     if (view.library || view.compare) view.comparison = window.AccumulatorComparison?.getSnapshot();
     if (live && view.capital) {
       Object.assign(view, window.AccumulatorMonthlyCash.getOverview());
-      const {ordered, daily, latest} = window.AccumulatorMarket.getState();
-      if (view.overview && latest && document.querySelector('#overview [data-nvda-overlay="prices"]').checked) {
-        const cutoff = new Date(latest[0] + 'T00:00:00Z');
-        cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 1);
-        const first = cutoff.toISOString().slice(0, 10);
-        const firstDaily = daily[0]?.[0];
-        view.history = ordered.filter(([day]) => day >= first && (!firstDaily || day < firstDaily))
-          .concat(daily.filter(([day]) => day >= first));
+      if (view.overview && window.AccumulatorMarket.getChartHistory) {
+        view.history = window.AccumulatorMarket.getChartHistory();
+      } else if (view.overview && document.querySelector('#overview [data-nvda-overlay="prices"]')?.checked) {
+        const {ordered, daily, latest} = window.AccumulatorMarket.getState();
+        if (latest) {
+          const cutoff = new Date(latest[0] + 'T00:00:00Z');
+          cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 1);
+          const first = cutoff.toISOString().slice(0, 10);
+          const firstDaily = daily[0]?.[0];
+          view.history = ordered.filter(([day]) => day >= first && (!firstDaily || day < firstDaily))
+            .concat(daily.filter(([day]) => day >= first));
+        }
       }
       view.calculationNotes = ['monthly-cash-reconcile', 'monthly-cash-rounding', 'monthly-cash-timing', 'overviewHistoryNote']
         .filter(id => !document.getElementById(id).hidden).map(id => read('#' + id)).filter(Boolean);
