@@ -40,6 +40,7 @@ path.sgsc-sgs { stroke-dasharray:6 4; }
 .sgsc-data { margin:10px 0; }
 .sgsc-data summary { cursor:pointer; font-weight:650; font-size:.875rem; }
 .sgsc-data>div { max-height:280px; overflow:auto; }
-.sgsc-data table { border-collapse:collapse; font-size:.875rem; width:100%; }
-.sgsc-data th, .sgsc-data td { padding:5px 8px; white-space:nowrap; border-bottom:1px solid var(--sgsc-line); text-align:start; }
+.sgsc-observations { min-width:440px; font-size:.875rem; font-variant-numeric:tabular-nums; }
+.sgsc-observations [role="row"] { display:grid; grid-template-columns:1.1fr 1.35fr repeat(3, 1fr); }
+.sgsc-observations [role="row"] > * { padding:5px 8px; white-space:nowrap; border-bottom:1px solid var(--sgsc-line); text-align:start; }
 .sgsc-sources { margin:8px 0 0; color:var(--sgsc-muted); font-size:.8125rem; line-height:1.55; }
