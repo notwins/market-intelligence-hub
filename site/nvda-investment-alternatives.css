@@ -252,11 +252,23 @@
 }
 @media (max-width: 430px) {
   .nv-alt-scroll-controls { grid-template-columns: minmax(0, 1fr) minmax(3.2rem, 4.25rem) minmax(0, 1fr); }
-  .nv-alt button.nv-alt-slide-button { gap: 4px; padding-inline: 4px; }
-  .nv-alt button.nv-alt-slide-button:last-child { padding-inline: 4px; }
-  .nv-alt-slide-icon { width: 24px; height: 27px; font-size: 1rem; }
-  .nv-alt-slide-label { font-size: .7rem; }
-  .nv-alt-slide-title { font-size: .67rem; }
+  .nv-alt button.nv-alt-slide-button,
+  .nv-alt button.nv-alt-slide-button:last-child {
+    align-content: start;
+    grid-template-rows: 20px auto;
+    gap: 3px 4px;
+    min-height: 61px;
+    padding-inline: 6px;
+  }
+  .nv-alt-slide-copy { display: contents; }
+  .nv-alt-slide-icon { width: 21px; height: 20px; font-size: .93rem; }
+  .nv-alt-slide-label { grid-row: 1; font-size: .72rem; }
+  .nv-alt-slide-copy > .nv-alt-slide-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: .7rem;
+    overflow-wrap: anywhere;
+  }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
   .nv-stage-enabled .nv-alt-rail > * {
