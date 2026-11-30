@@ -6,7 +6,8 @@
   const exit = document.getElementById("nv-fin-focus-exit");
   const progress = document.getElementById("nv-fin-focus-progress");
   const announcement = document.getElementById("nv-fin-focus-announcement");
-  if (!launch || !summary || !controls || !next || !exit || !progress || !announcement) return;
+  const writeup = document.getElementById("nv-fin-focus-writeup");
+  if (!launch || !summary || !controls || !next || !exit || !progress || !announcement || !writeup) return;
 
   const cards = [...summary.querySelectorAll("[data-fin-focus-card]")];
   if (cards.length === 0) return;
@@ -21,7 +22,8 @@
     const value = card.querySelector("[data-fin-focus-value]");
     card.setAttribute("aria-current", "step");
     progress.textContent = `${current + 1} of ${cards.length} · ${card.querySelector("dt").textContent}`;
-    announcement.textContent = `, ${value.textContent}`;
+    writeup.textContent = card.dataset.finFocusWriteup;
+    announcement.textContent = `, ${value.textContent}. ${writeup.textContent}`;
     next.textContent = current === cards.length - 1 ? "Restart" : "Next";
     summary.style.setProperty("--nv-fin-focus-controls-height", controls.offsetHeight + "px");
     card.scrollIntoView({ block, inline: "nearest", behavior: "instant" });
