@@ -751,7 +751,7 @@ function renderSaleSensitivity({proceedsCents,remainingShares,soldShares}){
     {id:'closing-high',label:'52-week closing high',date:highDate,price:highClose}
   ];
   if(bosTarget) references.push({id:'bos-target',label:'BOS price target',date:bosTarget.date,price:bosTarget.value});
-  const step=niceStep(Math.max(5,exit.price/2));
+  const step=nvdaChart.niceStep(Math.max(5,exit.price/2));
   const centre=Math.round(exit.price/step)*step;
   const prices=new Set([0]);
   for(let i=-3;i<=3;i++) prices.add(Math.max(0,centre+i*step));

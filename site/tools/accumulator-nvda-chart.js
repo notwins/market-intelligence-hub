@@ -21,14 +21,18 @@
     return response.json();
   }
 
+  function niceStep(span) {
+    const raw = Math.max(1, span / 5);
+    const power = 10 ** Math.floor(Math.log10(raw));
+    return ([1, 2, 5, 10].find(n => n * power >= raw) || 10) * power;
+  }
+
   function priceScale(values, locked) {
     const minimum = Math.min(...values);
     const preferredBottom = locked?.bottom ?? 100;
     const maximum = Math.max(...values);
     const span = Math.max(1, maximum - Math.min(minimum, preferredBottom));
-    const raw = Math.max(1, span / 5);
-    const power = 10 ** Math.floor(Math.log10(raw));
-    const step = locked?.step ?? [1, 2, 5, 10].map(n => n * power).find(n => n >= raw);
+    const step = locked?.step ?? niceStep(span);
     const bottom = Math.max(0, preferredBottom - Math.max(0, Math.ceil((preferredBottom - minimum) / step)) * step);
     const top = locked?.top ?? bottom + Math.ceil((maximum - bottom + span * .06) / step) * step;
     return {bottom, top, step};
@@ -228,5 +232,5 @@
     result.className = tone;
   }
 
-  window.AccumulatorNvdaChart = {mount, pricingTerms, markers, day, priceScale, updateChartSale};
+  window.AccumulatorNvdaChart = {mount, pricingTerms, markers, day, niceStep, priceScale, updateChartSale};
 })();

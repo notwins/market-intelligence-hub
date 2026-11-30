@@ -651,7 +651,7 @@ function updateSaleRange(salePlan){
   el('valuation').textContent='Exit sale: '+fmt.shares(remainingShares)+' shares × '+exact(exit.price)+' = '+exact(remainingValueCents/100)+
     '. Total exit value including cash refunded'+(soldShares?' and early sale proceeds':'')+' is '+exact(exitValueCents/100)+'.';
   el('exitValue').textContent='Exit P&L is '+exact(pnlCents/100)+' after deducting the payment of '+exact(sim.payment)+'.';
-  const step=niceStep(Math.max(5,exit.price/2));
+  const step=nvdaChart.niceStep(Math.max(5,exit.price/2));
   const centre=Math.round(exit.price/step)*step;
   const prices=new Set([0,Math.round(exit.price), Math.round(sim.strike)]);
   for(let i=-3;i<=3;i++) prices.add(Math.max(0,centre+i*step));
