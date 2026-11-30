@@ -1,0 +1,71 @@
+{
+  "checks": {
+    "manual-46355653312": {
+      "checked_at_sgt": "2026-11-30T12:49:33+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-11-30T03:07:58+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-11-27",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "2 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-11-27",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 180,
+          "refreshed_sgt": "2026-11-30T06:04:49.556551+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-11-27",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-11-28"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-11-30T08:09:16+08:00",
+          "id": "standalone-bonds-credit-30-day-2026-11-30",
+          "recorded_sgt": "2026-11-30T08:17:27+08:00",
+          "title": "30-Day Bonds & Credit Review · 1–30 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-bonds-credit-30-day-2026-11-30/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/46355653312",
+      "scheduled_sgt": null
+    }
+  },
+  "day": "2026-11-30",
+  "schema_version": 1
+}
