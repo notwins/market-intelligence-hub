@@ -2,8 +2,12 @@
   "use strict";
   const margin = 12;
   const top = 11;
-  const paperWidth = 297 - margin * 2;
-  const paperHeight = 210 - top * 2;
+  const pageWidth = 210;
+  const pageHeight = 297;
+  const paperWidth = pageWidth - margin * 2;
+  const paperHeight = pageHeight - top * 2;
+  const rankingsPerPage = 4;
+  const peerLimit = 20;
   const navy = "#17251c";
   const green = "#246b42";
   const muted = "#43574a";
@@ -33,7 +37,9 @@
     frame.title = "NVIDIA PDF layout";
     frame.setAttribute("aria-hidden", "true");
     frame.tabIndex = -1;
-    frame.style.cssText = "position:fixed;left:-9999px;top:0;width:1032px;height:716px;border:0;pointer-events:none";
+    frame.style.cssText = "position:fixed;left:-9999px;top:0;border:0;pointer-events:none";
+    frame.style.width = paperWidth + "mm";
+    frame.style.height = paperHeight + "mm";
     const ready = new Promise(resolve => { frame.onload = resolve; });
     frame.srcdoc = '<!doctype html><meta charset="utf-8"><html lang="en"><head></head><body></body></html>';
     document.body.append(frame);
@@ -63,7 +69,9 @@
         html { scrollbar-width: none; }
         .nv-statement-print { display: flow-root !important; }
         .nv-print-intro > div { flex: 1; min-width: 0; }
-        .nv-print-intro h1 { white-space: nowrap; }
+        .nv-print-layout { display: grid; grid-template-columns: 1fr; gap: 3mm; }
+        .nv-print-card .nv-print-figure > img { max-height: 55mm; }
+        .nv-print-sheet .nv-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .nv-print-sheet .nv-source-grid { align-items: start; }
         .nv-print-sheet .nv-source-grid article { display: block; }
         .nv-statement-print .workspace-icon { width: 1em; height: 1em; vertical-align: -.12em; margin-right: .22em; }
@@ -80,26 +88,20 @@
     }
   }
 
-  function plan(report, groups) {
+  function plan(report, rankings) {
     const [intro, contents, ...sheets] = [...report.children];
     const pages = [{ nodes: [intro, contents] }];
     const destinations = new Map();
-    const rankingDestinations = new Map();
     for (const sheet of sheets) {
       if (sheet.id) destinations.set("#" + sheet.id, pages.length + 1);
-      if (sheet.dataset.pdfRankings === undefined) {
+      const group = rankings[sheet.dataset.printTopic];
+      if (!group?.length) {
         pages.push({ nodes: [sheet] });
         continue;
       }
-      const group = groups[Number(sheet.dataset.pdfRankings)];
       const heading = sheet.querySelector("h2").textContent;
-      rankingDestinations.set(heading, pages.length + 1);
-      if (!group.length) {
-        pages.push({ nodes: [sheet] });
-        continue;
-      }
-      for (let i = 0; i < group.length; i += 2) {
-        pages.push({ heading, rankings: group.slice(i, i + 2), start: i + 1, total: group.length });
+      for (let i = 0; i < group.length; i += rankingsPerPage) {
+        pages.push({ heading, rankings: group.slice(i, i + rankingsPerPage), start: i + 1, total: group.length });
       }
     }
     for (const link of contents.querySelectorAll("a")) {
@@ -107,7 +109,7 @@
     }
     const bookmarks = [...contents.querySelectorAll("a")].map(link =>
       [link.querySelector(".nv-print-toc-label").textContent, destinations.get(link.getAttribute("href"))]);
-    return { pages, destinations, bookmarks: [...bookmarks, ...rankingDestinations] };
+    return { pages, destinations, bookmarks };
   }
 
   function text(pdf, value, x, y, { size = 9, color = navy, bold = false, align = "left", serif = false } = {}) {
@@ -117,48 +119,71 @@
     pdf.text(String(value).replaceAll("−", "-").replaceAll("—", "-"), x, y, { align });
   }
 
-  function drawRanking(pdf, rank, y) {
-    const { axis, orderEntries } = window.NvidiaLogoRanking;
-    const values = orderEntries(rank.entries, rank.higher);
-    const featured = values.find(entry => entry.featured);
-    const direction = rank.higher ? "Higher values rank better" : "Lower values rank better";
-    const detail = rank.detail + "  ·  " + direction + "  ·  " + values.length + " of " + rank.entries.length + " with data";
-    const position = featured ? 1 + values.filter(entry => rank.higher ? entry.value > featured.value : entry.value < featured.value).length : null;
-    const nvda = featured ? "NVDA  #" + position + " of " + values.length + "  ·  " + rank.format(featured.value) : "NVDA  ·  Value unavailable";
-    const left = margin + 25;
-    const right = 297 - margin - 4;
-    const height = 49;
-    const bottom = y + 66;
-    const scale = axis(values.map(entry => entry.value));
-    const point = n => bottom - height * scale.pct(n) / 100;
-    const baseline = point(0);
+  async function rankingLogos(rankings, companyMark) {
+    const companies = new Map(Object.values(rankings).flatMap(group => group.flatMap(rank =>
+      rank.entries.map(({ company }) => [company.ticker, company]))));
+    const logos = new Map();
+    await Promise.all([...companies].map(async ([ticker, company]) => {
+      const img = companyMark(company);
+      if (img.tagName !== "IMG") return;
+      img.loading = "eager";
+      try {
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 64;
+        const scale = 64 / Math.max(img.naturalWidth, img.naturalHeight);
+        const width = img.naturalWidth * scale;
+        const height = img.naturalHeight * scale;
+        canvas.getContext("2d").drawImage(img, (64 - width) / 2, (64 - height) / 2, width, height);
+        logos.set(ticker, canvas.toDataURL("image/png"));
+      } catch {
+        // The ticker remains available even if its logo fails to load.
+      }
+    }));
+    return logos;
+  }
+
+  function drawRanking(pdf, rank, logos, x, y, width) {
+    // The dashboard lists weaker values first. The PDF starts at rank one.
+    const ordered = window.NvidiaLogoRanking.orderEntries(rank.entries, !rank.higher);
+    const topPeers = new Set(ordered.filter(entry => !entry.featured).slice(0, peerLimit));
+    const shown = ordered.filter(entry => entry.featured || topPeers.has(entry));
+    const nvidia = rank.entries.find(entry => entry.featured);
+    if (nvidia && !Number.isFinite(nvidia.value)) shown.push(nvidia);
+
     pdf.setFillColor("#f3f7ef");
-    pdf.roundedRect(margin, y, paperWidth, 81, 2, 2, "F");
-    text(pdf, rank.title, margin + 4, y + 6, { size: 14, bold: true, serif: true });
-    text(pdf, detail, margin + 4, y + 11, { size: 8.5, color: muted });
-    text(pdf, nvda, 297 - margin - 4, y + 7, { size: 11, color: green, bold: true, align: "right" });
-    if (!values.length) {
-      text(pdf, "No comparable values for this selection.", left, y + 32, { color: muted });
-      return;
-    }
-    const interval = (right - left) / values.length;
-    const barWidth = Math.min(15, interval * .60);
-    const format = rank.axis || rank.format;
-    for (const tick of scale.ticks) {
-      const at = point(tick);
-      pdf.setLineWidth(tick === 0 ? .24 : .14);
-      pdf.setDrawColor(tick === 0 ? "#8ba18c" : "#d3dfd0");
-      pdf.line(left, at, right, at);
-      text(pdf, format(tick), left - 2, at + 1, { size: 7.4, align: "right", color: muted });
-    }
-    values.forEach((entry, i) => {
-      const x = left + interval * (i + .5);
-      const end = point(entry.value);
-      pdf.setFillColor(entry.featured ? green : entry.value < 0 ? "#ab625b" : "#638387");
-      pdf.rect(x - barWidth / 2, Math.min(end, baseline), barWidth, Math.max(.22, Math.abs(end - baseline)), "F");
-      const lower = values.length >= 22 && i % 2;
-      text(pdf, entry.company.ticker, x, bottom + 4 + (lower ? 4.25 : 0),
-        { size: 8.1, bold: entry.featured, color: entry.featured ? green : navy, align: "center" });
+    pdf.roundedRect(x, y, width, 119, 2, 2, "F");
+    text(pdf, rank.title, x + 4, y + 7, { size: 11.4, bold: true, serif: true });
+    text(pdf, rank.detail, x + 4, y + 12, { size: 8.2, color: muted });
+    const detail = (rank.higher ? "High to low" : "Low to high") + "  ·  " + ordered.length + " companies with data";
+    text(pdf, detail, x + 4, y + 16.6, { size: 7.8, color: muted });
+    const values = shown.map(entry => entry.value).filter(Number.isFinite);
+    const low = Math.min(0, ...values);
+    const high = Math.max(0, ...values);
+    const barStart = x + 31;
+    const barWidth = width - 58;
+    const point = value => barStart + (value - low) / (high - low || 1) * barWidth;
+    const zero = point(0);
+    const pitch = 4.58;
+    shown.forEach((entry, i) => {
+      const line = y + 21.2 + i * pitch;
+      const { ticker } = entry.company;
+      const valid = Number.isFinite(entry.value);
+      if (entry.featured || i % 2 === 0) {
+        pdf.setFillColor(entry.featured ? "#dcebd5" : "#ffffff");
+        pdf.rect(x + 2, line - 3, width - 4, pitch, "F");
+      }
+      const style = { size: 8.5, bold: entry.featured, color: entry.featured ? green : navy };
+      if (valid) {
+        const position = ordered.findIndex(other => other.value === entry.value) + 1;
+        text(pdf, position, x + 8, line, { ...style, align: "right" });
+        const edge = point(entry.value);
+        pdf.setFillColor(entry.featured ? green : entry.value < 0 ? "#ab625b" : "#638387");
+        pdf.rect(Math.min(edge, zero), line - 2.45, Math.max(.25, Math.abs(edge - zero)), 2.8, "F");
+      }
+      if (logos.has(ticker)) pdf.addImage(logos.get(ticker), "PNG", x + 10, line - 2.95, 3.6, 3.6, ticker, "FAST");
+      text(pdf, ticker, x + 15, line, style);
+      text(pdf, valid ? rank.format(entry.value) : "N/A", x + width - 4, line, { ...style, align: "right" });
     });
   }
 
@@ -203,14 +228,15 @@
     }
   }
 
-  async function save(report, groups, asOf, status) {
-    const [JsPdf, imageTools] = await Promise.all([
+  async function save(report, { rankings, companyMark, asOf, status }) {
+    const [JsPdf, imageTools, logos] = await Promise.all([
       load("vendor/jspdf-4.2.0.umd.min.js", () => window.jspdf?.jsPDF),
       load("vendor/html-to-image-1.11.13.min.js", () => window.htmlToImage),
+      rankingLogos(rankings, companyMark),
     ]);
-    const pdf = new JsPdf({ orientation: "landscape", format: "a4", unit: "mm", compress: true, putOnlyUsedFonts: true });
+    const pdf = new JsPdf({ orientation: "portrait", format: "a4", unit: "mm", compress: true, putOnlyUsedFonts: true });
     pdf.setProperties({ title: "NVIDIA historical dashboard", subject: "Financial history and peer rankings" });
-    const { pages, destinations, bookmarks } = plan(report, groups);
+    const { pages, destinations, bookmarks } = plan(report, rankings);
     const stage = await mountStage();
     try {
       stage.report.append(...pages[0].nodes.map(node => stage.doc.importNode(node, true)));
@@ -223,12 +249,16 @@
           await addReportPage(pdf, stage, page.nodes, destinations, imageTools, fontEmbedCSS);
         } else {
           text(pdf, page.heading, margin, 17, { size: 21, bold: true, serif: true });
-          const range = page.start + (page.rankings.length > 1 ? "-" + (page.start + 1) : "");
-          text(pdf, "Charts " + range + " of " + page.total, 297 - margin, 17, { color: muted, align: "right" });
-          page.rankings.forEach((rank, j) => drawRanking(pdf, rank, 24 + j * 87));
+          const range = page.start + (page.rankings.length > 1 ? "-" + (page.start + page.rankings.length - 1) : "");
+          text(pdf, "Comparisons " + range + " of " + page.total, pageWidth - margin, 17, { color: muted, align: "right" });
+          text(pdf, "Top " + peerLimit + " peers per measure, plus NVIDIA. Ranks use all companies with data.", margin, 24, { color: muted });
+          const gap = 5;
+          const width = (paperWidth - gap) / 2;
+          page.rankings.forEach((rank, j) =>
+            drawRanking(pdf, rank, logos, margin + (j % 2) * (width + gap), 30 + Math.floor(j / 2) * 124, width));
         }
-        text(pdf, "NVDA  /  MARKET INTELLIGENCE HUB", margin, 205.5, { size: 7, color: muted });
-        text(pdf, i + 1, 297 - margin, 205.5, { size: 8, color: muted, align: "right" });
+        text(pdf, "NVDA  /  MARKET INTELLIGENCE HUB", margin, pageHeight - 5, { size: 7, color: muted });
+        text(pdf, i + 1, pageWidth - margin, pageHeight - 5, { size: 8, color: muted, align: "right" });
       }
       for (const [label, pageNumber] of bookmarks) pdf.outline.add(null, label, { pageNumber });
       pdf.save("NVIDIA Historical Dashboard - " + asOf + ".pdf");

@@ -303,12 +303,14 @@
     const mark = element("span", company.ticker.slice(0, 3), "nv-peer-mark");
     mark.setAttribute("aria-hidden", "true");
     const logo = logos.get(company.ticker) || logos.get(company.symbol);
-    if (logo) {
+    const logoPath = logo ? "assets/company-logos/" + encodeURIComponent(logo)
+      : ["HPE", "SNPS"].includes(company.ticker) ? "assets/shares-beta3-logos/" + company.ticker + ".webp" : null;
+    if (logoPath) {
       const img = element("img");
       img.alt = "";
       img.loading = "lazy";
       img.width = img.height = 27;
-      img.src = "assets/company-logos/" + encodeURIComponent(logo);
+      img.src = logoPath;
       img.addEventListener("error", () => img.replaceWith(mark), { once: true });
       return img;
     }
@@ -553,8 +555,11 @@
     marketKpis();
     const peerLab = window.NvidiaPeerLab.mount({ financial, market, groups, companyCell, companyMark, usd, fmt, dollar, element, options });
     window.NvidiaStatementComparisons.mount({
-      financial, groups, companyCell, usd, element, options, printFilings, preparePeerPrint: revenueComparison.preparePrint,
-      pdfRankings: () => [revenueComparison.pdfRankings(), peerLab.pdfRankings()],
+      financial, groups, companyCell, companyMark, usd, element, options, printFilings, preparePeerPrint: revenueComparison.preparePrint,
+      pdfRankings: {
+        rankings: revenueComparison.pdfRankings,
+        simulation: peerLab.pdfRankings,
+      },
     });
     mountDesktopExpansion();
   }

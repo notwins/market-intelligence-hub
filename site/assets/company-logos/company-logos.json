@@ -2,6 +2,8 @@
   "schema_version": 1,
   "version": "2026-11-21",
   "aliases": {
+    "6082.HK": "06082",
+    "688256.SS": "688256",
     "GOOGL": "GOOG",
     "BRK.B": "BRK-B",
     "BRK/B": "BRK-B",
@@ -4126,6 +4128,42 @@
       "source": "https://links.sgx.com/FileOpen/YZJSH_1H2025%20Results%20Presentation_Final.ashx?App=Announcement&FileID=854458",
       "sha256": "264ee02a8690d89b578b0cd7833db2d62f9057345f0591f24761ee7d73eac895",
       "bytes": 4418,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "ticker": "688256",
+      "name": "Cambricon Technologies",
+      "names": [
+        "Cambricon Technologies"
+      ],
+      "aliases": [
+        "688256.SS"
+      ],
+      "group": "nvda-peers",
+      "explicit_ticker": true,
+      "file": "688256.webp",
+      "source": "https://www.companieslogo.com/cambricon-technologies/logo/",
+      "sha256": "2e1f5e5852c7af20fe084d69bd68a590084f2388b47851481859ac6741b34ee5",
+      "bytes": 456,
+      "width": 64,
+      "height": 64
+    },
+    {
+      "ticker": "06082",
+      "name": "Biren Technology",
+      "names": [
+        "Biren Technology"
+      ],
+      "aliases": [
+        "6082.HK"
+      ],
+      "group": "nvda-peers",
+      "explicit_ticker": true,
+      "file": "06082.webp",
+      "source": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1012/2026101200585.pdf",
+      "sha256": "53c66341636701f9ed604fa8d0df076ee0aa53375a37632d536c8ef1df64f18e",
+      "bytes": 2772,
       "width": 64,
       "height": 64
     }

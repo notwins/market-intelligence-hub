@@ -449,29 +449,24 @@
         const dates = nvidiaPeriods[frequency];
         const period = [chooser.value, activePeriods[frequency]].find(value => dates.includes(value)) || dates.at(-1);
         const peers = companies.slice(1).map((_, index) => index + 1);
-        const metrics = new Map(rankingMetrics);
-        for (const [field, descriptor] of descriptors) {
-          if (isComparable(field) && !metrics.has(field)) metrics.set(field, descriptor.name);
-        }
-        const modes = frequency === "annual" ? ["actual", "YoY"] : ["actual", "QoQ", "YoY"];
-        return Array.from(metrics).flatMap(([field, label]) => {
+        return rankingMetrics.flatMap(([field, label]) => {
           const descriptor = descriptors.get(field);
           const margin = descriptor.type === "pct";
           const snapshot = comparison(period, peers, frequency, descriptor, false);
-          return modes.map(mode => {
+          const metricLabel = label === "Net Income" ? "Net profit" : label;
+          return ["actual", "YoY"].map(mode => {
             const actual = mode === "actual";
             const measure = actual ? (margin ? "%" : "USD billions") : mode + (margin ? " change (pp)" : " growth (%)");
             return {
-              title: label + " / " + measure,
+              title: metricLabel + " / " + measure,
               detail: "NVIDIA period ended " + charts.date(snapshot.end),
               higher: true,
               format: actual ? (margin ? pct : fig) : (margin ? signedPoints : growthPct),
-              axis: actual ? (margin ? pct : value => dollar(value, 1) + "B") : (margin ? points : pct),
               entries: snapshot.rows.map(row => ({
                 company: companies[row.i], featured: row.i === 0, value: actual ? row.amount : row.growth[mode],
               })),
             };
-          }).filter(ranking => ranking.entries.some(row => Number.isFinite(row.value)));
+          });
         });
       },
     };

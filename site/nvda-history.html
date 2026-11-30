@@ -7,7 +7,7 @@
 <title>NVIDIA Historical · Market Intel Shares</title>
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
-<link rel="stylesheet" href="nvda-history.css?v=20261130.related-research">
+<link rel="stylesheet" href="nvda-history.css?v=20261130.pdf-sections2">
 <link rel="stylesheet" href="nvda-financial-focus.css?v=5">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=4">
@@ -18,17 +18,17 @@
 <script defer src="nvda-valuation.js?v=1"></script>
 <script defer src="nvda-logo-ranking.js?v=3"></script>
 <script defer src="nvda-peer-lab.js?v=20261129.pdf"></script>
-<script defer src="nvda-full-print.js?v=5"></script>
-<script defer src="nvda-pdf-download.js?v=1"></script>
-<script defer src="nvda-statement-print.js?v=7"></script>
-<script defer src="nvda-statement-comparisons.js?v=20261129.pdf"></script>
-<script defer src="nvda-revenue-peer-history.js?v=14"></script>
+<script defer src="nvda-full-print.js?v=6"></script>
+<script defer src="nvda-pdf-download.js?v=2"></script>
+<script defer src="nvda-statement-print.js?v=8"></script>
+<script defer src="nvda-statement-comparisons.js?v=20261130.pdf-sections"></script>
+<script defer src="nvda-revenue-peer-history.js?v=15"></script>
 <script defer src="nvda-market-events.js?v=2"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
 <script defer src="nvda-market-event-prices.js?v=2"></script>
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
-<script defer src="nvda-history.js?v=20261129.pdf"></script>
+<script defer src="nvda-history.js?v=20261130.pdf-sections"></script>
 <script defer src="nvda-financial-focus.js?v=4"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
@@ -45,13 +45,41 @@
       <div class="nv-brand"><img src="assets/company-logos/NVDA.webp" width="44" height="44" alt=""><span>NASDAQ <i></i> NVDA</span></div>
       <h1>NVIDIA<br><em>in history.</em></h1>
       <p>Explore how NVIDIA’s earnings, balance sheet and valuation changed as the business scaled, and how it compares with 30 technology peers.</p>
-      <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore the financials <span aria-hidden="true">↓</span></a><a href="#peers">Compare peers <span aria-hidden="true">↗</span></a><button type="button" id="nv-presenter-open" class="nv-presenter-launch" aria-controls="nv-presenter" aria-expanded="false" disabled>Open guided tour</button><button type="button" id="nv-full-print" class="nv-layout-button" data-nv-pdf-download disabled>Download full NVIDIA PDF</button></div>
+      <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore the financials <span aria-hidden="true">↓</span></a><a href="#peers">Compare peers <span aria-hidden="true">↗</span></a><button type="button" id="nv-presenter-open" class="nv-presenter-launch" aria-controls="nv-presenter" aria-expanded="false" disabled>Open guided tour</button><button type="button" id="nv-full-print" class="nv-layout-button" data-nv-pdf-download aria-haspopup="dialog" aria-controls="nv-pdf-sections" disabled>Download NVIDIA PDF</button></div>
       <div role="status" data-nv-pdf-status></div>
     </div>
     <figure class="nv-hero-image"><img src="assets/nvda-history-chip.webp" width="1200" height="800" alt="" fetchpriority="high"><figcaption><span>AI infrastructure</span><span>Concept illustration</span></figcaption></figure>
   </div>
   <div class="nv-hero-foot"><span><i></i> 27 November 2026 snapshot</span><span>Quarter ended <strong>25 Oct 2026</strong></span><a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm">Earnings filing ↗</a></div>
 </div></header>
+<dialog id="nv-pdf-sections" class="nv-pdf-sections" aria-labelledby="nv-pdf-title" aria-describedby="nv-pdf-description">
+  <form id="nv-pdf-form">
+    <h2 id="nv-pdf-title">Choose PDF sections</h2>
+    <p id="nv-pdf-description">Select what to include in the A4 portrait PDF.</p>
+    <div class="nv-pdf-options">
+      <fieldset>
+        <legend>Report sections</legend>
+        <label><input type="checkbox" name="section" value="financials" checked> NVIDIA financial history</label>
+        <label><input type="checkbox" name="section" value="peers" checked> Peer financials and valuation overview</label>
+        <label><input type="checkbox" name="section" value="rankings" checked> Financial peer rankings</label>
+        <label><input type="checkbox" name="section" value="market" checked> Market history</label>
+        <label><input type="checkbox" name="section" value="credit" checked> Credit and liquidity</label>
+        <label><input type="checkbox" name="section" value="sources" checked> Sources and methodology</label>
+      </fieldset>
+      <fieldset>
+        <legend>Additional detail</legend>
+        <label><input type="checkbox" name="section" value="income"> Peer income statement comparisons</label>
+        <label><input type="checkbox" name="section" value="balance"> Peer balance sheet comparisons</label>
+        <label><input type="checkbox" name="section" value="cash"> Peer cash flow comparisons</label>
+        <label><input type="checkbox" name="section" value="simulation"> Simulated price rankings</label>
+      </fieldset>
+    </div>
+    <div class="nv-pdf-actions">
+      <button type="button" class="nv-layout-button" id="nv-pdf-cancel">Cancel</button>
+      <button type="submit" class="nv-layout-button">Download PDF</button>
+    </div>
+  </form>
+</dialog>
 <nav class="nv-jump" aria-label="NVIDIA sections"><div class="nv-shell"><a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#statement-comparisons">Statement comparison</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#credit">Credit</a><a href="#comparison-lab">Full comparison</a><a href="#price-simulator">Price simulator</a><a href="#sources">Sources</a><a href="#related-research">Related research</a></div></nav>
 <div class="nv-shell nv-status" id="nv-status" role="status" hidden><span></span><button type="button" id="nv-retry" hidden>Retry</button></div>
 <section class="nv-section nv-shell nv-summary" id="nv-quarter-summary" aria-label="Latest NVIDIA results">
@@ -99,7 +127,7 @@
     <div><p class="nv-label">Company filings</p><div class="nv-fin-focus-heading">
       <h2>Financial history</h2>
       <button type="button" class="nv-layout-button nv-fin-focus-launch" id="nv-fin-focus-launch" aria-pressed="false" aria-controls="nv-quarter-kpis" hidden>Focus · 5 selling points</button>
-      <button type="button" class="nv-layout-button" data-nv-pdf-download disabled>Download PDF</button>
+      <button type="button" class="nv-layout-button" data-nv-pdf-download aria-haspopup="dialog" aria-controls="nv-pdf-sections" disabled>Download PDF</button>
     </div><div role="status" data-nv-pdf-status></div></div>
     <p>Switch between reported amounts, dollar changes and growth rates. The actual period end appears with each observation.</p>
   </div>
