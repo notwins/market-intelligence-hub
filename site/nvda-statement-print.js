@@ -74,7 +74,7 @@
     return article;
   }
 
-  function mount(selection, pdfRankings) {
+  function mount(selection, { pdfRankings, companyMark }) {
     const printButton = document.getElementById("nv-statement-peer-print");
     const downloadButtons = [...document.querySelectorAll("[data-nv-pdf-download]")];
     const statuses = [...document.querySelectorAll("[data-nv-pdf-status]")];
@@ -94,8 +94,9 @@
         return logo.decode();
       }),
     ]);
-    const prepare = (full, target) => {
-      const { groups, statements, filing, range, coverage, asOf, printFilings } = selection(full);
+    const prepare = (target, picked) => {
+      const full = Boolean(picked);
+      const { groups, statements, filing, range, coverage, asOf, printFilings } = selection(picked);
       const intro = make("header", "", "nv-print-intro");
       if (issuerLogo) intro.append(issuerLogo.cloneNode(false));
       const copy = make("div");
@@ -110,12 +111,12 @@
       target.replaceChildren(intro);
       const peerCards = groups.flatMap(([key, section]) =>
         Array.from(section.querySelectorAll(".nv-statement-peer-card"), card => printCard(card, statements[key], full)));
-      if (full) window.NvdaFullPrint.append(target, { make, printFigure, printTable, printFilings, peerCards, filing, range, coverage });
+      if (full) window.NvdaFullPrint.append(target, { picked, make, printFigure, printTable, printFilings, peerCards, filing, range, coverage });
       else target.append(...peerCards);
       return asOf;
     };
     window.addEventListener("beforeprint", () => {
-      prepare(false, report);
+      prepare(report);
       document.body.classList.add("nv-statement-printing");
     });
     window.addEventListener("afterprint", () => {
@@ -127,25 +128,45 @@
       window.print();
     });
     printButton.disabled = false;
-    const status = message => statuses.forEach(node => { node.textContent = message; });
-    downloadButtons.forEach(button => {
-      button.addEventListener("click", async () => {
-        downloadButtons.forEach(item => { item.disabled = true; });
-        status("Preparing PDF…");
-        try {
-          await artworkReady;
-          const exportReport = make("main", "", "nv-statement-print");
-          const asOf = prepare(true, exportReport);
-          await window.NvdaPdfDownload.save(exportReport, pdfRankings(), asOf, status);
-          status("PDF downloaded.");
-        } catch (error) {
-          console.error("NVIDIA PDF export failed", error);
-          status("The PDF could not be prepared. Try again.");
-        } finally {
-          downloadButtons.forEach(item => { item.disabled = false; });
-        }
+    const dialog = document.getElementById("nv-pdf-sections");
+    const form = document.getElementById("nv-pdf-form");
+    const submit = form.querySelector('button[type="submit"]');
+    const selected = () => new Set(new FormData(form).getAll("section"));
+    const updateSubmit = () => { submit.disabled = selected().size === 0; };
+    form.addEventListener("change", updateSubmit);
+    document.getElementById("nv-pdf-cancel").addEventListener("click", () => dialog.close());
+    let opener;
+    for (const button of downloadButtons) {
+      button.addEventListener("click", () => {
+        opener = button;
+        updateSubmit();
+        dialog.showModal();
       });
       button.disabled = false;
+    }
+    const status = message => statuses.forEach(node => { node.textContent = message; });
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const picked = selected();
+      if (!dialog.open || !picked.size) return;
+      dialog.close();
+      downloadButtons.forEach(button => { button.disabled = true; });
+      status("Preparing PDF…");
+      try {
+        await artworkReady;
+        const exportReport = make("main", "", "nv-statement-print");
+        const asOf = prepare(exportReport, picked);
+        const rankings = Object.fromEntries(Object.entries(pdfRankings)
+          .filter(([key]) => picked.has(key)).map(([key, build]) => [key, build()]));
+        await window.NvdaPdfDownload.save(exportReport, { rankings, companyMark, asOf, status });
+        status("PDF downloaded.");
+      } catch (error) {
+        console.error("NVIDIA PDF export failed", error);
+        status("The PDF could not be prepared. Try again.");
+      } finally {
+        downloadButtons.forEach(button => { button.disabled = false; });
+        if (document.activeElement === document.body) opener.focus({ preventScroll: true });
+      }
     });
   }
 

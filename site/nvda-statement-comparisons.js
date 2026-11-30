@@ -157,7 +157,7 @@
     return period.startsWith("Half-year ") ? period.slice(10, 14) + "-06-30" : period.slice(7, 11) + "-12-31";
   }
 
-  function mount({ financial, groups, usd, companyCell, element, options, printFilings, preparePeerPrint, pdfRankings }) {
+  function mount({ financial, groups, usd, companyCell, companyMark, element, options, printFilings, preparePeerPrint, pdfRankings }) {
     const hosts = new Map();
     const companies = financial.companies;
     const periods = Object.keys(financial.periods);
@@ -524,7 +524,7 @@
         index => drawTable(host, card, keys[index], indices, basis, detail));
     }
 
-    function draw({ printHidden = false } = {}) {
+    function draw({ printSections } = {}) {
       const period = $("nv-statement-peer-period").value;
       const frequency = period === "Latest annual" ? "Annual" : period === "Latest quarterly" ? "Quarterly" : period.split(" ")[0];
       const growth = $("nv-statement-peer-growth");
@@ -547,7 +547,7 @@
       for (const [statement, section] of Object.entries(sections)) {
         section.hidden = selected !== "all" && selected !== statement;
         section.querySelector(".nv-statement-group-title").hidden = selected !== "all";
-        if (section.hidden !== printHidden) continue;
+        if (printSections ? !section.hidden || !printSections.has(statement) : section.hidden) continue;
         cards[statement].forEach((card, index) => {
           const host = getHost(card, index, statement);
           if (!indices.includes(host.focus)) host.focus = 0;
@@ -576,13 +576,11 @@
     }
 
     draw();
-    window.NvdaStatementPrint.mount(full => {
-      if (full) {
-        draw({ printHidden: true });
-        preparePeerPrint(chosen);
-      }
+    window.NvdaStatementPrint.mount(picked => {
+      if (picked && Object.keys(sections).some(key => picked.has(key) && sections[key].hidden)) draw({ printSections: picked });
+      if (picked?.has("peers") || picked?.has("rankings")) preparePeerPrint(chosen);
       return {
-        groups: Object.entries(sections).filter(([, section]) => full || !section.hidden),
+        groups: Object.entries(sections).filter(([key, section]) => picked ? picked.has(key) : !section.hidden),
         statements,
         filing: periodLabel($("nv-statement-peer-period").value),
         range: $("nv-statement-peer-range").selectedOptions[0].textContent,
@@ -590,7 +588,7 @@
         asOf: financial.asOf,
         printFilings,
       };
-    }, pdfRankings);
+    }, { pdfRankings, companyMark });
   }
 
   window.NvidiaStatementComparisons = { mount };
