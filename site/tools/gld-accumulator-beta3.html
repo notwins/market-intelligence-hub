@@ -733,6 +733,7 @@ function drawPriceChart(compact){
   const plot=el(compact?'overviewPlot':'plot');
   const scroll=plot.parentElement;
   const plotWidth=scroll.clientWidth;
+  const keepRecent=compact&&(recentOverviewX===0||Math.abs(scroll.scrollLeft-recentOverviewX)<=1);
   const {prices,sma50,sma200}=nvdaContext.enabled;
   const pricesVisible=!compact||prices;
   const historyYears=compact?(prices||sma50||sma200?5:0):Number(el('years').value);
@@ -856,7 +857,7 @@ function drawPriceChart(compact){
   plot.innerHTML='<svg width="'+w+'" height="'+H+'" aria-label="GLD prices, simulated price path and share purchases'+(afterKo?'. Shaded after knock-out on trading day '+simulation.koDay:'')+'">'+svg+'</svg>';
   if(compact){
     el('overviewChartJumps').hidden=!first;
-    if(Math.abs(scroll.scrollLeft-recentOverviewX)<=1 && recentX!==recentOverviewX) scroll.scrollLeft=recentX;
+    if(recentX!==recentOverviewX&&(!first||keepRecent)) scroll.scrollLeft=recentX;
     recentOverviewX=recentX;
     el('overviewHistoryNote').textContent=(priceHistory.length?'Historical GLD closes through '+last[0]+' ('+origin+'). ':'')+'The simulation starts at '+exact(spot)+'.';
     return;
