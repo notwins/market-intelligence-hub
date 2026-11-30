@@ -44,7 +44,7 @@ const load=async(force=false)=>{
 status.textContent="Checking the validated daily-close feed…";
 try{await window.MarketPrices?.refresh(force);}catch{}
 const count=cards.map(c=>displayQuote(c)).filter(Boolean).length;
-status.textContent=count===cards.length?"Four validated dated daily closes loaded. Prices are not real-time; trailing EPS remains the dated 30 November research basis.":"Latest validated closes available for "+count+" of 4 issuers; the remainder use the archived 27 November close. Not real-time. Trailing EPS is the dated research basis.";
+status.textContent=count===cards.length?"Four validated daily closing prices loaded.":"Latest validated closes available for "+count+" of 4 issuers. The others use the archived 27 November close.";
 update();
 };
 for(const c of cards){

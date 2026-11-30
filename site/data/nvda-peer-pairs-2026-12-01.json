@@ -1,0 +1,1304 @@
+{
+  "asOf": "2026-12-01",
+  "amountBasis": "Millions of reporting currency",
+  "groups": [
+    [
+      "NVDA",
+      "AMD",
+      "INTC"
+    ],
+    [
+      "NVDA",
+      "AVGO",
+      "MRVL",
+      "GOOGL"
+    ],
+    [
+      "NVDA",
+      "TSM",
+      "ASML",
+      "AMAT"
+    ],
+    [
+      "NVDA",
+      "MU",
+      "SKHY",
+      "005930"
+    ],
+    [
+      "NVDA",
+      "ANET",
+      "AVGO",
+      "MRVL"
+    ],
+    [
+      "NVDA",
+      "MSFT",
+      "GOOGL",
+      "AMZN",
+      "META"
+    ],
+    [
+      "NVDA",
+      "DELL",
+      "HPE",
+      "SMCI"
+    ],
+    [
+      "NVDA",
+      "ORCL",
+      "CRWV",
+      "NBIS"
+    ],
+    [
+      "NVDA",
+      "ARM",
+      "QCOM",
+      "AAPL"
+    ],
+    [
+      "NVDA",
+      "PLTR",
+      "NOW",
+      "CRM"
+    ]
+  ],
+  "companies": {
+    "NVDA": {
+      "name": "NVIDIA",
+      "end": "2026-01-25",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "values": {
+        "revenue": 215938,
+        "grossProfit": 153463,
+        "operatingIncome": 130387,
+        "operatingCashFlow": 102718,
+        "capex": 6042,
+        "assets": 206803,
+        "liabilities": 49510,
+        "currentAssets": 125605,
+        "currentLiabilities": 32163
+      },
+      "geography": {
+        "end": "2026-01-25",
+        "currency": "USD",
+        "total": 215938,
+        "basis": "Direct customer headquarters",
+        "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/R25.htm",
+        "items": [
+          [
+            "United States",
+            149617
+          ],
+          [
+            "Taiwan",
+            42345
+          ],
+          [
+            "China (including Hong Kong)",
+            19677
+          ],
+          [
+            "Other",
+            4299
+          ]
+        ]
+      }
+    },
+    "AMD": {
+      "name": "Advanced Micro Devices",
+      "end": "2025-12-27",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm",
+      "values": {
+        "revenue": 34639,
+        "grossProfit": 17152,
+        "operatingIncome": 3694,
+        "operatingCashFlow": 7709,
+        "capex": 974,
+        "assets": 76926,
+        "liabilities": 13927,
+        "currentAssets": 26947,
+        "currentLiabilities": 9455
+      },
+      "geography": {
+        "end": "2025-12-27",
+        "currency": "USD",
+        "total": 34639.0,
+        "basis": "Revenue by customer billing location.",
+        "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm",
+        "items": [
+          [
+            "United States",
+            11363.0
+          ],
+          [
+            "China (including Hong Kong)",
+            7751.0
+          ],
+          [
+            "Taiwan",
+            5186.0
+          ],
+          [
+            "Singapore",
+            4284.0
+          ],
+          [
+            "Other regions",
+            6055.0
+          ]
+        ]
+      }
+    },
+    "INTC": {
+      "name": "Intel",
+      "end": "2025-12-27",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm",
+      "values": {
+        "revenue": 52853,
+        "grossProfit": 18375,
+        "operatingIncome": -2214,
+        "operatingCashFlow": 9697,
+        "capex": 14646,
+        "assets": 211429,
+        "liabilities": 85069,
+        "currentAssets": 63688,
+        "currentLiabilities": 31575
+      },
+      "geography": {
+        "end": "2025-12-27",
+        "currency": "USD",
+        "total": 52853.0,
+        "basis": "Revenue by customer billing location.",
+        "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm",
+        "items": [
+          [
+            "United States",
+            15757.0
+          ],
+          [
+            "China",
+            12694.0
+          ],
+          [
+            "Singapore",
+            9535.0
+          ],
+          [
+            "Taiwan",
+            7672.0
+          ],
+          [
+            "Other regions",
+            7195.0
+          ]
+        ]
+      }
+    },
+    "AVGO": {
+      "name": "Broadcom",
+      "end": "2025-11-02",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+      "values": {
+        "revenue": 63887,
+        "grossProfit": 43294,
+        "operatingIncome": 25484,
+        "operatingCashFlow": 27537,
+        "capex": 623,
+        "assets": 171092,
+        "liabilities": 89800,
+        "currentAssets": 31573,
+        "currentLiabilities": 18514
+      },
+      "geography": {
+        "end": "2025-11-02",
+        "currency": "USD",
+        "total": 63887.0,
+        "basis": "Geographic revenue as presented in the annual filing.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/avgo-20251102.htm",
+        "items": [
+          [
+            "Americas",
+            18939.0
+          ],
+          [
+            "Asia Pacific",
+            35896.0
+          ],
+          [
+            "EMEA",
+            9052.0
+          ]
+        ]
+      }
+    },
+    "MRVL": {
+      "name": "Marvell Technology",
+      "end": "2026-01-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/mrvl-20260131.htm",
+      "values": {
+        "revenue": 8194.6,
+        "grossProfit": 4180.7,
+        "operatingIncome": 1322.9,
+        "operatingCashFlow": 1750.5,
+        "capex": 354.1,
+        "assets": 22285.3,
+        "liabilities": 7976.9,
+        "currentAssets": 6460.6,
+        "currentLiabilities": 3220.5
+      },
+      "geography": {
+        "end": "2026-01-31",
+        "currency": "USD",
+        "total": 8194.6,
+        "basis": "Revenue by shipping or delivery destination.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/mrvl-20260131.htm",
+        "items": [
+          [
+            "China",
+            2969.9
+          ],
+          [
+            "Taiwan",
+            1657.3
+          ],
+          [
+            "United States",
+            1174.1
+          ],
+          [
+            "Other",
+            2393.3
+          ]
+        ]
+      }
+    },
+    "GOOGL": {
+      "name": "Alphabet",
+      "end": "2025-12-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+      "values": {
+        "revenue": 402836,
+        "grossProfit": 240301,
+        "operatingIncome": 129039,
+        "operatingCashFlow": 164713,
+        "capex": 91447,
+        "assets": 595281,
+        "liabilities": 180016,
+        "currentAssets": 206038,
+        "currentLiabilities": 102745
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "USD",
+        "total": 402836.0,
+        "basis": "Revenue by customer address. Other Americas comprises Canada and Latin America.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+        "items": [
+          [
+            "United States",
+            194229.0
+          ],
+          [
+            "Europe, Middle East and Africa",
+            117152.0
+          ],
+          [
+            "Asia Pacific",
+            67680.0
+          ],
+          [
+            "Other Americas",
+            23902.0
+          ],
+          [
+            "Hedging gains (losses)",
+            -127.0
+          ]
+        ]
+      }
+    },
+    "TSM": {
+      "name": "TSMC",
+      "end": "2025-12-31",
+      "currency": "TWD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
+      "values": {
+        "revenue": 3809054.272,
+        "grossProfit": 2281293.979,
+        "operatingIncome": 1936091.677,
+        "operatingCashFlow": 2274975.625,
+        "capex": 1272410.529,
+        "assets": 7933023.878,
+        "liabilities": 2472228.595,
+        "currentAssets": 3817130.817,
+        "currentLiabilities": 1458019.289
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "TWD",
+        "total": 3809054.3,
+        "basis": "Geographic revenue as presented in the annual filing.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm",
+        "items": [
+          [
+            "Taiwan",
+            299445.8
+          ],
+          [
+            "United States",
+            2834692.1
+          ],
+          [
+            "China",
+            327502.8
+          ],
+          [
+            "Japan",
+            150427.9
+          ],
+          [
+            "Europe, the Middle East and Africa",
+            126584.1
+          ],
+          [
+            "Others",
+            70401.6
+          ]
+        ]
+      }
+    },
+    "ASML": {
+      "name": "ASML",
+      "end": "2025-12-31",
+      "currency": "EUR",
+      "source": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm",
+      "values": {
+        "revenue": 32667.3,
+        "grossProfit": 17258,
+        "operatingIncome": 11301.4,
+        "operatingCashFlow": 12658.5,
+        "capex": 1573.6,
+        "assets": 50566.6,
+        "liabilities": 30954.4,
+        "currentAssets": 30616.1,
+        "currentLiabilities": 24263.9
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "EUR",
+        "total": 32667.3,
+        "basis": "Revenue by customer location.",
+        "source": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/asml-20251231.htm",
+        "items": [
+          [
+            "Japan",
+            1420.9
+          ],
+          [
+            "South Korea",
+            8159.6
+          ],
+          [
+            "Singapore",
+            608.4
+          ],
+          [
+            "Taiwan",
+            8337.9
+          ],
+          [
+            "China",
+            9519.7
+          ],
+          [
+            "Rest of Asia",
+            2.7
+          ],
+          [
+            "Netherlands",
+            4.7
+          ],
+          [
+            "Europe, Middle East and Africa",
+            524.3
+          ],
+          [
+            "United States",
+            4089.1
+          ]
+        ]
+      }
+    },
+    "AMAT": {
+      "name": "Applied Materials",
+      "end": "2026-10-25",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/6951/000162828026073360/exhibit991q42026earningsre.htm",
+      "values": {
+        "revenue": 34446,
+        "grossProfit": 17219,
+        "operatingIncome": 11087,
+        "operatingCashFlow": 8868,
+        "capex": 2672,
+        "assets": 45400,
+        "liabilities": 19294,
+        "currentAssets": 27139,
+        "currentLiabilities": 11580
+      },
+      "geography": {
+        "end": "2026-10-25",
+        "currency": "USD",
+        "total": 34446,
+        "basis": "Customer facilities receiving products or services",
+        "source": "https://www.sec.gov/Archives/edgar/data/6951/000162828026073360/exhibit991q42026earningsre.htm",
+        "items": [
+          [
+            "United States",
+            4284
+          ],
+          [
+            "Europe",
+            1571
+          ],
+          [
+            "Japan",
+            2606
+          ],
+          [
+            "South Korea",
+            6362
+          ],
+          [
+            "Taiwan",
+            8818
+          ],
+          [
+            "Southeast Asia",
+            1475
+          ],
+          [
+            "China",
+            9330
+          ]
+        ]
+      }
+    },
+    "MU": {
+      "name": "Micron Technology",
+      "end": "2026-09-03",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+      "values": {
+        "revenue": 133188,
+        "grossProfit": 107504,
+        "operatingIncome": 99340,
+        "operatingCashFlow": 89675,
+        "capex": 30712,
+        "assets": 195888,
+        "liabilities": 57510,
+        "currentAssets": 91070,
+        "currentLiabilities": 27482
+      },
+      "geography": {
+        "end": "2026-09-03",
+        "currency": "USD",
+        "total": 133188.0,
+        "basis": "Revenue by the location of customer headquarters.",
+        "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+        "items": [
+          [
+            "United States",
+            91323.0
+          ],
+          [
+            "Taiwan",
+            16950.0
+          ],
+          [
+            "Mainland China (excluding Hong Kong)",
+            8338.0
+          ],
+          [
+            "Hong Kong",
+            6289.0
+          ],
+          [
+            "Other Asia Pacific",
+            5777.0
+          ],
+          [
+            "Japan",
+            2066.0
+          ],
+          [
+            "Europe",
+            1716.0
+          ],
+          [
+            "Other",
+            729.0
+          ]
+        ]
+      }
+    },
+    "SKHY": {
+      "name": "SK hynix",
+      "end": "2025-12-31",
+      "currency": "KRW",
+      "source": "https://dart.fss.or.kr/pdf/download/pdf.do?rcp_no=20260317000635&dcm_no=11132576",
+      "values": {
+        "revenue": 97146675,
+        "grossProfit": 58690790,
+        "operatingIncome": 47206319,
+        "operatingCashFlow": 53373126,
+        "capex": 27518924,
+        "assets": 176107659,
+        "liabilities": 55440908,
+        "currentAssets": 69458073,
+        "currentLiabilities": 37378999
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "KRW",
+        "total": 97146675.0,
+        "basis": "Consolidated revenue by location of selling entities. Audited annual financial statements, Note 24, printed F-66.",
+        "source": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526299963/d32785d424b4.htm",
+        "items": [
+          [
+            "Korea",
+            1932342.0
+          ],
+          [
+            "U.S.A.",
+            66885115.0
+          ],
+          [
+            "China",
+            19136237.0
+          ],
+          [
+            "Asia (other than China)",
+            7215598.0
+          ],
+          [
+            "Europe",
+            1977383.0
+          ]
+        ]
+      }
+    },
+    "005930": {
+      "name": "Samsung Electronics",
+      "end": "2025-12-31",
+      "currency": "KRW",
+      "source": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2025_4Q_Interim_Report.pdf",
+      "values": {
+        "revenue": 333605938,
+        "grossProfit": 131370425,
+        "operatingIncome": 43601051,
+        "operatingCashFlow": 85315148,
+        "capex": 47522179,
+        "assets": 566942110,
+        "liabilities": 130621773
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "KRW",
+        "total": 333605938.0,
+        "basis": "Regional revenue in the audited reportable-segment disclosure.",
+        "source": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2025_4Q_Interim_Report.pdf",
+        "items": [
+          [
+            "Korea",
+            46641151.0
+          ],
+          [
+            "America",
+            133274793.0
+          ],
+          [
+            "Europe",
+            53327193.0
+          ],
+          [
+            "Asia and Africa",
+            53047987.0
+          ],
+          [
+            "China",
+            47314814.0
+          ]
+        ]
+      }
+    },
+    "ANET": {
+      "name": "Arista Networks",
+      "end": "2025-12-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/anet-20251231.htm",
+      "values": {
+        "revenue": 9005.7,
+        "grossProfit": 5768.7,
+        "operatingIncome": 3856.1,
+        "operatingCashFlow": 4371.9,
+        "capex": 119.5,
+        "assets": 19448.6,
+        "liabilities": 7078.1,
+        "currentAssets": 16387,
+        "currentLiabilities": 5376.5
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "USD",
+        "total": 9005.7,
+        "basis": "Revenue by customer location.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/anet-20251231.htm",
+        "items": [
+          [
+            "Americas",
+            7122.1
+          ],
+          [
+            "Europe, Middle East and Africa",
+            1070.3
+          ],
+          [
+            "Asia Pacific",
+            813.3
+          ]
+        ]
+      }
+    },
+    "MSFT": {
+      "name": "Microsoft",
+      "end": "2026-06-30",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+      "values": {
+        "revenue": 331839,
+        "grossProfit": 225465,
+        "operatingIncome": 155237,
+        "operatingCashFlow": 182935,
+        "capex": 115948,
+        "assets": 758376,
+        "liabilities": 315989,
+        "currentAssets": 207710,
+        "currentLiabilities": 168825
+      },
+      "geography": {
+        "end": "2026-06-30",
+        "currency": "USD",
+        "total": 331839.0,
+        "basis": "Revenue by customer location.",
+        "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm",
+        "items": [
+          [
+            "United States",
+            170794.0
+          ],
+          [
+            "Other countries",
+            161045.0
+          ]
+        ]
+      }
+    },
+    "AMZN": {
+      "name": "Amazon",
+      "end": "2025-12-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+      "values": {
+        "revenue": 716924,
+        "grossProfit": 360510,
+        "operatingIncome": 79975,
+        "operatingCashFlow": 139514,
+        "capex": 131819,
+        "assets": 818042,
+        "liabilities": 406977,
+        "currentAssets": 229083,
+        "currentLiabilities": 218005
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "USD",
+        "total": 716924.0,
+        "basis": "Country-focused online and physical stores, with AWS revenue assigned to the selling entity.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm",
+        "items": [
+          [
+            "United States",
+            489657.0
+          ],
+          [
+            "Germany",
+            45900.0
+          ],
+          [
+            "United Kingdom",
+            43212.0
+          ],
+          [
+            "Japan",
+            30688.0
+          ],
+          [
+            "Rest of world",
+            107467.0
+          ]
+        ]
+      }
+    },
+    "META": {
+      "name": "Meta Platforms",
+      "end": "2025-12-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm",
+      "values": {
+        "revenue": 200966,
+        "grossProfit": 164791,
+        "operatingIncome": 83276,
+        "operatingCashFlow": 115800,
+        "capex": 69691,
+        "assets": 366021,
+        "liabilities": 148778,
+        "currentAssets": 108722,
+        "currentLiabilities": 41836
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "USD",
+        "total": 200966.0,
+        "basis": "Revenue by customer address. Europe includes Russia and Turkey.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm",
+        "items": [
+          [
+            "United States and Canada",
+            78866.0
+          ],
+          [
+            "Europe",
+            46569.0
+          ],
+          [
+            "Asia-Pacific",
+            53817.0
+          ],
+          [
+            "Rest of World",
+            21714.0
+          ]
+        ]
+      }
+    },
+    "DELL": {
+      "name": "Dell Technologies",
+      "end": "2026-01-30",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000008/dell-20260130.htm",
+      "values": {
+        "revenue": 113538,
+        "grossProfit": 22707,
+        "operatingIncome": 8149,
+        "operatingCashFlow": 11185,
+        "capex": 2633,
+        "assets": 101286,
+        "liabilities": 103756,
+        "currentAssets": 57602,
+        "currentLiabilities": 63269
+      },
+      "geography": {
+        "end": "2026-01-30",
+        "currency": "USD",
+        "total": 113538.0,
+        "basis": "Geographic revenue as presented in the annual filing.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000008/dell-20260130.htm",
+        "items": [
+          [
+            "United States",
+            63140.0
+          ],
+          [
+            "Foreign countries",
+            50398.0
+          ]
+        ]
+      }
+    },
+    "HPE": {
+      "name": "Hewlett Packard Enterprise",
+      "end": "2025-10-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000130/hpe-20251031.htm",
+      "values": {
+        "revenue": 34296,
+        "operatingIncome": -437,
+        "operatingCashFlow": 2919,
+        "capex": 2292,
+        "assets": 75906,
+        "liabilities": 51152,
+        "currentAssets": 24994,
+        "currentLiabilities": 24643
+      },
+      "geography": {
+        "end": "2025-10-31",
+        "currency": "USD",
+        "total": 34296.0,
+        "basis": "Geographic revenue as presented in the annual filing.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000130/hpe-20251031.htm",
+        "items": [
+          [
+            "United States",
+            13402.0
+          ],
+          [
+            "Americas excluding U.S.",
+            2446.0
+          ],
+          [
+            "Europe, Middle East and Africa",
+            11510.0
+          ],
+          [
+            "Asia Pacific and Japan",
+            6938.0
+          ]
+        ]
+      }
+    },
+    "SMCI": {
+      "name": "Supermicro",
+      "end": "2026-06-30",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000022/smci-20260630.htm",
+      "values": {
+        "revenue": 39063.072,
+        "grossProfit": 4227.251,
+        "operatingIncome": 2770.486,
+        "operatingCashFlow": -6809.886,
+        "capex": 161.999,
+        "assets": 29945.467,
+        "liabilities": 15465.851,
+        "currentAssets": 27726.252,
+        "currentLiabilities": 7160.106
+      },
+      "geography": {
+        "end": "2026-06-30",
+        "currency": "USD",
+        "total": 39063.072,
+        "basis": "Shipment destination",
+        "source": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000022/smci-20260630.htm",
+        "items": [
+          [
+            "United States",
+            27690.067
+          ],
+          [
+            "Asia",
+            6063.327
+          ],
+          [
+            "Europe",
+            2674.494
+          ],
+          [
+            "Other",
+            2635.184
+          ]
+        ]
+      }
+    },
+    "ORCL": {
+      "name": "Oracle",
+      "end": "2026-05-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm",
+      "values": {
+        "revenue": 67357,
+        "operatingIncome": 20606,
+        "operatingCashFlow": 31977,
+        "capex": 55663,
+        "assets": 261759,
+        "liabilities": 218703,
+        "currentAssets": 46567,
+        "currentLiabilities": 41764
+      },
+      "geography": {
+        "end": "2026-05-31",
+        "currency": "USD",
+        "total": 67357.0,
+        "basis": "Geographic revenue as presented in the annual filing.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/orcl-20260531.htm",
+        "items": [
+          [
+            "United States",
+            39835.0
+          ],
+          [
+            "United Kingdom",
+            2816.0
+          ],
+          [
+            "Germany",
+            1993.0
+          ],
+          [
+            "Japan",
+            1870.0
+          ],
+          [
+            "Other countries",
+            20843.0
+          ]
+        ]
+      }
+    },
+    "CRWV": {
+      "name": "CoreWeave",
+      "end": "2025-12-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm",
+      "values": {
+        "revenue": 5131,
+        "grossProfit": 3678,
+        "operatingIncome": -46,
+        "operatingCashFlow": 3058,
+        "capex": 10309,
+        "assets": 49302,
+        "liabilities": 45967,
+        "currentAssets": 7488,
+        "currentLiabilities": 16440
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "USD",
+        "total": 5131,
+        "basis": "Customer address in contract",
+        "source": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/crwv-20251231.htm",
+        "items": [
+          [
+            "United States",
+            4801
+          ],
+          [
+            "All other countries",
+            330
+          ]
+        ]
+      }
+    },
+    "NBIS": {
+      "name": "Nebius",
+      "end": "2025-12-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926052948/nbis-20251231x20f.htm",
+      "values": {
+        "revenue": 529.8,
+        "operatingIncome": -611.7,
+        "operatingCashFlow": 401.9,
+        "capex": 4066.0,
+        "assets": 12430.6,
+        "liabilities": 7836.6,
+        "currentAssets": 4711.4,
+        "currentLiabilities": 1527.8
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "USD",
+        "total": 529.8,
+        "basis": "Customer location stated in contracts",
+        "source": "https://www.sec.gov/Archives/edgar/data/1513845/000110465926052948/nbis-20251231x20f.htm",
+        "items": [
+          [
+            "United States",
+            340.1
+          ],
+          [
+            "United Kingdom",
+            137.5
+          ],
+          [
+            "Rest of world",
+            52.2
+          ]
+        ]
+      }
+    },
+    "ARM": {
+      "name": "Arm Holdings",
+      "end": "2026-03-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm",
+      "values": {
+        "revenue": 4920,
+        "grossProfit": 4799,
+        "operatingIncome": 900,
+        "operatingCashFlow": 1524,
+        "capex": 545,
+        "assets": 10703,
+        "liabilities": 2417,
+        "currentAssets": 6236,
+        "currentLiabilities": 1040
+      },
+      "geography": {
+        "end": "2026-03-31",
+        "currency": "USD",
+        "total": 4920.0,
+        "basis": "Revenue by the location of customer headquarters.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm",
+        "items": [
+          [
+            "United States",
+            1761.0
+          ],
+          [
+            "PRC",
+            874.0
+          ],
+          [
+            "Japan",
+            825.0
+          ],
+          [
+            "Taiwan",
+            695.0
+          ],
+          [
+            "Republic of Korea",
+            392.0
+          ],
+          [
+            "Other countries",
+            373.0
+          ]
+        ]
+      }
+    },
+    "QCOM": {
+      "name": "Qualcomm",
+      "end": "2026-09-27",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm",
+      "values": {
+        "revenue": 43120,
+        "grossProfit": 22898,
+        "operatingIncome": 8658,
+        "operatingCashFlow": 11145,
+        "capex": 2494,
+        "assets": 60829,
+        "liabilities": 30428,
+        "currentAssets": 22272,
+        "currentLiabilities": 11978
+      },
+      "geography": {
+        "end": "2026-09-27",
+        "currency": "USD",
+        "total": 43120,
+        "basis": "Customer or licensee headquarters, as reported",
+        "source": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm",
+        "items": [
+          [
+            "China (including Hong Kong)",
+            18079
+          ],
+          [
+            "United States",
+            10792
+          ],
+          [
+            "South Korea",
+            9467
+          ],
+          [
+            "Other foreign",
+            4782
+          ]
+        ]
+      }
+    },
+    "AAPL": {
+      "name": "Apple",
+      "end": "2026-09-26",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+      "values": {
+        "revenue": 478834,
+        "grossProfit": 233602,
+        "operatingIncome": 158063,
+        "operatingCashFlow": 145097,
+        "capex": 9041,
+        "assets": 404548,
+        "liabilities": 292455,
+        "currentAssets": 173857,
+        "currentLiabilities": 169915
+      },
+      "geography": {
+        "end": "2026-09-26",
+        "currency": "USD",
+        "total": 478834.0,
+        "basis": "Net sales by country. Apple includes Hong Kong and Taiwan in its China disclosure.",
+        "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+        "items": [
+          [
+            "United States",
+            167746.0
+          ],
+          [
+            "China (including Hong Kong and Taiwan)",
+            82378.0
+          ],
+          [
+            "Other countries",
+            228710.0
+          ]
+        ]
+      }
+    },
+    "PLTR": {
+      "name": "Palantir",
+      "end": "2025-12-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+      "values": {
+        "revenue": 4475.446,
+        "grossProfit": 3686.269,
+        "operatingIncome": 1414.015,
+        "operatingCashFlow": 2134.473,
+        "capex": 33.882,
+        "assets": 8900.392,
+        "liabilities": 1412.381,
+        "currentAssets": 8358.174,
+        "currentLiabilities": 1175.581
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "USD",
+        "total": 4475.446,
+        "basis": "Customer headquarters or agency location",
+        "source": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+        "items": [
+          [
+            "United States",
+            3320.043
+          ],
+          [
+            "United Kingdom",
+            427.398
+          ],
+          [
+            "Rest of world",
+            728.005
+          ]
+        ]
+      }
+    },
+    "NOW": {
+      "name": "ServiceNow",
+      "end": "2025-12-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/now-20251231.htm",
+      "values": {
+        "revenue": 13278.0,
+        "grossProfit": 10295.0,
+        "operatingIncome": 1824.0,
+        "operatingCashFlow": 5444.0,
+        "capex": 868.0,
+        "assets": 26038.0,
+        "liabilities": 13074.0,
+        "currentAssets": 10471.0,
+        "currentLiabilities": 10443.0
+      },
+      "geography": {
+        "end": "2025-12-31",
+        "currency": "USD",
+        "total": 13278.0,
+        "basis": "Geographic revenue as presented in the annual filing.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000007/now-20251231.htm",
+        "items": [
+          [
+            "North America",
+            8348.0
+          ],
+          [
+            "Europe, Middle East and Africa",
+            3402.0
+          ],
+          [
+            "Asia Pacific and other",
+            1528.0
+          ]
+        ]
+      }
+    },
+    "CRM": {
+      "name": "Salesforce",
+      "end": "2026-01-31",
+      "currency": "USD",
+      "source": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+      "values": {
+        "revenue": 41525.0,
+        "grossProfit": 32255.0,
+        "operatingIncome": 8331.0,
+        "operatingCashFlow": 14996.0,
+        "capex": 594.0,
+        "assets": 112305.0,
+        "liabilities": 53163.0,
+        "currentAssets": 28222.0,
+        "currentLiabilities": 37118.0
+      },
+      "geography": {
+        "end": "2026-01-31",
+        "currency": "USD",
+        "total": 41525.0,
+        "basis": "Geographic revenue as presented in the annual filing.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000060/crm-20260131.htm",
+        "items": [
+          [
+            "Americas",
+            27193.0
+          ],
+          [
+            "Europe",
+            10017.0
+          ],
+          [
+            "Asia Pacific",
+            4315.0
+          ]
+        ]
+      }
+    }
+  },
+  "nvidiaQuarterGeography": {
+    "end": "2026-10-25",
+    "currency": "USD",
+    "total": 115844,
+    "basis": "Headquarters of direct customers; end-customer and shipping locations may differ.",
+    "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm",
+    "items": [
+      [
+        "United States",
+        72899.0
+      ],
+      [
+        "Taiwan",
+        30295.0
+      ],
+      [
+        "China (including Hong Kong)",
+        11050.0
+      ],
+      [
+        "Other",
+        1600.0
+      ]
+    ]
+  }
+}
