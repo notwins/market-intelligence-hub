@@ -163,7 +163,7 @@ function yieldHistoryView(tabs,edition){
   <nav class="yield-jump" aria-label="Yield history sections">${jump('history-analysis','Yield charts')}${jump('yield-singapore','Singapore SGS')}${jump('yield-watch','Bond watchlist')}${jump('yield-sources','Sources & events')}</nav>
   <section class="yield-chapter yield-chart-chapter">
    <header class="yield-chapter-head"><div><p class="yield-kicker">Historical comparisons</p><h2>Yield trends</h2></div><p>Compare two maturities on one chart, or add a second chart on the same date range.</p></header>
-   <section id="history-analysis" tabindex="-1" aria-label="Yield charts">${X.history?'<div class="yield-chart-tools">'+historyControls()+contextControls()+'</div>'+timeView():loading('history')}</section>
+   <section id="history-analysis" tabindex="-1" aria-label="Yield charts"><sgs-ust-comparison></sgs-ust-comparison>${X.history?'<div class="yield-chart-tools">'+historyControls()+contextControls()+'</div>'+timeView():loading('history')}</section>
   </section>
   <section id="yield-singapore" class="yield-chapter" tabindex="-1">
    <header class="yield-chapter-head"><div><p class="yield-kicker">Daily closing levels</p><h2>Singapore SGS</h2></div><p>See the latest MAS curve and the published history for each tenor.</p></header>
