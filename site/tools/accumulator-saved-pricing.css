@@ -72,6 +72,19 @@ button.danger { color: var(--danger); border-color: #e3bdc5; background: var(--p
 .metrics dt { font-size: .875rem; color: var(--muted); }
 .metrics dd { margin: .12rem 0 0; font-variant-numeric: tabular-nums; font-weight: 650; overflow-wrap: anywhere; }
 .ledger { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.recorded-total {
+  display: inline-block; padding: .45rem .8rem; margin-top: .75rem; border-radius: .55rem;
+  color: var(--accent); background: var(--pale); font-variant-numeric: tabular-nums;
+}
+.daily-alert {
+  margin-top: .75rem; padding: .65rem .8rem; border: 1px solid #ebc99d;
+  border-radius: .55rem; background: #fdf1db; color: var(--attention); font-weight: 650;
+}
+.daily-result { font-weight: 600; }
+.daily-result.below { color: #27654d; }
+.daily-result.candidate, .daily-result.confirmed { color: var(--attention); }
+.daily-result.missing, .daily-result.scheduled { color: var(--muted); }
+.schedule-summary { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .table-wrap { overflow-x: auto; margin-top: .6rem; }
 table { border-collapse: collapse; width: 100%; text-align: left; min-width: 31rem; font-variant-numeric: tabular-nums; }
 th, td { padding: .45rem .65rem; border-bottom: 1px solid var(--line); }
