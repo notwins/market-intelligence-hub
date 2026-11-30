@@ -96,8 +96,7 @@ document.addEventListener('click',event=>{
 window.addEventListener('hashchange',()=>reveal(location.hash,true));
 reveal(location.hash,Boolean(location.hash));
 
-// Read category-labelled editions from the validated independent feed. The
-// existing video review stays here without copying new report data into the UI.
+// Feature the current NVIDIA peer comparisons alongside category-labelled editions.
 const thoughts=document.createElement('section');
 thoughts.className='mu-writeups';
 thoughts.id='my-thoughts';
@@ -105,6 +104,10 @@ thoughts.hidden=false;
 thoughts.setAttribute('aria-labelledby','my-thoughts-title');
 thoughts.innerHTML=`
   <div class="mu-writeups-heading"><div><h2 id="my-thoughts-title">My thoughts</h2></div></div>
+  <section class="nv-peer-thoughts" aria-labelledby="library-nv-peer-title">
+    <h3 id="library-nv-peer-title">NVIDIA peer comparisons</h3>
+    <div data-thoughts-nvda><p><a href="../nvda-history.html#nv-peer-report-directory">Browse all ten peer groups</a></p></div>
+  </section>
   <div class="mu-writeups-grid" data-thoughts-feed hidden></div>
   <div class="mu-writeups-grid" data-thoughts-snapshots>
     <article class="mu-writeup">
@@ -120,11 +123,17 @@ root.querySelectorAll('details.mu-explanation, details.mu-card-previous, #librar
 import('./research-editorial-gallery.js?v=4');
 import('./research-quick-preview.js?v=2').then(module=>module.libraryQuickPreviews()).catch(()=>{});
 const thoughtsFeed=thoughts.querySelector('[data-thoughts-feed]');
+let isPeerThoughtEdition;
+import('./nvda-peer-research.js?v=1').then(module=>{
+ module.mountPeerGroups(thoughts.querySelector('[data-thoughts-nvda]'));
+ isPeerThoughtEdition=module.isPeerThoughtEdition;
+ renderThoughts(window.MIH_RESEARCH_FEED);
+}).catch(()=>{});
 const thoughtsLegacy=thoughts.querySelector('[data-thoughts-legacy]');
 function renderThoughts(feed){
  const reader=window.ResearchFeed;if(!reader?.thoughts)return;
  try{reader.validate(feed);}catch{return;}
- const records=reader.thoughts(feed.records);
+ const records=reader.thoughts(feed.records).filter(record=>!isPeerThoughtEdition?.(record.id));
  thoughtsFeed.innerHTML=reader.cards(records,feed.tags,'../');
  thoughtsFeed.hidden=!records.length;
  if(!thoughts.hidden&&location.hash==='#my-thoughts')reveal(location.hash,true);
