@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
 <link rel="stylesheet" href="nvda-history.css?v=20261129.toolbar-fit">
-<link rel="stylesheet" href="nvda-financial-focus.css?v=3">
+<link rel="stylesheet" href="nvda-financial-focus.css?v=4">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=4">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printtickers">
@@ -29,7 +29,7 @@
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
 <script defer src="nvda-history.js?v=20261129.pdf"></script>
-<script defer src="nvda-financial-focus.js?v=3"></script>
+<script defer src="nvda-financial-focus.js?v=4"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
 </head>
@@ -66,13 +66,24 @@
       <button type="button" class="nv-layout-button nv-fin-focus-next" id="nv-fin-focus-next" aria-controls="nv-quarter-kpis">Next</button>
       <button type="button" class="nv-layout-button nv-fin-focus-exit" id="nv-fin-focus-exit">Exit focus</button>
     </div>
+    <p class="nv-fin-focus-writeup"><span id="nv-fin-focus-writeup"></span></p>
   </div>
   <dl class="nv-kpis nv-quarter-kpis nv-reveal" id="nv-quarter-kpis">
-    <div data-fin-focus-card><dt>Revenue</dt><dd data-fin-focus-value>$115.84B</dd><small>+103% YoY · +$19.62B QoQ (+20.39%)</small></div>
-    <div data-fin-focus-card><dt>Data Center revenue</dt><dd data-fin-focus-value>$107.6B</dd><small>+110% YoY · 93% of sales</small></div>
-    <div data-fin-focus-card><dt>GAAP gross margin</dt><dd data-fin-focus-value>74.82%</dd><small>+1.4 pts YoY · −0.15 pts QoQ</small></div>
-    <div data-fin-focus-card><dt>GAAP net income</dt><dd data-fin-focus-value>$65.29B</dd><small>+105% YoY from $31.91B · $2.70 diluted EPS</small></div>
-    <div data-fin-focus-card><dt>Free cash flow</dt><dd data-fin-focus-value>$43.78B</dd><small><a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/">NVIDIA-reported</a> · +98% YoY</small></div>
+    <div data-fin-focus-card data-fin-focus-writeup="NVIDIA added nearly $59B in sales versus the same quarter last year. This quarter alone brought in more than half of FY2026’s $215.9B in revenue.">
+      <dt>Revenue</dt><dd data-fin-focus-value>$115.84B</dd><small>+103% YoY · +$19.62B QoQ (+20.39%)</small>
+    </div>
+    <div data-fin-focus-card data-fin-focus-writeup="Data Center sales more than doubled and accounted for about 93% of total revenue. NVIDIA’s overall growth is closely tied to spending on AI infrastructure.">
+      <dt>Data Center revenue</dt><dd data-fin-focus-value>$107.6B</dd><small>+110% YoY · 93% of sales</small>
+    </div>
+    <div data-fin-focus-card data-fin-focus-writeup="NVIDIA generated about 75 cents of gross profit per dollar of sales before operating expenses, up from about 73 cents a year earlier.">
+      <dt>GAAP gross margin</dt><dd data-fin-focus-value>74.82%</dd><small>+1.4 pts YoY · −0.15 pts QoQ</small>
+    </div>
+    <div data-fin-focus-card data-fin-focus-writeup="Operating income grew 115% year over year, faster than sales. Diluted earnings per share more than doubled, from $1.30 to $2.70.">
+      <dt>GAAP net income</dt><dd data-fin-focus-value>$65.29B</dd><small>+105% YoY from $31.91B · $2.70 diluted EPS</small>
+    </div>
+    <div data-fin-focus-card data-fin-focus-writeup="Operations generated $48.25B in cash. About 91% remained after purchases and principal payments for property, equipment and intangible assets.">
+      <dt>Free cash flow</dt><dd data-fin-focus-value>$43.78B</dd><small><a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/">NVIDIA-reported</a> · +98% YoY</small>
+    </div>
     <div><dt>Total assets</dt><dd>$372.19B</dd><small>$266.67B shareholders’ equity</small></div>
   </dl>
   <div class="nv-insights nv-reveal">

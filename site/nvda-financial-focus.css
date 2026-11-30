@@ -41,6 +41,20 @@
     font-weight: 700;
   }
 
+  .nv-fin-focus-controls .nv-fin-focus-writeup {
+    flex: 0 0 100%;
+    padding-top: .5rem;
+    border-top: 1px solid var(--nv-line);
+    color: var(--nv-ink);
+    font-weight: 450;
+    line-height: 1.4;
+  }
+
+  .nv-fin-focus-writeup span {
+    display: block;
+    max-width: 78ch;
+  }
+
   .nv-fin-focus-announcement {
     position: absolute;
     width: 1px;
@@ -93,14 +107,11 @@
     filter: grayscale(1) opacity(.34);
   }
 
-  .nv-fin-focus-active .nv-quarter-kpis [aria-current="step"] [data-fin-focus-value] {
-    color: var(--nv-green);
-    background: #edf6df;
+  .nv-fin-focus-active .nv-quarter-kpis > [aria-current="step"] {
+    border-radius: .45rem;
+    background: #f3f8eb;
     outline: 2px solid var(--nv-green);
     outline-offset: -2px;
-  }
-
-  .nv-fin-focus-active .nv-quarter-kpis [aria-current="step"] {
     scroll-margin-top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px) + var(--nv-fin-focus-controls-height, 0px) + 1.25rem);
     scroll-margin-bottom: calc(var(--hub-primary-bottom, 0px) + .75rem);
   }
