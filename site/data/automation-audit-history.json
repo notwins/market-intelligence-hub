@@ -1,0 +1,35 @@
+{
+  "2026-11-27": {
+    "deliveryTime": "13:17",
+    "scheduledPolicy": "central-banks-policy-full-2026-11-27-r2",
+    "publisher": {
+      "09:00": ["failed", "The first scheduled window closed without any of the three full reports."],
+      "13:00": ["passed", "The retry recovered all three full reports. Public delivery verified at 13:17 SGT."],
+      "17:00": ["passed", "All three public files, feed entries, search results and Hub cards were rechecked."]
+    },
+    "market": [
+      ["09:52", "Share-price refresh", "passed", "Published morning price file matched its manifest.", "prices"],
+      ["09:52", "Share-price data checks", "failed", "The MOVE source did not match the intended index. The 13 November observation was retained.", "prices"],
+      ["13:17", "WSJ Treasury snapshot check", "passed", "Six dated Treasury quotes available. Snapshot dated 25 November.", "wsj"],
+      ["19:56", "MAS SGS refresh", "passed", "27 November closing observations available.", "mas"]
+    ]
+  },
+  "2026-11-28": {
+    "market": [
+      ["07:18", "Share-price refresh", "passed", "Published close snapshot recorded at 07:18 SGT.", "prices"],
+      ["07:18", "Share-price data checks", "failed", "MOVE source unverified. The 13 November observation was retained.", "prices"]
+    ]
+  },
+  "2026-11-29": {
+    "market": [
+      ["02:47", "MAS SGS refresh", "passed", "Successful check. Latest observation was 27 November.", "mas"],
+      ["06:04", "Share-price refresh", "passed", "Published close snapshot recorded at 06:04 SGT.", "prices"],
+      ["06:04", "Share-price data checks", "failed", "TCEHY needed a basis review. The MOVE source remained unverified.", "prices"]
+    ]
+  },
+  "2026-11-30": {
+    "publisher": {
+      "09:00": ["failed", "None of the three full editions had reached the public research feed by the 12:08 SGT review."]
+    }
+  }
+}

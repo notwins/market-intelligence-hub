@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Daily Market Intel publication flags, historical delivery performance and public market-data checks.">
+  <title>Daily Automations | Market Intelligence Hub</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="stylesheet" href="automation-dashboard.css?v=20261130.1">
+  <script src="automation-dashboard.js?v=20261130.1" defer></script>
+</head>
+<body>
+  <a class="skip" href="#daily-flags">Skip to daily flags</a>
+  <main class="dashboard">
+    <nav class="masthead" aria-label="Market Intel">
+      <a class="wordmark" href="index.html">Market Intel</a>
+      <a href="market-understanding/#automated-research">Research Explained</a>
+      <a href="research-feed.html">Research feed</a>
+    </nav>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Publishing and market data</p>
+        <h1>Daily Automations</h1>
+        <p>Pass and fail flags for the full daily reports and market-data checks.</p>
+      </div>
+      <div class="controls">
+        <label for="report-day">Reporting day · Singapore time</label>
+        <div class="control-row">
+          <button type="button" id="previous-day" aria-label="Previous reporting day">‹</button>
+          <input type="date" id="report-day" min="2026-11-27">
+          <button type="button" id="next-day" aria-label="Next reporting day">›</button>
+          <button type="button" id="refresh">Refresh</button>
+        </div>
+        <p id="data-status" role="status">Checking public evidence…</p>
+      </div>
+    </header>
+
+    <section class="metrics" aria-label="Selected day summary">
+      <div><span>Full reports live</span><strong id="metric-live">—</strong><small>Daily target: 3</small></div>
+      <div><span>Reports still missing</span><strong id="metric-missed">—</strong><small>Due editions with no verified delivery</small></div>
+      <div><span>Publisher coverage</span><strong id="metric-rate">—</strong><small id="coverage-note">Selected reporting day</small></div>
+      <div><span>Next publisher window</span><strong id="metric-next">—</strong><small id="next-note">Singapore time</small></div>
+    </section>
+
+    <section class="panel day-panel" aria-labelledby="daily-flags">
+      <header class="panel-title">
+        <div><h2 id="daily-flags">Daily flags</h2><p id="day-caption"></p></div>
+        <ul class="legend" aria-label="Flag key">
+          <li class="passed">Passed</li><li class="failed">Failed / missed</li>
+          <li class="scheduled">Scheduled</li><li class="unknown">Unverified</li>
+        </ul>
+      </header>
+      <ol class="flag-grid" id="flag-list"></ol>
+      <section class="flag-detail" id="flag-detail" aria-live="polite" aria-label="Selected flag"></section>
+    </section>
+
+    <div class="chart-grid">
+      <section class="panel" aria-labelledby="trend-title">
+        <header class="panel-title"><div><h2 id="trend-title">Delivery vs target</h2>
+          <p>Full reports live · latest 14 reporting days</p></div></header>
+        <div id="delivery-chart" class="trend"></div>
+      </section>
+      <section class="panel" aria-labelledby="lanes-title">
+        <header class="panel-title"><div><h2 id="lanes-title">Performance by dashboard</h2>
+          <p id="lane-period">Since the first regular run</p></div></header>
+        <ul id="lane-chart" class="lanes"></ul>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="history-title">
+      <header class="panel-title history-heading"><div><h2 id="history-title">Historical delivery</h2>
+        <p>Daily results and gaps against the three-report target.</p></div>
+        <label for="history-range">Show
+          <select id="history-range"><option value="14">Last 14 days</option>
+            <option value="30">Last 30 days</option><option value="all">All tracked days</option></select>
+        </label>
+      </header>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Reporting day</th><th scope="col">Bonds &amp; Credit</th>
+            <th scope="col">Earnings / Companies</th><th scope="col">Central Banks</th>
+            <th scope="col">Live / target</th><th scope="col">Gap</th></tr></thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="method">
+      <summary>Sources and status rules</summary>
+      <p>A full report passes when its dated entry matches the public search index. Recent reports also have their published file checked. The history starts on 27 Nov 2026. A recovered report counts once toward its original reporting day. The 27 Nov timeline preserves the missed first window.</p>
+      <p>Publisher checks are scheduled for 09:00, 13:00 and 17:00 SGT. An unverified flag means there is insufficient public evidence to judge that run. Share prices and yields show completed refreshes and dated observations.</p>
+      <ul>
+        <li><a href="https://notwins.github.io/market-intelligence-content/data/research-feed.json">Public research feed</a></li>
+        <li><a href="https://notwins.github.io/market-intelligence-content/data/site-search.json">Public search index</a></li>
+        <li><a href="https://github.com/notwins/market-intelligence-hub/actions/workflows/share-prices.yml">Share-price refresh</a></li>
+        <li><a href="data/sgs-daily-status.json">MAS SGS status</a></li>
+        <li><a href="data/wsj-treasury-dashboard.json">WSJ Treasury snapshot</a></li>
+      </ul>
+    </details>
+    <noscript>Enable JavaScript to check the daily flags and browse delivery history.</noscript>
+  </main>
+</body>
+</html>
