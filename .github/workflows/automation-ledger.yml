@@ -1,0 +1,46 @@
+name: Daily automation history
+on:
+  schedule:
+    # Singapore checks at 10:00, 14:00, 18:00 and 23:50.
+    - cron: '0 2 * * *'
+    - cron: '0 6 * * *'
+    - cron: '0 10 * * *'
+    - cron: '50 15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: daily-automation-history
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: github.repository == 'notwins/market-intelligence-hub' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: automation-history
+          path: _automation_history
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Capture public reports and feed checks
+        env:
+          REPORT_SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          python -X utf8 scripts/capture_automation_ledger.py \
+            --archive _automation_history --schedule "$REPORT_SCHEDULE" --run-id "$GITHUB_RUN_ID"
+      - name: Append the dated archive on its own branch
+        working-directory: _automation_history
+        run: |
+          git add -- days
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Archive public automation evidence for run $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/automation-history

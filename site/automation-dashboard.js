@@ -4,6 +4,7 @@
   const dayMs = 86400000;
   const content = "https://notwins.github.io/market-intelligence-content/";
   const priceRoot = "https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/";
+  const ledgerRoot = "https://raw.githubusercontent.com/notwins/market-intelligence-hub/automation-history/days/";
   const research = "market-understanding/#automated-research";
   const links = {
     prices: "https://github.com/notwins/market-intelligence-hub/actions/workflows/share-prices.yml",
@@ -44,7 +45,7 @@
     return Array.from({ length: Math.max(0, count) }, (_, index) => shift(day, -index));
   }
 
-  function collectRecords(feed, search) {
+  function collectPublished(feed, search) {
     if (feed.schema_version !== 1 || search.schema_version !== 1 ||
         !Array.isArray(feed.records) || !Array.isArray(search.entries)) throw new Error("Unavailable records");
     const indexed = new Map();
@@ -52,20 +53,24 @@
       if (!indexed.has(entry.id)) indexed.set(entry.id, []);
       indexed.get(entry.id).push(entry);
     }
+    return feed.records.filter(record => record.kind === "complete-report" && /^[a-z0-9][a-z0-9-]{0,143}$/.test(record.id) &&
+      /^[a-f0-9]{64}$/.test(record.full_report_sha256) && record.full_report_url === `research/${record.id}/index.html`)
+      .map(record => {
+        const url = content + record.full_report_url;
+        const entries = indexed.get(`content-${record.id}`) || [];
+        return { ...record, url, indexOK: entries.length === 1 &&
+          entries[0].href === url && entries[0].date === record.cutoff_sgt };
+      });
+  }
+
+  function groupDaily(posts) {
     const editions = new Map();
     for (const channel of channels) {
       const idPattern = new RegExp(`^${channel.stem}-(\\d{4}-\\d{2}-\\d{2})(?:-r([2-9]|[1-9]\\d+))?$`);
-      for (const record of feed.records) {
-        const match = idPattern.exec(record.id);
-        if (!match || record.kind !== "complete-report" ||
-            stamp(record.cutoff_sgt).day !== match[1] || match[1] < firstDay ||
-            !/^[a-f0-9]{64}$/.test(record.full_report_sha256) ||
-            record.full_report_url !== `research/${record.id}/index.html`) continue;
-        const url = content + record.full_report_url;
-        const entries = indexed.get(`content-${record.id}`) || [];
+      for (const edition of posts) {
+        const match = idPattern.exec(edition.id);
+        if (!match || stamp(edition.cutoff_sgt).day !== match[1] || match[1] < firstDay) continue;
         const key = `${match[1]}/${channel.stem}`;
-        const edition = { ...record, url, indexOK: entries.length === 1 &&
-          entries[0].href === url && entries[0].date === record.cutoff_sgt };
         if (!editions.has(key)) editions.set(key, []);
         editions.get(key).push(edition);
       }
@@ -74,6 +79,10 @@
       editionsForDay.sort((a, b) => b.cutoff_sgt.localeCompare(a.cutoff_sgt));
     }
     return editions;
+  }
+
+  function collectRecords(feed, search) {
+    return groupDaily(collectPublished(feed, search));
   }
 
   function timeState(day, time, clock) {
@@ -192,17 +201,18 @@
 
   async function load(clock) {
     const tasks = [Promise.all([json(content + "data/research-feed.json"), json(content + "data/site-search.json")])
-      .then(([feed, search]) => collectRecords(feed, search)), json("data/automation-audit-history.json"),
+      .then(([feed, search]) => collectPublished(feed, search)), json("data/automation-audit-history.json"),
       readPrices(), json(links.mas), json(links.wsj)];
     const results = await Promise.allSettled(tasks);
     const value = (index, fallback) => results[index].status === "fulfilled" ? results[index].value : fallback;
-    const editions = value(0, null);
+    const posts = value(0, null);
+    const editions = posts && groupDaily(posts);
     const files = new Map();
-    const recent = [...(editions || [])].filter(([key]) => key.slice(0, 10) >= shift(clock.day, -3));
-    await Promise.all(recent.flatMap(([, records]) => records.filter(record => record.indexOK).map(async record => {
+    const recent = (posts || []).filter(record => record.indexOK && stamp(record.cutoff_sgt).day >= shift(clock.day, -3));
+    await Promise.all(recent.map(async record => {
       files.set(record.id, await checkFile(record));
-    })));
-    return { editions, files, history: value(1, {}), prices: value(2, null), mas: value(3, null),
+    }));
+    return { editions, posts, files, history: value(1, {}), prices: value(2, null), mas: value(3, null),
       wsj: value(4, null), failures: results.filter(item => item.status === "rejected").length };
   }
 
@@ -220,6 +230,7 @@
   let selectedDay = clock.day;
   let evidence;
   let selectedFlag;
+  const archiveCache = new Map();
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -350,6 +361,116 @@
     }));
   }
 
+  function archiveFor(day) {
+    if (!archiveCache.has(day)) {
+      archiveCache.set(day, fetch(ledgerRoot + day + ".json", { cache: "no-cache", signal: AbortSignal.timeout(12000) })
+        .then(response => {
+          if (response.status === 404) return null;
+          if (!response.ok) throw new Error("Archive unavailable");
+          return response.json();
+        }));
+    }
+    return archiveCache.get(day);
+  }
+
+  function postRows(day, archive, checks) {
+    const posts = new Map();
+    const add = (row, observed, archived = false) => {
+      const id = row.id;
+      if (!/^[a-z0-9][a-z0-9-]{0,143}$/.test(id) ||
+          row.url !== content + `research/${id}/index.html` || posts.has(id)) return;
+      posts.set(id, { ...row, observed, archived });
+    };
+    for (const check of checks) for (const post of check.posts || []) add(post, check.checked_at_sgt, true);
+    for (const post of archive?.reconstructed_posts || []) add(post, undefined, true);
+    for (const post of evidence.posts || []) {
+      if (!post.indexOK || evidence.files.get(post.id) === false || evidence.files.get(post.id) === "unknown") continue;
+      if (stamp(post.cutoff_sgt).day === day || stamp(post.verified_at_sgt).day === day) add(post);
+    }
+    return [...posts.values()].sort((a, b) => (b.recorded_sgt || b.verified_at_sgt || b.cutoff_sgt)
+      .localeCompare(a.recorded_sgt || a.verified_at_sgt || a.cutoff_sgt));
+  }
+
+  function drawPosts(day, archive, checks) {
+    const posts = postRows(day, archive, checks);
+    get("post-empty").textContent = posts.length ? `${posts.length} public research ${posts.length === 1 ? "post" : "posts"}` :
+      evidence.posts ? "No verified public research posts for this date." : "The current research feed could not be verified.";
+    get("published-posts").replaceChildren(...posts.map(post => {
+      const item = element("li");
+      const link = element("a", post.title || post.id);
+      link.href = post.url;
+      const cutoff = stamp(post.cutoff_sgt);
+      const received = stamp(post.recorded_sgt || post.verified_at_sgt);
+      const observed = stamp(post.observed);
+      const timeLabel = value => `${shortFormatter.format(new Date(value.day))} ${value.time} SGT`;
+      const facts = [];
+      if (cutoff.day) facts.push(`Report cutoff ${timeLabel(cutoff)}`);
+      if (received.day) facts.push(`Publication record ${timeLabel(received)}`);
+      if (observed.day) facts.push(`Seen live in the ${timeLabel(observed)} check`);
+      else if (post.archived) facts.push("Verified historical backfill");
+      item.append(link, element("p", facts.join(" · ")));
+      return item;
+    }));
+  }
+
+  function drawSavedChecks(checks) {
+    const names = { prices: "Share-price refresh", price_quality: "Share-price data checks",
+      mas: "MAS SGS", wsj: "WSJ Treasuries" };
+    get("archive-status").textContent = checks.length ?
+      `${checks.length} saved ${checks.length === 1 ? "check" : "checks"}` :
+      "No automated checks are saved for this date. Earlier audit notes appear in Daily flags.";
+    get("archive-rows").replaceChildren(...checks.map(check => {
+      const panel = element("details", undefined, "saved-check");
+      const when = stamp(check.checked_at_sgt);
+      const title = check.scheduled_sgt ? `${check.scheduled_sgt} SGT scheduled check` : "Manual verification";
+      const rows = channels.map(channel => [channel.label, check.lanes?.[channel.stem]])
+        .concat(Object.entries(names).map(([key, label]) => [label, check.feeds?.[key]]));
+      const counts = ["passed", "failed", "scheduled", "unknown"].map(state => {
+        const count = rows.filter(([, result]) => (result?.state || "unknown") === state).length;
+        return count && element("span", `${count} ${state === "unknown" ? "unverified" : state}`, `flag-state ${state}`);
+      }).filter(Boolean);
+      const summary = element("summary", `${title} · Observed at ${shortFormatter.format(new Date(when.day))} ${when.time} SGT`);
+      const totals = element("span", undefined, "saved-totals");
+      totals.append(...counts);
+      summary.append(totals);
+      const list = element("ul", undefined, "saved-flags");
+      for (const [label, result] of rows) {
+        const state = Object.hasOwn(labels, result?.state) ? result.state : "unknown";
+        const item = element("li");
+        const facts = [result?.detail, result?.observation_date && `Observation ${result.observation_date}`,
+          result?.refreshed_sgt && `Snapshot ${stamp(result.refreshed_sgt).time} SGT`,
+          result?.exceptions?.map(row => row.symbol + " " + row.state.replaceAll("_", " ")).join(" · ")].filter(Boolean);
+        item.append(element("strong", label), element("span", labels[state], `flag-state ${state}`),
+          element("p", facts.join(" · ")));
+        list.append(item);
+      }
+      panel.append(summary, list);
+      if (/^https:\/\/github\.com\/notwins\/market-intelligence-hub\/actions\/runs\/\d+$/.test(check.run_url || "")) {
+        const link = element("a", "Open verification run");
+        link.href = check.run_url;
+        panel.append(link);
+      }
+      return panel;
+    }));
+  }
+
+  async function drawArchive(day) {
+    get("archive-rows").replaceChildren();
+    get("archive-status").textContent = "Reading saved checks…";
+    drawPosts(day, null, []);
+    try {
+      const archive = await archiveFor(day);
+      if (selectedDay !== day) return;
+      if (archive && (archive.schema_version !== 1 || archive.day !== day)) throw new Error("Unexpected day");
+      const checks = Object.values(archive?.checks || {}).filter(check => stamp(check.checked_at_sgt).day)
+        .sort((a, b) => a.checked_at_sgt.localeCompare(b.checked_at_sgt));
+      drawSavedChecks(checks);
+      drawPosts(day, archive, checks);
+    } catch {
+      if (selectedDay === day) get("archive-status").textContent = "Saved checks could not be reached. Use Refresh to try again.";
+    }
+  }
+
   function render() {
     dayInput.value = selectedDay;
     dayInput.max = clock.day;
@@ -366,6 +487,7 @@
     get("coverage-note").textContent = selected.unknown ? "Public evidence incomplete" : "Selected reporting day";
     get("day-caption").textContent = dateFormatter.format(new Date(selectedDay));
     drawFlags(selected);
+    drawArchive(selectedDay);
     drawTrend(history);
     const range = historyRange.value === "all" ? history : history.slice(0, Number(historyRange.value));
     drawLanes(range);
@@ -376,6 +498,7 @@
     if (refresh.disabled) return;
     refresh.disabled = true;
     status.textContent = "Checking public evidence…";
+    archiveCache.clear();
     const lastDay = clock.day;
     clock = stamp(Date.now());
     if (selectedDay === lastDay) selectedDay = clock.day;

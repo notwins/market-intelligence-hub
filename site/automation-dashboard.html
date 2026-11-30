@@ -6,8 +6,8 @@
   <meta name="description" content="Daily Market Intel publication flags, historical delivery performance and public market-data checks.">
   <title>Daily Automations | Market Intelligence Hub</title>
   <link rel="icon" href="favicon.ico" sizes="32x32">
-  <link rel="stylesheet" href="automation-dashboard.css?v=20261130.1">
-  <script src="automation-dashboard.js?v=20261130.1" defer></script>
+  <link rel="stylesheet" href="automation-dashboard.css?v=20261130.2">
+  <script src="automation-dashboard.js?v=20261130.2" defer></script>
 </head>
 <body>
   <a class="skip" href="#daily-flags">Skip to daily flags</a>
@@ -21,7 +21,7 @@
       <div>
         <p class="eyebrow">Publishing and market data</p>
         <h1>Daily Automations</h1>
-        <p>Pass and fail flags for the full daily reports and market-data checks.</p>
+        <p>Day-by-day publishing records and pass or fail flags for the daily feeds.</p>
       </div>
       <div class="controls">
         <label for="report-day">Reporting day · Singapore time</label>
@@ -53,6 +53,19 @@
       <ol class="flag-grid" id="flag-list"></ol>
       <section class="flag-detail" id="flag-detail" aria-live="polite" aria-label="Selected flag"></section>
     </section>
+
+    <div class="chart-grid ledger-grid">
+      <section class="panel" aria-labelledby="published-title">
+        <header class="panel-title"><div><h2 id="published-title">Published posts</h2>
+          <p id="post-empty">Reading public reports…</p></div></header>
+        <ul id="published-posts" class="published-posts"></ul>
+      </section>
+      <section class="panel" aria-labelledby="archive-title">
+        <header class="panel-title"><div><h2 id="archive-title">Saved checks</h2>
+          <p id="archive-status">Reading the dated archive…</p></div></header>
+        <div id="archive-rows" class="saved-checks"></div>
+      </section>
+    </div>
 
     <div class="chart-grid">
       <section class="panel" aria-labelledby="trend-title">
@@ -88,7 +101,7 @@
     <details class="method">
       <summary>Sources and status rules</summary>
       <p>A full report passes when its dated entry matches the public search index. Recent reports also have their published file checked. The history starts on 27 Nov 2026. A recovered report counts once toward its original reporting day. The 27 Nov timeline preserves the missed first window.</p>
-      <p>Publisher checks are scheduled for 09:00, 13:00 and 17:00 SGT. An unverified flag means there is insufficient public evidence to judge that run. Share prices and yields show completed refreshes and dated observations.</p>
+      <p>The publisher runs at 09:00, 13:00 and 17:00 SGT. The archive checks public results at 10:00, 14:00, 18:00 and 23:50 SGT and retains each result. An unverified flag means public evidence was inconclusive. Share prices and yields show dated observations.</p>
       <ul>
         <li><a href="https://notwins.github.io/market-intelligence-content/data/research-feed.json">Public research feed</a></li>
         <li><a href="https://notwins.github.io/market-intelligence-content/data/site-search.json">Public search index</a></li>
