@@ -173,6 +173,26 @@
     return dollar(value * 1000000);
   }
 
+  const filingLabels = new Map([
+    ["Net income to parent", "Net income attributable to NVIDIA"],
+    ["Consolidated net income", "Net income (consolidated)"],
+    ["Net accounts receivable", "Accounts receivable, net"],
+    ["Intangibles excluding goodwill", "Intangible assets excluding goodwill"],
+    ["Operating cash flow", "Cash flow from operations"],
+    ["Investing cash flow", "Cash flow from investing"],
+    ["Financing cash flow", "Cash flow from financing"],
+    ["Gross margin %", "Gross margin"],
+    ["Operating margin %", "Operating margin"],
+    ["Net margin %", "Net margin"],
+    ["Operating cash flow margin %", "Operating cash flow margin"],
+    ["Free cash flow margin %", "Free cash flow margin"],
+    ["R&D as % of revenue", "R&D as a share of revenue"],
+    ["Effective tax rate %", "Effective tax rate"],
+    ["Return on ending assets %", "Return on period-end assets"],
+    ["Cash dividends as % of net income", "Cash dividends as a share of net income"],
+    ["Capex as % of revenue", "Capital expenditure as a share of revenue"],
+  ]);
+
   function filingRows(period, group, displayInMillions) {
     const formatAmount = (amount, type) => statementAmount(amount, type, displayInMillions);
     const output = document.createDocumentFragment();
@@ -182,7 +202,7 @@
       if (value === null) continue;
       const row = element("tr", "", keyRows.has(desc.name) ? "nv-key-row" : "");
       const tone = performanceRows.has(desc.name) ? "change" : "";
-      const th = element("th", desc.name);
+      const th = element("th", filingLabels.get(desc.name) || desc.name);
       th.scope = "row";
       const qAmount = change(period, desc, "QoQ", "amount");
       const qGrowth = change(period, desc, "QoQ", "rate");
