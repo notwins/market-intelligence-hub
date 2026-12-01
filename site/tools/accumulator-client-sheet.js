@@ -95,7 +95,7 @@
 
   const ledgerColumns = {
     0: [['Month / event'], 27], 1: [[symbol, 'price'], 13], 2: [['Shares', 'bought'], 13],
-    3: [['Total shares', 'bought'], 14], 'shares-sold': [['Shares', 'sold'], 12],
+    3: [['Total shares', 'bought'], 14], 'shares-sold': [symbol==='NVDA'?['Shares', '@ price']:['Shares', 'sold'], 12],
     'sale-cash': [['Cash from', 'sales'], 20], 'shares-held': [['Shares', 'held'], 12],
     4: [['Cash for', 'shares'], 18], 5: [['Cash', 'refunded'], 17], 6: [['Total', 'value'], 18], 7: [['P&L'], 16]
   };
@@ -127,7 +127,7 @@
       const amount = Number(cell.dataset.usdAmount);
       const heat = cell.dataset.betaHeat;
       const value = Number.isFinite(amount) ? scenarioCash(amount, heat?.startsWith('gain'))
-        : cell.textContent.trim().replace(/[\u2010-\u2015\u2212]/g,'-');
+        : (cell.dataset.pdfValue ?? cell.textContent).trim().replace(/[\u2010-\u2015\u2212]/g,'-');
       return {
         lines:index===0 && !omittedColumns.length && row.hasAttribute('data-exit-reference')
           ? value.split(' · ') : [value],

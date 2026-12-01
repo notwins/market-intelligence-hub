@@ -115,6 +115,38 @@
 #overview .ko-row td:first-child{background:#eee9f6;color:#4a3267;font-weight:700}
 #overview td.refund-cell{background:#e2f3eb;color:#185b42}
 #overview tr.active td:first-child{box-shadow:inset 3px 0 var(--teal)}
+#overview .beta-chart-sidebar{display:grid;gap:12px;align-content:start}
+#overview .beta-chart-sidebar .monthly-cash{contain:none}
+#overview .ledger-sale-button{min-height:30px;padding:3px 8px;white-space:nowrap;font-size:.85rem}
+#overview .ledger-sale-value{white-space:nowrap}
+#overview .beta-share-ledger th{overflow-wrap:normal;word-break:normal}
+#overview .beta-share-ledger th:nth-child(-n+5){min-width:4.65rem}
+#overview .beta-share-ledger th[data-beta-column="shares-sold"]{min-width:7.1rem}
+#delivery-sales-title{scroll-margin-top:110px}
+#delivery-sales-status:not(:empty){margin:4px 0 0}
+#delivery-sale-editor{max-width:min(92vw,410px);padding:18px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--beta-subtle)}
+#delivery-sale-editor::backdrop{background:#122b4366}
+#delivery-sale-editor label{display:grid;gap:4px;margin:10px 0;font-size:.9rem}
+#delivery-sale-editor label[hidden]{display:none}
+#delivery-sale-editor input{width:100%}
+#delivery-sale-editor .report-actions{margin-top:14px}
+@media(min-width:1100px){
+  #overview .beta-chart-sidebar{gap:10px}
+  #overview .beta-chart-sidebar :is(.beta-exit-summary,.monthly-cash){padding:9px}
+  #overview .beta-chart-sidebar #summary{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.17fr)) minmax(0,.9fr);grid-auto-rows:auto;margin-top:5px;gap:5px}
+  #overview .beta-chart-sidebar #summary article{padding:6px;min-width:0;overflow-wrap:anywhere}
+  #overview .beta-chart-sidebar #summary article:nth-child(n+5){grid-column:span 2}
+  #overview .beta-chart-sidebar #summary span{font-size:.76rem;line-height:1.2}
+  #overview .beta-chart-sidebar #summary small{font-size:.72rem;line-height:1.2}
+  #overview .beta-chart-sidebar #summary strong{font-size:clamp(.95rem,1.35vw,1.2rem)}
+  #overview .beta-chart-sidebar #summary article:nth-child(-n+4) strong{font-size:clamp(.78rem,1.1vw,1rem);white-space:nowrap}
+  #overview .beta-chart-sidebar .monthly-cash-bar{height:7px;margin-top:6px}
+  #overview .beta-chart-sidebar .monthly-cash-totals{margin:5px 0;gap:5px}
+  #overview .beta-chart-sidebar .monthly-cash-tranches{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #overview .beta-chart-sidebar .cash-tranche{grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:1px 4px;padding:4px 5px}
+  #overview .beta-chart-sidebar .cash-tranche strong{text-align:right}
+  #overview .beta-chart-sidebar :is(.cash-tranche-bar,.cash-tranche-return){grid-column:1/-1}
+}
 #notes-and-terms{scroll-margin-top:1rem}
 #notes-and-terms h2{margin-bottom:1rem}
 #notes-and-terms details{border-top:1px solid var(--line);margin:0;padding:.6rem 0;font-size:1rem;color:var(--ink)}
@@ -189,19 +221,7 @@
     <button type="button" data-jump="start">Trade start</button>
   </div>
 </div>
-<aside class="monthly-cash" aria-labelledby="monthly-cash-title">
-  <h3 id="monthly-cash-title">Where capital goes</h3>
-  <div class="monthly-cash-bar" aria-hidden="true"><span></span><span></span></div>
-  <dl class="monthly-cash-totals">
-    <div><dt>Shares at cost</dt><dd id="monthly-cash-spent"></dd></div>
-    <div><dt>Cash returned</dt><dd id="monthly-cash-refund"></dd></div>
-  </dl>
-  <div id="monthly-cash-tranches" class="monthly-cash-tranches"></div>
-</aside>
-</div>
-<p class="beta-ko-summary" id="overviewKoSummary" role="status" hidden></p>
-<p class="small" data-nvda-overlay-status role="status" hidden></p>
-<div class="beta-overview-grid">
+<div class="beta-chart-sidebar">
 <div class="beta-exit-summary" role="group" aria-labelledby="endingMonth">
   <h3 id="endingMonth">Exit summary</h3>
   <div class="metrics" id="summary">
@@ -213,17 +233,31 @@
     <article id="chart-sale-pnl" aria-live="polite" aria-atomic="true"><span>P&amp;L if sold at chart price</span><strong>—</strong><small class="chart-sale-basis"></small></article>
   </div>
 </div>
-<section class="delivery-sales" aria-labelledby="delivery-sales-title">
-  <h3 id="delivery-sales-title">Sell shares on delivery</h3>
-  <p class="small">Choose any delivery before KO or maturity to sell those shares. The default sale price is that month’s modelled close. Sale proceeds are held in cash.</p>
-  <p class="small" id="delivery-sales-empty" hidden></p>
-  <div class="tableScroll" id="delivery-sales-table" tabindex="0" aria-label="Early sale choices and prices by delivery month">
-    <table><thead><tr><th scope="col">Delivery</th><th scope="col">Shares</th><th scope="col">Sell</th><th scope="col">Sale price · USD</th></tr></thead><tbody id="delivery-sales-rows"></tbody></table>
-  </div>
-  <p class="small" id="delivery-sales-status" role="status"></p>
-</section>
+<aside class="monthly-cash" aria-labelledby="monthly-cash-title">
+  <h3 id="monthly-cash-title">Where capital goes</h3>
+  <div class="monthly-cash-bar" aria-hidden="true"><span></span><span></span></div>
+  <dl class="monthly-cash-totals">
+    <div><dt>Shares at cost</dt><dd id="monthly-cash-spent"></dd></div>
+    <div><dt>Cash returned</dt><dd id="monthly-cash-refund"></dd></div>
+  </dl>
+  <div id="monthly-cash-tranches" class="monthly-cash-tranches"></div>
+</aside>
 </div>
-<div class="tableScroll beta-share-ledger" tabindex="0" aria-label="Monthly share purchases, sales and cumulative profit or loss"><table><thead><tr><th>Month / event</th><th>NVDA · USD</th><th>Shares bought</th><th>Total shares bought</th><th data-beta-column="shares-sold">Shares sold</th><th data-beta-column="sale-cash">Cash received from sales · USD</th><th data-beta-column="shares-held">Shares still held</th><th data-beta-column="4">Cash needed for shares · USD</th><th data-beta-column="5">Cash refunded · USD</th><th data-beta-column="6">Total value · USD</th><th data-beta-column="7">P&amp;L · USD</th></tr></thead><tbody id="overviewRows"></tbody></table></div>
+</div>
+<p class="beta-ko-summary" id="overviewKoSummary" role="status" hidden></p>
+<p class="small" data-nvda-overlay-status role="status" hidden></p>
+<h3 id="delivery-sales-title">Monthly share ledger</h3>
+<div class="tableScroll beta-share-ledger" tabindex="0" aria-labelledby="delivery-sales-title"><table><thead><tr><th>Month / event</th><th>NVDA · USD</th><th>Shares bought</th><th>Total shares bought</th><th data-beta-column="shares-sold">Shares @ Price</th><th data-beta-column="sale-cash">Cash received from sales · USD</th><th data-beta-column="shares-held">Shares still held</th><th data-beta-column="4">Cash needed for shares · USD</th><th data-beta-column="5">Cash refunded · USD</th><th data-beta-column="6">Total value · USD</th><th data-beta-column="7">P&amp;L · USD</th></tr></thead><tbody id="overviewRows"></tbody></table></div>
+<p class="small" id="delivery-sales-status" role="status"></p>
+<dialog id="delivery-sale-editor" aria-labelledby="delivery-sale-title" aria-describedby="delivery-sale-limit">
+  <form>
+    <h3 id="delivery-sale-title">Sell shares</h3>
+    <p class="small" id="delivery-sale-limit"></p>
+    <label>Shares to sell<input name="quantity" type="number" inputmode="numeric" min="0" step="1" required></label>
+    <label hidden>Sale price per share · USD<input name="price" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" required disabled></label>
+    <div class="report-actions inline"><button type="submit" class="primary">Apply sale</button><button type="button" data-cancel-sale>Cancel</button></div>
+  </form>
+</dialog>
 <div class="beta-sale-range">
 <h3 id="exit-price-pnl">What if you sell at a different price at exit?</h3>
 <div id="beta-sale-sensitivity" class="tableScroll" tabindex="0" aria-label="Alternative exit prices for shares held until exit">
@@ -397,7 +431,7 @@
 <script src="accumulator-beta-ledger-workings.js?v=20261127-monthly-sales"></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
 <script src="accumulator-beta-exit-sensitivity.js?v=20261201-client-table"></script>
-<script src="accumulator-beta.js?v=20261127-overview-pdf"></script>
+<script src="accumulator-beta.js?v=20261201-ledger-sales"></script>
 <script src="accumulator-beta-saved-setups.js?v=20261127-grouped-setups"></script>
 <script src="accumulator-beta-table-view.js?v=20261127-saved-setups"></script>
 <script src="accumulator-quotes.js?v=20261130-jpm"></script><script id="accumulator-model">
@@ -752,6 +786,12 @@ function renderMonthlyLedger(salePlan){
     const ended=r.month===exit.month, knockedOut=ended&&sim.koDay;
     const flow=ledger?.[r.month-1];
     const sold=flow?fmt.shares(flow.sharesSold):'—';
+    const saleValue=flow?.sharesSold ? sold+' @ '+exact(flow.salePriceCents/100) : '—';
+    const saleControl=!ended&&r.bought
+      ? '<button type="button" class="ledger-sale-button" data-ledger-sale="'+r.month+'" aria-haspopup="dialog" aria-label="'+
+        (flow?.sharesSold?'Edit month '+r.month+' sale · '+saleValue:'Sell shares from month '+r.month)+'">'+
+        (flow?.sharesSold?saleValue:'Sell shares')+'</button>'
+      : '<span class="ledger-sale-value">'+saleValue+'</span>';
     const received=flow?exact(flow.cashReceivedCents/100):'—';
     const held=flow?fmt.shares(flow.sharesHeld):'—';
     const value=flow?dollars(flow.valueCents/100):'—';
@@ -763,7 +803,7 @@ function renderMonthlyLedger(salePlan){
     const rowTitle='M'+r.month+(ended?' · '+exitLabel:'');
     const amountAttr = amount => Number.isFinite(amount) ? ' data-usd-amount="'+amount+'"' : '';
     overview.push(start+'<td>'+rowTitle+'</td><td>'+dollars(ended?exit.price:r.price)+'</td>'+
-      '<td>'+fmt.shares(r.bought)+'</td><td>'+fmt.shares(r.shares)+'</td><td>'+sold+'</td>'+
+      '<td>'+fmt.shares(r.bought)+'</td><td>'+fmt.shares(r.shares)+'</td><td data-pdf-value="'+saleValue+'">'+saleControl+'</td>'+
       '<td'+amountAttr(flow?.cashReceivedCents/100)+'>'+received+'</td><td>'+held+'</td>'+
       '<td'+amountAttr(r.cost)+'>'+dollars(r.cost)+'</td>'+
       '<td class="'+(r.refund>0?'refund-cell':'')+'"'+amountAttr(r.refund)+'>'+cash(r.refund)+'</td>'+
@@ -778,7 +818,7 @@ function renderMonthlyLedger(salePlan){
   el('rows').innerHTML=detailed.join('');
   const state={simulation:sim,quote:chosen(),spot,target:capital,ledger};
   const workings=window.AccumulatorLedgerWorkings;
-  workings.bind(el('overviewRows'),state,[null,'mark','bought','cumulative','sharesSold','sold','held','cost','refund','value','pnl']);
+  workings.bind(el('overviewRows'),state,[null,'mark','bought','cumulative',null,'sold','held','cost','refund','value','pnl']);
   workings.bind(el('rows'),state);
 }
 function updateOverview(){
@@ -925,7 +965,7 @@ function drawPriceChart(compact,{first,monthly,priceHistory},pdf){
   if(events.fairValue)values.push(events.fairValue.value);
   const {bottom,top,step}=nvdaChart.priceScale(values,!pdf&&drag?.plot===plot?drag.scale:null);
   const markerRows=Number(Boolean(events.earnings.length));
-  const chartHeight=pdf ? pdf.height-19*markerRows : compact?350:289;
+  const chartHeight=pdf ? pdf.height-19*markerRows : compact?Math.round((350+19*markerRows)*1.2)-19*markerRows:289;
   const H=chartHeight+19*markerRows,yt=pdf?37:29,yb=chartHeight-(pdf?40:43);
   const y=v=>yb-(yb-yt)*(v-bottom)/(top-bottom);
   const dateStart=nvdaChart.day(first),dateEnd=nvdaChart.day(last[0]);
@@ -1276,7 +1316,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../stocks-beta3-quarterly-charts.js?v=20261127.revenue-labels" defer></script>
 <script src="accumulator-beta-nvda-analysis.js?v=20261127-test-price" defer></script>
 <script src="accumulator-beta-pdf-graphics.js?v=20261130-scenario" defer></script>
-<script src="accumulator-client-sheet.js?v=20261201-exit-summary" defer></script>
+<script src="accumulator-client-sheet.js?v=20261201-ledger-sales" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">
     <h2 id="beta-setups-title">Saved setups</h2>
@@ -1347,5 +1387,5 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-quick-brief.js?v=20261130-history-range" defer></script>
 <script src="accumulator-beta-pdf-editions.js?v=20261127-full-years" defer></script>
 <script src="accumulator-beta-pdf-research.js?v=20261127-test-price" defer></script>
-<script src="accumulator-beta-quick-pdf.js?v=20261130-scenario" defer></script>
+<script src="accumulator-beta-quick-pdf.js?v=20261201-ledger-sales" defer></script>
 </body></html>
