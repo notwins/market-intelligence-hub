@@ -143,7 +143,7 @@
   }
 
   function mountFrame(state) {
-    const { frame, source, fragment, content, status, track } = state;
+    const { frame, source, fragment, heading, content, status, track } = state;
     const doc = frame.contentDocument;
     const target = fragment && doc?.getElementById(fragment);
     const selected = fragment ? target?.closest("section, figure, article") || target : doc?.querySelector("main");
@@ -168,7 +168,7 @@
       "html { scroll-behavior:auto!important; min-height:0!important; height:auto!important; }",
       "body { display:flow-root!important; margin:0!important; min-height:0!important; height:auto!important; overflow-wrap:break-word; background:var(--nv-white)!important; color:var(--nv-ink); font-family:var(--nv-sans)!important; touch-action:pan-y pinch-zoom; }",
       "h1,h2,h3,h4 { font-family:var(--nv-serif)!important; }",
-      "[data-nv-legal], .nv-embed-path:not(.nv-embed-selected)>:not(.nv-embed-path) { display:none!important; }",
+      "[data-nv-legal], .nv-embed-duplicate-title, .nv-embed-path:not(.nv-embed-selected)>:not(.nv-embed-path) { display:none!important; }",
       ".nv-embed-path:not(.nv-embed-selected) { width:100%!important; max-width:100%!important; grid-template-columns:minmax(0,1fr)!important; padding-block:0!important; margin-block:0!important; }",
       ".nv-embed-selected { box-sizing:border-box!important; min-width:0!important; max-width:100%!important; margin-block:0!important; }",
       ".nv-embed-selected :is(.table-scroll,.table-wrap) { max-width:100%; overflow-x:auto; }"
@@ -177,6 +177,8 @@
     fonts.rel = "stylesheet";
     fonts.href = new URL("nvda-presentation.css?v=4", location.href).href;
     selected.classList.add("nv-embed-selected");
+    const reportTitle = selected.querySelector("h1");
+    if (reportTitle?.textContent.trim() === heading.textContent.trim()) reportTitle.classList.add("nv-embed-duplicate-title");
     for (let el = selected; el && el !== doc.documentElement; el = el.parentElement) el.classList.add("nv-embed-path");
     collectDisclosures(doc, state);
     doc.head.append(fonts, style);
