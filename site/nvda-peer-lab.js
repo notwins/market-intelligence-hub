@@ -144,7 +144,8 @@
       })).concat(cases));
       return { title: metric.label, higher: metric.higher, format: value => point(value, metric.unit),
         median: point(model.median(peers.map(i => observed[i][metric.id])), metric.unit),
-        entries, prices: { now: closingPrice, whatIf: dollar(price), quote: charts.date(nv.quote) } };
+        entries, prices: { now: closingPrice, whatIf: dollar(price), quote: charts.date(nv.quote),
+          cohort: $("sim-group").selectedOptions[0].textContent } };
     };
     const logoRanking = window.NvidiaLogoRanking;
     const ranking = logoRanking.mount("sim-rank", { companyMark, element });

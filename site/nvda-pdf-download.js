@@ -109,7 +109,8 @@
           summary.append(node("strong", "Is NVDA worth it now?", "nv-print-purpose"),
             node("span", "NVDA now " + prices.now, "nv-print-now"),
             node("span", "What if " + prices.whatIf, "nv-print-what-if"));
-          page.append(summary, node("p", "Closing price as of " + prices.quote + ". Each NVIDIA row is ranked separately against the same peers.", "nv-print-note"));
+          page.append(summary, node("p", prices.cohort + " · Close on " + prices.quote
+            + " · Each NVIDIA price ranks separately against the same peers.", "nv-print-note"));
         } else {
           page.append(node("p", group[i].detail + " · Highest values first", "nv-print-note"));
         }
