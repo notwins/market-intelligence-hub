@@ -8,8 +8,8 @@
   const navy = '#122B43', ink = '#25374B', muted = '#526477', teal = '#276976';
   const ai = '#6D28D9', lavender = '#F5F3FF', strike = '#7652A3', ko = '#497C31';
   const loss = '#A03543', line = '#D3DFE6', pale = '#F2F6FA';
-  const pricingChartTop = 85, nvdaPricingShift = 4, nvdaTableHeaderHeight = 9;
-  const nvdaTableBottom = 273, nvdaTableTitleSpace = 16;
+  const pricingChartTop = 85, nvdaPricingShift = 6, nvdaTableHeaderHeight = 9;
+  const nvdaTableBottom = 273, nvdaTableTitleSpace = 16, nvdaChartWidth = 113;
   const nvdaRowHeight = row => row[0].lines.length>1 ? 6.4 : 4.05;
   const cents = value => Math.round((value + Number.EPSILON * Math.abs(value)) * 100);
   function number(value,digits) {
@@ -143,8 +143,8 @@
     if (!svg) throw Error('The scenario chart is loading. Please try again.');
     const ledger = captureTable(document.getElementById('overviewRows'),ledgerColumns);
     const sensitivity = captureTable(document.getElementById('saleRange'),sensitivityColumns);
-    const chartHeight = symbol==='NVDA' ? fitNvdaScenarioChart(ledger,sensitivity) : null;
-    const chart = captureScenarioChart(frame, svg, chartHeight);
+    const layout = symbol==='NVDA' ? fitNvdaScenarioChart(ledger,sensitivity) : null;
+    const chart = captureScenarioChart(frame, svg, layout);
     const legend = symbol==='NVDA' ? [] : Array.from(document.querySelectorAll('#overview .legend span:not([hidden])'), item => {
       const style = getComputedStyle(item, '::before');
       return {
@@ -155,32 +155,59 @@
     });
     const contents = id => document.getElementById(id).textContent.trim();
     return {
-      chart, chartHeight, legend, historyNote:symbol==='NVDA' ? '' : contents('overviewHistoryNote'),
+      chart, layout, legend, historyNote:symbol==='NVDA' ? '' : contents('overviewHistoryNote'),
       ledger, sensitivity,
       outcome:['overview-total-shares','overview-cash-refunded','overview-exit-value','overview-pnl'].map(contents)
     };
   }
 
   function fitNvdaScenarioChart(ledger, sensitivity) {
+    const rows = [...ledger.rows,...sensitivity.rows];
     const tableHeight = 2*nvdaTableHeaderHeight +
-      [...ledger.rows,...sensitivity.rows].reduce((sum,row)=>sum+nvdaRowHeight(row),0);
-    return Math.min(80,nvdaTableBottom-(pricingChartTop-nvdaPricingShift)-nvdaTableTitleSpace-tableHeight);
+      rows.reduce((sum,row)=>sum+nvdaRowHeight(row),0);
+    const available = nvdaTableBottom-(pricingChartTop-nvdaPricingShift)-nvdaTableTitleSpace-tableHeight;
+    const minimum = 48;
+    return {chartHeight:Math.min(80,Math.max(minimum,available)),
+      rowReduction:Math.max(0,minimum-available)/rows.length};
   }
 
-  function captureScenarioChart(frame, plot, height) {
+  function fitChartLabels(svg) {
+    const labels = [...svg.querySelectorAll('text')];
+    for (const label of labels) {
+      label.setAttribute('font-size',Math.ceil(Number(label.getAttribute('font-size') || 13)*1.23));
+    }
+    const width = Number(svg.getAttribute('width')), height = Number(svg.getAttribute('height'));
+    const occupied = [];
+    labels.sort((a,b)=>(Number(b.dataset.pdfPriority)||0)-(Number(a.dataset.pdfPriority)||0));
+    for (const label of labels) {
+      const {x,y,width:w,height:h} = label.getBBox();
+      if (x<0 || y<0 || x+w>width || y+h>height ||
+          occupied.some(b=>x<b.x+b.w+3 && x+w+3>b.x && y<b.y+b.h+2 && y+h+2>b.y)) {
+        label.remove();
+      } else {
+        occupied.push({x,y,w,h});
+      }
+    }
+  }
+
+  function captureScenarioChart(frame, plot, layout) {
     const {snapshotSvg} = window.AccumulatorBetaPdfGraphics;
     let axis = frame.querySelector('.axis svg');
     let stagedChart;
-    if (height!==null) {
+    if (layout) {
       // Resolve the active chart theme before the SVG leaves the document.
       stagedChart = document.createElement('div');
       stagedChart.inert = true;
       stagedChart.style.cssText = 'position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;visibility:hidden';
-      stagedChart.innerHTML = window.AccumulatorMarket.getClientScenarioChart(height);
+      stagedChart.innerHTML = window.AccumulatorMarket.getClientScenarioChart(layout.chartHeight,nvdaChartWidth);
       [axis, plot] = stagedChart.children;
       frame.append(stagedChart);
     }
     try {
+      if (layout) {
+        fitChartLabels(axis);
+        fitChartLabels(plot);
+      }
       const left = snapshotSvg(axis);
       const chart = snapshotSvg(plot);
       chart.copy.setAttribute('x', left.width);
@@ -249,9 +276,10 @@
     function metric(x,y,w,label,value,detail,color=teal) {
       fill(x,y,w,22,pale);
       fill(x,y,w,.8,color);
-      text(label,x+3.5,y+5.5,8.7,muted,true);
+      text(label,x+3.5,y+5.5,8.7,muted,true,'left',w-7);
       text(value,x+3.5,y+13.5,16,color,true,'left',w-7);
-      text(detail,x+3.5,y+19,8.1,ink,false,'left',w-7);
+      const lines=Array.isArray(detail)?detail:[detail];
+      lines.forEach((part,i)=>text(part,x+3.5,y+(lines.length===1?19:17.2+i*3),lines.length===1?8.1:7.5,ink,false,'left',w-7));
     }
     function table(y,widths,head,rows,numericFrom,rowH=7.3,emphasis=widths.length-1) {
       [head,...rows].forEach((row,i)=>{
@@ -272,7 +300,7 @@
 
     const headerHeight=nvdaScenario?nvdaTableHeaderHeight:7.3;
     const tableHeadingSize = 7.2, tableBodySize = 7.6, cellPadding = nvdaScenario?1.8:3;
-    const rowHeight = nvdaScenario?nvdaRowHeight:()=>3.65;
+    const rowHeight = nvdaScenario?row=>nvdaRowHeight(row)-scenario.layout.rowReduction:()=>3.65;
     const tableHeight = table => headerHeight + table.rows.reduce((sum,row) => sum+rowHeight(row),0);
     function scenarioTableType(size, bold, color) {
       if (tableFonts.length) doc.setFont(bold?'DMSans-Bold':'DMSans-Regular','normal');
@@ -341,6 +369,52 @@
     }
 
     const scheduledShares=sim.maximum*(sim.dailyShares ? sim.days : q.months);
+    function shareSchedule() {
+      const days=sim.monthEnds.map((end,i)=>end-(sim.monthEnds[i-1] ?? 0));
+      const range=(low,high)=>fmt.shares(low)+(low===high?'':'–'+fmt.shares(high));
+      const daily=sim.dailyShares ? fmt.shares(sim.dailyShares)
+        : range(Math.floor(sim.maximum/Math.max(...days)),Math.ceil(sim.maximum/Math.min(...days)));
+      const monthly=sim.dailyShares ? range(sim.dailyShares*Math.min(...days),sim.dailyShares*Math.max(...days))
+        : fmt.shares(sim.maximum);
+      return {daily,monthly,guaranteed:fmt.shares(sim.dailyShares ? sim.dailyShares*sim.guaranteeDay : sim.maximum*q.minimum)};
+    }
+
+    function accumulationGuide(x,y,w,h,shares) {
+      fill(x,y,w,h,pale);
+      fill(x,y,w,.8,teal);
+      const xText=x+3.1, width=w-6.2;
+      const strikePrice=fmt.price(sim.strike), koPrice=fmt.price(sim.ko);
+      const months=q.minimum+' '+(q.minimum===1?'month':'months');
+      const tradingDays=sim.guaranteeDay+' '+(q.guaranteedDays===sim.guaranteeDay?'':'model ')+'trading days';
+      const guarantee=q.minimum
+        ? 'Within '+months+' ('+tradingDays+'), receive at least '+shares.guaranteed+' shares at '+strikePrice+'.'
+        : 'This quote has no guaranteed minimum.';
+      const copy=[
+        ['While NVDA closes below '+koPrice,'Buy '+shares.daily+' shares per trading day. Each full month, receive '+
+          shares.monthly+' shares at '+strikePrice+' in your wealth account. You can sell some or all delivered shares while the '+(q.product==='OCBC SI'?'structured investment':'structured note')+' continues.'],
+        ['If NVDA closes at or above '+koPrice,guarantee+' '+(q.minimum?'After the guarantee, shares':'Shares')+
+          ' in the KO month are prorated for trading days before knock-out. Unused capital is refunded.']
+      ];
+      text('How the accumulator works',xText,y+5.4,9.3,navy,true,'left',width);
+      const lineSpacing=1.1;
+      let fontSize, blocks, lineHeight;
+      // Fit the guide to the chart even when a larger position wraps onto extra lines.
+      for (const size of [8,7.8,7.6,7.4,7.2,7]) {
+        fontSize=size;
+        type(fontSize,false,ink);
+        lineHeight=fontSize*25.4/72*lineSpacing;
+        blocks=copy.map(([title,body])=>[title,doc.splitTextToSize(body,width)]);
+        if (16+blocks.reduce((sum,[,lines])=>sum+lines.length,0)*lineHeight<=h) break;
+      }
+      let cursor=y+10;
+      for (const [title,lines] of blocks) {
+        text(title,xText,cursor,8.1,teal,true,'left',width);
+        type(fontSize,false,ink);
+        doc.text(lines,xText,cursor+3.1,{lineHeightFactor:lineSpacing});
+        cursor+=4.6+lines.length*lineHeight;
+      }
+    }
+
     function scenarioPricing() {
       const scenarioPrice=nvdaScenario?fmt.money:price;
       const {image,legend,historyNote,ledger,sensitivity,outcome:[shares,refund,value,pnl]}=scenario;
@@ -352,10 +426,27 @@
           (sim.dailyShares?' shares per trading day  /  ':' shares per month  /  ')+fmt.shares(scheduledShares)+' scheduled shares',15,45,9,muted);
       }
       const shift=nvdaScenario?nvdaPricingShift:0;
-      metric(15,49-shift,43,'Reference price',scenarioPrice(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
-      metric(60.7,49-shift,43,'Purchase strike',scenarioPrice(sim.strike),fmt.quote(q.strike)+' of reference',strike);
-      metric(106.4,49-shift,43,'Daily knock-out',scenarioPrice(sim.ko),fmt.quote(q.ko)+' of reference',ko);
-      metric(152,49-shift,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
+      const settlement=nvdaScenario?shareSchedule():null;
+      if (settlement) {
+        let x=15;
+        const cards=[
+          [30,'Reference price',fmt.price(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price',teal],
+          [30,'Purchase strike',fmt.price(sim.strike),fmt.quote(q.strike)+' of reference',strike],
+          [30,'Daily knock-out',fmt.price(sim.ko),fmt.quote(q.ko)+' of reference',ko],
+          [38,'Daily shares to buy',settlement.daily,[fmt.shares(scheduledShares)+' total shares','if no knock-out'],teal],
+          [44,'Your capital',money(sim.payment),[fmt.price(sim.strike)+' × '+fmt.shares(scheduledShares)+' shares',
+            '= USD '+fmt.price(sim.committed).slice(1)+(sim.roundingCash?' before rounding':'')],navy]
+        ];
+        for (const [width,label,value,detail,color] of cards) {
+          metric(x,49-shift,width,label,value,detail,color);
+          x+=width+2;
+        }
+      } else {
+        metric(15,49,43,'Reference price',scenarioPrice(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
+        metric(60.7,49,43,'Purchase strike',scenarioPrice(sim.strike),fmt.quote(q.strike)+' of reference',strike);
+        metric(106.4,49,43,'Daily knock-out',scenarioPrice(sim.ko),fmt.quote(q.ko)+' of reference',ko);
+        metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
+      }
       const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
       text(path+'  /  '+exit+' at '+scenarioPrice(sim.exit.price),15,77-shift,11,navy,true);
       text(shares+' shares bought  /  '+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L',
@@ -373,10 +464,11 @@
       });
       const tablesHeight=tableHeight(ledger)+tableHeight(sensitivity);
       const maxChartHeight=262-keyOffset-29-chartTop-tablesHeight;
-      const chartHeight=nvdaScenario?scenario.chartHeight:Math.min(60,180/image.ratio,maxChartHeight);
-      const chartWidth=nvdaScenario?180:chartHeight*image.ratio;
+      const chartHeight=nvdaScenario?scenario.layout.chartHeight:Math.min(60,180/image.ratio,maxChartHeight);
+      const chartWidth=nvdaScenario?nvdaChartWidth:chartHeight*image.ratio;
       fill(15,chartTop,180,chartHeight,pale);
-      doc.addImage(image.data,'PNG',15+(180-chartWidth)/2,chartTop,chartWidth,chartHeight);
+      doc.addImage(image.data,'PNG',nvdaScenario?15:15+(180-chartWidth)/2,chartTop,chartWidth,chartHeight);
+      if (settlement) accumulationGuide(15+chartWidth+4,chartTop,176-chartWidth,chartHeight,settlement);
       const legendTop=chartTop+chartHeight+4;
       keys.forEach(({label,color,stroke,x,offset})=>{
         const y=legendTop+offset;

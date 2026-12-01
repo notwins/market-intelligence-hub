@@ -488,16 +488,16 @@ function updateClientSheet(){
 window.AccumulatorMarket.getClientSelection=()=>simulation && ({
   quote:chosen(),spot,capital,simulation,path:el('pathName').textContent,usingDatedSpot,scenarioResults
 });
-window.AccumulatorMarket.getClientScenarioChart=heightMm=>{
+window.AccumulatorMarket.getClientScenarioChart=(heightMm,widthMm=180)=>{
   const months=Math.min(18,Number(el('years').value)*12);
   const cutoff=new Date(nvdaChart.day(market.latest[0]));
   const day=cutoff.getUTCDate();
   cutoff.setUTCMonth(cutoff.getUTCMonth()-months,1);
   const lastDay=new Date(Date.UTC(cutoff.getUTCFullYear(),cutoff.getUTCMonth()+1,0)).getUTCDate();
   cutoff.setUTCDate(Math.min(day,lastDay));
-  const pixelsPerMm=6,axisWidth=54;
+  const pixelsPerMm=6,axisWidth=63;
   return drawPriceChart(true,historyWindow(cutoff),{
-    width:180*pixelsPerMm-axisWidth,height:Math.round(heightMm*pixelsPerMm),axisWidth
+    width:widthMm*pixelsPerMm-axisWidth,height:Math.round(heightMm*pixelsPerMm),axisWidth
   });
 };
 
@@ -914,10 +914,10 @@ function drawPriceChart(compact,{first,monthly,priceHistory},pdf){
   const {bottom,top,step}=nvdaChart.priceScale(values,!pdf&&drag?.plot===plot?drag.scale:null);
   const markerRows=Number(Boolean(events.earnings.length));
   const chartHeight=pdf ? pdf.height-19*markerRows : compact?350:289;
-  const H=chartHeight+19*markerRows,yt=pdf?24:29,yb=chartHeight-(pdf?34:43);
+  const H=chartHeight+19*markerRows,yt=pdf?37:29,yb=chartHeight-(pdf?40:43);
   const y=v=>yb-(yb-yt)*(v-bottom)/(top-bottom);
   const dateStart=nvdaChart.day(first),dateEnd=nvdaChart.day(last[0]);
-  const historyWidth=Math.max(18,(dateEnd-dateStart)/86400000/30.4375*24);
+  const historyWidth=Math.max(18,Math.min(pdf?Math.round(plotWidth*.37):Infinity,(dateEnd-dateStart)/86400000/30.4375*24));
   const hp=18,historyEnd=hp+historyWidth;
   const startX=historyEnd+(compact?32:55);
   const recentWidth=compact?Math.min(260,Math.round(plotWidth*.23)):26;
@@ -938,17 +938,18 @@ function drawPriceChart(compact,{first,monthly,priceHistory},pdf){
   const label=(x,y1,t,extra='')=>'<text x="'+attrs(x)+'" y="'+attrs(y1)+'" '+extra+'>'+t+'</text>';
   const points=arr=>arr.map(p=>p.map(attrs).join(',')).join(' ');
   const poly=(arr,color,width,dash='')=>'<polyline points="'+points(arr)+'" fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
-  let grid='',axis=label(43,15,'USD','text-anchor="end" font-weight="700" fill="#536975" font-size="13"');
+  const axisX=pdf?pdf.axisWidth-9:44;
+  let grid='',axis=label(axisX-1,pdf?18:15,'USD','data-pdf-priority="3" text-anchor="end" font-weight="700" fill="#536975" font-size="13"');
   for(let v=bottom;v<=top;v+=step){
     grid+=line(0,y(v),w,y(v),'#d9e4e6');
-    axis+=label(44,y(v)+4,count.format(v),'text-anchor="end" font-size="14" fill="#4d6570"');
+    axis+=label(axisX,y(v)+4,count.format(v),'text-anchor="end" font-size="14" fill="#4d6570"');
   }
   const axisSvg='<svg width="'+(pdf?.axisWidth ?? '100%')+'" height="'+H+'">'+axis+'</svg>';
   let svg='<rect width="'+w+'" height="'+H+'" fill="#fbfdfd"/>';
   if(afterKo)svg+='<rect class="after-ko-shade" x="'+attrs(koX)+'" y="'+yt+'" width="'+attrs(sx(months)-koX)+'" height="'+(yb-yt)+'"><title>After knock-out: no further purchases</title></rect>';
   svg+=grid;
   const historyColour=compact?'#6D28D9':'#617d93';
-  svg+=label(hp,16,'NVDA HISTORY','font-size="12" fill="'+historyColour+'" font-weight="700"');
+  svg+=label(hp,pdf?19:16,'NVDA HISTORY','data-pdf-priority="3" font-size="12" fill="'+historyColour+'" font-weight="700"');
   svg+=nvdaChart.markers(events,hx,yt,yb,line,label);
   if(priceHistory.length){
     svg+=poly(priceHistory.map(([date,price])=>[hx(date),y(price)]),historyColour,2.4);
@@ -960,12 +961,12 @@ function drawPriceChart(compact,{first,monthly,priceHistory},pdf){
   for(const date of new Set([first,...monthly.map(([date])=>date)])){
     const x=hx(date);
     if(x-previousTick<tickGap||(date!==first&&historyEnd-x<endTickGap))continue;
-    svg+=label(x,yb+21,date.slice(0,7),'font-size="13" fill="#536975"');
+    svg+=label(x,yb+21,date.slice(0,7),'data-pdf-priority="'+(date===first?3:1)+'" font-size="13" fill="#536975"');
     previousTick=x;
   }
-  if(historyEnd-previousTick>=(pdf?endTickGap:60)) svg+=label(historyEnd,yb+21,last[0].slice(0,7),'font-size="13" fill="#536975" text-anchor="end"');
+  if(historyEnd-previousTick>=(pdf?endTickGap:60)) svg+=label(historyEnd,yb+21,last[0].slice(0,7),'data-pdf-priority="3" font-size="13" fill="#536975" text-anchor="end"');
   svg+=line(startX,yt-5,startX,yb,'#9fb1b8','stroke-dasharray="3 3"');
-  svg+=label(startX+7,16,'SIMULATED DAILY CLOSES','font-size="12" fill="#176b68" font-weight="700"');
+  svg+=label(startX+7,pdf?19:16,'SIMULATED DAILY CLOSES','data-pdf-priority="3" font-size="12" fill="#176b68" font-weight="700"');
   if(show){
     const upper=[],lower=[];
     for(let i=0;i<=months;i+=.25){const b=A.cone(spot,market.vol,i);upper.push([sx(i),y(b[1])]);lower.push([sx(i),y(b[0])]);}
@@ -991,14 +992,14 @@ function drawPriceChart(compact,{first,monthly,priceHistory},pdf){
     svg+='<g><title>Knock-out on trading day '+d+' at '+dollars(simulation.exit.price)+' · '+count.format(simulation.exit.bought)+' shares bought in the KO month · '+cash(simulation.exit.refund)+' refunded</title><circle cx="'+x+'" cy="'+py+'" r="6" fill="white" stroke="#665778" stroke-width="2"/></g>';
     const anchor=pdf?(x+100<w?'start':'end'):'middle';
     const labelX=x+(anchor==='start'?8:anchor==='end'?-8:0);
-    svg+=label(labelX,Math.min(yb-6,py+20),'KO day '+d,'text-anchor="'+anchor+'" font-size="13" fill="#665778" font-weight="700" stroke="white" stroke-width="3" paint-order="stroke"');
+    svg+=label(labelX,Math.min(yb-6,py+20),'KO day '+d,'data-pdf-priority="3" text-anchor="'+anchor+'" font-size="13" fill="#665778" font-weight="700" stroke="white" stroke-width="3" paint-order="stroke"');
   }else svg+=poly(path,'#0b7377',3);
   if(dailyOverride && dailyOverride.day!==simulation.koDay){
     const [x,py]=path[dailyOverride.day];
     svg+='<circle cx="'+x+'" cy="'+py+'" r="4" fill="white" stroke="#665778" stroke-width="2"><title>Edited day '+dailyOverride.day+' at '+dollars(dailyOverride.price)+'</title></circle>';
     svg+=label(x,Math.min(yb-6,py+20),'Day '+dailyOverride.day,'text-anchor="middle" font-size="13" fill="#665778" font-weight="700" stroke="white" stroke-width="3" paint-order="stroke"');
   }
-  svg+=label(startX,yb+20,'Start','font-size="13" fill="#536975" text-anchor="middle"');
+  svg+=label(startX,yb+20,'Start','data-pdf-priority="3" font-size="13" fill="#536975" text-anchor="middle"');
   rows.forEach(r=>{
     const x=sx(r.month),py=y(r.price),active=r.month===month;
     const trading=!simulation.koDay||simulation.monthEnds[r.month-1]<=simulation.koDay;
@@ -1011,9 +1012,9 @@ function drawPriceChart(compact,{first,monthly,priceHistory},pdf){
       const [boughtX,boughtY]=r.month===simulation.koMonth?path[simulation.koDay]:[x,py];
       svg+=label(boughtX,Math.max(yt+8,boughtY-13),'+'+count.format(r.bought),'font-weight="700" text-anchor="middle" fill="#185a57" font-size="13" stroke="white" stroke-width="3" paint-order="stroke"');
     }
-    if(active)svg+=label(x,py>yb-20?py-28:py+22,dollars(r.price),'text-anchor="middle" font-size="14" font-weight="700" fill="#172a42" stroke="white" stroke-width="4" paint-order="stroke"');
+    if(active)svg+=label(x,py>yb-20?py-28:py+22,dollars(r.price),'data-pdf-priority="2" text-anchor="middle" font-size="14" font-weight="700" fill="#172a42" stroke="white" stroke-width="4" paint-order="stroke"');
     svg+='<circle class="handle-hit" cx="'+x+'" cy="'+py+'" r="21" fill="transparent"/></g>';
-    svg+=label(x,yb+20,'M'+r.month,'font-size="14" fill="#294656" text-anchor="middle"');
+    svg+=label(x,yb+20,'M'+r.month,'data-pdf-priority="'+(r.month===months?3:2)+'" font-size="14" fill="#294656" text-anchor="middle"');
   });
   const plotSvg='<svg width="'+w+'" height="'+H+'" aria-label="NVDA prices, simulated price path and share purchases'+(afterKo?'. Shaded after knock-out on trading day '+simulation.koDay:'')+'">'+svg+'</svg>';
   if(pdf)return axisSvg+plotSvg;
@@ -1250,7 +1251,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../stocks-beta3-quarterly-charts.js?v=20261127.revenue-labels" defer></script>
 <script src="accumulator-beta-nvda-analysis.js?v=20261127-test-price" defer></script>
 <script src="accumulator-beta-pdf-graphics.js?v=20261130-scenario" defer></script>
-<script src="accumulator-client-sheet.js?v=20261201-client-pricing" defer></script>
+<script src="accumulator-client-sheet.js?v=20261201-client-payoff-guide" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">
     <h2 id="beta-setups-title">Saved setups</h2>
