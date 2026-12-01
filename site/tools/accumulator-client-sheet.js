@@ -8,6 +8,9 @@
   const navy = '#122B43', ink = '#25374B', muted = '#526477', teal = '#276976';
   const ai = '#6D28D9', lavender = '#F5F3FF', strike = '#7652A3', ko = '#497C31';
   const loss = '#A03543', line = '#D3DFE6', pale = '#F2F6FA';
+  const pricingChartTop = 85, nvdaPricingShift = 4, nvdaTableHeaderHeight = 9;
+  const nvdaTableBottom = 273, nvdaTableTitleSpace = 16;
+  const nvdaRowHeight = row => row[0].lines.length>1 ? 6.4 : 4.05;
   const cents = value => Math.round((value + Number.EPSILON * Math.abs(value)) * 100);
   function number(value,digits) {
     const result=figures.number(value,digits);
@@ -138,12 +141,10 @@
     const frame = document.querySelector('#overview .chartFrame');
     const svg = frame.querySelector('#overviewPlot svg');
     if (!svg) throw Error('The scenario chart is loading. Please try again.');
-    const {snapshotSvg} = window.AccumulatorBetaPdfGraphics;
-    const axis = snapshotSvg(frame.querySelector('.axis svg'));
-    const plot = snapshotSvg(svg);
-    plot.copy.setAttribute('x', axis.width);
-    const chart = '<svg xmlns="http://www.w3.org/2000/svg" width="'+(axis.width+plot.width)+'" height="'+plot.height+'">'+
-      axis.copy.outerHTML+plot.copy.outerHTML+'</svg>';
+    const ledger = captureTable(document.getElementById('overviewRows'),ledgerColumns);
+    const sensitivity = captureTable(document.getElementById('saleRange'),sensitivityColumns);
+    const chartHeight = symbol==='NVDA' ? fitNvdaScenarioChart(ledger,sensitivity) : null;
+    const chart = captureScenarioChart(frame, svg, chartHeight);
     const legend = symbol==='NVDA' ? [] : Array.from(document.querySelectorAll('#overview .legend span:not([hidden])'), item => {
       const style = getComputedStyle(item, '::before');
       return {
@@ -154,11 +155,40 @@
     });
     const contents = id => document.getElementById(id).textContent.trim();
     return {
-      chart, legend, historyNote:symbol==='NVDA' ? '' : contents('overviewHistoryNote'),
-      ledger:captureTable(document.getElementById('overviewRows'),ledgerColumns),
-      sensitivity:captureTable(document.getElementById('saleRange'),sensitivityColumns),
+      chart, chartHeight, legend, historyNote:symbol==='NVDA' ? '' : contents('overviewHistoryNote'),
+      ledger, sensitivity,
       outcome:['overview-total-shares','overview-cash-refunded','overview-exit-value','overview-pnl'].map(contents)
     };
+  }
+
+  function fitNvdaScenarioChart(ledger, sensitivity) {
+    const tableHeight = 2*nvdaTableHeaderHeight +
+      [...ledger.rows,...sensitivity.rows].reduce((sum,row)=>sum+nvdaRowHeight(row),0);
+    return Math.min(80,nvdaTableBottom-(pricingChartTop-nvdaPricingShift)-nvdaTableTitleSpace-tableHeight);
+  }
+
+  function captureScenarioChart(frame, plot, height) {
+    const {snapshotSvg} = window.AccumulatorBetaPdfGraphics;
+    let axis = frame.querySelector('.axis svg');
+    let stagedChart;
+    if (height!==null) {
+      // Resolve the active chart theme before the SVG leaves the document.
+      stagedChart = document.createElement('div');
+      stagedChart.inert = true;
+      stagedChart.style.cssText = 'position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;visibility:hidden';
+      stagedChart.innerHTML = window.AccumulatorMarket.getClientScenarioChart(height);
+      [axis, plot] = stagedChart.children;
+      frame.append(stagedChart);
+    }
+    try {
+      const left = snapshotSvg(axis);
+      const chart = snapshotSvg(plot);
+      chart.copy.setAttribute('x', left.width);
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(left.width+chart.width)+'" height="'+chart.height+'">'+
+        left.copy.outerHTML+chart.copy.outerHTML+'</svg>';
+    } finally {
+      stagedChart?.remove();
+    }
   }
 
   function generate(selection, market, withResearch, logos, valuation, scenario, tableFonts) {
@@ -240,12 +270,9 @@
       return y;
     }
 
-    const headerHeight=nvdaScenario?9:7.3;
+    const headerHeight=nvdaScenario?nvdaTableHeaderHeight:7.3;
     const tableHeadingSize = 7.2, tableBodySize = 7.6, cellPadding = nvdaScenario?1.8:3;
-    const rowHeight = row => {
-      if (!nvdaScenario) return 3.65;
-      return row[0].lines.length>1 ? 6.4 : 4.05;
-    };
+    const rowHeight = nvdaScenario?nvdaRowHeight:()=>3.65;
     const tableHeight = table => headerHeight + table.rows.reduce((sum,row) => sum+rowHeight(row),0);
     function scenarioTableType(size, bold, color) {
       if (tableFonts.length) doc.setFont(bold?'DMSans-Bold':'DMSans-Regular','normal');
@@ -324,16 +351,17 @@
         text('Indicative pricing as of '+pricingDate+'  /  '+fmt.shares(sim.maximum)+
           (sim.dailyShares?' shares per trading day  /  ':' shares per month  /  ')+fmt.shares(scheduledShares)+' scheduled shares',15,45,9,muted);
       }
-      metric(15,49,43,'Reference price',scenarioPrice(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
-      metric(60.7,49,43,'Purchase strike',scenarioPrice(sim.strike),fmt.quote(q.strike)+' of reference',strike);
-      metric(106.4,49,43,'Daily knock-out',scenarioPrice(sim.ko),fmt.quote(q.ko)+' of reference',ko);
-      metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
+      const shift=nvdaScenario?nvdaPricingShift:0;
+      metric(15,49-shift,43,'Reference price',scenarioPrice(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
+      metric(60.7,49-shift,43,'Purchase strike',scenarioPrice(sim.strike),fmt.quote(q.strike)+' of reference',strike);
+      metric(106.4,49-shift,43,'Daily knock-out',scenarioPrice(sim.ko),fmt.quote(q.ko)+' of reference',ko);
+      metric(152,49-shift,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
       const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
-      text(path+'  /  '+exit+' at '+scenarioPrice(sim.exit.price),15,77,11,navy,true);
+      text(path+'  /  '+exit+' at '+scenarioPrice(sim.exit.price),15,77-shift,11,navy,true);
       text(shares+' shares bought  /  '+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L',
-        15,82,9.5,ink,true);
+        15,82-shift,9.5,ink,true);
 
-      const chartTop=85;
+      const chartTop=pricingChartTop-shift;
       let keyX=15, keyOffset=0;
       const keys=legend.map(({label,color,stroke})=>{
         type(8,false,muted);
@@ -344,9 +372,9 @@
         return key;
       });
       const tablesHeight=tableHeight(ledger)+tableHeight(sensitivity);
-      const maxChartHeight=(nvdaScenario?273-16:262-keyOffset-29)-chartTop-tablesHeight;
-      const chartHeight=Math.min(nvdaScenario?67:60,180/image.ratio,maxChartHeight);
-      const chartWidth=chartHeight*image.ratio;
+      const maxChartHeight=262-keyOffset-29-chartTop-tablesHeight;
+      const chartHeight=nvdaScenario?scenario.chartHeight:Math.min(60,180/image.ratio,maxChartHeight);
+      const chartWidth=nvdaScenario?180:chartHeight*image.ratio;
       fill(15,chartTop,180,chartHeight,pale);
       doc.addImage(image.data,'PNG',15+(180-chartWidth)/2,chartTop,chartWidth,chartHeight);
       const legendTop=chartTop+chartHeight+4;
