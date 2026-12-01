@@ -1,5 +1,5 @@
 .nv-alt-group .nv-peer-group-head {
-  --nv-heading-inset: clamp(1rem, 3vw, 2.7rem);
+  --nv-heading-inset: clamp(.8rem, 2.2vw, 1.7rem);
   --nv-heading-ink: color-mix(in srgb, var(--nv-alt-accent) 55%, var(--nv-ink));
   isolation: isolate;
   position: relative;
@@ -7,9 +7,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
-  gap: .65rem;
+  gap: .45rem;
   max-width: none;
-  padding: calc(var(--nv-heading-inset) + .5rem) var(--nv-heading-inset) var(--nv-heading-inset);
+  padding: calc(var(--nv-heading-inset) + .4rem) var(--nv-heading-inset) var(--nv-heading-inset);
   border: 1px solid color-mix(in srgb, var(--nv-alt-accent) 26%, transparent);
   border-radius: 13px;
   background:
@@ -51,8 +51,8 @@
   text-transform: none;
 }
 .nv-main .nv-alt-group .nv-peer-group-head .nv-peer-group-title {
-  max-width: 20ch;
-  font-size: clamp(2rem, 5vw, 4.4rem);
+  max-width: 25ch;
+  font-size: clamp(1.85rem, 4vw, 3.55rem);
   font-weight: 620;
   line-height: 1;
   letter-spacing: -.045em;
@@ -76,9 +76,9 @@
   white-space: nowrap;
 }
 .nv-peer-group-subtitle {
-  max-width: 34ch;
+  max-width: 43ch;
   color: var(--nv-heading-ink);
-  font: italic 620 clamp(1.3rem, 2.65vw, 2rem)/1.2 var(--nv-serif);
+  font: italic 620 clamp(1.19rem, 2.15vw, 1.65rem)/1.2 var(--nv-serif);
   text-wrap: pretty;
 }
 .nv-peer-group-meta {
@@ -111,16 +111,39 @@
   .nv-peer-group-art { inset-block-start: 30%; opacity: .11; }
 }
 
-.nv-alt-context-controls {
-  position: sticky;
-  top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px));
-  z-index: 3;
-  padding-block: 5px;
-  background: var(--nv-alt-band-fill);
+.nv-alt .nv-alt-group { padding: clamp(.7rem, 1.65vw, 1.25rem); }
+.nv-alt .nv-alt-context-controls {
+  margin-top: .55rem;
+  scroll-margin-top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px) + 5px);
 }
 .nv-alt-context-controls[dir="rtl"] .nv-alt-scroll-count { direction: ltr; }
-.nv-alt-context-controls[dir="rtl"] .nv-alt-slide-title { direction: ltr; text-align: right; }
-.nv-alt-context-controls[dir="rtl"] .nv-alt-slide-button:last-child .nv-alt-slide-title { text-align: left; }
+.nv-alt .nv-alt-context-controls :is(.nv-alt-position-track, .nv-alt-slide-title) { display: none; }
+.nv-alt .nv-alt-context-controls .nv-alt-slide-button {
+  width: auto;
+  min-height: 40px;
+  grid-template-rows: auto;
+  align-content: center;
+  gap: .42rem;
+  padding: .24rem .48rem;
+}
+.nv-alt .nv-alt-context-controls .nv-alt-slide-icon { width: 26px; height: 26px; }
+.nv-alt-context-end-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: .4rem;
+}
+.nv-alt-context-end-controls[hidden] { display: none; }
+.nv-alt-context-end-controls button {
+  min-width: 43px;
+  min-height: 35px;
+  border: 1px solid var(--nv-line);
+  border-radius: .42rem;
+  background: var(--nv-white);
+  color: var(--nv-green);
+  font: 650 1.08rem var(--nv-sans);
+  cursor: pointer;
+}
+.nv-alt-context-end-controls button:disabled { opacity: .42; cursor: default; }
 .nv-alt .nv-alt-topic-rail {
   grid-auto-columns: 100%;
   align-items: start;
@@ -130,9 +153,11 @@
   scrollbar-width: none;
 }
 .nv-alt-context-frame::before, .nv-alt-context-frame::after { content: none; }
-.nv-alt-topic-rail > article {
+.nv-alt .nv-alt-topic-rail > article {
   direction: ltr;
   grid-template-columns: minmax(0, 1fr);
+  gap: .4rem;
+  padding: clamp(.68rem, 1.35vw, 1.04rem);
   border-top: 3px solid var(--nv-alt-accent);
 }
 .nv-alt-topic-rail > article > h5, .nv-alt-topic-rail .nv-alt-card-head > h5 {
@@ -141,7 +166,7 @@
   align-items: baseline;
 }
 .nv-alt-topic-rail article[id] {
-  scroll-margin-top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px) + 85px);
+  scroll-margin-top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px) + 52px);
 }
 .nv-pair-second-company button {
   padding: 8px 10px;
@@ -252,6 +277,6 @@
   .nv-pair-table thead th :is(span,a) { font-size: .72rem; }
 }
 @media print {
-  .nv-inline-body, .nv-context-links button, .nv-pair-controls { display: none; }
+  .nv-inline-body, .nv-context-links button, .nv-alt-context-end-controls, .nv-pair-controls { display: none; }
   .nv-alt .nv-alt-topic-rail { height: auto; overflow: visible; }
 }

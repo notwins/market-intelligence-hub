@@ -186,11 +186,30 @@
     const [{ button: back, hint: backHint }, { button: next, hint: nextHint }] = buttons;
     controls.append(back, progress, next);
     const frame = el("div", "", "nv-alt-rail-frame");
+    let endControls;
+    let endButtons;
     if (context) {
       const carousel = el("div", "", "nv-alt-context-carousel");
+      endControls = el("div", "", "nv-alt-context-end-controls");
+      endControls.hidden = true;
+      if (rtl) endControls.dir = "rtl";
+      endControls.setAttribute("role", "group");
+      endControls.setAttribute("aria-label", label + " end controls");
+      endButtons = buttons.map(({ button }, i) => {
+        const endButton = el("button", button.querySelector(".nv-alt-slide-icon").textContent);
+        endButton.type = "button";
+        endButton.setAttribute("aria-label", i ? "Next research card" : "Previous research card");
+        endButton.setAttribute("aria-controls", track.id);
+        endButton.onclick = () => {
+          track.focus({ preventScroll: true });
+          move(i ? 1 : -1);
+        };
+        endControls.append(endButton);
+        return endButton;
+      });
       frame.classList.add("nv-alt-context-frame");
       track.before(carousel);
-      carousel.append(controls, frame);
+      carousel.append(controls, frame, endControls);
     } else {
       track.before(controls, frame);
     }
@@ -210,19 +229,18 @@
       const target = direction > 0
         ? items.find(item => position(item) > current + 2)
         : items.findLast(item => position(item) < current - 2);
-      if (context && controls.getBoundingClientRect().bottom > track.getBoundingClientRect().top) {
-        window.scrollBy({
-          top: track.getBoundingClientRect().top - controls.getBoundingClientRect().bottom,
-          behavior: "instant"
-        });
+      if (context && controls.getBoundingClientRect().bottom <= (document.querySelector(".nv-jump")?.offsetHeight || 0)) {
+        controls.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
       }
       goTo(target ? position(target) : direction > 0 ? max() : 0);
     }
 
     let selected;
-    const cardSize = context && new ResizeObserver(() => {
+    function fitCard() {
       track.style.setProperty("--nv-context-height", selected.offsetHeight + "px");
-    });
+      endControls.hidden = controls.hidden || selected.offsetHeight <= window.innerHeight - 90;
+    }
+    const cardSize = context && new ResizeObserver(fitCard);
     let queued = false;
     function update() {
       queued = false;
@@ -236,6 +254,10 @@
       back.disabled = start <= 2;
       next.disabled = start >= total - 2;
       controls.hidden = total <= 2;
+      if (context) {
+        endButtons[0].disabled = back.disabled;
+        endButtons[1].disabled = next.disabled;
+      }
       frame.classList.toggle("has-more-left", !(rtl ? next : back).disabled);
       frame.classList.toggle("has-more-right", !(rtl ? back : next).disabled);
 
@@ -250,10 +272,10 @@
           item.classList.toggle("is-current", item === selected);
           item.inert = item !== selected;
         }
-        track.style.setProperty("--nv-context-height", selected.offsetHeight + "px");
         cardSize.observe(selected);
         track.dispatchEvent(new CustomEvent("nvda-context-card", { bubbles: true, detail: selected }));
       }
+      if (context) fitCard();
       count.textContent = (first === last ? String(first + 1) : (first + 1) + "–" + (last + 1)) + " of " + items.length;
       positionThumb.style.insetInlineStart = 100 * start / scrollWidth + "%";
       positionThumb.style.width = 100 * width / scrollWidth + "%";
@@ -309,6 +331,7 @@
       event.preventDefault();
     });
     new ResizeObserver(queueUpdate).observe(track);
+    if (context) window.addEventListener("resize", queueUpdate, { passive: true });
     reducedMotion.addEventListener("change", queueUpdate);
     update();
   }

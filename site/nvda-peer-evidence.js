@@ -7,7 +7,7 @@
 
   const citationSelector = [
     ".g1-source", ".v-source", ".source", ".sources", ".source-links", ".source-note", ".source-row",
-    ".source-register", ".argument-sources", ".chart-sources", ".citations", ".g9-source", ".g9-quote-source",
+    ".source-register", ".argument-sources", ".chart-sources", ".citations", ".refs", ".g9-source", ".g9-quote-source",
     "a[id$='-source']", "a[id*='-source-']", "a[id$='-reference']", "a[data-g9-source]", "blockquote"
   ].join(",");
   const methods = {
@@ -281,6 +281,78 @@
     reason.parentElement.querySelector("p").after(figure);
   }
 
+  function moveFilingDates(selected, groupIndex) {
+    const doc = selected.ownerDocument;
+    const periods = new Set();
+    const dateText = /\b(?:20\d{2}(?:-\d\d-\d\d)?|\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*)\b/i;
+    const periodLabel = /^(?:(?:latest|fiscal|reported)\s+)*(?:quarter|period|year)[ -]+(?:ends?|ended|end dates?)(?:\s|:|$)/i;
+    let quarterSummary = "";
+    for (const item of selected.querySelectorAll("p[id$='-date'], p.meta, p.chart-meta, p.fine, p.guide, p.g1-small")) {
+      if (item.closest("[data-nv-peer-evidence]")) continue;
+      const text = clean(item.textContent);
+      if (!dateText.test(text)) continue;
+      const match = text.match(/^((?:US\$|USD|EUR|TWD|KRW)\s+(?:millions|billions))\s*·\s*((?:quarter|period|year)\s+ended\b.+)$/i);
+      if (match) {
+        item.textContent = match[1];
+        periods.add(match[2]);
+      } else if (item.id.endsWith("-date") || periodLabel.test(text)) {
+        if (/^quarter[ -]+ends(?:\s+in\b|:)/i.test(text)) {
+          if (!quarterSummary || /^quarter ends:/i.test(text)) quarterSummary = text;
+        } else {
+          periods.add(text);
+        }
+        item.setAttribute("data-nv-filing-meta", "");
+      }
+    }
+    const bridgeTicker = selected.querySelector("#cash-bridge-instrument");
+    bridgeTicker?.setAttribute("data-nv-filing-meta", "");
+    const figures = [...selected.querySelectorAll("details.data-detail")].filter(detail =>
+      /^Exact figures and fiscal dates$/i.test(clean(detail.querySelector("summary")?.textContent || ""))
+    );
+    if (!quarterSummary && !periods.size && !figures.length) return;
+
+    const filing = doc.createElement("details");
+    filing.className = "nv-peer-filing-details";
+    const label = doc.createElement("summary");
+    label.textContent = quarterSummary || figures.length || [...periods].some(text => /\bquarter\b|\bQ[1-4]\b/i.test(text))
+      ? "Latest quarter filings" : "Filing periods";
+    filing.append(label);
+    const list = doc.createElement("ul");
+    for (const date of [quarterSummary, ...periods]) {
+      const singlePeriod = date.match(/^quarter ended (.+)$/i);
+      if (!date || (singlePeriod && quarterSummary.includes(singlePeriod[1]))) continue;
+      const item = doc.createElement("li");
+      item.textContent = date;
+      list.append(item);
+    }
+    if (list.childElementCount) filing.append(list);
+    if (figures.length) {
+      const tables = doc.createElement("div");
+      tables.className = "nv-peer-filing-tables";
+      for (const detail of figures) {
+        detail.querySelector("summary").textContent = "Exact figures";
+        tables.append(detail);
+      }
+      filing.append(tables);
+    }
+    const sources = doc.createElement("button");
+    sources.type = "button";
+    sources.className = "nv-peer-filing-sources";
+    sources.textContent = "Group sources";
+    sources.addEventListener("click", () => openGroupSources(groupIndex));
+    filing.append(sources);
+    const destination = selected.matches("figure") && selected.lastElementChild?.matches("figcaption")
+      ? selected.lastElementChild : selected;
+    destination.append(filing);
+  }
+
+  function openGroupSources(groupIndex) {
+    const group = groups[groupIndex];
+    render(group);
+    group.details.open = true;
+    group.details.scrollIntoView({ block: "start" });
+  }
+
   window.NvidiaPeerEvidence = {
     cite(groupIndex, href, label) {
       const group = groups[groupIndex];
@@ -291,14 +363,10 @@
       const group = groups[groupIndex];
       collect(group, doc.querySelector("main") || doc.body, source.href, true);
       addRackFigure(doc, source);
+      moveFilingDates(selected, groupIndex);
       highlight(selected, group);
       if (group.details.open) render(group);
     },
-    open(groupIndex) {
-      const group = groups[groupIndex];
-      render(group);
-      group.details.open = true;
-      group.details.scrollIntoView({ block: "start" });
-    }
+    open: openGroupSources
   };
 })();

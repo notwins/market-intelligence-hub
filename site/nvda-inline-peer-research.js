@@ -106,10 +106,10 @@
         disclosures.scrollIntoView({ block: "start" });
       } else if (selected.contains(target)) {
         event.preventDefault();
-        const controls = frame.closest(".nv-alt-rail-frame").previousElementSibling;
+        const navHeight = document.querySelector(".nv-jump")?.offsetHeight || 50;
         window.scrollBy({
           top: frame.getBoundingClientRect().top + target.getBoundingClientRect().top -
-            parseFloat(getComputedStyle(controls).top) - controls.offsetHeight - 12,
+            navHeight - 12,
           behavior: reduceMotion.matches ? "instant" : "smooth"
         });
       }
@@ -180,7 +180,7 @@
       ".nv-embed-selected { box-sizing:border-box!important; min-width:0!important; max-width:100%!important; margin-block:0!important; }",
       ".nv-embed-selected :is(.table-scroll,.table-wrap) { max-width:100%; overflow-x:auto; }"
     ].join("\n");
-    for (const file of ["nvda-presentation.css?v=4", "nvda-peer-evidence.css?v=1"]) {
+    for (const file of ["nvda-presentation.css?v=4", "nvda-peer-evidence.css?v=2"]) {
       const sheet = doc.createElement("link");
       sheet.rel = "stylesheet";
       sheet.href = new URL(file, location.href).href;
