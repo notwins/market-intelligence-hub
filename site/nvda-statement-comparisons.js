@@ -345,6 +345,7 @@
       const rows = ordered.map(i => {
         const row = element("tr");
         row.dataset.company = String(i);
+        row.dataset.ticker = companies[i].ticker;
         if (i === 0) row.classList.add("nv-focus");
         const periodEnd = read(period, "Period ending", i);
         const source = read(period, "Source document", i);
@@ -363,6 +364,7 @@
         for (const column of card.columns) {
           const value = column.read(period, i, basis);
           const td = element("td", formatters[column.type](value));
+          if (Number.isFinite(value)) td.dataset.value = String(value);
           if (value < 0) td.classList.add("nv-neg");
           if (value > 0 && card.usesGrowth) td.classList.add("nv-pos");
           const basisNote = read(period, "Total liabilities calculation basis", i);
@@ -524,7 +526,7 @@
         index => drawTable(host, card, keys[index], indices, basis, detail));
     }
 
-    function draw({ printSections } = {}) {
+    function draw({ printSections, printIndices } = {}) {
       const period = $("nv-statement-peer-period").value;
       const frequency = period === "Latest annual" ? "Annual" : period === "Latest quarterly" ? "Quarterly" : period.split(" ")[0];
       const growth = $("nv-statement-peer-growth");
@@ -542,12 +544,12 @@
         button.setAttribute("aria-pressed", String(button.dataset.statement === selected));
       });
       $("nv-statement-peer-count").textContent = chosen.size + " of " + (companies.length - 1) + " peers";
-      const indices = companies.map((_, i) => i).filter(i => i === 0 || chosen.has(companies[i].ticker));
+      const indices = printIndices || companies.map((_, i) => i).filter(i => i === 0 || chosen.has(companies[i].ticker));
       $("nv-statement-peer-cards").dataset.view = selected;
       for (const [statement, section] of Object.entries(sections)) {
         section.hidden = selected !== "all" && selected !== statement;
         section.querySelector(".nv-statement-group-title").hidden = selected !== "all";
-        if (printSections ? !section.hidden || !printSections.has(statement) : section.hidden) continue;
+        if (printSections ? !printSections.has(statement) || (!printIndices && !section.hidden) : section.hidden) continue;
         cards[statement].forEach((card, index) => {
           const host = getHost(card, index, statement);
           if (!indices.includes(host.focus)) host.focus = 0;
@@ -566,8 +568,11 @@
           } else {
             host.refreshChart = () => {
               const column = card.separateScales ? card.columns[Number(host.measure.value)] : undefined;
-              drawBars(host, card, period, indices, basis, column);
-              drawTable(host, card, period, indices, basis, column ? " · Chart " + column.label : "");
+              const measure = column || card.columns[0];
+              const value = i => measure.read(period, i, basis);
+              const ordered = [...indices].sort((a, b) => (value(b) ?? -Infinity) - (value(a) ?? -Infinity) || a - b);
+              drawBars(host, card, period, ordered, basis, column);
+              drawTable(host, card, period, ordered, basis, column ? " · Chart " + column.label : "");
             };
             host.refreshChart();
           }
@@ -577,10 +582,31 @@
 
     draw();
     window.NvdaStatementPrint.mount(picked => {
-      if (picked && Object.keys(sections).some(key => picked.has(key) && sections[key].hidden)) draw({ printSections: picked });
       if (picked?.has("peers") || picked?.has("rankings")) preparePeerPrint(chosen);
+      const requested = Object.entries(sections).filter(([key, section]) => picked ? picked.has(key) : !section.hidden);
       return {
-        groups: Object.entries(sections).filter(([key, section]) => picked ? picked.has(key) : !section.hidden),
+        groups: requested,
+        overviewGroups: groups,
+        peerSets(capture) {
+          if (!requested.length) return [];
+          if (chosen.size <= 9) {
+            if (requested.some(([, section]) => section.hidden)) draw({ printSections: picked });
+            const cohort = chosen.size && Object.entries(groups).find(([, tickers]) => [...chosen].every(ticker => tickers.includes(ticker)));
+            const count = chosen.size === 0 ? "NVIDIA only" : chosen.size + 1 + " companies";
+            return capture(requested, cohort ? cohort[0] + " · " + count : count);
+          }
+          const original = companies.flatMap((company, i) => i === 0 || chosen.has(company.ticker) ? [i] : []);
+          try {
+            return Object.entries(groups).flatMap(([name, tickers]) => {
+              const members = original.filter(i => i === 0 || tickers.includes(companies[i].ticker));
+              if (members.length === 1) return [];
+              draw({ printSections: picked, printIndices: members });
+              return capture(requested, name + " · " + members.length + " companies");
+            });
+          } finally {
+            draw({ printSections: picked, printIndices: original });
+          }
+        },
         statements,
         filing: periodLabel($("nv-statement-peer-period").value),
         range: $("nv-statement-peer-range").selectedOptions[0].textContent,

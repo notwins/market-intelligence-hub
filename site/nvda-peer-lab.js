@@ -130,7 +130,22 @@
     const observed = bases.map(b => model.valuations(b));
     const nv = bases[0];
     const point = (n, unit) => Number.isFinite(n) ? fmt(n, 2) + unit : "—";
-    const quoteDate = metric => metric.field?.startsWith("BOS ") ? "BOS Quote Date" : "Close Date";
+    const closingPrice = Number.isFinite(nv.price) ? "$" + nv.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
+    const current = model.valuations(nv, nv.price);
+    const scenarioRank = (metric, price, peers) => {
+      const hypothetical = model.valuations(nv, price);
+      const cases = [
+        { scenario: "now", name: "NVDA now " + closingPrice, price: nv.price, value: current[metric.id] },
+        { scenario: "what-if", name: "NVDA what if " + dollar(price), price, value: hypothetical[metric.id] },
+      ].map(entry => ({ ...entry, company: companies[0], featured: true,
+        ...model.explain(nv, metric, entry.price, entry.value) }));
+      const entries = model.ranking(metric, peers.map(i => ({
+        company: companies[i], value: observed[i][metric.id],
+      })).concat(cases));
+      return { title: metric.label, higher: metric.higher, format: value => point(value, metric.unit),
+        median: point(model.median(peers.map(i => observed[i][metric.id])), metric.unit),
+        entries, prices: { now: closingPrice, whatIf: dollar(price), quote: charts.date(nv.quote) } };
+    };
     const logoRanking = window.NvidiaLogoRanking;
     const ranking = logoRanking.mount("sim-rank", { companyMark, element });
     logoRanking.bindNext({
@@ -154,13 +169,14 @@
       const chosen = scenarios[prices.indexOf(price)];
       const rows = document.createDocumentFragment(), head = element("tr");
       const col = (text, selected) => { const th = element("th", text, selected ? "lab-selected" : ""); th.scope = "col"; head.append(th); };
-      col("Valuation measure"); prices.forEach(p => col(dollar(p), p === price)); col("Peer median"); col("Peers beaten at " + dollar(price)); col("NVDA parity price");
+      col("Valuation measure"); col("Now " + closingPrice); prices.forEach(p => col(dollar(p), p === price)); col("Peer median"); col("Peers beaten at " + dollar(price)); col("NVDA parity price");
       $("sim-head").replaceChildren(head);
       const medians = {};
       for (const m of model.metrics) {
         const comparison = model.compare(chosen[m.id], peers.map(i => observed[i][m.id]), m);
         medians[m.id] = comparison;
         const tr = element("tr"), th = element("th", m.label); th.scope = "row"; tr.append(th);
+        tr.append(element("td", point(current[m.id], m.unit), "lab-now-value"));
         for (const [i, s] of scenarios.entries()) {
           const v = s[m.id], td = element("td", point(v, m.unit));
           if (prices[i] === price) td.classList.add("lab-selected");
@@ -179,38 +195,30 @@
         const relative = value < stat.median ? "below" : value > stat.median ? "above" : "equal to";
         return label + " is " + point(value, "×") + ", " + relative + " the " + point(stat.median, "×") + " peer median (" + stat.total + " peers).";
       }
-      $("sim-headline").textContent = "At " + dollar(price) + " per share";
+      $("sim-headline").textContent = "What if NVDA is " + dollar(price) + "?";
       $("sim-reading").textContent = sentence("pe", "Trailing P/E") + " " + sentence("forwardPE", "BOS forward P/E")
         + " Implied equity value is " + (chosen.cap >= 1000 ? dollar(chosen.cap / 1000, 2) + " trillion." : dollar(chosen.cap, 2) + " billion.");
       const metric = model.metrics.find(m => m.id === $("sim-metric").value);
-      const v = chosen[metric.id], stat = medians[metric.id];
+      const stat = medians[metric.id];
       $("sim-rank-name").textContent = metric.label;
       $("sim-rank-summary").textContent = (metric.higher ? "Higher yield ranks higher" : "Lower multiple ranks higher")
-        + " · " + stat.total + " of " + peers.length + " peers with comparable data.";
-      const ordered = peers.slice().sort((a, b) => {
-        const x = observed[a][metric.id], y = observed[b][metric.id];
-        if (!Number.isFinite(x)) return Number.isFinite(y) ? 1 : 0;
-        if (!Number.isFinite(y)) return -1;
-        return metric.higher ? y - x : x - y;
-      });
-      const dateKey = quoteDate(metric);
-      const entries = [0, ...ordered].map(i => ({
-        company: companies[i],
-        value: i ? observed[i][metric.id] : v,
-        date: charts.date(bases[i].cell(dateKey)),
-        simulated: i === 0,
-      }));
-      ranking.render(entries.map(entry => ({
-        ...entry, featured: entry.simulated, context: entry.simulated ? "Simulated at " + dollar(price) : "Quote " + entry.date,
-      })), {
+        + " · " + stat.total + " of " + peers.length + " peers with comparable data. The what-if row shows where NVIDIA would rank if it replaced the current-price row.";
+      const comparison = scenarioRank(metric, price, peers);
+      const entries = logoRanking.orderEntries(comparison.entries, !metric.higher);
+      const cases = comparison.entries.filter(entry => entry.featured);
+      ranking.render(entries.map(entry => ({ ...entry, context: entry.featured ? entry.calculation : "" })), {
         key: metric.id + "/" + $("sim-group").value, label: metric.label, higher: metric.higher,
-        format: value => point(value, metric.unit),
+        format: comparison.format, bestFirst: true,
       });
-      $("sim-ranks").replaceChildren(...entries.map(({ company, value, date, simulated }) => {
-        const tr = element("tr", "", simulated ? "nv-focus" : "");
-        const relation = value > v ? "Higher" : value < v ? "Lower" : "Equal";
-        tr.append(companyCell(company), element("td", point(value, metric.unit)), element("td", date),
-          element("td", simulated ? "NVIDIA at " + dollar(price) : Number.isFinite(value) && Number.isFinite(v) ? relation : "—"));
+      $("sim-ratio-note").replaceChildren(element("strong", metric.label), element("p", cases[0].description),
+        element("p", cases[0].formula, "lab-formula"),
+        ...cases.map(entry => element("p", entry.name + " · " + (entry.rank ? "#" + entry.rank + " of " + entry.total + " · " : "") + entry.calculation)),
+        element("p", "Peer median " + comparison.median));
+      $("sim-ranks").replaceChildren(...entries.concat(cases.filter(entry => !Number.isFinite(entry.value))).map(entry => {
+        const tr = element("tr", "", entry.featured ? "nv-focus lab-" + entry.scenario : "");
+        const issuer = entry.featured ? element("th", entry.name) : companyCell(entry.company);
+        issuer.scope = "row";
+        tr.append(element("td", entry.rank ? "#" + entry.rank : "—"), issuer, element("td", point(entry.value, metric.unit)));
         return tr;
       }));
     }
@@ -250,16 +258,8 @@
       pdfRankings() {
         const entered = $("sim-price").valueAsNumber;
         const price = Number.isFinite(entered) && entered >= .01 ? entered : nv.price;
-        const chosen = model.valuations(nv, price);
-        return model.metrics.map(metric => ({
-          title: metric.label,
-          detail: "NVIDIA at " + dollar(price) + " per share",
-          higher: metric.higher,
-          format: value => point(value, metric.unit),
-          entries: companies.map((company, i) => ({
-            company, featured: i === 0, value: (i ? observed[i] : chosen)[metric.id],
-          })),
-        }));
+        const peers = indices($("sim-group").value).slice(1);
+        return model.metrics.map(metric => scenarioRank(metric, price, peers));
       },
     };
   }

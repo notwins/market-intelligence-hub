@@ -51,13 +51,15 @@
     const updateOverflow = () => figure.classList.toggle("lab-rank-scrollable", viewport.scrollWidth > viewport.clientWidth + 1);
     new ResizeObserver(updateOverflow).observe(viewport);
 
-    function render(entries, { key, label, higher, format, axisFormat = format, onSelect }) {
+    function render(entries, { key, label, higher, format, axisFormat = format, onSelect, bestFirst = false }) {
       part("watermark").textContent = label;
       const fresh = key !== groupKey;
       groupKey = key;
       const oldScroll = viewport.scrollLeft;
       const atRight = oldScroll >= viewport.scrollWidth - viewport.clientWidth - 1;
-      const eligible = orderEntries(entries, higher);
+      const eligible = orderEntries(entries, bestFirst ? !higher : higher);
+      const entryKey = entry => entry.scenario || entry.company.ticker;
+      const rankFor = entry => entry.rank ?? (eligible.length - eligible.findLastIndex(other => other.value === entry.value));
       content.hidden = readout.hidden = eligible.length === 0;
       part("empty").hidden = eligible.length > 0;
       if (!eligible.length) {
@@ -76,12 +78,13 @@
 
       const buttons = eligible.map((entry, i) => {
         const { company, value, featured } = entry;
-        const rank = eligible.length - eligible.findLastIndex(other => other.value === value);
+        const rank = rankFor(entry);
         const button = element("button", "", "lab-rank-company");
         button.type = "button";
         button.dataset.ticker = company.ticker;
+        if (entry.scenario) button.dataset.scenario = entry.scenario;
         button.classList.toggle("lab-rank-featured", Boolean(featured));
-        const title = company.name + " · " + label + " " + format(value) + " · rank " + rank + " of " + eligible.length;
+        const title = (entry.name || company.name) + " · " + label + " " + format(value) + " · rank " + rank + " of " + (entry.total ?? eligible.length);
         button.title = title;
         button.setAttribute("aria-label", title);
         const track = element("span", "", "lab-rank-track");
@@ -92,7 +95,7 @@
         bar.style.height = Math.abs(pct(value) - pct(0)) + "%";
         const identity = element("span", "", "lab-rank-identity");
         identity.setAttribute("aria-hidden", "true");
-        identity.append(companyMark(company), element("span", company.ticker));
+        identity.append(companyMark(company), element("span", entry.name || company.ticker));
         track.append(bar);
         button.append(track, identity);
         const select = () => {
@@ -111,17 +114,18 @@
       });
 
       function activate(index) {
-        const { company, value, context, filingEnd } = eligible[index];
-        selectedTicker = company.ticker;
+        const entry = eligible[index];
+        const { company, value, context, filingEnd } = entry;
+        selectedTicker = entryKey(entry);
         if (filingMonth) filingMonth.textContent = filingEnd ? monthYear.format(new Date(filingEnd)) : "";
         buttons.forEach((button, i) => {
           button.tabIndex = i === index ? 0 : -1;
           button.setAttribute("aria-pressed", String(i === index));
         });
-        const rank = eligible.length - eligible.findLastIndex(entry => entry.value === value);
+        const rank = rankFor(entry);
         readout.replaceChildren(
-          element("span", "#" + rank + " of " + eligible.length, "lab-rank-badge"),
-          element("strong", company.name),
+          element("span", "#" + rank + " of " + (entry.total ?? eligible.length), "lab-rank-badge"),
+          element("strong", entry.name || company.name),
           element("span", format(value), "lab-rank-value"),
           element("span", context),
         );
@@ -129,9 +133,9 @@
 
       bars.style.setProperty("--rank-count", eligible.length);
       bars.replaceChildren(...buttons);
-      const previous = fresh ? -1 : eligible.findIndex(entry => entry.company.ticker === selectedTicker);
-      activate(previous < 0 ? eligible.length - 1 : previous);
-      viewport.scrollLeft = fresh || atRight ? viewport.scrollWidth : oldScroll;
+      const previous = fresh ? -1 : eligible.findIndex(entry => entryKey(entry) === selectedTicker);
+      activate(previous >= 0 ? previous : bestFirst ? 0 : eligible.length - 1);
+      viewport.scrollLeft = fresh ? (bestFirst ? 0 : viewport.scrollWidth) : atRight && !bestFirst ? viewport.scrollWidth : oldScroll;
       updateOverflow();
     }
 

@@ -190,3 +190,17 @@
   .lab-rank-controls label { flex: 1; }
   .lab-rank-watermark { left: calc(var(--rank-axis-width) + 8px); max-width: 16ch; }
 }
+.lab-rank-comparison { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 1rem; align-items: start; }
+.lab-ratio-note { padding: 1rem; border: 1px solid var(--nv-line); border-left: 4px solid #28664b; border-radius: 8px; background: #eef5ec; }
+.lab-ratio-note strong { font: 650 1.45rem/1.1 var(--nv-serif); color: #234e3a; }
+.lab-ratio-note p { margin: .4rem 0 0; overflow-wrap: anywhere; }
+.lab-ratio-note .lab-formula { font-weight: 750; color: #314a76; }
+#sim-ranks .lab-now > *, .lab-now-value { background: #e3efdc; color: #214c2d; font-weight: 750; }
+#sim-ranks .lab-what-if > * { background: #f0e8f3; color: #663b71; font-weight: 750; }
+#sim-rank-bars [data-scenario] .lab-rank-identity { font-size: .66rem; line-height: 1.1; }
+#sim-rank-bars [data-scenario] .lab-rank-identity > span:last-child { white-space: normal; }
+#sim-rank-bars [data-scenario="what-if"] .lab-rank-bar { background: #854d91; }
+@media (max-width: 760px) {
+  .lab-rank-comparison { grid-template-columns: minmax(0, 1fr); }
+  .lab-ratio-note { grid-row: 1; }
+}

@@ -530,6 +530,106 @@
 }
 @media print {
   .nv-print-full > :is(.nv-print-sheet, .nv-print-card):nth-child(n+3) { break-before: page; }
+  .nv-print-peer-sheet[data-statement-family="balance"] { --nv-group-ink: #235965; --nv-group-tint: #e6f0f2; --nv-group-mark: var(--hist-matrix); }
+  .nv-print-peer-sheet[data-statement-family="cash"] { --nv-group-ink: #733b66; --nv-group-tint: #f1e8f0; --nv-group-mark: var(--hist-fx); }
+  .nv-print-peer-sheet .nv-print-heading { margin-bottom: 4mm; }
+  .nv-print-peer-panel { --panel-ink: #286045; --panel-icon: var(--hist-stock); margin-bottom: 3.5mm; min-width: 0; }
+  .nv-print-peer-panel[data-accent="liabilities"] { --panel-ink: #74503a; --panel-icon: var(--hist-credit); }
+  .nv-print-peer-panel[data-accent="assets"] { --panel-ink: #225d72; --panel-icon: var(--hist-matrix); }
+  .nv-print-peer-panel[data-accent="cash"] { --panel-ink: #235f62; --panel-icon: var(--hist-fx); }
+  .nv-print-peer-panel[data-accent="cashflow"] { --panel-ink: #793c72; --panel-icon: var(--hist-curve); }
+  .nv-print-peer-sheet .nv-print-peer-panel > h3 {
+    display: flex; align-items: baseline; gap: 1.3mm; margin: 0 0 .8mm; color: var(--panel-ink);
+    font: 680 13pt/1.1 var(--nv-serif);
+  }
+  .nv-print-peer-panel > h3::before { content: ""; flex: none; width: 3.2mm; height: 3.2mm; background: currentColor; mask: var(--panel-icon) center / contain no-repeat; }
+  .nv-print-peer-panel > .nv-print-note { margin: 0 0 1mm; }
+  .nv-print-peer-split { display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); gap: 3mm; align-items: start; }
+  .nv-print-peer-wide > .nv-print-peer-charts {
+    display: grid; grid-template-columns: repeat(var(--chart-count), minmax(0, 1fr)); gap: 3mm;
+  }
+  .nv-print-peer-wide .nv-print-peer-panel > h3 { min-height: 12.6mm; align-items: start; line-height: 1.05; }
+  .nv-print-peer-split > .nv-print-issuer-table { border-inline-start: .4mm solid var(--nv-line); }
+  .nv-print-peer-sheet .nv-print-figure {
+    isolation: isolate; position: relative; border: .25mm solid var(--nv-line); border-radius: 1.5mm;
+    padding: 1mm; color: var(--panel-ink); overflow: hidden;
+  }
+  .nv-print-figure[data-watermark] { position: relative; isolation: isolate; }
+  .nv-print-figure[data-watermark]::before {
+    content: attr(data-watermark); position: absolute; z-index: -1; inset: 0; display: grid; place-items: center;
+    color: var(--panel-ink, var(--nv-green)); opacity: .11; font: 700 18pt/1 var(--nv-serif); letter-spacing: .06em;
+  }
+  .nv-print-peer-sheet .nv-print-figure > img { max-height: 44mm; }
+  .nv-print-peer-sheet .nv-print-figure .nv-print-legend { font-size: 7pt; gap: .6mm 2mm; }
+  .nv-print-peer-sheet .nv-print-figure .nv-statement-bar-body {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; background: transparent;
+  }
+  .nv-print-peer-sheet .nv-print-figure .nv-statement-bar-row { grid-template-columns: 10mm minmax(0, 1fr); min-height: 0; padding-block: .38mm; }
+  .nv-print-peer-sheet .nv-print-figure .nv-statement-bar-track { height: .85mm; }
+  .nv-print-peer-sheet .nv-print-figure .nv-statement-bar-track:only-child { height: 1.45mm; }
+  .nv-print-peer-sheet .nv-print-figure .nv-statement-legend { font-size: 7pt; gap: .65mm 1.5mm; }
+  .nv-print-full .nv-print-peer-sheet .nv-print-issuer-table { font-size: 7.7pt; margin: 0; line-height: 1.12; }
+  .nv-print-issuer-table thead th { overflow-wrap: normal; text-align: right; }
+  .nv-print-issuer-table tbody th { font-weight: 650; text-align: left; overflow-wrap: normal; }
+  .nv-print-issuer-table tbody td:nth-child(n+2) { text-align: right; }
+  .nv-print-issuer-table tbody .nv-focus > * { color: #214c2d; font-weight: 750; }
+  .nv-print-single-metric-rank thead th:first-child { width: 11%; text-align: left; }
+  .nv-print-single-metric-rank thead th:nth-child(2) { width: 52%; text-align: left; }
+  .nv-print-line-key { flex: none; width: 1.9mm; height: 1.9mm; border-radius: 50%; }
+  .nv-print-issuer-table .nv-peer-name img { flex: none; }
+  .nv-print-peer-sheet > .nv-print-note { margin: 1mm 0 0; }
+  .nv-print-ranked-page > .nv-print-note { margin: 0 0 2.5mm; }
+  .nv-print-rank-band {
+    --panel-ink: #286045; --panel-icon: var(--hist-stock);
+    display: grid; grid-template-columns: minmax(0, 63fr) minmax(0, 37fr);
+    gap: 3mm; padding: 2.5mm 0; border-bottom: .25mm solid var(--nv-line); align-items: start;
+  }
+  .nv-print-rank-band[data-accent="liabilities"] { --panel-ink: #74503a; --panel-icon: var(--hist-credit); }
+  .nv-print-rank-band[data-accent="assets"] { --panel-ink: #225d72; --panel-icon: var(--hist-matrix); }
+  .nv-print-rank-band[data-accent="cash"] { --panel-ink: #235f62; --panel-icon: var(--hist-fx); }
+  .nv-print-rank-band[data-accent="cashflow"] { --panel-ink: #793c72; --panel-icon: var(--hist-curve); }
+  .nv-print-rank-alternate { grid-template-columns: minmax(0, 37fr) minmax(0, 63fr); }
+  .nv-print-rank-alternate .nv-print-rank-chart { grid-column: 2; grid-row: 1; }
+  .nv-print-rank-alternate .nv-print-rank-notes { grid-column: 1; grid-row: 1; }
+  .nv-print-rank-chart {
+    min-width: 0; position: relative; isolation: isolate; overflow: hidden;
+    border: .25mm solid var(--nv-line); border-radius: 2mm; padding: 1.2mm 2mm;
+  }
+  .nv-print-rank-chart::before {
+    content: attr(data-watermark); position: absolute; z-index: -1; inset: 0 2mm; display: grid; place-items: center;
+    color: var(--panel-ink); opacity: .10; text-align: center; font: 700 23pt/1 var(--nv-serif);
+  }
+  .nv-print-ranked-page .nv-print-rank-chart h3 {
+    display: flex; align-items: center; gap: 1.2mm; margin: 0 0 .7mm;
+    color: var(--panel-ink); font: 680 13.4pt/1.05 var(--nv-serif);
+  }
+  .nv-print-rank-chart h3::before { content: ""; flex: 0 0 3.2mm; height: 3.2mm; background: currentColor; mask: var(--panel-icon) center / contain no-repeat; }
+  .nv-print-rank-table { width: 100%; border-spacing: 0; font: 600 8.1pt/1.12 var(--nv-sans); font-variant-numeric: tabular-nums; }
+  .nv-print-rank-table th, .nv-print-rank-table td { text-align: left; padding: .5mm .9mm; }
+  .nv-print-rank-table thead { color: var(--panel-ink); background: #edf2eb; }
+  .nv-print-rank-table thead th:nth-child(2) { width: 34%; }
+  .nv-print-rank-table :is(th,td):last-child { text-align: right; white-space: nowrap; }
+  .nv-print-rank-table tr[data-scenario="now"] > *, .nv-print-now { background: #e4efdf; color: #215137; font-weight: 750; }
+  .nv-print-rank-table tr[data-scenario="what-if"] > *, .nv-print-what-if { background: #efe6f3; color: #683879; font-weight: 750; }
+  .nv-print-rank-company { display: flex; align-items: center; gap: .8mm; }
+  .nv-print-rank-company :is(img, .nv-peer-mark) { flex: none; width: 3.5mm; height: 3.5mm; object-fit: contain; }
+  .nv-print-rank-company .nv-peer-mark { overflow: hidden; font-size: 4pt; }
+  .nv-print-rank-track { position: relative; }
+  .nv-print-rank-track i { position: absolute; top: 50%; transform: translateY(-50%); }
+  .nv-print-rank-zero { height: 100%; border-left: .18mm solid #9fb1a7; }
+  .nv-print-rank-bar { height: 1.55mm; background: #56838a; border-radius: .3mm; }
+  .nv-print-rank-negative { background: #ad625a; }
+  [data-scenario="now"] .nv-print-rank-bar { background: #287150; }
+  [data-scenario="what-if"] .nv-print-rank-bar { background: #895792; }
+  .nv-print-rank-notes { font: 500 9pt/1.25 var(--nv-sans); min-width: 0; }
+  .nv-print-rank-notes p { margin: 0 0 1mm; }
+  .nv-print-rank-notes > div { padding: 1.1mm 1.4mm; margin: 1mm 0; border-radius: 1mm; }
+  .nv-print-rank-notes > div p { margin: .55mm 0 0; font-weight: 530; }
+  .nv-print-rank-formula { display: block; color: #334f7d; font-weight: 730; margin-bottom: 1.2mm; }
+  .nv-print-rank-notes > .nv-print-note { margin-top: 1.2mm; }
+  .nv-print-scenario-strip { display: flex; gap: 2mm; align-items: center; margin: 1mm 0; }
+  .nv-print-scenario-strip > span { padding: 1mm 1.7mm; border-radius: 1mm; }
+  .nv-print-purpose { flex: none; white-space: nowrap; color: #26543d; font: 680 13pt/1.12 var(--nv-serif); margin-right: 2mm; }
   .nv-print-sheet {
     --nv-group-ink: #286045;
     --nv-group-tint: #e9f2e4;
