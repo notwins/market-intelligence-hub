@@ -16,8 +16,90 @@
     { label: "Earnings / Companies", stem: "us-earnings-full" },
     { label: "Central Banks", stem: "central-banks-policy-full" }
   ];
+  const timelineLanes = ["US Treasuries", "Singapore SGS", "Public publisher", ...channels.map(channel => channel.label),
+    "Share prices", "Price checks"];
+  const researchViews = [
+    ["Research Explained · automated editions", research],
+    ["Daily Automations · Published posts", "#published-title"],
+    ["Hub site search", "search.html"],
+    ["Public research index", content]
+  ];
+  const priceViews = [
+    ["Market Desk · Stock prices", "desk.html#stock-prices"],
+    ["Cross-Market History Beta 2 · Watchlist shares table", "cross-market-history-beta2.html#watchlist-title"],
+    ["Stocks Beta 2 · company price cards and their price-history tables", "stocks-beta2.html"]
+  ];
+  const researchFeed = ["Public research feed", content + "data/research-feed.json"];
+  const priceManifest = ["Public closing-price manifest", priceRoot + "manifest.json"];
+  const publication = "Full HTML editions and publication records go to the Market Intelligence Content site. Its public feed and search index supply the Hub readers.";
+  const flows = {
+    wsj: {
+      lane: 1, icon: "≋", color: "#8fcfff",
+      source: ["WSJ Treasury market data · dated bill, note and bond quotes", "https://www.wsj.com/market-data/bonds/treasuries"],
+      destination: "The check reads the Hub’s saved WSJ Treasury snapshot. Quote dates are carried into the displayed bid, ask and asked yield.",
+      views: [["Market Desk · US T-bill cards", "desk.html#pulse-yields"],
+        ["Market Desk · US Treasury yield curve and WSJ bond prices and asked yields table", "desk.html#yield-curves"],
+        ["Bonds Beta · instrument detail’s latest saved WSJ quote", "bonds-beta.html"]]
+    },
+    mas: {
+      lane: 2, icon: "▥", color: "#76dfcc",
+      source: ["MAS · SGS Benchmark Issue Closing Levels", "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx"],
+      destination: "Benchmark yields, prices and history go to the Hub’s SGS snapshot. The refresh writes a separate status file and updates the SGS rows in the Desk data.",
+      output: ["Public SGS snapshot", "data/sgs-daily-snapshot.json"],
+      views: [["Market Desk · Singapore T-bill cards and SGS yield curve", "desk.html#yield-curves"],
+        ["Market Desk · daily SGS yields and historical prices", "desk.html#yields"],
+        ["Historical Charts · SGS yields and prices", "v4.html#history/yield"],
+        ["Cross-Market History Beta 2 · Market moves", "cross-market-history-beta2.html#market-title"]]
+    },
+    publisher: {
+      lane: 3, icon: "↗", color: "#d0b7ff",
+      source: ["Reviewed, dated research briefs for the three daily editions", research],
+      destination: publication,
+      output: researchFeed,
+      views: researchViews
+    },
+    "bond-credit-full": {
+      lane: 4, icon: "▤", color: "#f4c583",
+      source: ["Global Markets & Credit Research brief and its dated macro, rates and credit sources", research],
+      destination: "The Bonds & Credit edition is published as a standalone HTML report and listed in the public research feed and index.",
+      output: researchFeed,
+      views: researchViews,
+      reportTables: "Within the edition, look for Treasury yields, issuance and credit exhibits. Tables vary by date."
+    },
+    "us-earnings-full": {
+      lane: 5, icon: "▦", color: "#ffb4cb",
+      source: ["US Earnings Command Centre brief and its dated company, earnings and market sources", research],
+      destination: "The Earnings / Companies edition is published as a standalone HTML report and listed in the public research feed and index.",
+      output: researchFeed,
+      views: researchViews,
+      reportTables: "Within the edition, look for earnings, company movers and market exhibits. Tables vary by date."
+    },
+    "central-banks-policy-full": {
+      lane: 6, icon: "▰", color: "#a8bfff",
+      source: ["Central Banks, Rates, FX & US Administration brief and its dated policy and market sources", research],
+      destination: "The Central Banks edition is published as a standalone HTML report and listed in the public research feed and index.",
+      output: researchFeed,
+      views: researchViews,
+      reportTables: "Within the edition, look for policy decisions, rates, FX and event exhibits. Tables vary by date."
+    },
+    prices: {
+      lane: 7, icon: "↟", color: "#a5e598",
+      source: ["Yahoo Finance · completed daily closes for instruments in the public feed", "https://finance.yahoo.com/"],
+      destination: "Verified close snapshots are indexed by the public market-prices manifest. The workflow is scheduled at 08:30 and 23:00 SGT. Observed snapshots are shown at their recorded times.",
+      output: priceManifest,
+      views: priceViews
+    },
+    priceQuality: {
+      lane: 8, icon: "◎", color: "#f9b696",
+      source: ["Daily closing-prices workflow · instrument identity, price basis and quote status", links.prices],
+      destination: "Quote status travels with the price snapshot. When the feed retains a prior valid close, it keeps that close’s original date.",
+      output: priceManifest,
+      views: [["Daily Automations · Saved checks", "#archive-title"], ...priceViews]
+    }
+  };
   const windows = [["09:00", "Daily public publisher"], ["13:00", "Publisher retry"], ["17:00", "Publisher verification"]];
   const labels = { passed: "Passed", failed: "Failed / missed", scheduled: "Scheduled", unknown: "Unverified" };
+  const quoteIssues = { basis_review: "price-basis review", fetch_failed: "quote fetch failed", source_unverified: "source unverified" };
   const archiveTag = '<script defer data-mih-archive-navigation src="/market-intelligence-hub/archive-navigation.js"></script>';
   const sgtFormatter = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Singapore", year: "numeric", month: "2-digit", day: "2-digit",
@@ -100,7 +182,7 @@
       const recordTime = stamp(selected.verified_at_sgt);
       const timing = checked ? `Verified live at ${checked} SGT.` :
         recordTime.day ? `Publication record ${shortFormatter.format(new Date(recordTime.day))} at ${recordTime.time} SGT.` : "";
-      return { label: channel.label, state: "passed", time: checked || recordTime.time || "09:00",
+      return { kind: channel.stem, label: channel.label, state: "passed", time: checked || recordTime.time || "09:00",
         detail: `Full edition. Source cutoff ${stamp(selected.cutoff_sgt).time} SGT. ${timing}`, link: selected.url };
     }
     const future = timeState(day, "09:00", clock) === "scheduled";
@@ -108,7 +190,7 @@
     const detail = future ? "Due from the morning publisher window." : unknown ?
       "Public feed, search or full-file verification was unavailable." : relevant.length ?
       "A dated record exists, but its file or search entry failed verification." : "No matching full public edition for this date.";
-    return { label: channel.label, state: future ? "scheduled" : unknown ? "unknown" : "failed",
+    return { kind: channel.stem, label: channel.label, state: future ? "scheduled" : unknown ? "unknown" : "failed",
       time: "09:00", detail, link: research };
   }
 
@@ -117,49 +199,92 @@
     return windows.map(([time, label]) => {
       const logged = audit?.publisher?.[time];
       const state = logged?.[0] || timeState(day, time, clock);
-      return { time, label, state, link: research, detail: logged?.[1] ||
-        (state === "scheduled" ? "Checks for missing full editions and retries delivery." :
+      return { kind: "publisher", time, label, state, link: research, detail: logged?.[1] ||
+        (state === "scheduled" ? (time === "09:00" ? "Publishes the three reviewed daily editions." :
+          time === "13:00" ? "Checks for missing full editions and retries delivery." :
+            "Rechecks the public report files, feed entries, search results and Hub cards.") :
           "No public execution result was recorded for this exact window. See the individual delivery flags.") };
     });
   }
 
   function marketRows(day, clock, evidence) {
     const past = (evidence.history[day]?.market || []).map(([time, label, state, detail, key]) =>
-      ({ time, label, state, detail, link: links[key] }));
+      ({ kind: label === "Share-price data checks" ? "priceQuality" : key, time, label, state, detail, link: links[key] }));
     if (day !== clock.day) return past;
     const live = [];
     const prices = evidence.prices;
     const priceStamp = stamp(prices?.generated_at);
     const fresh = priceStamp.day === day;
-    live.push({ time: fresh ? priceStamp.time : "08:30", label: "Share-price refresh",
+    live.push({ kind: "prices", time: fresh ? priceStamp.time : "08:30", label: "Share-price refresh", placeholder: !fresh,
       state: fresh ? "passed" : prices?.integrityError ? "failed" : timeState(day, "08:30", clock), link: links.prices,
       detail: fresh ? `Manifest hash matched. ${Object.keys(prices.quotes).length} instruments in the published close snapshot.` :
         prices?.integrityError ? "The published file did not match its manifest." :
           priceStamp.day ? `Latest verified refresh was ${shortFormatter.format(new Date(priceStamp.day))} at ${priceStamp.time} SGT.` : "Share-price readback unavailable." });
     if (prices?.quotes) {
-      const exceptions = Object.entries(prices.quotes).filter(([, quote]) =>
-        ["basis_review", "fetch_failed", "source_unverified"].includes(quote.status));
-      const descriptions = { basis_review: "price-basis review", fetch_failed: "quote fetch failed", source_unverified: "source unverified" };
-      live.push({ time: priceStamp.time || "08:30", label: "Share-price data checks",
+      const exceptions = Object.entries(prices.quotes).filter(([, quote]) => Object.hasOwn(quoteIssues, quote.status));
+      live.push({ kind: "priceQuality", time: fresh ? priceStamp.time : "08:30", label: "Share-price data checks", placeholder: !fresh,
         state: exceptions.length ? "failed" : fresh ? "passed" : "unknown", link: links.prices,
         detail: exceptions.length ? exceptions.map(([symbol, quote]) =>
-          `${symbol.toUpperCase()} ${descriptions[quote.status]}`).join(" · ") : "No flagged quotes in the latest verified snapshot." });
+          `${symbol.toUpperCase()} ${quoteIssues[quote.status]}`).join(" · ") : "No flagged quotes in the latest verified snapshot." });
+    }
+    if (!fresh || priceStamp.time < "23:00") {
+      live.push({ kind: "prices", time: "23:00", label: "Share-price evening window", window: true,
+        state: timeState(day, "23:00", clock), link: links.prices,
+        detail: "The evening window picks up completed Asian market sessions. Published snapshots appear at their observed times." });
     }
     const mas = evidence.mas;
     const masStamp = stamp(mas?.last_attempt);
     const checkedToday = masStamp.day === day;
     const observation = mas?.latest_observation_date;
-    live.push({ time: checkedToday ? masStamp.time : "19:00", label: "MAS SGS refresh",
+    live.push({ kind: "mas", time: checkedToday ? masStamp.time : "19:00", label: "MAS SGS refresh", placeholder: !checkedToday,
       state: checkedToday ? mas.status === "ok" ? "passed" : "failed" : timeState(day, "19:00", clock), link: links.mas,
       detail: observation ? `Latest observation ${shortFormatter.format(new Date(observation))}. ${
         checkedToday ? mas.status === "ok" ? "The source check completed." : "The latest source check reported an issue." :
           "A successful check for this date has not been confirmed."}` : "No published MAS readback available." });
     const wsj = evidence.wsj;
     const wsjFresh = wsj?.verified_on_sgt === day && wsj.quotes?.length > 0;
-    live.push({ time: "07:00", label: "WSJ Treasury check", state: wsjFresh ? "passed" : timeState(day, "07:00", clock),
+    live.push({ kind: "wsj", time: "07:00", label: "WSJ Treasury check", state: wsjFresh ? "passed" : timeState(day, "07:00", clock),
       link: links.wsj, detail: wsj?.as_of ? `Latest snapshot ${shortFormatter.format(new Date(wsj.as_of))} · ${wsj.quotes?.length || 0} quotes.${
         wsjFresh ? "" : " Today’s check has no public confirmation."}` : "WSJ snapshot readback unavailable." });
-    return live;
+    return [...live, ...past];
+  }
+
+  function recordedMarketRows(day, checks) {
+    const rows = [];
+    for (const check of checks) {
+      const { prices, price_quality: quality, mas } = check.feeds || {};
+      const priceStamp = stamp(prices?.refreshed_sgt);
+      const masStamp = stamp(mas?.attempted_sgt);
+      if (priceStamp.day === day && Object.hasOwn(labels, prices.state)) {
+        rows.push({ kind: "prices", time: priceStamp.time, label: "Share-price refresh", state: prices.state,
+          detail: prices.detail, link: links.prices, observed: prices.refreshed_sgt });
+        if (Object.hasOwn(labels, quality?.state)) {
+          const issues = (quality.exceptions || []).filter(quote => Object.hasOwn(quoteIssues, quote.state))
+            .map(quote => `${quote.symbol} ${quoteIssues[quote.state]}`);
+          rows.push({ kind: "priceQuality", time: priceStamp.time, label: "Share-price data checks", state: quality.state,
+            detail: [quality.detail, ...issues].filter(Boolean).join(" · "), link: links.prices, observed: prices.refreshed_sgt });
+        }
+      }
+      if (masStamp.day === day && Object.hasOwn(labels, mas.state)) {
+        rows.push({ kind: "mas", time: masStamp.time, label: "MAS SGS refresh", state: mas.state,
+          detail: [mas.detail, mas.observation_date && `Observation ${mas.observation_date}`].filter(Boolean).join(" · "),
+          link: links.mas, observed: mas.attempted_sgt });
+      }
+    }
+    return rows;
+  }
+
+  function timelineRows(rows, recorded) {
+    const actualKinds = new Set(recorded.map(row => row.kind));
+    const unique = new Map();
+    for (const row of [...rows, ...recorded]) {
+      if (!Object.hasOwn(flows, row.kind) || (row.placeholder && actualKinds.has(row.kind))) continue;
+      if (row.window && recorded.some(run => run.kind === row.kind && run.time >= row.time)) continue;
+      const key = `${row.kind}/${row.time}/${row.observed ? Date.parse(row.observed) : ""}`;
+      const untimedKey = `${row.kind}/${row.time}/`;
+      if (!unique.has(key) && !unique.has(untimedKey)) unique.set(key, row);
+    }
+    return [...unique.values()].sort((a, b) => a.time.localeCompare(b.time) || flows[a.kind].lane - flows[b.kind].lane);
   }
 
   async function read(url, options = {}) {
@@ -217,7 +342,7 @@
   }
 
   if (typeof module !== "undefined") {
-    module.exports = { channels, collectRecords, reportOutcome, auditRows, marketRows, datesThrough, stamp };
+    module.exports = { channels, collectRecords, reportOutcome, auditRows, marketRows, recordedMarketRows, timelineRows, datesThrough, stamp };
     return;
   }
 
@@ -226,16 +351,25 @@
   const refresh = get("refresh");
   const status = get("data-status");
   const historyRange = get("history-range");
+  const flagList = get("flag-list");
+  const flagDialog = get("flag-detail");
   let clock = stamp(Date.now());
   let selectedDay = clock.day;
   let evidence;
-  let selectedFlag;
+  let flagOpener;
+  let flagFocusTarget;
   const archiveCache = new Map();
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
     if (className) node.className = className;
+    return node;
+  }
+
+  function anchor(label, href) {
+    const node = element("a", label);
+    node.href = href;
     return node;
   }
 
@@ -253,46 +387,97 @@
       return;
     }
     selectedDay = day;
-    selectedFlag = undefined;
     render();
   }
 
   function showFlag(row, button) {
-    document.querySelector("#flag-list [aria-pressed='true']")?.setAttribute("aria-pressed", "false");
-    button.setAttribute("aria-pressed", "true");
-    selectedFlag = row.label;
-    const detail = get("flag-detail");
-    detail.className = `flag-detail ${row.state}`;
-    detail.replaceChildren(element("h3", `${row.label} · ${labels[row.state]}`), element("p", row.detail));
+    const flow = flows[row.kind];
+    flagOpener = button.dataset.flagKey;
+    flagFocusTarget = undefined;
+    flagDialog.style.setProperty("--automation", flow.color);
+    get("flag-detail-time").textContent = `${dateFormatter.format(new Date(selectedDay))} · ${row.time} SGT`;
+    get("flag-detail-title").textContent = row.label;
+    const result = element("div", undefined, `flag-result ${row.state}`);
+    result.append(element("span", labels[row.state], "flag-state"));
+    if (row.detail) result.append(element("p", row.detail));
     if (row.link) {
-      const link = element("a", row.state === "passed" ? "Open verified evidence" : "Open evidence source");
-      link.href = row.link;
-      detail.append(link);
+      const label = flow.reportTables && row.state === "passed" ? "Open full edition" :
+        row.link === research ? "Open Research Explained" : "Open evidence source";
+      result.append(anchor(label, row.link));
     }
+    const source = element("section");
+    const sourceText = element("p");
+    sourceText.append(anchor(...flow.source));
+    source.append(element("h3", "Where the data comes from"), sourceText);
+    const destination = element("section");
+    const description = row.kind === "publisher" && row.time === "17:00" ?
+      "This window verifies the live HTML editions, feed entries, search results and Hub cards. The outcomes appear in Daily flags when public run evidence is available." : flow.destination;
+    destination.append(element("h3", "What it publishes or checks"), element("p", description));
+    if (flow.output) {
+      const reference = element("p", undefined, "flag-reference");
+      reference.append(anchor(...flow.output));
+      destination.append(reference);
+    }
+    const consumers = element("section");
+    const list = element("ul");
+    for (const view of flow.views) {
+      const item = element("li");
+      const link = anchor(...view);
+      if (view[1].startsWith("#")) link.addEventListener("click", () => {
+        flagFocusTarget = get(view[1].slice(1));
+        flagDialog.close();
+      });
+      item.append(link);
+      list.append(item);
+    }
+    consumers.append(element("h3", "Pages and tables that use it"), list);
+    if (flow.reportTables) consumers.append(element("p", flow.reportTables));
+    get("flag-detail-body").replaceChildren(result, source, destination, consumers);
+    flagDialog.showModal();
+    flagDialog.scrollTop = 0;
   }
 
-  function drawFlags(snapshot) {
-    const rows = [...auditRows(snapshot.day, clock, evidence), ...snapshot.reports,
-      ...marketRows(snapshot.day, clock, evidence)].sort((a, b) => a.time.localeCompare(b.time));
-    const flagList = get("flag-list");
-    const buttons = rows.map(row => {
-      const item = element("li");
-      const button = element("button", undefined, `flag-row ${row.state}`);
+  function findTile(key) {
+    return Array.from(flagList.querySelectorAll("button")).find(button => button.dataset.flagKey === key);
+  }
+
+  function drawFlags(snapshot, recorded = []) {
+    const rows = timelineRows([...auditRows(snapshot.day, clock, evidence), ...snapshot.reports,
+      ...marketRows(snapshot.day, clock, evidence)], recorded);
+    const focusedKey = flagList.contains(document.activeElement) && document.activeElement.dataset.flagKey;
+    const times = new Map();
+    for (const row of rows) {
+      const flow = flows[row.kind];
+      if (!times.has(row.time)) times.set(row.time, new Map());
+      const lanes = times.get(row.time);
+      if (!lanes.has(flow.lane)) {
+        const slot = element("li", undefined, "timeline-slot");
+        slot.style.setProperty("--column", flow.lane);
+        lanes.set(flow.lane, slot);
+      }
+      const button = element("button", undefined, `flag-tile ${row.state}`);
       button.type = "button";
-      button.setAttribute("aria-pressed", "false");
-      const time = element("time", row.time, "flag-clock");
-      time.dateTime = row.time;
-      const body = element("span");
-      body.append(element("span", row.label, "flag-name"), element("span", labels[row.state], "flag-state"));
-      button.append(time, body);
+      button.dataset.flagKey = `${snapshot.day}/${row.kind}/${row.time}/${row.observed || ""}`;
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-label", `${row.label}, ${row.time} Singapore time, ${labels[row.state]}`);
+      button.style.setProperty("--automation", flow.color);
+      const top = element("span", undefined, "flag-tile-top");
+      top.setAttribute("aria-hidden", "true");
+      top.append(element("span", flow.icon, "flag-icon"), element("span", "↗", "flag-expand"));
+      button.append(top, element("span", row.label, "flag-name"), element("span", labels[row.state], "flag-state"));
       button.addEventListener("click", () => showFlag(row, button));
-      item.append(button);
+      lanes.get(flow.lane).append(button);
+    }
+    flagList.replaceChildren(...Array.from(times, ([time, lanes]) => {
+      const item = element("li", undefined, "timeline-time");
+      const clockLabel = element("time", time, "timeline-clock");
+      clockLabel.dateTime = time;
+      const slots = element("ul", undefined, "timeline-slots");
+      slots.append(...lanes.values());
+      item.append(clockLabel, slots);
       return item;
-    });
-    flagList.replaceChildren(...buttons);
-    let initial = rows.findIndex(row => row.label === selectedFlag);
-    if (initial < 0) initial = Math.max(0, rows.findIndex(row => row.state === "failed"));
-    showFlag(rows[initial], buttons[initial].firstChild);
+    }));
+    if (focusedKey) (findTile(focusedKey) || flagList.querySelector("button"))?.focus({ preventScroll: true });
   }
 
   function drawTrend(history) {
@@ -454,20 +639,24 @@
     }));
   }
 
-  async function drawArchive(day) {
+  async function drawArchive(snapshot) {
+    const { day } = snapshot;
+    const source = evidence;
     get("archive-rows").replaceChildren();
     get("archive-status").textContent = "Reading saved checks…";
     drawPosts(day, null, []);
     try {
       const archive = await archiveFor(day);
-      if (selectedDay !== day) return;
+      if (selectedDay !== day || evidence !== source) return;
       if (archive && (archive.schema_version !== 1 || archive.day !== day)) throw new Error("Unexpected day");
       const checks = Object.values(archive?.checks || {}).filter(check => stamp(check.checked_at_sgt).day)
         .sort((a, b) => a.checked_at_sgt.localeCompare(b.checked_at_sgt));
       drawSavedChecks(checks);
       drawPosts(day, archive, checks);
+      const recorded = recordedMarketRows(day, checks);
+      if (recorded.length) drawFlags(snapshot, recorded);
     } catch {
-      if (selectedDay === day) get("archive-status").textContent = "Saved checks could not be reached. Use Refresh to try again.";
+      if (selectedDay === day && evidence === source) get("archive-status").textContent = "Saved checks could not be reached. Use Refresh to try again.";
     }
   }
 
@@ -487,7 +676,7 @@
     get("coverage-note").textContent = selected.unknown ? "Public evidence incomplete" : "Selected reporting day";
     get("day-caption").textContent = dateFormatter.format(new Date(selectedDay));
     drawFlags(selected);
-    drawArchive(selectedDay);
+    drawArchive(selected);
     drawTrend(history);
     const range = historyRange.value === "all" ? history : history.slice(0, Number(historyRange.value));
     drawLanes(range);
@@ -495,7 +684,7 @@
   }
 
   async function refreshDashboard() {
-    if (refresh.disabled) return;
+    if (refresh.disabled || flagDialog.open) return;
     refresh.disabled = true;
     status.textContent = "Checking public evidence…";
     archiveCache.clear();
@@ -517,6 +706,9 @@
   }
 
   dayInput.addEventListener("change", () => setDay(dayInput.value));
+  get("timeline-columns").replaceChildren(...["Time SGT", ...timelineLanes].map(label => element("span", label)));
+  flagDialog.addEventListener("close", () => (flagFocusTarget || findTile(flagOpener) || flagList.querySelector("button"))
+    ?.focus({ preventScroll: true }));
   get("previous-day").addEventListener("click", () => setDay(shift(selectedDay, -1)));
   get("next-day").addEventListener("click", () => setDay(shift(selectedDay, 1)));
   historyRange.addEventListener("change", render);

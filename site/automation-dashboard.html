@@ -6,8 +6,8 @@
   <meta name="description" content="Daily Market Intel publication flags, historical delivery performance and public market-data checks.">
   <title>Daily Automations | Market Intelligence Hub</title>
   <link rel="icon" href="favicon.ico" sizes="32x32">
-  <link rel="stylesheet" href="automation-dashboard.css?v=20261130.2">
-  <script src="automation-dashboard.js?v=20261130.2" defer></script>
+  <link rel="stylesheet" href="automation-dashboard.css?v=20261201.timeline">
+  <script src="automation-dashboard.js?v=20261201.timeline" defer></script>
 </head>
 <body>
   <a class="skip" href="#daily-flags">Skip to daily flags</a>
@@ -50,18 +50,31 @@
           <li class="scheduled">Scheduled</li><li class="unknown">Unverified</li>
         </ul>
       </header>
-      <ol class="flag-grid" id="flag-list"></ol>
-      <section class="flag-detail" id="flag-detail" aria-live="polite" aria-label="Selected flag"></section>
+      <div class="flag-timeline">
+        <div class="timeline-columns" id="timeline-columns" aria-hidden="true"></div>
+        <ol id="flag-list" class="timeline-times" aria-label="Daily flags in Singapore time"></ol>
+      </div>
     </section>
+
+    <dialog id="flag-detail" class="flag-dialog" aria-labelledby="flag-detail-title">
+      <header class="flag-dialog-header">
+        <div>
+          <p id="flag-detail-time"></p>
+          <h2 id="flag-detail-title"></h2>
+        </div>
+        <form method="dialog"><button type="submit" aria-label="Close automation details" autofocus>×</button></form>
+      </header>
+      <div class="flag-dialog-body" id="flag-detail-body"></div>
+    </dialog>
 
     <div class="chart-grid ledger-grid">
       <section class="panel" aria-labelledby="published-title">
-        <header class="panel-title"><div><h2 id="published-title">Published posts</h2>
+        <header class="panel-title"><div><h2 id="published-title" tabindex="-1">Published posts</h2>
           <p id="post-empty">Reading public reports…</p></div></header>
         <ul id="published-posts" class="published-posts"></ul>
       </section>
       <section class="panel" aria-labelledby="archive-title">
-        <header class="panel-title"><div><h2 id="archive-title">Saved checks</h2>
+        <header class="panel-title"><div><h2 id="archive-title" tabindex="-1">Saved checks</h2>
           <p id="archive-status">Reading the dated archive…</p></div></header>
         <div id="archive-rows" class="saved-checks"></div>
       </section>
