@@ -90,10 +90,16 @@
 .nv-alt :is(.nv-alt-band, .nv-alt-rail[id], .nv-alt-band h4[id], #g9-visual-overview, #g9-full-reports) {
   scroll-margin-top: calc(var(--nv-jump-height, 50px) + var(--nv-jump-clearance, 0px) + 15px);
 }
-.nv-alt-group:nth-of-type(even) {
-  --nv-alt-band-fill: #f3eee0;
-  --nv-alt-accent: #9b754b;
-}
+#nv-peer-report-group-1 { --nv-alt-band-fill: #f3eadb; --nv-alt-accent: #946934; }
+#nv-peer-report-group-2 { --nv-alt-band-fill: #e3eddf; --nv-alt-accent: #55784a; }
+#nv-peer-report-group-3 { --nv-alt-band-fill: #e2edf5; --nv-alt-accent: #487496; }
+#nv-peer-report-group-4 { --nv-alt-band-fill: #ebe5f5; --nv-alt-accent: #775898; }
+#nv-peer-report-group-5 { --nv-alt-band-fill: #def0ec; --nv-alt-accent: #367a70; }
+#nv-peer-report-group-6 { --nv-alt-band-fill: #f5e5e2; --nv-alt-accent: #9a5a55; }
+#nv-peer-report-group-7 { --nv-alt-band-fill: #e6e9f4; --nv-alt-accent: #56679b; }
+#nv-peer-report-group-8 { --nv-alt-band-fill: #f1edda; --nv-alt-accent: #817337; }
+#nv-peer-report-group-9 { --nv-alt-band-fill: #f0e4ef; --nv-alt-accent: #8b5b84; }
+#nv-peer-report-group-10 { --nv-alt-band-fill: #e3efed; --nv-alt-accent: #467975; }
 .nv-alt-band.is-active {
   border-inline-start-color: var(--nv-green);
   box-shadow: 0 12px 32px #17251c1c, inset 0 1px 0 #ffffffd4;
@@ -195,21 +201,22 @@
   justify-self: start;
   width: min(100%, 23rem);
   min-height: 54px;
-  padding: 5px 9px 5px 5px;
+  padding-block: 5px;
+  padding-inline: 5px 9px;
   border: 1px solid #b6c8b2;
   border-radius: 9px;
   background: var(--nv-white);
   color: var(--nv-green);
   font-family: var(--nv-sans);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background-color .18s ease, color .18s ease;
 }
 .nv-alt button.nv-alt-slide-button:last-child {
   justify-self: end;
   grid-template-columns: minmax(0, 1fr) auto;
-  padding: 5px 5px 5px 9px;
-  text-align: right;
+  padding-inline: 9px 5px;
+  text-align: end;
 }
 .nv-alt button.nv-alt-slide-button:last-child .nv-alt-slide-icon { grid-column: 2; grid-row: 1; }
 .nv-alt button.nv-alt-slide-button:last-child .nv-alt-slide-copy { grid-column: 1; grid-row: 1; }
@@ -278,7 +285,7 @@
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .nv-stage-enabled .nv-alt-rail > * {
+  .nv-stage-enabled .nv-alt-rail:not(.nv-alt-topic-rail) > * {
     opacity: calc(.54 + var(--nv-rail-presence, 1) * .46);
     scale: calc(.94 + var(--nv-rail-presence, 1) * .06);
     transform-origin: left center;

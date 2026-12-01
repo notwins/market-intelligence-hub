@@ -149,11 +149,16 @@
   function setupRail(track) {
     const items = Array.from(track.children);
     if (!items.length) return;
+    const context = track.classList.contains("nv-alt-topic-rail");
+    const rtl = track.dir === "rtl";
+    const sign = rtl ? -1 : 1;
     const label = track.getAttribute("aria-label") ||
       document.getElementById(track.getAttribute("aria-labelledby")).textContent.trim();
 
     track.setAttribute("role", "region");
     const controls = el("div", "", "nv-alt-scroll-controls");
+    if (context) controls.classList.add("nv-alt-context-controls");
+    if (rtl) controls.dir = "rtl";
     controls.setAttribute("role", "group");
     controls.setAttribute("aria-label", label + " scroll controls");
     const count = el("span", "", "nv-alt-scroll-count");
@@ -166,7 +171,7 @@
 
     const buttons = ["previous", "next"].map((direction, i) => {
       const button = el("button", "", "nv-alt-slide-button");
-      const mark = el("span", i ? "→" : "←", "nv-alt-slide-icon");
+      const mark = el("span", Boolean(i) !== rtl ? "→" : "←", "nv-alt-slide-icon");
       mark.setAttribute("aria-hidden", "true");
       const label = el("span", i ? "Next" : "Previous", "nv-alt-slide-label");
       const hint = el("span", "", "nv-alt-slide-title");
@@ -181,44 +186,74 @@
     const [{ button: back, hint: backHint }, { button: next, hint: nextHint }] = buttons;
     controls.append(back, progress, next);
     const frame = el("div", "", "nv-alt-rail-frame");
-    track.before(controls, frame);
+    if (context) {
+      const carousel = el("div", "", "nv-alt-context-carousel");
+      frame.classList.add("nv-alt-context-frame");
+      track.before(carousel);
+      carousel.append(controls, frame);
+    } else {
+      track.before(controls, frame);
+    }
     frame.append(track);
 
     const topics = items.map(item => item.querySelector("h5, h4, strong")?.textContent.trim() || item.textContent.trim());
-    const position = item => item.offsetLeft - items[0].offsetLeft;
+    const position = item => sign * (item.offsetLeft - items[0].offsetLeft);
+    const startPadding = parseFloat(getComputedStyle(track).paddingInlineStart) || 0;
     const max = () => Math.max(0, track.scrollWidth - track.clientWidth);
-    const goTo = left => {
-      const animated = !reducedMotion.matches && track.closest(".nv-stage-enabled");
-      track.scrollTo({ left, behavior: animated ? "smooth" : "instant" });
+    const goTo = (start, instant = false) => {
+      const animated = !instant && !reducedMotion.matches && track.closest(".nv-stage-enabled");
+      track.scrollTo({ left: sign * start, behavior: animated ? "smooth" : "instant" });
     };
     function move(direction) {
-      const current = track.scrollLeft;
+      const current = sign * track.scrollLeft;
+      if (direction < 0 ? current <= 2 : current >= max() - 2) return;
       const target = direction > 0
         ? items.find(item => position(item) > current + 2)
         : items.findLast(item => position(item) < current - 2);
+      if (context && controls.getBoundingClientRect().bottom > track.getBoundingClientRect().top) {
+        window.scrollBy({
+          top: track.getBoundingClientRect().top - controls.getBoundingClientRect().bottom,
+          behavior: "instant"
+        });
+      }
       goTo(target ? position(target) : direction > 0 ? max() : 0);
     }
 
+    let selected;
+    const cardSize = context && new ResizeObserver(() => {
+      track.style.setProperty("--nv-context-height", selected.offsetHeight + "px");
+    });
     let queued = false;
     function update() {
       queued = false;
-      const start = track.scrollLeft;
+      const start = Math.max(0, Math.min(max(), sign * track.scrollLeft));
       const width = track.clientWidth;
       if (!width) return;
       const end = start + width;
       const scrollWidth = track.scrollWidth;
       const total = scrollWidth - width;
-      const offsets = items.map(item => ({ left: item.offsetLeft, width: item.offsetWidth }));
+      const offsets = items.map(item => ({ left: position(item) + startPadding, width: item.offsetWidth }));
       back.disabled = start <= 2;
       next.disabled = start >= total - 2;
       controls.hidden = total <= 2;
-      frame.classList.toggle("has-more-left", !back.disabled);
-      frame.classList.toggle("has-more-right", !next.disabled);
+      frame.classList.toggle("has-more-left", !(rtl ? next : back).disabled);
+      frame.classList.toggle("has-more-right", !(rtl ? back : next).disabled);
 
       const fullyVisible = offsets.map(({ left, width }) => left >= start - 2 && left + width <= end + 2);
       let first = fullyVisible.indexOf(true);
       if (first < 0) first = Math.max(0, offsets.findIndex(({ left, width }) => left + width / 2 >= start));
       const last = Math.max(first, fullyVisible.lastIndexOf(true));
+      if (context && items[first] !== selected) {
+        cardSize.disconnect();
+        selected = items[first];
+        for (const item of items) {
+          item.classList.toggle("is-current", item === selected);
+          item.inert = item !== selected;
+        }
+        track.style.setProperty("--nv-context-height", selected.offsetHeight + "px");
+        cardSize.observe(selected);
+        track.dispatchEvent(new CustomEvent("nvda-context-card", { bubbles: true, detail: selected }));
+      }
       count.textContent = (first === last ? String(first + 1) : (first + 1) + "–" + (last + 1)) + " of " + items.length;
       positionThumb.style.insetInlineStart = 100 * start / scrollWidth + "%";
       positionThumb.style.width = 100 * width / scrollWidth + "%";
@@ -242,12 +277,31 @@
 
     back.onclick = () => move(-1);
     next.onclick = () => move(1);
+    if (context) {
+      let pan = 0;
+      let stepped = false;
+      let panEnd;
+      track.addEventListener("nvda-context-step", event => move(sign * event.detail));
+      track.addEventListener("nvda-context-pan", event => {
+        clearTimeout(panEnd);
+        panEnd = setTimeout(() => { pan = 0; stepped = false; }, 165);
+        pan += event.detail;
+        if (!stepped && Math.abs(pan) >= 45) {
+          stepped = true;
+          move(sign * Math.sign(pan));
+        }
+      });
+      track.addEventListener("nvda-context-select", event => {
+        goTo(position(event.detail), true);
+        update();
+      });
+    }
     track.addEventListener("scroll", queueUpdate, { passive: true });
     track.addEventListener("keydown", event => {
       if (event.target !== track) return;
       switch (event.key) {
-        case "ArrowLeft": move(-1); break;
-        case "ArrowRight": move(1); break;
+        case "ArrowLeft": move(-sign); break;
+        case "ArrowRight": move(sign); break;
         case "Home": goTo(0); break;
         case "End": goTo(max()); break;
         default: return;

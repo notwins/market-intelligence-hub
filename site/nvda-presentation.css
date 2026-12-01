@@ -67,16 +67,9 @@ body.nvda-history-page .nv-main {
 
 .nv-main .nv-section h2 { font-weight: 555; letter-spacing: -.054em; }
 .nv-main .nv-alt-group {
-  --nv-alt-band-fill: #e6eee0;
-  --nv-alt-accent: #668763;
   border-color: var(--nv-line);
   border-inline-start-color: var(--nv-alt-accent);
 }
-.nv-main .nv-alt-group:nth-of-type(even) {
-  --nv-alt-band-fill: #f3eee0;
-  --nv-alt-accent: #9b754b;
-}
-.nv-main .nv-alt-group:is(.is-active, :target) { border-inline-start-color: var(--nv-green); }
 .nv-main .nv-alt-band .nv-peer-group-title {
   font-size: clamp(1.75rem, 3.3vw, 2.8rem);
   font-weight: 625;
