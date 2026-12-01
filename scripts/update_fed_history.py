@@ -25,6 +25,9 @@ FX = {'AUD/USD': 'EXUSAL', 'EUR/USD': 'EXUSEU', 'NZD/USD': 'EXUSNZ',
 UST = {'UST ' + tenor: 'GS' + tenor.removesuffix('Y')
        for tenor in ['1M', '3M', '6M', '1Y', '2Y', '3Y', '5Y', '7Y', '10Y', '20Y', '30Y']}
 MAPPING = {**FX, **UST}
+CROSSES = {'SGD/JPY': ('USD/JPY', 'USD/SGD', '/'),
+           'AUD/SGD': ('AUD/USD', 'USD/SGD', '*'),
+           'SGD/MYR': ('USD/MYR', 'USD/SGD', '/')}
 CSV_BASE = 'https://fred.stlouisfed.org/graph/fredgraph.csv?'
 
 
@@ -109,6 +112,31 @@ def parse_csv(text, today):
                    'points': [[d, numerator[d] / denominator[d]] for d in common],
                    'missing_periods': [d for d in months(common[0], max(max(numerator), max(denominator))) if d not in common],
                    'latest_observation': common[-1]})
+    return add_crosses(result)
+
+
+def add_crosses(series):
+    """Add missing crosses using matching monthly periods; retain existing series."""
+    result = list(series)
+    by_id = {s['id']: s for s in result}
+    for name, (a, b, op) in CROSSES.items():
+        if name in by_id:
+            continue
+        left, right = dict(by_id[a]['points']), dict(by_id[b]['points'])
+        common = sorted(left.keys() & right.keys())
+        if not common:
+            raise ValueError('No matching monthly periods for ' + name)
+        formula = a + (' divided by ' if op == '/' else ' multiplied by ') + b
+        result.append({'id': name, 'family': 'fx', 'unit': name.split('/')[1] + ' per ' + name.split('/')[0],
+                       'frequency': 'monthly', 'derived': True,
+                       'formula': formula + ', on matching monthly periods',
+                       'aggregation': ('Ratio' if op == '/' else 'Product') +
+                                      ' of monthly averages; not an average of daily cross rates',
+                       'source': 'Derived locally from Federal Reserve series ' + FX[a] + ' and ' + FX[b] + ' retrieved via FRED',
+                       'source_urls': [by_id[a]['source_url'], by_id[b]['source_url']],
+                       'points': [[d, left[d] / right[d] if op == '/' else left[d] * right[d]] for d in common],
+                       'missing_periods': [d for d in months(common[0], max(max(left), max(right))) if d not in common],
+                       'latest_observation': common[-1]})
     return result
 
 
@@ -117,9 +145,13 @@ def revisions(old, series):
     if not old:
         return changes
     old_series = {s['id']: s for s in old['series']}
-    if old_series.keys() != {s['id'] for s in series}:
+    new_ids = {s['id'] for s in series}
+    # Permit only the explicitly mapped additive migration. Never lose a series.
+    if old_series.keys() - new_ids or new_ids - old_series.keys() - CROSSES.keys():
         raise ValueError('Series mapping changed; manual review required')
     for s in series:
+        if s['id'] not in old_series:
+            continue
         before = old_series[s['id']]
         old_points, new_points = dict(before['points']), dict(s['points'])
         if min(new_points) > min(old_points) or max(new_points) < max(old_points):

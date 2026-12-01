@@ -25,7 +25,7 @@ def fixture():
 class FedHistoryTests(unittest.TestCase):
     def test_direction_units_cross_and_completed_months(self):
         series = {s['id']: s for s in fed.parse_csv(fixture(), NOW.date())}
-        self.assertEqual(len(series), 22)
+        self.assertEqual(len(series), 25)
         self.assertEqual(series['AUD/USD']['unit'], 'USD per AUD')
         self.assertEqual(series['USD/SGD']['unit'], 'SGD per USD')
         self.assertEqual(series['UST 10Y']['provider_series'], 'GS10')
@@ -34,6 +34,29 @@ class FedHistoryTests(unittest.TestCase):
             self.assertEqual(s['points'][-1][0], '2026-10-01')
         self.assertAlmostEqual(series['CHF/SGD']['points'][-1][1], 1.8 / 1.9)
         self.assertIn('Ratio of monthly averages', series['CHF/SGD']['aggregation'])
+        for pair, expected in {'SGD/JPY': 1.6 / 1.8, 'AUD/SGD': 1.0 * 1.8,
+                               'SGD/MYR': 1.7 / 1.8}.items():
+            self.assertAlmostEqual(series[pair]['points'][-1][1], expected)
+            self.assertTrue(series[pair]['derived'])
+            self.assertEqual(series[pair]['frequency'], 'monthly')
+
+    def test_cross_migration_is_additive_and_missing_months_are_not_filled(self):
+        series = fed.parse_csv(fixture(), NOW.date())
+        legacy = [s for s in series if s['id'] not in fed.CROSSES]
+        self.assertEqual(fed.revisions({'series': legacy}, series), [])
+        self.assertEqual(fed.add_crosses(series), series)
+        self.assertEqual(series[:len(legacy)], legacy)
+        with self.assertRaisesRegex(ValueError, 'mapping changed'):
+            fed.revisions({'series': series}, legacy)
+        bad = copy.deepcopy(series)
+        bad.append({**bad[-1], 'id': 'UNMAPPED'})
+        with self.assertRaisesRegex(ValueError, 'mapping changed'):
+            fed.revisions({'series': series}, bad)
+        missing = fixture().replace('2026-09-01,1.0,', '2026-09-01,.,')
+        crossed = {s['id']: s for s in fed.parse_csv(missing, NOW.date())}
+        self.assertNotIn('2026-09-01', dict(crossed['AUD/SGD']['points']))
+        self.assertIn('2026-09-01', crossed['AUD/SGD']['missing_periods'])
+        self.assertIn('2026-09-01', dict(crossed['SGD/JPY']['points']))
 
     def test_missing_is_never_zero_and_cross_requires_both_components(self):
         text = fixture().replace('2026-09-01,1.0,', '2026-09-01,.,')
@@ -70,7 +93,9 @@ class FedHistoryTests(unittest.TestCase):
             self.assertEqual(json.loads((root / 'history-fed-status.json').read_bytes())['status'], 'failed')
             revised = fixture().replace('2026-09-01,1.0,', '2026-09-01,1.05,')
             second = fed.refresh(root, lambda: revised, NOW)
-            self.assertEqual(second['revisions_this_refresh'], [{'series': 'AUD/USD', 'observation_period': '2026-09-01', 'old': 1.0, 'new': 1.05}])
+            self.assertEqual(second['revisions_this_refresh'], [
+                {'series': 'AUD/USD', 'observation_period': '2026-09-01', 'old': 1.0, 'new': 1.05},
+                {'series': 'AUD/SGD', 'observation_period': '2026-09-01', 'old': 1.8, 'new': 1.05 * 1.8}])
             self.assertNotEqual(first['id'], second['id'])
             self.assertEqual((root / first['archive_path']).read_bytes(), archive)
             self.assertEqual(original.read_bytes(), original_bytes)

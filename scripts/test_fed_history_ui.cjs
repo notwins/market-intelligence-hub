@@ -26,6 +26,14 @@ function setup(published=sample,status={status:'success',last_success:new Date()
  const original=JSON.stringify(workbook);api.chooseHistory('published');assert.equal(JSON.stringify(workbook),original);
  // The selected dates, rendered headings and numeric curves must use one valid date pair.
  const live=setup(JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../site/data/history-fed.json'))));
+ await live._test.loadHistory();live._test.chooseHistory('published');live.applyRoute('history','fx');
+ for(const pair of ['SGD/JPY','AUD/SGD','SGD/MYR']){
+  live._test.getState().fxA=pair;live._test.getState().fxB='';
+  const rendered=live.historyView();
+  assert.ok(rendered.includes(pair+' · FX history'));
+  assert.ok(rendered.includes('Derived cross: '+pair));
+  assert.doesNotMatch(rendered,/CHF\/SGD is a derived cross/);
+ }
  await live._test.loadHistory();const state=live._test.getState();state.curveB='2026-09-01';
  live._test.chooseHistory('workbook');live.applyRoute('history','curves');
  let html=live.historyView();

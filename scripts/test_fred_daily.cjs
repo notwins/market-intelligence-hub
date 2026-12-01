@@ -14,6 +14,12 @@ for(const s of daily.series){
  for(const d of s.missing_periods)assert.ok(!ap.has(d)||!bp.has(d));
 }
 const data={fed:read('history-fed.json'),uploaded:read('history-v3.json'),fredDaily:daily,ust:{tenors:[{label:'10Y'}]},ustRows:[{date:'2020-01-02',values:[1]}]},rows=M.buildRows(data);
+const monthlyRows=M.buildRows({...data,fredDaily:null});
+for(const id of ['SGD/JPY','AUD/SGD','SGD/MYR']){
+ assert.equal(monthlyRows.filter(r=>r.id===id).length,1);
+ assert.equal(monthlyRows.find(r=>r.id===id).frequency,'monthly');
+}
+assert.match(monthlyRows.find(r=>r.id==='AUD/SGD').basis,/Product of monthly averages/);
 for(const id of ['USD/SGD','CHF/SGD','USD/CHF','USD/JPY','SGD/JPY','AUD/SGD','SGD/MYR']){
  const r=rows.find(r=>r.id===id);assert.equal(rows.filter(r=>r.id===id).length,1);assert.equal(r.frequency,'daily');
  for(const group of ['days','weeks','months','years'])assert.ok(Number.isFinite(M.comparison(r,group,1).absolute),id+' '+group);
