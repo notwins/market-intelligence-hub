@@ -9,8 +9,10 @@
   const ai = '#6D28D9', lavender = '#F5F3FF', strike = '#7652A3', ko = '#497C31';
   const loss = '#A03543', line = '#D3DFE6', pale = '#F2F6FA';
   const pricingChartTop = 85, nvdaPricingShift = 6, nvdaTableHeaderHeight = 9;
-  const nvdaTableBottom = 273, nvdaTableTitleSpace = 16, nvdaChartWidth = 113;
+  const nvdaTableBottom = 273, nvdaChartWidth = 113, nvdaExitTableOffset = 11;
+  const nvdaTableTitleSpace = 14 + nvdaExitTableOffset;
   const nvdaRowHeight = row => row[0].lines.length>1 ? 6.4 : 4.05;
+  const nvdaExitOmittedColumns = [1, 5];
   const cents = value => Math.round((value + Number.EPSILON * Math.abs(value)) * 100);
   function number(value,digits) {
     const result=figures.number(value,digits);
@@ -112,8 +114,9 @@
     pb: ['#744B1C', '#FDF3E3']
   };
 
-  function captureTable(body, definitions) {
-    const shown = cell => !cell.hidden && !cell.classList.contains('beta-column-hidden');
+  function captureTable(body, definitions, omittedColumns = []) {
+    const shown = cell => !cell.hidden && !cell.classList.contains('beta-column-hidden') &&
+      !omittedColumns.includes(cell.cellIndex);
     const table = body.closest('table');
     const columns = Array.from(table.tHead.rows[0].cells).flatMap((cell, index) => {
       if (!shown(cell)) return [];
@@ -126,7 +129,8 @@
       const value = Number.isFinite(amount) ? scenarioCash(amount, heat?.startsWith('gain'))
         : cell.textContent.trim().replace(/[\u2010-\u2015\u2212]/g,'-');
       return {
-        lines:index===0 && row.hasAttribute('data-exit-reference') ? value.split(' · ') : [value],
+        lines:index===0 && !omittedColumns.length && row.hasAttribute('data-exit-reference')
+          ? value.split(' · ') : [value],
         refund:cell.classList.contains('refund-cell'),
         heat
       };
@@ -142,7 +146,9 @@
     const svg = frame.querySelector('#overviewPlot svg');
     if (!svg) throw Error('The scenario chart is loading. Please try again.');
     const ledger = captureTable(document.getElementById('overviewRows'),ledgerColumns);
-    const sensitivity = captureTable(document.getElementById('saleRange'),sensitivityColumns);
+    const sensitivity = captureTable(document.getElementById('saleRange'),sensitivityColumns,
+      symbol==='NVDA' ? nvdaExitOmittedColumns : []);
+    const exitShares = symbol==='NVDA' ? window.AccumulatorMonthlyCash.getOverview().salePlan.remainingShares : null;
     const layout = symbol==='NVDA' ? fitNvdaScenarioChart(ledger,sensitivity) : null;
     const chart = captureScenarioChart(frame, svg, layout);
     const legend = symbol==='NVDA' ? [] : Array.from(document.querySelectorAll('#overview .legend span:not([hidden])'), item => {
@@ -156,7 +162,7 @@
     const contents = id => document.getElementById(id).textContent.trim();
     return {
       chart, layout, legend, historyNote:symbol==='NVDA' ? '' : contents('overviewHistoryNote'),
-      ledger, sensitivity,
+      ledger, sensitivity, exitShares,
       outcome:['overview-total-shares','overview-cash-refunded','overview-exit-value','overview-pnl'].map(contents)
     };
   }
@@ -299,7 +305,7 @@
     }
 
     const headerHeight=nvdaScenario?nvdaTableHeaderHeight:7.3;
-    const tableHeadingSize = 7.2, tableBodySize = 7.6, cellPadding = nvdaScenario?1.8:3;
+    const tableHeadingSize = 7.8, tableBodySize = 8.4, cellPadding = nvdaScenario?1.8:3;
     const rowHeight = nvdaScenario?row=>nvdaRowHeight(row)-scenario.layout.rowReduction:()=>3.65;
     const tableHeight = table => headerHeight + table.rows.reduce((sum,row) => sum+rowHeight(row),0);
     function scenarioTableType(size, bold, color) {
@@ -415,6 +421,29 @@
       }
     }
 
+    function nvdaExitHeading(y, exitShares) {
+      const fittingLabel = (value,x,baseline,size,color,width) => {
+        scenarioTableType(size,true,color);
+        const measured=doc.getTextWidth(value);
+        if (measured>width) doc.setFontSize(size*width/measured);
+        doc.text(value,x,baseline);
+      };
+      const shares=fmt.shares(exitShares)+' '+(exitShares===1?'share':'shares');
+      const question=exitShares>0 ? 'What if you sell your '+shares+' at a different price at exit?'
+        : 'You have 0 shares left to sell at exit';
+      const cost=fmt.shares(sim.exit.shares)+' shares bought × '+fmt.price(sim.strike)+' strike = USD '+scenarioCash(sim.exit.spent).slice(1);
+      const refund='USD '+scenarioCash(sim.exit.refunded).slice(1);
+      fill(15,y-4.4,1.1,5.1,ai);
+      fittingLabel(question,18.1,y,13.4,ai,176.9);
+      fill(15,y+2,180,7.6,lavender);
+      fittingLabel('COST',18,y+7,8.2,strike,13);
+      fittingLabel(cost,31,y+7,8.7,navy,84);
+      rule(117,y+3.5,117,y+8,'#D8CAEB');
+      fittingLabel('REFUNDED',120,y+7,8.2,strike,19);
+      fittingLabel(refund,139,y+7,8.7,navy,23);
+      text('K = thousands · M = millions',192,y+7,6.9,muted,false,'right',29);
+    }
+
     function scenarioPricing() {
       const scenarioPrice=nvdaScenario?fmt.money:price;
       const {image,legend,historyNote,ledger,sensitivity,outcome:[shares,refund,value,pnl]}=scenario;
@@ -487,9 +516,9 @@
       let y=nvdaScenario?chartTop+chartHeight+6:keyY+10;
       text('Monthly share ledger (USD)',15,y,11,navy,true);
       y=scenarioTable(y+2,ledger,widths[0],scale)+6;
-      text('What if you sell at a different price at exit? (USD)',15,y,11,navy,true);
-      if(nvdaScenario) text('K = thousands · M = millions',195,y,8,muted,false,'right');
-      y=scenarioTable(y+2,sensitivity,widths[1],scale);
+      if (nvdaScenario) nvdaExitHeading(y,scenario.exitShares);
+      else text('What if you sell at a different price at exit? (USD)',15,y,11,navy,true);
+      y=scenarioTable(y+(nvdaScenario?nvdaExitTableOffset:2),sensitivity,widths[1],scale);
       if (!nvdaScenario) {
         const early=window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
         const atReference=(cents(spot)-cents(sim.strike))*scheduledShares/100;
