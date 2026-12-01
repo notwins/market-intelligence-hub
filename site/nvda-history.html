@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="nvda-peer-lab.css?v=4">
 <link rel="stylesheet" href="company-logos.css?v=1">
 <link rel="stylesheet" href="nvda-investment-alternatives.css?v=20261201.context">
-<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261201.context2">
+<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261201.groups">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261201.filings">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
@@ -22,9 +22,9 @@
 <script defer src="nvda-logo-ranking.js?v=3"></script>
 <script defer src="nvda-peer-lab.js?v=20261129.pdf"></script>
 <script defer src="nvda-investment-alternatives.js?v=20261201.context"></script>
-<script defer src="nvda-inline-peer-research.js?v=20261201.context2"></script>
+<script defer src="nvda-inline-peer-research.js?v=20261201.groups"></script>
 <script defer src="nvda-peer-pairs.js?v=20261201.2"></script>
-<script type="module" src="nvda-peer-research.js?v=5"></script>
+<script type="module" src="nvda-peer-research.js?v=6"></script>
 <script defer src="nvda-full-print.js?v=20261201.filings"></script>
 <script defer src="nvda-pdf-download.js?v=2"></script>
 <script defer src="nvda-statement-print.js?v=8"></script>
@@ -90,7 +90,7 @@
     </div>
   </form>
 </dialog>
-<nav class="nv-jump" aria-label="NVIDIA sections"><div class="nv-shell"><a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#statement-comparisons">Statement comparison</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#credit">Credit</a><a href="#investment-alternatives">Why NVIDIA?</a><a href="#comparison-lab">Full comparison</a><a href="#price-simulator">Price simulator</a><a href="#related-research">My thoughts</a><a href="#sources">Sources &amp; terms</a></div></nav>
+<nav class="nv-jump" aria-label="NVIDIA sections"><div class="nv-shell"><a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#statement-comparisons">Statement comparison</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#credit">Credit</a><a href="#investment-alternatives">Why NVIDIA?</a><a href="#comparison-lab">Full comparison</a><a href="#price-simulator">Price simulator</a><a href="#related-research">My thoughts</a><a href="#sources">Sources</a></div></nav>
 <div class="nv-shell nv-status" id="nv-status" role="status" hidden><span></span><button type="button" id="nv-retry" hidden>Retry</button></div>
 <section class="nv-section nv-shell nv-summary" id="nv-quarter-summary" aria-label="Latest NVIDIA results">
   <div class="nv-section-head nv-reveal">
@@ -519,15 +519,16 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-1" aria-labelledby="nv-peer-group-1-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 01</p>
-      <h4 id="nv-peer-group-1-title">Direct chip competitors</h4>
-      <p class="nv-alt-tickers">NVDA · AMD · INTC</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="1">Compare companies in this group</a></p>
-      <p>GPU accelerators, CPUs, market-share gains, margins and foundry capital intensity.</p>
-      <p class="nv-alt-links"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-direct-chip-competitors-2026-11-30-r2/index.html">Read Group 1 report</a></p>
-      <p class="nv-alt-links"><a href="#statement-comparisons">Three financial statements</a><a href="#comparison-lab">Historical peer lab</a><a href="#price-simulator">Valuation simulator</a></p>
-      <p class="nv-alt-links"><a href="data/historical-statements/nvda.json">NVDA filing data</a><a href="data/historical-statements/amd.json">AMD filing data</a><a href="data/historical-statements/intc.json">INTC filing data</a></p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 01</span></p>
+      <h4 class="nv-peer-group-title" id="nv-peer-group-1-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-direct-chip-competitors-2026-11-30-r2/index.html">Direct chip competitors <span aria-hidden="true">↗</span></a></h4>
+      <p class="nv-peer-group-subtitle">GPU and CPU competition, market share and the cost of building chips.</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><a href="data/historical-statements/nvda.json" aria-label="NVIDIA filing data" title="NVIDIA filing data">NVIDIA <span aria-hidden="true">↗</span></a></li>
+        <li data-peer-ticker="AMD"><a href="data/historical-statements/amd.json" aria-label="AMD filing data" title="AMD filing data">AMD <span aria-hidden="true">↗</span></a></li>
+        <li data-peer-ticker="INTC"><a href="data/historical-statements/intc.json" aria-label="Intel filing data" title="Intel filing data">Intel <span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="1">Compare companies</a><a href="#statement-comparisons">Financial statements</a><a href="#comparison-lab">Historical peer lab</a><a href="#price-simulator">Valuation simulator</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-1-cards" data-nv-alt-rail aria-label="Direct chip competitors research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-direct-chip-competitors-2026-11-30-r2/index.html#why-amd">Why not AMD?</a></h5></article>
@@ -543,17 +544,18 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-2" aria-labelledby="nvda-peer-group-2-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 02</p>
-      <h4 id="nvda-peer-group-2-title">Custom AI silicon</h4>
-      <p class="nv-alt-tickers">NVDA · AVGO · MRVL · GOOGL</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="2">Compare companies in this group</a></p>
-      <p>Compare NVIDIA’s flexible AI chips with custom chips, and see who earns profit, keeps cash and bears the funding risk.</p>
-      <p class="nv-alt-basis">10 research sections · 13 charts and diagrams · exact filing data · share-price scenarios.</p>
-      <p class="nv-alt-links"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01/index.html">Open merged visual report · 13 charts and diagrams</a><a href="data/historical-statements/nvda.json">NVDA</a><a href="data/historical-statements/avgo.json">AVGO</a><a href="data/historical-statements/mrvl.json">MRVL</a><a href="data/historical-statements/googl.json">GOOGL</a></p>
-      <p class="nv-alt-links"><a href="#nvda-peer-group-2">Browse the ten Group 02 research cards</a></p>
-      <p class="nv-alt-links"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01/index.html#methodology">View source data and definitions</a></p>
-      <p class="nv-muted nv-alt-period">NVIDIA (NVDA) · Broadcom (AVGO) · Marvell (MRVL) · Alphabet (GOOGL)</p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 02</span></p>
+      <h4 class="nv-peer-group-title" id="nvda-peer-group-2-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01/index.html">Custom AI silicon <span aria-hidden="true">↗</span></a></h4>
+      <p class="nv-peer-group-subtitle">Flexible GPUs versus custom chips. Follow the profit, cash flow and funding risk.</p>
+      <p class="nv-peer-group-meta">13 charts and diagrams · exact filing data · share-price scenarios</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><a href="data/historical-statements/nvda.json" aria-label="NVIDIA filing data" title="NVIDIA filing data">NVIDIA <span aria-hidden="true">↗</span></a></li>
+        <li data-peer-ticker="AVGO"><a href="data/historical-statements/avgo.json" aria-label="Broadcom filing data" title="Broadcom filing data">Broadcom <span aria-hidden="true">↗</span></a></li>
+        <li data-peer-ticker="MRVL"><a href="data/historical-statements/mrvl.json" aria-label="Marvell filing data" title="Marvell filing data">Marvell <span aria-hidden="true">↗</span></a></li>
+        <li data-peer-ticker="GOOGL"><a href="data/historical-statements/googl.json" aria-label="Alphabet filing data" title="Alphabet filing data">Alphabet <span aria-hidden="true">↗</span></a></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="2">Compare companies</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01/index.html#methodology">Source data and definitions</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-2" data-nv-alt-rail aria-label="Custom AI silicon research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01/index.html#card-1">Revenue and market position</a></h5><p>See how each company earns money from AI. Alphabet’s sales also include advertising and cloud services, so total company revenue is not chip market share.</p></article>
@@ -569,14 +571,17 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-3" aria-labelledby="nvda-peer-group-3-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 03</p>
-      <h4 id="nvda-peer-group-3-title">Semiconductor manufacturing</h4>
-      <p class="nv-alt-tickers">NVDA · TSM · ASML · AMAT</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="3">Compare companies in this group</a></p>
-      <p>NVIDIA keeps the highest operating margin. Compare TSMC’s foundry economics with ASML’s lithography and Applied Materials’ process equipment.</p>
-      <p class="nv-alt-links"><a href="#nvda-peer-group-3">Ten Group 3 research cards</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-3-manufacturing-2026-11-30/index.html">Read the full Group 3 report</a></p>
-      <p class="nv-muted">NVIDIA · TSMC · ASML · Applied Materials</p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 03</span></p>
+      <h4 class="nv-peer-group-title" id="nvda-peer-group-3-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-3-manufacturing-2026-11-30/index.html">Semiconductor manufacturing <span aria-hidden="true">↗</span></a></h4>
+      <p class="nv-peer-group-subtitle">Foundries, lithography and process equipment. Compare margins and the capital each business needs.</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><span>NVIDIA</span></li>
+        <li data-peer-ticker="TSM"><span>TSMC</span></li>
+        <li data-peer-ticker="ASML"><span>ASML</span></li>
+        <li data-peer-ticker="AMAT"><span>Applied Materials</span></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="3">Compare companies</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-3" data-nv-alt-rail aria-label="Semiconductor manufacturing research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-3-manufacturing-2026-11-30/index.html#score">Growth and margins</a></h5><p>See which company grew faster and kept more operating profit from every 100 of sales.</p></article>
@@ -592,15 +597,17 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-4" aria-labelledby="nvda-peer-group-4-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 04</p>
-      <h4 id="nvda-peer-group-4-title">AI memory and HBM</h4>
-      <p class="nv-alt-tickers">NVDA · MU · SK hynix · Samsung Electronics</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="4">Compare companies in this group</a></p>
-      <p>Memory demand, HBM supply constraints and cyclicality.</p>
-      <p class="nv-alt-links"><a href="#nvda-peer-group-4">Open the ten AI memory and HBM comparisons</a></p>
-      <p class="nv-alt-links"><a href="nvda-peer-group-04-hbm.html">Interactive history and valuation</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-ai-memory-hbm-2026-11-30-r2/index.html">Full report and filing comparisons</a></p>
-      <p class="nv-muted nv-alt-period">NVIDIA (NVDA) · Micron (MU) · SK hynix (000660.KS) · Samsung Electronics (005930.KS)</p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 04</span></p>
+      <h4 class="nv-peer-group-title" id="nvda-peer-group-4-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-ai-memory-hbm-2026-11-30-r2/index.html">AI memory and HBM <span aria-hidden="true">↗</span></a></h4>
+      <p class="nv-peer-group-subtitle">HBM demand, supply constraints and the memory cycle.</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><span>NVIDIA</span></li>
+        <li data-peer-ticker="MU"><span>Micron</span></li>
+        <li data-peer-ticker="SK hynix"><span>SK hynix</span></li>
+        <li data-peer-ticker="Samsung Electronics"><span>Samsung</span></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="4">Compare companies</a><a href="nvda-peer-group-04-hbm.html">Interactive history and valuation</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-4" data-nv-alt-rail aria-label="AI memory and HBM research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="nvda-peer-group-04-hbm.html#card1">Revenue and HBM market share</a></h5><p>Historical revenue, growth and HBM supplier revenue shares; NVIDIA is excluded from the HBM denominator.</p></article>
@@ -616,15 +623,17 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-5" aria-labelledby="nvda-peer-group-5-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 05</p>
-      <h4 id="nvda-peer-group-5-title">AI networking</h4>
-      <p class="nv-alt-tickers">NVDA · ANET · AVGO · MRVL</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="5">Compare companies in this group</a></p>
-      <p>Who keeps the profit and cash from AI networking? Compare all three financial statements, financing risks and the price you pay.</p>
-      <p class="nv-alt-links"><a href="#nvda-peer-group-5">Open the ten AI networking cards</a></p>
-      <p class="nv-alt-links"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-5-ai-networking-2026-11-30-r2/index.html">Open the revised visual report and price calculator</a></p>
-      <p class="nv-muted nv-alt-period">NVIDIA (NVDA) · Arista Networks (ANET) · Broadcom (AVGO) · Marvell Technology (MRVL)</p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 05</span></p>
+      <h4 class="nv-peer-group-title" id="nvda-peer-group-5-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-5-ai-networking-2026-11-30-r2/index.html">AI networking <span aria-hidden="true">↗</span></a></h4>
+      <p class="nv-peer-group-subtitle">Who keeps the profit and cash from building AI networks?</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><span>NVIDIA</span></li>
+        <li data-peer-ticker="ANET"><span>Arista Networks</span></li>
+        <li data-peer-ticker="AVGO"><span>Broadcom</span></li>
+        <li data-peer-ticker="MRVL"><span>Marvell</span></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="5">Compare companies</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-5" data-nv-alt-rail aria-label="AI networking research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-5-ai-networking-2026-11-30-r2/index.html#business-map">Who gets paid for the AI network?</a></h5><p>NVIDIA sells the integrated system. The peers earn revenue at different layers of the same build.</p></article>
@@ -640,13 +649,19 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-6" aria-labelledby="nv-peer-group-6-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 06 · 1 December 2026</p>
-      <h4 id="nv-peer-group-6-title">Hyperscalers and AI monetisation</h4>
-      <p class="nv-alt-tickers">NVDA · MSFT · GOOGL · AMZN · META</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="6">Compare companies in this group</a></p>
-      <p>Who keeps the cash from AI? Explore five years and 20 quarters of financial-statement charts, compare ratios at the latest daily closing price or your own price, and review financing links and country risks across ten peer comparisons.</p>
-      <p class="nv-alt-links"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-6-2026-12-01/index.html">Open the full Group 6 report</a></p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 06</span> <time datetime="2026-12-01">1 Dec 2026</time></p>
+      <h4 class="nv-peer-group-title" id="nv-peer-group-6-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-6-2026-12-01/index.html">Hyperscalers and AI monetisation <span aria-hidden="true">↗</span></a></h4>
+      <p class="nv-peer-group-subtitle">Who keeps the cash from AI infrastructure and cloud services?</p>
+      <p class="nv-peer-group-meta">Five years and 20 quarters of financial statements</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><span>NVIDIA</span></li>
+        <li data-peer-ticker="MSFT"><span>Microsoft</span></li>
+        <li data-peer-ticker="GOOGL"><span>Alphabet</span></li>
+        <li data-peer-ticker="AMZN"><span>Amazon</span></li>
+        <li data-peer-ticker="META"><span>Meta</span></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="6">Compare companies</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-6-cards" data-nv-alt-rail aria-label="Hyperscalers and AI monetisation research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-6-2026-12-01/index.html#nvda-msft">NVDA vs MSFT</a></h5></article>
@@ -662,13 +677,17 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-7" aria-labelledby="nv-peer-group-7-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 07 · 1 Dec 2026</p>
-      <h4 id="nv-peer-group-7-title">AI servers and hardware</h4>
-      <p class="nv-alt-tickers">NVDA · DELL · HPE · SMCI</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="7">Compare companies in this group</a></p>
-      <p>Charts and diagrams explain 10-year financial history, cash conversion, backlog and customer-funding risks.</p>
-      <p class="nv-alt-links"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-7-2026-12-01/index.html">Read the full Group 7 visual review</a></p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 07</span> <time datetime="2026-12-01">1 Dec 2026</time></p>
+      <h4 class="nv-peer-group-title" id="nv-peer-group-7-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-7-2026-12-01/index.html">AI servers and hardware <span aria-hidden="true">↗</span></a></h4>
+      <p class="nv-peer-group-subtitle">A decade of server sales, margins, cash conversion and customer funding risk.</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><span>NVIDIA</span></li>
+        <li data-peer-ticker="DELL"><span>Dell</span></li>
+        <li data-peer-ticker="HPE"><span>HPE</span></li>
+        <li data-peer-ticker="SMCI"><span>Supermicro</span></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="7">Compare companies</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-7-cards" data-nv-alt-rail aria-label="AI servers and hardware research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-7-2026-12-01/index.html#01-financials">Financial scoreboard</a></h5></article>
@@ -684,14 +703,17 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-8" aria-labelledby="nvda-peer-group-8-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 08</p>
-      <h4 id="nvda-peer-group-8-title">AI cloud and circular financing</h4>
-      <p class="nv-alt-tickers">NVDA · ORCL · CRWV · NBIS</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="8">Compare companies in this group</a></p>
-      <p>Explore ten visual cards covering historical financial statements, cash after capex, debt, country risk and the financing links behind AI demand. Test all four share prices in the valuation lab.</p>
-      <p class="nv-alt-links"><a href="#nvda-peer-group-8">Ten Group 8 research cards</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-8-2026-11-30-r3/index.html">Read the full Group 8 report</a></p>
-      <p class="nv-muted">NVIDIA · Oracle · CoreWeave · Nebius. Reviewed 1 December 2026. Each peer comparison includes ten reasons NVIDIA may be preferable and five reasons the peer could be better.</p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 08</span> <time datetime="2026-12-01">1 Dec 2026</time></p>
+      <h4 class="nv-peer-group-title" id="nvda-peer-group-8-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-8-2026-11-30-r3/index.html">AI cloud and circular financing <span aria-hidden="true">↗</span></a></h4>
+      <p class="nv-peer-group-subtitle">How debt, capital spending and customer financing shape cash flow at AI cloud providers.</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><span>NVIDIA</span></li>
+        <li data-peer-ticker="ORCL"><span>Oracle</span></li>
+        <li data-peer-ticker="CRWV"><span>CoreWeave</span></li>
+        <li data-peer-ticker="NBIS"><span>Nebius</span></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="8">Compare companies</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-8" data-nv-alt-rail aria-label="AI cloud and circular financing research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-8-2026-11-30-r3/index.html#financials">Revenue and margins</a></h5><p>Explore annual and quarterly charts across the income statement, cash flow and balance sheet, with original filing links.</p></article>
@@ -707,18 +729,19 @@
     </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-9" aria-labelledby="nv-peer-group-9-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 09</p>
-      <h4 id="nv-peer-group-9-title">Edge AI and chip architecture</h4>
-      <p class="nv-alt-tickers">NVDA · ARM · QCOM · AAPL</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="9">Compare companies in this group</a></p>
-      <p>On-device inference, architecture licensing and edge economics.</p>
-      <p class="nv-alt-links"><a href="#nv-peer-reports-group-9">Open Group 9 research</a></p>
-      <p class="nv-alt-links"><a href="#nv-peer-report-directory">All peer groups</a></p>
-      <p class="nv-muted nv-alt-period">NVIDIA, Arm, Qualcomm and Apple · 30 November 2026</p>
-      <p class="nv-alt-links"><a href="#g9-visual-overview">Open the Group 9 charts and price simulator</a></p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 09</span> <time datetime="2026-11-30">30 Nov 2026</time></p>
+      <h4 class="nv-peer-group-title" id="nv-peer-group-9-title"><a href="#g9-visual-overview">Edge AI and chip architecture <span aria-hidden="true">↓</span></a></h4>
+      <p class="nv-peer-group-subtitle">On-device inference, architecture licensing and the economics of edge computing.</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><span>NVIDIA</span></li>
+        <li data-peer-ticker="ARM"><span>Arm</span></li>
+        <li data-peer-ticker="QCOM"><span>Qualcomm</span></li>
+        <li data-peer-ticker="AAPL"><span>Apple</span></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="9">Compare companies</a></p>
     </header>
-<div id="g9-full-reports" class="g9-full-title"><h4>Ten full research reports</h4></div>
+<div id="g9-full-reports"></div>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nv-peer-reports-group-9" dir="rtl" data-nv-alt-rail aria-label="Edge AI and chip architecture research cards" tabindex="0">
       <article class="nv-alt-card">
 <div class="nv-alt-card-head"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-where-the-profit-lands-2026-11-30/index.html">Who gets paid when AI moves to the device?</a></h5></div>
@@ -763,7 +786,7 @@
     </div>
 <div id="g9-visual-overview" class="g9-overview">
 <header class="g9-intro"><div><p class="g9-overline">PEER GROUP 09 · VISUAL BRIEF</p><h4>Which company gets paid when AI moves onto devices?</h4><p>One AI request can pay multiple businesses. NVIDIA sells computing systems, Arm licenses processor designs, Qualcomm sells chips and patents, Apple owns the customer experience. Compare what each keeps in profit and cash, then compare what the shares cost.</p></div><div class="g9-callout"><b>Bottom line</b><p>NVDA leads quarterly operating and free cash flow margins. ARM leads gross margin and current ratio. AAPL generated more annual operating cash. QCOM's lower headline P/E needs a tax-benefit check.</p></div></header>
-<nav class="g9-jumps" aria-label="Group 9 visual overview"><a href="#g9-business-model">Business model</a><a href="#g9-financials">Financials</a><a href="#g9-history">History</a><a href="#g9-risk">Risk &amp; demand</a><a href="#g9-valuation">Price simulator</a><a href="#g9-full-reports">10 full reports</a></nav>
+<nav class="g9-jumps" aria-label="Group 9 visual overview"><a href="#g9-business-model">Business model</a><a href="#g9-financials">Financials</a><a href="#g9-history">History</a><a href="#g9-risk">Risk &amp; demand</a><a href="#g9-valuation">Price simulator</a><a href="#g9-full-reports">Research cards</a></nav>
 <section id="g9-business-model"><h4>Four businesses, one AI ecosystem</h4><div class="g9-model"><div class="g9-role" style="--g9-company:#7355a5"><span>ARM · Designs</span><b>Licenses architecture; earns royalties</b><small>A design used across brands</small></div><div class="g9-role" style="--g9-company:#2f709e"><span>QCOM · Chips</span><b>Sells processors and connectivity; licenses patents</b><small>Handsets, cars and edge devices</small></div><div class="g9-role" style="--g9-company:#a26c35"><span>AAPL · Customer</span><b>Sells devices and services</b><small>Upgrades and retention</small></div><div class="g9-role" style="--g9-company:#32724f"><span>NVDA · Compute</span><b>Sells accelerators, networking and systems</b><small>Cloud, enterprise and local compute</small></div></div><p class="g9-note">Not a single linear supply chain: the companies can be customers, partners and competitors at the same time. <a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-where-the-profit-lands-2026-11-30/index.html">Read business model comparison ↗</a></p></section>
 <section id="g9-financials"><h4>Understand the latest financials in one minute</h4><p class="g9-note">Fiscal quarters ended NVDA 25 Oct 2026 · ARM 30 Sep 2026 · QCOM 27 Sep 2026 · AAPL 26 Sep 2026. Source amounts are USD millions; ratios shown to two decimals.</p><div class="g9-chartgrid"><figure class="g9-figure"><figcaption><span class="g9-overline">FIG 01</span><h4>Sales momentum</h4><p>Latest fiscal quarter · growth from same quarter last year</p></figcaption><div class="g9-growth"><div class="g9-barrow"><span>NVDA</span><div class="g9-diverge"><span style="left:12%;width:75.69004432281983%;background:#32724f"></span></div><b>+103.21%</b></div><div class="g9-barrow"><span>ARM</span><div class="g9-diverge"><span style="left:12%;width:19.900146842878122%;background:#7355a5"></span></div><b>+27.14%</b></div><div class="g9-barrow"><span>QCOM</span><div class="g9-diverge"><span style="left:5.8314108251996455%;width:6.1685891748003545%;background:#b45757"></span></div><b>-8.41%</b></div><div class="g9-barrow"><span>AAPL</span><div class="g9-diverge"><span style="left:12%;width:8.596087157366021%;background:#a26c35"></span></div><b>+11.72%</b></div></div><p class="g9-interpret">NVIDIA more than doubled sales. Qualcomm contracted. Faster growth is not a guarantee that the stock is cheaper.</p><p class="g9-source"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-where-the-profit-lands-2026-11-30/index.html">Research &amp; sources ↗</a></p></figure><figure class="g9-figure"><figcaption><span class="g9-overline">FIG 02</span><h4>Where every $100 of sales goes</h4><p>Operating profit, operating expenses and cost of sales</p></figcaption><div class="g9-stacks"><div class="g9-stackrow"><div class="g9-stacklabel"><b>NVDA</b><span></span></div><div class="g9-track g9-stacked"><span style="width:66.91757881288629%;background:#32724f" title="Operating profit: 66.92%"></span><span style="width:7.903732605918304%;background:#a8bac8" title="Other operating costs: 7.90%"></span><span style="width:25.178688581195402%;background:#d8dfdf" title="Cost of sales: 25.18%"></span></div><div class="g9-breakdown"><span><i style="--g9-swatch:#32724f"></i>Operating profit 66.92%</span><span><i style="--g9-swatch:#a8bac8"></i>Other operating costs 7.90%</span><span><i style="--g9-swatch:#d8dfdf"></i>Cost of sales 25.18%</span></div></div><div class="g9-stackrow"><div class="g9-stacklabel"><b>ARM</b><span></span></div><div class="g9-track g9-stacked"><span style="width:13.92931392931393%;background:#32724f" title="Operating profit: 13.93%"></span><span style="width:83.16008316008316%;background:#a8bac8" title="Other operating costs: 83.16%"></span><span style="width:2.9106029106029108%;background:#d8dfdf" title="Cost of sales: 2.91%"></span></div><div class="g9-breakdown"><span><i style="--g9-swatch:#32724f"></i>Operating profit 13.93%</span><span><i style="--g9-swatch:#a8bac8"></i>Other operating costs 83.16%</span><span><i style="--g9-swatch:#d8dfdf"></i>Cost of sales 2.91%</span></div></div><div class="g9-stackrow"><div class="g9-stacklabel"><b>QCOM</b><span></span></div><div class="g9-track g9-stacked"><span style="width:13.136988955628754%;background:#32724f" title="Operating profit: 13.14%"></span><span style="width:37.608990505715944%;background:#a8bac8" title="Other operating costs: 37.61%"></span><span style="width:49.2540205386553%;background:#d8dfdf" title="Cost of sales: 49.25%"></span></div><div class="g9-breakdown"><span><i style="--g9-swatch:#32724f"></i>Operating profit 13.14%</span><span><i style="--g9-swatch:#a8bac8"></i>Other operating costs 37.61%</span><span><i style="--g9-swatch:#d8dfdf"></i>Cost of sales 49.25%</span></div></div><div class="g9-stackrow"><div class="g9-stacklabel"><b>AAPL</b><span></span></div><div class="g9-track g9-stacked"><span style="width:31.125029481904658%;background:#32724f" title="Operating profit: 31.13%"></span><span style="width:16.762319068459167%;background:#a8bac8" title="Other operating costs: 16.76%"></span><span style="width:52.112651449636175%;background:#d8dfdf" title="Cost of sales: 52.11%"></span></div><div class="g9-breakdown"><span><i style="--g9-swatch:#32724f"></i>Operating profit 31.13%</span><span><i style="--g9-swatch:#a8bac8"></i>Other operating costs 16.76%</span><span><i style="--g9-swatch:#d8dfdf"></i>Cost of sales 52.11%</span></div></div></div><p class="g9-interpret">Arm has the highest gross margin, but R&amp;D and other operating expenses absorb much of it. NVIDIA retains the most operating profit.</p><p class="g9-source"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-nvidia-vs-arm-2026-11-30/index.html">Research &amp; sources ↗</a></p></figure><figure class="g9-figure"><figcaption><span class="g9-overline">FIG 03</span><h4>Cash left after investment</h4><p>Free cash flow as a share of quarterly sales</p></figcaption><div class="g9-bars"><div class="g9-barrow"><span>NVDA</span><div class="g9-track"><span style="width:37.836228030800044%;background:#32724f" title="FCF $43.831B = $48.253B OCF − $4.422B cash capex"></span></div><b>37.84%</b></div><div class="g9-barrow"><span>ARM</span><div class="g9-track"><span style="width:9.00900900900901%;background:#7355a5" title="FCF $0.130B = $0.207B OCF − $0.077B cash capex"></span></div><b>9.01%</b></div><div class="g9-barrow"><span>QCOM</span><div class="g9-track"><span style="width:17.67099399341213%;background:#2f709e" title="FCF $1.824B = $2.740B OCF − $0.916B cash capex"></span></div><b>17.67%</b></div><div class="g9-barrow"><span>AAPL</span><div class="g9-track"><span style="width:22.58881696760048%;background:#a26c35" title="FCF $25.859B = $28.101B OCF − $2.242B cash capex"></span></div><b>22.59%</b></div></div><p class="g9-interpret">NVIDIA retains the highest share as cash after cash capex. This matters more than headline earnings alone.</p><p class="g9-source"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-cash-flow-and-solvency-2026-11-30/index.html">Research &amp; sources ↗</a></p></figure><figure class="g9-figure"><figcaption><span class="g9-overline">FIG 04</span><h4>Who owns the assets?</h4><p>Recorded liabilities and equity · share of total assets</p></figcaption><div class="g9-stacks"><div class="g9-stackrow"><div class="g9-stacklabel"><b>NVDA</b><span>Assets $372.188B</span></div><div class="g9-track g9-stacked"><span style="width:28.351800702870587%;background:#b98b62" title="Liabilities: 28.35%"></span><span style="width:71.64819929712941%;background:#548873" title="Equity: 71.65%"></span></div><div class="g9-breakdown"><span><i style="--g9-swatch:#b98b62"></i>Liabilities 28.35%</span><span><i style="--g9-swatch:#548873"></i>Equity 71.65%</span></div></div><div class="g9-stackrow"><div class="g9-stacklabel"><b>ARM</b><span>Assets $11.414B</span></div><div class="g9-track g9-stacked"><span style="width:20.37848256527072%;background:#b98b62" title="Liabilities: 20.38%"></span><span style="width:79.62151743472928%;background:#548873" title="Equity: 79.62%"></span></div><div class="g9-breakdown"><span><i style="--g9-swatch:#b98b62"></i>Liabilities 20.38%</span><span><i style="--g9-swatch:#548873"></i>Equity 79.62%</span></div></div><div class="g9-stackrow"><div class="g9-stacklabel"><b>QCOM</b><span>Assets $60.829B</span></div><div class="g9-track g9-stacked"><span style="width:50.02219336171891%;background:#b98b62" title="Liabilities: 50.02%"></span><span style="width:49.97780663828108%;background:#548873" title="Equity: 49.98%"></span></div><div class="g9-breakdown"><span><i style="--g9-swatch:#b98b62"></i>Liabilities 50.02%</span><span><i style="--g9-swatch:#548873"></i>Equity 49.98%</span></div></div><div class="g9-stackrow"><div class="g9-stacklabel"><b>AAPL</b><span>Assets $404.548B</span></div><div class="g9-track g9-stacked"><span style="width:72.29179232130674%;background:#b98b62" title="Liabilities: 72.29%"></span><span style="width:27.70820767869326%;background:#548873" title="Equity: 27.71%"></span></div><div class="g9-breakdown"><span><i style="--g9-swatch:#b98b62"></i>Liabilities 72.29%</span><span><i style="--g9-swatch:#548873"></i>Equity 27.71%</span></div></div></div><p class="g9-interpret">Arm has lower recorded leverage. NVIDIA&#39;s guarantees require a separate analysis; they are not included in this bar.</p><p class="g9-source"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-group-09-cash-flow-and-solvency-2026-11-30/index.html">Research &amp; sources ↗</a></p></figure></div>
 <div class="g9-scroll"><table><caption>Exact filing-derived snapshot · USD millions, except ratios</caption><thead><tr><th>Issuer</th><th>Revenue</th><th>Op. income</th><th>Operating cash</th><th>Cash capex</th><th>FCF</th><th>Assets</th><th>Liabilities</th><th>Current ratio</th></tr></thead><tbody><tr><th>NVDA</th><td>115,844</td><td>77,520</td><td>48,253</td><td>4,422</td><td>43,831</td><td>372,188</td><td>105,522</td><td>4.08×</td></tr><tr><th>ARM</th><td>1,443</td><td>201</td><td>207</td><td>77</td><td>130</td><td>11,414</td><td>2,326</td><td>6.35×</td></tr><tr><th>QCOM</th><td>10,322</td><td>1,356</td><td>2,740</td><td>916</td><td>1,824</td><td>60,829</td><td>30,428</td><td>1.86×</td></tr><tr><th>AAPL</th><td>114,477</td><td>35,631</td><td>28,101</td><td>2,242</td><td>25,859</td><td>404,548</td><td>292,455</td><td>1.02×</td></tr></tbody></table></div></section>
@@ -773,15 +796,18 @@
 </div>
   </section>
   <section class="nv-alt-band nv-alt-group" id="nv-peer-report-group-10" aria-labelledby="nv-peer-group-10-title">
-    <header class="nv-alt-band-head">
-      <p class="nv-label">Group 10</p>
-      <h4 id="nv-peer-group-10-title">AI software and applications</h4>
-      <p class="nv-alt-tickers">NVDA · PLTR · NOW · CRM</p>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="10">Compare companies in this group</a></p>
-      <p>See how NVIDIA, Palantir, ServiceNow and Salesforce turn AI spending into sales, profit and cash.</p>
-      <p class="nv-alt-basis">Updated 1 December 2026 · 10 analyses · 19 charts and diagrams, with exact filing data.</p>
-      <p class="nv-alt-links"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html">Read the full Group 10 report</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#sources">Figures and source files</a></p>
-      <p class="nv-alt-links"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#history">Five-year and 20-quarter core trends</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#valuation">Annual EPS valuation scenarios with dated closing prices</a></p>
+    <header class="nv-alt-band-head nv-peer-group-head">
+      <p class="nv-peer-group-kicker"><span>Group 10</span> <time datetime="2026-12-01">1 Dec 2026</time></p>
+      <h4 class="nv-peer-group-title" id="nv-peer-group-10-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html">AI software and applications <span aria-hidden="true">↗</span></a></h4>
+      <p class="nv-peer-group-subtitle">How AI spending turns into sales, operating profit and cash flow.</p>
+      <p class="nv-peer-group-meta">19 charts and diagrams · exact filing data</p>
+      <ul class="nv-peer-company-list" aria-label="Companies">
+        <li data-peer-ticker="NVDA"><span>NVIDIA</span></li>
+        <li data-peer-ticker="PLTR"><span>Palantir</span></li>
+        <li data-peer-ticker="NOW"><span>ServiceNow</span></li>
+        <li data-peer-ticker="CRM"><span>Salesforce</span></li>
+      </ul>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="10">Compare companies</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#sources">Source files</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#history">Financial history</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#valuation">Valuation scenarios</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-10-cards" data-nv-alt-rail aria-label="AI software and applications research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#palantir">NVIDIA vs Palantir</a></h5></article>
@@ -893,19 +919,18 @@
   </section>
 </section>
 <section class="nv-section nv-shell nv-sources" id="sources">
-  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Data &amp; methodology</p><h2>Sources, terms and methodology</h2></div><p>Use the actual period end and publication date when comparing results. NVIDIA’s fiscal quarters can end in a different month from those of its peers.</p></div>
+  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Data &amp; methodology</p><h2>Sources and methodology</h2></div><p>Use the actual period end and publication date when comparing results. NVIDIA’s fiscal quarters can end in a different month from those of its peers.</p></div>
   <div class="nv-source-grid nv-reveal">
     <article><h3>Filings</h3><p>SEC filings and local equivalents. Some standalone quarters are derived from year-to-date statements. The October quarter uses the 17 November earnings exhibit.</p><a href="https://www.sec.gov/edgar/browse/?CIK=1045810&amp;owner=exclude">NVIDIA SEC filings ↗</a></article>
     <article><h3>Market history</h3><p>Exchange closes, cash distributions, filed share counts, FX and dated BOS snapshots. Trailing P/E requires positive earnings.</p><a href="stocks-beta2.html?ticker=NVDA+US">Stocks BETA 2 ↗</a></article>
     <article><h3>Currency &amp; timing</h3><p>USD comparison uses period-average FX for financial-statement flows and period-end FX for balance-sheet figures.</p><a href="stocks-beta3.html?ticker=NVDA+US">Stocks BETA 3 ↗</a></article>
   </div>
-  <div class="nv-methods" aria-label="Detailed calculations and disclosures">
+  <div class="nv-methods" aria-label="Detailed calculations">
     <details id="nv-pair-methods"><summary>Two-company comparison and display precision</summary>
       <p>Financial statements are full fiscal years with the filing date basis shown per issuer. Monetary totals are in each issuer’s reporting currency. Ratios use the exact unrounded values. A green lead label marks a higher margin or current ratio, or a lower liabilities-to-assets ratio. A lead describes that metric. Revenue, absolute cash flow and country shares have no performance ranking.</p>
       <p>Cash after capex equals operating cash flow less gross cash capital purchases. Sources may use different capex or cost classifications. For Nebius, operating figures and cash flows use continuing operations and its balance sheet is consolidated. A dash marks an unavailable value. Automatic formatting uses millions, billions or trillions and adapts decimal places to the displayed magnitude. The downloadable data preserve the source precision.</p>
       <p>Geography uses each issuer’s disclosed country or regional definitions. A regional residual stays intact. NVIDIA’s figures follow direct customer headquarters. Customer headquarters, shipping destination, factory location and end-user demand describe different exposures. The NVIDIA geography selector can show the October quarter independently of the annual financial comparison.</p>
     </details>
-    <details id="nv-embedded-notes"><summary>Research terms and disclosures</summary><div id="nv-embedded-disclosures"><p>Disclosures appear here as you browse the research cards. Each original report includes its full source notes.</p></div></details>
     <details>
       <summary>How to compare country exposure</summary>
       <p>Every company has country risk. Look at where its sales are assigned, where its factories or data centers sit, and which governments can restrict shipments or operations. NVIDIA estimates that 76% of FY2026 data center revenue from Taiwan-headquartered customers was attributable to end customers in the U.S. and Europe. NVIDIA still depends on Taiwanese manufacturing. TSMC’s sales exposure and the location of its plant and equipment tell different parts of the story. Regional aggregates are shown as filed. <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/R25.htm">NVIDIA geography and asset disclosure</a> · <a href="https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/tsm-20251231.htm#i23baf6a49bb94407ab303bcc047de7e5_742">TSMC noncurrent assets by geography</a></p>
@@ -1236,5 +1261,8 @@
     </li>
   </ol>
 </details>
+<section class="nv-shell nv-methods nv-research-disclosures" aria-label="Research disclosures">
+  <details id="nv-embedded-notes"><summary>Research terms and disclosures</summary><div id="nv-embedded-disclosures"><p>Disclosures appear here as you browse the research cards. Each original report includes its full source notes.</p></div></details>
+</section>
 </body>
 </html>
