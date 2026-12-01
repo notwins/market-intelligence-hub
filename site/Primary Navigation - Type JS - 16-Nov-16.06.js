@@ -93,6 +93,7 @@
   const gldAccumulatorBeta3 = ['GLD ETF Accumulator Beta 3', 'tools/gld-accumulator-beta3.html', {src:'tools/gld-accumulator-beta3-icon.svg'}];
   const xauCoupon = ['XAU fixed coupon note', 'tools/xau-fcn.html'];
   const toolShortcuts = [
+    ['PDF Merge', 'tools/pdf-merge/'],
     accumulatorBeta,
     ['NVDA History', nvidiaHistory[1]],
     gldAccumulatorBeta3,
@@ -350,6 +351,7 @@
     "research/cpf-life-after-55-2026-11-04/": "retire",
     "tools/cpf-life-ra.html": "calc",
     "tools/mortgage.html": "calc",
+    "tools/pdf-merge/": "folio",
     "v4.html#tools": "tools",
     "tag-map.html": "tags",
     "colour-templates-v3/": "palette",

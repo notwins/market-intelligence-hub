@@ -37,7 +37,8 @@ class SiteMapTests(unittest.TestCase):
         self.assertTrue(set(current) >= {'desk.html#'+part for part in ('daily','reading','archive')} | set(original) | {'v4.html#master', 'v4.html#history', 'v4.html#history/shares', 'v4.html#history/beta2-shares','v4.html#history/beta4-shares','fred/','fred/market-desk.html','fred/risk-observatory.html','fred/signal-review.html','fred/cross-market-replay.html','fred/data.html','historical-fred.html','fred-1.html','fred-2.html','fred-3.html'})
         self.assertIn('tools/gld-accumulator-beta.html', current)
         self.assertIn('tools/gld-accumulator-beta3.html', current)
-        self.assertEqual(len(current), 101)
+        self.assertIn('tools/pdf-merge/', current)
+        self.assertEqual(len(current), 102)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):

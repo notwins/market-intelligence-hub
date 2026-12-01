@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Preview, reorder and select individual PDF pages, then merge the pages you keep. Files stay on your device.">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PDF Merge · Market Intel</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="../../vendor/pdf-lib-1.17.1.min.js" defer></script>
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/><rect x="4" y="7" width="11" height="14" rx="2"/><path d="M7.5 12h4m-4 4h4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-inspect" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zm0 0v7h7M8 14h8m-8 3h6"/></symbol>
+    <symbol id="i-pages" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1"/><rect x="14" y="3" width="7" height="8" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></symbol>
+    <symbol id="i-before" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-after" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <div class="brand"><span class="brand-icon"><svg class="icon"><use href="#i-logo"/></svg></span>PDF Merge</div>
+      <a class="hub-return" href="../../v4.html#tools">Market Intel Tools</a>
+      <div class="privacy"><svg class="icon"><use href="#i-lock"/></svg>Files stay on your device</div>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <h1>Merge PDF files</h1>
+      <p>Drop in your PDFs, choose the pages to keep, and drag them into the order you want.</p>
+    </div>
+    <div class="layout">
+      <div class="workspace">
+        <section class="dropzone" id="dropzone" aria-label="Add PDF files">
+          <div class="paper-art" aria-hidden="true">
+            <div class="paper paper-back"></div>
+            <div class="paper paper-front"><span class="paper-fold"></span><span class="paper-type">PDF</span><span class="paper-line"></span><span class="paper-line paper-short"></span></div>
+            <div class="paper-add"><svg class="icon"><use href="#i-plus"/></svg></div>
+          </div>
+          <div class="drop-copy">
+            <h2>Drop PDFs here</h2>
+            <p>Or choose files from your device.</p>
+            <button type="button" id="browse" class="button add-button"><svg class="icon"><use href="#i-plus"/></svg><span id="browse-label">Choose PDFs</span></button>
+            <input id="input" type="file" accept=".pdf,application/pdf" multiple hidden>
+          </div>
+        </section>
+        <div id="errors" class="messages" hidden></div>
+        <section class="order-panel" aria-labelledby="order-heading">
+          <div class="order-header">
+            <div>
+              <h2 id="order-heading">Arrange your PDFs</h2>
+              <p id="order-hint">Add PDFs to see their order here.</p>
+            </div>
+            <div class="view-switch" role="group" aria-label="Arrange by">
+              <button type="button" id="files-tab" aria-pressed="false" class="view-button"><svg class="icon"><use href="#i-file"/></svg>Files</button>
+              <button type="button" id="pages-tab" aria-pressed="true" class="view-button"><svg class="icon"><use href="#i-pages"/></svg>Pages</button>
+            </div>
+          </div>
+          <div id="page-controls" class="page-controls" hidden>
+            <div class="select-controls" role="group" aria-label="Pages to keep">
+              <button type="button" id="keep-all" class="quiet-button">Keep all</button>
+              <button type="button" id="unselect-all" class="quiet-button">Unselect all</button>
+            </div>
+            <div class="zoom-control" role="group" aria-label="Page card zoom">
+              <button type="button" id="grid-out" class="icon-button" aria-label="Zoom out page cards"><svg class="icon"><use href="#i-minus"/></svg></button>
+              <output id="grid-zoom" aria-label="Page card zoom">100%</output>
+              <button type="button" id="grid-in" class="icon-button" aria-label="Zoom in page cards"><svg class="icon"><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+          <div id="empty" class="empty">Your PDFs will appear here.</div>
+          <ol class="order-list" id="order-list" aria-label="Output order" hidden></ol>
+        </section>
+      </div>
+      <aside class="output" aria-labelledby="output-heading">
+        <div class="output-header">
+          <span class="output-icon"><svg class="icon"><use href="#i-download"/></svg></span>
+          <h2 id="output-heading">Your merged PDF</h2>
+        </div>
+        <dl class="counts">
+          <div><dt>Files added</dt><dd id="file-count">0</dd></div>
+          <div><dt>Pages kept</dt><dd id="page-count">0</dd></div>
+        </dl>
+        <label for="filename">Output filename</label>
+        <div class="filename"><input type="text" id="filename" value="merged" maxlength="120" autocomplete="off" spellcheck="false"><span aria-hidden="true">.pdf</span></div>
+        <button type="button" id="merge" class="button merge-button" disabled><svg class="icon"><use href="#i-download"/></svg><span id="merge-label">Merge &amp; download</span></button>
+        <p id="output-hint" class="output-hint">Add a PDF to get started.</p>
+        <p id="feature-note" class="feature-note" hidden></p>
+      </aside>
+    </div>
+    <p class="file-note">Unlock password-protected PDFs before adding them.</p>
+  </main>
+  <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-heading">
+    <div class="preview-header">
+      <div class="preview-label">
+        <h2 id="preview-heading">Page preview</h2>
+        <p id="preview-source"></p>
+      </div>
+      <div class="zoom-control" role="group" aria-label="Preview zoom">
+        <button type="button" id="preview-out" class="icon-button" aria-label="Zoom out preview"><svg class="icon"><use href="#i-minus"/></svg></button>
+        <output id="preview-zoom" aria-label="Preview zoom">100%</output>
+        <button type="button" id="preview-in" class="icon-button" aria-label="Zoom in preview"><svg class="icon"><use href="#i-plus"/></svg></button>
+      </div>
+      <button type="button" id="close-preview" class="icon-button" aria-label="Close preview" autofocus><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="preview-body" class="preview-body" tabindex="0" aria-label="PDF page preview"></div>
+  </dialog>
+  <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
