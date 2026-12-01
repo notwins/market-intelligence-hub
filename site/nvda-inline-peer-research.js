@@ -48,33 +48,37 @@
   }
 
   function collectDisclosures(doc, { frame, source }) {
+    for (const footer of doc.querySelectorAll(".mih-legal-footer")) footer.setAttribute("data-nv-legal", "");
     const selectors = ".legal-footer, .disclaimer, .legal-notice, .investment-disclaimer, #disclaimer, [data-legal-footer], #mih-terms-glossary";
     const boilerplate = Array.from(doc.querySelectorAll("p")).filter(p =>
       /^(?:for (?:general )?informational purposes only|(?:this (?:report|research|analysis|material|article|page)|the (?:report|research)) [^.]{0,160}(?:not (?:constitute |provide |intended as )?(?:investment|financial) advice|for informational purposes only))/i.test(p.textContent.trim()));
     const glossaries = Array.from(doc.querySelectorAll("details > summary"))
       .filter(summary => /^(?:plain-english )?glossary$|^terms of use$/i.test(summary.textContent.trim()))
       .map(summary => summary.parentElement);
-    const paragraphs = [...new Set([...doc.querySelectorAll(selectors), ...glossaries, ...boilerplate])];
+    const statements = new Set([...doc.querySelectorAll(selectors), ...glossaries, ...boilerplate]);
     const text = [];
-    for (const statement of paragraphs) {
+    function add(value) {
+      const copy = value.trim().replace(/\s+/g, " ");
+      const key = copy.toLocaleLowerCase("en-US");
+      if (!copy || collectedNotes.has(key)) return;
+      collectedNotes.add(key);
+      text.push(copy);
+    }
+    for (const statement of statements) {
       if (statement.closest("[data-nv-legal]")) continue;
-      const copy = statement.textContent.trim().replace(/\s+/g, " ");
-      if (!copy) continue;
       statement.setAttribute("data-nv-legal", "");
-      if (!collectedNotes.has(copy)) {
-        collectedNotes.add(copy);
-        const definitions = [...statement.querySelectorAll("dt")];
-        if (definitions.length) {
-          text.push(...definitions.map(term => term.textContent.trim() + " · " + (term.nextElementSibling?.textContent.trim() || "")));
-        } else text.push(copy);
+      const definitions = [...statement.querySelectorAll("dt")];
+      const paragraphs = [...statement.querySelectorAll("p, li")].filter(item => !item.closest("dd"));
+      for (const term of definitions) {
+        add(term.textContent.trim() + " · " + (term.nextElementSibling?.textContent.trim() || ""));
       }
+      for (const paragraph of paragraphs) add(paragraph.textContent);
+      if (!definitions.length && !paragraphs.length) add(statement.textContent);
     }
     if (!text.length) return;
     if (notes.children.length === 1 && notes.firstChild.tagName === "P") notes.replaceChildren();
     const note = node("section");
     const reportLink = anchor(doc.title || frame.title, source.href);
-    reportLink.target = "_blank";
-    reportLink.rel = "noopener";
     const title = node("h3");
     title.append(reportLink);
     note.append(title, ...text.map(copy => node("p", copy)));
@@ -143,7 +147,7 @@
   }
 
   function mountFrame(state) {
-    const { frame, source, fragment, heading, content, status, track } = state;
+    const { frame, source, fragment, heading, summary, content, status, track } = state;
     const doc = frame.contentDocument;
     const target = fragment && doc?.getElementById(fragment);
     const selected = fragment ? target?.closest("section, figure, article") || target : doc?.querySelector("main");
@@ -177,8 +181,12 @@
     fonts.rel = "stylesheet";
     fonts.href = new URL("nvda-presentation.css?v=4", location.href).href;
     selected.classList.add("nv-embed-selected");
-    const reportTitle = selected.querySelector("h1");
-    if (reportTitle?.textContent.trim() === heading.textContent.trim()) reportTitle.classList.add("nv-embed-duplicate-title");
+    const normalizeTitle = title => title.trim().replace(/\s+/g, " ").replace(/[.!?]+$/, "").toLocaleLowerCase("en-US");
+    const reportTitle = selected.querySelector("h1, h2, h3, h4, h5");
+    if (reportTitle && normalizeTitle(reportTitle.textContent) === normalizeTitle(heading.textContent)) {
+      reportTitle.classList.add("nv-embed-duplicate-title");
+    }
+    if (summary) summary.hidden = true;
     for (let el = selected; el && el !== doc.documentElement; el = el.parentElement) el.classList.add("nv-embed-path");
     collectDisclosures(doc, state);
     doc.head.append(fonts, style);
@@ -255,7 +263,8 @@
       const content = node("div", "", "nv-inline-body");
       content.append(status);
       card.append(tools, content);
-      cards.set(card.id, { card, track, heading, source, fragment, status, content });
+      const summary = card.querySelector(":scope > p");
+      cards.set(card.id, { card, track, heading, summary, source, fragment, status, content });
     }
   }
 

@@ -43,6 +43,19 @@ const logoFiles = {
   GOOGL: 'GOOG', 'SK hynix': '000660.KS', 'Samsung Electronics': '005930.KS'
 };
 
+function companyLogo(ticker, alt = ticker) {
+  const mark = labelNode('span', 'mih-company-logo', '');
+  const img = document.createElement('img');
+  const directory = ticker === 'HPE' ? 'shares-beta3-logos' : 'company-logos';
+  img.src = new URL('assets/' + directory + '/' + (logoFiles[ticker] || ticker) + '.webp', hub);
+  img.alt = alt;
+  img.width = img.height = 64;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  mark.append(img);
+  return mark;
+}
+
 function companyLogos(companies, title = '') {
   const tickers = companies.split(' · ');
   const named = tickers.filter(ticker =>
@@ -51,19 +64,7 @@ function companyLogos(companies, title = '') {
   );
   const shown = named.length > 1 ? named : named.length === 1 && named[0] !== 'NVDA' ? ['NVDA', ...named] : tickers;
   const row = labelNode('span', 'mih-company-logos nv-peer-company-logos', '');
-  for (const ticker of shown) {
-    const mark = labelNode('span', 'mih-company-logo', '');
-    mark.title = ticker;
-    const img = document.createElement('img');
-    const directory = ticker === 'HPE' ? 'shares-beta3-logos' : 'company-logos';
-    img.src = new URL('assets/' + directory + '/' + (logoFiles[ticker] || ticker) + '.webp', hub);
-    img.alt = ticker;
-    img.width = img.height = 64;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    mark.append(img);
-    row.append(mark);
-  }
+  for (const ticker of shown) row.append(companyLogo(ticker));
   return row;
 }
 
@@ -72,7 +73,7 @@ function addStyles() {
   const sheet = document.createElement('link');
   sheet.id = 'nvda-peer-research-styles';
   sheet.rel = 'stylesheet';
-  sheet.href = new URL('nvda-peer-research.css?v=1', hub);
+  sheet.href = new URL('nvda-peer-research.css?v=2', hub);
   document.head.append(sheet);
 }
 
@@ -96,12 +97,8 @@ export function mountPeerGroups(host) {
     copy.append(
       labelNode('span', 'nv-peer-number', 'Group ' + String(group.number).padStart(2, '0')),
       labelNode('strong', 'nv-peer-name', group.title),
-      labelNode('span', 'nv-peer-companies', group.companies),
       companyLogos(group.companies)
     );
-    if (group.number === 9) {
-      copy.append(labelNode('span', 'nv-peer-companies', 'Visual brief and ten articles'));
-    }
     link.append(icon(group.mark, 'nv-peer-icon'), copy);
     item.append(link);
     list.append(item);
@@ -160,15 +157,14 @@ if (historyIndex) {
   for (const group of groups) {
     const selector = '#nv-peer-report-group-' + group.number;
     const block = document.querySelector(selector);
-    const heading = block.querySelector('.nv-alt-band-head h4');
-    heading.classList.add('nv-peer-group-title');
-    heading.prepend(icon(group.mark, 'nv-peer-icon'));
+    const header = block.querySelector('.nv-peer-group-head');
+    header.prepend(icon(group.mark, 'nv-peer-group-art'));
+    header.querySelectorAll('[data-peer-ticker]').forEach(company => {
+      company.firstElementChild.prepend(companyLogo(company.dataset.peerTicker, ''));
+    });
     const indexLink = document.querySelector('.nv-alt-index-card[href="' + selector + '"]');
     indexLink.querySelector('.nv-alt-index-arrow').replaceWith(icon(group.mark, 'nv-peer-icon'));
-    indexLink.append(companyLogos(group.companies));
-    block.querySelector('.nv-alt-tickers, .nv-alt-period')?.after(companyLogos(group.companies));
-    const primary = [...block.querySelectorAll('.nv-alt-band-head a')].find(link => link.href === group.report.href);
-    primary?.classList.add('nv-peer-primary');
+    indexLink.querySelector('.nv-alt-index-tickers').replaceWith(companyLogos(group.companies));
     block.querySelectorAll('.nv-alt-topic-rail h5').forEach(title => {
       const text = title.textContent.trim();
       const mark = topicMarks.find(([, match]) => match.test(text))?.[0] || 'report';
