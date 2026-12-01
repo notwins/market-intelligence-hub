@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=4">
 <link rel="stylesheet" href="nvda-investment-alternatives.css?v=20261201.presentation">
-<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261201.1">
+<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261201.2">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261129.printtickers">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
@@ -22,7 +22,7 @@
 <script defer src="nvda-peer-lab.js?v=20261129.pdf"></script>
 <script defer src="nvda-investment-alternatives.js?v=20261201.presentation"></script>
 <script defer src="nvda-inline-peer-research.js?v=20261201.presentation"></script>
-<script defer src="nvda-peer-pairs.js?v=20261201.1"></script>
+<script defer src="nvda-peer-pairs.js?v=20261201.2"></script>
 <script type="module" src="nvda-peer-research.js?v=4"></script>
 <script defer src="nvda-full-print.js?v=6"></script>
 <script defer src="nvda-pdf-download.js?v=2"></script>
@@ -503,10 +503,14 @@
     <div class="nv-pair-controls" hidden>
       <label>Peer group<select id="nv-pair-group"></select></label>
       <label>First company<select id="nv-pair-left"></select></label>
-      <label>Second company<select id="nv-pair-right"></select></label>
+      <div class="nv-pair-second-company">
+        <label>Second company<select id="nv-pair-right"></select></label>
+        <button id="nv-pair-next" type="button" aria-label="Next second company">Next</button>
+      </div>
       <label>Rounding<select id="nv-pair-precision"><option value="auto">Auto</option><option value="0">Whole numbers</option><option value="1">1 decimal</option><option value="2">2 decimals</option><option value="3">3 decimals</option></select></label>
     </div>
     <p id="nv-pair-status" role="status">Loading the filing comparison…</p>
+    <span class="nv-pair-announcement" id="nv-pair-announcement" role="status"></span>
     <div id="nv-pair-result" hidden>
       <div class="nv-pair-table-wrap"><table class="nv-pair-table" id="nv-pair-table"></table></div>
       <div class="nv-alt-list-head"><h4>Revenue by country or region</h4><label class="nv-pair-geo-control">NVIDIA disclosure<select id="nv-pair-geo-period"><option value="annual">Fiscal year</option><option value="quarter">October 2026 quarter</option></select></label></div>
