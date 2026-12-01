@@ -106,13 +106,15 @@
 
       const filings = printFilings();
       for (let i = 0; i < filings.length; i += 2) {
-        const page = sheet("Financials", "NVIDIA filing statements", "financials", text("nv-sheet-date"));
-        const panes = filings.slice(i, i + 2).map(({ title, table }) => {
-          const pane = make("section");
-          pane.append(make("h3", title), printTable(table, "NVIDIA " + title));
-          return pane;
-        });
-        page.append(pair(...panes));
+        const heading = i === 0 ? "NVIDIA filing statements" : "NVIDIA cash flow and ratios";
+        const page = sheet("Financials", heading, "financials", text("nv-sheet-date"));
+        page.classList.add("nv-print-filings");
+        for (const { title, table } of filings.slice(i, i + 2)) {
+          const section = make("section");
+          section.append(make("h3", title), printTable(table, "NVIDIA " + title));
+          page.append(section);
+        }
+        page.append(make("p", "QoQ = quarter over quarter · YoY = year over year · pp = percentage points", "nv-print-note"));
       }
     }
 

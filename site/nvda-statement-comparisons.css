@@ -710,8 +710,26 @@
     white-space: nowrap;
     overflow-wrap: normal;
   }
-  .nv-print-full .nv-print-sheet .nv-print-pair .nv-print-table th:first-child { width: 26%; }
-  .nv-print-full .nv-print-sheet .nv-print-pair .nv-print-table th:nth-child(2) { width: 16%; }
+  .nv-print-full .nv-print-filings section { margin-top: 5mm; }
+  .nv-print-full .nv-print-filings h3 { margin: 0 0 1.4mm; }
+  .nv-print-full .nv-print-filings .nv-print-table {
+    table-layout: fixed;
+    margin: 0;
+    font-size: 9.5pt;
+    line-height: 1.22;
+  }
+  .nv-print-filings .nv-print-table :is(th, td) {
+    padding: 1.3mm 2mm;
+    text-align: right;
+    overflow-wrap: normal;
+    border-color: var(--nv-line);
+  }
+  .nv-print-filings .nv-print-table th:first-child { width: 35%; text-align: left; }
+  .nv-print-filings .nv-print-table th:nth-child(2) { width: auto; }
+  .nv-print-filings .nv-print-table thead th { white-space: nowrap; }
+  .nv-print-filings .nv-print-table tbody th { font-weight: 600; }
+  .nv-print-filings .nv-print-table tbody tr.nv-key-row :is(th, td) { background: #eff5e9; }
+  .nv-print-filings .nv-print-note { margin: 3mm 0 0; }
   .nv-print-full .nv-print-table .nv-peer-name .nv-peer-mark { font-size: 4.1pt; }
   .nv-print-full .nv-print-legend { font-size: 8.25pt; }
   .nv-print-full .nv-print-figure .nv-statement-bar-row { font-size: 7.9pt; }
