@@ -28,7 +28,7 @@
       ["balance", "Peer balance sheets"],
       ["cash", "Peer cash flows"],
       ["rankings", "Financial peer rankings"],
-      ["simulation", "Simulated price rankings"],
+      ["simulation", "What if NVDA trades at your selected price?"],
       ["market", "Market history"],
       ["credit", "Credit"],
       ["sources", "Sources and notes"],
@@ -55,7 +55,7 @@
     report.firstElementChild.after(contents);
   }
 
-  function append(report, { picked, make, printFigure, printTable, printFilings, peerCards, filing, range, coverage }) {
+  function append(report, { picked, make, printFigure, printTable, printFilings, peerCards, overviewGroups }) {
     function sheet(group, title, tone, detail = "") {
       const page = make("section", "", "nv-print-sheet");
       page.dataset.printTopic = tone;
@@ -73,6 +73,8 @@
       if (title) panel.append(make("h3", title));
       if (detail) panel.append(make("p", detail, "nv-print-description"));
       const figure = printFigure($(id), wide ? { width: 920, height: 290 } : undefined);
+      const emphasis = /cash flow|liabilities|assets|revenue|cash/i.exec(title || "")?.[0];
+      if (emphasis) figure.dataset.watermark = emphasis.toUpperCase();
       const selected = $(id).querySelector(".nv-chart-values:not([hidden])");
       if (selected) {
         const values = Array.from(selected.children, item => item.textContent.trim()).filter(Boolean);
@@ -119,10 +121,22 @@
     }
 
     if (picked.has("peers")) {
+      const source = document.querySelector("#peers table");
+      const rows = [...source.tBodies[0].rows];
+      const sets = rows.length > 10 ? Object.entries(overviewGroups) : [["Peer comparisons", null]];
       const peers = sheet("Peer comparisons", "Actuals and valuation across the AI supply chain", "peers", text("nv-peer-detail"));
-      const overview = printTable(document.querySelector("#peers table"), "Peer actuals and valuation");
-      overview.classList.add("nv-print-peer-overview");
-      peers.append(overview, make("p", filing + " · " + range + " · " + coverage, "nv-print-note"));
+      peers.classList.add("nv-print-overview-sets");
+      for (const [group, tickers] of sets) {
+        const overview = printTable(source, group + " actuals and valuation");
+        const tableRows = [...overview.tBodies[0].rows].filter(row => !tickers || row.dataset.company === "NVDA" || tickers.includes(row.dataset.company));
+        if (tickers && tableRows.length <= 1) continue;
+        overview.tBodies[0].replaceChildren(...tableRows);
+        overview.tHead.rows[0].deleteCell(1);
+        for (const row of tableRows) row.deleteCell(1);
+        overview.classList.add("nv-print-peer-overview");
+        if (tickers) peers.append(make("h3", group));
+        peers.append(overview);
+      }
 
       const growth = sheet("Peer comparisons", "Financial scale and growth", "peers", text("nv-revenue-coverage"));
       const growthBars = make("section", "", "nv-print-chart-panel");
@@ -139,7 +153,7 @@
 
     report.append(...peerCards);
     if (picked.has("rankings")) sheet("", "Financial peer rankings", "rankings");
-    if (picked.has("simulation")) sheet("", "Simulated price rankings", "simulation");
+    if (picked.has("simulation")) sheet("Valuation", "Is NVDA worth it now?", "simulation");
 
     if (picked.has("market")) {
       const market = sheet("Market history", "Price & valuation", "market", choice("nv-market-range") + " · " + text("nv-market-detail"));
@@ -179,7 +193,7 @@
       filingNotes.append(
         make("h3", "Statement comparisons"),
         copy($("nv-filing-source")),
-        make("p", "Peer trends use calendar quarter-end buckets. Tables show actual fiscal dates where available. A dash indicates missing data. An asterisk marks liabilities derived as assets less equity. Some issuers report other interests outside liabilities and equity."),
+        make("p", "Peer trends use calendar quarter-end buckets. The online Statement explorer shows fiscal dates and source filings. A dash indicates missing data. An asterisk marks liabilities derived as assets less equity. Some issuers report other interests outside liabilities and equity."),
         make("p", "Growth uses issuer reporting currency and requires a positive prior-period base. Margin movements are in percentage points. Peer-set shares use available figures from the same bucket. Net income shares use positive earnings only."),
       );
       const metricNotes = make("article");

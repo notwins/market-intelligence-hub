@@ -459,6 +459,9 @@
             const measure = actual ? (margin ? "%" : "USD billions") : mode + (margin ? " change (pp)" : " growth (%)");
             return {
               title: metricLabel + " / " + measure,
+              description: actual ? (margin ? metricLabel + " as a share of revenue." : "Reported " + metricLabel.toLowerCase() + " in USD billions.")
+                : margin ? "Current margin minus prior-year margin, in percentage points."
+                  : "Change from the comparable prior-year period divided by its positive base.",
               detail: "NVIDIA period ended " + charts.date(snapshot.end),
               higher: true,
               format: actual ? (margin ? pct : fig) : (margin ? signedPoints : growthPct),

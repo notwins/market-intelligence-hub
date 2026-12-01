@@ -10,28 +10,28 @@
 <link rel="stylesheet" href="nvda-history.css?v=20261201.scroll">
 <link rel="stylesheet" href="nvda-financial-focus.css?v=5">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
-<link rel="stylesheet" href="nvda-peer-lab.css?v=4">
+<link rel="stylesheet" href="nvda-peer-lab.css?v=20261201.ranked">
 <link rel="stylesheet" href="company-logos.css?v=1">
 <link rel="stylesheet" href="nvda-investment-alternatives.css?v=20261201.context">
 <link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261201.groups">
 <link rel="stylesheet" href="nvda-peer-evidence.css?v=1">
-<link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261201.filings">
+<link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261201.ranked">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
 <script defer src="nvda-history-charts.js?v=12"></script>
-<script defer src="nvda-valuation.js?v=1"></script>
-<script defer src="nvda-logo-ranking.js?v=3"></script>
-<script defer src="nvda-peer-lab.js?v=20261129.pdf"></script>
+<script defer src="nvda-valuation.js?v=20261201.ranked"></script>
+<script defer src="nvda-logo-ranking.js?v=20261201.ranked"></script>
+<script defer src="nvda-peer-lab.js?v=20261201.ranked"></script>
 <script defer src="nvda-investment-alternatives.js?v=20261201.context"></script>
 <script defer src="nvda-peer-evidence.js?v=1"></script>
 <script defer src="nvda-inline-peer-research.js?v=20261201.evidence"></script>
 <script defer src="nvda-peer-pairs.js?v=20261201.2"></script>
 <script type="module" src="nvda-peer-research.js?v=6"></script>
-<script defer src="nvda-full-print.js?v=20261201.filings"></script>
-<script defer src="nvda-pdf-download.js?v=2"></script>
-<script defer src="nvda-statement-print.js?v=8"></script>
-<script defer src="nvda-statement-comparisons.js?v=20261130.pdf-sections"></script>
-<script defer src="nvda-revenue-peer-history.js?v=15"></script>
+<script defer src="nvda-full-print.js?v=20261201.ranked"></script>
+<script defer src="nvda-pdf-download.js?v=20261201.ranked"></script>
+<script defer src="nvda-statement-print.js?v=20261201.ranked"></script>
+<script defer src="nvda-statement-comparisons.js?v=20261201.ranked"></script>
+<script defer src="nvda-revenue-peer-history.js?v=20261201.ranked"></script>
 <script defer src="nvda-market-events.js?v=2"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
 <script defer src="nvda-market-event-prices.js?v=2"></script>
@@ -83,7 +83,7 @@
         <label><input type="checkbox" name="section" value="income"> Peer income statement comparisons</label>
         <label><input type="checkbox" name="section" value="balance"> Peer balance sheet comparisons</label>
         <label><input type="checkbox" name="section" value="cash"> Peer cash flow comparisons</label>
-        <label><input type="checkbox" name="section" value="simulation"> Simulated price rankings</label>
+        <label><input type="checkbox" name="section" value="simulation"> What if NVDA trades at your selected price?</label>
       </fieldset>
     </div>
     <div class="nv-pdf-actions">
@@ -862,7 +862,7 @@
   </div>
 </section>
 <section id="price-simulator" class="lab-simulator"><div class="nv-section nv-shell">
-  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Share-price simulation</p><h2>Test NVIDIA’s valuation</h2></div><p>Move NVIDIA’s price and see which valuation multiples cross the peer median. Earnings, cash flow, book value, dividends and peer quotes stay fixed.</p></div>
+  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Share-price simulation</p><h2>Is NVDA worth it now?</h2></div><p>Compare NVIDIA at its last close and at your what-if price. Earnings, cash flow, book value, dividends and peer quotes stay fixed.</p></div>
   <article class="nv-panel nv-reveal lab-sim-card">
     <div class="nv-panel-head"><div><h3>NVIDIA at your price</h3><p class="nv-muted" id="sim-date"></p></div>
     <div class="nv-controls"><label>Peer group<select id="sim-group"></select></label></div></div>
@@ -881,7 +881,7 @@
     </div>
     <figure id="sim-rank-chart" class="lab-rank-figure" aria-labelledby="sim-rank-title">
       <div id="sim-rank-chart-data" hidden>
-        <div class="lab-rank-direction"><span>Less favorable</span><strong>Most favorable <span aria-hidden="true">→</span></strong></div>
+        <div class="lab-rank-direction"><strong>Most favorable</strong><span>Less favorable</span></div>
         <div class="lab-rank-stage">
           <div class="lab-rank-guides" id="sim-rank-guides" aria-hidden="true"></div>
           <span class="lab-rank-watermark" id="sim-rank-watermark" aria-hidden="true"></span>
@@ -894,7 +894,7 @@
       <p class="nv-muted" id="sim-rank-empty" hidden>No comparable values for this metric in the selected group.</p>
       <figcaption class="lab-rank-readout" id="sim-rank-readout" aria-live="polite" hidden></figcaption>
     </figure>
-    <div class="nv-table-scroll lab-ranks" tabindex="0" role="region" aria-label="Individual peer valuation rankings"><table class="nv-table nv-peer-table"><thead><tr><th>Company</th><th id="sim-rank-name">Ratio</th><th>Quote date</th><th>Compared with NVIDIA</th></tr></thead><tbody id="sim-ranks"></tbody></table></div></div>
+    <div class="lab-rank-comparison"><div class="nv-table-scroll lab-ranks" tabindex="0" role="region" aria-label="Individual peer valuation rankings"><table class="nv-table nv-peer-table"><thead><tr><th>Rank</th><th>Company</th><th id="sim-rank-name">Ratio</th></tr></thead><tbody id="sim-ranks"></tbody></table></div><aside id="sim-ratio-note" class="lab-ratio-note" aria-label="Ratio formula and NVIDIA calculations"></aside></div></div>
   </article>
 </div></section>
 <section class="nv-section nv-shell nv-related-research" id="related-research" aria-labelledby="nv-thoughts-title">
