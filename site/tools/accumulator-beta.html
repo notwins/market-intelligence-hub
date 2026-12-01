@@ -384,7 +384,7 @@
 <script src="accumulator-beta-model.js?v=20261126-ko"></script>
 <script src="accumulator-beta-ledger-workings.js?v=20261127-monthly-sales"></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
-<script src="accumulator-beta-exit-sensitivity.js?v=20261130-exit-valuation"></script>
+<script src="accumulator-beta-exit-sensitivity.js?v=20261201-client-table"></script>
 <script src="accumulator-beta.js?v=20261127-overview-pdf"></script>
 <script src="accumulator-beta-saved-setups.js?v=20261127-grouped-setups"></script>
 <script src="accumulator-beta-table-view.js?v=20261127-saved-setups"></script>
@@ -737,7 +737,14 @@ function renderMonthlyLedger(salePlan){
     const classes=(knockedOut?'ko-row':ended?'maturity-row':'')+(r.month===month?' active':'');
     const start='<tr data-row="'+r.month+'" class="'+classes.trim()+'">';
     const rowTitle='M'+r.month+(ended?' · '+exitLabel:'');
-    overview.push(start+'<td>'+rowTitle+'</td><td>'+dollars(ended?exit.price:r.price)+'</td><td>'+fmt.shares(r.bought)+'</td><td>'+fmt.shares(r.shares)+'</td><td>'+sold+'</td><td>'+received+'</td><td>'+held+'</td><td>'+dollars(r.cost)+'</td>'+refundCell+'<td>'+value+'</td><td'+heat+'>'+pnl+'</td></tr>');
+    const amountAttr = amount => Number.isFinite(amount) ? ' data-usd-amount="'+amount+'"' : '';
+    overview.push(start+'<td>'+rowTitle+'</td><td>'+dollars(ended?exit.price:r.price)+'</td>'+
+      '<td>'+fmt.shares(r.bought)+'</td><td>'+fmt.shares(r.shares)+'</td><td>'+sold+'</td>'+
+      '<td'+amountAttr(flow?.cashReceivedCents/100)+'>'+received+'</td><td>'+held+'</td>'+
+      '<td'+amountAttr(r.cost)+'>'+dollars(r.cost)+'</td>'+
+      '<td class="'+(r.refund>0?'refund-cell':'')+'"'+amountAttr(r.refund)+'>'+cash(r.refund)+'</td>'+
+      '<td'+amountAttr(flow?.valueCents/100)+'>'+value+'</td>'+
+      '<td'+heat+amountAttr(flow?.pnlCents/100)+'>'+pnl+'</td></tr>');
     const event=knockedOut?r.status+' · day '+sim.koDay+' at '+dollars(exit.price):r.status;
     detailed.push(start+'<td><button data-edit="'+r.month+'" aria-label="Edit month '+r.month+'">M'+r.month+'</button></td>'+
       '<td>'+dollars(r.price)+'</td><td class="event-cell">'+event+'</td><td>'+fmt.shares(r.bought)+'</td><td>'+dollars(r.cost)+'</td>'+refundCell+
@@ -1219,7 +1226,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../stocks-beta3-quarterly-charts.js?v=20261127.revenue-labels" defer></script>
 <script src="accumulator-beta-nvda-analysis.js?v=20261127-test-price" defer></script>
 <script src="accumulator-beta-pdf-graphics.js?v=20261130-scenario" defer></script>
-<script src="accumulator-client-sheet.js?v=20261130-exit-valuation" defer></script>
+<script src="accumulator-client-sheet.js?v=20261201-client-table" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">
     <h2 id="beta-setups-title">Saved setups</h2>
