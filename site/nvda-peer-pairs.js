@@ -6,7 +6,7 @@
   const byId = id => document.getElementById("nv-pair-" + id);
   const group = byId("group"), left = byId("left"), right = byId("right");
   const precision = byId("precision"), geographyPeriod = byId("geo-period");
-  const status = byId("status");
+  const status = byId("status"), next = byId("next"), announcement = byId("announcement");
   const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
   let data, requestedGroup = 0, previous = [];
   const metrics = [
@@ -121,6 +121,9 @@
 
   function draw() {
     const tickers = [left.value, right.value];
+    if (previous.length && previous[1] !== right.value) {
+      announcement.textContent = "Second company: " + right.selectedOptions[0].text;
+    }
     previous = tickers;
     const companies = tickers.map(ticker => data.companies[ticker]);
     drawFinancials(companies, tickers);
@@ -133,6 +136,7 @@
       new Option(ticker + " · " + data.companies[ticker].name, ticker)));
     group.value = index;
     right.selectedIndex = 1;
+    next.disabled = tickers.length < 3;
     draw();
   }
 
@@ -151,6 +155,13 @@
       draw();
     };
   }
+  next.onclick = () => {
+    const options = right.options;
+    let index = (right.selectedIndex + 1) % options.length;
+    if (options[index].value === left.value) index = (index + 1) % options.length;
+    right.selectedIndex = index;
+    draw();
+  };
   precision.onchange = geographyPeriod.onchange = draw;
 
   fetch(root.querySelector("[download]").href).then(response => {

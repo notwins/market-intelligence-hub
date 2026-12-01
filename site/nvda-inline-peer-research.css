@@ -28,7 +28,7 @@
 .nv-alt .nv-inline-caption { font: 650 clamp(1.13rem, 2vw, 1.66rem)/1.15 var(--nv-serif); }
 .nv-inline-actions { display: flex; flex-wrap: wrap; gap: 7px 10px; align-items: center; }
 .nv-inline-links { grid-column: 1 / -1; font-size: .84rem; }
-.nv-inline-actions button {
+.nv-inline-actions button, .nv-pair-second-company button {
   padding: 8px 10px;
   min-height: 38px;
   border-radius: 7px;
@@ -39,8 +39,8 @@
   cursor: pointer;
 }
 .nv-inline-actions button[hidden] { display:none; }
-.nv-inline-actions button:not(:disabled):hover { color: var(--nv-white); background: var(--nv-green); }
-.nv-inline-actions button:disabled { opacity: .49; cursor: default; }
+.nv-inline-actions button:not(:disabled):hover, .nv-pair-second-company button:not(:disabled):hover { color: var(--nv-white); background: var(--nv-green); }
+.nv-inline-actions button:disabled, .nv-pair-second-company button:disabled { opacity: .49; cursor: default; }
 .nv-inline-status { grid-column: 1 / -1; margin: 0; color: var(--nv-muted); font-size: .84rem; }
 .nv-inline-status:empty { display: none; }
 .nv-inline-geo {
@@ -68,6 +68,21 @@
 .nv-pair-controls[hidden], .nv-pair-geo-control[hidden] { display: none; }
 .nv-pair :is(label,select) { color: var(--nv-ink); font-family: var(--nv-sans); font-size: .9rem; }
 .nv-pair label { display: grid; gap: 4px; min-width: 0; font-weight: 650; }
+.nv-pair-second-company {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: end;
+}
+.nv-pair-second-company button { min-height: 42px; }
+.nv-pair-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .nv-pair select {
   width: 100%;
   min-height: 42px;
