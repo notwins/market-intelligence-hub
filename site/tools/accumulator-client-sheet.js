@@ -225,7 +225,7 @@
     }
     function header(title,page,pricingDate) {
       text('MARKET INTELLIGENCE HUB',15,15,9,teal,true);
-      text(pricingDate ? 'Indicative pricing · '+pricingDate : symbol + '  /  '+(page===1?'PRICING':'RESEARCH'),
+      text(pricingDate ? 'Indicative pricing as of '+pricingDate : symbol + '  /  '+(page===1?'PRICING':'RESEARCH'),
         195,15,9,muted,true,'right');
       rule(15,19,195,19);
       doc.setFont('times','bold'); doc.setFontSize(27); doc.setTextColor(navy);
