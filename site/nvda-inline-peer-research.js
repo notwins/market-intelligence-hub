@@ -25,7 +25,7 @@
     return el;
   }
 
-  function showNvidiaGeography({ card, heading, content }) {
+  function showNvidiaGeography({ card, heading, content, groupIndex }) {
     if (!/country|geograph|where the sales are booked/i.test(heading.textContent)) return;
     filingData ??= fetch(document.querySelector("#nv-peer-pair-comparison a[download]").href)
       .then(response => response.ok ? response.json() : null)
@@ -41,8 +41,8 @@
         item.append(node("dt", country), node("dd", "US$" + numbers.format(amount / 1000) + "B"));
         list.append(item);
       }
-      block.append(node("h6", "NVIDIA country revenue · quarter ended 25 Oct 2026"),
-        list, anchor("SEC exhibit · direct customer headquarters ↗", geo.source));
+      block.append(node("h6", "NVIDIA country revenue · quarter ended 25 Oct 2026"), list);
+      window.NvidiaPeerEvidence?.cite(groupIndex, geo.source, "NVIDIA SEC exhibit · quarterly country revenue");
       card.insertBefore(block, content);
     });
   }
@@ -65,7 +65,7 @@
       text.push(copy);
     }
     for (const statement of statements) {
-      if (statement.closest("[data-nv-legal]")) continue;
+      if (statement.closest("[data-nv-legal], [data-nv-peer-evidence]")) continue;
       statement.setAttribute("data-nv-legal", "");
       const definitions = [...statement.querySelectorAll("dt")];
       const paragraphs = [...statement.querySelectorAll("p, li")].filter(item => !item.closest("dd"));
@@ -85,7 +85,7 @@
     notes.append(note);
   }
 
-  function keepNavigationInContext(doc, frame, source, selected) {
+  function keepNavigationInContext(doc, frame, source, selected, groupIndex) {
     doc.addEventListener("click", event => {
       const link = event.target.closest?.("a[href]");
       if (!link || event.defaultPrevented || link.hasAttribute("download")) return;
@@ -97,7 +97,10 @@
           destination.href.split("#")[0] !== source.href || !destination.hash) return;
 
       const target = doc.getElementById(destination.hash.slice(1));
-      if (target?.closest("[data-nv-legal]")) {
+      if (target?.closest("[data-nv-peer-evidence]")) {
+        event.preventDefault();
+        window.NvidiaPeerEvidence?.open(groupIndex);
+      } else if (target?.closest("[data-nv-legal]")) {
         event.preventDefault();
         disclosures.open = true;
         disclosures.scrollIntoView({ block: "start" });
@@ -177,9 +180,12 @@
       ".nv-embed-selected { box-sizing:border-box!important; min-width:0!important; max-width:100%!important; margin-block:0!important; }",
       ".nv-embed-selected :is(.table-scroll,.table-wrap) { max-width:100%; overflow-x:auto; }"
     ].join("\n");
-    const fonts = doc.createElement("link");
-    fonts.rel = "stylesheet";
-    fonts.href = new URL("nvda-presentation.css?v=4", location.href).href;
+    for (const file of ["nvda-presentation.css?v=4", "nvda-peer-evidence.css?v=1"]) {
+      const sheet = doc.createElement("link");
+      sheet.rel = "stylesheet";
+      sheet.href = new URL(file, location.href).href;
+      doc.head.append(sheet);
+    }
     selected.classList.add("nv-embed-selected");
     const normalizeTitle = title => title.trim().replace(/\s+/g, " ").replace(/[.!?]+$/, "").toLocaleLowerCase("en-US");
     const reportTitle = selected.querySelector("h1, h2, h3, h4, h5");
@@ -188,8 +194,9 @@
     }
     if (summary) summary.hidden = true;
     for (let el = selected; el && el !== doc.documentElement; el = el.parentElement) el.classList.add("nv-embed-path");
+    window.NvidiaPeerEvidence?.decorate(doc, selected, state);
     collectDisclosures(doc, state);
-    doc.head.append(fonts, style);
+    doc.head.append(style);
 
     // Keep the interactive report at its natural height so reading uses the page scroll.
     const resize = () => {
@@ -200,7 +207,7 @@
     observer.observe(doc.body);
     resize();
     status.textContent = "";
-    keepNavigationInContext(doc, frame, source, selected);
+    keepNavigationInContext(doc, frame, source, selected, state.groupIndex);
     forwardHorizontalGestures(doc, track);
   }
 
@@ -264,7 +271,7 @@
       content.append(status);
       card.append(tools, content);
       const summary = card.querySelector(":scope > p");
-      cards.set(card.id, { card, track, heading, summary, source, fragment, status, content });
+      cards.set(card.id, { card, track, heading, summary, source, fragment, status, content, groupIndex });
     }
   }
 

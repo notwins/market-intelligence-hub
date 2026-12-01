@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="company-logos.css?v=1">
 <link rel="stylesheet" href="nvda-investment-alternatives.css?v=20261201.context">
 <link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261201.groups">
+<link rel="stylesheet" href="nvda-peer-evidence.css?v=1">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261201.filings">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
@@ -22,7 +23,8 @@
 <script defer src="nvda-logo-ranking.js?v=3"></script>
 <script defer src="nvda-peer-lab.js?v=20261129.pdf"></script>
 <script defer src="nvda-investment-alternatives.js?v=20261201.context"></script>
-<script defer src="nvda-inline-peer-research.js?v=20261201.groups"></script>
+<script defer src="nvda-peer-evidence.js?v=1"></script>
+<script defer src="nvda-inline-peer-research.js?v=20261201.evidence"></script>
 <script defer src="nvda-peer-pairs.js?v=20261201.2"></script>
 <script type="module" src="nvda-peer-research.js?v=6"></script>
 <script defer src="nvda-full-print.js?v=20261201.filings"></script>
@@ -90,7 +92,7 @@
     </div>
   </form>
 </dialog>
-<nav class="nv-jump" aria-label="NVIDIA sections"><div class="nv-shell"><a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#statement-comparisons">Statement comparison</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#credit">Credit</a><a href="#investment-alternatives">Why NVIDIA?</a><a href="#comparison-lab">Full comparison</a><a href="#price-simulator">Price simulator</a><a href="#related-research">My thoughts</a><a href="#sources">Sources</a></div></nav>
+<nav class="nv-jump" aria-label="NVIDIA sections"><div class="nv-shell"><a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#statement-comparisons">Statement comparison</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#credit">Credit</a><a href="#investment-alternatives">Why NVIDIA?</a><a href="#comparison-lab">Full comparison</a><a href="#price-simulator">Price simulator</a><a href="#related-research">My thoughts</a><a href="#nv-peer-sources">Group sources</a><a href="#sources">Methodology</a></div></nav>
 <div class="nv-shell nv-status" id="nv-status" role="status" hidden><span></span><button type="button" id="nv-retry" hidden>Retry</button></div>
 <section class="nv-section nv-shell nv-summary" id="nv-quarter-summary" aria-label="Latest NVIDIA results">
   <div class="nv-section-head nv-reveal">
@@ -524,9 +526,9 @@
       <h4 class="nv-peer-group-title" id="nv-peer-group-1-title"><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-direct-chip-competitors-2026-11-30-r2/index.html">Direct chip competitors <span aria-hidden="true">↗</span></a></h4>
       <p class="nv-peer-group-subtitle">GPU and CPU competition, market share and the cost of building chips.</p>
       <ul class="nv-peer-company-list" aria-label="Companies">
-        <li data-peer-ticker="NVDA"><a href="data/historical-statements/nvda.json" aria-label="NVIDIA filing data" title="NVIDIA filing data">NVIDIA <span aria-hidden="true">↗</span></a></li>
-        <li data-peer-ticker="AMD"><a href="data/historical-statements/amd.json" aria-label="AMD filing data" title="AMD filing data">AMD <span aria-hidden="true">↗</span></a></li>
-        <li data-peer-ticker="INTC"><a href="data/historical-statements/intc.json" aria-label="Intel filing data" title="Intel filing data">Intel <span aria-hidden="true">↗</span></a></li>
+        <li data-peer-ticker="NVDA" data-peer-source="data/historical-statements/nvda.json" data-peer-source-label="NVIDIA filing data"><span>NVIDIA</span></li>
+        <li data-peer-ticker="AMD" data-peer-source="data/historical-statements/amd.json" data-peer-source-label="AMD filing data"><span>AMD</span></li>
+        <li data-peer-ticker="INTC" data-peer-source="data/historical-statements/intc.json" data-peer-source-label="Intel filing data"><span>Intel</span></li>
       </ul>
       <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="1">Compare companies</a><a href="#statement-comparisons">Financial statements</a><a href="#comparison-lab">Historical peer lab</a><a href="#price-simulator">Valuation simulator</a></p>
     </header>
@@ -550,12 +552,12 @@
       <p class="nv-peer-group-subtitle">Flexible GPUs versus custom chips. Follow the profit, cash flow and funding risk.</p>
       <p class="nv-peer-group-meta">13 charts and diagrams · exact filing data · share-price scenarios</p>
       <ul class="nv-peer-company-list" aria-label="Companies">
-        <li data-peer-ticker="NVDA"><a href="data/historical-statements/nvda.json" aria-label="NVIDIA filing data" title="NVIDIA filing data">NVIDIA <span aria-hidden="true">↗</span></a></li>
-        <li data-peer-ticker="AVGO"><a href="data/historical-statements/avgo.json" aria-label="Broadcom filing data" title="Broadcom filing data">Broadcom <span aria-hidden="true">↗</span></a></li>
-        <li data-peer-ticker="MRVL"><a href="data/historical-statements/mrvl.json" aria-label="Marvell filing data" title="Marvell filing data">Marvell <span aria-hidden="true">↗</span></a></li>
-        <li data-peer-ticker="GOOGL"><a href="data/historical-statements/googl.json" aria-label="Alphabet filing data" title="Alphabet filing data">Alphabet <span aria-hidden="true">↗</span></a></li>
+        <li data-peer-ticker="NVDA" data-peer-source="data/historical-statements/nvda.json" data-peer-source-label="NVIDIA filing data"><span>NVIDIA</span></li>
+        <li data-peer-ticker="AVGO" data-peer-source="data/historical-statements/avgo.json" data-peer-source-label="Broadcom filing data"><span>Broadcom</span></li>
+        <li data-peer-ticker="MRVL" data-peer-source="data/historical-statements/mrvl.json" data-peer-source-label="Marvell filing data"><span>Marvell</span></li>
+        <li data-peer-ticker="GOOGL" data-peer-source="data/historical-statements/googl.json" data-peer-source-label="Alphabet filing data"><span>Alphabet</span></li>
       </ul>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="2">Compare companies</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01/index.html#methodology">Source data and definitions</a></p>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="2">Compare companies</a><span hidden data-peer-source="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01/index.html#methodology" data-peer-source-label="Custom AI silicon · original sources and definitions"></span></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-2" data-nv-alt-rail aria-label="Custom AI silicon research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01/index.html#card-1">Revenue and market position</a></h5><p>See how each company earns money from AI. Alphabet’s sales also include advertising and cloud services, so total company revenue is not chip market share.</p></article>
@@ -807,7 +809,7 @@
         <li data-peer-ticker="NOW"><span>ServiceNow</span></li>
         <li data-peer-ticker="CRM"><span>Salesforce</span></li>
       </ul>
-      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="10">Compare companies</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#sources">Source files</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#history">Financial history</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#valuation">Valuation scenarios</a></p>
+      <p class="nv-alt-links"><a href="#nv-peer-pair-comparison" data-nv-peer-compare="10">Compare companies</a><span hidden data-peer-source="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#sources" data-peer-source-label="AI software and applications · original source files"></span><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#history">Financial history</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#valuation">Valuation scenarios</a></p>
     </header>
     <div class="nv-alt-rail nv-alt-topic-rail" id="nvda-peer-group-10-cards" data-nv-alt-rail aria-label="AI software and applications research cards" tabindex="0">
       <article class="nv-alt-card"><h5><a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html#palantir">NVIDIA vs Palantir</a></h5></article>
@@ -1261,8 +1263,13 @@
     </li>
   </ol>
 </details>
+<section class="nv-shell nv-peer-source-index" id="nv-peer-sources" aria-labelledby="nv-peer-source-title">
+  <h2 id="nv-peer-source-title">Group sources, definitions and limitations</h2>
+  <p role="status"></p>
+  <div class="nv-methods nv-peer-source-groups"></div>
+</section>
 <section class="nv-shell nv-methods nv-research-disclosures" aria-label="Research disclosures">
-  <details id="nv-embedded-notes"><summary>Research terms and disclosures</summary><div id="nv-embedded-disclosures"><p>Disclosures appear here as you browse the research cards. Each original report includes its full source notes.</p></div></details>
+  <details id="nv-embedded-notes"><summary>Research terms and disclosures</summary><div id="nv-embedded-disclosures"><p>Report-specific notes are listed in the group sources above.</p></div></details>
 </section>
 </body>
 </html>
