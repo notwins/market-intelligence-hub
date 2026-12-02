@@ -87,6 +87,7 @@
   const treasury = ['UST selection desk', 'v4.html#ust'];
   const filingsLink = ['Shares Beta 3 · 10-K filings', 'stocks-beta3.html'];
   const nvidiaHistory = ['NVIDIA Historical', 'nvda-history.html'];
+  const amazonHistory = ['Amazon Historical', 'amzn-history.html'];
   const tsmcHistory = ['TSMC in History', 'tsmc-history.html'];
   const microsoftHistory = ['Microsoft History', 'msft-history.html'];
   const alphabetHistory = ['Alphabet Historical', 'alphabet-history.html'];
@@ -157,7 +158,7 @@
       ['Gold charts', 'tools/gold-charts.html'],
       ['SI pricing data', 'v4.html#history/si'], ['SI 2 data', 'si-beta2.html#si-library'],
       ['Yield history', 'v4.html#history/yield'], ['Historical curves', 'v4.html#history/curves'],
-      ['FX history', 'v4.html#history/fx'], ['Share prices', 'v4.html#history/shares'], nvidiaHistory, microsoftHistory, alphabetHistory, alibabaHistory, tsmcHistory,
+      ['FX history', 'v4.html#history/fx'], ['Share prices', 'v4.html#history/shares'], nvidiaHistory, microsoftHistory, alphabetHistory, alibabaHistory, tsmcHistory, amazonHistory,
       ['Event studies', 'v4.html#history/beta2-shares'], ['History pivot', 'v4.html#history/beta4-shares'],
       ['SPX index', 'v4.html#history/spx'], ['Historical FRED', 'historical-fred.html']
     ], 'rose', 'history'],
@@ -186,7 +187,7 @@
     ['Shares', [
       ['Stocks BETA', 'stocks-beta.html'],
       ['Stocks BETA 2', 'stocks-beta2.html'],
-      filingsLink, nvidiaHistory, microsoftHistory, alphabetHistory, alibabaHistory, tsmcHistory,
+      filingsLink, nvidiaHistory, microsoftHistory, alphabetHistory, alibabaHistory, tsmcHistory, amazonHistory,
       ['SI pricing', 'v4.html#history/si'],
       ['SI beta 2', 'si-beta2.html#si-library']
     ]],
@@ -373,6 +374,7 @@
     "stocks-beta2.html": "compare",
     "stocks-beta3.html": "filing",
     "nvda-history.html": "chip",
+    "amzn-history.html": "shares",
     "tsmc-history.html": "chip",
     "msft-history.html": "shares",
     "alphabet-history.html": "filing",
@@ -1065,7 +1067,7 @@
     const route = location.hash || '#overview';
     const deskMode = onDesk ? document.querySelector('.modebar [aria-selected=true]')?.dataset.mode : null;
     const onWorkspace = relative === 'v4.html';
-    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'nvda-history.html', 'alphabet-history.html', 'msft-history.html', 'baba-history.html'].includes(relative)
+    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'nvda-history.html', 'alphabet-history.html', 'msft-history.html', 'baba-history.html', 'amzn-history.html'].includes(relative)
       || (onWorkspace && route === '#history/si');
     const tools = relative.startsWith('tools/') || relative === 'xau-history.html' || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')

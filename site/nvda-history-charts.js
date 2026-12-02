@@ -67,7 +67,8 @@
     ctx.clearRect(0, 0, width, height);
     const { floor, ceil, step } = limits;
     const labelSize = (compact ? 12 : 14) + (output ? 2 : 0);
-    const ink = "#334d3e";
+    const theme = model.theme || {};
+    const ink = theme.ink || "#334d3e";
     const fontFamily = output?.fontFamily || plot.fontFamily || "Segoe UI, system-ui, sans-serif";
     ctx.font = "600 " + labelSize + "px " + fontFamily;
     const axisMarks = [];
@@ -84,7 +85,7 @@
     ctx.textAlign = "right";
     for (const { value, label } of axisMarks) {
       const lineY = y(value);
-      ctx.strokeStyle = value === 0 ? "#8fa394" : "#d2ded3";
+      ctx.strokeStyle = value === 0 ? (theme.zero || "#8fa394") : (theme.grid || "#d2ded3");
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(left, lineY);
@@ -173,7 +174,7 @@
       }
     }
     const cursor = x(plot.active);
-    ctx.strokeStyle = marketStyle ? "#496550" : "#6a7d69";
+    ctx.strokeStyle = theme.cursor || (marketStyle ? "#496550" : "#6a7d69");
     ctx.lineWidth = marketStyle ? 1.35 : 1;
     ctx.setLineDash([3, 4]);
     ctx.beginPath();
