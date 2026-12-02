@@ -303,6 +303,153 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/46785894680",
       "scheduled_sgt": "14:00"
+    },
+    "1800": {
+      "checked_at_sgt": "2026-12-02T15:37:47+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-01T08:01:07+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-11-30",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "1 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-02T15:22:49.909405+08:00",
+          "state": "unknown"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-11-27",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-11-28"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "bond-credit-full-2026-12-01",
+          "state": "passed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-01",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "us-earnings-full-2026-12-01",
+          "state": "passed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-11-30T22:02:07+08:00",
+          "id": "standalone-nvda-peer-group-10-ai-software-2026-11-30-r2",
+          "recorded_sgt": "2026-12-01T01:36:04+08:00",
+          "title": "NVIDIA vs AI software: Group 10 visual guide",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-10-ai-software-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-01T01:22:18+08:00",
+          "id": "standalone-nvda-peer-group-7-2026-12-01",
+          "recorded_sgt": "2026-12-01T01:45:18+08:00",
+          "title": "Group 7 · AI servers and hardware — visual review",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-7-2026-12-01/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-01T01:32:12+08:00",
+          "id": "standalone-nvda-peer-group-6-2026-12-01",
+          "recorded_sgt": "2026-12-01T01:45:42+08:00",
+          "title": "Group 6 | Who earns the cash from AI? — visual review",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-6-2026-12-01/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T21:55:00+08:00",
+          "id": "standalone-nvda-peer-group-5-ai-networking-2026-11-30-r2",
+          "recorded_sgt": "2026-12-01T01:48:18+08:00",
+          "title": "Group 5 · AI networking peers — visual comparison and price calculator",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-5-ai-networking-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-01T01:32:24+08:00",
+          "id": "standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01",
+          "recorded_sgt": "2026-12-01T01:51:30+08:00",
+          "title": "NVIDIA vs custom AI chips — Group 02, explained",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-02-custom-ai-silicon-2026-12-01/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:01:38+08:00",
+          "id": "standalone-nvda-peer-group-8-2026-11-30-r2",
+          "recorded_sgt": "2026-12-01T01:52:07+08:00",
+          "title": "NVIDIA Peer Research Group 8 · AI cloud and circular financing · visual review",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-8-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:00:54+08:00",
+          "id": "standalone-nvda-direct-chip-competitors-2026-11-30-r2",
+          "recorded_sgt": "2026-12-01T01:53:07+08:00",
+          "title": "Why NVIDIA over AMD or Intel? — revised visual comparison",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-direct-chip-competitors-2026-11-30-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T22:01:38+08:00",
+          "id": "standalone-nvda-peer-group-8-2026-11-30-r3",
+          "recorded_sgt": "2026-12-01T02:04:31+08:00",
+          "title": "NVIDIA Peer Research Group 8 · AI cloud and circular financing · visual review",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-peer-group-8-2026-11-30-r3/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-01T07:59:04+08:00",
+          "id": "bond-credit-full-2026-12-01",
+          "recorded_sgt": "2026-12-01T09:05:53+08:00",
+          "title": "Bonds & Credit · Global Markets & Credit Research · 1 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-01/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-01T08:00:30+08:00",
+          "id": "central-banks-policy-full-2026-12-01",
+          "recorded_sgt": "2026-12-01T09:05:53+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 1 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-01/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-01T08:23:30+08:00",
+          "id": "us-earnings-full-2026-12-01",
+          "recorded_sgt": "2026-12-01T09:05:53+08:00",
+          "title": "US Earnings · Recovery, retail demand & funding pressure · 1 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-12-01/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-01T19:30:02+08:00",
+          "id": "standalone-nvda-accumulator-pre-start-knock-out-2026-12-01",
+          "recorded_sgt": "2026-12-01T19:33:34+08:00",
+          "title": "NVDA accumulator | Knock-out before the start date",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-accumulator-pre-start-knock-out-2026-12-01/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-01T23:23:09+08:00",
+          "id": "standalone-hdb-bond-prospectus-2026-12-01",
+          "recorded_sgt": "2026-12-01T23:52:36+08:00",
+          "title": "HDB Bond Prospectus Research Dashboard",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-hdb-bond-prospectus-2026-12-01/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/46834198778",
+      "scheduled_sgt": "18:00"
     }
   },
   "day": "2026-12-01",
