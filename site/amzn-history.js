@@ -11,6 +11,7 @@
   const billions = value => formatted(value, v => `${v < 0 ? "−" : ""}$${number.format(Math.abs(v) / 1000)}B`);
   const percent = value => formatted(value, v => `${v.toFixed(1).replace("-", "−")}%`);
   const multiple = value => formatted(value, v => `${v.toFixed(1)}×`);
+  const currentRatio = value => formatted(value, v => `${v.toFixed(2)}×`);
   const date = value => value ? chart.date(value) : "—";
   const annualLabel = row => row.label;
   const quarterLabel = row => row.label.replace(/ (\d{2})(\d{2})$/, " ’$2");
@@ -18,7 +19,8 @@
 
   const financial = {
     income: { title: "Income statement", series: [["revenue", "Net sales"], ["opIncome", "Operating income"], ["netIncome", "Net income"], ["grossProfit", "Gross profit"]] },
-    margin: { title: "Margins", series: [["grossMargin", "Gross margin"], ["opMargin", "Operating margin"], ["netMargin", "Net margin"]], format: percent },
+    margin: { title: "Margins", series: [["grossMargin", "Gross margin"], ["opMargin", "Operating margin"], ["netMargin", "Net margin"]], format: percent,
+      note: "Margins are derived from reported amounts. Gross margin uses net sales less Amazon’s reported cost of sales." },
     balance: { title: "Balance sheet", series: [["assets", "Total assets"], ["equity", "Shareholders’ equity"], ["debt", "Debt"], ["liquid", "Cash and short-term investments"]] },
     cash: { title: "Cash flow", series: [["ocf", "Operating cash flow"], ["netCapex", "Net property and equipment spending"], ["issuerFcf", "Free cash flow"]],
       note: "Free cash flow is operating cash flow less property and equipment spending after proceeds and incentives, following Amazon’s reported definition." },
@@ -33,9 +35,11 @@
   const marketViews = {
     price: { title: "Share price", series: [["close", "Split-adjusted close"]], format: dollars },
     trailing: { title: "Trailing price-to-earnings", series: [["trailingPe", "Trailing P/E"]], format: multiple,
-      note: "Uses filing-based trailing earnings available by the quote date. Unavailable or non-positive earnings leave a gap." },
-    book: { title: "Price-to-book", series: [["book", "Price / last filed book value"]], format: multiple },
-    cap: { title: "Estimated market capitalisation", series: [["marketCap", "Estimated market cap"]], format: v => formatted(v, amount => billions(amount * 1000)) },
+      note: "Estimated market cap divided by trailing net income using filings available on the price date. Unavailable or non-positive earnings leave a gap." },
+    book: { title: "Price-to-book", series: [["book", "Price / last filed book value"]], format: multiple,
+      note: "Estimated market cap divided by common equity from the latest filing available on the price date." },
+    cap: { title: "Estimated market capitalisation", series: [["marketCap", "Estimated market cap"]], format: v => formatted(v, amount => billions(amount * 1000)),
+      note: "Estimate based on the archived close and most recent share count available at the time. The table shows the share-count date." },
     bosPrices: { title: "BOS quote and fair value", series: [["close", "BOS quote"], ["value", "Fair value in BOS coverage"]], format: dollars, source: "bos" },
     bosPe: { title: "BOS consensus forward P/E", series: [["forwardPe", "BOS consensus forward P/E"]], format: multiple, source: "bos" },
     bosEps: { title: "BOS implied forward EPS", series: [["impliedEps", "Implied forward EPS"]], format: dollars, source: "bos",
@@ -47,7 +51,7 @@
     { month: "2017-08", label: "Whole Foods closes", date: "28 Aug 2017", body: "Amazon completed its Whole Foods Market acquisition.", url: "https://www.sec.gov/Archives/edgar/data/1018724/0001018724-18-000005-index.htm" },
     { month: "2020-07", label: "Q2 2020 results", date: "30 Jul 2020", body: "Amazon reported $88.9B of Q2 sales, up 40% against the prior-year quarter.", url: "https://www.sec.gov/Archives/edgar/data/1018724/0001018724-20-000021-index.htm" },
     { month: "2022-06", label: "20-for-1 split", date: "6 Jun 2022", body: "Split-adjusted trading began on 6 June after the 20-for-1 split took effect on 3 June.", url: "https://ir.aboutamazon.com/faqs/default.aspx" },
-    { month: "2026-02", label: "FY2025 results", date: "5 Feb 2026", body: "Amazon reported FY2025 net sales of $717B and operating income of $80B.", url: "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm" },
+    { month: "2026-02", label: "FY2025 results", date: "5 Feb 2026", body: "Amazon reported FY2025 net sales of $717B and operating income of $80B.", url: "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/amzn-20251231xex991.htm" },
     { month: "2026-10", label: "Q3 2026 results", date: "29 Oct 2026", body: "AWS sales reached $46B, while trailing free cash flow fell to an outflow of $42B.", url: "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm" },
   ];
 
@@ -97,6 +101,15 @@
     });
   }
 
+  function printSelection(anchor, summary) {
+    let note = anchor.querySelector(".amzn-print-note");
+    if (!note) {
+      note = node("p", "", "amzn-print-note");
+      anchor.append(note);
+    }
+    note.textContent = summary;
+  }
+
   function periodSection(name, history, views) {
     const select = el(`${name}-kind`);
     const period = el(`${name}-period`);
@@ -106,13 +119,15 @@
       const format = view.format || billions;
       const title = el(`${name}-title`);
       const note = el(`${name}-note`);
+      const chartBox = el(`${name}-chart`);
+      printSelection(chartBox.previousElementSibling, `${period.selectedOptions[0].text} · ${rows[0].label} to ${rows.at(-1).label}`);
       if (title) title.textContent = view.title;
       if (note) note.textContent = view.note || (name === "segment" && period.value === "quarterly"
         ? "Q4 segment amounts use fiscal-year less nine-month results where available." : "Fiscal years end on 31 December.");
-      renderChart(el(`${name}-chart`), rows, view, {
+      renderChart(chartBox, rows, view, {
         axisLabels: rows.map(period.value === "annual" ? annualLabel : quarterLabel), selectionLabels: rows.map(annualLabel),
       });
-      const more = name === "credit" ? [["currentRatio", "Current ratio", multiple]] : [];
+      const more = name === "credit" ? [["currentRatio", "Current ratio", currentRatio]] : [];
       table(el(`${name}-table`), ["Period", ...view.series.map(([, label]) => label), ...more.map(([, label]) => label), "Filing"],
         rows.toReversed().map(row => [row.label, ...view.series.map(([key]) => format(row[key])),
           ...more.map(([key, , formatter]) => formatter(row[key])), link(row.url, "SEC filing")]));
@@ -147,19 +162,32 @@
         return index < 0 ? [] : [{ index, color: colors[0] }];
       }) : [];
       el("market-title").textContent = view.title;
+      printSelection(el("market-title").parentElement, `${range.selectedOptions[0].text} · ${date(rows[0].end)} to ${date(rows.at(-1).end)}`);
       el("market-note").textContent = view.note || (view.source === "bos"
         ? "The chart uses the latest available BOS coverage observation in each report month. Quotes and fair values are split-adjusted. The coverage date and quote date are shown in the table."
         : "The last observation is 25 November 2026. November is a partial month.");
       renderChart(el("market-chart"), rows, view, { marketStyle: true, active: active >= 0 ? active : undefined, annotations,
         axisLabels: annual ? rows.map(row => row.end.slice(0, 4)) : undefined,
         selectionLabels: rows.map(row => annual ? row.end.slice(0, 4) : row.missing ? chart.date(row.end.slice(0, 7)) : date(row.end)) });
-      const extra = price ? ["Close as traded"] : view.source === "bos" ? ["Quote date", "BOS rating"] : select.value === "trailing" ? ["Earnings period", "Disclosure date"] : [];
-      table(el("market-table"), [annual ? "Year" : view.source === "bos" ? "BOS report date" : "Close date", ...view.series.map(([, label]) => label), ...extra],
+      const extra = price ? [["Close as traded", row => dollars(row.traded)]] : view.source === "bos"
+        ? [["Quote date", row => date(row.quoteDate)], ["BOS rating", row => row.rating || "—"]]
+        : {
+          trailing: [["Earnings period", row => date(row.earningsEnd)], ["Disclosure date", row => date(row.disclosed)]],
+          book: [["Book period", row => date(row.bookEnd)], ["Disclosure date", row => date(row.bookDisclosed)]],
+          cap: [["Share count date", row => date(row.sharesDate)]],
+        }[select.value] || [];
+      table(el("market-table"), [annual ? "Year" : view.source === "bos" ? "BOS report date" : "Close date", ...view.series.map(([, label]) => label), ...extra.map(([label]) => label)],
         rows.toReversed().filter(row => !row.missing).map(row => [annual ? row.end.slice(0, 4) : date(row.end), ...view.series.map(([key]) => view.format(row[key])),
-          ...(price ? [dollars(row.traded)] : view.source === "bos" ? [date(row.quoteDate), row.rating || "—"] : select.value === "trailing" ? [date(row.earningsEnd), date(row.disclosed)] : [])]));
+          ...extra.map(([, render]) => render(row))]));
     }
-    select.addEventListener("change", draw);
-    range.addEventListener("change", draw);
+    function filterChanged() {
+      selectedEvent = undefined;
+      for (const button of eventButtons.values()) button.setAttribute("aria-pressed", "false");
+      el("event-detail").replaceChildren();
+      draw();
+    }
+    select.addEventListener("change", filterChanged);
+    range.addEventListener("change", filterChanged);
     for (const event of events) {
       const button = node("button", event.label);
       button.type = "button";
@@ -175,8 +203,8 @@
       });
       el("event-buttons").append(button);
     }
-    table(el("macro-event-table"), ["Event", "Date", "First session", "Return", "Fifth session", "Return"],
-      data.events.map(row => [link(row.url, row.name), date(row.end), date(row.firstDate), percent(row.firstReturn), date(row.fifthDate), percent(row.fifthReturn)]));
+    table(el("macro-event-table"), ["Event", "Date", "Prior close", "First session", "Return", "Fifth session", "Return"],
+      data.events.map(row => [link(row.url, row.name), date(row.end), date(row.priorDate), date(row.firstDate), percent(row.firstReturn), date(row.fifthDate), percent(row.fifthReturn)]));
     draw();
   }
 
@@ -185,10 +213,12 @@
     const statement = el("peer-statement");
     const metrics = { revenue: billions, growth: percent, opIncome: billions, opMargin: percent };
     const statements = {
-      income: [["revenue", "Revenue", billions], ["growth", "Revenue growth YoY", percent], ["opIncome", "Operating income", billions], ["opMargin", "Operating margin", percent], ["netIncome", "Net income", billions]],
-      balance: [["cash", "Cash and equivalents", billions], ["assets", "Total assets", billions], ["debt", "Debt", billions], ["equity", "Equity", billions]],
+      income: [["revenue", "Revenue", billions], ["growth", "Revenue growth YoY", percent], ["opIncome", "Operating income", billions], ["opMargin", "Operating margin", percent], ["netIncome", "Net income to common shareholders", billions]],
+      balance: [["cash", "Cash and equivalents", billions], ["assets", "Total assets", billions], ["debt", "Debt", billions], ["equity", "Total equity", billions]],
       cash: [["ocf", "Operating cash flow", billions], ["capex", "Capital expenditures", billions], ["fcf", "Operating cash flow less capex", billions]],
     };
+    table(el("peer-identity"), ["Company", "Ticker", "Listing", "Fiscal period", "Comparison"],
+      peers.map(row => [row.name, row.symbol, row.listing, row.fiscal, row.comparison]));
     const draw = () => {
       const key = selector.value;
       const sorted = peers.toSorted((a, b) => (b[key] ?? -Infinity) - (a[key] ?? -Infinity));
@@ -213,9 +243,10 @@
         return line;
       });
       el("peer-rank").replaceChildren(...ranking);
+      printSelection(el("peer-rank").previousElementSibling, `Rank by ${selector.selectedOptions[0].text} · ${statement.selectedOptions[0].text} comparison`);
       const columns = statements[statement.value];
       table(el("peer-table"), ["Company", ...columns.map(([, label]) => label), "Filing"],
-        sorted.map(row => [row.name, ...columns.map(([metric, , format]) => format(row[metric])), link(row.url, "Open filing")]));
+        sorted.map(row => [`${row.name} (${row.symbol})`, ...columns.map(([metric, , format]) => format(row[metric])), link(row.url, "Open filing")]));
     };
     selector.addEventListener("change", draw);
     statement.addEventListener("change", draw);
@@ -234,8 +265,8 @@
       card.append(node("h3", agency), node("p", [rating, outlook, scope, dated].filter(Boolean).join(" · ")), link(url, "Rating evidence"));
       notes.append(card);
     }
-    table(el("bos-table"), ["Publication", "Quote date", "BOS rating", "Reference price", "Fair value", "Forward P/E"],
-      data.bos.slice(-3).toReversed().map(row => [date(row.end), date(row.quoteDate), row.rating, dollars(row.close), dollars(row.value), multiple(row.forwardPe)]));
+    table(el("bos-table"), ["Publication", "Quote date", "BOS rating", "Reference price", "Fair value", "Forward P/E", "Source"],
+      data.bos.slice(-3).toReversed().map(row => [date(row.end), date(row.quoteDate), row.rating, dollars(row.close), dollars(row.value), multiple(row.forwardPe), link(row.url, "Page 4")]));
     const selector = el("filing-filter");
     const filings = () => table(el("filing-table"), ["Period ended", "Form", "Filed", "SEC archive"], data.filings.toReversed()
       .filter(row => selector.value === "all" || row.form === selector.value)
@@ -246,8 +277,8 @@
     const clear = () => { result.textContent = "Enter a share price to compare valuation."; };
     const trailing = data.financial.quarterly.slice(-4);
     const reportEps = trailing.every(row => Number.isFinite(row.eps)) ? trailing.reduce((sum, row) => sum + row.eps, 0) : null;
-    const fairValue = data.bos.at(-1).value;
-    if (reportEps) el("price-basis").textContent = `Trailing diluted EPS is ${dollars(reportEps)} from the four reported quarters through 30 September 2026. Fair value is dated 30 October 2026.`;
+    const { value: fairValue, asOf } = data.fairValue;
+    if (reportEps) el("price-basis").textContent = `The sum of four reported diluted EPS figures through 30 September 2026 is ${dollars(reportEps)}. Morningstar’s fair value is dated ${date(asOf)}. The historical P/E chart instead divides market cap by trailing net income.`;
     el("price-form").addEventListener("submit", event => {
       event.preventDefault();
       const price = el("price").valueAsNumber;
@@ -328,11 +359,23 @@
       print.close();
       window.print();
     });
-    window.addEventListener("afterprint", () => printable.forEach(section => section.removeAttribute("data-amzn-print-exclude")));
+    window.addEventListener("beforeprint", () => {
+      for (const container of document.querySelectorAll(".amzn-chart")) {
+        if (container.closest("[data-amzn-print-exclude]") || container.querySelector(".amzn-print-chart")) continue;
+        const snapshot = chart?.printChart(container, { width: 650, height: 290 });
+        if (!snapshot) continue;
+        snapshot.image.className = "amzn-print-chart";
+        container.prepend(snapshot.image);
+      }
+    });
+    window.addEventListener("afterprint", () => {
+      printable.forEach(section => section.removeAttribute("data-amzn-print-exclude"));
+      document.querySelectorAll(".amzn-print-chart").forEach(image => image.remove());
+    });
   }
 
   async function start() {
-    const response = await fetch("data/amzn-history.json");
+    const response = await fetch("data/amzn-history.json?v=2");
     if (!response.ok) throw new Error(`History request returned ${response.status}`);
     const data = await response.json();
     if (!chart || data.schema !== 1) throw new Error("Invalid Amazon history snapshot");

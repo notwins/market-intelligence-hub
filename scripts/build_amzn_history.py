@@ -49,6 +49,18 @@ MARKET = {
     "book": "P/B Latest Filed x", "marketCap": "Estimated or Observed Market Cap USD bn",
     "yield": "Cash Dividend Yield TTM %",
 }
+PEER_METRICS = ("revenue", "opIncome", "netIncome", "ocf", "capex", "cash", "assets", "debt", "equity")
+PEER_LISTINGS = {
+    "AMZN": ("NASDAQ common stock", "FY2026 Q3", "Subject company"),
+    "GOOGL": ("NASDAQ Class A common stock", "FY2026 Q3", "Google Cloud and digital advertising"),
+    "MSFT": ("NASDAQ common stock", "FY2027 Q1", "Azure and enterprise cloud"),
+    "BABA": ("NYSE ADS, representing eight ordinary shares", "FY2027 Q2", "Cloud and online marketplaces"),
+}
+# Alibaba’s 26 November Form 6-K, Exhibit 99.1. Figures use the issuer’s USD
+# translations for the quarter and quarter-end balance sheet. Ratios use RMB.
+BABA_USD_MILLIONS = {"revenue": 40498, "opIncome": 4343, "netIncome": 9626, "ocf": 2340,
+                     "capex": 7529, "cash": 28659, "assets": 318754, "equity": 183619, "debt": None}
+NOTES_TERM_SHEET = "https://www.sec.gov/Archives/edgar/data/1018724/000110465926106322/tm2624614d4_fwp.htm"
 
 
 def local_path(path):
@@ -255,13 +267,26 @@ def recent_coverage(raw):
     coverage = []
     for date, quote_date, path in reports:
         page = PdfReader(path).pages[3].extract_text()
+        if not re.search(rf"\b{int(quote_date[-2:])}-Nov\b", page):
+            raise ValueError(f"Quote date missing from BOS coverage table {date}")
         row = re.search(r"AMZN US\s+[\d,.]+\s+(Buy|Hold|Sell)\s+USD\s+([\d.]+)\s+([\d.]+)\s+[-\d]+\s+[\d.]+\s+([\d.]+)", page)
         if not row:
             raise ValueError(f"AMZN row missing from coverage report {date}")
         rating, price, value, pe = row.groups()
         coverage.append({"end": date, "quoteDate": quote_date, "close": number(price), "value": number(value),
-                         "forwardPe": number(pe), "impliedEps": round(number(price) / number(pe), 4), "rating": rating})
+                         "forwardPe": number(pe), "impliedEps": round(number(price) / number(pe), 4), "rating": rating,
+                         "url": f"https://productgroup.bankofsingapore.com/equities_research/{date}_equity_coverage_universe.pdf#page=4"})
     return coverage
+
+
+def morningstar_fair_value(raw):
+    folder = raw / "BOS Equity Research 2026-11-03"
+    pages = [PdfReader(next(folder.glob(pattern))).pages[0].extract_text()
+             for pattern in ("pdfs/AMZN*.pdf", "updated-pdfs/AMZN*.pdf")]
+    values = [number(re.search(r"Fair Value Estimate\s+([\d.]+) USD", page)[1]) for page in pages]
+    if values != [280, 280] or any("Fair Value as of 30 Oct 2026" not in page for page in pages):
+        raise ValueError("Unexpected Morningstar fair-value reference")
+    return {"value": values[0], "asOf": "2026-10-30"}
 
 
 def provider_check(raw, history):
@@ -277,10 +302,17 @@ def provider_check(raw, history):
         sheets = {"annual": [workbook.row_values(i) for i in range(workbook.nrows)], "quarterly": quarterly_rows}
         for basis, table in sheets.items():
             values = next(row[1:] for row in table[1:] if row[0].strip() == label)
-            latest = history[basis][-1]
-            actual = number(values[table[0][1:].index(latest["label"])])
-            if actual is None or abs(actual / 1_000_000 - latest[metric]) > 1:
-                raise ValueError(f"Morningstar cross-check failed for {latest['label']} {metric}: {actual}")
+            observations = dict(zip(table[0][1:], values, strict=True))
+            compared = 0
+            for row in history[basis]:
+                actual = number(observations.get(row["label"]))
+                if actual is None:
+                    continue
+                if row[metric] is None or abs(actual / 1_000_000 - row[metric]) > 1:
+                    raise ValueError(f"Morningstar cross-check failed for {row['label']} {metric}: {actual}")
+                compared += 1
+            if not compared:
+                raise ValueError(f"No overlapping Morningstar observations for {basis} {metric}")
     with (annual / "valuation.csv").open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.reader(handle))
     calendar = next(row for row in rows if row and row[0] == "Calendar")
@@ -323,7 +355,9 @@ def snapshot(raw):
     valuation = provider_check(raw, financial)
     market = [
         {"end": row["Close Date"], "label": row["Month"], "earningsEnd": row["TTM Net Income Period End"],
-         "disclosed": row["Earnings Disclosure Date"], **numeric_fields(row, MARKET)}
+         "disclosed": row["Earnings Disclosure Date"], "bookEnd": row["Book Equity Period End"],
+         "bookDisclosed": row["Book Equity Disclosure Date"], "sharesDate": row["Shares Source Date"],
+         "capBasis": row["Market Cap Basis"], **numeric_fields(row, MARKET)}
         for row in csv_dicts(folder / "NVIDIA and 30 Peers - Monthly Prices Dividends and Valuation - Nov-2026.csv")
         if row["Ticker"] == "AMZN" and row["Close Date"]
     ]
@@ -335,15 +369,29 @@ def snapshot(raw):
             date = row.get("Period ending", "")
             if date != "2026-09-30" or row.get("Period starting (filing date range or inferred)") != "2026-07-01":
                 continue
-            matched = {"end": date, "url": row["Source document"], **numeric_fields(row, FINANCIAL),
+            listing, fiscal, comparison = PEER_LISTINGS[symbol]
+            figures = numeric_fields(row, {key: FINANCIAL[key] for key in PEER_METRICS})
+            if symbol == "BABA":
+                figures.update(BABA_USD_MILLIONS)
+            capex, ocf = figures.get("capex"), figures.get("ocf")
+            figures["fcf"] = ocf - capex if ocf is not None and capex is not None else None
+            revenue, operating = (number(row.get("Income statement / " + item + " (million in reporting currency)"))
+                                  for item in ("Revenue", "Operating income"))
+            matched = {"end": date, "url": row["Source document"], "listing": listing, "fiscal": fiscal,
+                       "comparison": comparison, **figures,
+                       "opMargin": round(100 * operating / revenue, 2) if revenue and operating is not None else None,
                        "growth": number(row.get("YoY / Revenue growth (%)"))}
         if matched:
             peers.append({"name": name, "symbol": symbol, **matched})
-    credit = [{"agency": row["Agency"], "rating": row["Rating"], "outlook": row["Outlook / watch"],
-               "url": row["Source URL"], "scope": row["Rating scope"], "evidence": row["Evidence date"]}
+    credit = [{"agency": row["Agency"], "rating": row["Rating"],
+               "url": NOTES_TERM_SHEET, "scope": "September 2026 sterling note issue", "evidence": "2026-09-09"}
               for row in csv_dicts(folder / "NVIDIA and 30 Peers - Three Agency Credit Checks - Nov-2026.csv")
               if row["Ticker"] == "AMZN" and row["Rating"] and row["Evidence status"] == "Public evidence found"]
     assert len(filings) == 40 and len(market) == 120
+    for row in market:
+        for metric, disclosed in (("trailingPe", "disclosed"), ("book", "bookDisclosed")):
+            if row[metric] is not None and not (row[disclosed] and row[disclosed] <= row["end"]):
+                row[metric] = None
     prices, events = long_price_history(raw, market)
     latest = financial["quarterly"][-1]
     assert (latest["revenue"], latest["awsSales"], latest["awsProfit"], latest["ads"]) == (201944, 45984, 17773, 19637)
@@ -353,7 +401,7 @@ def snapshot(raw):
     financial["quarterly"][-4]["eps"] = 1.95
     return {"schema": 1, "financial": financial, "market": market, "prices": prices, "events": events,
             "bos": research_history(raw) + recent_coverage(raw), "valuation": valuation,
-            "peers": peers, "credit": credit, "filings": filings}
+            "peers": peers, "credit": credit, "filings": filings, "fairValue": morningstar_fair_value(raw)}
 
 
 if __name__ == "__main__":

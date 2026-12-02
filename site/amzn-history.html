@@ -7,10 +7,10 @@
   <title>Amazon Historical · Market Intel Shares</title>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
-  <link rel="stylesheet" href="amzn-history.css?v=1">
+  <link rel="stylesheet" href="amzn-history.css?v=2">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.amzn"></script>
   <script defer src="nvda-history-charts.js?v=20261202.shared"></script>
-  <script defer src="amzn-history.js?v=1"></script>
+  <script defer src="amzn-history.js?v=2"></script>
 </head>
 <body class="amzn-history-page">
   <a class="amzn-skip" href="#main">Skip to analysis</a>
@@ -110,15 +110,16 @@
     </div></section>
 
     <section class="amzn-shell amzn-section" id="peers" aria-labelledby="amzn-peer-heading">
-      <div class="amzn-heading"><div><p class="amzn-kicker">Comparable quarters</p><h2 id="amzn-peer-heading">Amazon and its peers</h2></div><p>Compare consolidated revenue, margins and growth against companies with matching September 2026 reporting periods. Their business mixes differ.</p></div>
+      <div class="amzn-heading"><div><p class="amzn-kicker">Comparable quarters</p><h2 id="amzn-peer-heading">Amazon and its peers</h2></div><p>Compare consolidated results for the three months ended 30 September 2026. Amounts use US dollars. Growth and margins use each company’s reporting currency.</p></div>
       <div class="amzn-panel">
         <div class="amzn-panel-head"><h3>Quarter ended 30 September 2026</h3><div class="amzn-controls"><label>Rank by<select id="amzn-peer-metric"><option value="revenue">Revenue</option><option value="growth">Revenue growth YoY</option><option value="opIncome">Operating income</option><option value="opMargin">Operating margin</option></select></label></div></div>
         <div id="amzn-peer-rank" class="amzn-ranking"></div>
         <details><summary>Compare financial statements and filings</summary>
           <div class="amzn-controls amzn-peer-statement"><label>Statement<select id="amzn-peer-statement"><option value="income">Income statement</option><option value="balance">Balance sheet</option><option value="cash">Cash flow</option></select></label></div>
           <div class="amzn-table" id="amzn-peer-table" tabindex="0" role="region" aria-label="Peer financial comparison"></div>
-          <p class="amzn-note">Peer cash flow uses reported operating cash flow less the archive’s capex measure. Amazon’s history chart uses Amazon’s net equipment-spending definition.</p>
+          <p class="amzn-note">Peer figures use each filing’s consolidated statements. Alibaba’s 6-K supplies the displayed US dollar translations. The cash flow comparison subtracts reported capital spending from operating cash flow. Amazon’s history chart follows its issuer definition, which deducts net spending after proceeds and incentives.</p>
         </details>
+        <details><summary>Listings, fiscal periods and why each peer was selected</summary><div class="amzn-table" id="amzn-peer-identity" tabindex="0" role="region" aria-label="Peer listings, fiscal periods and rationale"></div></details>
       </div>
       <div class="amzn-insights amzn-peer-notes">
         <article><h3>Cloud</h3><p>AWS competes with Microsoft Azure and Google Cloud. The peer table uses consolidated accounts because companies report their cloud businesses differently.</p></article>
@@ -128,7 +129,7 @@
     </section>
 
     <section class="amzn-band" id="credit" aria-labelledby="amzn-credit-heading"><div class="amzn-shell amzn-section">
-      <div class="amzn-heading"><div><p class="amzn-kicker">Balance-sheet history</p><h2 id="amzn-credit-heading">Liquidity and leverage</h2></div><p>Compare cash and short-term investments with short- and long-term debt. Lease liabilities are excluded from the debt measure.</p></div>
+      <div class="amzn-heading"><div><p class="amzn-kicker">Balance-sheet history</p><h2 id="amzn-credit-heading">Liquidity and leverage</h2></div><p>Compare cash and short-term investments with short- and long-term debt, excluding leases. The current ratio divides current assets by current liabilities. The ratings below apply to the dated sterling note issue.</p></div>
       <div class="amzn-panel">
         <div class="amzn-panel-head"><h3>Liquidity and debt</h3><div class="amzn-controls"><label>Period<select id="amzn-credit-period"><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></label></div></div>
         <div class="amzn-chart" id="amzn-credit-chart"></div>
@@ -144,7 +145,7 @@
           <label for="amzn-price">Hypothetical share price (USD)</label>
           <div class="amzn-actions"><input id="amzn-price" type="number" min="0.01" max="1000000" step="0.01" required inputmode="decimal" placeholder="Enter price" aria-describedby="amzn-price-basis"><button class="amzn-primary" type="submit">Calculate</button><button type="reset">Clear</button></div>
           <p class="amzn-note" id="amzn-price-basis">Trailing EPS uses the four reported diluted quarterly figures through 30 September 2026. Fair value is dated 30 October 2026.</p>
-          <p class="amzn-note"><a href="https://ir.aboutamazon.com/files/doc_earnings/2026/q3/earnings-result/AMZN-Q3-2026-Earnings-Release.pdf#page=11">Reported quarterly EPS</a></p>
+          <p class="amzn-note">Reported earnings include non-operating gains. Amazon attributed most of the $68.4B in other income over the first nine months of 2026 to its Anthropic investment. <a href="https://ir.aboutamazon.com/files/doc_earnings/2026/q3/earnings-result/AMZN-Q3-2026-Earnings-Release.pdf#page=11">Quarterly EPS, page 11</a> · <a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm">10-Q, Other Income (Expense), Net</a></p>
         </form>
         <div id="amzn-price-result" class="amzn-price-result" aria-live="polite">Enter a share price to compare valuation.</div>
       </div>
@@ -162,14 +163,14 @@
         <article class="amzn-panel">
           <p class="amzn-kicker">Morningstar · 30 Oct 2026</p><h3>Cloud growth and capital spending</h3>
           <p>Morningstar cut its fair value estimate from $300 to $280 after Q3 results. Its analysis emphasized the scale and timing of AI infrastructure spending and how long it could take for AWS demand to translate into cash flow.</p>
-          <p><strong>$280 fair value</strong> · Wide moat · High uncertainty · 4 stars in the original report</p>
-          <a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Oct/0P000000B7_20261030_RT.pdf">Open the original BOS-hosted report</a>
+          <p><strong>$280 fair value estimate</strong> · Wide moat · High uncertainty · 4 stars. Page 1 lists a $243.79 reference close on 29 October.</p>
+          <a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Oct/0P000000B7_20261030_RT.pdf#page=1">Open the original BOS-hosted report</a>
         </article>
         <article class="amzn-panel">
           <p class="amzn-kicker">Morningstar · 4 Nov 2026</p><h3>Valuation and the peer set</h3>
           <p>The early-November edition printed the same $280 estimate with a three-star rating. Its peer work compares Amazon with Microsoft, Walmart and eBay. The dated analyst model estimates several years of pressure on free cash flow to the firm as infrastructure investment ramps up.</p>
-          <p>See the analyst note on page 1, peer context on pages 2–3, and analyst estimates on page 15.</p>
-          <a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Nov/0P000000B7_20261103_RT.pdf">Open the updated BOS-hosted report</a>
+          <p>Page 1 lists a $245.63 close on 2 November. See peer context on pages 2–3 and the analyst forecast on page 15. Morningstar’s stars and BOS’s Buy/Hold ratings use separate scales. Access to the reports follows the publisher’s terms.</p>
+          <a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Nov/0P000000B7_20261103_RT.pdf#page=1">Open the updated BOS-hosted report</a>
         </article>
       </div>
       <article class="amzn-insight-wide"><h3>Operating profit and cash flow tell different stories</h3><p>AWS contributed about $6.3B of Amazon’s $10.7B year-over-year increase in quarterly operating income. Over the trailing 12 months, equipment spending net of proceeds and incentives rose by about $94.8B, while operating cash flow rose by about $37.6B. Watch how quickly new AWS capacity turns into cash and whether retail margins hold up through holiday seasonality.</p><a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm">Read Amazon’s Q3 reconciliation</a></article>
@@ -178,9 +179,9 @@
     <section class="amzn-shell amzn-section" id="sources" aria-labelledby="amzn-sources-heading">
       <div class="amzn-heading"><div><p class="amzn-kicker">Source index</p><h2 id="amzn-sources-heading">Sources and methodology</h2></div><p>Each series keeps its source date and reporting basis. A dash marks an unavailable value.</p></div>
       <div class="amzn-insights amzn-source-grid">
-        <article><h3>Company disclosures</h3><p>Financials use Amazon’s 10-K and 10-Q archive and the filing-based comparison dataset. Annual and quarterly Morningstar exports were used to cross-check revenue, total assets and operating cash flow.</p><p>Segment and revenue-line data come from the filing footnotes. Derived fourth-quarter amounts use fiscal-year less nine-month figures, which can create small rounding differences.</p><a href="https://ir.aboutamazon.com/quarterly-results/default.aspx">Amazon Investor Relations</a></article>
-        <article><h3>Market series</h3><p>The share-price archive uses split-adjusted closing prices. November 2026 is partial, ending 25 November. Trailing multiples use filing information available by the observation date. Months with unavailable or non-positive earnings can have a blank P/E.</p><a href="https://ir.aboutamazon.com/faqs/default.aspx">Amazon stock split history</a></article>
-        <article><h3>Research and valuation</h3><p>Bank of Singapore monthly observations use the coverage report date and its own quote date. They are split-adjusted before 6 June 2022. Forward P/E is a consensus multiple published in BOS coverage. The Morningstar valuation tab shows historical calendar-year observations from the 21 November capture.</p><a href="https://www.morningstar.com/stocks/xnas/amzn/valuation">Morningstar valuation</a></article>
+        <article><h3>Company disclosures</h3><p>Amazon’s 40 archived forms supply the statements and segments. The Morningstar annual XLS and quarterly CSV exports corroborate net sales, total assets and operating cash flow for the five annual and 18 quarterly observations they cover.</p><p>For September 2026, see 10-Q Part I, Item 1, Note 8 for segments and Item 2, Non-GAAP Financial Measures for the trailing cash flow reconciliation. Derived Q4 figures use fiscal year less nine months and may differ by $1M from a published Q4 line due to rounding.</p><a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm">September 2026 Form 10-Q</a> · <a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm">FY2025 Form 10-K</a></article>
+        <article><h3>Market series</h3><p>The 20-year daily price archive supplies historical month-end closes. The local monthly price and valuation extract extends the series to 25 November 2026, a partial month. The macro-event returns use the daily archive and event calendar. The filing-based valuation series uses information available at each quote date.</p><a href="https://ir.aboutamazon.com/faqs/default.aspx">Amazon stock split history</a></article>
+        <article><h3>Research and valuation</h3><p>The BOS monthly archive supplies the date series. Page 4 of each November coverage PDF verifies the report date, quote date and AMZN figures. Quotes and fair values before 6 June 2022 reflect the 20-for-1 split. The forward P/E comes from BOS coverage, and implied forward EPS divides its quoted price by that multiple.</p><p>The Morningstar annual CSV supplies a separate series. Its 2025 P/E was 32.60×, versus 32.26× in the filing-based December 2025 series. Each keeps its own basis.</p><a href="https://www.morningstar.com/stocks/xnas/amzn/valuation">Morningstar valuation</a></article>
       </div>
       <div class="amzn-panel amzn-filings">
         <div class="amzn-panel-head"><h3>Amazon 10-K and 10-Q archive</h3><div class="amzn-controls"><label>Form<select id="amzn-filing-filter"><option value="all">All forms</option><option value="10-K">Annual · 10-K</option><option value="10-Q">Quarterly · 10-Q</option></select></label></div></div>

@@ -126,6 +126,7 @@ body.amzn-history-page {
 #amzn-print-options label { display: flex; align-items: center; gap: 8px; }
 #amzn-print-options input { accent-color: var(--amzn-amber); }
 .amzn-status { padding: 12px 0; color: var(--amzn-amber); }
+.amzn-print-chart, .amzn-print-note { display: none; }
 @media (max-width: 1020px) {
   .amzn-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .amzn-credit-notes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -153,11 +154,22 @@ body.amzn-history-page {
   .amzn-shell { width: 100%; }
   .amzn-hero-grid { grid-template-columns: repeat(2, minmax(0,1fr)); padding-block: 12px; }
   .amzn-hero h1 { font-size: 36pt; }
-  .amzn-section { padding-block: 22px; }
+  .amzn-section { padding-block: 13px; }
+  .amzn-heading { margin-bottom: 13px; break-after: avoid; break-inside: avoid; }
   .amzn-history-page main h2 { font-size: 24pt; }
+  .amzn-panel { padding: 12px; }
+  .amzn-panel-head { break-after: avoid; }
+  .amzn-panel details:not([open]) { display: none; }
   .amzn-chart canvas { height: 220px; }
+  .amzn-chart:has(.amzn-print-chart) canvas { display: none; }
+  .amzn-print-chart { display: block; width: 100%; height: auto; }
+  .amzn-panel-head .amzn-print-note { display: block; flex-basis: 100%; margin: 0; font-size: 9pt; }
   .amzn-market, .amzn-footer, .amzn-band { background: white; color: #152332; }
   .amzn-market .amzn-heading > p, .amzn-market .amzn-kicker, .amzn-history-page .amzn-footer a { color: #152332; }
   .amzn-panel :is(.amzn-chart,.amzn-panel-head), .amzn-kpis, .amzn-insights article { break-inside: avoid; }
   .amzn-table { max-height: none; overflow: visible; }
+  .amzn-table table { white-space: normal; font-size: 8.5pt; }
+  .amzn-table :is(th,td) { padding: 4px 6px; overflow-wrap: anywhere; }
+  .amzn-table thead th { position: static; }
+  .amzn-table tr { break-inside: avoid; }
 }
