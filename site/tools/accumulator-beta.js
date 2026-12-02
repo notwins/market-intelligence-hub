@@ -2,6 +2,7 @@
   'use strict';
   const byId = id => document.getElementById(id);
   const sales = byId('delivery-sales-rows');
+  const editor = byId('delivery-sale-editor');
   const [spentBand, refundBand] = document.querySelector('.monthly-cash-bar').children;
   const {shares, money, price} = window.AccumulatorFormat;
   const toCents = amount => Math.round(amount * 100);
@@ -11,6 +12,7 @@
   let onSaleChange;
   let capitalTranches;
   let salePlan;
+  let deliveries = [];
 
   function monthlyLedger(deliverySales, soldBeforeExit) {
     const {exit, payment, rows} = simulation;
@@ -90,18 +92,18 @@
     let soldShares = 0;
     let proceedsCents = 0;
     let valid = true;
-    for (const row of sales.rows) {
-      const [sell, salePrice] = row.querySelectorAll('input');
-      const delivery = simulation.rows[Number(row.dataset.delivery) - 1];
-      const preview = salePrice.previousElementSibling;
-      salePrice.disabled = !sell.checked;
-      salePrice.hidden = !sell.checked;
-      preview.hidden = sell.checked;
-      preview.textContent = money(Number.isFinite(salePrice.valueAsNumber) ? salePrice.valueAsNumber : delivery.price);
-      if (!sell.checked) continue;
-      valid = salePrice.validity.valid && valid;
-      const quantity = delivery.bought;
-      const priceCents = toCents(salePrice.valueAsNumber);
+    for (const delivery of deliveries) {
+      const choice = choices.get(delivery.month);
+      if (!choice?.sell) continue;
+      const quantity = editor ? choice.quantity ?? delivery.bought : delivery.bought;
+      const entered = choice.enteredPrice ?? delivery.price.toFixed(2);
+      const salePrice = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?$/i.test(entered) ? Number(entered) : NaN;
+      const priceCents = toCents(salePrice);
+      if (quantity<1 || quantity>delivery.bought || !Number.isFinite(salePrice) ||
+          salePrice<0 || salePrice>1000000 || Math.abs(salePrice*100-priceCents)>1e-7) {
+        valid = false;
+        continue;
+      }
       deliverySales.set(delivery.month, {quantity, priceCents});
       soldShares += quantity;
       proceedsCents += quantity * priceCents;
@@ -124,21 +126,43 @@
     status.textContent = soldShares
       ? shares(soldShares) + ' sold early · ' + money(proceedsCents / 100) + ' proceeds'
       : '';
-    const deliveries = Array.from(deliverySales, ([month, sale]) => ({month, ...sale}));
-    salePlan = {deliveries, soldShares, proceedsCents, remainingShares, remainingValueCents, exitValueCents, pnlCents, ledger};
+    const transactions = Array.from(deliverySales, ([month, sale]) => ({month, ...sale}));
+    salePlan = {deliveries:transactions, soldShares, proceedsCents, remainingShares, remainingValueCents, exitValueCents, pnlCents, ledger};
     onSaleChange(salePlan);
   }
 
   function render(next, activeQuoteId, saleChange) {
     simulation = next;
     onSaleChange = saleChange;
-    if (activeQuoteId !== quoteId) choices.clear();
+    const quoteChanged = activeQuoteId !== quoteId;
+    if (quoteChanged) choices.clear();
     quoteId = activeQuoteId;
 
     renderCapital();
-    const deliveries = simulation.rows.filter(row => row.month < simulation.exit.month && row.bought > 0);
+    deliveries = simulation.rows.filter(row => row.month < simulation.exit.month && row.bought > 0);
     const eligible = new Set(deliveries.map(row => row.month));
     for (const month of choices.keys()) if (!eligible.has(month)) choices.delete(month);
+    if (editor) {
+      for (const {month, bought} of deliveries) {
+        const choice = choices.get(month);
+        if (choice?.quantity > bought) choice.quantity = bought;
+      }
+      if (editor.open && (quoteChanged || !eligible.has(Number(editor.dataset.month)))) editor.close();
+    }
+    if (sales) renderLegacySales();
+    updateSalePlan();
+  }
+
+  function syncLegacyRow(row, delivery) {
+    const [sell, salePrice] = row.querySelectorAll('input');
+    const preview = salePrice.previousElementSibling;
+    salePrice.disabled = !sell.checked;
+    salePrice.hidden = !sell.checked;
+    preview.hidden = sell.checked;
+    preview.textContent = money(Number.isFinite(salePrice.valueAsNumber) ? salePrice.valueAsNumber : delivery.price);
+  }
+
+  function renderLegacySales() {
     sales.replaceChildren(...deliveries.map(row => {
       const choice = choices.get(row.month);
       const tr = document.createElement('tr');
@@ -147,6 +171,7 @@
         <td><label><input type="checkbox" ${choice?.sell ? 'checked' : ''} aria-label="Sell month ${row.month} delivery"></label></td>
         <td><span class="delivery-price-preview"></span><input type="number" aria-label="Month ${row.month} sale price in USD" min="0" max="1000000" step="0.01" required></td>`;
       tr.querySelector('input[type=number]').value = choice?.enteredPrice ?? row.price.toFixed(2);
+      syncLegacyRow(tr,row);
       return tr;
     }));
     const empty = byId('delivery-sales-empty');
@@ -155,18 +180,71 @@
       ? 'This path has no delivery before knock-out.'
       : 'This path has no delivery before maturity.';
     byId('delivery-sales-table').hidden = !deliveries.length;
-    updateSalePlan();
   }
 
-  sales.addEventListener('input', event => {
+  sales?.addEventListener('input', event => {
     const input = event.target;
-    const month = Number(input.closest('tr').dataset.delivery);
+    const row = input.closest('tr');
+    const month = Number(row.dataset.delivery);
     const choice = choices.get(month) ?? {};
     if (input.type === 'checkbox') choice.sell = input.checked;
     else choice.enteredPrice = input.value;
     choices.set(month, choice);
+    syncLegacyRow(row,simulation.rows[month-1]);
     updateSalePlan();
   });
+
+  if (editor) {
+    const form = editor.querySelector('form');
+    const quantity = form.elements.quantity;
+    const salePrice = form.elements.price;
+    const priceLabel = salePrice.parentElement;
+    const ledger = byId('overviewRows');
+    let editedPrice = false;
+    const togglePrice = () => {
+      const show = quantity.valueAsNumber>0 && quantity.validity.valid;
+      priceLabel.hidden = !show;
+      salePrice.disabled = !show;
+    };
+    ledger.addEventListener('click', event => {
+      const button = event.target.closest('[data-ledger-sale]');
+      if (!button) return;
+      const month = Number(button.dataset.ledgerSale);
+      const delivery = deliveries.find(row => row.month===month);
+      if (!delivery) return;
+      const choice = choices.get(month);
+      editor.dataset.month = month;
+      byId('delivery-sale-title').textContent = 'Sell shares from M'+month;
+      byId('delivery-sale-limit').textContent = shares(delivery.bought)+' shares delivered. The price defaults to this month’s modeled close. Enter 0 to clear a sale.';
+      quantity.max = delivery.bought;
+      quantity.value = choice?.sell ? choice.quantity ?? delivery.bought : '';
+      salePrice.value = choice?.enteredPrice ?? delivery.price.toFixed(2);
+      editedPrice = choice?.enteredPrice !== undefined;
+      togglePrice();
+      editor.showModal();
+      quantity.focus();
+      quantity.select();
+    });
+    quantity.addEventListener('input',togglePrice);
+    salePrice.addEventListener('input',()=>{editedPrice=true;});
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const month = Number(editor.dataset.month);
+      const delivery = deliveries.find(row => row.month===month);
+      if (!delivery) return;
+      quantity.max = delivery.bought;
+      if (!form.reportValidity()) return;
+      const units = quantity.valueAsNumber;
+      if (units) choices.set(month,{sell:true,quantity:units,enteredPrice:editedPrice?salePrice.value:undefined});
+      else choices.delete(month);
+      editor.close();
+      updateSalePlan();
+    });
+    editor.querySelector('[data-cancel-sale]').addEventListener('click',()=>editor.close());
+    editor.addEventListener('close', () => {
+      ledger.querySelector('[data-ledger-sale="'+editor.dataset.month+'"]')?.focus({preventScroll:true});
+    });
+  }
 
   function restoreChoices(activeQuoteId, saved) {
     quoteId = activeQuoteId;
@@ -177,15 +255,17 @@
       const [month, choice] = entry;
       if (!Number.isInteger(month) || month < 1 || month > 12 || !choice) continue;
       const price = choice.enteredPrice;
-      choices.set(month, {sell:choice.sell===true, enteredPrice:typeof price==='string'&&price.length<32?price:undefined});
+      const units = choice.quantity;
+      const quantity = editor && Number.isSafeInteger(units) && units>0 ? units : undefined;
+      choices.set(month, {sell:choice.sell===true, quantity, enteredPrice:typeof price==='string'&&price.length<32?price:undefined});
     }
   }
   window.AccumulatorMonthlyCash = {
     render, restoreChoices,
     getOverview: () => ({tranches: capitalTranches, salePlan}),
-    captureChoices: () => Array.from(sales.rows, row => {
-      const [sell, entered] = row.querySelectorAll('input');
-      return [Number(row.dataset.delivery), {sell:sell.checked, enteredPrice:sell.checked?entered.value:choices.get(Number(row.dataset.delivery))?.enteredPrice}];
+    captureChoices: () => deliveries.map(({month, price:defaultPrice}) => {
+      const {sell=false, quantity, enteredPrice} = choices.get(month) ?? {};
+      return [month,{sell, quantity, enteredPrice:enteredPrice ?? (sell ? defaultPrice.toFixed(2) : undefined)}];
     })
   };
 })();

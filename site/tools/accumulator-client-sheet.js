@@ -8,6 +8,11 @@
   const navy = '#122B43', ink = '#25374B', muted = '#526477', teal = '#276976';
   const ai = '#6D28D9', lavender = '#F5F3FF', strike = '#7652A3', ko = '#497C31';
   const loss = '#A03543', line = '#D3DFE6', pale = '#F2F6FA';
+  const pricingChartTop = 85, nvdaPricingShift = 6, nvdaTableHeaderHeight = 9;
+  const nvdaTableBottom = 273, nvdaChartWidth = 113, nvdaExitTableOffset = 11;
+  const nvdaTableTitleSpace = 14 + nvdaExitTableOffset;
+  const nvdaRowHeight = row => row[0].lines.length>1 ? 6.4 : 4.05;
+  const nvdaExitOmittedColumns = [1, 5];
   const cents = value => Math.round((value + Number.EPSILON * Math.abs(value)) * 100);
   function number(value,digits) {
     const result=figures.number(value,digits);
@@ -17,6 +22,16 @@
   const price = value => '$'+number(value,Math.abs(value)<1?4:2);
   const money = value => (value<0?'-':'')+'$'+number(Math.abs(value),Math.abs(value)>=1000?0:2);
   const signed = value => (value>0?'+':'')+money(value);
+  const [tenths, hundredths] = [1, 2].map(maximumFractionDigits =>
+    new Intl.NumberFormat('en-US', {maximumFractionDigits}));
+  function scenarioCash(value, showGain = false) {
+    const amount = Math.abs(value);
+    const scale = amount >= 999950 ? 1e6 : amount >= 1000 ? 1e3 : 1;
+    const digits = scale === 1 || amount < 10 * scale ? hundredths : tenths;
+    const sign = value < 0 ? '-' : value > 0 && showGain ? '+' : '';
+    const suffix = scale === 1e6 ? 'M' : scale === 1e3 ? 'K' : '';
+    return sign + '$' + digits.format(amount / scale) + suffix;
+  }
   const multiple = value => Number.isFinite(value)?number(value,1)+'×':'n/a';
   const pct = value => number(value,Math.abs(value)<1?2:1)+'%';
   const billion = value => number(value/1000,value<100000?2:1);
@@ -38,6 +53,15 @@
     const response=await fetch('../'+path,{signal:AbortSignal.timeout(12000)});
     if (!response.ok) throw Error('Could not load '+path);
     return response;
+  }
+  async function scenarioFonts() {
+    // Static TrueType subsets of the site's DM Sans font for PDF embedding.
+    return Promise.all(['Regular', 'Bold'].map(async style => {
+      const name = 'dm-sans-table-' + style.toLowerCase() + '.ttf';
+      const response = await asset('assets/desk/' + name);
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      return {name, family:'DMSans-'+style, data:btoa(String.fromCharCode(...bytes))};
+    }));
   }
   async function logo(ticker) {
     try {
@@ -71,15 +95,17 @@
 
   const ledgerColumns = {
     0: [['Month / event'], 27], 1: [[symbol, 'price'], 13], 2: [['Shares', 'bought'], 13],
-    3: [['Total shares', 'bought'], 14], 'shares-sold': [['Shares', 'sold'], 12],
+    3: [['Total shares', 'bought'], 14], 'shares-sold': [symbol==='NVDA'?['Shares', '@ price']:['Shares', 'sold'], 12],
     'sale-cash': [['Cash from', 'sales'], 20], 'shares-held': [['Shares', 'held'], 12],
     4: [['Cash for', 'shares'], 18], 5: [['Cash', 'refunded'], 17], 6: [['Total', 'value'], 18], 7: [['P&L'], 16]
   };
   const sensitivityColumns = {
-    0: [[symbol+' sale', 'price'], symbol==='NVDA'?42:22], 1: [['Shares sold', 'at exit'], 22], 2: [['Market value', 'at exit'], 23],
-    3: [['Earlier sale', 'proceeds'], 23], 4: [['Share profit', '/ loss'], 22], 5: [['Cash', 'refunded'], 23],
-    6: [['Total value'], 23], 7: [['Total P&L'], 22],
-    'share-return': [['Return on', 'shares'], 20], 'investment-return': [['Return on', 'total invested'], 23],
+    0: [[symbol+' sale', 'price'], symbol==='NVDA'?42:22], 1: [symbol==='NVDA'?['Shares', 'sold', 'at exit']:['Shares sold', 'at exit'], 22],
+    2: [symbol==='NVDA'?['Market', 'value', 'at exit']:['Market value', 'at exit'], 23],
+    3: [symbol==='NVDA'?['Earlier', 'sale', 'proceeds']:['Earlier sale', 'proceeds'], 23],
+    4: [symbol==='NVDA'?['Share', 'profit', '/ loss']:['Share profit', '/ loss'], 22], 5: [['Cash', 'refunded'], 23],
+    6: [symbol==='NVDA'?['Total', 'value']:['Total value'], 23], 7: [symbol==='NVDA'?['Total', 'P&L']:['Total P&L'], 22],
+    'share-return': [['Return', 'on shares'], 20], 'investment-return': [['Return on', 'total', 'invested'], 23],
     'market-cap': [['Implied', 'market cap'], 21], pe: [['Trailing', 'P/E'], 15], pb: [['P/B'], 14]
   };
   const valuationColors = {
@@ -88,19 +114,27 @@
     pb: ['#744B1C', '#FDF3E3']
   };
 
-  function captureTable(body, definitions) {
-    const shown = cell => !cell.hidden && !cell.classList.contains('beta-column-hidden');
+  function captureTable(body, definitions, omittedColumns = []) {
+    const shown = cell => !cell.hidden && !cell.classList.contains('beta-column-hidden') &&
+      !omittedColumns.includes(cell.cellIndex);
     const table = body.closest('table');
     const columns = Array.from(table.tHead.rows[0].cells).flatMap((cell, index) => {
       if (!shown(cell)) return [];
       const [label, width] = definitions[cell.dataset.betaSlot || cell.dataset.betaColumn || index];
       return [{label,width,numeric:index>0,valuation:valuationColors[cell.dataset.exitValuation]}];
     });
-    const rows = Array.from(body.rows, row => Array.from(row.cells).filter(shown).map(cell => ({
-      value:cell.textContent.trim().replace(/[\u2010-\u2015\u2212]/g,'-'),
-      refund:cell.classList.contains('refund-cell'),
-      heat:cell.dataset.betaHeat
-    })));
+    const rows = Array.from(body.rows, row => Array.from(row.cells).filter(shown).map((cell, index) => {
+      const amount = Number(cell.dataset.usdAmount);
+      const heat = cell.dataset.betaHeat;
+      const value = Number.isFinite(amount) ? scenarioCash(amount, heat?.startsWith('gain'))
+        : (cell.dataset.pdfValue ?? cell.textContent).trim().replace(/[\u2010-\u2015\u2212]/g,'-');
+      return {
+        lines:index===0 && !omittedColumns.length && row.hasAttribute('data-exit-reference')
+          ? value.split(' · ') : [value],
+        refund:cell.classList.contains('refund-cell'),
+        heat
+      };
+    }));
     return {columns,rows};
   }
 
@@ -111,13 +145,13 @@
     const frame = document.querySelector('#overview .chartFrame');
     const svg = frame.querySelector('#overviewPlot svg');
     if (!svg) throw Error('The scenario chart is loading. Please try again.');
-    const {snapshotSvg} = window.AccumulatorBetaPdfGraphics;
-    const axis = snapshotSvg(frame.querySelector('.axis svg'));
-    const plot = snapshotSvg(svg);
-    plot.copy.setAttribute('x', axis.width);
-    const chart = '<svg xmlns="http://www.w3.org/2000/svg" width="'+(axis.width+plot.width)+'" height="'+plot.height+'">'+
-      axis.copy.outerHTML+plot.copy.outerHTML+'</svg>';
-    const legend = Array.from(document.querySelectorAll('#overview .legend span:not([hidden])'), item => {
+    const ledger = captureTable(document.getElementById('overviewRows'),ledgerColumns);
+    const sensitivity = captureTable(document.getElementById('saleRange'),sensitivityColumns,
+      symbol==='NVDA' ? nvdaExitOmittedColumns : []);
+    const exitShares = symbol==='NVDA' ? window.AccumulatorMonthlyCash.getOverview().salePlan.remainingShares : null;
+    const layout = symbol==='NVDA' ? fitNvdaScenarioChart(ledger,sensitivity) : null;
+    const chart = captureScenarioChart(frame, svg, layout);
+    const legend = symbol==='NVDA' ? [] : Array.from(document.querySelectorAll('#overview .legend span:not([hidden])'), item => {
       const style = getComputedStyle(item, '::before');
       return {
         label: item.classList.contains('path') ? 'Simulated '+symbol : item.textContent.trim(),
@@ -127,19 +161,80 @@
     });
     const contents = id => document.getElementById(id).textContent.trim();
     return {
-      chart, legend, historyNote:contents('overviewHistoryNote'),
-      ledger:captureTable(document.getElementById('overviewRows'),ledgerColumns),
-      sensitivity:captureTable(document.getElementById('saleRange'),sensitivityColumns),
+      chart, layout, legend, historyNote:symbol==='NVDA' ? '' : contents('overviewHistoryNote'),
+      ledger, sensitivity, exitShares,
       outcome:['overview-total-shares','overview-cash-refunded','overview-exit-value','overview-pnl'].map(contents)
     };
   }
 
-  function generate(selection, market, withResearch, logos, valuation, scenario) {
+  function fitNvdaScenarioChart(ledger, sensitivity) {
+    const rows = [...ledger.rows,...sensitivity.rows];
+    const tableHeight = 2*nvdaTableHeaderHeight +
+      rows.reduce((sum,row)=>sum+nvdaRowHeight(row),0);
+    const available = nvdaTableBottom-(pricingChartTop-nvdaPricingShift)-nvdaTableTitleSpace-tableHeight;
+    const minimum = 48;
+    return {chartHeight:Math.min(80,Math.max(minimum,available)),
+      rowReduction:Math.max(0,minimum-available)/rows.length};
+  }
+
+  function fitChartLabels(svg) {
+    const labels = [...svg.querySelectorAll('text')];
+    for (const label of labels) {
+      label.setAttribute('font-size',Math.ceil(Number(label.getAttribute('font-size') || 13)*1.23));
+    }
+    const width = Number(svg.getAttribute('width')), height = Number(svg.getAttribute('height'));
+    const occupied = [];
+    labels.sort((a,b)=>(Number(b.dataset.pdfPriority)||0)-(Number(a.dataset.pdfPriority)||0));
+    for (const label of labels) {
+      const {x,y,width:w,height:h} = label.getBBox();
+      if (x<0 || y<0 || x+w>width || y+h>height ||
+          occupied.some(b=>x<b.x+b.w+3 && x+w+3>b.x && y<b.y+b.h+2 && y+h+2>b.y)) {
+        label.remove();
+      } else {
+        occupied.push({x,y,w,h});
+      }
+    }
+  }
+
+  function captureScenarioChart(frame, plot, layout) {
+    const {snapshotSvg} = window.AccumulatorBetaPdfGraphics;
+    let axis = frame.querySelector('.axis svg');
+    let stagedChart;
+    if (layout) {
+      // Resolve the active chart theme before the SVG leaves the document.
+      stagedChart = document.createElement('div');
+      stagedChart.inert = true;
+      stagedChart.style.cssText = 'position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;visibility:hidden';
+      stagedChart.innerHTML = window.AccumulatorMarket.getClientScenarioChart(layout.chartHeight,nvdaChartWidth);
+      [axis, plot] = stagedChart.children;
+      frame.append(stagedChart);
+    }
+    try {
+      if (layout) {
+        fitChartLabels(axis);
+        fitChartLabels(plot);
+      }
+      const left = snapshotSvg(axis);
+      const chart = snapshotSvg(plot);
+      chart.copy.setAttribute('x', left.width);
+      return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(left.width+chart.width)+'" height="'+chart.height+'">'+
+        left.copy.outerHTML+chart.copy.outerHTML+'</svg>';
+    } finally {
+      stagedChart?.remove();
+    }
+  }
+
+  function generate(selection, market, withResearch, logos, valuation, scenario, tableFonts) {
     if (!selection) throw Error('Enter a valid starting price and budget to prepare the sheet.');
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is loading. Please try again.');
     const {quote:q, spot, capital, simulation:sim, path, usingDatedSpot} = selection;
+    const nvdaScenario = Boolean(scenario) && symbol==='NVDA';
     const doc = new window.jspdf.jsPDF({format:'a4',unit:'mm',compress:true,putOnlyUsedFonts:true});
     doc.setProperties({title:symbol + ' accumulator | Client pricing and payoffs',author:'Market Intelligence Hub'});
+    for (const {name, family, data} of tableFonts) {
+      doc.addFileToVFS(name,data);
+      doc.addFont(name,family,'normal');
+    }
     const sheetCount = withResearch ? 2 : 1;
 
     function type(size, bold, color) {
@@ -161,16 +256,21 @@
     function fill(x,y,w,h,color) {
       doc.setFillColor(color); doc.rect(x,y,w,h,'F');
     }
-    function header(title,page) {
+    function header(title,page,pricingDate) {
       text('MARKET INTELLIGENCE HUB',15,15,9,teal,true);
-      text(symbol + '  /  '+(page===1?'PRICING':'RESEARCH'),195,15,9,muted,true,'right');
+      text(pricingDate ? 'Indicative pricing as of '+pricingDate : symbol + '  /  '+(page===1?'PRICING':'RESEARCH'),
+        195,15,9,muted,true,'right');
       rule(15,19,195,19);
       doc.setFont('times','bold'); doc.setFontSize(27); doc.setTextColor(navy);
       doc.text(title,15,33);
       mark(symbol,181,23,14,12);
       rule(15,279,195,279);
-      text(symbol + ' accumulator   /   USD',15,285,8.5,muted);
-      text(page+' / '+sheetCount,195,285,8.5,muted,false,'right');
+      if (nvdaScenario && page===1) {
+        paragraph('Capital is at risk. Purchases continue through a fall until maturity or knock-out. Worthless shares or issuer default can cause a total loss. Final issuer terms apply.',284,180,8.7);
+      } else {
+        text(symbol + ' accumulator   /   USD',15,285,8.5,muted);
+        text(page+' / '+sheetCount,195,285,8.5,muted,false,'right');
+      }
     }
     function mark(ticker,x,y,w,h) {
       const img=logos[ticker];
@@ -182,9 +282,10 @@
     function metric(x,y,w,label,value,detail,color=teal) {
       fill(x,y,w,22,pale);
       fill(x,y,w,.8,color);
-      text(label,x+3.5,y+5.5,8.7,muted,true);
+      text(label,x+3.5,y+5.5,8.7,muted,true,'left',w-7);
       text(value,x+3.5,y+13.5,16,color,true,'left',w-7);
-      text(detail,x+3.5,y+19,8.1,ink,false,'left',w-7);
+      const lines=Array.isArray(detail)?detail:[detail];
+      lines.forEach((part,i)=>text(part,x+3.5,y+(lines.length===1?19:17.2+i*3),lines.length===1?8.1:7.5,ink,false,'left',w-7));
     }
     function table(y,widths,head,rows,numericFrom,rowH=7.3,emphasis=widths.length-1) {
       [head,...rows].forEach((row,i)=>{
@@ -203,13 +304,44 @@
       return y;
     }
 
-    const headerHeight=7.3, rowHeight=3.65;
-    function scenarioTable(y, {columns,rows}, height=rowHeight) {
+    const headerHeight=nvdaScenario?nvdaTableHeaderHeight:7.3;
+    const tableHeadingSize = 7.8, tableBodySize = 8.4, cellPadding = nvdaScenario?1.8:3;
+    const rowHeight = nvdaScenario?row=>nvdaRowHeight(row)-scenario.layout.rowReduction:()=>3.65;
+    const tableHeight = table => headerHeight + table.rows.reduce((sum,row) => sum+rowHeight(row),0);
+    function scenarioTableType(size, bold, color) {
+      if (tableFonts.length) doc.setFont(bold?'DMSans-Bold':'DMSans-Regular','normal');
+      else doc.setFont('helvetica',bold?'bold':'normal');
+      doc.setFontSize(size);
+      doc.setTextColor(color);
+    }
+    function scenarioColumnWidths({columns,rows}) {
+      return columns.map(({label,numeric,valuation}, index) => {
+        scenarioTableType(tableHeadingSize,true,ink);
+        let width = Math.max(...label.map(part => doc.getTextWidth(part)));
+        for (const row of rows) {
+          const {lines,heat} = row[index];
+          scenarioTableType(tableBodySize,!numeric||Boolean(heat||valuation),ink);
+          width = Math.max(width,...lines.map(value => doc.getTextWidth(value)));
+        }
+        return width;
+      });
+    }
+    function scenarioTable(y, {columns,rows}, widths, scale=1) {
       const span=columns.reduce((sum,{width})=>sum+width,0);
+      const extra=widths ? 180 - columns.length*cellPadding - scale*widths.reduce((sum,width)=>sum+width,0) : 0;
+      function cellText(value,cx,baseline,size,color,bold,align,width) {
+        if (widths) {
+          scenarioTableType(size*scale,bold,color);
+          doc.text(value,cx,baseline,{align});
+        } else {
+          text(value,cx,baseline,size,color,bold,align,width);
+        }
+      }
       let x=15;
-      const layout=columns.map(({label,width,numeric,valuation})=>{
-        const w=180*width/span;
-        const column={label,numeric,x,w,cx:numeric?x+w-1.5:x+1.5,align:numeric?'right':'left',valuation};
+      const layout=columns.map(({label,width,numeric,valuation}, index)=>{
+        const w=widths ? widths[index]*scale+cellPadding+extra*width/span : 180*width/span;
+        const cx=numeric?x+w-cellPadding/2:x+cellPadding/2;
+        const column={label,numeric,x,w,cx,align:numeric?'right':'left',valuation};
         x+=w;
         return column;
       });
@@ -217,41 +349,139 @@
       layout.forEach(({label,cx,align,x,w,valuation})=>{
         if (valuation) fill(x,y,w,headerHeight,valuation[0]);
         label.forEach((part,i)=>{
-          text(part,cx,y+(label.length===1?4.8:3+i*2.9),7.9,'#FFFFFF',true,align,w-3);
+          const center=y+headerHeight/2+1;
+          const baseline=widths?center+(i-(label.length-1)/2)*2.55:y+(label.length===1?4.8:3+i*2.9);
+          cellText(part,cx,baseline,widths?tableHeadingSize:7.9,'#FFFFFF',true,align,w-cellPadding);
         });
       });
+      let top=y+headerHeight;
       rows.forEach((row,i)=>{
-        const top=y+headerHeight+i*height;
+        const height=rowHeight(row);
         if(i%2===0) fill(15,top,180,height,pale);
-        row.forEach(({value,refund,heat},index)=>{
+        row.forEach(({lines,refund,heat},index)=>{
           const {x,w,cx,align,numeric,valuation}=layout[index];
           const tone=valuation?.[0] ?? (heat?.startsWith('loss')?loss:heat?.startsWith('gain')?ko:ink);
           const shade=valuation?.[1] ?? (refund?'#EEEAF8':heat?.startsWith('loss')?'#FAEEF0':heat?.startsWith('gain')?'#EDF4EE':null);
           if(shade) fill(x,top,w,height,shade);
-          text(value,cx,top+height-.95,height<rowHeight?8.2:9,tone,!numeric||Boolean(heat||valuation),align,w-3);
+          const baseline=widths?top+height/2+.95:top+height-.95;
+          lines.forEach((value,j) => {
+            const lineY=baseline+(j-(lines.length-1)/2)*2.65;
+            cellText(value,cx,lineY,widths?tableBodySize:9,tone,!numeric||Boolean(heat||valuation),align,w-cellPadding);
+          });
         });
+        top+=height;
       });
-      return y+headerHeight+rows.length*height;
+      return top;
     }
 
     const scheduledShares=sim.maximum*(sim.dailyShares ? sim.days : q.months);
-    function scenarioPricing() {
-      const scenarioPrice=symbol==='NVDA'?fmt.money:price;
-      const {image,legend,historyNote,ledger,sensitivity,outcome:[shares,refund,value,pnl]}=scenario;
-      header(symbol+' pricing & payoffs',1);
-      text(q.product+'  /  '+q.months+' months  /  '+q.minimum+'-month guarantee  /  Normal accumulator  /  Monthly settlement',15,40,10,ink,true);
-      text('Indicative pricing as of '+Accumulator.indicationDates([q])+'  /  '+fmt.shares(sim.maximum)+
-        (sim.dailyShares?' shares per trading day  /  ':' shares per month  /  ')+fmt.shares(scheduledShares)+' scheduled shares',15,45,9,muted);
-      metric(15,49,43,'Reference price',scenarioPrice(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
-      metric(60.7,49,43,'Purchase strike',scenarioPrice(sim.strike),fmt.quote(q.strike)+' of reference',strike);
-      metric(106.4,49,43,'Daily knock-out',scenarioPrice(sim.ko),fmt.quote(q.ko)+' of reference',ko);
-      metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
-      const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
-      text(path+'  /  '+exit+' at '+scenarioPrice(sim.exit.price),15,77,11,navy,true);
-      text(shares+' shares bought  /  '+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L',
-        15,82,9.5,ink,true);
+    function shareSchedule() {
+      const days=sim.monthEnds.map((end,i)=>end-(sim.monthEnds[i-1] ?? 0));
+      const range=(low,high)=>fmt.shares(low)+(low===high?'':'–'+fmt.shares(high));
+      const daily=sim.dailyShares ? fmt.shares(sim.dailyShares)
+        : range(Math.floor(sim.maximum/Math.max(...days)),Math.ceil(sim.maximum/Math.min(...days)));
+      const monthly=sim.dailyShares ? range(sim.dailyShares*Math.min(...days),sim.dailyShares*Math.max(...days))
+        : fmt.shares(sim.maximum);
+      return {daily,monthly,guaranteed:fmt.shares(sim.dailyShares ? sim.dailyShares*sim.guaranteeDay : sim.maximum*q.minimum)};
+    }
 
-      const chartTop=85;
+    function accumulationGuide(x,y,w,h,shares) {
+      fill(x,y,w,h,pale);
+      fill(x,y,w,.8,teal);
+      const xText=x+3.1, width=w-6.2;
+      const strikePrice=fmt.price(sim.strike), koPrice=fmt.price(sim.ko);
+      const months=q.minimum+' '+(q.minimum===1?'month':'months');
+      const tradingDays=sim.guaranteeDay+' '+(q.guaranteedDays===sim.guaranteeDay?'':'model ')+'trading days';
+      const guarantee=q.minimum
+        ? 'Within '+months+' ('+tradingDays+'), receive at least '+shares.guaranteed+' shares at '+strikePrice+'.'
+        : 'This quote has no guaranteed minimum.';
+      const copy=[
+        ['While NVDA closes below '+koPrice,'Buy '+shares.daily+' shares per trading day. Each full month, receive '+
+          shares.monthly+' shares at '+strikePrice+' in your wealth account. You can sell some or all delivered shares while the '+(q.product==='OCBC SI'?'structured investment':'structured note')+' continues.'],
+        ['If NVDA closes at or above '+koPrice,guarantee+' '+(q.minimum?'After the guarantee, shares':'Shares')+
+          ' in the KO month are prorated for trading days before knock-out. Unused capital is refunded.']
+      ];
+      text('How the accumulator works',xText,y+5.4,9.3,navy,true,'left',width);
+      const lineSpacing=1.1;
+      let fontSize, blocks, lineHeight;
+      // Fit the guide to the chart even when a larger position wraps onto extra lines.
+      for (const size of [8,7.8,7.6,7.4,7.2,7]) {
+        fontSize=size;
+        type(fontSize,false,ink);
+        lineHeight=fontSize*25.4/72*lineSpacing;
+        blocks=copy.map(([title,body])=>[title,doc.splitTextToSize(body,width)]);
+        if (16+blocks.reduce((sum,[,lines])=>sum+lines.length,0)*lineHeight<=h) break;
+      }
+      let cursor=y+10;
+      for (const [title,lines] of blocks) {
+        text(title,xText,cursor,8.1,teal,true,'left',width);
+        type(fontSize,false,ink);
+        doc.text(lines,xText,cursor+3.1,{lineHeightFactor:lineSpacing});
+        cursor+=4.6+lines.length*lineHeight;
+      }
+    }
+
+    function nvdaExitHeading(y, exitShares) {
+      const fittingLabel = (value,x,baseline,size,color,width) => {
+        scenarioTableType(size,true,color);
+        const measured=doc.getTextWidth(value);
+        if (measured>width) doc.setFontSize(size*width/measured);
+        doc.text(value,x,baseline);
+      };
+      const shares=fmt.shares(exitShares)+' '+(exitShares===1?'share':'shares');
+      const question=exitShares>0 ? 'What if you sell your '+shares+' at a different price at exit?'
+        : 'You have 0 shares left to sell at exit';
+      const cost=fmt.shares(sim.exit.shares)+' shares bought × '+fmt.price(sim.strike)+' strike = USD '+scenarioCash(sim.exit.spent).slice(1);
+      const refund='USD '+scenarioCash(sim.exit.refunded).slice(1);
+      fill(15,y-4.4,1.1,5.1,ai);
+      fittingLabel(question,18.1,y,13.4,ai,176.9);
+      fill(15,y+2,180,7.6,lavender);
+      fittingLabel('COST',18,y+7,8.2,strike,13);
+      fittingLabel(cost,31,y+7,8.7,navy,84);
+      rule(117,y+3.5,117,y+8,'#D8CAEB');
+      fittingLabel('REFUNDED',120,y+7,8.2,strike,19);
+      fittingLabel(refund,139,y+7,8.7,navy,23);
+      text('K = thousands · M = millions',192,y+7,6.9,muted,false,'right',29);
+    }
+
+    function scenarioPricing() {
+      const scenarioPrice=nvdaScenario?fmt.money:price;
+      const {image,legend,historyNote,ledger,sensitivity,outcome:[shares,refund,value,pnl]}=scenario;
+      const pricingDate=Accumulator.indicationDates([q]);
+      header(symbol+' pricing & payoffs',1,nvdaScenario ? pricingDate : undefined);
+      text(q.product+'  /  '+q.months+' months  /  '+q.minimum+'-month guarantee  /  Normal accumulator  /  Monthly settlement',15,40,10,ink,true);
+      if (!nvdaScenario) {
+        text('Indicative pricing as of '+pricingDate+'  /  '+fmt.shares(sim.maximum)+
+          (sim.dailyShares?' shares per trading day  /  ':' shares per month  /  ')+fmt.shares(scheduledShares)+' scheduled shares',15,45,9,muted);
+      }
+      const shift=nvdaScenario?nvdaPricingShift:0;
+      const settlement=nvdaScenario?shareSchedule():null;
+      if (settlement) {
+        let x=15;
+        const cards=[
+          [30,'Reference price',fmt.price(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price',teal],
+          [30,'Purchase strike',fmt.price(sim.strike),fmt.quote(q.strike)+' of reference',strike],
+          [30,'Daily knock-out',fmt.price(sim.ko),fmt.quote(q.ko)+' of reference',ko],
+          [38,'Daily shares to buy',settlement.daily,[fmt.shares(scheduledShares)+' total shares','if no knock-out'],teal],
+          [44,'Your capital',money(sim.payment),[fmt.price(sim.strike)+' × '+fmt.shares(scheduledShares)+' shares',
+            '= USD '+fmt.price(sim.committed).slice(1)+(sim.roundingCash?' before rounding':'')],navy]
+        ];
+        for (const [width,label,value,detail,color] of cards) {
+          metric(x,49-shift,width,label,value,detail,color);
+          x+=width+2;
+        }
+      } else {
+        metric(15,49,43,'Reference price',scenarioPrice(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
+        metric(60.7,49,43,'Purchase strike',scenarioPrice(sim.strike),fmt.quote(q.strike)+' of reference',strike);
+        metric(106.4,49,43,'Daily knock-out',scenarioPrice(sim.ko),fmt.quote(q.ko)+' of reference',ko);
+        metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
+      }
+      const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
+      text(path+'  /  '+exit+' at '+scenarioPrice(sim.exit.price),15,77-shift,11,navy,true);
+      text(shares+' shares bought  /  '+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L',
+        15,82-shift,9.5,ink,true);
+
+      const chartTop=pricingChartTop-shift;
       let keyX=15, keyOffset=0;
       const keys=legend.map(({label,color,stroke})=>{
         type(8,false,muted);
@@ -261,14 +491,13 @@
         keyX+=keyWidth;
         return key;
       });
-      // Reserve space through the payoff examples above the risk disclosure.
-      const sensitivityHeight=symbol==='NVDA'?3.25:rowHeight;
-      const tablesHeight=2*headerHeight+ledger.rows.length*rowHeight+sensitivity.rows.length*sensitivityHeight;
-      const maxChartHeight=262-chartTop-keyOffset-tablesHeight-29-(symbol==='NVDA'?4.4:0);
-      const chartHeight=Math.min(60,180/image.ratio,maxChartHeight);
-      const chartWidth=chartHeight*image.ratio;
+      const tablesHeight=tableHeight(ledger)+tableHeight(sensitivity);
+      const maxChartHeight=262-keyOffset-29-chartTop-tablesHeight;
+      const chartHeight=nvdaScenario?scenario.layout.chartHeight:Math.min(60,180/image.ratio,maxChartHeight);
+      const chartWidth=nvdaScenario?nvdaChartWidth:chartHeight*image.ratio;
       fill(15,chartTop,180,chartHeight,pale);
-      doc.addImage(image.data,'PNG',15+(180-chartWidth)/2,chartTop,chartWidth,chartHeight);
+      doc.addImage(image.data,'PNG',nvdaScenario?15:15+(180-chartWidth)/2,chartTop,chartWidth,chartHeight);
+      if (settlement) accumulationGuide(15+chartWidth+4,chartTop,176-chartWidth,chartHeight,settlement);
       const legendTop=chartTop+chartHeight+4;
       keys.forEach(({label,color,stroke,x,offset})=>{
         const y=legendTop+offset;
@@ -280,23 +509,22 @@
         text(label,x+5,y,8,muted);
       });
       const keyY=legendTop+keyOffset;
-      text(historyNote,15,keyY+4,8,muted);
-      let y=keyY+10;
+      if (historyNote) text(historyNote,15,keyY+4,8,muted);
+      const widths=nvdaScenario?[ledger,sensitivity].map(scenarioColumnWidths):[];
+      const scale=Math.min(1,...widths.map(tableWidths =>
+        (180-tableWidths.length*cellPadding)/tableWidths.reduce((sum,width)=>sum+width,0)));
+      let y=nvdaScenario?chartTop+chartHeight+6:keyY+10;
       text('Monthly share ledger (USD)',15,y,11,navy,true);
-      y=scenarioTable(y+2,ledger)+6;
-      text('What if you sell at a different price at exit? (USD)',15,y,11,navy,true);
-      if(symbol==='NVDA') text('Prices rounded to the nearest dollar',195,y,8,muted,false,'right');
-      y=scenarioTable(y+2,sensitivity,sensitivityHeight);
-      const early=window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
-      const atReference=(cents(spot)-cents(sim.strike))*scheduledShares/100;
-      text('If all shares are bought and sold at the reference price: '+signed(atReference)+' gross P&L. '+
-        'First-day KO at the barrier: '+money(early.refunded)+' refunded, '+signed(early.profit)+' gross P&L.',
-        15,y+5,8.5,muted);
-      if(symbol==='NVDA') {
-        const {quarter,periodEnd,balance,income}=window.AccumulatorNvdaFinancialData;
-        text('Valuations hold '+(balance.sharesOutstanding/1000)+'B shares, '+price(income.trailingDilutedEps)+
-          ' trailing EPS and '+price(balance.equity/balance.sharesOutstanding)+' book value per share fixed. '+quarter+' ended '+asDate(periodEnd)+'.',
-          15,y+9.4,8.2,muted);
+      y=scenarioTable(y+2,ledger,widths[0],scale)+6;
+      if (nvdaScenario) nvdaExitHeading(y,scenario.exitShares);
+      else text('What if you sell at a different price at exit? (USD)',15,y,11,navy,true);
+      y=scenarioTable(y+(nvdaScenario?nvdaExitTableOffset:2),sensitivity,widths[1],scale);
+      if (!nvdaScenario) {
+        const early=window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
+        const atReference=(cents(spot)-cents(sim.strike))*scheduledShares/100;
+        text('If all shares are bought and sold at the reference price: '+signed(atReference)+' gross P&L. '+
+          'First-day KO at the barrier: '+money(early.refunded)+' refunded, '+signed(early.profit)+' gross P&L.',
+          15,y+5,8.5,muted);
       }
     }
 
@@ -350,7 +578,7 @@
     }
     if (scenario) scenarioPricing();
     else legacyPricing();
-    paragraph('Capital is at risk. Buying continues through a fall until maturity or knock-out. Worthless shares or issuer default can cause a total loss. Scenarios exclude fees, taxes, dividends and interest. Final issuer terms govern.',scenario?268:265,180,9.2);
+    if (!nvdaScenario) paragraph('Capital is at risk. Buying continues through a fall until maturity or knock-out. Worthless shares or issuer default can cause a total loss. Scenarios exclude fees, taxes, dividends and interest. Final issuer terms govern.',scenario?268:265,180,9.2);
     if (!withResearch) return doc;
 
     doc.addPage();
@@ -480,13 +708,14 @@
       const market=window.AccumulatorMarket.getState();
       const scenario=panel.hasAttribute('data-scenario-export')?captureScenario():null;
       const tickers=withResearch&&!profile?['NVDA','AMD','AVGO']:[symbol];
-      const [images,valuation,chart]=await Promise.all([
+      const [images,valuation,chart,tableFonts]=await Promise.all([
         Promise.all(tickers.map(logo)),
         withResearch&&!profile?valuations().catch(()=>null):null,
-        scenario?window.AccumulatorBetaPdfGraphics.rasterize({svg:scenario.chart},3000):null
+        scenario?window.AccumulatorBetaPdfGraphics.rasterize({svg:scenario.chart},3000):null,
+        scenario&&symbol==='NVDA'?scenarioFonts().catch(()=>[]):[]
       ]);
       const logos=Object.fromEntries(tickers.map((ticker,index)=>[ticker,images[index]]));
-      const pdf=generate(selection,market,withResearch,logos,valuation,scenario && {...scenario,image:chart});
+      const pdf=generate(selection,market,withResearch,logos,valuation,scenario && {...scenario,image:chart},tableFonts);
       pdf.save(symbol+(withResearch?'_Pricing_Payoffs_and_Research.pdf':'_Pricing_and_Payoffs.pdf'));
       status.textContent=withResearch?'Two-page client PDF downloaded.':'One-page client PDF downloaded.';
     } catch(error) {

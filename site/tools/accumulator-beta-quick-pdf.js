@@ -146,7 +146,7 @@
       cells: Array.from(row.cells).filter(visible).map(cell => {
         const style = getComputedStyle(cell);
         return {
-          text: tidy(textOf(cell, true)), span: cell.colSpan,
+          text: tidy(cell.dataset.pdfValue ?? textOf(cell, true)), span: cell.colSpan,
           align: style.textAlign === 'center' ? 'center' : style.textAlign === 'right' ? 'right' : 'left',
           background: Array.from(style.backgroundColor.match(/\d+(?:\.\d+)?/g) || [], Number),
           tone: cell.dataset.betaHeat ? (cell.dataset.betaHeat.startsWith('loss') ? 'negative' :

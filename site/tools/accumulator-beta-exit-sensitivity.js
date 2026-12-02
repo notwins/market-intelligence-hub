@@ -123,31 +123,31 @@
         step('Shares already sold', shares(soldShares)),
         step('Shares left at exit', shares(exit.shares) + ' − ' + shares(soldShares) + ' = ' + shares(remainingShares))
       ]},
-      {title: 'Market value at exit', value: wholeCash(market), steps: [
+      {title: 'Market value at exit', value: wholeCash(market), usdAmount: market / 100, steps: [
         step('Shares sold at exit', shares(remainingShares)),
         step('Sale price per share', cash(sale)),
         step('Exit sale proceeds', shares(remainingShares) + ' × ' + cash(sale) + ' = ' + cash(market))
       ]},
-      {title: 'Earlier sale proceeds', value: wholeCash(proceedsCents), hidden: !soldShares, steps: [
+      {title: 'Earlier sale proceeds', value: wholeCash(proceedsCents), usdAmount: proceedsCents / 100, hidden: !soldShares, steps: [
         ...earlierSales,
         step('Cash from all earlier sales', cash(proceedsCents))
       ]},
-      {title: 'Share profit / loss', value: returnMoney(profit / 100), tone: tone(profit), heat: [profit, paid], steps: [
+      {title: 'Share profit / loss', value: returnMoney(profit / 100), usdAmount: profit / 100, tone: tone(profit), heat: [profit, paid], steps: [
         ...saleBreakdown,
         step('Cost of shares bought', shareCost),
         step('Share profit / loss', cash(allSales) + ' − ' + cash(spent) + ' = ' + cash(profit))
       ]},
-      {title: 'Cash refunded', value: wholeCash(refund), tone: 'refund', refund: refund > 0, steps: [
+      {title: 'Cash refunded', value: wholeCash(refund), usdAmount: refund / 100, tone: 'refund', refund: refund > 0, steps: [
         step('Original payment', cash(paid)),
         step('Cost of shares bought', shareCost),
         step('Unused cash returned', cash(paid) + ' − ' + cash(spent) + ' = ' + cash(refund))
       ]},
-      {title: 'Total value', value: wholeCash(value), steps: [
+      {title: 'Total value', value: wholeCash(value), usdAmount: value / 100, steps: [
         ...saleBreakdown,
         step('Cash refunded', cash(refund)),
         step('Total value at exit', cash(allSales) + ' + ' + cash(refund) + ' = ' + cash(value))
       ]},
-      {title: 'Total P&L', value: returnMoney(pnl / 100), tone: tone(pnl), heat: [pnl, paid], steps: [
+      {title: 'Total P&L', value: returnMoney(pnl / 100), usdAmount: pnl / 100, tone: tone(pnl), heat: [pnl, paid], steps: [
         step('Total value including refund', cash(value)),
         step('Original payment', cash(paid)),
         step('Total profit / loss', cash(value) + ' − ' + cash(paid) + ' = ' + cash(pnl))
@@ -172,7 +172,8 @@
         if (figure.hidden) return '<td hidden></td>';
         const appearance = figure.refund ? ' class="refund-cell"' : figure.heat ? heat(...figure.heat) : '';
         const valuation = figure.valuation ? ' data-exit-valuation="' + figure.valuation + '"' : '';
-        return '<td' + appearance + valuation + '>' + button(figure, column + 1) + '</td>';
+        const amount = Number.isFinite(figure.usdAmount) ? ' data-usd-amount="' + figure.usdAmount + '"' : '';
+        return '<td' + appearance + valuation + amount + '>' + button(figure, column + 1) + '</td>';
       }).join('');
       return '<tr' + (id ? ' data-exit-reference="' + id + '"' : '') + '><th scope="row">' + button(price, 0) + source + '</th>' + cells + '</tr>';
     }).join('');

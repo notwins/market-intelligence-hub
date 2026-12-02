@@ -137,8 +137,7 @@
       });
     }
 
-    function overlays(compact, first, last, pricesVisible) {
-      const area = document.getElementById(compact ? 'overviewPlot' : 'plot').closest('section');
+    function overlays(compact, first, last, pricesVisible, updatePage = true) {
       const inRange = item => first && item.date >= first && item.date <= last;
       const earnings = enabled.earnings && first
         ? (window.AccumulatorNvdaFinancialData?.earningsQuarters || []).flatMap(quarter =>
@@ -146,12 +145,18 @@
             ? [{date: quarter.published, label: quarter.quarter, url: quarter.releaseUrl || quarter.url}] : []) : [];
       const house = enabled.calls && first ? (calls || []).filter(inRange) : [];
       const fairValue = enabled.target ? target : undefined;
+      if (!updatePage) return {earnings, house, fairValue};
+      const area = document.getElementById(compact ? 'overviewPlot' : 'plot').closest('section');
       const legend = area.querySelector('[data-nvda-legend="target"]');
       const targetLabel = fairValue && (fixedOverlays ? 'BOS / ' : '') + fairValue.provider + ' fair value';
-      legend.textContent = fairValue ? targetLabel + ' · ' + formatPrice(fairValue.value) : '';
-      legend.hidden = !fairValue;
-      area.querySelector('.legend .hist').hidden = !pricesVisible || !first;
-      area.querySelector('[data-nvda-legend="earnings"]').hidden = !earnings.length;
+      if (legend) {
+        legend.textContent = fairValue ? targetLabel + ' · ' + formatPrice(fairValue.value) : '';
+        legend.hidden = !fairValue;
+      }
+      const historyLegend = area.querySelector('.legend .hist');
+      if (historyLegend) historyLegend.hidden = !pricesVisible || !first;
+      const earningsLegend = area.querySelector('[data-nvda-legend="earnings"]');
+      if (earningsLegend) earningsLegend.hidden = !earnings.length;
       const callsLegend = area.querySelector('[data-nvda-legend="calls"]');
       if (callsLegend) callsLegend.hidden = !house.length;
 
