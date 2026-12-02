@@ -64,7 +64,7 @@
 .baba-history-page :is(.nv-dark, .nv-foot) { background: var(--nv-navy); color: #fff7f4; }
 .baba-history-page .nv-dark .nv-label { color: var(--nv-lime); }
 .baba-history-page .nv-dark .nv-section-head > p { color: #ead9e2; }
-.baba-timeline { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-top: 22px; }
+.baba-timeline { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 14px; margin-top: 22px; }
 .baba-timeline article { border: 1px solid #765466; padding: 1rem; border-radius: 8px; }
 .baba-timeline time { color: var(--nv-lime); display: block; font-size: .84rem; margin-bottom: .5rem; }
 .baba-timeline p { color: #ead9e2; font-size: .92rem; }
@@ -81,6 +81,9 @@
 .baba-multiple { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
 .baba-history-page .baba-multiple button { background-color: #fff9f5; font-size: .9rem; }
 .baba-history-page .baba-multiple button[aria-pressed="true"] { background-color: var(--nv-green); color: white; }
+@media screen and (min-width: 1240px) {
+  body.baba-history-page :is(.nv-section, .nv-jump > div, .nv-foot > div).nv-shell { width: min(1280px, calc(100% - 96px)); }
+}
 @media (max-width: 850px) {
   .baba-history-page .nv-hero-grid { gap: 28px; }
   .baba-timeline, .baba-sim-results { grid-template-columns: repeat(2, minmax(0,1fr)); }
