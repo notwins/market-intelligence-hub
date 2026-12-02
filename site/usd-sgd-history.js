@@ -8,10 +8,13 @@
   const figure = byId('fx-figure');
   const plot = byId('fx-plot');
   const scrub = byId('fx-scrub');
+  const tableWrap = byId('fx-table-wrap');
   const eventToggle = byId('fx-events-toggle');
   const buttons = [...document.querySelectorAll('[data-mode]')];
   const dateFormat = new Intl.DateTimeFormat('en-GB', {year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'});
+  const monthFormat = new Intl.DateTimeFormat('en-GB', {year: 'numeric', month: 'short', timeZone: 'UTC'});
   const fmtDate = date => dateFormat.format(new Date(date));
+  const fiscalLabel = value => 'FY ' + (value - 1) + '/' + String(value).slice(2);
   const fmt = (value, digits = 2) => value.toFixed(digits).replace('-', '−');
   const signed = (value, digits = 2) => (value > 0 ? '+' : '') + fmt(value, digits);
   const pct = (value, digits = 2) => Number.isFinite(value) ? signed(value, digits) + '%' : '—';
@@ -30,7 +33,7 @@
   function showMode(next, selected) {
     mode = next;
     const options = data.reports.filter(report => mode !== 'losses' || report.mas?.pnl < 0);
-    year.replaceChildren(...options.map(report => new Option('FY ' + (report.year - 1) + '/' + String(report.year).slice(2), report.year)));
+    year.replaceChildren(...options.map(report => new Option(fiscalLabel(report.year), report.year)));
     if (options.some(report => report.year === selected)) year.value = selected;
     year.disabled = !options.length;
     byId('fx-range-label').hidden = mode !== 'timeline';
@@ -53,14 +56,14 @@
 
   function stat(label, value, detail, extra = '') {
     return '<div class="fx-stat' + extra + '"><dt>' + escape(label) + '</dt><dd>' +
-      escape(value) + '</dd><small>' + escape(detail) + '</small></div>';
+      '<strong>' + escape(value) + '</strong><small>' + escape(detail) + '</small></dd></div>';
   }
 
   function draw(window, points, events, fiscalChange, showFiscal) {
     const width = plot.clientWidth;
     const height = plot.clientHeight;
     if (width < 100 || height < 100 || points.length < 2) return;
-    const left = 53, top = 19, right = width - 16, bottom = height - 34;
+    const left = width < 350 ? 44 : 53, top = 14, right = width - 14, bottom = height - 28;
     const start = Date.parse(window.start), end = Date.parse(window.end);
     const values = points.map(([, value]) => value);
     const min = Math.min(...values), max = Math.max(...values);
@@ -78,12 +81,19 @@
     const yearStride = Math.ceil((lastYear - firstYear + 1) / Math.max(1, Math.floor((right - left) / 60)));
     let previousLabel = -Infinity;
     for (let yr = firstYear; yr <= lastYear; yr++) {
-      const position = Math.max(left, x(yr + '-01-01'));
+      const january = yr + '-01-01';
+      const position = Math.max(left, x(january));
       grid += '<path class="fx-yearline" d="M' + position + ' ' + top + ' V' + bottom + '"/>';
-      if (position - previousLabel >= 48 && (yr - firstYear) % yearStride === 0) {
+      if (showFiscal && january > window.start && position - left > 60 && right - position > 52) {
+        grid += '<text x="' + position + '" y="' + (bottom + 20) + '" text-anchor="middle">Jan ' + yr + '</text>';
+      } else if (!showFiscal && position - previousLabel >= 48 && (yr - firstYear) % yearStride === 0) {
         grid += '<text x="' + Math.min(position + 4, right - 29) + '" y="' + (bottom + 20) + '">' + yr + '</text>';
         previousLabel = position;
       }
+    }
+    if (showFiscal) {
+      grid += '<text x="' + left + '" y="' + (bottom + 20) + '">' + monthFormat.format(start) + '</text>' +
+        '<text x="' + right + '" y="' + (bottom + 20) + '" text-anchor="end">' + monthFormat.format(end) + '</text>';
     }
     const line = points.map(([date, value], index) => {
       const gap = index && Date.parse(date) - Date.parse(points[index - 1][0]) > 7 * D.day;
@@ -129,17 +139,25 @@
     drawing = null;
     byId('fx-status').textContent = display ? '' : 'Daily USD/SGD observations are unavailable for this window.';
     byId('fx-chart-period').textContent = window ? fmtDate(window.start) + ' – ' + fmtDate(window.end) + ' · SGD per USD' : 'SGD per US dollar';
-    const startPoint = showFiscal ? comparison?.first : first;
-    const endPoint = showFiscal ? comparison?.last : last;
     const move = showFiscal ? comparison?.percent : display ? (last[1] / first[1] - 1) * 100 : null;
-    byId('fx-key-values').innerHTML = display ? '<dl>' +
-      stat(showFiscal ? '12-month FX change' : 'Selected range change', pct(move),
-        move < 0 ? 'USD weaker vs SGD' : move > 0 ? 'USD stronger vs SGD' : 'SGD per USD', direction(move)) +
-      stat('Start rate', startPoint ? startPoint[1].toFixed(4) : '—', startPoint ? fmtDate(startPoint[0]) : 'No nearby reading') +
-      stat(showFiscal ? 'Fiscal year-end rate' : 'Latest rate', endPoint ? endPoint[1].toFixed(4) : '—',
-        endPoint ? fmtDate(endPoint[0]) : 'No nearby reading') +
-      (showFiscal ? stat('MAS net P&L', money(report.mas?.pnl), 'Reported for the fiscal year', direction(report.mas?.pnl)) : '') +
-      '</dl>' : '';
+    const moveLabel = move < 0 ? 'USD weakened' : move > 0 ? 'USD strengthened' : 'SGD per USD';
+    const fxStat = stat(showFiscal ? 'USD/SGD change' : 'USD/SGD · range change', pct(move), moveLabel, ' fx-stat-fx' + direction(move));
+    const pnl = report?.mas?.pnl;
+    const fiscalStats = showFiscal ?
+      stat('MAS net P&L', money(pnl), pnl < 0 ? 'Net loss' : pnl > 0 ? 'Net profit' : fiscalLabel(report.year), ' fx-stat-mas' + direction(pnl)) +
+      stat('GIC USD return', pct(report.gic?.usd20, 1), 'Nominal · 20-year annualised', ' fx-stat-return') +
+      stat('Temasek USD TSR', pct(report.temasek?.usd1), '1-year return', ' fx-stat-return' + direction(report.temasek?.usd1)) : '';
+    const boundaryStats = display && !showFiscal ?
+      stat('Start rate', first[1].toFixed(4), fmtDate(first[0])) + stat('Latest rate', last[1].toFixed(4), fmtDate(last[0])) : '';
+    byId('fx-key-values').innerHTML = display || showFiscal ? '<dl' + (showFiscal ? ' class="fx-fiscal-stats"' : '') + '>' +
+      fxStat + (showFiscal ? fiscalStats : boundaryStats) + '</dl>' : '';
+    const boundaries = byId('fx-boundaries');
+    boundaries.hidden = !comparison;
+    if (comparison) {
+      const {first: open, last: close} = comparison;
+      boundaries.innerHTML = '<span>Start <strong>' + open[1].toFixed(4) + '</strong> · ' + fmtDate(open[0]) +
+        '</span><span>End <strong>' + close[1].toFixed(4) + '</strong> · ' + fmtDate(close[0]) + '</span>';
+    }
     const marketEvents = (window && eventToggle.checked ? data.events.filter(event =>
       event.date >= window.start && event.date <= window.end
     ) : []).sort((a, b) => a.date.localeCompare(b.date));
@@ -150,14 +168,9 @@
       (safeLink(event.url, event.label) || escape(event.label)) + '</li>').join('') + '</ul>'
       : 'No saved Hub events in this window.';
     if (display) draw(window, points, marketEvents, comparison, showFiscal);
-    const fxNote = 'A falling USD/SGD rate lowers the SGD value of an unchanged USD position.';
-    let pnlNote = '';
-    if (showFiscal && comparison && Number.isFinite(report.mas?.pnl)) {
-      pnlNote = ' In this fiscal year, the US dollar ' + (move < 0 ? 'fell' : move > 0 ? 'rose' : 'was flat') +
-        ' against SGD and MAS reported a net ' + (report.mas.pnl < 0 ? 'loss' : 'profit') +
-        '. Translation reflects multiple currencies. Investment results and operating costs also affect net P&L.';
-    }
-    byId('fx-explanation').textContent = fxNote + pnlNote;
+    byId('fx-explanation').textContent = showFiscal
+      ? 'A weaker USD lowers the SGD value of USD holdings. MAS’s reported result also reflects other currencies, investment gains or losses, and operating costs.'
+      : 'When USD/SGD falls, one US dollar buys fewer Singapore dollars.';
   }
 
   function metricRow(label, point, suffix = '%') {
@@ -166,8 +179,8 @@
       '</dd></div>';
   }
 
-  function macroPanel(heading, rows, links, note = '') {
-    return '<article class="fx-panel fx-macro-card"><h3>' + heading + '</h3><dl>' + rows.join('') +
+  function macroPanel(heading, rows, links, note = '', yieldCard = false) {
+    return '<article class="fx-panel fx-macro-card' + (yieldCard ? ' fx-yield-card' : '') + '"><h3>' + heading + '</h3><dl>' + rows.join('') +
       '</dl>' + (note ? '<p class="fx-note">' + note + '</p>' : '') + '<p class="fx-links">' + links + '</p></article>';
   }
 
@@ -190,18 +203,18 @@
         data.singapore.some(metric => !metric.series.length) ? 'Some Singapore indicators are pending in the SG-STATS catalogue.' : '') +
       macroPanel('US economy · FRED', data.macro.map(metric => metricRow(metric.label, last(metric.series), metric.suffix)),
         '<a href="fred/data.html">FRED archive ↗</a>') +
+      macroPanel('S&P 500', [
+        metricRow(fiscal ? 'Fiscal-year USD price return' : 'Calendar YTD USD price return', spx && [spx.last[0], spx.percent]),
+        metricRow('Index close', last(data.spx), '')
+      ], '<a href="v4.html#history/spx">SPX history ↗</a><a href="data/spx/history.csv">Daily closes</a>') +
       macroPanel('Singapore government yields', data.sgs.map(tenor => {
         const daily = last(tenor.daily);
         const monthly = last(tenor.monthly);
         const useDaily = daily && daily[0] >= (monthly?.[0] || '');
         return metricRow(tenor.label + (useDaily ? ' · daily' : monthly ? ' · month-end' : ''), useDaily ? daily : monthly);
-      }), '<a href="data/sgs-daily-snapshot.json">MAS daily</a><a href="data/cross-market-sgs-month-end.json">SingStat month end</a>') +
+      }), '<a href="data/sgs-daily-snapshot.json">MAS daily</a><a href="data/cross-market-sgs-month-end.json">SingStat month end</a>', '', true) +
       macroPanel('US Treasury yields', data.treasury.map(tenor => metricRow(tenor.label, last(tenor.series))),
-        '<a href="data/fred-daily.json">Federal Reserve H.15 via FRED ↗</a>') +
-      macroPanel('S&P 500', [
-        metricRow(fiscal ? 'Fiscal-year USD price return' : 'Calendar YTD USD price return', spx && [spx.last[0], spx.percent]),
-        metricRow('Index close', last(data.spx), '')
-      ], '<a href="v4.html#history/spx">SPX history ↗</a><a href="data/spx/history.csv">Daily closes</a>');
+        '<a href="data/fred-daily.json">Federal Reserve H.15 via FRED ↗</a>', '', true);
   }
 
   function renderReports(report) {
@@ -224,16 +237,16 @@
         safeLink(temasek.report, 'Temasek Review figures')]
     ];
     byId('fx-institutions').innerHTML = cards.map(([name, key, value, label, tone, detail, links]) =>
-      '<article class="fx-panel fx-report-card" data-institution="' + key + '"><h3>' + name + ' <span>FY ' +
-      report.year + '</span></h3><strong class="fx-report-value' + tone + '">' + escape(value) + '</strong>' +
+      '<article class="fx-panel fx-report-card" data-institution="' + key + '"><h3>' + name + ' <span>' +
+      fiscalLabel(report.year) + '</span></h3><strong class="fx-report-value' + tone + '">' + escape(value) + '</strong>' +
       '<p>' + escape(label) + '</p><p class="fx-report-detail">' + escape(detail) + '</p><p class="fx-links">' + links + '</p></article>'
     ).join('');
     table.innerHTML = data.reports.map(row => {
       const movement = D.change(data.fx, D.fy(row.year));
       const selected = report.year === row.year;
       return '<tr' + (selected ? ' class="is-selected"' : '') + '><th scope="row"><button type="button" data-report-year="' +
-        row.year + '" aria-pressed="' + (selected && mode !== 'timeline') + '">FY ' + (row.year - 1) + '/' +
-        String(row.year).slice(2) + '</button></th><td class="' + direction(movement?.percent) + '">' +
+        row.year + '" aria-pressed="' + (selected && mode !== 'timeline') + '">' + fiscalLabel(row.year) +
+        '</button></th><td class="' + direction(movement?.percent) + '">' +
         pct(movement?.percent) + '</td><td class="' + direction(row.mas?.pnl) + '">' +
         (Number.isFinite(row.mas?.pnl) ? signed(row.mas.pnl, 1) : '—') + '</td><td class="' +
         direction(row.mas?.translation) + '">' + (Number.isFinite(row.mas?.translation) ? signed(row.mas.translation, 1) :
@@ -291,6 +304,9 @@
       renderChart(windowFor(report), report);
     }
   }).observe(plot);
+  new ResizeObserver(() => {
+    byId('fx-table-hint').hidden = tableWrap.scrollWidth <= tableWrap.clientWidth;
+  }).observe(tableWrap);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refresh();
   });

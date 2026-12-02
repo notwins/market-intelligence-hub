@@ -7,24 +7,24 @@
   <title>USD/SGD &amp; Singapore reserves · Market Intel</title>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261121.layout1">
-  <link rel="stylesheet" href="usd-sgd-history.css?v=1">
+  <link rel="stylesheet" href="usd-sgd-history.css?v=3">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.usd-sgd"></script>
   <script defer src="usd-sgd-history-data.js?v=2"></script>
-  <script defer src="usd-sgd-history.js?v=2"></script>
+  <script defer src="usd-sgd-history.js?v=3"></script>
 </head>
 <body class="fx-history-page">
   <main id="fx-main" class="fx-main">
     <header class="fx-heading">
       <nav aria-label="Breadcrumb"><a href="desk.html">Market Intel</a><span aria-hidden="true"> / </span><a href="v4.html#history">Historical charts</a></nav>
       <h1><span>USD/SGD</span> &amp; Singapore reserves</h1>
-      <p>Track the Singapore dollar through market cycles and compare fiscal-year FX moves with reported results from MAS, GIC and Temasek.</p>
+      <p>Compare exchange-rate moves with fiscal-year results from MAS, GIC and Temasek.</p>
       <div class="fx-actions">
         <div class="fx-switch" role="group" aria-label="Timeline view">
           <button type="button" data-mode="timeline" aria-pressed="true">FX timeline</button>
           <button type="button" data-mode="fiscal" aria-pressed="false">Fiscal year</button>
           <button type="button" data-mode="losses" aria-pressed="false">MAS loss years</button>
         </div>
-        <a href="#annual-reports">Annual reports ↓</a>
+        <nav class="fx-jumps" aria-label="On this page"><a href="#indicators">Indicators ↓</a><a href="#annual-reports">Annual reports ↓</a></nav>
       </div>
     </header>
 
@@ -38,19 +38,19 @@
           <label id="fx-range-label">Chart range
             <select id="fx-range"><option value="5">5 years</option><option value="10" selected>10 years</option><option value="20">20 years</option><option value="all">All history</option></select>
           </label>
-          <label id="fx-year-label">Fiscal year ending March
+          <label id="fx-year-label">Fiscal year
             <select id="fx-year" disabled></select>
           </label>
         </div>
       </div>
       <p id="fx-status" role="status">Loading shared Market Intel data…</p>
       <div id="fx-key-values" class="fx-key-values" aria-live="polite"></div>
+      <p id="fx-boundaries" class="fx-boundaries" hidden></p>
       <figure id="fx-figure" aria-labelledby="fx-chart-title" hidden>
         <div class="fx-plot" id="fx-plot"></div>
         <figcaption class="fx-caption">
           <output id="fx-cursor"></output>
-          <label class="fx-sr-only" for="fx-scrub">Inspect a daily FX reading</label>
-          <input class="fx-scrub" id="fx-scrub" type="range" min="0" max="1" value="1">
+          <label for="fx-scrub">Inspect date <input class="fx-scrub" id="fx-scrub" type="range" min="0" max="1" value="1"></label>
         </figcaption>
       </figure>
       <p id="fx-explanation" class="fx-explanation">A falling rate means one US dollar buys fewer Singapore dollars.</p>
@@ -61,7 +61,7 @@
       <div id="fx-events" hidden></div>
     </section>
 
-    <section aria-labelledby="fx-macro-title" class="fx-section">
+    <section aria-labelledby="fx-macro-title" class="fx-section" id="indicators">
       <div class="fx-section-head">
         <div><h2 id="fx-macro-title">Singapore &amp; US indicators</h2><p id="fx-macro-period">Latest observations from the shared Market Intel feeds.</p></div>
         <a href="fred/data.html">FRED data library ↗</a>
@@ -74,9 +74,10 @@
         <div><h2 id="fx-reports-title">MAS, GIC &amp; Temasek annual reports</h2><p>Financial years end on 31 March. Select a year to compare its results with the same 12 months of USD/SGD.</p></div>
       </div>
       <div id="fx-institutions" class="fx-institutions" aria-live="polite"></div>
-      <div class="fx-table-wrap" tabindex="0" role="region" aria-label="Annual report comparisons">
+      <p class="fx-table-hint" id="fx-table-hint" hidden>Scroll sideways to compare all columns.</p>
+      <div class="fx-table-wrap" id="fx-table-wrap" tabindex="0" role="region" aria-label="Annual report comparisons">
         <table class="fx-table">
-          <thead><tr><th scope="col">Fiscal year</th><th scope="col">USD/SGD<br>12-month change</th><th scope="col">MAS net P&amp;L<br>S$ billion</th><th scope="col">MAS FX translation<br>S$ billion</th><th scope="col">GIC USD nominal<br>20-year annualised</th><th scope="col">Temasek SGD TSR<br>1 year</th><th scope="col">Temasek USD TSR<br>1 year</th></tr></thead>
+          <thead><tr><th scope="col">Fiscal year</th><th scope="col">USD/SGD <small>12-month change</small></th><th scope="col">MAS net P&amp;L <small>S$ billion</small></th><th scope="col">MAS FX translation <small>S$ billion</small></th><th scope="col" class="fx-usd">GIC USD return <small>Nominal · 20-year annualised</small></th><th scope="col">Temasek SGD TSR <small>1 year</small></th><th scope="col" class="fx-usd">Temasek USD TSR <small>1 year</small></th></tr></thead>
           <tbody id="fx-reports"></tbody>
         </table>
       </div>
