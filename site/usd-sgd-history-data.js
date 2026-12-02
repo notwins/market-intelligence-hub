@@ -61,10 +61,36 @@
     }
   }
 
+  async function loadSingapore() {
+    const directory = 'data/sg-stats/';
+    const catalog = await read(directory + 'catalog.json');
+    const definitions = [
+      ['MOM-EMP-CHG-Q-TOTAL', 'Employment change · quarterly', 'k people', 'Quarterly'],
+      ['MOM-UNEMP-M-OVERALL-UNEMPLOYMENT-RATE', 'Unemployment · seasonally adjusted', '%', 'Monthly'],
+      ['M213781-1', 'Headline inflation', '% YoY', 'Monthly']
+    ];
+    const entries = catalog?.schemaVersion === 1 && Array.isArray(catalog.series) ? catalog.series : [];
+    return Promise.all(definitions.map(async ([id, label, suffix, frequency]) => {
+      const entry = entries.find(series => series.id === id && series.frequency === frequency);
+      const bundle = entry && /^[\w.-]+\.json$/.test(entry.file) ? await read(directory + entry.file) : null;
+      const rows = bundle?.[id];
+      const observations = Array.isArray(rows) ? rows.filter(([, , raw, status]) =>
+        status === 'published' && typeof raw === 'string' && raw.trim() !== ''
+      ).map(([date, , raw]) => [date, Number(raw)]) : [];
+      const series = points(observations).map(point => {
+        if (frequency === 'Monthly') return monthEnd(point);
+        const [date, value] = point;
+        // SG-STATS dates these periods at their start. Fiscal-year cutoffs use period ends.
+        return [iso(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) + 2, 0)), value];
+      });
+      return {id, label, suffix, series};
+    }));
+  }
+
   async function load() {
     const catalogue = read('data/fred/catalog.json').then(catalog =>
       catalog?.monitor_url ? read('data/fred/' + catalog.monitor_url) : null);
-    const [daily, fxCsv, spx, sgsDaily, sgsMonthly, monitor, reportData, marketEvents] = await Promise.all([
+    const [daily, fxCsv, spx, sgsDaily, sgsMonthly, monitor, reportData, marketEvents, singapore] = await Promise.all([
       read('data/fred-daily.json'),
       read('data/metals/dexsius.csv', 'text'),
       read('data/spx/history.json'),
@@ -72,7 +98,8 @@
       read('data/cross-market-sgs-month-end.json'),
       catalogue,
       read('data/singapore-reserves-annual.json'),
-      read('data/historical-fred-events.json')
+      read('data/historical-fred-events.json'),
+      loadSingapore()
     ]);
     const dailySeries = new Map((daily?.series || []).map(series => [series.id, series.points]));
     const csv = (fxCsv || '').trim().split(/\r?\n/).slice(1).flatMap(line => {
@@ -97,11 +124,6 @@
       {label: 'Headline CPI', series: yoy(fred.CPIAUCSL?.points), suffix: '% YoY'},
       {label: 'Effective fed funds', series: points(fred.EFFR?.points)},
       {label: 'SOFR', series: points(fred.SOFR?.points)}
-    ];
-    // Singapore labour and CPI can be supplied through the shared Hub macro catalogue.
-    const singapore = [
-      {label: 'Unemployment', series: points(fred.SG_UNEMPLOYMENT?.points)},
-      {label: 'Headline CPI', series: yoy(fred.SG_CPI?.points), suffix: '% YoY'}
     ];
     return {
       fx, macro, singapore, sgs,

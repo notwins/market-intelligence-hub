@@ -184,8 +184,10 @@
       : 'Latest available observation in each shared Market Intel feed.';
     byId('fx-macro').innerHTML =
       macroPanel('Singapore economy', data.singapore.map(metric => metricRow(metric.label, last(metric.series), metric.suffix)),
-        '<a href="fred/data.html">Shared macro catalogue ↗</a>',
-        data.singapore.some(metric => !metric.series.length) ? 'Singapore labour and CPI series are pending in the shared Hub feed.' : '') +
+        data.singapore.filter(metric => metric.series.length).map(metric =>
+          '<a href="sg-stats/?series=' + encodeURIComponent(metric.id) + '">' + escape(metric.label) + ' data ↗</a>'
+        ).join(''),
+        data.singapore.some(metric => !metric.series.length) ? 'Some Singapore indicators are pending in the SG-STATS catalogue.' : '') +
       macroPanel('US economy · FRED', data.macro.map(metric => metricRow(metric.label, last(metric.series), metric.suffix)),
         '<a href="fred/data.html">FRED archive ↗</a>') +
       macroPanel('Singapore government yields', data.sgs.map(tenor => {
