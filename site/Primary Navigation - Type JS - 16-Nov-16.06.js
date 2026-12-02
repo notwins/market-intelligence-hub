@@ -188,7 +188,7 @@
       ['SI pricing', 'v4.html#history/si'],
       ['SI beta 2', 'si-beta2.html#si-library']
     ]],
-    ['Bonds BETA', [['Bond history cards', 'bonds-beta.html#bb-cards'], ['Bond Cashflow Studio', 'bond-cashflow.html'], credit, treasury, watchlist]],
+    ['Bonds BETA', [['IPO BONDS', 'bond-ipo.html'], ['Bond history cards', 'bonds-beta.html#bb-cards'], ['Bond Cashflow Studio', 'bond-cashflow.html'], credit, treasury, watchlist]],
     ['FRED', jumpGroups.get('FRED and rates')],
     ['Master Pivot', [
       ['Explore securities', 'v4.html#master/explore'], ['Master Pivot', 'v4.html#master/pivot'],
@@ -269,7 +269,7 @@
     [/^tools\/accumulator(?:-beta|-capital|-3d|-si-flow)?\.html$/, 'green'],
     [/^(?:alphabet|msft)-history\.html/, 'blue'],
     [/^(?:stocks-beta[23]?\.html|bos-monthly\.html|si-beta2\.html|nvda-history\.html|desk\.html#(?:stock-moves|main-company-cards)|v4\.html#history\/(?:shares|si|spx|beta[24]-shares))/, 'green'],
-    [/^(?:bonds-beta\.html|bond-cashflow\.html|desk\.html#(?:market-bonds|yield-curves)|v4\.html#(?:credit|ust|history\/(?:yield|curves)))/, 'maroon'],
+    [/^(?:bonds-beta\.html|bond-cashflow\.html|bond-ipo\.html|desk\.html#(?:market-bonds|yield-curves)|v4\.html#(?:credit|ust|history\/(?:yield|curves)))/, 'maroon'],
     [/^(?:fred\/|(?:historical-fred|fred-[123]|fred-feed)\.html)/, 'purple'],
     [historicalRoute, 'rose'],
     [/^(?:desk\.html#full-history|v4\.html#history$)/, 'rose'],
@@ -377,6 +377,7 @@
     "si-beta2.html": "vault",
     "si-beta2.html#si-library": "cabinet",
     "bonds-beta.html": "bonds",
+    "bond-ipo.html": "bonds",
     "bonds-beta.html#bb-cards": "certificates",
     "bond-cashflow.html": "cashflow",
     "bond-cashflow.html#bond-heat-maps": "matrix",
@@ -431,7 +432,7 @@
     [/^v4\.html#master(?:\/|$)|^saved-securities\.html/, 'pivot'],
     [/^market-understanding\/|^v4\.html#(?:calls|research)/, 'book'],
     [/^(?:fred\/|historical-fred\.html|fred-[123]\.html|fred-feed\.html)|^v4\.html#policy/, 'fred'],
-    [/^(?:bonds-beta|bond-cashflow)\.html|^desk\.html#market-bonds|^v4\.html#(?:credit|ust|history\/(?:yield|curves))/, 'bonds'],
+    [/^(?:bonds-beta|bond-cashflow|bond-ipo)\.html|^desk\.html#market-bonds|^v4\.html#(?:credit|ust|history\/(?:yield|curves))/, 'bonds'],
     [/^(?:stocks-beta[23]?|nvda-history|msft-history|alphabet-history|si-beta2)\.html|^v4\.html#history\/(?:si|shares|spx|beta[24]-shares)/, 'shares'],
     [/^cross-market-history|^usd-sgd-history|^desk\.html#full-history|^v4\.html#history/, 'history'],
     [/^desk\.html$/, 'home']
@@ -1066,7 +1067,7 @@
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
       : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
-      : ['bonds-beta.html','bond-cashflow.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'Bonds BETA'
+      : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'Bonds BETA'
       : /#master(?:\/|$)/.test(location.hash) ? 'Master Pivot' : /#history(?:\/|$)/.test(location.hash) || historicalRoute.test(relative) ? 'Historical charts'
       : onWorkspace && (route === '#hourly' || newsLinks.some(([, href]) => href === 'v4.html' + route)) ? 'News'
       : deskMode === 'markets' ? 'Markets' : deskMode === 'full-history' ? 'Historical charts' : onDesk || relative === '' ? 'Home' : '';
@@ -1096,7 +1097,7 @@
   requestAnimationFrame(active);
 
   const page = pagePath.replace(/^(fred|market-understanding|colour-templates-v3)\/index\.html$/, '$1/');
-  const standalone = /^(?:stocks-beta[23]?|nvda-history|alphabet-history|msft-history|si-beta2|bos-monthly|bonds-beta|bond-cashflow|saved-securities|historical-fred|fred-[123]|fred-feed|cross-market-history(?:-beta2)?|archive|research-editions|search|tag-map|colour-reference|external-sources|desk|v4)\.html$/;
+  const standalone = /^(?:stocks-beta[23]?|nvda-history|alphabet-history|msft-history|si-beta2|bos-monthly|bonds-beta|bond-cashflow|bond-ipo|saved-securities|historical-fred|fred-[123]|fred-feed|cross-market-history(?:-beta2)?|archive|research-editions|search|tag-map|colour-reference|external-sources|desk|v4)\.html$/;
   if (standalone.test(page) || page.startsWith('fred/') || page.startsWith('tools/') ||
       page === 'market-understanding/' || page === 'colour-templates-v3/') {
     const content = page === 'v4.html' ? document.getElementById('view')

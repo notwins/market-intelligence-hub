@@ -1,0 +1,160 @@
+.bond-ipo-page {
+  background: #fefdfb;
+  color: #222d31;
+}
+.ipo-main {
+  width: min(100% - 36px, 1360px);
+  min-width: 0;
+  margin-inline: auto;
+}
+.ipo-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 36px;
+  padding: clamp(24px, 5vw, 56px) 0 24px;
+}
+.ipo-hero h1 {
+  font-size: clamp(2.05rem, 4.3vw, 3.45rem);
+  letter-spacing: -.04em;
+  line-height: 1.06;
+  margin: .35rem 0 .6rem;
+}
+.ipo-hero p, .ipo-panel h2 {
+  margin: 0;
+}
+.ipo-kicker, .ipo-meta, .ipo-method, .bond-news-meta {
+  color: #45535a;
+  font-size: .9rem;
+}
+.ipo-sources, .ipo-buttons, .ipo-fields, .ipo-panel-head, .bond-news-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.ipo-panel-head {
+  justify-content: space-between;
+  align-items: end;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #d8e9ee;
+}
+.ipo-panel h2 { margin-bottom: .55rem; }
+.ipo-panel {
+  background: #fff;
+  border: 1px solid #d8e9ee;
+  border-radius: 14px;
+  padding: clamp(14px, 2.5vw, 24px);
+}
+.ipo-buttons button, .ipo-fields input, .ipo-fields select {
+  min-height: 44px;
+  border: 1px solid #a8bec5;
+  border-radius: 7px;
+  background: #fff;
+  color: #222d31;
+  padding: 8px 12px;
+  font: inherit;
+}
+.ipo-buttons button { cursor: pointer; }
+.ipo-buttons button[aria-pressed="true"] {
+  color: #164659;
+  background: #ebf4f6;
+  border-color: #007190;
+  font-weight: 650;
+}
+.ipo-buttons button:focus-visible, .ipo-fields :focus-visible, .ipo-main a:focus-visible {
+  outline: 2px solid #007190;
+  outline-offset: 3px;
+}
+.ipo-fields {
+  align-items: end;
+  margin-top: 12px;
+}
+.ipo-fields label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.ipo-fields label[hidden] { display: none; }
+.ipo-fields input, .ipo-fields select { max-width: 100%; }
+.ipo-scroll {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid #d8e9ee;
+  border-radius: 8px;
+}
+.ipo-grid-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 780px;
+  font-size: .925rem;
+}
+.ipo-grid-table th, .ipo-grid-table td {
+  padding: .7em .65em;
+  border-bottom: 1px solid #d8e9ee;
+  text-align: start;
+  vertical-align: top;
+}
+.ipo-grid-table thead th {
+  background: #ebf4f6;
+  white-space: nowrap;
+}
+.ipo-grid-table td { font-variant-numeric: tabular-nums; }
+.ipo-grid-table [data-table-static] th {
+  background: #f4f5f1;
+  color: #45535a;
+  font-weight: 650;
+}
+.ipo-grid-table th[scope="row"] { min-width: 190px; }
+.ipo-grid-table[data-tc-sized] th[scope="row"] { min-width: 0; overflow-wrap: anywhere; }
+.ipo-grid-table .ipo-detail {
+  display: block;
+  color: #45535a;
+  font-size: .83em;
+  margin-top: .25em;
+}
+.ipo-grid-table time, .ipo-grid-table .ipo-number { white-space: nowrap; }
+.ipo-grid-table[data-size="compact"] { font-size: .84rem; }
+.ipo-grid-table[data-size="compact"] :is(th,td) { padding-block: .36em; }
+.ipo-grid-table[data-size="large"] { font-size: 1.075rem; }
+.ipo-grid-table[data-size="large"] :is(th,td) { padding-block: .9em; }
+.ipo-region {
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+.ipo-region[data-region="Singapore"] { color: #047857; background: #ecfdf5; }
+.ipo-region[data-region="Unverified"] { color: #475569; background: #f1f5f9; }
+.ipo-method { margin-top: 16px; }
+.ipo-method summary { cursor: pointer; font-weight: 650; }
+.ipo-method ul { padding-left: 1.25rem; }
+.ipo-method li + li { margin-top: .4em; }
+.ipo-main footer { margin: 22px 0 36px; }
+.bond-news { margin-top: 18px; }
+.bond-news h3 { margin: 0; }
+.bond-news-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  list-style: none;
+  gap: 10px;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.bond-news-list li {
+  background: #f4f5f1;
+  border: 1px solid #d8e9ee;
+  border-radius: 8px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+.bond-news-list h4 { margin: .35rem 0; font-size: 1rem; }
+.bond-news-list p { margin: .45rem 0; }
+.bond-news-links { font-size: .875rem; }
+@media (max-width: 570px) {
+  .ipo-main { width: calc(100% - 24px); }
+  .ipo-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ipo-fields label:first-child { grid-column: 1 / -1; }
+  .ipo-fields :is(input, select) { width: 100%; }
+}
