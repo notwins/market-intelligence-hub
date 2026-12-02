@@ -106,10 +106,13 @@
       const [id, region, issuer, name, currency, isin, coupon_pct, maturity, call_date, minimum,
         ask_price, ask_yield, listed, as_of, source_url] = cells;
       const src = httpsUrl(source_url);
+      const factsheet = /^\/bond-screener\/[a-z0-9]{4}\/?$/i.test(src?.pathname ?? '');
+      const validListing = listed === '' ? factsheet :
+        isoDate(listed?.slice(0, 10)) && Number.isFinite(Date.parse(listed));
       if (cells.length !== header.length || !/^[a-f0-9]{20}$/.test(id) || ids.has(id) ||
           !regions.includes(region) || !issuer || !name || !currencyOk(currency) || (isin && !isinOk(isin)) ||
           (maturity && maturity !== 'Perpetual' && !isoDate(maturity)) || (call_date && !isoDate(call_date)) ||
-          !isoDate(as_of) || !isoDate(listed?.slice(0, 10)) || !Number.isFinite(Date.parse(listed)) ||
+          !isoDate(as_of) || !validListing ||
           ![coupon_pct, minimum, ask_price, ask_yield].every(value => value === '' || decimal(value)) ||
           src?.hostname !== 'www.poems.com.sg' ||
           !['/bonds/new-or-recent/', '/bond-screener/'].some(path => src.pathname.startsWith(path))) {
@@ -117,7 +120,8 @@
       }
       ids.add(id);
       rows.push({ id, region, issuer, name, currency, isin, coupon_pct, maturity, call_date, minimum,
-        ask_price, ask_yield, date: listed.slice(0, 10), as_of, source_url, sources: ['POEMS'] });
+        ask_price, ask_yield, date: listed.slice(0, 10), as_of, source_url,
+        sources: [listed ? 'POEMS recent issues' : 'POEMS factsheet'] });
     }
     if (!rows.length || rows.length > 10000) throw Error('The CSV must contain between 1 and 10,000 POEMS rows.');
     return rows.sort((a, b) => b.date.localeCompare(a.date) || textCompare.compare(a.issuer, b.issuer));
@@ -172,7 +176,14 @@
       }
       const td = element('td');
       if (col.key === 'sources') {
-        td.append(link(row.sources.join(' / '), row.source_url));
+        const label = row.sources.join(' / ');
+        td.dataset.tcValue = label;
+        td.append(link(label, row.source_url));
+        if (row.as_of) {
+          const snapshot = element('span', 'Data as of ', 'ipo-detail');
+          snapshot.append(time(row.as_of));
+          td.append(snapshot);
+        }
       } else if (col.key === 'region') {
         const label = element('span', value, 'ipo-region');
         label.dataset.region = value;
@@ -258,7 +269,7 @@
       if (archive) {
         const date = state.poems.map(row => row.as_of).sort().at(-1);
         sourceStatus.textContent = date
-          ? 'POEMS snapshot · ' + issuerDate.format(new Date(date)) + ' SGT · stored in this browser'
+          ? 'POEMS archive · latest source date ' + issuerDate.format(new Date(date)) + ' SGT · stored in this browser'
           : 'Open the downloaded POEMS CSV to load the recent-issues archive in this browser.';
       } else if (state.checks) {
         sourceStatus.textContent = state.checks.map(({ lane, feed }) => lanes[lane] +
