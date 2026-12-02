@@ -23,6 +23,7 @@ const groups=[
   ['nvda-history','NVIDIA Historical','chip','nvda-history.html'],
   ['msft-history','Microsoft History','shares','msft-history.html'],
   ['alphabet-history','Alphabet Historical','filing','alphabet-history.html'],
+  ['baba-history','Alibaba Historical','shares','baba-history.html'],
   ['shares','Share prices','ticker'],
   ['si','SI pricing','pricing'],
   ['beta2-shares','Event studies','event'],
