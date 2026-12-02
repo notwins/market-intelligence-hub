@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Amazon financial history, AWS and retail segments, stock valuation, peer comparisons, credit and Bank of Singapore equity research.">
+  <title>Amazon Historical · Market Intel Shares</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
+  <link rel="stylesheet" href="amzn-history.css?v=1">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.amzn"></script>
+  <script defer src="nvda-history-charts.js?v=20261202.shared"></script>
+  <script defer src="amzn-history.js?v=1"></script>
+</head>
+<body class="amzn-history-page">
+  <a class="amzn-skip" href="#main">Skip to analysis</a>
+  <main id="main">
+    <header class="amzn-hero" id="overview">
+      <div class="amzn-shell">
+        <nav class="amzn-crumb" aria-label="Breadcrumb"><a href="stocks-beta.html">Shares</a><span aria-hidden="true">/</span><a href="v4.html#history/shares">Historical</a><span aria-hidden="true">/</span><span aria-current="page">Amazon</span></nav>
+        <div class="amzn-hero-grid">
+          <div>
+            <div class="amzn-brand"><img src="assets/company-logos/AMZN.webp" width="44" height="44" alt=""> NASDAQ · AMZN</div>
+            <h1>Amazon<br><em>in history.</em></h1>
+            <p>Follow how AWS, retail and advertising changed Amazon’s earnings, cash flow and valuation, from the filings through Bank of Singapore’s equity coverage.</p>
+            <div class="amzn-actions">
+              <a class="amzn-primary" href="#financials">Explore financials</a>
+              <a href="#research">Read the research</a>
+              <button type="button" id="amzn-tour-open">Guided tour</button>
+              <button type="button" id="amzn-print-open">Print / save PDF</button>
+            </div>
+          </div>
+          <figure class="amzn-hero-image"><img src="assets/amzn-history-fulfillment.webp" width="1200" height="800" alt="" fetchpriority="high"><figcaption><span>Fulfillment infrastructure</span><span>Concept illustration</span></figcaption></figure>
+        </div>
+        <div class="amzn-hero-foot"><span>Latest filing period <strong>30 Sep 2026</strong></span><span>Price archive through <strong>25 Nov 2026</strong></span><a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm">Q3 earnings release</a></div>
+      </div>
+    </header>
+
+    <nav class="amzn-jump" aria-label="Amazon history sections"><div class="amzn-shell">
+      <a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#segments">Business segments</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#credit">Credit</a><a href="#simulator">Price simulator</a><a href="#research">BOS research</a><a href="#sources">Sources</a>
+    </div></nav>
+    <div class="amzn-shell amzn-status" id="amzn-status" role="status" hidden></div>
+
+    <section class="amzn-shell amzn-section" id="results" aria-labelledby="amzn-results-heading">
+      <div class="amzn-heading">
+        <div><p class="amzn-kicker">Latest actuals · Q3 2026</p><h2 id="amzn-results-heading">AWS led the growth</h2></div>
+        <p>Sales grew 12% year over year and operating margin reached 13.9%. Amazon reported a trailing free cash outflow as higher spending on property and equipment absorbed the increase in operating cash flow.</p>
+      </div>
+      <dl class="amzn-kpis">
+        <div><dt>Net sales</dt><dd>$202B</dd><small>+12% year over year</small></div>
+        <div><dt>AWS net sales</dt><dd>$46B</dd><small>+39% year over year</small></div>
+        <div><dt>Operating margin</dt><dd>13.9%</dd><small>Up 4.2 percentage points</small></div>
+        <div><dt>Diluted EPS</dt><dd>$1.89</dd><small>From $1.95 a year earlier</small></div>
+        <div><dt>Free cash flow</dt><dd>−$42B</dd><small>Amazon-reported trailing 12 months</small></div>
+        <div><dt>Total assets</dt><dd>$1,243B</dd><small>$614B shareholders’ equity</small></div>
+      </dl>
+      <div class="amzn-insights">
+        <article><h3>Cloud profitability</h3><p>AWS generated 23% of sales and 63% of operating income in the September quarter.</p><a href="#segments" data-amzn-segment="profit">Compare segment profit</a></article>
+        <article><h3>Retail and advertising</h3><p>Third-party seller services generated $46B of quarterly sales. Advertising added $20B. Amazon moved Prime Day to Q2 in most large markets, which affected the Q3 comparison.</p><a href="#segments" data-amzn-segment="products">See the revenue mix</a></article>
+        <article><h3>The cost of expansion</h3><p>Operating cash flow reached $168B over the last 12 months, compared with $211B of spending on property and equipment after sale proceeds and incentives.</p><a href="#financials" data-amzn-financial="cash">Follow cash flow</a></article>
+      </div>
+    </section>
+
+    <section class="amzn-shell amzn-section" id="financials" aria-labelledby="amzn-fin-heading">
+      <div class="amzn-heading"><div><p class="amzn-kicker">Company filings</p><h2 id="amzn-fin-heading">Financial history</h2></div><p>Compare annual and quarterly results across the income statement, balance sheet and cash flow. Open the table for the period values and filing links.</p></div>
+      <div class="amzn-panel">
+        <div class="amzn-panel-head"><h3 id="amzn-financial-title">Income statement</h3><div class="amzn-controls">
+          <label>Period<select id="amzn-financial-period"><option value="annual">Annual</option><option value="quarterly">Quarterly</option></select></label>
+          <label>Statement<select id="amzn-financial-kind"><option value="income">Income statement</option><option value="margin">Margins</option><option value="balance">Balance sheet</option><option value="cash">Cash flow</option></select></label>
+        </div></div>
+        <div class="amzn-chart" id="amzn-financial-chart"></div>
+        <p class="amzn-note" id="amzn-financial-note"></p>
+        <details><summary>View financial table</summary><div class="amzn-table" id="amzn-financial-table" tabindex="0" role="region" aria-label="Financial period values"></div></details>
+      </div>
+    </section>
+
+    <section class="amzn-band" id="segments" aria-labelledby="amzn-segment-heading"><div class="amzn-shell amzn-section">
+      <div class="amzn-heading"><div><p class="amzn-kicker">North America · International · AWS</p><h2 id="amzn-segment-heading">Where Amazon earns</h2></div><p>Compare the three operating segments. The revenue breakdown shows sales from stores, sellers, subscriptions, advertising and AWS.</p></div>
+      <div class="amzn-panel">
+        <div class="amzn-panel-head"><h3 id="amzn-segment-title">Segment net sales</h3><div class="amzn-controls">
+          <label>Period<select id="amzn-segment-period"><option value="annual">Annual</option><option value="quarterly" selected>Quarterly</option></select></label>
+          <label>Metric<select id="amzn-segment-kind"><option value="sales">Segment net sales</option><option value="profit">Segment operating income</option><option value="margin">Segment operating margin</option><option value="products">Revenue breakdown</option></select></label>
+        </div></div>
+        <div class="amzn-chart" id="amzn-segment-chart"></div>
+        <p class="amzn-note" id="amzn-segment-note"></p>
+        <details><summary>View segment table</summary><div class="amzn-table" id="amzn-segment-table" tabindex="0" role="region" aria-label="Segment period values"></div></details>
+      </div>
+    </div></section>
+
+    <section class="amzn-market" id="market" aria-labelledby="amzn-market-heading"><div class="amzn-shell amzn-section">
+      <div class="amzn-heading"><div><p class="amzn-kicker">2006 to 2026 · AMZN</p><h2 id="amzn-market-heading">Price &amp; valuation</h2></div><p>Follow 20 years of split-adjusted closes and a decade of filing-based multiples. Switch to BOS for archived quotes, fair values and consensus forward valuation.</p></div>
+      <div class="amzn-panel">
+        <div class="amzn-panel-head"><h3 id="amzn-market-title">Share price</h3><div class="amzn-controls">
+          <label>Series<select id="amzn-market-kind"><option value="price">Share price</option><option value="trailing">P/E · trailing</option><option value="book">P/B · last filed</option><option value="cap">Estimated market cap</option><option value="bosPrices">BOS quote and fair value</option><option value="bosPe">BOS consensus forward P/E</option><option value="bosEps">BOS implied forward EPS</option><option value="annual">Morningstar annual valuation</option></select></label>
+          <label>Window<select id="amzn-market-range"><option value="all">Full history</option><option value="60">5 years</option><option value="36">3 years</option><option value="12">1 year</option></select></label>
+        </div></div>
+        <div class="amzn-chart" id="amzn-market-chart"></div>
+        <p class="amzn-note" id="amzn-market-note"></p>
+        <details><summary>View market history table</summary><div class="amzn-table" id="amzn-market-table" tabindex="0" role="region" aria-label="Market observations"></div></details>
+      </div>
+      <div class="amzn-panel amzn-events">
+        <div class="amzn-panel-head"><h3>Market milestones</h3><p>Choose an event to locate its month on the price chart.</p></div>
+        <div class="amzn-event-buttons" id="amzn-event-buttons"></div>
+        <p id="amzn-event-detail" aria-live="polite"></p>
+        <details><summary>See Amazon’s returns around macro events</summary>
+          <p class="amzn-note">Returns run from the close before the event to the first and fifth trading-session closes on or after the event date. Other market and company developments can also affect these returns.</p>
+          <div class="amzn-table" id="amzn-macro-event-table" tabindex="0" role="region" aria-label="Amazon returns around macro events"></div>
+        </details>
+      </div>
+    </div></section>
+
+    <section class="amzn-shell amzn-section" id="peers" aria-labelledby="amzn-peer-heading">
+      <div class="amzn-heading"><div><p class="amzn-kicker">Comparable quarters</p><h2 id="amzn-peer-heading">Amazon and its peers</h2></div><p>Compare consolidated revenue, margins and growth against companies with matching September 2026 reporting periods. Their business mixes differ.</p></div>
+      <div class="amzn-panel">
+        <div class="amzn-panel-head"><h3>Quarter ended 30 September 2026</h3><div class="amzn-controls"><label>Rank by<select id="amzn-peer-metric"><option value="revenue">Revenue</option><option value="growth">Revenue growth YoY</option><option value="opIncome">Operating income</option><option value="opMargin">Operating margin</option></select></label></div></div>
+        <div id="amzn-peer-rank" class="amzn-ranking"></div>
+        <details><summary>Compare financial statements and filings</summary>
+          <div class="amzn-controls amzn-peer-statement"><label>Statement<select id="amzn-peer-statement"><option value="income">Income statement</option><option value="balance">Balance sheet</option><option value="cash">Cash flow</option></select></label></div>
+          <div class="amzn-table" id="amzn-peer-table" tabindex="0" role="region" aria-label="Peer financial comparison"></div>
+          <p class="amzn-note">Peer cash flow uses reported operating cash flow less the archive’s capex measure. Amazon’s history chart uses Amazon’s net equipment-spending definition.</p>
+        </details>
+      </div>
+      <div class="amzn-insights amzn-peer-notes">
+        <article><h3>Cloud</h3><p>AWS competes with Microsoft Azure and Google Cloud. The peer table uses consolidated accounts because companies report their cloud businesses differently.</p></article>
+        <article><h3>Retail and marketplace</h3><p>The Morningstar report uses Walmart and eBay to compare Amazon’s store and marketplace businesses. Walmart’s store network supports local delivery. eBay provides a marketplace comparison.</p><a href="#research">Read the peer research</a></article>
+        <article><h3>Financial statements</h3><p>Open the filing index for annual, quarterly and institutional disclosures, including wider company coverage.</p><a href="filings.html">Open company filings</a></article>
+      </div>
+    </section>
+
+    <section class="amzn-band" id="credit" aria-labelledby="amzn-credit-heading"><div class="amzn-shell amzn-section">
+      <div class="amzn-heading"><div><p class="amzn-kicker">Balance-sheet history</p><h2 id="amzn-credit-heading">Liquidity and leverage</h2></div><p>Compare cash and short-term investments with short- and long-term debt. Lease liabilities are excluded from the debt measure.</p></div>
+      <div class="amzn-panel">
+        <div class="amzn-panel-head"><h3>Liquidity and debt</h3><div class="amzn-controls"><label>Period<select id="amzn-credit-period"><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></label></div></div>
+        <div class="amzn-chart" id="amzn-credit-chart"></div>
+        <details><summary>View credit and liquidity table</summary><div class="amzn-table" id="amzn-credit-table" tabindex="0" role="region" aria-label="Credit and liquidity history"></div></details>
+      </div>
+      <div class="amzn-insights amzn-credit-notes" id="amzn-credit-notes"></div>
+    </div></section>
+
+    <section class="amzn-shell amzn-section" id="simulator" aria-labelledby="amzn-simulator-heading">
+      <div class="amzn-heading"><div><p class="amzn-kicker">Valuation sensitivity</p><h2 id="amzn-simulator-heading">What if AMZN trades at your price?</h2></div><p>Enter a price to compare its implied trailing P/E and the percentage change to Morningstar’s dated $280 fair value.</p></div>
+      <div class="amzn-panel amzn-simulation">
+        <form id="amzn-price-form">
+          <label for="amzn-price">Hypothetical share price (USD)</label>
+          <div class="amzn-actions"><input id="amzn-price" type="number" min="0.01" max="1000000" step="0.01" required inputmode="decimal" placeholder="Enter price" aria-describedby="amzn-price-basis"><button class="amzn-primary" type="submit">Calculate</button><button type="reset">Clear</button></div>
+          <p class="amzn-note" id="amzn-price-basis">Trailing EPS uses the four reported diluted quarterly figures through 30 September 2026. Fair value is dated 30 October 2026.</p>
+          <p class="amzn-note"><a href="https://ir.aboutamazon.com/files/doc_earnings/2026/q3/earnings-result/AMZN-Q3-2026-Earnings-Release.pdf#page=11">Reported quarterly EPS</a></p>
+        </form>
+        <div id="amzn-price-result" class="amzn-price-result" aria-live="polite">Enter a share price to compare valuation.</div>
+      </div>
+    </section>
+
+    <section class="amzn-band" id="research" aria-labelledby="amzn-research-heading"><div class="amzn-shell amzn-section">
+      <div class="amzn-heading"><div><p class="amzn-kicker">Bank of Singapore and Morningstar</p><h2 id="amzn-research-heading">Equity coverage &amp; research</h2></div><p>Track changes in Bank of Singapore’s coverage alongside Morningstar’s valuation, competitive analysis and cash-flow assumptions.</p></div>
+      <div class="amzn-panel">
+        <div class="amzn-panel-head"><h3>Bank of Singapore coverage updates</h3><p>November 2026 equity coverage universe, page 4</p></div>
+        <div class="amzn-table" id="amzn-bos-table" tabindex="0" role="region" aria-label="Recent Bank of Singapore analyst coverage"></div>
+        <p class="amzn-note">The quote is dated separately from publication. The fair value shown is the figure carried in the coverage report.</p>
+        <a href="bos-monthly.html">Open Hub BOS archive</a>
+      </div>
+      <div class="amzn-research-grid">
+        <article class="amzn-panel">
+          <p class="amzn-kicker">Morningstar · 30 Oct 2026</p><h3>Cloud growth and capital spending</h3>
+          <p>Morningstar cut its fair value estimate from $300 to $280 after Q3 results. Its analysis emphasized the scale and timing of AI infrastructure spending and how long it could take for AWS demand to translate into cash flow.</p>
+          <p><strong>$280 fair value</strong> · Wide moat · High uncertainty · 4 stars in the original report</p>
+          <a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Oct/0P000000B7_20261030_RT.pdf">Open the original BOS-hosted report</a>
+        </article>
+        <article class="amzn-panel">
+          <p class="amzn-kicker">Morningstar · 4 Nov 2026</p><h3>Valuation and the peer set</h3>
+          <p>The early-November edition printed the same $280 estimate with a three-star rating. Its peer work compares Amazon with Microsoft, Walmart and eBay. The dated analyst model estimates several years of pressure on free cash flow to the firm as infrastructure investment ramps up.</p>
+          <p>See the analyst note on page 1, peer context on pages 2–3, and analyst estimates on page 15.</p>
+          <a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Nov/0P000000B7_20261103_RT.pdf">Open the updated BOS-hosted report</a>
+        </article>
+      </div>
+      <article class="amzn-insight-wide"><h3>Operating profit and cash flow tell different stories</h3><p>AWS contributed about $6.3B of Amazon’s $10.7B year-over-year increase in quarterly operating income. Over the trailing 12 months, equipment spending net of proceeds and incentives rose by about $94.8B, while operating cash flow rose by about $37.6B. Watch how quickly new AWS capacity turns into cash and whether retail margins hold up through holiday seasonality.</p><a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000038/amzn-20260930xex991.htm">Read Amazon’s Q3 reconciliation</a></article>
+    </div></section>
+
+    <section class="amzn-shell amzn-section" id="sources" aria-labelledby="amzn-sources-heading">
+      <div class="amzn-heading"><div><p class="amzn-kicker">Source index</p><h2 id="amzn-sources-heading">Sources and methodology</h2></div><p>Each series keeps its source date and reporting basis. A dash marks an unavailable value.</p></div>
+      <div class="amzn-insights amzn-source-grid">
+        <article><h3>Company disclosures</h3><p>Financials use Amazon’s 10-K and 10-Q archive and the filing-based comparison dataset. Annual and quarterly Morningstar exports were used to cross-check revenue, total assets and operating cash flow.</p><p>Segment and revenue-line data come from the filing footnotes. Derived fourth-quarter amounts use fiscal-year less nine-month figures, which can create small rounding differences.</p><a href="https://ir.aboutamazon.com/quarterly-results/default.aspx">Amazon Investor Relations</a></article>
+        <article><h3>Market series</h3><p>The share-price archive uses split-adjusted closing prices. November 2026 is partial, ending 25 November. Trailing multiples use filing information available by the observation date. Months with unavailable or non-positive earnings can have a blank P/E.</p><a href="https://ir.aboutamazon.com/faqs/default.aspx">Amazon stock split history</a></article>
+        <article><h3>Research and valuation</h3><p>Bank of Singapore monthly observations use the coverage report date and its own quote date. They are split-adjusted before 6 June 2022. Forward P/E is a consensus multiple published in BOS coverage. The Morningstar valuation tab shows historical calendar-year observations from the 21 November capture.</p><a href="https://www.morningstar.com/stocks/xnas/amzn/valuation">Morningstar valuation</a></article>
+      </div>
+      <div class="amzn-panel amzn-filings">
+        <div class="amzn-panel-head"><h3>Amazon 10-K and 10-Q archive</h3><div class="amzn-controls"><label>Form<select id="amzn-filing-filter"><option value="all">All forms</option><option value="10-K">Annual · 10-K</option><option value="10-Q">Quarterly · 10-Q</option></select></label></div></div>
+        <div class="amzn-table" id="amzn-filing-table" tabindex="0" role="region" aria-label="Amazon SEC filings"></div>
+        <p class="amzn-note"><a href="https://www.sec.gov/edgar/browse/?CIK=1018724&amp;owner=exclude">Amazon company filings at the SEC</a> · <a href="https://www.sec.gov/Archives/edgar/data/1018724/0001104659-26-122014-index.htm">Amazon’s Q3 2026 Form 13F</a> lists positions reported by Amazon as a filer.</p>
+      </div>
+    </section>
+    <noscript><p class="amzn-shell">Enable JavaScript to explore the charts, historical tables and simulator.</p></noscript>
+  </main>
+  <footer class="amzn-footer"><div class="amzn-shell"><span>Market Intelligence Hub · Amazon Historical</span><a href="nvda-history.html">NVIDIA Historical</a><a href="#overview">Back to overview</a></div></footer>
+
+  <dialog id="amzn-tour" class="amzn-dialog" aria-labelledby="amzn-tour-title">
+    <form method="dialog"><p class="amzn-kicker" id="amzn-tour-progress"></p><h2 id="amzn-tour-title"></h2><p id="amzn-tour-text"></p><div class="amzn-actions"><a class="amzn-primary" id="amzn-tour-link" href="#overview">Open section</a><button type="button" id="amzn-tour-prev">Previous</button><button type="button" id="amzn-tour-next">Next</button><button value="close">Close</button></div></form>
+  </dialog>
+  <dialog id="amzn-print" class="amzn-dialog" aria-labelledby="amzn-print-title">
+    <form id="amzn-print-form"><h2 id="amzn-print-title">Choose PDF sections</h2><p>Select sections to print or save as a PDF using your browser.</p><div id="amzn-print-options"></div><div class="amzn-actions"><button class="amzn-primary" type="submit">Print</button><button type="button" id="amzn-print-close">Cancel</button></div></form>
+  </dialog>
+</body>
+</html>

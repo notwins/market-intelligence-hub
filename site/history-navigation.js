@@ -21,6 +21,7 @@ const groups=[
   ['stocks-beta2','Stocks BETA 2','compare','stocks-beta2.html'],
   ['stocks-beta3','Shares Beta 3 · 10-K filings','filing','stocks-beta3.html'],
   ['nvda-history','NVIDIA Historical','chip','nvda-history.html'],
+  ['amzn-history','Amazon Historical','shares','amzn-history.html'],
   ['shares','Share prices','ticker'],
   ['si','SI pricing','pricing'],
   ['beta2-shares','Event studies','event'],
