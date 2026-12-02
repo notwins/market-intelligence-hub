@@ -62,8 +62,25 @@ function match(node,entry){
  const data=record(entry),tag=data.tags.some(t=>canonical(t).toLowerCase()===canonical(node.value).toLowerCase());
  return node.field==='tag'?tag:contains(data.text,node.value,node.phrase)||(node.field==='any'&&tag);
 }
-const articleKinds=new Set(['Headline','Hourly story','Hourly edition','Report','Research edition','Research library','Earnings card','Watchlist research','Public diary','External research PDF']);
-function isArticle(entry){return articleKinds.has(entry.kind)||(entry.kind==='Page'&&/^(research\/|data\/watchlist\/reports\/)/.test(entry.href||''));}
+const articleKinds=new Set(['Headline','Hourly story','Hourly edition','Report','Research edition','Research library','White Papers & Research Papers','Earnings card','Watchlist research','Public diary','External research PDF','Reuters Read-Up']);
+const savedArticle=/^(?:research\/|market-understanding\/[^/#?]+\/|data\/watchlist\/reports\/)/;
+function isArticle(entry){return articleKinds.has(entry.kind)||(entry.kind==='Page'&&savedArticle.test(entry.href||''));}
+const resultGroups=Object.freeze({
+ dashboards:'Dashboards',
+ sections:'Sections',
+ articles:'Articles & reports',
+ references:'Other results'
+});
+function resultGroup(entry){
+ if(entry.kind==='Dashboard')return 'dashboards';
+ if(entry.kind==='Section'||entry.kind==='Subsection')return 'sections';
+ return isArticle(entry)?'articles':'references';
+}
+function groupResults(entries){
+ const groups={dashboards:[],sections:[],articles:[],references:[]};
+ for(const entry of entries)groups[resultGroup(entry)].push(entry);
+ return groups;
+}
 // Rank matched content by intent; exact titles and security identifiers remain direct destinations.
 const securityKinds=new Set(['Security master','Stock directory','Bond directory','UST reference']);
 const researchKinds=new Set(['Report','Research edition','Research library','White Papers & Research Papers','Watchlist research','Public diary','External research PDF']);
@@ -79,14 +96,14 @@ function relevancePriority(entry,query){
  if(!String(query||'').trim())return 1;
  if(String(entry.title||'').trim().toLowerCase()===String(query).trim().toLowerCase())return -2;
  if(exactSecurity(entry,query))return -1;
- if(researchKinds.has(entry.kind)||(entry.kind==='Page'&&/^(research\/|data\/watchlist\/reports\/)/.test(entry.href||'')))return 0;
+ if(researchKinds.has(entry.kind)||(entry.kind==='Page'&&savedArticle.test(entry.href||'')))return 0;
  return securityKinds.has(entry.kind)?2:1;
 }
 function search(entries,query,kind='',scope='all'){
- const parsed=parse(query);
- return entries.filter(e=>(!kind||e.kind===kind)&&(scope!=='articles'||isArticle(e))&&match(parsed.tree,e)).map(e=>({e,score:parsed.terms.reduce((n,t)=>n+(contains(e.title||'',t.value,t.phrase)?5:0),0)})).sort((a,b)=>relevancePriority(a.e,query)-relevancePriority(b.e,query)||b.score-a.score||String(b.e.date||b.e.display_date||'').localeCompare(String(a.e.date||a.e.display_date||''))||String(a.e.title).localeCompare(String(b.e.title))).map(x=>x.e);
+ const parsed=parse(query),group=Object.hasOwn(resultGroups,scope)?scope:null;
+ return entries.filter(e=>(!kind||e.kind===kind)&&(!group||resultGroup(e)===group)&&match(parsed.tree,e)).map(e=>({e,score:parsed.terms.reduce((n,t)=>n+(contains(e.title||'',t.value,t.phrase)?5:0),0)})).sort((a,b)=>relevancePriority(a.e,query)-relevancePriority(b.e,query)||b.score-a.score||String(b.e.date||b.e.display_date||'').localeCompare(String(a.e.date||a.e.display_date||''))||String(a.e.title).localeCompare(String(b.e.title))).map(x=>x.e);
 }
 function quote(value){return '"'+String(value).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';}
 function appendTag(query,tag,operator='AND'){const term='tag:'+quote(canonical(tag));return query.trim()?'('+query.trim()+') '+(operator==='OR'?'OR':'AND')+' '+term:term;}
-const api={parse,search,match,record,canonical,contains,appendTag,isArticle,relevancePriority,exactSecurity};root.MarketSearchQuery=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+const api={parse,search,match,record,canonical,variants,contains,appendTag,isArticle,resultGroups,resultGroup,groupResults,relevancePriority,exactSecurity};root.MarketSearchQuery=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
