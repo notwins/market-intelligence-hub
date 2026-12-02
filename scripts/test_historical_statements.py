@@ -4,11 +4,26 @@ import json
 from pathlib import Path
 import unittest
 
+from alibaba_filing_reconciliations import reconcile_alibaba
+
 
 DATA = Path(__file__).resolve().parents[1] / 'site/data/historical-statements'
 
 
 class HistoricalStatementsTests(unittest.TestCase):
+    def test_alibaba_reviewed_periods_and_equity(self):
+        records = json.loads((DATA / 'baba.json').read_text(encoding='utf-8'))
+        quarterly = records['quarterly']
+        for statement in quarterly.values():
+            self.assertEqual(len({point['end'] for point in statement}), 40)
+        march = next(p for p in quarterly['balance'] if p['end'] == '2017-03-31')
+        self.assertIn(['Assets', 'Total assets', 506_812_000_000, 'CNY'], march['rows'])
+        self.assertIn(['Equity', "Parent shareholders' equity", 1_174_971_000_000, 'CNY'], quarterly['balance'][0]['rows'])
+        self.assertIn(['Investing activities', 'Capital expenditures', 50_477_000_000, 'CNY'], quarterly['cash'][0]['rows'])
+        checked = json.loads(json.dumps(records))
+        reconcile_alibaba(checked)
+        self.assertEqual(checked, records)
+
     def test_nvidia_release_columns_and_filing_basis(self):
         records = json.loads((DATA / 'nvda.json').read_text(encoding='utf-8'))
         for name, metric, amount in (
