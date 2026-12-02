@@ -35,14 +35,12 @@
     selected = null,
     result = null,
     report = null,
-    pageIndex = 0,
+    pageIndex = 10,
     dirty = true,
     example = false,
     priceOrigin = 'User entered; date not supplied',
     fxOrigin = 'User entered; date not supplied',
-    toastTimer,
-    compareMode = false,
-    compareYears = [1, 10];
+    toastTimer;
   const utcToday = () => {
     const d = new Date();
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
@@ -162,7 +160,11 @@
   function getNum(id) {
     return $(id).value === '' ? null : Number($(id).value);
   }
-  const investmentCurrency = () => $('inputs').elements.capitalCurrency.value;
+  const capitalInput = () => $('inputs').elements.capitalCurrency;
+  const byNominal = () => capitalInput().value === 'nominal';
+  const bondCurrency = () => $('currency').value.trim().toUpperCase();
+  const investmentCurrency = () =>
+    byNominal() ? bondCurrency() : capitalInput().value;
   function currentFxQuote() {
     return market.fxReference(
       D.fx,
@@ -178,7 +180,7 @@
   }
   function updateCurrencyFields({ restore = false, dateChanged = false } = {}) {
     const capital = investmentCurrency(),
-      currency = $('currency').value.toUpperCase();
+      currency = bondCurrency();
     const same = currency === capital,
       pair = capital + '/' + currency;
     const changed = $('fx').dataset.pair !== pair;
@@ -190,7 +192,9 @@
     }
     $('fxUnit').textContent = capital + ' per ' + currency;
     $('feeUnit').textContent = $('budgetUnit').textContent = capital;
-    $('budget').placeholder = 'Enter ' + capital + ' amount';
+    $('budgetLabel').textContent = byNominal() ? 'Nominal face value' : 'Cash available';
+    $('budget').placeholder = byNominal() ? 'Enter face value' : 'Enter ' + capital + ' amount';
+    $('nominalHint').hidden = !byNominal();
     $('constantAssumptions').textContent =
       (same ? 'Purchase yield stays' : 'Purchase yield and FX stay') +
       ' constant.';
@@ -295,7 +299,7 @@
         increment: getNum('increment')
       },
       capitalCurrency: investmentCurrency(),
-      budget: getNum('budget'),
+      ...(byNominal() ? { nominal: getNum('budget') } : { budget: getNum('budget') }),
       fx: getNum('fx'),
       cleanPrice: getNum('price'),
       settlement: $('settlement').value,
@@ -323,10 +327,10 @@
   }
   function write(x) {
     const b = x.bond || {};
-    const capital = x.capitalCurrency ?? 'SGD';
-    if (!['USD', 'SGD'].includes(capital))
-      throw Error('Choose an input file with a supported investment currency.');
-    $('inputs').elements.capitalCurrency.value = capital;
+    const mode = x.nominal !== undefined ? 'nominal' : x.capitalCurrency ?? 'SGD';
+    if (!['USD', 'SGD', 'nominal'].includes(mode))
+      throw Error('Choose an input file with a supported capital input.');
+    capitalInput().value = mode;
     selected = byId.get(b.id) || byId.get(b.isin + '|' + b.currency) || null;
     for (const key of [
       'name',
@@ -342,7 +346,7 @@
     ])
       setValue(key, b[key]);
     for (const [id, key] of Object.entries({
-      budget: 'budget',
+      budget: mode === 'nominal' ? 'nominal' : 'budget',
       fx: 'fx',
       price: 'cleanPrice',
       settlement: 'settlement',
@@ -382,14 +386,11 @@
   function markDirty() {
     dirty = true;
     $('capitalSummary').dataset.stale = 'true';
-    $('capitalStale').hidden = !report;
     $('dirtyNotice').hidden = !report;
-    for (const id of ['pdf', 'present', 'csv', 'comparePdf', 'compareTab'])
+    for (const id of ['pdf', 'present', 'csv', 'comparePdf'])
       $(id).disabled = true;
     $('validation').textContent = '';
-    $('calculate').textContent = report
-      ? 'Update 15-page report'
-      : 'Build 15-page report';
+    $('calculate').textContent = report ? 'Recalculate' : 'Calculate cashflow';
   }
   function build() {
     try {
@@ -404,25 +405,27 @@
       dirty = false;
       $('validation').textContent = '';
       $('dirtyNotice').hidden = true;
-      $('emptyState').hidden = true;
-      $('reportFrame').hidden = false;
-      $('pageNavigation').hidden = false;
-      $('resultNote').hidden = false;
-      $('exactData').hidden = false;
-      for (const id of ['pdf', 'present', 'csv', 'comparePdf', 'compareTab'])
+      for (const id of ['heatPrompt', 'comparePrompt'])
+        $(id).hidden = true;
+      for (const id of [
+        'insights', 'heatResults', 'compareControls', 'comparePdf',
+        'reportAppendix', 'resultNote', 'exactData'
+      ])
+        $(id).hidden = false;
+      for (const id of ['pdf', 'present', 'csv', 'comparePdf'])
         $(id).disabled = false;
       const p = result.prepared,
         base = result.series[1].rows[10];
       const cap = R.capitalSummary(p);
       $('capitalSummary').hidden = false;
       $('capitalSummary').dataset.stale = 'false';
-      $('capitalStale').hidden = true;
       $('capitalCash').textContent =
         cap.capitalCurrency + ' ' + R.fmt(cap.amount);
+      $('capitalNativeLabel').closest('article').hidden = p.x.nominal !== undefined;
       $('capitalNativeLabel').textContent =
         cap.currency === cap.capitalCurrency
           ? 'Cash used at purchase'
-          : 'Capital cash · ' + cap.currency + ' equivalent';
+          : 'Cash in ' + cap.currency;
       $('capitalNative').textContent =
         cap.currency +
         ' ' +
@@ -458,8 +461,7 @@
         result.prepared.x.capitalCurrency
       );
       $('metricGain').textContent =
-        (base.gain >= 0 ? '+' : '') +
-        R.cash(base.gain, result.prepared.x.capitalCurrency) +
+        R.signedCash(base.gain, result.prepared.x.capitalCurrency) +
         ' vs original cash';
       $('resultNote').textContent =
         'Capital remaining (NAV) is what your investment is worth, excluding interest already received. Capital profit/loss compares that value with your starting cash. It includes unpaid interest and cash left over. Cashflow is the interest already paid to you. ' +
@@ -469,68 +471,89 @@
         (p.x.lotMode === 'fractional'
           ? 'Fractional holding: dealing minimums are not enforced.'
           : 'Minimum denomination and face increments are included.');
-      $('calculate').textContent = 'Update 15-page report';
+      $('calculate').textContent = 'Recalculate';
+      renderHeatMap();
+      renderComparison();
       renderPage();
-      renderTables();
       return true;
     } catch (e) {
       $('validation').textContent = e.message;
-      for (const id of ['pdf', 'present', 'csv', 'comparePdf', 'compareTab'])
+      for (const id of ['pdf', 'present', 'csv', 'comparePdf'])
         $(id).disabled = true;
       return false;
     }
   }
   function renderPage() {
     if (!report) return;
-    $('compareControls').hidden = !compareMode;
-    $('historyControls').hidden = compareMode || pageIndex !== 12;
+    const presenting = document.body.classList.contains('presentation');
+    $('appendixControls').hidden = presenting;
+    $('historyControls').hidden = pageIndex !== 12;
     $('historyWindow').value = String(result.prepared.x.historyYears);
-    $('compareTab').setAttribute('aria-selected', String(compareMode));
-    if (compareMode) {
-      renderComparison();
-      return;
-    }
-    $('pageNavigation').hidden = false;
-    pageIndex = Math.max(0, Math.min(report.pages.length - 1, pageIndex));
-    $('pageMount').innerHTML = R.svg(report.pages[pageIndex]);
+    $('pageNavigation').hidden = !presenting;
+    const page = report.pages[pageIndex];
+    $('pageMount').innerHTML = R.svg(page);
     $('pageCount').textContent =
-      'Page ' +
-      (pageIndex + 1) +
-      ' of ' +
-      report.pages.length +
-      ' · ' +
-      report.pages[pageIndex].title;
+      'Page ' + (pageIndex + 1) + ' of ' + report.pages.length + ' · ' + page.title;
     $('prev').disabled = pageIndex === 0;
     $('next').disabled = pageIndex === report.pages.length - 1;
-    $('yearNav').hidden = pageIndex > 9;
-    document.querySelectorAll('[data-page]').forEach((b) => {
-      const idx = Number(b.dataset.page);
-      b.setAttribute(
-        'aria-selected',
-        String(idx === 0 ? pageIndex < 10 : pageIndex === idx)
-      );
-    });
-    document
-      .querySelectorAll('[data-year]')
-      .forEach((b) =>
-        b.setAttribute(
-          'aria-pressed',
-          String(Number(b.dataset.year) === pageIndex)
-        )
-      );
-    renderTables();
   }
   function setPage(i) {
-    compareMode = false;
-    pageIndex = i;
+    if (!report) return;
+    pageIndex = Math.max(0, Math.min(report.pages.length - 1, i));
+    const presenting = document.body.classList.contains('presentation');
+    if (pageIndex < 10 && !presenting) {
+      $('heatYear').value = String(pageIndex + 1);
+      renderHeatMap();
+    } else if (!presenting && pageIndex !== 13) {
+      $('appendixPage').value = String(pageIndex);
+    }
     renderPage();
   }
-  function renderTables() {
+  function renderHeatMap() {
     if (!result) return;
-    if (compareMode) {
-      renderCompareTable();
-      return;
-    }
+    const year = Number($('heatYear').value),
+      metric = $('heatMetric').value,
+      p = result.prepared,
+      currency = p.x.capitalCurrency,
+      hasFx = p.b.currency !== currency,
+      view = R.heatView(p, year),
+      interest = metric === 'cumulativeCF',
+      title = $('heatMetric').selectedOptions[0].text;
+    $('heatKey').textContent = hasFx
+      ? 'FX columns show ' + currency + ' per ' + p.b.currency + ' 1. ' +
+        (p.x.path === 'gradual' ? 'Axes show Year 10 targets. ' : 'Axes show targets after purchase. ') +
+        'Outline marks no change. Teal is above it and amber is below.'
+      : (p.x.path === 'gradual' && !interest ? 'Yield rows show Year 10 targets. ' : '') +
+        'Outline marks no change. Teal is above it and amber is below.';
+    const rows = interest
+      ? [{ label: 'Interest received', cells: view.cashflow.map((c, i) => ({
+          value: c.value, baseline: i === (hasFx ? 3 : 0)
+        })) }]
+      : view.rows.map((row, j) => ({
+          label: R.fmt(row.yieldTarget, 2) + '%',
+          cells: row.cells.map((cell, i) => ({
+            value: cell[metric], baseline: j === 3 && i === (hasFx ? 3 : 0)
+          }))
+        }));
+    const reference = view.baseline[metric];
+    $('heatTable').innerHTML =
+      '<table class="heat-table"><caption>' + title + ' · Year ' + year + ' · ' + currency +
+      '</caption><thead><tr><th scope="col">' +
+      (interest ? (hasFx ? 'FX target' : 'Cashflow') : 'Yield target') +
+      '</th>' + view.columns.map((c) =>
+        '<th scope="col">' + (hasFx ? R.fmt(c.fx, 4) : currency) + '</th>'
+      ).join('') + '</tr></thead><tbody>' + rows.map(({ label, cells }) =>
+        '<tr><th scope="row">' + label + '</th>' +
+        cells.map(({ value, baseline }) => {
+          const tone = R.tone(reference ? (value - reference) / reference * 100 : 0);
+          return '<td style="background-color:' + tone + '"' +
+            (baseline ? ' class="heat-baseline" title="No change"' : '') + '>' +
+            R.fmt(value, 0) + (baseline ? '<span class="sr-only"> · No change</span>' : '') + '</td>';
+        }).join('') + '</tr>'
+      ).join('') + '</tbody></table>';
+    renderTables(view, year);
+  }
+  function renderTables(view, year) {
     const hasFx =
       result.prepared.b.currency !== result.prepared.x.capitalCurrency;
     $('dataTables').innerHTML =
@@ -582,14 +605,12 @@
               .join('') +
             '</tbody></table></div>'
         )
-        .join('') + matrixTable();
+        .join('') + matrixTable(view, year);
   }
-  function matrixTable() {
-    if (!result || pageIndex > 9) return '';
+  function matrixTable(v, year) {
     const hasFx =
       result.prepared.b.currency !== result.prepared.x.capitalCurrency;
-    const v = R.heatView(result.prepared, pageIndex + 1),
-      table = (caption, headers, rows) =>
+    const table = (caption, headers, rows) =>
         '<div class="table-scroll"><table><caption>' +
         caption +
         '</caption><thead><tr>' +
@@ -607,7 +628,7 @@
     return (
       table(
         'Interest received - Year ' +
-          (pageIndex + 1) +
+          year +
           (hasFx ? ' - changes with FX only' : ''),
         [
           ...(hasFx ? ['Target FX'] : []),
@@ -620,7 +641,7 @@
       ) +
       table(
         'Capital remaining - Year ' +
-          (pageIndex + 1) +
+          year +
           ' - exact ' +
           result.prepared.x.capitalCurrency +
           ' values',
@@ -650,7 +671,7 @@
     );
   }
   function demo() {
-    $('inputs').elements.capitalCurrency.value = 'SGD';
+    capitalInput().value = 'SGD';
     const t = D.demoBond;
     $('list').value = D.quick.includes(t) ? 'quick' : 'catalogue';
     $('search').value = '';
@@ -672,25 +693,24 @@
     setValue('historyYears', 99);
     setValue('priceDate', null);
     setValue('fxDate', null);
-    priceOrigin = 'Illustrative clean price 50.00, not a dealing quote';
-    fxOrigin = 'Illustrative FX 1.3000, not a dealing quote';
+    priceOrigin = 'Example clean price 50.00';
+    fxOrigin = 'Example FX 1.3000';
     example = true;
-    compareMode = false;
-    pageIndex = 0;
+    $('heatYear').value = '1';
     updateTerms();
     build();
-    toast(
-      'Illustration loaded. All purchase and scenario inputs can be changed.'
-    );
+
   }
   function clear() {
-    compareMode = false;
-    compareYears = [1, 10];
+    $('heatYear').value = $('compareLeft').value = '1';
+    $('compareRight').value = '10';
+    $('heatMetric').value = 'total';
+    $('appendixPage').value = '10';
+    $('reportAppendix').open = false;
     clearTimeout(toastTimer);
     $('toast').hidden = true;
     $('compareControls').hidden = true;
     $('historyControls').hidden = true;
-    $('compareTab').setAttribute('aria-selected', 'false');
     document.body.classList.remove('presentation');
     $('present').textContent = 'Present';
     $('inputs').reset();
@@ -703,7 +723,7 @@
     fxOrigin = 'User entered; date not supplied';
     example = false;
     result = report = null;
-    pageIndex = 0;
+    pageIndex = 10;
     $('list').value = watchlist.length ? 'watchlist' : 'quick';
     $('search').value = '';
     const t =
@@ -712,15 +732,18 @@
       D.quick[0];
     populateOptions(t?.id);
     choose(t?.id);
-    $('emptyState').hidden = false;
+    for (const id of ['heatPrompt', 'comparePrompt'])
+      $(id).hidden = false;
     for (const id of [
-      'reportFrame',
+      'insights',
+      'heatResults',
+      'comparePdf',
+      'reportAppendix',
       'pageNavigation',
       'resultNote',
       'exactData',
       'dirtyNotice',
-      'capitalSummary',
-      'capitalStale'
+      'capitalSummary'
     ])
       $(id).hidden = true;
     $('pageMount').innerHTML = '';
@@ -768,6 +791,16 @@
   function present() {
     if (!report || dirty) return;
     const active = document.body.classList.toggle('presentation');
+    const appendix = $('reportAppendix');
+    if (active) {
+      appendix.dataset.wasOpen = String(appendix.open);
+      appendix.open = true;
+      pageIndex = Number($('heatYear').value) - 1;
+    } else {
+      appendix.open = appendix.dataset.wasOpen === 'true';
+      pageIndex = Number($('appendixPage').value);
+    }
+    renderPage();
     $('present').textContent = active ? 'Exit presentation' : 'Present';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -785,7 +818,7 @@
     } catch (e) {
       toast('PDF could not be generated: ' + e.message);
     } finally {
-      button.disabled = false;
+      button.disabled = dirty;
       button.textContent = label;
     }
   }
@@ -854,11 +887,9 @@
     if (e.target.name === 'capitalCurrency') {
       example = false;
       if (getNum('budget') !== null)
-        toast(
-          'The entered capital and fees are now in ' +
-            investmentCurrency() +
-            '.'
-        );
+        toast(byNominal()
+          ? 'The amount is now treated as bond face value.'
+          : 'The amount is now treated as available ' + investmentCurrency() + ' cash.');
     }
     updateCurrencyFields({ dateChanged: e.target.id === 'settlement' });
     if (e.target.id === 'priceDate')
@@ -906,37 +937,23 @@
     example = false;
     updateTerms();
     markDirty();
-    toast(
-      'Dated reference copied. Confirm a current executable price before a purchase.'
-    );
+    toast('Dated reference price copied.');
   });
   $('demo').addEventListener('click', demo);
-  $('demoEmpty').addEventListener('click', demo);
   $('reset').addEventListener('click', clear);
   $('present').addEventListener('click', present);
   $('pdf').addEventListener('click', savePDF);
   $('prev').addEventListener('click', () => setPage(pageIndex - 1));
   $('next').addEventListener('click', () => setPage(pageIndex + 1));
-  document
-    .querySelectorAll('[data-page]')
-    .forEach((b) =>
-      b.addEventListener('click', () => setPage(Number(b.dataset.page)))
-    );
-  $('yearNav').innerHTML = Array.from(
-    { length: 10 },
-    (_, i) =>
-      '<button data-year="' +
-      i +
-      '" aria-pressed="' +
-      (i === 0) +
-      '">Year ' +
-      (i + 1) +
-      '</button>'
-  ).join('');
-  $('yearNav').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-year]');
-    if (b) setPage(Number(b.dataset.year));
-  });
+  $('editBond').addEventListener('click', () => ($('bondDetails').open = true));
+  for (const id of ['heatYear', 'compareLeft', 'compareRight']) {
+    $(id).replaceChildren(...Array.from(
+      { length: 10 }, (_, i) => new Option('Year ' + (i + 1), i + 1)
+    ));
+  }
+  $('heatYear').addEventListener('change', renderHeatMap);
+  $('heatMetric').addEventListener('change', renderHeatMap);
+  $('appendixPage').addEventListener('change', () => setPage(Number($('appendixPage').value)));
   document.addEventListener('keydown', (e) => {
     if (
       !document.body.classList.contains('presentation') ||
@@ -946,10 +963,6 @@
     if (e.key === 'Escape') {
       present();
       e.preventDefault();
-    }
-    if (compareMode && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
-      e.preventDefault();
-      return;
     }
     if (e.key === 'ArrowRight') {
       setPage(pageIndex + 1);
@@ -974,8 +987,8 @@
       JSON.stringify(
         {
           schema:
-            investmentCurrency() === 'USD'
-              ? 'bond-cashflow-studio/2'
+            byNominal() ? 'bond-cashflow-studio/3'
+              : investmentCurrency() === 'USD' ? 'bond-cashflow-studio/2'
               : 'bond-cashflow-studio/1',
           exportedAt: new Date().toISOString(),
           inputs: read()
@@ -994,7 +1007,7 @@
       if (f.size > 2e6) throw Error('Input file is too large.');
       const x = JSON.parse(await f.text());
       if (
-        !['bond-cashflow-studio/1', 'bond-cashflow-studio/2'].includes(
+        !['bond-cashflow-studio/1', 'bond-cashflow-studio/2', 'bond-cashflow-studio/3'].includes(
           x.schema
         ) ||
         !x.inputs
@@ -1016,10 +1029,13 @@
   );
   $('sources').innerHTML = sourceHTML();
 
-  function renderCompareTable() {
+  function selectedYears() {
+    return ['compareLeft', 'compareRight'].map((id) => Number($(id).value));
+  }
+  function renderCompareTable(compareYears) {
     if (!result) return;
-    $('dataTables').innerHTML =
-      '<div class="table-scroll"><table><caption>Chosen years · exact values in ' +
+    $('compareTable').innerHTML =
+      '<table><caption>Scenario values in ' +
       result.prepared.x.capitalCurrency +
       '</caption><thead><tr>' +
       [
@@ -1054,39 +1070,21 @@
           })
         )
         .join('') +
-      '</tbody></table></div>';
+      '</tbody></table>';
   }
-  function comparisonReport() {
+  function comparisonReport(years) {
     return R.comparison(
       result,
-      compareYears[0],
-      compareYears[1],
+      years[0],
+      years[1],
       reportDate(),
       window.BondPriceChart.snapshot()
     );
   }
   function renderComparison() {
-    renderCompareTable();
-    const cr = comparisonReport();
-    $('pageMount').innerHTML = R.svg(cr.pages[0]);
-    $('yearNav').hidden = true;
-    $('pageNavigation').hidden = true;
-    document
-      .querySelectorAll('[data-page]')
-      .forEach((b) => b.setAttribute('aria-selected', 'false'));
-    ['compareLeft', 'compareRight'].forEach((id, side) => {
-      $(id).innerHTML = Array.from(
-        { length: 10 },
-        (_, i) =>
-          '<button type="button" data-compare-year="' +
-          (i + 1) +
-          '" aria-pressed="' +
-          (compareYears[side] === i + 1) +
-          '">' +
-          (i + 1) +
-          '</button>'
-      ).join('');
-    });
+    if (!result) return;
+    const compareYears = selectedYears();
+    renderCompareTable(compareYears);
     const rows = result.series[1].rows,
       a = rows[compareYears[0]],
       b = rows[compareYears[1]];
@@ -1111,24 +1109,13 @@
         )
         .join('');
   }
-  $('compareTab').addEventListener('click', () => {
-    if (!report || dirty) return;
-    compareMode = true;
-    renderPage();
-  });
-  ['compareLeft', 'compareRight'].forEach((id, side) =>
-    $(id).addEventListener('click', (e) => {
-      const b = e.target.closest('[data-compare-year]');
-      if (b && result) {
-        compareYears[side] = Number(b.dataset.compareYear);
-        renderComparison();
-      }
-    })
-  );
+  for (const id of ['compareLeft', 'compareRight'])
+    $(id).addEventListener('change', renderComparison);
   $('comparePdf').addEventListener('click', async () => {
     if (!result || dirty) return;
     try {
-      const doc = R.pdf(comparisonReport(), window.jspdf.jsPDF);
+      const compareYears = selectedYears();
+      const doc = R.pdf(comparisonReport(compareYears), window.jspdf.jsPDF);
       doc.save(
         'Bond Year ' +
           compareYears[0] +
@@ -1156,7 +1143,7 @@
     build();
   });
   window.BondCashflowStudio = {
-    version: '1.2.0',
+    version: '1.3.0',
     getInputs: () => JSON.parse(JSON.stringify(read())),
     setInputs: write,
     setWatchlist,

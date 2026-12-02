@@ -160,7 +160,8 @@
   function validate(input) {
     const x = input || {},
       b = x.bond || {},
-      capital = x.capitalCurrency ?? 'SGD',
+      byNominal = x.nominal !== undefined,
+      capital = byNominal ? b.currency : x.capitalCurrency ?? 'SGD',
       sameCurrency = capital === b.currency,
       errors = [];
     const range = (v, lo, hi, label, strict = false) => {
@@ -168,9 +169,12 @@
       if (!Number.isFinite(n) || (strict ? n <= lo : n < lo) || n > hi)
         errors.push(label);
     };
-    if (!['SGD', 'USD'].includes(capital))
+    if (!byNominal && !['SGD', 'USD'].includes(capital))
       errors.push('Choose SGD or USD for your invested capital.');
-    range(x.budget, 0, 1e12, 'Enter the available ' + capital + ' cash.', true);
+    if (byNominal)
+      range(x.nominal, 0, 1e12, 'Enter the bond’s nominal face value.', true);
+    else
+      range(x.budget, 0, 1e12, 'Enter the available ' + capital + ' cash.', true);
     if (!sameCurrency)
       range(
         x.fx,
@@ -192,7 +196,7 @@
       1e12,
       'Enter total upfront fees in ' + capital + ' (zero is allowed).'
     );
-    if (number(x.fees) >= number(x.budget))
+    if (!byNominal && number(x.fees) >= number(x.budget))
       errors.push('Fees must be less than the cash budget.');
     range(b.coupon, 0, 100, 'Enter the annual coupon rate.');
     if (![1, 2, 4].includes(number(b.frequency)))
@@ -257,7 +261,8 @@
     if (errors.length) throw Error(errors.join(' '));
     const x = copy(input),
       b = x.bond;
-    x.capitalCurrency ??= 'SGD';
+    const byNominal = x.nominal !== undefined;
+    x.capitalCurrency = byNominal ? b.currency : x.capitalCurrency ?? 'SGD';
     const sameCurrency = x.capitalCurrency === b.currency;
     if (sameCurrency) {
       x.fx = 1;
@@ -280,9 +285,20 @@
           ? modelAccrued
           : number(x.accruedOverride),
       dirty = x.cleanPrice + accrued;
-    const capacity = ((x.budget - x.fees) / x.fx / dirty) * 100;
+    const capacity = byNominal
+      ? number(x.nominal)
+      : ((x.budget - x.fees) / x.fx / dirty) * 100;
+    if (byNominal && x.lotMode !== 'fractional') {
+      if (capacity < b.minimum)
+        throw Error('Nominal is below the minimum face value of ' + b.minimum + '.');
+      const increments = Math.round((capacity - b.minimum) / b.increment);
+      const sized = b.minimum + increments * b.increment;
+      const tolerance = Math.max(1e-8, 2 * Number.EPSILON * capacity);
+      if (Math.abs(capacity - sized) > tolerance)
+        throw Error('Nominal must follow the face-value increment of ' + b.increment + '.');
+    }
     const nominal =
-      x.lotMode === 'fractional'
+      byNominal || x.lotMode === 'fractional'
         ? capacity
         : capacity + 1e-8 < b.minimum
           ? 0
@@ -299,8 +315,9 @@
           minimumCost.toFixed(2) +
           '. Adjust the budget or explicitly use an illustrative fractional holding.'
       );
-    const cashUsed = ((nominal * dirty) / 100) * x.fx + x.fees,
-      residual = Math.max(0, x.budget - cashUsed),
+    const cashUsed = ((nominal * dirty) / 100) * x.fx + x.fees;
+    if (byNominal) x.budget = cashUsed;
+    const residual = Math.max(0, x.budget - cashUsed),
       y0 = implied(b, x.settlement, dirty);
     if (y0 - 3 * x.yieldStep < 0 || y0 + 3 * x.yieldStep > 100)
       throw Error(
