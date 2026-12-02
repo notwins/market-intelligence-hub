@@ -354,7 +354,9 @@
     window.print();
   });
   function selectSection() {
-    const active = jumpLinks.findLast(a => document.querySelector(a.hash).getBoundingClientRect().top <= 180) || jumpLinks[0];
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const edge = Math.max(padding + 56, document.querySelector('.ah-jump').getBoundingClientRect().bottom) + 5;
+    const active = jumpLinks.findLast(a => document.querySelector(a.hash).getBoundingClientRect().top <= edge) || jumpLinks[0];
     jumpLinks.forEach(a => { if (a === active) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
   }
   window.addEventListener('scroll', selectSection, { passive: true });

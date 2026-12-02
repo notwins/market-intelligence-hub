@@ -19,7 +19,7 @@
 .alphabet-history-page main [hidden], .ah-tour [hidden] { display: none !important; }
 .alphabet-history-page :is(main, .ah-tour) a { color: var(--ah-blue); text-underline-offset: .22em; }
 .alphabet-history-page :is(main, .ah-tour) :focus-visible { outline: 3px solid #7861ce; outline-offset: 3px; }
-.alphabet-history-page main section[id], .ah-hero { scroll-margin-top: calc(var(--hub-primary-height, 0px) + 54px); }
+.alphabet-history-page main section[id], .ah-hero { scroll-margin-top: 56px; }
 .ah-skip { position: fixed; inset: 8px auto auto 8px; padding: 10px; transform: translateY(-150%); background: white; z-index: 40000; }
 .ah-skip:focus { transform: none; }
 .ah-shell { width: min(1280px, calc(100% - 96px)); margin-inline: auto; }
