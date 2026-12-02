@@ -154,6 +154,8 @@
   .ah-section-head h2 { font-size: 30pt; }
   .ah-kpis article, .ah-story-grid article, .ah-chart, .ah-val-results { break-inside: avoid; }
   .ah-section-head, .ah-panel h3, .ah-table-scroll .ah-group, .ah-events .ah-controls { break-after: avoid; }
+  .ah-section-head, #valuation .ah-panel { break-inside: avoid; }
+  #ah-market-selection, #ah-val-note { break-after: avoid; }
   .ah-chart canvas { height: 190px; }
   .ah-table-scroll { overflow: visible; }
   .ah-table-scroll tr { break-inside: avoid; }
