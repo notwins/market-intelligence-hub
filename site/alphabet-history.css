@@ -146,6 +146,8 @@
   .alphabet-history-page .ah-print-excluded { display: none !important; }
   .alphabet-history-page :is(nav,.ah-actions,.ah-button,.ah-controls,.ah-peer-list,.ah-skip,.mih-legal-footer), .ah-hero-art { display: none !important; }
   .alphabet-history-page .ah-events .ah-controls { display: block !important; }
+  .alphabet-history-page .ah-research-feature .ah-actions { display: flex !important; }
+  .alphabet-history-page .ah-research-feature .ah-actions a.ah-button { display: inline !important; min-height: 0; padding: 0; color: var(--ah-blue); background: none; border: 0; text-decoration: underline; }
   .ah-shell { width: 100%; }
   .ah-hero, .ah-band { background: white; color: var(--ah-ink); }
   .ah-dark .ah-section-head > p, .ah-dark .ah-label { color: var(--ah-muted); }
