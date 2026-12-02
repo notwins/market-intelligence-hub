@@ -287,7 +287,7 @@
     });
   }
 
-  const api = { sources, historyStorage, publicHistory, readHistory, mergeHistory, treasuryCatalogue, mergeCatalogue, mergeWSJSamples,
+  const api = { sources, historyStorage, publicHistory, splitCsv, readHistory, mergeHistory, treasuryCatalogue, mergeCatalogue, mergeWSJSamples,
     annualPriceChanges, fredCurves, loadFredCurves, reconstructedPrices };
   if (typeof module !== 'undefined') module.exports = api;
   root.BondsBetaData = api;
