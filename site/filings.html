@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Latest public annual, quarterly and Form 13F filings for the Top 110 and the NVIDIA peer group.">
+  <title>Company Filings | Market Intelligence Hub</title>
+  <link rel="stylesheet" href="filings.css">
+  <script src="filings.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="frame">
+    <a href="index.html">Market Intelligence Hub</a>
+    <a href="stocks-beta3.html">Stock fundamentals</a>
+  </div></header>
+  <main class="frame">
+    <h1>Company filings</h1>
+    <p class="intro">Annual and quarterly reports, plus Form 13F holdings filings for the Top 110 and NVIDIA’s peer group.</p>
+    <p id="source-status" role="status">Loading filing data…</p>
+    <div class="filters">
+      <label for="company-search">Company or ticker
+        <input id="company-search" type="search" placeholder="Search companies" disabled>
+      </label>
+      <label for="universe">Company list
+        <select id="universe" disabled>
+          <option value="">All companies</option>
+          <option>Top 110</option>
+          <option value="NVIDIA group">NVIDIA and peers</option>
+        </select>
+      </label>
+      <label for="form-filter">Report type
+        <select id="form-filter" disabled>
+          <option value="">All report types</option>
+          <option value="Annual">Annual</option>
+          <option value="Quarterly">Quarterly or interim</option>
+          <option value="13F">Form 13F</option>
+        </select>
+      </label>
+    </div>
+    <p id="match-count" aria-live="polite"></p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Latest filings by company">
+      <table>
+        <thead><tr><th scope="col">Company</th><th scope="col">Annual</th><th scope="col">Quarterly / interim</th><th scope="col">Form 13F</th></tr></thead>
+        <tbody id="filings-rows"></tbody>
+      </table>
+    </div>
+    <p class="notes">Dates shown beside each link are the reporting periods. SEC submissions are checked monthly. Some overseas companies are represented by their latest locally archived annual or interim reports. Form 13F shows the securities the filing manager reported holding. An empty cell indicates no filing in the index for that report type.</p>
+  </main>
+</body>
+</html>

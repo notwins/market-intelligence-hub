@@ -1,0 +1,3490 @@
+{
+ "schema": 1,
+ "checked": "2026-12-02",
+ "companies": [
+  {
+   "issuer": "06082",
+   "company": "Biren Technology",
+   "listings": [
+    "06082"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-22",
+      "accession": "",
+      "filing_url": "https://www1.hkexnews.hk/search/titlesearch.xhtml?category=0&lang=EN&market=SEHK&stockId=1000286044"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Interim Report",
+      "period_end": "2026-06-30",
+      "filing_date": "2026-09-17",
+      "accession": "",
+      "filing_url": "https://www1.hkexnews.hk/search/titlesearch.xhtml?category=0&lang=EN&market=SEHK&stockId=1000286044"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "1288-HK",
+   "company": "Agricultural Bank of China Ltd Class H",
+   "listings": [
+    "1288-HK",
+    "601288-CH"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-23",
+      "accession": "",
+      "filing_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300394.pdf"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "1398-HK",
+   "company": "Industrial And Commercial Bank Of China Ltd Class H",
+   "listings": [
+    "1398-HK",
+    "601398-CH"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://big5.icbc-ltd.com/en/page/1220435982957096960.html"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "3988-HK",
+   "company": "Bank Of China Ltd Class H",
+   "listings": [
+    "3988-HK",
+    "601988-CH"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-29",
+      "accession": "",
+      "filing_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042900928.pdf"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "600519-CH",
+   "company": "Kweichow Moutai, Class A",
+   "listings": [
+    "600519-CH"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-17",
+      "accession": "",
+      "filing_url": "https://static.cninfo.com.cn/finalpage/2026-04-17/1225114733.PDF"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "688256",
+   "company": "Cambricon Technologies",
+   "listings": [
+    "688256"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-13",
+      "accession": "",
+      "filing_url": "https://www.cninfo.com.cn/new/disclosure/stock?orgId=nssc1000595&stockCode=688256"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Quarterly Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-24",
+      "accession": "",
+      "filing_url": "https://www.cninfo.com.cn/new/disclosure/stock?orgId=nssc1000595&stockCode=688256"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "700-HK",
+   "company": "Tencent Holdings",
+   "listings": [
+    "700-HK"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-09",
+      "accession": "",
+      "filing_url": "https://www.tencent.net.cn/investors/financial-reports/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "7203-JP",
+   "company": "Toyota Motor Corp",
+   "listings": [
+    "7203-JP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2026-03-31",
+      "filing_date": "2026-06-10",
+      "accession": "0001193125-26-264811",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526264811/0001193125-26-264811-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-10",
+      "accession": "0001193125-26-454339",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526454339/0001193125-26-454339-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "8306-JP",
+   "company": "Mitsubishi UFJ Financial Group Inc",
+   "listings": [
+    "8306-JP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2026-03-31",
+      "filing_date": "2026-07-06",
+      "accession": "0001628280-26-047095",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/67088/000162828026047095/0001628280-26-047095-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-06",
+      "accession": "0001193125-26-450481",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/67088/000119312526450481/0001193125-26-450481-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "857-HK",
+   "company": "PetroChina Co Ltd Class H",
+   "listings": [
+    "601857-CH",
+    "857-HK"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-23",
+      "accession": "",
+      "filing_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042301797.pdf"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "939-HK",
+   "company": "China Construction Bank Corp Class H",
+   "listings": [
+    "601939-CH",
+    "939-HK"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://ccb.com/eng/attachDir/2026/04/2026042717182397306.pdf"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "941-HK",
+   "company": "China Mobile Ltd",
+   "listings": [
+    "941-HK"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-23",
+      "accession": "",
+      "filing_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300752.pdf"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "AAPL-US",
+   "company": "Apple Inc",
+   "listings": [
+    "AAPL",
+    "AAPL-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-09-26",
+      "filing_date": "2026-11-03",
+      "accession": "0000320193-26-000026",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-06-27",
+      "filing_date": "2026-07-31",
+      "accession": "0000320193-26-000020",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/0000320193-26-000020-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "ABBV-US",
+   "company": "AbbVie Inc",
+   "listings": [
+    "ABBV-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-20",
+      "accession": "0001551152-26-000008",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000008/0001551152-26-000008-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-03",
+      "accession": "0001551152-26-000037",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000037/0001551152-26-000037-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "ALAB",
+   "company": "Astera Labs",
+   "listings": [
+    "ALAB"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-20",
+      "accession": "0001736297-26-000010",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629726000010/0001736297-26-000010-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-04",
+      "accession": "0001736297-26-000045",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629726000045/0001736297-26-000045-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "AMAT-US",
+   "company": "Applied Materials Inc",
+   "listings": [
+    "AMAT-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-10-26",
+      "filing_date": "2025-12-12",
+      "accession": "0001628280-25-056742",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/6951/000162828025056742/0001628280-25-056742-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-07-26",
+      "filing_date": "2026-08-20",
+      "accession": "0001628280-26-058235",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026058235/0001628280-26-058235-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "AMD-US",
+   "company": "Advanced Micro Devices Inc",
+   "listings": [
+    "AMD",
+    "AMD-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-27",
+      "filing_date": "2026-02-04",
+      "accession": "0000002488-26-000018",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/0000002488-26-000018-index.htm"
+     },
+     {
+      "form": "10-K/A",
+      "period_end": "2025-12-27",
+      "filing_date": "2026-02-04",
+      "accession": "0000002488-26-000021",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000021/0000002488-26-000021-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-26",
+      "filing_date": "2026-11-04",
+      "accession": "0000002488-26-000191",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/0000002488-26-000191-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0001193125-26-463642",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/2488/000119312526463642/0001193125-26-463642-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "AMGN-US",
+   "company": "Amgen Inc",
+   "listings": [
+    "AMGN-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-13",
+      "accession": "0000318154-26-000010",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000010/0000318154-26-000010-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-04",
+      "accession": "0000318154-26-000155",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000155/0000318154-26-000155-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "AMZN-US",
+   "company": "Amazon.com Inc",
+   "listings": [
+    "AMZN",
+    "AMZN-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-06",
+      "accession": "0001018724-26-000004",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/0001018724-26-000004-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-30",
+      "accession": "0001018724-26-000040",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-03",
+      "accession": "0001104659-26-122014",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926122014/0001104659-26-122014-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "ANET-US",
+   "company": "Arista Networks Inc",
+   "listings": [
+    "ANET",
+    "ANET-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-17",
+      "accession": "0001596532-26-000013",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000013/0001596532-26-000013-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-04",
+      "accession": "0001596532-26-000254",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000254/0001596532-26-000254-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "ARM-US",
+   "company": "ARM Holdings PLC ADR",
+   "listings": [
+    "ARM",
+    "ARM-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2026-03-31",
+      "filing_date": "2026-05-26",
+      "accession": "0001973239-26-000097",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/0001973239-26-000097-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "6-K Interim Financial Statements",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-04",
+      "accession": "0001973239-26-000142",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000142/0001973239-26-000142-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "ASML-NA",
+   "company": "ASML Holding NV",
+   "listings": [
+    "ASML",
+    "ASML-NA",
+    "ASML-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-25",
+      "accession": "0001628280-26-011378",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026011378/0001628280-26-011378-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "6-K Q3 US GAAP Financial Statements",
+      "period_end": "2026-09-27",
+      "filing_date": "2026-10-14",
+      "accession": "0001628280-26-065813",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/0001628280-26-065813-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "AVGO-US",
+   "company": "Broadcom Inc",
+   "listings": [
+    "AVGO",
+    "AVGO-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-11-02",
+      "filing_date": "2025-12-18",
+      "accession": "0001730168-25-000121",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000121/0001730168-25-000121-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-08-02",
+      "filing_date": "2026-09-10",
+      "accession": "0001730168-26-000080",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "AXP-US",
+   "company": "American Express Co",
+   "listings": [
+    "AXP-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-06",
+      "accession": "0000004962-26-000080",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000080/0000004962-26-000080-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-23",
+      "accession": "0000004962-26-000409",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/0000004962-26-000409-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-06",
+      "accession": "0000004962-26-000428",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000428/0000004962-26-000428-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "AZN-LN",
+   "company": "AstraZeneca PLC",
+   "listings": [
+    "AZN-LN"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-24",
+      "accession": "0001104659-26-019130",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/901832/000110465926019130/0001104659-26-019130-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "BABA-US",
+   "company": "Alibaba Group Holding Ltd ADR",
+   "listings": [
+    "9988-HK",
+    "BABA",
+    "BABA-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2026-03-31",
+      "filing_date": "2026-05-20",
+      "accession": "0001193125-26-231755",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/0001193125-26-231755-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "6-K Quarterly Financial Results",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-19",
+      "accession": "0001104659-26-130115",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/0001104659-26-130115-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0001104659-26-127716",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926127716/0001104659-26-127716-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "BAC-US",
+   "company": "Bank of America Corp",
+   "listings": [
+    "BAC-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-25",
+      "accession": "0000070858-26-000157",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000157/0000070858-26-000157-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-30",
+      "accession": "0000070858-26-000548",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000548/0000070858-26-000548-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0000070858-26-000589",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000589/0000070858-26-000589-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "BHP-LN",
+   "company": "BHP Group Ltd",
+   "listings": [
+    "BHP-AU",
+    "BHP-LN"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2026-06-30",
+      "filing_date": "2026-08-18",
+      "accession": "0001193125-26-354647",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/811809/000119312526354647/0001193125-26-354647-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "BRK-B-US",
+   "company": "Berkshire Hathaway Inc Class B",
+   "listings": [
+    "BRK-A-US",
+    "BRK-B-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-02",
+      "accession": "0001193125-26-083899",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526083899/0001193125-26-083899-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-09",
+      "accession": "0001193125-26-452412",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/0001193125-26-452412-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0001193125-26-463399",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526463399/0001193125-26-463399-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "C-US",
+   "company": "Citigroup Inc",
+   "listings": [
+    "C-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-20",
+      "accession": "0000831001-26-000011",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/831001/000083100126000011/0000831001-26-000011-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-05",
+      "accession": "0000831001-26-000056",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/831001/000083100126000056/0000831001-26-000056-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-04",
+      "accession": "0000831001-26-000052",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/831001/000083100126000052/0000831001-26-000052-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "CAT-US",
+   "company": "Caterpillar Inc",
+   "listings": [
+    "CAT-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-13",
+      "accession": "0000018230-26-000008",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000008/0000018230-26-000008-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-04",
+      "accession": "0000018230-26-000057",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000057/0000018230-26-000057-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "CBRS",
+   "company": "Cerebras Systems",
+   "listings": [
+    "CBRS"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-12",
+      "accession": "0001628280-26-073494",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026073494/0001628280-26-073494-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "CICT-SP",
+   "company": "CapitaLand Integrated Commercial Trust",
+   "listings": [
+    "CICT-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://investor.cict.com.sg/misc/ar2025/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "COST-US",
+   "company": "Costco Wholesale Corp",
+   "listings": [
+    "COST-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-08-30",
+      "filing_date": "2026-10-07",
+      "accession": "0000909832-26-000093",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/0000909832-26-000093-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-05-10",
+      "filing_date": "2026-06-03",
+      "accession": "0000909832-26-000051",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000051/0000909832-26-000051-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "CRWD-US",
+   "company": "CrowdStrike Holdings Inc Class A",
+   "listings": [
+    "CRWD-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-01-31",
+      "filing_date": "2026-03-05",
+      "accession": "0001535527-26-000010",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000010/0001535527-26-000010-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-10-31",
+      "filing_date": "2026-11-23",
+      "accession": "0001535527-26-000038",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/0001535527-26-000038-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "CRWV",
+   "company": "CoreWeave",
+   "listings": [
+    "CRWV"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-02",
+      "accession": "0001769628-26-000104",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000104/0001769628-26-000104-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-12",
+      "accession": "0001769628-26-000465",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/0001769628-26-000465-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "CSCO-US",
+   "company": "Cisco Systems Inc",
+   "listings": [
+    "CSCO",
+    "CSCO-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-07-25",
+      "filing_date": "2026-09-02",
+      "accession": "0000858877-26-000132",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/0000858877-26-000132-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-10-24",
+      "filing_date": "2026-11-17",
+      "accession": "0000858877-26-000185",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000185/0000858877-26-000185-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-15",
+      "accession": "0001193125-26-422871",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/858877/000119312526422871/0001193125-26-422871-index.htm"
+     },
+     {
+      "form": "13F-HR/A",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0001193125-26-463822",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/858877/000119312526463822/0001193125-26-463822-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "CVX-US",
+   "company": "Chevron Corp",
+   "listings": [
+    "CVX-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-24",
+      "accession": "0000093410-26-000078",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/0000093410-26-000078-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-05",
+      "accession": "0000093410-26-000200",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000200/0000093410-26-000200-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-13",
+      "accession": "0000950142-26-003027",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/93410/000095014226003027/0000950142-26-003027-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "DBS-SP",
+   "company": "DBS Group Holdings",
+   "listings": [
+    "DBS-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.dbs.com/annualreports/2025/downloads.html"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "DELL-US",
+   "company": "Dell Technologies Inc Ordinary Shares - Class C",
+   "listings": [
+    "DELL",
+    "DELL-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-01-30",
+      "filing_date": "2026-03-16",
+      "accession": "0001571996-26-000008",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000008/0001571996-26-000008-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-07-31",
+      "filing_date": "2026-09-08",
+      "accession": "0001571996-26-000046",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000046/0001571996-26-000046-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "GE-US",
+   "company": "GE Aerospace",
+   "listings": [
+    "GE-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-01-29",
+      "accession": "0000040545-26-000008",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000008/0000040545-26-000008-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-20",
+      "accession": "0000040545-26-000064",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000064/0000040545-26-000064-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-22",
+      "accession": "0000040545-26-000066",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000066/0000040545-26-000066-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "GEV-US",
+   "company": "GE Vernova Inc",
+   "listings": [
+    "GEV-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-01-29",
+      "accession": "0001996810-26-000015",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000015/0001996810-26-000015-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-28",
+      "accession": "0001996810-26-000163",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000163/0001996810-26-000163-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "GILD-US",
+   "company": "Gilead Sciences Inc",
+   "listings": [
+    "GILD-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-24",
+      "accession": "0000882095-26-000006",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/882095/000088209526000006/0000882095-26-000006-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-30",
+      "accession": "0000882095-26-000039",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/882095/000088209526000039/0000882095-26-000039-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-06",
+      "accession": "0001123292-26-001479",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/882095/000112329226001479/0001123292-26-001479-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "GOOG-US",
+   "company": "Alphabet Inc Class C",
+   "listings": [
+    "GOOG-US",
+    "GOOGL",
+    "GOOGL-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-05",
+      "accession": "0001652044-26-000018",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/0001652044-26-000018-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-29",
+      "accession": "0001652044-26-000084",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-06",
+      "accession": "0001652044-26-000086",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000086/0001652044-26-000086-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "GS-US",
+   "company": "The Goldman Sachs Group Inc",
+   "listings": [
+    "GS-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-25",
+      "accession": "0000886982-26-000091",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000091/0000886982-26-000091-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-02",
+      "accession": "0000886982-26-000532",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000532/0000886982-26-000532-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0000886982-26-000647",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000647/0000886982-26-000647-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "HD-US",
+   "company": "The Home Depot Inc",
+   "listings": [
+    "HD-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-02-01",
+      "filing_date": "2026-03-18",
+      "accession": "0001628280-26-019436",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/0001628280-26-019436-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-11-01",
+      "filing_date": "2026-11-20",
+      "accession": "0001628280-26-075287",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/0001628280-26-075287-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "HPE",
+   "company": "Hewlett Packard Enterprise",
+   "listings": [
+    "HPE"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-10-31",
+      "filing_date": "2025-12-18",
+      "accession": "0001645590-25-000130",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000130/0001645590-25-000130-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-07-31",
+      "filing_date": "2026-09-03",
+      "accession": "0001645590-26-000080",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559026000080/0001645590-26-000080-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "HSBA-LN",
+   "company": "HSBC Holdings PLC",
+   "listings": [
+    "5-HK",
+    "HSBA-LN"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-26",
+      "accession": "0001089113-26-000010",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1089113/000108911326000010/0001089113-26-000010-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "IBM-US",
+   "company": "International Business Machines Corp",
+   "listings": [
+    "IBM-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-24",
+      "accession": "0000051143-26-000010",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000010/0000051143-26-000010-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-22",
+      "accession": "0000051143-26-000095",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000095/0000051143-26-000095-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "INTC-US",
+   "company": "Intel Corp",
+   "listings": [
+    "INTC",
+    "INTC-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-27",
+      "filing_date": "2026-01-23",
+      "accession": "0000050863-26-000011",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/0000050863-26-000011-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-26",
+      "filing_date": "2026-10-30",
+      "accession": "0000050863-26-000191",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/0000050863-26-000191-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0000050863-26-000197",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000197/0000050863-26-000197-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "ITX-SM",
+   "company": "Inditex",
+   "listings": [
+    "ITX-SM"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Accounts and Directors Report",
+      "period_end": "2026-01-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://annualreport.inditex.com/anrpxxvui/en/download-centre"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "JNJ-US",
+   "company": "Johnson & Johnson",
+   "listings": [
+    "JNJ-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-28",
+      "filing_date": "2026-02-11",
+      "accession": "0000200406-26-000016",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/0000200406-26-000016-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-27",
+      "filing_date": "2026-10-21",
+      "accession": "0000200406-26-000197",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000197/0000200406-26-000197-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-26",
+      "accession": "0000904454-26-000541",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/200406/000090445426000541/0000904454-26-000541-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "JPM-US",
+   "company": "JPMorgan Chase & Co",
+   "listings": [
+    "JPM-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-13",
+      "accession": "0001628280-26-008131",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/0001628280-26-008131-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-03",
+      "accession": "0001628280-26-069523",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/0001628280-26-069523-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-12",
+      "accession": "0000019617-26-000404",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/19617/000001961726000404/0000019617-26-000404-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "KEP-SP",
+   "company": "Keppel",
+   "listings": [
+    "KEP-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.keppel.com/investor-relations/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "KO-US",
+   "company": "Coca-Cola Co",
+   "listings": [
+    "KO-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-20",
+      "accession": "0001628280-26-010047",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/0001628280-26-010047-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-10-02",
+      "filing_date": "2026-10-28",
+      "accession": "0001628280-26-067844",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067844/0001628280-26-067844-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "LIN-US",
+   "company": "Linde PLC",
+   "listings": [
+    "LIN-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-25",
+      "accession": "0001628280-26-011430",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1707925/000162828026011430/0001628280-26-011430-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-29",
+      "accession": "0001628280-26-068079",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1707925/000162828026068079/0001628280-26-068079-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "LLY-US",
+   "company": "Eli Lilly and Co",
+   "listings": [
+    "LLY-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-12",
+      "accession": "0000059478-26-000013",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/0000059478-26-000013-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-29",
+      "accession": "0000059478-26-000108",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/0000059478-26-000108-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "LRCX-US",
+   "company": "Lam Research Corp",
+   "listings": [
+    "LRCX-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-06-28",
+      "filing_date": "2026-08-07",
+      "accession": "0000707549-26-000037",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754926000037/0000707549-26-000037-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-27",
+      "filing_date": "2026-10-22",
+      "accession": "0000707549-26-000054",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/707549/000070754926000054/0000707549-26-000054-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "MA-US",
+   "company": "Mastercard Inc Class A",
+   "listings": [
+    "MA-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-11",
+      "accession": "0001141391-26-000013",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000013/0001141391-26-000013-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-29",
+      "accession": "0001141391-26-000124",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000124/0001141391-26-000124-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "MC-FP",
+   "company": "Lvmh Moet Hennessy Louis Vuitton SE",
+   "listings": [
+    "MC-FP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Quarterly": [
+     {
+      "form": "Universal Registration Document",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-01",
+      "accession": "",
+      "filing_url": "https://urd.lvmh.com/en/2025"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "META-US",
+   "company": "Meta Platforms Inc Class A",
+   "listings": [
+    "META",
+    "META-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-01-29",
+      "accession": "0001628280-26-003942",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/0001628280-26-003942-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-22",
+      "accession": "0001628280-26-066773",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "MRK-US",
+   "company": "Merck & Co Inc",
+   "listings": [
+    "MRK-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-24",
+      "accession": "0000310158-26-000063",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/0000310158-26-000063-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-04",
+      "accession": "0000310158-26-000248",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000248/0000310158-26-000248-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-13",
+      "accession": "0000310158-26-000249",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000249/0000310158-26-000249-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "MRVL",
+   "company": "Marvell Technology",
+   "listings": [
+    "MRVL"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-01-31",
+      "filing_date": "2026-03-11",
+      "accession": "0001835632-26-000011",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000011/0001835632-26-000011-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-10-31",
+      "filing_date": "2026-12-01",
+      "accession": "0001835632-26-000034",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/0001835632-26-000034-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "MS-US",
+   "company": "Morgan Stanley",
+   "listings": [
+    "MS-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-19",
+      "accession": "0000895421-26-000086",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000086/0000895421-26-000086-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-05",
+      "accession": "0000895421-26-000293",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000293/0000895421-26-000293-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-13",
+      "accession": "0000895421-26-000309",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000309/0000895421-26-000309-index.htm"
+     },
+     {
+      "form": "13F-HR/A",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-25",
+      "accession": "0000895421-26-000360",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000360/0000895421-26-000360-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "MSFT-US",
+   "company": "Microsoft Corp",
+   "listings": [
+    "MSFT",
+    "MSFT-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-06-30",
+      "filing_date": "2026-07-29",
+      "accession": "0001193125-26-323660",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-28",
+      "accession": "0001193125-26-436133",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/0001193125-26-436133-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "MU-US",
+   "company": "Micron Technology Inc",
+   "listings": [
+    "MU",
+    "MU-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-09-03",
+      "filing_date": "2026-10-09",
+      "accession": "0000723125-26-000023",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/0000723125-26-000023-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-05-28",
+      "filing_date": "2026-06-25",
+      "accession": "0000723125-26-000015",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/0000723125-26-000015-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "NESN-SW",
+   "company": "Nestle SA",
+   "listings": [
+    "NESN-SW"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Review",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.nestle.com/investors/annual-report"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "NFLX-US",
+   "company": "Netflix Inc",
+   "listings": [
+    "NFLX-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-01-23",
+      "accession": "0001065280-26-000034",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000034/0001065280-26-000034-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-21",
+      "accession": "0001065280-26-000291",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000291/0001065280-26-000291-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "NOVN-SW",
+   "company": "Novartis AG Registered Shares",
+   "listings": [
+    "NOVN-SW"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-04",
+      "accession": "0001114448-26-000004",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1114448/000111444826000004/0001114448-26-000004-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "NVDA-US",
+   "company": "NVIDIA Corp",
+   "listings": [
+    "NVDA",
+    "NVDA-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-01-25",
+      "filing_date": "2026-02-25",
+      "accession": "0001045810-26-000021",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-07-26",
+      "filing_date": "2026-08-26",
+      "accession": "0001045810-26-000075",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0001045810-26-000084",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000084/0001045810-26-000084-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "OR-FP",
+   "company": "L'Oreal SA",
+   "listings": [
+    "OR-FP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Quarterly": [
+     {
+      "form": "Universal Registration Document",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.loreal-finance.com/eng/2025-universal-registration-document/en/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "ORCL-US",
+   "company": "Oracle Corp",
+   "listings": [
+    "ORCL",
+    "ORCL-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-05-31",
+      "filing_date": "2026-06-22",
+      "accession": "0001193125-26-277521",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526277521/0001193125-26-277521-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-08-31",
+      "filing_date": "2026-09-11",
+      "accession": "0001193125-26-389274",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/0001193125-26-389274-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "PANW-US",
+   "company": "Palo Alto Networks Inc",
+   "listings": [
+    "PANW-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-07-31",
+      "filing_date": "2026-09-10",
+      "accession": "0001327567-26-000023",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000023/0001327567-26-000023-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-10-31",
+      "filing_date": "2026-11-19",
+      "accession": "0001327567-26-000033",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000033/0001327567-26-000033-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "PG-US",
+   "company": "Procter & Gamble Co",
+   "listings": [
+    "PG-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-06-30",
+      "filing_date": "2026-08-04",
+      "accession": "0000080424-26-000103",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000103/0000080424-26-000103-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-22",
+      "accession": "0000080424-26-000256",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000256/0000080424-26-000256-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "PLTR-US",
+   "company": "Palantir Technologies Inc Ordinary Shares - Class A",
+   "listings": [
+    "PLTR-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-17",
+      "accession": "0001321655-26-000011",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/0001321655-26-000011-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-03",
+      "accession": "0001321655-26-000048",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/0001321655-26-000048-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2023-09-30",
+      "filing_date": "2023-11-14",
+      "accession": "0001321655-23-000123",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165523000123/0001321655-23-000123-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "PM-US",
+   "company": "Philip Morris International Inc",
+   "listings": [
+    "PM-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-06",
+      "accession": "0001628280-26-005939",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1413329/000162828026005939/0001628280-26-005939-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-23",
+      "accession": "0001628280-26-066976",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1413329/000162828026066976/0001628280-26-066976-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "QCOM",
+   "company": "Qualcomm",
+   "listings": [
+    "QCOM"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-09-27",
+      "filing_date": "2026-11-04",
+      "accession": "0000804328-26-000128",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/0000804328-26-000128-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-06-28",
+      "filing_date": "2026-07-29",
+      "accession": "0000804328-26-000086",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000086/0000804328-26-000086-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2023-09-30",
+      "filing_date": "2023-11-13",
+      "accession": "0000804328-23-000056",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/804328/000080432823000056/0000804328-23-000056-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "ROP-SW",
+   "company": "Roche Holding (participation certificate)",
+   "listings": [
+    "ROP-SW"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.roche.com/investors/annualreport25"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "RTX-US",
+   "company": "RTX Corp",
+   "listings": [
+    "RTX-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-06",
+      "accession": "0000101829-26-000006",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000006/0000101829-26-000006-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-20",
+      "accession": "0000101829-26-000031",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000031/0000101829-26-000031-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "RY-US",
+   "company": "Royal Bank of Canada",
+   "listings": [
+    "RY-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "40-F",
+      "period_end": "2025-10-31",
+      "filing_date": "2025-12-03",
+      "accession": "0001193125-25-305927",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1000275/000119312525305927/0001193125-25-305927-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0001140361-26-044123",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1000275/000114036126044123/0001140361-26-044123-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SAP-GY",
+   "company": "SAP SE",
+   "listings": [
+    "SAP-GY"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-26",
+      "accession": "0001104659-26-020058",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1000184/000110465926020058/0001104659-26-020058-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SGX-SP",
+   "company": "Singapore Exchange",
+   "listings": [
+    "SGX-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2026-06-30",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://investorrelations.sgx.com/financial-information/annual-reports"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SHELL-NA",
+   "company": "Shell PLC",
+   "listings": [
+    "SHEL-LN",
+    "SHELL-NA"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-12",
+      "accession": "0001628280-26-017024",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/0001628280-26-017024-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SHOP-CN",
+   "company": "Shopify Inc Class A",
+   "listings": [
+    "SHOP-CN",
+    "SHOP-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-11",
+      "accession": "0001594805-26-000007",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000007/0001594805-26-000007-index.htm"
+     },
+     {
+      "form": "10-K/A",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-29",
+      "accession": "0001594805-26-000011",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000011/0001594805-26-000011-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-03",
+      "accession": "0001594805-26-000068",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000068/0001594805-26-000068-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SIA-SP",
+   "company": "Singapore Airlines",
+   "listings": [
+    "SIA-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2026-03-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.singaporeair.com/en_UK/au/about-us/information-for-investors/annual-report/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SIE-GY",
+   "company": "Siemens AG",
+   "listings": [
+    "SIE-GY"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-09-30",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.siemens.com/en-gb/company/investor-relations/annual-reports/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SKHY",
+   "company": "SK hynix",
+   "listings": [
+    "SKHY"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Business Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-17",
+      "accession": "20260317000635",
+      "filing_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260317000635"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Quarterly Business Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "20261116001715",
+      "filing_url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261116001715"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SKHY-US",
+   "company": "SK hynix Inc ADR",
+   "listings": [
+    "SKHY-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report (Korean)",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-17",
+      "accession": "",
+      "filing_url": "https://englishdart.fss.or.kr/dsbh001/main.do?rcpNo=20260317000635"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SMCI",
+   "company": "Super Micro Computer",
+   "listings": [
+    "SMCI"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-06-30",
+      "filing_date": "2026-08-31",
+      "accession": "0001375365-26-000022",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000022/0001375365-26-000022-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-06",
+      "accession": "0001375365-26-000027",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000027/0001375365-26-000027-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SMSN-LI",
+   "company": "Samsung Electronics Co Ltd DR",
+   "listings": [
+    "005930",
+    "SMSN-LI"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Business Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-10",
+      "accession": "",
+      "filing_url": "https://www.samsung.com/global/ir/reports-disclosures/business-report/"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Interim Business Report",
+      "period_end": "2026-09-30",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.samsung.com/sec/ir/reports-disclosures/business-report/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SNPS",
+   "company": "Synopsys",
+   "listings": [
+    "SNPS"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-10-31",
+      "filing_date": "2025-12-22",
+      "accession": "0000883241-25-000028",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/883241/000088324125000028/0000883241-25-000028-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-07-31",
+      "filing_date": "2026-08-26",
+      "accession": "0000883241-26-000025",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/883241/000088324126000025/0000883241-26-000025-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "SPCX-US",
+   "company": "Space Exploration Technologies Corp Class A",
+   "listings": [
+    "SPCX-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-22",
+      "accession": "0001628280-26-066880",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/0001628280-26-066880-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "ST-SP",
+   "company": "Singapore Telecommunications (Singtel)",
+   "listings": [
+    "ST-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2026-03-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.singtel.com/about-us/investor-relations/annual-report-fy2026"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "STE-SP",
+   "company": "ST Engineering",
+   "listings": [
+    "STE-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-25",
+      "accession": "",
+      "filing_url": "https://links.sgx.com/1.0.0/corporate-announcements/D2PI6YQSW2NIFX3O/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "TD-CN",
+   "company": "The Toronto-Dominion Bank",
+   "listings": [
+    "TD-CN"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "40-F",
+      "period_end": "2025-10-31",
+      "filing_date": "2025-12-04",
+      "accession": "0001562762-25-000289",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/947263/000156276225000289/0001562762-25-000289-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0002052595-26-000123",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/947263/000205259526000123/0002052595-26-000123-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "TMO-US",
+   "company": "Thermo Fisher Scientific Inc",
+   "listings": [
+    "TMO-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-26",
+      "accession": "0000097745-26-000018",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000018/0000097745-26-000018-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-26",
+      "filing_date": "2026-10-30",
+      "accession": "0000097745-26-000179",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000179/0000097745-26-000179-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "TSLA-US",
+   "company": "Tesla Inc",
+   "listings": [
+    "TSLA-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-01-29",
+      "accession": "0001628280-26-003952",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/0001628280-26-003952-index.htm"
+     },
+     {
+      "form": "10-K/A",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-30",
+      "accession": "0001104659-26-053166",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1318605/000110465926053166/0001104659-26-053166-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-22",
+      "accession": "0001628280-26-066775",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "TSM-US",
+   "company": "Taiwan Semiconductor Manufacturing Co Ltd ADR",
+   "listings": [
+    "TSM",
+    "TSM-US"
+   ],
+   "universes": [
+    "NVIDIA group",
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-04-16",
+      "accession": "0001628280-26-025362",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1046179/000162828026025362/0001628280-26-025362-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Consolidated Financial Statements",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-13",
+      "accession": "0001046179-26-000801",
+      "filing_url": "https://investor.tsmc.com/english/financial-reports"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "TTE-FP",
+   "company": "TotalEnergies SE",
+   "listings": [
+    "TTE-FP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "20-F",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-27",
+      "accession": "0001104659-26-035876",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/879764/000110465926035876/0001104659-26-035876-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "TXN-US",
+   "company": "Texas Instruments Inc",
+   "listings": [
+    "TXN-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-06",
+      "accession": "0000097476-26-000059",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/97476/000009747626000059/0000097476-26-000059-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-23",
+      "accession": "0000097476-26-000169",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/97476/000009747626000169/0000097476-26-000169-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "UNH-US",
+   "company": "UnitedHealth Group Inc",
+   "listings": [
+    "UNH-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-02",
+      "accession": "0000731766-26-000062",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/0000731766-26-000062-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-03",
+      "accession": "0000731766-26-000266",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/0000731766-26-000266-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "UOB-SP",
+   "company": "United Overseas Bank",
+   "listings": [
+    "UOB-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://links.sgx.com/1.0.0/corporate-announcements/CJ5LTSEV6VGWLF37/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "V-US",
+   "company": "Visa Inc Class A",
+   "listings": [
+    "V-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-05",
+      "accession": "0001403161-26-000134",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/0001403161-26-000134-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-06-30",
+      "filing_date": "2026-07-29",
+      "accession": "0001403161-26-000104",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000104/0001403161-26-000104-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2023-09-30",
+      "filing_date": "2023-11-14",
+      "accession": "0001403161-23-000094",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316123000094/0001403161-23-000094-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "VRT",
+   "company": "Vertiv",
+   "listings": [
+    "VRT"
+   ],
+   "universes": [
+    "NVIDIA group"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-13",
+      "accession": "0001674101-26-000008",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1674101/000167410126000008/0001674101-26-000008-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-28",
+      "accession": "0001628280-26-067893",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067893/0001628280-26-067893-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "WFC-US",
+   "company": "Wells Fargo & Co",
+   "listings": [
+    "WFC-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-24",
+      "accession": "0000072971-26-000133",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000133/0000072971-26-000133-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-28",
+      "accession": "0000072971-26-000327",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000327/0000072971-26-000327-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-16",
+      "accession": "0000072971-26-000342",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000342/0000072971-26-000342-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "WIL-SP",
+   "company": "Wilmar International",
+   "listings": [
+    "WIL-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-25",
+      "accession": "",
+      "filing_url": "https://www.wilmar-international.com/annualreport2025/"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "WMT-US",
+   "company": "Walmart Inc",
+   "listings": [
+    "WMT-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2026-01-31",
+      "filing_date": "2026-03-13",
+      "accession": "0000104169-26-000055",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/0000104169-26-000055-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-10-31",
+      "filing_date": "2026-11-30",
+      "accession": "0000104169-26-000174",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/0000104169-26-000174-index.htm"
+     }
+    ],
+    "13F": [
+     {
+      "form": "13F-HR",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-06",
+      "accession": "0001123292-26-001495",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/104169/000112329226001495/0001123292-26-001495-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "XOM-US",
+   "company": "ExxonMobil Holdings Corp",
+   "listings": [
+    "XOM-US"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": true,
+   "secMapped": true,
+   "filings": {
+    "Annual": [
+     {
+      "form": "10-K",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-18",
+      "accession": "0000034088-26-000045",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/0000034088-26-000045-index.htm"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "10-Q",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-02",
+      "accession": "0002115436-26-000020",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/0002115436-26-000020-index.htm"
+     }
+    ]
+   }
+  },
+  {
+   "issuer": "YZJSGD-SP",
+   "company": "Yangzijiang Shipbuilding",
+   "listings": [
+    "YZJSGD-SP"
+   ],
+   "universes": [
+    "Top 110"
+   ],
+   "secChecked": false,
+   "secMapped": false,
+   "filings": {
+    "Annual": [
+     {
+      "form": "Annual Report",
+      "period_end": "2025-12-31",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://links.sgx.com/FileOpen/YZJ%20Shipbuilding%20-%20Annual%20Report%20FY2025.ashx?App=Announcement&FileID=882837"
+     }
+    ]
+   }
+  }
+ ]
+}
