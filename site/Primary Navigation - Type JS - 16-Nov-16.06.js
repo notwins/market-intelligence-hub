@@ -87,6 +87,7 @@
   const treasury = ['UST selection desk', 'v4.html#ust'];
   const filingsLink = ['Shares Beta 3 · 10-K filings', 'stocks-beta3.html'];
   const nvidiaHistory = ['NVIDIA Historical', 'nvda-history.html'];
+  const alibabaHistory = ['Alibaba Historical', 'baba-history.html'];
   const siPrivateLink = ['SI Private', 'https://si-private.winstonnggw.chatgpt.site/'];
   const accumulatorBeta = ['NVDA Accumulator Beta 2', 'tools/accumulator-beta.html', {src:'tools/accumulator-beta-icon.svg'}];
   const gldAccumulatorBeta = ['GLD ETF Accumulator Beta 2', 'tools/gld-accumulator-beta.html', {src:'tools/gld-accumulator-beta-icon.svg'}];
@@ -152,7 +153,7 @@
       ['Gold charts', 'tools/gold-charts.html'],
       ['SI pricing data', 'v4.html#history/si'], ['SI 2 data', 'si-beta2.html#si-library'],
       ['Yield history', 'v4.html#history/yield'], ['Historical curves', 'v4.html#history/curves'],
-      ['FX history', 'v4.html#history/fx'], ['Share prices', 'v4.html#history/shares'], nvidiaHistory,
+      ['FX history', 'v4.html#history/fx'], ['Share prices', 'v4.html#history/shares'], nvidiaHistory, alibabaHistory,
       ['Event studies', 'v4.html#history/beta2-shares'], ['History pivot', 'v4.html#history/beta4-shares'],
       ['SPX index', 'v4.html#history/spx'], ['Historical FRED', 'historical-fred.html']
     ], 'rose', 'history'],
@@ -181,7 +182,7 @@
     ['Shares', [
       ['Stocks BETA', 'stocks-beta.html'],
       ['Stocks BETA 2', 'stocks-beta2.html'],
-      filingsLink, nvidiaHistory,
+      filingsLink, nvidiaHistory, alibabaHistory,
       ['SI pricing', 'v4.html#history/si'],
       ['SI beta 2', 'si-beta2.html#si-library']
     ]],
@@ -367,6 +368,7 @@
     "stocks-beta2.html": "compare",
     "stocks-beta3.html": "filing",
     "nvda-history.html": "chip",
+    "baba-history.html": "shares",
     "xau-history.html": "gold",
     "si-beta2.html": "vault",
     "si-beta2.html#si-library": "cabinet",
@@ -1054,7 +1056,7 @@
     const route = location.hash || '#overview';
     const deskMode = onDesk ? document.querySelector('.modebar [aria-selected=true]')?.dataset.mode : null;
     const onWorkspace = relative === 'v4.html';
-    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'nvda-history.html'].includes(relative)
+    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'nvda-history.html', 'baba-history.html'].includes(relative)
       || (onWorkspace && route === '#history/si');
     const tools = relative.startsWith('tools/') || relative === 'xau-history.html' || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
