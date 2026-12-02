@@ -15,7 +15,7 @@
     goodwill: 242415, intangibles: 15873, shares: 19367598362,
   };
   const listings = {
-    "BABA US": { name: "BABA", currency: "USD", symbol: "US$", close: 88.54, fx: 6.7069, ordinaryPerUnit: 8 },
+    "BABA US": { name: "BABA", currency: "USD", symbol: "US$", close: 88.55, fx: 6.7069, ordinaryPerUnit: 8 },
     "9988 HK": { name: "9988", currency: "HKD", symbol: "HK$", close: 87.35, fx: .85603, ordinaryPerUnit: 1 },
   };
   const marketMetrics = {
@@ -61,6 +61,9 @@
       byId("baba-ptb").textContent = valid ? `${number(scenario / tangibleBook)}×` : "—";
       byId("baba-premium").textContent = valid ? signed((scenario / book - 1) * 100) : "—";
       byId("baba-change").textContent = valid ? signed((scenario / item.close - 1) * 100) : "—";
+      byId("baba-sim-print-selection").textContent = valid
+        ? `${item.name} scenario · ${item.symbol}${number(scenario)} per ${item.ordinaryPerUnit === 8 ? "ADS" : "ordinary share"}`
+        : `${item.name} scenario · Price unavailable`;
       for (const button of multiples.children) {
         button.setAttribute("aria-pressed", String(valid && Math.abs(scenario - Number(button.value)) < .0001));
       }
@@ -73,7 +76,7 @@
       price.value = item.close.toFixed(2);
       byId("baba-sim-price-label").textContent = `Scenario price (${item.currency})`;
       const quote = value => `${item.symbol}${number(value)}`;
-      byId("baba-sim-note").textContent = `${item.name} close ${quote(item.close)} · Reported book ${quote(book)} · Tangible book ${quote(tangibleBook)} · ${chart.date(closeDate)} close.`;
+      byId("baba-sim-note").textContent = `${item.name} · ${chart.date(closeDate)} close ${quote(item.close)} · Reported book ${quote(book)} · Tangible book ${quote(tangibleBook)}.`;
       multiples.replaceChildren(...[.75, 1, 1.25, 1.5, 2].map(multiple => {
         const button = document.createElement("button");
         button.type = "button";
@@ -184,9 +187,11 @@
       const actual = points.filter(Number.isFinite);
       byId("baba-market-title").textContent = `${item.name} · ${title}`;
       let basis = "BOS monthly editions · select a chart point to see the edition and quote dates";
-      if (regularClose) basis = "Hub close archive · last available close by month through November 2026 · excludes reinvested dividends";
-      if (historicalPb) basis = "Calendar-year series · Morningstar valuation export captured 21 November 2026";
+      if (regularClose) basis = "USD per ADS · Hub month-end close archive through November 2026 · excludes reinvested dividends";
+      if (code === "price" && !regularClose) basis = "HKD per ordinary share · BOS archived quotes and edition dates · excludes reinvested dividends";
+      if (historicalPb) basis = "Completed calendar years through 2025 · Morningstar export captured 21 November 2026";
       byId("baba-market-detail").textContent = basis;
+      byId("baba-market-print-window").textContent = `Selected window · ${windowSelect.selectedOptions[0].text}`;
       const count = `${actual.length} ${actual.length === 1 ? "observation" : "observations"}`;
       byId("baba-market-range").textContent = actual.length ? `${count} · Low ${format(Math.min(...actual))} · High ${format(Math.max(...actual))} · Latest ${format(actual.at(-1))}` : "No observations in this window.";
       const series = [{ label: title, color: colors[0], values: points }];
@@ -239,9 +244,34 @@
     console.error(error);
   }
 
+  function initPrint() {
+    const details = new Map();
+    window.addEventListener("beforeprint", () => {
+      for (const section of document.querySelectorAll(".nv-main details")) {
+        if (!details.has(section)) details.set(section, section.open);
+        section.open = true;
+      }
+      for (const id of ["baba-financial-chart", "baba-market-chart"]) {
+        const graph = byId(id);
+        graph.querySelector(".baba-print-chart")?.remove();
+        const exportChart = chart.printChart(graph, { width: 640, height: 225 });
+        if (exportChart) {
+          exportChart.image.className = "baba-print-chart";
+          graph.prepend(exportChart.image);
+        }
+      }
+    });
+    window.addEventListener("afterprint", () => {
+      for (const [section, open] of details) section.open = open;
+      details.clear();
+      for (const image of document.querySelectorAll(".baba-print-chart")) image.remove();
+    });
+    byId("baba-print").addEventListener("click", () => window.print());
+  }
+
   initSimulator();
   initNavigation();
-  byId("baba-print").addEventListener("click", () => window.print());
+  initPrint();
   read("data/historical-statements/baba.json").then(initFinancials)
     .catch(error => unavailable("baba-financial-chart", "The filing archive could not load. Use the source links below.", error));
   Promise.all([read("data/stocks-beta2-monthly-history.json"), read("data/baba-market-history.json")])

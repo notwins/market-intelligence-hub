@@ -8,11 +8,11 @@
   <title>Alibaba Historical · Market Intel Shares</title>
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
   <link rel="stylesheet" href="nvda-history.css?v=20261201.scroll">
-  <link rel="stylesheet" href="baba-history.css?v=2">
+  <link rel="stylesheet" href="baba-history.css?v=4">
   <link rel="stylesheet" href="legal-footer.css">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.baba"></script>
   <script defer src="nvda-history-charts.js?v=12"></script>
-  <script defer src="baba-history.js?v=1"></script>
+  <script defer src="baba-history.js?v=2"></script>
 </head>
 <body class="nvda-history-page baba-history-page" data-market="shares" data-edition="archive">
 <a class="nv-skip" href="#main">Skip to analysis</a>
@@ -29,7 +29,7 @@
       <figure class="baba-hero-figure">
         <figcaption><strong>Price against book value</strong><span>USD per BABA ADS · 1 Dec 2026 close</span></figcaption>
         <div class="baba-hero-bars">
-          <div style="--bar:88.54%;--fill:#f59b5d"><span>Market close</span><b>$88.54</b><i aria-hidden="true"></i></div>
+          <div style="--bar:88.55%;--fill:#f59b5d"><span>Market close</span><b>$88.55</b><i aria-hidden="true"></i></div>
           <div style="--bar:72.36%;--fill:#e7744c"><span>Reported book</span><b>$72.36</b><i aria-hidden="true"></i></div>
           <div style="--bar:56.46%;--fill:#c3a0b1"><span>Tangible book</span><b>$56.46</b><i aria-hidden="true"></i></div>
         </div>
@@ -67,7 +67,7 @@
           <tr><th scope="row">Less goodwill and other intangibles</th><td>−258.288</td></tr>
           <tr class="baba-total"><th scope="row">Illustrative tangible book</th><td>916.683</td></tr>
         </tbody></table></div>
-        <p class="baba-fine">1,174.971bn ÷ 19.368bn period-end ordinary shares = CNY 60.67 per ordinary share. One BABA ADS represents eight ordinary shares. <a href="https://data.alibabagroup.com/ir_filings/HKEX/09988/en/202612012026120103239/2026120103239.pdf#page=50">Interim report balance sheet</a></p>
+        <p class="baba-fine">CNY 1,174.971bn of US GAAP equity ÷ 19,367,598,362 period-end ordinary shares = CNY 60.67 per ordinary share. One BABA ADS represents eight ordinary shares. <a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926133074/tm2630976d1_ex99-1.pdf#page=49">Interim report, pp. F‑4–F‑5</a></p>
       </article>
       <article class="nv-panel">
         <h3>Where the assets sit</h3><p class="nv-muted">Major consolidated asset groups · CNY billions</p>
@@ -78,11 +78,11 @@
           <div style="--bar:12.09%"><span>Goodwill and other intangibles</span><b>258.3</b><i aria-hidden="true"></i></div>
           <div style="--bar:24.18%"><span>Receivables, prepayments, restricted cash and other assets</span><b>516.8</b><i aria-hidden="true"></i></div>
         </div>
-        <p class="baba-fine">Equity-method investments include Alibaba’s 33% interest in Ant Group on a fully diluted basis. On the equity side, retained earnings were CNY 764.6bn and paid-in capital was CNY 457.4bn. Reserves, treasury shares and accumulated other comprehensive loss account for the rest. <a href="https://data.alibabagroup.com/ir_filings/HKEX/09988/en/202612012026120103239/2026120103239.pdf#page=26">Investment disclosures</a></p>
+        <p class="baba-fine">Equity-method investments include Alibaba’s 33% interest in Ant Group on a fully diluted basis. On the equity side, retained earnings were CNY 764.6bn and paid-in capital was CNY 457.4bn. Reserves, treasury shares and accumulated other comprehensive loss account for the rest. <a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926133074/tm2630976d1_ex99-1.pdf#page=26">Interim report, p. 20</a></p>
       </article>
     </div>
     <div class="nv-insights">
-      <article><h3>1× book is about $72</h3><p>From $88.54, BABA would have to fall about 18% to reach reported book at unchanged FX and equity. It was still 57% above the simple tangible measure.</p></article>
+      <article><h3>1× book is about $72</h3><p>From $88.55, BABA would have to fall about 18% to reach reported book at unchanged FX and equity. It was still 57% above the simple tangible measure.</p></article>
       <article><h3>Why book per share rose</h3><p>From March to September 2026, parent equity rose 10.8% and shares outstanding rose 4.2%. Book per ordinary share rose from CNY 57.10 to CNY 60.67. The HK$80bn placement added 710m shares and raised paid-in capital.</p><a href="https://www.alibabagroup.com/zh-HK/document-2029365886510432256">Placement announcement</a></article>
       <article><h3>What book leaves unanswered</h3><p>Reported assets include goodwill, private and listed investments and equipment whose resale value can differ from carrying value. Internally built marketplaces and customer relationships earn cash without a matching balance-sheet line. Future return on equity determines how much the book can earn.</p></article>
     </div>
@@ -104,6 +104,7 @@
     <div class="nv-panel">
       <div class="baba-controls"><label>Listing<select id="baba-market-listing"><option value="BABA US">BABA · USD per ADS</option><option value="9988 HK">9988 · HKD per ordinary share</option></select></label><label>Series<select id="baba-market-metric"><option value="forward_pb">BOS forward P/B</option><option value="reported_pb">Morningstar historical P/B</option><option value="price">Price history</option><option value="forward_pe">BOS forward P/E</option><option value="dividend_yield_pct">BOS dividend yield</option><option value="forward_roe_pct">BOS forward ROE</option></select></label><label>Window<select id="baba-market-window"><option value="all">All dates</option><option value="5">5 years</option><option value="3">3 years</option><option value="1">1 year</option></select></label></div>
       <h3 id="baba-market-title">BOS forward P/B</h3><p class="nv-muted" id="baba-market-detail">Dated monthly observations</p>
+      <p class="baba-print-only" id="baba-market-print-window"></p>
       <div class="nv-chart" id="baba-market-chart"><p>Loading the market archive…</p></div>
       <p class="baba-fine" id="baba-market-range"></p>
     </div>
@@ -133,28 +134,30 @@
   <section class="nv-section nv-shell" id="credit">
     <div class="nv-section-head"><div><p class="nv-label">Capital allocation</p><h2>How much usable cash backs the book?</h2></div><p>Alibaba reported US$72.8bn of cash and other liquid investments and management cited US$32.9bn of net cash at 30 September 2026. Those measures include eligible treasury investments. The interim report put debt at 17.8% of total capital. <a href="https://data.alibabagroup.com/ecms-files/1508695866/87d58f6a-5e0e-4114-a706-92716642156a/EN%20Sep%202026%20Q%20-%20Alibaba%20Earnings%20Call.pdf#page=7">Earnings call</a></p></div>
     <div class="nv-insights">
-      <article><h3>Liquidity and investment stakes</h3><p>Cash and short-term investments on the face of the balance sheet were CNY 360.2bn. Securities and equity-method holdings carry their own valuation risk. Alibaba’s 13F listed two reportable positions, Weibo and XPeng, worth US$346m in total. The 13F covers a limited set of securities.</p><a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926127716/0001104659-26-127716-index.htm">September 2026 Form 13F</a></article>
+      <article><h3>Liquidity and investment stakes</h3><p>Cash and short-term investments on the face of the balance sheet were CNY 360.2bn. Securities and equity-method holdings carry their own valuation risk. Alibaba’s 13F listed two reportable positions, Weibo and XPeng, worth US$346m in total. The 13F covers a limited set of securities.</p><a href="https://data.alibabagroup.com/ir_filings/HKEX/09988/en/202611162026111601635/2026111601635.pdf#page=5">Form 13F, holdings table</a></article>
       <article><h3>Cash flow vs. earnings</h3><p>Company-defined free cash outflow reached CNY 79.1bn in the first half of FY2027. September-quarter net income attributable to ordinary holders was CNY 64.5bn, helped by investment income. Non-GAAP diluted EPS rose 86% in the quarter and fell 13% across the half.</p><a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm">Reconciliations and cash flow</a></article>
       <article><h3>Buybacks, issuance and ownership</h3><p>Alibaba repurchased US$221m of shares in the September quarter while raising capital through the Hong Kong placement. ADS holders own an interest in the Cayman Islands parent, which consolidates some businesses through variable interest entity contracts.</p><a href="https://data.alibabagroup.com/ecms-files/1514386754/b0f928b2-88f0-469d-905e-a714d19fb913/2026%20SEC%20Form%2020-F.pdf">FY2026 Form 20-F</a></article>
     </div>
   </section>
 
   <section class="nv-section nv-shell" id="related-research">
-    <div class="nv-section-head"><div><p class="nv-label">Dated equity research</p><h2>What BOS and Morningstar saw</h2></div><p>The BOS monthly table provides consensus forward ratios. The Morningstar analyst reports distributed through BOS value the business from expected future cash flows. Both views predate the December price snapshot.</p></div>
+    <div class="nv-section-head"><div><p class="nv-label">Dated equity research</p><h2>What BOS and Morningstar saw</h2></div><p>The 20 November BOS daily brief put Alibaba at <strong>1.1× forward book for BABA</strong> and <strong>1.0× for 9988</strong>, using the 19 November closes. The December snapshot uses the equity Alibaba actually reported. <span class="baba-fine">BOS Equity Coverage Universe, p. 23.</span></p></div>
     <div class="baba-pair">
       <article class="nv-panel"><h3>Bank of Singapore monthly archive</h3><p class="nv-muted">2 Nov 2026 edition · 30 Oct closing prices</p>
         <div class="baba-table-wrap"><table class="baba-table"><thead><tr><th scope="col">Listing</th><th scope="col">Close</th><th scope="col">Fwd P/B</th><th scope="col">Fwd P/E</th><th scope="col">Fwd ROE</th></tr></thead><tbody>
-          <tr><th scope="row">BABA US</th><td>US$98.04</td><td>1.3×</td><td>12.1×</td><td>10%</td></tr>
-          <tr><th scope="row">9988 HK</th><td>HK$97.05</td><td>1.3×</td><td>12.2×</td><td>10%</td></tr>
-          <tr><th scope="row">Tencent</th><td>HK$383.60</td><td>2.0×</td><td>10.9×</td><td>17%</td></tr>
-          <tr><th scope="row">Amazon</th><td>US$240.35</td><td>3.6×</td><td>19.8×</td><td>19%</td></tr>
+          <tr><th scope="row">Alibaba · BABA ADS</th><td>US$98.04</td><td>1.3×</td><td>12.1×</td><td>10%</td></tr>
+          <tr><th scope="row">Alibaba · 9988 ordinary</th><td>HK$97.05</td><td>1.3×</td><td>12.2×</td><td>10%</td></tr>
+          <tr><th scope="row">Tencent · 0700 ordinary</th><td>HK$383.60</td><td>2.0×</td><td>10.9×</td><td>17%</td></tr>
+          <tr><th scope="row">Amazon · AMZN common</th><td>US$240.35</td><td>3.6×</td><td>19.8×</td><td>19%</td></tr>
         </tbody></table></div>
-        <p>Alibaba had the lowest forward P/B and the lowest forward ROE in this snapshot. The businesses have different mixes of commerce, cloud, advertising and other services.</p><a href="bos-monthly.html">Browse the BOS monthly archive</a>
+        <p>Alibaba had the lowest forward P/B and ROE of these three issuers. Tencent provides a China internet-platform comparison. Amazon provides a commerce-and-cloud comparison. Alibaba’s fiscal year ends in March. Tencent’s and Amazon’s end in December. BOS reports same-date estimates with an unspecified forecast period.</p>
+        <p class="baba-fine">2 Nov BOS edition, p. 4 for Amazon and p. 23 for Alibaba and Tencent.</p>
+        <div class="baba-links"><a href="bos-monthly.html">BOS monthly archive</a><a href="https://static.www.tencent.com/uploads/2026/03/18/f78591955e05a6db4e31e128bdaefefa.pdf#page=1">Tencent annual results</a><a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm">Amazon Form 10-K</a></div>
       </article>
       <article class="nv-panel"><h3>Morningstar equity analyst reports</h3><p class="nv-muted">15 Sep and 10 Nov 2026 editions · distributed through BOS</p>
-        <p>Morningstar kept its fair value at <strong>US$207 per ADS</strong> and <strong>HK$201 per ordinary share</strong> across both editions, with a wide moat and high uncertainty. The September report focused on the balance between defending core e-commerce and investing in AI cloud. The November note looked at how a possible T‑Head listing could help fund chip development. The note treated the listing terms as unconfirmed.</p>
+        <p>Morningstar kept its fair-value estimates at <strong>US$207 per ADS</strong> and <strong>HK$201 per ordinary share</strong> across both editions, with a wide moat and high uncertainty. The September report focused on defending core e-commerce while investing in AI cloud. The November note discussed how a possible T‑Head listing could fund chip development. The note treated the listing terms as unconfirmed.</p>
         <p>The analyst reports predate the new September-quarter results. The 21 November Morningstar exports showed P/B readings of 1.18× for BABA and 1.17× for 9988 at capture, versus five-year figures of 1.74× for both.</p>
-        <div class="baba-links"><a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Nov/0P00013K81_20261110_RT.pdf">BABA analyst report · BOS</a><a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Nov/0P0001ITIV_20261110_RT.pdf">9988 analyst report · BOS</a></div>
+        <div class="baba-links"><a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Nov/0P00013K81_20261110_RT.pdf#page=1">BABA analyst report, pp. 1–2</a><a href="https://productgroup.bankofsingapore.com/apollo/assets/reports/morningstar/apollo/2026/Nov/0P0001ITIV_20261110_RT.pdf#page=1">9988 analyst report, pp. 1–2</a></div>
       </article>
     </div>
     <div class="nv-insights"><article><h3>What could lift the multiple</h3><p>Cash generation improves as quick-commerce losses ease and cloud converts rising sales into cash. Watch operating cash flow, AI capex and the returns those assets generate.</p></article><article><h3>What could keep it low</h3><p>Heavy infrastructure spending, competitive subsidies or losses on investments can compress returns on equity and consume cash. China regulatory and U.S. export-control developments can affect the operating outlook.</p></article><article><h3>What 1.22× implies</h3><p>The market pays about 22% above reported equity. The case for a re-rating depends on the business earning more on that equity and turning those earnings into distributable cash.</p></article></div>
@@ -163,9 +166,10 @@
   <section class="baba-sim" id="price-simulator"><div class="nv-section nv-shell">
     <div class="nv-section-head"><div><p class="nv-label">Share-price simulation</p><h2>What would you pay for book?</h2></div><p>Change the price or select a book multiple. The scenario uses the September balance sheet, the period-end share count and 1 December reference FX.</p></div>
     <div class="nv-panel">
-      <div class="baba-controls"><label>Listing<select id="baba-sim-listing"><option value="BABA US">BABA · USD per ADS</option><option value="9988 HK">9988 · HKD per ordinary share</option></select></label><label><span id="baba-sim-price-label">Scenario price (USD)</span><input type="number" id="baba-sim-price" min="0.01" step="0.01" value="88.54" inputmode="decimal"></label><button type="button" id="baba-reset">Use dated close</button><button type="button" id="baba-at-book">Use 1× book</button></div>
+      <div class="baba-controls"><label>Listing<select id="baba-sim-listing"><option value="BABA US">BABA · USD per ADS</option><option value="9988 HK">9988 · HKD per ordinary share</option></select></label><label><span id="baba-sim-price-label">Scenario price (USD)</span><input type="number" id="baba-sim-price" min="0.01" step="0.01" value="88.55" inputmode="decimal"></label><button type="button" id="baba-reset">Use dated close</button><button type="button" id="baba-at-book">Use 1× book</button></div>
+      <p class="baba-print-only" id="baba-sim-print-selection"></p>
       <div class="baba-sim-results" role="status"><div><span>Reported P/B</span><strong id="baba-pb">1.22×</strong></div><div><span>Tangible P/B</span><strong id="baba-ptb">1.57×</strong></div><div><span>Premium to reported book</span><strong id="baba-premium">+22.4%</strong></div><div><span>Move from dated close</span><strong id="baba-change">0.0%</strong></div></div>
-      <p class="baba-fine" id="baba-sim-note">BABA close US$88.54 · reported book US$72.36 · tangible book US$56.46.</p>
+      <p class="baba-fine" id="baba-sim-note">BABA close US$88.55 · reported book US$72.36 · tangible book US$56.46.</p>
       <div class="baba-multiple" id="baba-multiple" aria-label="Prices at selected book multiples"></div>
     </div>
   </div></section>
@@ -173,13 +177,19 @@
   <section class="nv-section nv-shell nv-sources" id="sources">
     <div class="nv-section-head"><div><p class="nv-label">Data &amp; methodology</p><h2>Sources</h2></div><p>Share prices and valuation dates are fixed to the edition shown. Fiscal years below refer to the March year-end.</p></div>
     <div class="nv-source-grid">
-      <article><h3>Alibaba filings</h3><p>Annual 20-F filings and quarterly 6-K results from the local Alibaba archive feed the statement explorer. The 1 December interim filing supplies the exact September share count.</p><div class="baba-links"><a href="https://www.sec.gov/edgar/browse/?CIK=1577552&amp;owner=exclude">SEC EDGAR</a><a href="https://data.alibabagroup.com/ir_filings/HKEX/09988/en/202612012026120103239/2026120103239.pdf#page=50">Interim report</a></div></article>
-      <article><h3>Market prices and FX</h3><p>NYSE and HKEX close on 1 December 2026. CFETS reference rates were CNY 6.7069 per USD and CNY 0.85603 per HKD. The two exchanges close at different times.</p><div class="baba-links"><a href="https://es-us.finanzas.yahoo.com/quote/BABA/history/">BABA close</a><a href="https://finance.yahoo.com/quote/9988.HK/history/">9988 close</a><a href="https://www.chinamoney.org.cn/english/bmkcpr/index.html?tab=2">CFETS rates</a></div></article>
+      <article><h3>Alibaba filings</h3><p>Annual 20-F filings and quarterly 6-K results from the local Alibaba archive feed the statement explorer. The 1 December interim filing supplies the exact September share count.</p><div class="baba-links"><a href="https://www.sec.gov/edgar/browse/?CIK=1577552&amp;owner=exclude">SEC EDGAR</a><a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926133074/tm2630976d1_ex99-1.pdf#page=50">Interim report</a></div></article>
+      <article><h3>Market prices and FX</h3><p>The 1 December 2026 snapshot uses US$88.55 per BABA ADS and HK$87.35 per 9988 ordinary share. CFETS reference rates were CNY 6.7069 per USD and CNY 0.85603 per HKD. These benchmarks and closes are taken at different times.</p><div class="baba-links"><a href="https://stockanalysis.com/stocks/baba/history/">BABA close</a><a href="https://finance.yahoo.com/quote/9988.HK/history/">9988 close</a><a href="https://www.chinamoney.org.cn/english/bmkcpr/index.html?tab=2">CFETS rates</a></div></article>
       <article><h3>BOS and Morningstar</h3><p>The monthly history uses the Hub’s existing BOS series. Both listings’ annual and quarterly Morningstar statement exports were used as cross-checks. Where presentation differed, the page uses Alibaba’s filed figures.</p><div class="baba-links"><a href="https://www.morningstar.com/stocks/xnys/baba/valuation">BABA valuation</a><a href="https://www.morningstar.com/stocks/xhkg/09988/valuation">9988 valuation</a><a href="stocks-beta3.html?ticker=BABA+US">Hub filing history</a></div></article>
     </div>
     <div class="nv-methods">
       <details><summary>Reported book, tangible book and forward P/B</summary><p>Reported book is total equity attributable to Alibaba shareholders. Tangible book is an illustrative calculation that subtracts all reported goodwill and identifiable intangibles from parent equity, without allocating intangible assets to minority holders or making a deferred-tax adjustment. It is a carrying-value measure. BOS forward P/B uses the archive’s forecast denominator and quote date.</p></details>
-      <details><summary>Source coverage and comparison</summary><p>The historical filings archive covers annual FY2017–FY2026 and quarterly releases from December 2016 through September 2026. It includes the amended FY2023 annual filing. Some archived statements carry selected lines, and quarterly flow figures can be derived from cumulative figures. The local FY2026 PDF, Form 13F, BOS archives for both listings and September and November Morningstar reports inform the analysis. The additional research-folder copies repeat the November analyst reports. Licensed source documents remain with their providers.</p></details>
+      <details><summary>Source coverage and discrepancies</summary>
+        <p>The SEC 20-F and 6-K filings supply the statement history for FY2017–FY2026 and December 2016–September 2026, including the FY2023 amendment. March 2017 uses the original Q4 income and cash flows, and the full-year consolidated balance sheet. Fourth-quarter flows derived from full-year and nine-month reports are labelled in the explorer. Per-share figures follow the corresponding filing, including older share units before the 2019 subdivision. <a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465917033787/a17-13821_1ex99d1.htm">March 2017 results, pp. 29, 35 and 39</a></p>
+        <p>For September 2026 the cash flow view uses reported capital expenditures of CNY 50.477bn. The free-cash-flow reconciliation uses a narrower CNY 50.463bn of property and equipment purchases. <a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm">Quarterly results, cash-flow discussion and reconciliation</a></p>
+        <p>The interim report also reconciles to IFRS parent equity of CNY 1,164.521bn. This analysis uses US GAAP parent equity of CNY 1,174.971bn throughout. The Morningstar annual XLS and quarterly CSV exports corroborate revenue and assets. Morningstar’s September 2026 “Total Equity” includes mezzanine equity, producing CNY 1,238.715bn versus CNY 1,231.072bn of consolidated equity in Alibaba’s filing. The reported P/B denominator deducts both mezzanine equity and noncontrolling interests. <a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926133074/tm2630976d1_ex99-1.pdf#page=78">Interim report, Note 20</a></p>
+        <p>StockAnalysis and Yahoo Finance’s closing quote show BABA at US$88.55. ChartExchange records US$88.54 at 15:59:55 New York time. Using either observation gives 1.22× reported P/B to two decimals. Archived price history uses the Hub’s month-end close series for BABA and BOS’s dated observations for 9988. <a href="https://finance.yahoo.com/quote/BABA/">Yahoo Finance BABA</a> · <a href="https://chartexchange.com/symbol/nyse-baba/historical/">ChartExchange BABA</a></p>
+        <p>The BOS 2 November monthly edition supplies the peer table. The 20 November daily edition supplies the later forward P/B snapshots. Monthly BOS observations feed the event study. The Morningstar November research-folder copies repeat the two analyst reports distributed through BOS. Analyst fair values are provider estimates. Price scenarios and tangible book are calculations. Licensed source documents remain with their providers.</p>
+      </details>
     </div>
   </section>
 </main>

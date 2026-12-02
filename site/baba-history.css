@@ -81,6 +81,7 @@
 .baba-multiple { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
 .baba-history-page .baba-multiple button { background-color: #fff9f5; font-size: .9rem; }
 .baba-history-page .baba-multiple button[aria-pressed="true"] { background-color: var(--nv-green); color: white; }
+.baba-print-only, .baba-print-chart { display: none; }
 @media screen and (min-width: 1240px) {
   body.baba-history-page :is(.nv-section, .nv-jump > div, .nv-foot > div).nv-shell { width: min(1280px, calc(100% - 96px)); }
 }
@@ -92,11 +93,42 @@
   .baba-history-page .nv-hero-grid, .baba-pair { grid-template-columns: minmax(0,1fr); }
   .baba-history-page .nv-chart { min-height: 0; }
 }
+@page { size: A4; margin: 13mm; }
 @media print {
-  .baba-history-page :is(.nv-jump, .nv-crumb, .nv-hero-links, .baba-controls, .baba-multiple, .nv-foot) { display: none !important; }
-  .baba-history-page :is(.nv-hero, .nv-dark, .baba-hero-figure, .baba-sim) { background: #fff; color: #221c21; }
-  .baba-history-page :is(.baba-hero-figure, .nv-dark) :is(span, p, time, a, strong) { color: #221c21; }
-  .baba-history-page .nv-section { padding-block: 1rem; }
-  .baba-history-page .nv-shell { width: 100%; }
-  .baba-history-page .nv-panel { break-inside: avoid; }
+  body.baba-history-page { margin: 0 !important; padding: 0 !important; background: white; font-size: 10pt; }
+  .baba-history-page :is(.hub-primary, .nv-skip, .nv-jump, .nv-crumb, .nv-hero-links, .baba-controls, .baba-multiple, .nv-foot, .mih-legal-footer, .baba-period label, .baba-period select) { display: none !important; }
+  .baba-history-page :is(.nv-hero, .nv-dark, .baba-hero-figure, .baba-sim) { background: white; color: #221c21; }
+  .baba-history-page :is(.baba-hero-figure, .nv-dark) :is(span, p, time, a, strong, .nv-label) { color: #221c21; }
+  body.baba-history-page .nv-dark .nv-section-head > p { color: #221c21; }
+  .baba-history-page .nv-shell { width: 100%; max-width: none; }
+  .baba-history-page .nv-section { padding: 12pt 0 0; }
+  .baba-history-page .nv-section h2 { font-size: 26pt; line-height: 1.05; }
+  .baba-history-page .nv-section-head { grid-template-columns: 1fr; gap: 5pt; margin: 0 0 12pt; break-after: avoid-page; }
+  .baba-history-page .nv-section-head p { max-width: none; }
+  .baba-history-page .nv-main h3 { font-size: 14pt; break-after: avoid-page; }
+  .baba-history-page .nv-hero-grid { grid-template-columns: 1fr 1fr; gap: 16pt; padding-block: 16pt; }
+  .baba-history-page .nv-hero h1 { font-size: 43pt; margin: 9pt 0; }
+  .baba-history-page .nv-hero-copy > p { font-size: 11pt; margin: 10pt 0; }
+  .baba-history-page .baba-hero-figure { border: 1px solid var(--nv-line); padding: 13pt; box-shadow: none; }
+  .baba-history-page .baba-hero-bars > div { --print-track: #f1e8eb; }
+  .baba-history-page .baba-hero-bars i { background: linear-gradient(to right, var(--fill) var(--bar), var(--print-track) var(--bar)); }
+  .baba-history-page :is(.baba-hero-bars, .baba-asset-bars) { print-color-adjust: exact; }
+  .baba-history-page .nv-hero-foot { padding-block: 8pt; }
+  .baba-history-page .nv-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .baba-history-page .nv-kpis > div { padding: 8pt; }
+  .baba-history-page .nv-kpis dd { font-size: 21pt; }
+  .baba-pair { grid-template-columns: 1fr 1fr; gap: 9pt; }
+  .baba-history-page :is(.nv-insights, .nv-source-grid) { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10pt; margin-top: 12pt; }
+  .baba-history-page :is(.nv-panel, .baba-timeline article) { padding: 8pt; }
+  .baba-history-page .nv-chart { min-height: 0; margin-top: 2pt; }
+  .baba-history-page .nv-chart:has(.baba-print-chart) canvas { display: none; }
+  .baba-print-chart { display: block; width: 100%; height: auto; }
+  .baba-print-only { display: block; font-size: 10pt; margin: 3pt 0 6pt; font-weight: 650; }
+  .baba-history-page .nv-chart-values { padding: 5pt 7pt; gap: 4pt 7pt; }
+  .baba-history-page .baba-timeline { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6pt; }
+  .baba-history-page .baba-table-wrap { overflow: visible; }
+  .baba-history-page .baba-table { font-size: 9pt; }
+  .baba-history-page .baba-table :is(th, td) { padding: 3pt; }
+  .baba-history-page :is(tr, figure, .nv-kpis, .baba-timeline, .baba-events, .baba-sim-results, .nv-chart, .nv-insights article, .nv-methods details) { break-inside: avoid-page; }
+  .baba-history-page :is(#book-value, #financials, #market, #related-research, #price-simulator) { break-before: page; }
 }
