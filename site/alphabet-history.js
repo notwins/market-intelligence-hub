@@ -278,7 +278,7 @@
 
   function setupTour() {
     const steps = [
-      ['Read the two stories in Q3', 'Cloud more than doubled and operating income rose, while free cash flow turned negative. The overview puts those numbers next to each other.', '#overview'],
+      ['Read the two stories in Q3', 'Cloud revenue more than doubled year over year and operating income rose. Free cash flow fell to minus $9.1 billion.', '#overview'],
       ['Open a filing period', 'Select a statement and a period. Use the chart’s left and right arrow keys to move between filings.', '#financials'],
       ['Follow Search and Cloud', 'Switch between USD revenue and share of consolidated sales to see how the revenue mix evolved.', '#segments'],
       ['Compare the two share classes', 'Choose GOOGL or GOOG, compare prices from a common month, or explore archived Bank of Singapore metrics.', '#market'],
@@ -354,12 +354,16 @@
     window.print();
   });
   function selectSection() {
+    const targets = jumpLinks.map(a => document.getElementById(a.hash.slice(1)));
     const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const edge = Math.max(padding + 56, document.querySelector('.ah-jump').getBoundingClientRect().bottom) + 5;
-    const active = jumpLinks.findLast(a => document.querySelector(a.hash).getBoundingClientRect().top <= edge) || jumpLinks[0];
+    const clearance = parseFloat(getComputedStyle(targets[0]).scrollMarginTop) || 0;
+    const edge = Math.max(padding + clearance, document.querySelector('.ah-jump').getBoundingClientRect().bottom) + 5;
+    const at = targets.findLastIndex(el => el.getBoundingClientRect().top <= edge);
+    const active = jumpLinks[Math.max(0, at)];
     jumpLinks.forEach(a => { if (a === active) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
   }
   window.addEventListener('scroll', selectSection, { passive: true });
+  window.addEventListener('hashchange', () => window.requestAnimationFrame(selectSection));
   selectSection();
   const issuerRequest = fetchJson('data/historical-statements/googl.json');
   issuerRequest.then(result => { issuer = result; updateFinancials(); }).catch(() => { $('fin-source').textContent = 'The filing data could not be loaded. Open the source index below to view the filings.'; });
