@@ -1,0 +1,120 @@
+#nvda-game-plan {
+  --gp-violet: #6d28d9;
+  --gp-violet-pale: #f5f3ff;
+  --gp-risk: #b91c1c;
+  --gp-line: var(--line, #d8e2eb);
+  --gp-muted: var(--muted, #4a5c6e);
+  scroll-margin-top: 5rem;
+  padding: clamp(14px, 2.5vw, 28px);
+}
+
+.gp-intro { max-width: 77ch; margin-top: 8px; color: var(--gp-muted); }
+.gp-asset { color: var(--gp-violet); }
+.gp-summary, .gp-journey { display: grid; gap: 14px; margin-top: 16px; }
+.gp-summary { grid-template-columns: minmax(220px, 1fr) minmax(0, 1.55fr); }
+.gp-journey { grid-template-columns: minmax(225px, .36fr) minmax(0, 1fr); align-items: start; }
+.gp-card {
+  min-width: 0;
+  padding: clamp(12px, 1.7vw, 18px);
+  border: 1px solid var(--gp-line);
+  border-radius: 12px;
+  background: var(--beta-panel, #fff);
+}
+.gp-terms { background: var(--beta-subtle, #f4f8fb); }
+.gp-card p { margin-top: 7px; }
+.gp-card p.gp-meta, .gp-meta { font-size: .875rem; color: var(--gp-muted); }
+.gp-capital { display: grid; gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
+.gp-capital li { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; }
+.gp-capital strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gp-table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--gp-line);
+  border-radius: 8px;
+}
+#nvda-game-plan table { font-size: .875rem; }
+#nvda-game-plan :is(th, td) {
+  padding: 8px 9px;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+  vertical-align: top;
+}
+#nvda-game-plan thead th { color: var(--gp-muted); font-size: .875rem; }
+#nvda-game-plan :is(th, td):nth-child(-n+2) { white-space: nowrap; }
+#nvda-game-plan tbody th { border-bottom-color: var(--gp-line); }
+.gp-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 12px; }
+#nvda-game-plan .gp-shortcuts button { min-height: 38px; }
+.gp-tree { max-height: 36rem; overflow: auto; padding: 4px; }
+.gp-tree ul { margin: 0; padding: 0; list-style: none; }
+.gp-tree li { position: relative; margin: 5px 0; }
+.gp-tree li > ul {
+  --gp-indent: clamp(8px, 1vw, 13px);
+  margin: 3px 0 0 6px;
+  padding-left: var(--gp-indent);
+  border-left: 1px solid var(--beta-secondary-edge, #92c4c0);
+}
+.gp-tree li > ul > li::before {
+  position: absolute;
+  top: 18px;
+  left: calc(-1 * var(--gp-indent));
+  width: var(--gp-indent);
+  border-top: 1px solid var(--beta-secondary-edge, #92c4c0);
+  content: '';
+}
+#nvda-game-plan :is(.gp-node, .gp-option) {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 40px;
+  width: 100%;
+  padding: 7px 8px;
+  text-align: left;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#nvda-game-plan .gp-node:not([aria-pressed="true"]).gp-ancestor { background: var(--beta-secondary-light, #e0f2ef); }
+#nvda-game-plan .gp-node[aria-pressed="true"] {
+  color: #fff;
+  background: var(--gp-violet);
+  border-color: var(--gp-violet);
+}
+.gp-code { flex: 0 0 auto; min-width: 1.5ch; font-variant-numeric: tabular-nums; }
+.gp-node:not([aria-pressed="true"]) .gp-code, .gp-option .gp-code, .gp-path {
+  color: var(--gp-violet);
+  font-weight: 760;
+}
+.gp-path { font-size: .875rem; margin-top: 0 !important; }
+.gp-detail h3 { font-size: clamp(1.2rem, 2vw, 1.55rem); margin-top: 3px; scroll-margin-top: 5rem; }
+.gp-detail h4 { margin: 0; font-size: 1rem; }
+.gp-action { color: var(--ink); }
+.gp-check {
+  padding: 9px 11px;
+  border-left: 2px solid var(--gp-risk);
+  border-radius: 0 7px 7px 0;
+  background: #fef2f2;
+  color: var(--ink);
+}
+.gp-check strong { color: var(--gp-risk); }
+.gp-chart {
+  margin: 13px 0 0;
+  padding: 10px;
+  background: var(--gp-violet-pale);
+  border-radius: 8px;
+}
+.gp-chart canvas { display: block; width: 100%; height: 176px; }
+.gp-timeline, .gp-next { margin-top: 14px; }
+.gp-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
+.gp-sources { margin-top: 15px !important; }
+#nvda-game-plan [hidden] { display: none; }
+
+@media (max-width: 850px) {
+  .gp-summary { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .gp-journey { grid-template-columns: 1fr; }
+  .gp-tree { max-height: 20rem; }
+  .gp-choices { grid-template-columns: 1fr; }
+  #nvda-game-plan .gp-timeline :is(th, td) { padding: 6px; }
+  .gp-timeline table { min-width: 370px; }
+}
