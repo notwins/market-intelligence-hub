@@ -87,6 +87,7 @@
   const treasury = ['UST selection desk', 'v4.html#ust'];
   const filingsLink = ['Shares Beta 3 · 10-K filings', 'stocks-beta3.html'];
   const nvidiaHistory = ['NVIDIA Historical', 'nvda-history.html'];
+  const alphabetHistory = ['Alphabet Historical', 'alphabet-history.html'];
   const siPrivateLink = ['SI Private', 'https://si-private.winstonnggw.chatgpt.site/'];
   const accumulatorBeta = ['NVDA Accumulator Beta 2', 'tools/accumulator-beta.html', {src:'tools/accumulator-beta-icon.svg'}];
   const gldAccumulatorBeta = ['GLD ETF Accumulator Beta 2', 'tools/gld-accumulator-beta.html', {src:'tools/gld-accumulator-beta-icon.svg'}];
@@ -152,7 +153,7 @@
       ['Gold charts', 'tools/gold-charts.html'],
       ['SI pricing data', 'v4.html#history/si'], ['SI 2 data', 'si-beta2.html#si-library'],
       ['Yield history', 'v4.html#history/yield'], ['Historical curves', 'v4.html#history/curves'],
-      ['FX history', 'v4.html#history/fx'], ['Share prices', 'v4.html#history/shares'], nvidiaHistory,
+      ['FX history', 'v4.html#history/fx'], ['Share prices', 'v4.html#history/shares'], nvidiaHistory, alphabetHistory,
       ['Event studies', 'v4.html#history/beta2-shares'], ['History pivot', 'v4.html#history/beta4-shares'],
       ['SPX index', 'v4.html#history/spx'], ['Historical FRED', 'historical-fred.html']
     ], 'rose', 'history'],
@@ -181,7 +182,7 @@
     ['Shares', [
       ['Stocks BETA', 'stocks-beta.html'],
       ['Stocks BETA 2', 'stocks-beta2.html'],
-      filingsLink, nvidiaHistory,
+      filingsLink, nvidiaHistory, alphabetHistory,
       ['SI pricing', 'v4.html#history/si'],
       ['SI beta 2', 'si-beta2.html#si-library']
     ]],
@@ -264,6 +265,7 @@
   }
   const routeTones = [
     [/^tools\/accumulator(?:-beta|-capital|-3d|-si-flow)?\.html$/, 'green'],
+    [/^alphabet-history\.html/, 'blue'],
     [/^(?:stocks-beta[23]?\.html|bos-monthly\.html|si-beta2\.html|nvda-history\.html|desk\.html#(?:stock-moves|main-company-cards)|v4\.html#history\/(?:shares|si|spx|beta[24]-shares))/, 'green'],
     [/^(?:bonds-beta\.html|bond-cashflow\.html|desk\.html#(?:market-bonds|yield-curves)|v4\.html#(?:credit|ust|history\/(?:yield|curves)))/, 'maroon'],
     [/^(?:fred\/|(?:historical-fred|fred-[123]|fred-feed)\.html)/, 'purple'],
@@ -367,6 +369,7 @@
     "stocks-beta2.html": "compare",
     "stocks-beta3.html": "filing",
     "nvda-history.html": "chip",
+    "alphabet-history.html": "filing",
     "xau-history.html": "gold",
     "si-beta2.html": "vault",
     "si-beta2.html#si-library": "cabinet",
@@ -426,7 +429,7 @@
     [/^market-understanding\/|^v4\.html#(?:calls|research)/, 'book'],
     [/^(?:fred\/|historical-fred\.html|fred-[123]\.html|fred-feed\.html)|^v4\.html#policy/, 'fred'],
     [/^(?:bonds-beta|bond-cashflow)\.html|^desk\.html#market-bonds|^v4\.html#(?:credit|ust|history\/(?:yield|curves))/, 'bonds'],
-    [/^(?:stocks-beta[23]?|nvda-history|si-beta2)\.html|^v4\.html#history\/(?:si|shares|spx|beta[24]-shares)/, 'shares'],
+    [/^(?:stocks-beta[23]?|nvda-history|alphabet-history|si-beta2)\.html|^v4\.html#history\/(?:si|shares|spx|beta[24]-shares)/, 'shares'],
     [/^cross-market-history|^usd-sgd-history|^desk\.html#full-history|^v4\.html#history/, 'history'],
     [/^desk\.html$/, 'home']
   ];
@@ -1054,7 +1057,7 @@
     const route = location.hash || '#overview';
     const deskMode = onDesk ? document.querySelector('.modebar [aria-selected=true]')?.dataset.mode : null;
     const onWorkspace = relative === 'v4.html';
-    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'nvda-history.html'].includes(relative)
+    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'nvda-history.html', 'alphabet-history.html'].includes(relative)
       || (onWorkspace && route === '#history/si');
     const tools = relative.startsWith('tools/') || relative === 'xau-history.html' || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
@@ -1090,7 +1093,7 @@
   requestAnimationFrame(active);
 
   const page = pagePath.replace(/^(fred|market-understanding|colour-templates-v3)\/index\.html$/, '$1/');
-  const standalone = /^(?:stocks-beta[23]?|nvda-history|si-beta2|bos-monthly|bonds-beta|bond-cashflow|saved-securities|historical-fred|fred-[123]|fred-feed|cross-market-history(?:-beta2)?|archive|research-editions|search|tag-map|colour-reference|external-sources|desk|v4)\.html$/;
+  const standalone = /^(?:stocks-beta[23]?|nvda-history|alphabet-history|si-beta2|bos-monthly|bonds-beta|bond-cashflow|saved-securities|historical-fred|fred-[123]|fred-feed|cross-market-history(?:-beta2)?|archive|research-editions|search|tag-map|colour-reference|external-sources|desk|v4)\.html$/;
   if (standalone.test(page) || page.startsWith('fred/') || page.startsWith('tools/') ||
       page === 'market-understanding/' || page === 'colour-templates-v3/') {
     const content = page === 'v4.html' ? document.getElementById('view')
