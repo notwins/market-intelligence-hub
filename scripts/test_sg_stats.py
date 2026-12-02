@@ -5,7 +5,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from import_sg_stats import STATUSES
+from import_sg_stats import STATUSES, TOPICS
 
 DIRECTORY = Path(__file__).resolve().parents[1] / 'site' / 'data' / 'sg-stats'
 
@@ -31,7 +31,11 @@ class SingaporeStatisticsTests(unittest.TestCase):
         )
         self.assertEqual(
             {series['topic'] for series in self.series.values()},
-            {'inflation', 'employment', 'unemployment', 'revenue', 'budget'},
+            set(TOPICS),
+        )
+        self.assertEqual(
+            set(self.catalog['datasets']),
+            {dataset_id for datasets in TOPICS.values() for dataset_id in datasets},
         )
         self.assertTrue(set(self.catalog['featured']) <= set(self.series))
         for series_id, series in self.series.items():
@@ -44,6 +48,7 @@ class SingaporeStatisticsTests(unittest.TestCase):
                 self.assertEqual(len(numeric), series['observations'])
                 self.assertEqual((numeric[0], numeric[-1]), (series['firstDate'], series['lastDate']))
                 self.assertTrue(all(date.fromisoformat(row[0]) and row[3] in STATUSES for row in records))
+                self.assertIn(series['riskMode'], ('level', 'yoy', 'year_change'))
                 if series['frequency'] == 'Fiscal year':
                     self.assertTrue(all(row[0][5:] == '04-01' for row in records))
 

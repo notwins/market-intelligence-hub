@@ -13,22 +13,34 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 CSV_FIELDS = ['series_id', 'date', 'period', 'value', 'status', 'source_flag']
 STATUSES = {
-    'published', 'actual', 'revised_estimate', 'budget_estimate', 'original_budget',
+    'published', 'actual', 'revised_estimate', 'budget_estimate', 'original_budget', 'derived',
 }
 TOPICS = {
     'inflation': ['M213751', 'M213781', 'M213891'],
     'employment': [
         'M182841', 'M183891', 'MOM-EMP-CHG-Q', 'MOM-EMP-CHANGE-RES-A',
-        'MOM-EMP-LEVEL-A', 'MOM-EMP-LEVEL-RES-A', 'MOM-EMP-LFS-A',
+        'MOM-EMP-LEVEL-A', 'MOM-EMP-LEVEL-RES-A', 'MOM-EMP-LFS-A', 'M184101',
     ],
     'unemployment': [
         'M182332', 'M183401', 'MOM-UNEMP-M', 'MOM-UNEMP-HIST', 'MOM-UNEMP-OVERALL-A',
         'MOM-UNEMP-OVERALL-Q', 'MOM-UNEMP-RESIDENT-A', 'MOM-UNEMP-RESIDENT-Q',
         'MOM-UNEMP-CITIZEN-A', 'MOM-UNEMP-CITIZEN-Q',
     ],
+    'labour': ['M184071', 'M183911', 'M181641'],
     'revenue': ['M130501', 'M130571', 'MOF-REVENUE'],
     'budget': ['AGD-AUDITED-OUTTURN', 'M130561', 'M130581', 'MOF-EXPENDITURE',
-               'MOF-FISCAL', 'MOF-ORIGINAL-BUDGET'],
+               'MOF-FISCAL', 'MOF-ORIGINAL-BUDGET', 'M130621', 'MOF-MANPOWER'],
+    'gdp': ['M015911', 'M015661'],
+    'activity': ['M602211', 'M602212', 'M355351', 'M602121', 'M602122'],
+    'trade': ['NODX-PRODUCTS', 'M451001', 'M451002', 'M451301', 'NON-OIL-IMPORTS'],
+    'banking': [
+        'MAS-BANK-BALANCE-SHEET', 'MAS-RESIDENT-LOANS', 'MAS-MONEY-DBU', 'MAS-MONEY-DBU-ACU',
+        'MAS-DEPOSITS-DBU', 'MAS-LOANS-DBU', 'MAS-LOANS-ACU', 'M701111',
+    ],
+    'rates': ['MAS-SGS-D', 'MAS-SGS-M', 'MAS-SORA-D', 'MAS-SORA-M'],
+    'fx': ['M700851', 'M700051'],
+    'reserves': ['MAS-RESERVES', 'M701211', 'MAS-RESERVES-HISTORICAL'],
+    'institutions': ['GIC-REAL-RETURN'],
 }
 FEATURED = {
     'M213781-1': ('Headline inflation', 'cpi all items consumer price index yoy'),
@@ -48,6 +60,29 @@ FEATURED = {
         'Net Investment Returns Contribution', 'NIRC reserves budget'),
     'MOF-ORIGINAL-BUDGET-TOTAL-EXPENDITURE': ('Total expenditure, original Budget', 'spending'),
     'AGD-AUDITED-OUTTURN-FISCAL-POSITION': ('Overall fiscal position, audited', 'budget actuals'),
+    'M184101-1': ('Mean monthly income of employed residents', 'wages earnings salary'),
+    'M184071-1': ('Total job vacancies', 'job openings labour demand'),
+    'M183911-1': ('Total retrenchments', 'layoffs redundancy'),
+    'M181641-2': ('Job vacancies per unemployed person', 'seasonally adjusted labour tightness'),
+    'M015911-1': ('Real GDP growth', 'gross domestic product real GDP year over year yoy'),
+    'M015661-1': ('Real GDP', 'gross domestic product GDP level'),
+    'M355351-1': ('Industrial production index', 'manufacturing output IIP'),
+    'M602121-1': ('Retail sales index', 'total retail sales RSI'),
+    'M602211-1': ('Food and beverage services sales index', 'total F&B activity sales'),
+    'M451301-1': ('Non-oil domestic exports', 'NODX exports total'),
+    'M451001-1': ('Total merchandise trade', 'imports and exports'),
+    'MAS-RESIDENT-LOANS-TOTAL-LOANS-AND-ADVANCES-INCLUDING-BILLS-FINANCING': (
+        'Total loans and advances to residents', 'resident bank credit'),
+    'MAS-BANK-BALANCE-SHEET-TOTAL-ASSETS': ('Total banking system assets', 'banks balance sheet'),
+    'M701111-1.1': ('M2 money supply', 'monetary aggregates broad money'),
+    'MAS-SORA-D-SORA': ('Singapore Overnight Rate Average', 'SORA interest rate daily'),
+    'MAS-SGS-D-10-YEAR-BOND-YIELD': ('10-year Singapore government bond yield', 'SGS sovereign rate'),
+    'MAS-SGS-D-6-MONTH-T-BILL-YIELD': ('6-month Singapore Treasury bill yield', 'SGS T-bill rates'),
+    'M700051-1': ('US dollar to Singapore dollar', 'USDSGD USD SGD monthly average'),
+    'M700051-13': ('Euro to Singapore dollar', 'EURSGD FX'),
+    'MAS-RESERVES-OFFICIAL-FOREIGN-RESERVES': ('Official foreign reserves', 'MAS reserves SGD'),
+    'M701211-1': ('Official foreign reserves in US dollars', 'MAS reserves USD'),
+    'GIC-REAL-RETURN-20Y': ('GIC annualised 20-year real return', 'sovereign wealth fund'),
 }
 AGENCIES = {
     'SINGAPORE DEPARTMENT OF STATISTICS': 'Singapore Department of Statistics',
@@ -60,6 +95,10 @@ AGENCIES = {
     "ACCOUNTANT-GENERAL'S DEPARTMENT, MINISTRY OF FINANCE":
         'Accountant-General’s Department and Ministry of Finance',
     'MINISTRY OF FINANCE': 'Ministry of Finance',
+    'ECONOMIC DEVELOPMENT BOARD': 'Economic Development Board',
+    'ENTERPRISE SINGAPORE': 'Enterprise Singapore',
+    'MONETARY AUTHORITY OF SINGAPORE': 'Monetary Authority of Singapore',
+    'GIC': 'GIC',
 }
 MEASURES = {
     'M213751': 'CPI index · 2024 = 100',
@@ -69,13 +108,29 @@ MEASURES = {
     'AGD-AUDITED-OUTTURN': 'Audited outturn',
     'MOF-ORIGINAL-BUDGET': 'Original Budget',
     'MOF-FISCAL': 'MOF fiscal release',
+    'M015911': 'Year-over-year growth',
+    'M015661': 'Chained 2015 SGD',
+    'M130621': 'IMF reporting format',
+    'MOF-MANPOWER': 'Government manpower establishment',
 }
+RISK_STARTS = {
+    'M130621': '2015-04-01',
+    'M184071': '2006-01-01',
+    'M183911': '2006-01-01',
+    'M451001': '2003-01-01',
+    'M451002': '2003-01-01',
+    'M451301': '2003-01-01',
+    'NODX-PRODUCTS': '2003-01-01',
+}
+RATE_UNITS = {'Per Cent', 'Percent', 'Percent per annum', 'Share of GDP (decimal)', 'Ratio'}
+EMPLOYMENT_CHANGES = {'M183891', 'MOM-EMP-CHG-Q', 'MOM-EMP-CHANGE-RES-A'}
 
 
 def official_url(value):
     url = urlsplit(value)
-    if url.scheme != 'https' or not (url.hostname or '').endswith('.gov.sg'):
-        raise ValueError(f'Expected an official government source, got {value!r}')
+    host = url.hostname or ''
+    if url.scheme != 'https' or not (host.endswith('.gov.sg') or host == 'www.gic.com.sg'):
+        raise ValueError(f'Expected an official source, got {value!r}')
     return value
 
 
@@ -93,7 +148,17 @@ def metadata(row, dataset_id, topic):
     if dataset_id in ('AGD-AUDITED-OUTTURN', 'M130561', 'MOF-FISCAL', 'MOF-ORIGINAL-BUDGET'):
         if re.match(r'(?:government )?operating revenue|taxes and fees', name, re.I):
             topic = 'revenue'
-    return {
+    if dataset_id == 'M181641' and 'Unemployed Persons' in name:
+        topic = 'unemployment'
+    if row['unit'] in RATE_UNITS or dataset_id in EMPLOYMENT_CHANGES:
+        risk_mode = 'level'
+    elif (topic in ('revenue', 'budget') and dataset_id != 'MOF-MANPOWER'
+          or dataset_id in ('M183911', 'MAS-BANK-BALANCE-SHEET', 'MAS-DEPOSITS-DBU')):
+        # Native differences allow these series to contain zeroes or negative amounts.
+        risk_mode = 'year_change'
+    else:
+        risk_mode = 'yoy'
+    result = {
         'id': series_id,
         'name': featured[0] if featured else name,
         'aliases': ' '.join(part for part in (name, featured[1] if featured else '') if part),
@@ -101,7 +166,7 @@ def metadata(row, dataset_id, topic):
         'dataset': dataset_id,
         'frequency': row['frequency'],
         'unit': row['unit'],
-        'adjustment': row['seasonal_adjustment'],
+        'adjustment': 'SA' if series_id in ('M181641-1', 'M181641-2') else row['seasonal_adjustment'],
         'firstDate': row['first_date'],
         'lastDate': row['last_date'],
         'firstPeriod': row['first_period'],
@@ -109,7 +174,13 @@ def metadata(row, dataset_id, topic):
         'observations': row['observations'],
         'gaps': row['interior_gaps'],
         'notes': row['notes'],
+        'riskMode': risk_mode,
     }
+    if dataset_id in RISK_STARTS:
+        result['riskStart'] = RISK_STARTS[dataset_id]
+    if dataset_id == 'GIC-REAL-RETURN':
+        result['riskExclusion'] = 'Successive 20-year returns share 19 years of results.'
+    return result
 
 
 def read_points(source, relative_path, series):
@@ -139,6 +210,9 @@ def release_files(source):
     for row in original['series']:
         by_dataset[row['dataset_id']].append(row)
     original_datasets = {row['dataset_id']: row for row in original['datasets']}
+    grouped = [dataset_id for dataset_ids in TOPICS.values() for dataset_id in dataset_ids]
+    if len(set(grouped)) != len(grouped) or set(grouped) != set(original_datasets):
+        raise ValueError('Every source dataset must belong to exactly one group')
     datasets, series, files = {}, [], {}
     for topic, dataset_ids in TOPICS.items():
         for dataset_id in dataset_ids:
@@ -175,7 +249,8 @@ def release_files(source):
                     row['file'] = filename
             series.extend(rows)
     series_ids = set(row['id'] for row in series)
-    if len(series_ids) != len(series) or not FEATURED.keys() <= series_ids:
+    if (len(series_ids) != len(series) or len(series) != len(original['series'])
+            or not FEATURED.keys() <= series_ids):
         raise ValueError('Duplicate series IDs or missing featured series')
     files['catalog.json'] = {
         'schemaVersion': 1,

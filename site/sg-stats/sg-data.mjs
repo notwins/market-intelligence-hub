@@ -2,8 +2,17 @@ export const TOPICS = {
   inflation: 'Inflation',
   employment: 'Employment',
   unemployment: 'Unemployment',
+  labour: 'Vacancies & retrenchment',
   revenue: 'Government revenue',
   budget: 'Budget',
+  gdp: 'GDP & growth',
+  activity: 'Retail & industry',
+  trade: 'Trade',
+  banking: 'Money & banking',
+  rates: 'Interest rates & yields',
+  fx: 'Exchange rates',
+  reserves: 'Foreign reserves',
+  institutions: 'Institutional returns',
 };
 
 export const STATUS_LABELS = {
@@ -12,12 +21,15 @@ export const STATUS_LABELS = {
   revised_estimate: 'Revised estimate',
   budget_estimate: 'Budget estimate',
   original_budget: 'Original Budget estimate',
+  derived: 'Derived from published data',
 };
 
 const UNIT_LABELS = {
   'Per Cent': 'Percent',
   'Million Dollars': 'SGD millions',
   'Thousand': 'Thousands of persons',
+  'Thousand Dollars': 'SGD thousands',
+  'Million US Dollars': 'USD millions',
   'Share of GDP (decimal)': 'Share of GDP (%)',
 };
 
@@ -42,6 +54,7 @@ export function adjustmentLabel(adjustment) {
 }
 
 export function formatPeriod(period, frequency) {
+  if (frequency === 'Daily') return formatDate(period);
   if (frequency === 'Monthly') return MONTH.format(Date.parse(period + '-01'));
   if (frequency === 'Quarterly') return period.replace(/^(\d{4})-(Q[1-4])$/, '$2 $1');
   return period;
@@ -50,7 +63,7 @@ export function formatPeriod(period, frequency) {
 export function formatValue(value, unit, style = 'reading') {
   if (value === null) return '—';
   const gdpShare = unit === 'Share of GDP (decimal)';
-  const percentage = gdpShare || unitLabel(unit) === 'Percent';
+  const percentage = gdpShare || ['Percent', 'Percent per annum'].includes(unitLabel(unit));
   const number = gdpShare ? value * 100 : value;
   const compact = style === 'axis' ? Math.abs(number) >= 100000 : style !== 'table' && Math.abs(number) >= 1000000;
   const formatted = new Intl.NumberFormat('en-SG', {
@@ -87,14 +100,18 @@ export function prepareSearch(catalog) {
   );
 }
 
-export function searchSeries(entries, query, topic) {
+export function searchSeries(entries, query, topic, frequency = '') {
+  const id = query.trim().toUpperCase();
+  const exact = entries.find(({series}) => series.id === id)?.series;
+  const inScope = series => (!topic || series.topic === topic) && (!frequency || series.frequency === frequency);
+  if (exact) return inScope(exact) ? [exact] : [];
   const needle = normalize(query);
   const words = needle ? needle.split(' ') : [];
   const matches = entries.filter(({series, tokens}) =>
-    (!topic || series.topic === topic) && words.every(word => tokens.some(token => token.startsWith(word)))
+    inScope(series) && words.every(word => tokens.some(token => token.startsWith(word)))
   );
   if (needle) {
-    const rank = entry => normalize(entry.series.id) === needle ? 0 : entry.label.includes(needle) ? 1 : 2;
+    const rank = entry => entry.label.includes(needle) ? 0 : 1;
     matches.sort((a, b) => rank(a) - rank(b));
   }
   return matches.map(({series}) => series);
@@ -135,6 +152,10 @@ export function monthIndex(iso) {
 }
 
 export function consecutive(previous, current, frequency) {
+  if (frequency === 'Daily') {
+    const days = (current.timestamp - previous.timestamp) / 86_400_000;
+    return days >= 1 && days <= 4;
+  }
   const expected = {'Monthly': 1, 'Quarterly': 3, 'Annual': 12, 'Fiscal year': 12}[frequency];
   return monthIndex(current.date) - monthIndex(previous.date) === expected;
 }

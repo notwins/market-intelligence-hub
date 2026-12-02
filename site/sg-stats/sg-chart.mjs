@@ -1,4 +1,5 @@
 import {consecutive, formatPeriod, formatValue, isEstimate, monthIndex, STATUS_LABELS} from './sg-data.mjs';
+import {formatScore} from './sg-risk-model.mjs';
 
 const MONTH_STEP = [1, 2, 3, 6, 12, 24, 36, 60, 120, 240, 360, 600];
 
@@ -18,6 +19,17 @@ function yTicks(values) {
 
 function dateTicks(start, end, width) {
   const desired = Math.max(2, Math.floor(width / 83));
+  const day = 86_400_000;
+  const days = (Date.parse(end) - Date.parse(start)) / day;
+  if (days && days < 90) {
+    const step = [1, 2, 3, 7, 14, 21, 28, 42, 60].find(interval => interval >= days / desired);
+    const label = new Intl.DateTimeFormat('en-SG', {day: 'numeric', month: 'short', timeZone: 'UTC'});
+    const first = new Date(start).getTime();
+    return Array.from({length: Math.floor(days / step) + 1}, (_, i) => {
+      const timestamp = first + i * step * day;
+      return {timestamp, label: label.format(timestamp)};
+    });
+  }
   const count = monthIndex(end) - monthIndex(start);
   const step = MONTH_STEP.find(interval => interval >= count / desired) || MONTH_STEP.at(-1);
   const first = Math.ceil(monthIndex(start) / step) * step;
@@ -40,6 +52,45 @@ function pointNearest(points, time) {
     else right = middle;
   }
   return left && time - points[left - 1].timestamp <= points[left].timestamp - time ? left - 1 : left;
+}
+
+function drawGuides(context, rows, frequency, x, y) {
+  const runs = [];
+  let segment = [];
+  for (const point of rows) {
+    if (point.z === null || (segment.length && !consecutive(segment.at(-1), point, frequency))) {
+      if (segment.length) runs.push(segment);
+      segment = [];
+    }
+    if (point.z !== null) segment.push(point);
+  }
+  if (segment.length) runs.push(segment);
+  const trace = (points, multiplier) => {
+    for (const point of points) context.lineTo(x(point.timestamp), y(point.mean + multiplier * point.sd));
+  };
+  for (const run of runs) {
+    if (run.length > 1) {
+      context.beginPath();
+      trace(run, 1);
+      trace(run.slice().reverse(), -1);
+      context.closePath();
+      context.fillStyle = 'rgba(42, 111, 133, .13)';
+      context.fill();
+    }
+    for (const multiplier of [-2, -1, 0, 1, 2]) {
+      context.beginPath();
+      const first = run[0];
+      const offset = run.length === 1 ? 4 : 0;
+      context.moveTo(x(first.timestamp) - offset, y(first.mean + multiplier * first.sd));
+      trace(run, multiplier);
+      if (offset) context.lineTo(x(first.timestamp) + offset, y(first.mean + multiplier * first.sd));
+      context.strokeStyle = multiplier === 0 ? '#496d82' : Math.abs(multiplier) === 2 ? '#ad5842' : '#648c9a';
+      context.lineWidth = multiplier === 0 ? 1.55 : 1;
+      context.setLineDash(Math.abs(multiplier) === 2 ? [4, 4] : []);
+      context.stroke();
+    }
+  }
+  context.setLineDash([]);
 }
 
 export class TimeSeriesChart {
@@ -66,15 +117,22 @@ export class TimeSeriesChart {
     document.fonts.ready.then(() => this.draw());
   }
 
-  render(series, rows, range) {
+  render(series, rows, range, analytical = false) {
     this.series = series;
     this.rows = rows;
     this.range = range;
+    this.analytical = analytical;
     this.values = rows.filter(point => point.value !== null).map(point => point.value);
+    if (analytical) {
+      for (const point of rows) {
+        if (point.z !== null) this.values.push(point.mean - 2 * point.sd, point.mean + 2 * point.sd);
+      }
+    }
     this.activeIndex = -1;
+    this.layout = null;
     this.tooltip.hidden = true;
     this.live.textContent = '';
-    this.canvas.setAttribute('aria-label', series.name + ' time series chart');
+    this.canvas.setAttribute('aria-label', series.name + (analytical ? ' standard deviation chart' : ' time series chart'));
     this.draw();
   }
 
@@ -99,7 +157,7 @@ export class TimeSeriesChart {
   }
 
   navigate(event) {
-    if (!this.values?.length) return;
+    if (!this.layout || !this.values?.length) return;
     const last = this.rows.length - 1;
     const steps = {
       ArrowLeft: this.activeIndex < 0 ? last : this.activeIndex - 1,
@@ -112,14 +170,22 @@ export class TimeSeriesChart {
     this.inspect(Math.min(last, Math.max(0, steps[event.key])), true);
   }
 
+  inspectDate(date) {
+    const index = this.rows.findIndex(point => point.date === date);
+    if (this.layout && index >= 0) this.inspect(index, true);
+  }
+
   inspect(index, announce = false) {
     if (index === this.activeIndex && !announce) return;
     this.activeIndex = index;
     this.draw();
     const point = this.rows[index];
     const period = formatPeriod(point.period, this.series.frequency);
-    const reading = point.value === null ? 'Missing value' : formatValue(point.value, this.series.unit, 'table');
-    const status = point.value === null ? point.flag : STATUS_LABELS[point.status];
+    const reading = point.value === null ? (this.analytical ? 'Value unavailable' : 'Missing value') :
+      formatValue(point.value, this.series.unit, this.analytical ? 'reading' : 'table');
+    const status = this.analytical
+      ? (point.z === null ? point.reason : formatScore(point.z) + ' from prior mean · n = ' + point.n)
+      : (point.value === null ? point.flag : STATUS_LABELS[point.status]);
     const heading = document.createElement('span');
     const value = document.createElement('strong');
     const detail = document.createElement('small');
@@ -198,6 +264,7 @@ export class TimeSeriesChart {
 
     context.lineCap = 'round';
     context.lineJoin = 'round';
+    if (this.analytical) drawGuides(context, this.rows, this.series.frequency, x, y);
     let previous = null;
     for (const point of this.rows) {
       const contiguous = previous?.value != null && point.value !== null &&
@@ -222,7 +289,7 @@ export class TimeSeriesChart {
       const after = this.rows[index + 1];
       const connected = (before?.value != null && consecutive(before, point, this.series.frequency)) ||
         (after?.value != null && consecutive(point, after, this.series.frequency));
-      if (this.values.length <= 50 || !connected || isEstimate(point.status)) {
+      if (this.rows.length <= 50 || !connected || isEstimate(point.status)) {
         context.beginPath();
         context.fillStyle = isEstimate(point.status) ? estimate : line;
         context.arc(x(point.timestamp), y(point.value), connected ? 2.6 : 3.5, 0, 2 * Math.PI);
