@@ -89,6 +89,7 @@
 .ah-table-scroll table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .ah-table-scroll :is(th,td) { padding: 9px 11px; border-bottom: 1px solid var(--ah-line); }
 .ah-table-scroll th { font-weight: 690; }
+.ah-table-scroll small { display: block; color: var(--ah-muted); font-weight: 500; line-height: 1.35; }
 .ah-table-scroll thead { background: var(--ah-tint); }
 .ah-table-scroll tr:nth-child(even) { background: #f8f9fd; }
 .ah-table-scroll :is(th,td):last-child { text-align: right; }
@@ -100,6 +101,8 @@
 .ah-peer-list legend { padding-inline: 5px; font-size: .875rem; font-weight: 650; }
 .ah-peer-list label { display: inline-flex; align-items: center; gap: 4px; font-size: .875rem; }
 .ah-peer-list input { accent-color: var(--ah-blue); }
+.ah-peer-method { margin: 12px 0; color: var(--ah-muted); font-size: .875rem; }
+.ah-peer-method summary { cursor: pointer; color: var(--ah-blue); font-weight: 700; }
 .ah-val-results, .ah-research-data { margin: 12px 0; }
 .ah-val-results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
 .ah-val-results div { padding: 13px; border-radius: 7px; background: var(--ah-tint); }
@@ -142,6 +145,7 @@
   .alphabet-history-page { background: white; }
   .alphabet-history-page .ah-print-excluded { display: none !important; }
   .alphabet-history-page :is(nav,.ah-actions,.ah-button,.ah-controls,.ah-peer-list,.ah-skip,.mih-legal-footer), .ah-hero-art { display: none !important; }
+  .alphabet-history-page .ah-events .ah-controls { display: block !important; }
   .ah-shell { width: 100%; }
   .ah-hero, .ah-band { background: white; color: var(--ah-ink); }
   .ah-dark .ah-section-head > p, .ah-dark .ah-label { color: var(--ah-muted); }
@@ -149,6 +153,9 @@
   .ah-hero h1 { font-size: 48pt; }
   .ah-section-head h2 { font-size: 30pt; }
   .ah-kpis article, .ah-story-grid article, .ah-chart, .ah-val-results { break-inside: avoid; }
+  .ah-section-head, .ah-panel h3, .ah-table-scroll .ah-group, .ah-events .ah-controls { break-after: avoid; }
   .ah-chart canvas { height: 190px; }
   .ah-table-scroll { overflow: visible; }
+  .ah-table-scroll tr { break-inside: avoid; }
+  .ah-table-scroll :is(th,td) { padding-block: 5px; }
 }

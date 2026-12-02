@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from bs4 import BeautifulSoup
+from alphabet_filing_reconciliations import Q4_2025
 
 
 ROOT = Path(__file__).resolve().parents[1] / 'site' / 'data'
@@ -109,6 +110,8 @@ def segment_history(filings, statements):
             quarterly[end] = {key: value - sum(q[key] for q in first_three) for key, value in total.items()
                               if isinstance(value, int) and all(key in q for q in first_three)}
             quarterly[end].update(filed=total['filed'], url=total['url'], derived=True)
+    if quarterly.get('2025-12-31', {}).get('total') == 113828:
+        quarterly['2025-12-31'].update(filed='2026-02-04', url=Q4_2025, derived=False)
     return {'annual': dict(sorted(annual.items())), 'quarterly': dict(sorted(quarterly.items()))}
 
 
@@ -130,7 +133,9 @@ def market_data():
     index = selected['tickers'].index('GOOGL')
     market_fields = ('Close Date', 'Split-adjusted Close', 'P/E TTM x', 'P/B Latest Filed x',
                      'Cash Dividend Yield TTM %', 'Cash Dividend per Share TTM (Split-Adjusted)',
-                     'Estimated or Observed Market Cap USD bn', 'Earnings Disclosure Date', 'Earnings Basis')
+                     'Estimated or Observed Market Cap USD bn', 'Earnings Disclosure Date', 'Earnings Basis',
+                     'Market Cap Basis', 'Shares Source Date', 'TTM Net Income Period End',
+                     'Book Equity Period End', 'Book Equity Disclosure Date')
     metrics = [[month, *(fields.get(key, [None] * len(selected['tickers']))[index] for key in market_fields)]
                for month, fields in sorted(selected['months'].items())]
     current_month = max(q['date'] for q in latest.values())[:7]
