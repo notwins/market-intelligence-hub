@@ -150,7 +150,7 @@ body.amzn-history-page {
 @media print {
   @page { size: A4; margin: 14mm; }
   body.amzn-history-page { background: white; font-size: 11pt; }
-  .amzn-history-page :is(.amzn-jump,.amzn-crumb,.amzn-actions,.amzn-controls,.amzn-skip,.amzn-event-buttons,.amzn-dialog,.hub-primary,[data-amzn-print-exclude]) { display: none !important; }
+  .amzn-history-page :is(.amzn-jump,.amzn-crumb,.amzn-actions,.amzn-controls,.amzn-skip,.amzn-event-buttons,.amzn-dialog,.hub-primary,.amzn-footer,.mih-legal-footer,[data-amzn-print-exclude]) { display: none !important; }
   .amzn-shell { width: 100%; }
   .amzn-hero-grid { grid-template-columns: repeat(2, minmax(0,1fr)); padding-block: 12px; }
   .amzn-hero h1 { font-size: 36pt; }
@@ -160,13 +160,17 @@ body.amzn-history-page {
   .amzn-panel { padding: 12px; }
   .amzn-panel-head { break-after: avoid; }
   .amzn-panel details:not([open]) { display: none; }
+  .amzn-panel summary { break-after: avoid; }
+  .amzn-source-grid article { padding: 12px; font-size: 10pt; line-height: 1.4; }
+  .amzn-source-grid article p { margin-block: 5px; }
   .amzn-chart canvas { height: 220px; }
   .amzn-chart:has(.amzn-print-chart) canvas { display: none; }
   .amzn-print-chart { display: block; width: 100%; height: auto; }
   .amzn-panel-head .amzn-print-note { display: block; flex-basis: 100%; margin: 0; font-size: 9pt; }
   .amzn-market, .amzn-footer, .amzn-band { background: white; color: #152332; }
   .amzn-market .amzn-heading > p, .amzn-market .amzn-kicker, .amzn-history-page .amzn-footer a { color: #152332; }
-  .amzn-panel :is(.amzn-chart,.amzn-panel-head), .amzn-kpis, .amzn-insights article { break-inside: avoid; }
+  .amzn-panel :is(.amzn-chart,.amzn-panel-head), .amzn-kpis, .amzn-insights article,
+  .amzn-ranking, #amzn-peer-identity, #amzn-bos-table { break-inside: avoid; }
   .amzn-table { max-height: none; overflow: visible; }
   .amzn-table table { white-space: normal; font-size: 8.5pt; }
   .amzn-table :is(th,td) { padding: 4px 6px; overflow-wrap: anywhere; }

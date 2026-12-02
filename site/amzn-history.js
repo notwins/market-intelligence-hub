@@ -174,7 +174,7 @@
         : {
           trailing: [["Earnings period", row => date(row.earningsEnd)], ["Disclosure date", row => date(row.disclosed)]],
           book: [["Book period", row => date(row.bookEnd)], ["Disclosure date", row => date(row.bookDisclosed)]],
-          cap: [["Share count date", row => date(row.sharesDate)]],
+          cap: [["Share count date", row => date(row.sharesDate)], ["Basis", row => row.capBasis || "—"]],
         }[select.value] || [];
       table(el("market-table"), [annual ? "Year" : view.source === "bos" ? "BOS report date" : "Close date", ...view.series.map(([, label]) => label), ...extra.map(([label]) => label)],
         rows.toReversed().filter(row => !row.missing).map(row => [annual ? row.end.slice(0, 4) : date(row.end), ...view.series.map(([key]) => view.format(row[key])),

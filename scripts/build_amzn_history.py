@@ -149,7 +149,7 @@ def extract_filing(path, date, annual):
                 for entry, *columns in table[i + 1:]:
                     if entry in AMAZON_SEGMENTS:
                         break
-                    if re.fullmatch(r"(?i)net sales|operating income(?: \(loss\))?|operating \(loss\) income", entry):
+                    if re.fullmatch(r"(?i)net sales|operating (?:income(?: \(loss\))?|loss(?: \(income\))?|\(loss\) income)", entry):
                         figures = amount_cells(columns)
                         if len(figures) >= (1 if annual else 2):
                             metric = "Sales" if entry.lower() == "net sales" else "Profit"
