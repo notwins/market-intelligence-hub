@@ -158,7 +158,7 @@
     const title = descriptor.title;
     byId("ms-fin-title").textContent = title;
     byId("ms-fin-status").textContent = periods.length
-      ? `${periods.length} periods · ${date(periods[0].end)} to ${date(periods.at(-1).end)} · USD billions in chart`
+      ? `${frequency === "annual" ? "Annual" : "Quarterly"} · ${periods.length} periods · ${date(periods[0].end)} to ${date(periods.at(-1).end)} · USD billions in chart`
       : "Company filings are temporarily unavailable.";
     const index = periods.findIndex(period => period.end === oldDate);
     plot("ms-fin-chart", {
@@ -199,6 +199,7 @@
   function market() {
     const key = byId("ms-market-metric").value;
     const requestedMonths = Number(byId("ms-market-range").value);
+    const rangeLabel = `${requestedMonths / 12}-year range`;
     const [title, formatter] = marketViews[key];
     const usePublic = key === "price" && prices.length > 0;
     const bosPoints = (archive ?? []).filter(row => row.priceDate).map(row => ({day: row.priceDate, ...row}));
@@ -214,9 +215,9 @@
       [[key === "price" ? (usePublic ? "USD close" : "BOS quoted price") : title, key]];
     byId("ms-market-title").textContent = key === "price" && !usePublic && priceError ? "BOS archived price" : title;
     byId("ms-market-status").textContent = usePublic
-      ? `${embedded?.priceLabel || "Hub public close"} · ${date(points[0]?.day)} to ${date(lastDay)} · last observation per month`
+      ? `${embedded?.priceLabel || "Hub public close"} · ${rangeLabel} · ${date(points[0]?.day)} to ${date(lastDay)} · last observation per month`
       : key === "price" && !priceError ? "Loading public closing prices…" : archive
-        ? `Bank of Singapore · USD listing · through ${date(lastDay)}${priceError && key === "price" ? " · public close feed unavailable" : key === "pe" ? " · approximate, derived from archived price and implied EPS" : ""}`
+        ? `Bank of Singapore · USD listing · ${rangeLabel} · through ${date(lastDay)}${priceError && key === "price" ? " · public close feed unavailable" : key === "pe" ? " · approximate, derived from archived price and implied EPS" : ""}`
         : "Market archive unavailable.";
     plot("ms-market-chart", {
       title: byId("ms-market-title").textContent, dates: currentMarketDates, format: formatter,

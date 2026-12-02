@@ -92,7 +92,7 @@ body.msft-history-page {
 @media print {
   @page { size: A4; margin: 12mm; }
   body.msft-history-page { background: #fff; font-size: 9pt; line-height: 1.4; print-color-adjust: exact; }
-  .msft-history-page :is(.nv-jump,.nv-skip,.nv-hero-links,.nv-controls,.ms-local,.ms-research-nav),
+  .msft-history-page :is(.nv-jump,.nv-skip,.nv-hero-links,.nv-controls,.ms-local,.ms-research-nav,.nv-foot),
   body.msft-history-page > :not(main,footer),
   .msft-history-page details:not([open]),
   .msft-history-page .nv-table button { display: none !important; }
