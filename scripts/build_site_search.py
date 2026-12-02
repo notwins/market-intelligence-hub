@@ -1,5 +1,6 @@
 """Build a public-content catalogue, never inspect private files or external pages."""
-import json,re,hashlib
+import json,re,hashlib,subprocess
+from html import unescape
 from pathlib import Path
 from public_display_text import public_display_payload
 from html.parser import HTMLParser
@@ -67,10 +68,158 @@ def reading_sections(record,kind):
          'Research library':[('Saved summary','summary'),('Saved analysis','implication')]}.get(kind,[])
  return [dict(label=label,text=re.sub(r'https?://\S+','',record[key]).strip()) for label,key in fields if isinstance(record.get(key),str) and record[key].strip()]
 
+class NavigationPage(HTMLParser):
+ """Read labelled navigation links and their real destinations from public HTML."""
+ def __init__(self, path):
+  super().__init__()
+  self.links = []
+  self.ids = set()
+  self.description = ''
+  self._section_nav = False
+  self._link = None
+  self._field = None
+  self.feed(path.read_text(encoding='utf-8'))
+
+ def handle_starttag(self, tag, attrs):
+  attrs = dict(attrs)
+  if attrs.get('id'):
+   self.ids.add(attrs['id'])
+  if tag == 'meta' and attrs.get('name') == 'description':
+   self.description = attrs.get('content', '')
+  if tag == 'nav':
+   self._section_nav = attrs.get('aria-label', '').lower().endswith('sections')
+  if tag == 'a':
+   href = attrs.get('href', '')
+   is_map_link = 'map-link' in attrs.get('class', '').split()
+   if is_map_link or (self._section_nav and href.startswith('#')):
+    self._link = {'href': href, 'title': '', 'description': ''}
+    self._field = None if is_map_link else 'title'
+  if tag == 'span' and self._link and not self._section_nav:
+   self._field = {'map-title': 'title', 'map-description': 'description'}.get(attrs.get('class'))
+
+ def handle_endtag(self, tag):
+  if tag == 'a' and self._link:
+   if self._link['title'].strip():
+    self.links.append(self._link)
+   self._link = self._field = None
+  if tag == 'span' and not self._section_nav:
+   self._field = None
+  if tag == 'nav':
+   self._section_nav = False
+
+ def handle_data(self, text):
+  if self._link and self._field:
+   self._link[self._field] += text
+
+def navigation_entries(root):
+ # Use the same directory as the History rail so new company dashboards are found on the next build.
+ history = json.loads(subprocess.check_output([
+  'node', '-e', 'console.log(JSON.stringify(require(process.argv[1]).groups))',
+  str(root / 'history-navigation.js')
+ ], text=True, encoding='utf-8'))
+ history_groups = {group['id']: group['items'] for group in history}
+ dashboards = {
+  'desk.html': ('Market Intelligence Hub · Market Desk', 'Main page and daily briefing dashboard'),
+  'v4.html#overview': ('Daily briefing · V4 workspace', 'Market Intelligence Hub workspace dashboard'),
+  'fred/': ('Federal Reserve Economic Data · FRED dashboard', 'Macro data, rates, credit and banks'),
+  'desk.html#markets': ('Markets · Prices & yields', 'Stock moves, company prices, rates and bonds'),
+  'desk.html#full-history': ('Full History', 'Cross-market charts for UST, SGS, FRED and SPX'),
+  'automation-dashboard.html': ('Daily Automations', 'Daily publishing flags, market-data checks and delivery history'),
+  'stocks-beta.html': ('Shares · Stocks BETA', ''),
+  'stocks-beta2.html': ('Stocks BETA 2', ''),
+  'stocks-beta3.html': ('Shares Beta 3 · 10-K filings', ''),
+  'bonds-beta.html': ('Bonds BETA', ''),
+  'si-beta2.html': ('SI BETA 2', 'Structured investment pricing and references'),
+  'cross-market-history.html': ('Cross-Market History', 'UST, SGS and stock market history'),
+  'cross-market-history-beta2.html': ('Cross-Market History Beta 2', ''),
+  'usd-sgd-history.html': ('USD/SGD History & Singapore reserves', 'USD SGD exchange rates and reserve history'),
+  'tools/gold-charts.html': ('Gold charts', 'XAU and GLD price history'),
+ }
+ companies = [item for item in history_groups['shares'] if len(item) == 4 and item[0].endswith('-history')]
+ for _, label, _, href in companies:
+  dashboards[href] = (unescape(label), '')
+ for _, label, _, href in history_groups['fred']:
+  if href not in ('fred/', 'fred/data.html'):
+   dashboards[href] = (unescape(label), 'FRED Federal Reserve Economic Data')
+
+ pages = {}
+ def page(href):
+  path = urlsplit(href).path
+  if path not in pages:
+   pages[path] = NavigationPage(root / (path + 'index.html' if path.endswith('/') else path))
+  return pages[path]
+
+ def row(kind, title, description, href, parent=None):
+  return {'kind': kind, 'title': title, 'text': description, 'href': href, 'status': 'Navigation',
+          'location': {'label': parent or title, 'href': href, 'exact': True}}
+
+ routes = {}
+ for href, (title, description) in dashboards.items():
+  # For tabs on a shared page, search the tab description instead of the entire page's metadata.
+  details = description if '#' in href else ' · '.join(x for x in (description, page(href).description) if x)
+  routes[href] = row('Dashboard', title, details, href)
+
+ sections = {
+  'watchlist': '12-name watchlist', 'calls': 'Calls and full reports', 'headlines': 'Reuters coverage',
+  'hourly': 'Hourly news', 'earnings': 'US earnings', 'credit': 'Bonds and credit',
+  'policy': 'Central Banks and US Administration', 'reports': 'Scheduled reports and archive',
+  'research': 'Research papers & white papers', 'master': 'Security master',
+  'history': 'Historical charts · Yields & FX', 'ust': 'UST selection desk',
+  'feeds': 'Data and uploads', 'tools': 'Tools and simulators',
+ }
+ for route, title in sections.items():
+  href = 'v4.html#' + route
+  routes[href] = row('Section', title, title, href, 'V4 workspace')
+
+ for href, title, description in [
+  ('market-understanding/', 'My Blog · Research Explained', 'Published market research, learning chapters and articles'),
+  ('market-understanding/#my-research', 'My research · published and pending', 'Dated original research editions, revisions, add-ons and publication status'),
+  ('tag-map.html', 'Tag and event tree map', 'Country, sector, policy, ticker and historical event taxonomy'),
+  ('colour-reference.html', 'Colour and tag reference', 'Search headline tags, companies and canonical palette mappings'),
+  ('fred/data.html', 'FRED data archive', 'Raw FRED datasets, tables and citations'),
+ ]:
+  routes[href] = row('Section', title, description, href)
+
+ # Use the Home jump links before the site map, so shared destinations keep their visible Home labels.
+ for link in page('desk.html').links:
+  anchor = link['href']
+  href = 'desk.html' + anchor
+  if href not in routes and anchor[1:] in page(href).ids:
+   routes[href] = row('Section', link['title'], '', href, 'Market Desk')
+
+ # Index public, named site-map sections. V4 subroutes are validated against the workspace controls.
+ section_parents = {'desk.html': 'Market Desk', 'v4.html': 'V4 workspace',
+                    'market-understanding/': 'My Blog · Research Explained',
+                    'si-beta2.html': 'SI BETA 2', 'bonds-beta.html': 'Bonds BETA'}
+ for link in page('site-map.html').links:
+  href = link['href']
+  path, _, fragment = href.partition('#')
+  if href in routes or path not in section_parents or not fragment:
+   continue
+  if path != 'v4.html' and fragment not in page(href).ids:
+   continue
+  parent = section_parents[path]
+  is_subsection = path == 'v4.html' and '/' in fragment
+  if is_subsection:
+   parent += ' → ' + sections.get(fragment.split('/')[0], link['title'])
+  title = 'Explore securities' if fragment == 'master/explore' and path == 'v4.html' else link['title']
+  routes[href] = row('Subsection' if is_subsection else 'Section', title,
+                    link['description'], href, parent)
+
+ # Company pages own their jump labels and anchor IDs; search links follow those live sections.
+ for _, _, _, href in companies:
+  title = dashboards[href][0]
+  for link in page(href).links:
+   anchor = link['href']
+   target = href + anchor
+   if anchor in ('#main', '#overview') or anchor[1:] not in page(href).ids or target in routes:
+    continue
+   routes[target] = row('Subsection', title + ' · ' + link['title'], '', target, title)
+ return list(routes.values())
+
 def build():
  from research_feed import build as build_feed
  feed=build_feed(ROOT)
- import subprocess
  subprocess.run(['node',str(ROOT.parent/'scripts/build_research_feed.cjs'),str(ROOT)],check=True)
  rows=[];seen=set()
  def add(kind,title,text,href,date=None,source=None,status='Dated saved content',tags=None,location=None,reading=None):
@@ -87,10 +236,12 @@ def build():
    location={'label':('V4 → '+label if section else label),'href':href if exact else ('v4.html#'+section if section else href),'exact':exact}
   clean_tags=sorted(set(str(t).strip() for t in (tags or []) if t is not None and str(t).strip()))
   rows.append(dict(id=hashlib.sha256(repr(key).encode()).hexdigest()[:16],kind=kind,title=str(title),text=re.sub(r'\s+',' ',re.sub(r'https?://\S+','',str(text))).strip(),href=href,date=date,source=source,status=status,tags=clean_tags,location=location,source_access='restricted' if restricted else 'public',reading=reading or []))
- sections={'overview':'Daily briefing','watchlist':'12-name watchlist','calls':'Calls and full reports','headlines':'Reuters coverage','hourly':'Hourly news','earnings':'US earnings','credit':'Bonds and credit','policy':'Central Banks and US Administration','reports':'Scheduled reports and archive','research':'White Papers & Research Papers','master':'Security master','history':'Yields FX history historical event charts','ust':'UST selection desk','feeds':'Data and uploads','tools':'Tools and simulators'}
- for key,title in sections.items():add('Section',title,title,'v4.html#'+key,status='Navigation')
- add('Section','My research · published and pending','Dated original research editions, revisions, add-ons and safe pending-publication status; filter by topic and sort by date','market-understanding/#my-research',status='Navigation')
- add('Section','Tag and event tree map','Searchable colored country sector policy ticker and historical event groupings','tag-map.html',status='Recommended taxonomy')
+ nav = navigation_entries(ROOT)
+ for entry in nav:
+  add(**entry)
+ # A standalone dashboard or section already has its exact canonical destination.
+ navigation_pages = {urlsplit(e['href']).path for e in nav if '#' not in e['href']}
+ navigation_pages = {p + 'index.html' if p.endswith('/') else p for p in navigation_pages} | {'v4.html'}
  for file in [ROOT/'data/news.json',*sorted((ROOT/'data/archive').glob('*.json'))]:
   d=json.loads(file.read_text())
   for x in d.get('items',[]):add('Headline',x.get('title','Untitled'),strings([x.get('category'),x.get('tickers')]),x.get('url') or 'v4.html#headlines',x.get('published_at'),x.get('url'),'Saved Reuters-attributed headline metadata; article body not indexed',tags=[x.get('category'),*(x.get('tickers') or [])],location={'label':'V4 → Reuters coverage' if file.name=='news.json' else 'V4 → Scheduled reports → Daily archive → '+file.stem,'href':'v4.html#headlines' if file.name=='news.json' else 'archive.html?day='+file.stem+'#archive-snapshot','exact':file.name!='news.json'})
@@ -112,7 +263,6 @@ def build():
  for x in legacy.get('research',[]):add('White Papers & Research Papers',x.get('title',x.get('name','Research reference')),strings(x),'v4.html#research',x.get('date'),None,'Saved research reference',reading=reading_sections(x,'White Papers & Research Papers'))
  for c in read('data/earnings-history.json').get('companies',[]):
   add('Earnings card',c['ticker']+' – '+c['name'],strings(c),'v4.html#earnings',c['history'][0].get('report_date'),None,'Selected issuer-reported actuals; partial history',tags=[c['ticker']])
- add('Section','Colour and tag reference','Search actual headline tags, companies, atlas colours and palette differences','colour-reference.html',status='Current site colour reference')
  for x in legacy.get('earnings',[]):add('Earnings card',x.get('company',x.get('ticker',x.get('title','Earnings'))),strings(x),'v4.html#earnings',x.get('date'),None,'Saved dated earnings card')
 
  for file in sorted((ROOT/'data/watchlist/archive').glob('*.json')):
@@ -160,7 +310,8 @@ def build():
   automated_pages.update('research/'+record['id']+'/'+name for name in record['assets'] if name.endswith('.html'))
  registered_pages={r['href']+'index.html' if r['href'].endswith('/') else r['href'] for r in read('data/research-register.json')['entries'] if r.get('href') and r.get('state')=='published'}
  for file in sorted(ROOT.rglob('*.html')):
-  if file.relative_to(ROOT).as_posix() in automated_pages or file.name=='research-feed.html':continue
+  relative_path = file.relative_to(ROOT).as_posix()
+  if relative_path in automated_pages or relative_path in navigation_pages or file.name=='research-feed.html':continue
   if file.name in ['search.html','tag-map.html','index.html','v1.html','v3.html','v3-backup.html','v3-settings-preview.html','saved-securities.html'] and file.relative_to(ROOT).as_posix() not in registered_pages and file.relative_to(ROOT).as_posix() not in ['market-understanding/us-earnings-cash-flow-2026-11-06/index.html','market-understanding/bond-research-review-2026-11-06/index.html','market-understanding/ai-selloff-2026-11-06/index.html','market-understanding/treasuries-chf-gold-2026-11-06/index.html','market-understanding/mas-snb-2026-11-05/index.html','market-understanding/ai-tech-2026-11-05/index.html','market-understanding/ai-data-centres-2026-11-05/index.html','market-understanding/structured-investment-hypothetical/index.html','market-understanding/spx-floor-cap-2026-11-05/index.html','research/nvda-2026-11-05/index.html','research/tsm-2026-11-05/index.html','research/diversification-made-simple-2026-11-06/index.html','research/sti-banks-2026-11-06/index.html','market-understanding/spx-collars-2026-11-06/index.html','market-understanding/creditworthiness-2026-11-06-v2/index.html','research/cpf-life-explained-2026-11-06-v2/index.html','research/sti-banks-part2-2026-11-06/index.html','market-understanding/howard-marks-2026-11-06-v2/index.html','research/anthropic-ipo-2026-11-05/index.html','research/jpm-price-growth-2026-11-05/index.html','research/xau-central-banks-2026-11-05/index.html','research/xau-gold-outlook-2026-11-06/index.html','research/xau-gold-outlook-2026-11-06-v2/index.html','research/historical-market-events-2026-11-05/index.html','research/cpf-life-yield-2026-11-05/index.html','research/pimco-income-bonds-2026-11-06/index.html','research/electricity-infrastructure-2026-11-05/index.html','research/oaktree-rates-wayne-dahl-2026-11-05/index.html','research/snb-mas-policy-2026-11-05/index.html']:continue
   p=Text();p.feed(file.read_text());title=re.search(r'<title>(.*?)</title>',file.read_text(),re.S)
   add('Page',re.sub('<[^>]+>','',title.group(1)) if title else file.stem,' '.join(p.out),file.relative_to(ROOT).as_posix(),None,None,'Public page text; JavaScript-only content indexed separately where supported')

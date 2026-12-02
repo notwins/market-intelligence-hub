@@ -6,6 +6,14 @@ const entries=[{kind:'Section',title:'Research papers',href:'v4.html#research'},
 assert.equal(S.suggest(prepared,'rese').entries[0],entries[0]);assert(S.suggest(prepared,'research').entries.includes(entries[2]));assert.equal(S.suggest(prepared,'GOOGL').entries[0],entries[2]);assert.equal(S.suggest(prepared,'expl').entries[0],entries[1]);assert.equal(S.suggest(prepared,'xxxxxxxx').total,0);
 assert.equal(S.mappedTag(entries[2],standard),null);assert(!S.rowHTML(entries[4],0,standard).includes('<img>'));assert(S.rowHTML(entries[4],0,standard).includes('&lt;img&gt;'));assert(S.rowHTML(entries[0],0,standard).includes('gs-section'));assert(S.rowHTML(entries[1],0,standard).includes('gs-subsection'));assert(S.rowHTML(entries[3],0,standard).includes('noopener noreferrer'));
 const catalogue=JSON.parse(fs.readFileSync('site/data/site-search.json','utf8')),actual=S.prepare(catalogue.entries),found=S.suggest(actual,'research');assert(found.entries.some(e=>e.kind==='Section'));assert(found.entries.some(e=>!['Section','Subsection'].includes(e.kind)));assert(found.entries.length<=14);for(const e of found.entries)assert(catalogue.entries.includes(e));
+for(const [ticker,path] of [['AMZN','amzn'],['GOOGL','alphabet'],['MSFT','msft'],['BABA','baba'],['TSM','tsmc'],['NVDA','nvda']]){
+ const href=path+'-history.html',hits=S.suggest(actual,ticker).entries;
+ assert(catalogue.entries.some(e=>e.kind==='Dashboard'&&e.href===href),href);
+ assert(hits.some(e=>e.kind==='Dashboard'&&e.href===href),ticker);
+ assert(hits.some(e=>e.kind==='Subsection'&&e.href.startsWith(href+'#')),ticker);
+ assert(!catalogue.entries.some(e=>e.kind==='Page'&&e.href===href),href);
+}
+assert(S.suggest(actual,'daily dashboards').entries.some(e=>e.href==='desk.html#daily-dashboards'));
 const html=fs.readFileSync('site/v4.html','utf8'),js=fs.readFileSync('site/global-search.js','utf8'),css=fs.readFileSync('site/global-search.css','utf8');assert.equal((html.match(/id="global-search-button"/g)||[]).length,1);assert(html.includes('global-search.js'));assert(html.includes('global-search.css'));assert(js.includes("fetch('data/site-search.json'"));assert(!js.includes('localStorage'));assert(!js.includes('fetch(input'));assert(css.includes('@media(forced-colors:active)'));console.log('PASS typeahead prefixes, canonical aliases, exact public destinations, result hierarchy, neutral fallback without unpublished assets, escaping and accessible integration');
 const verified=JSON.parse(fs.readFileSync('site/data/search-colour-standard.json','utf8'));
 assert(S.validStandard(verified));

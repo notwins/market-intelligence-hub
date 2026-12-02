@@ -27,6 +27,13 @@ Implemented in requested order: colored taxonomy first, then search/grouping.
 - The three BOS/OCBC references have More info panels explaining their original edition, known scope and access/price limitations. The OCBC list remains unclassified by currency; PDF contents are not copied.
 - test_research_context.cjs checks all nine saved research entries and the three PDF panels, text escaping, external labels and context/link ordering.
 
+## Search order and direct links (2 December 2026)
+
+- Quick search in V4 and full search show matching **Dashboards → Sections → Articles & reports → Other results**. Full search offers those groups in **Show**. **Newest dated first** and **Best text match** sort within each group. Quick search reserves space for each group and leaves the complete list to full search.
+- The Hub build indexes named dashboards, site-map section routes and the company-history rail. Company dashboard jump links are checked against the destination page's anchor IDs. A dashboard's name and a company ticker can lead to its dashboard and its specific financials, pricing or research sections.
+- Research and news from the independent public content catalogue are added when search loads. Published articles link to their exact editions when available. Results with only a section destination are labelled **Section link**.
+- **Search rules & examples** on the full search page documents the Boolean, phrase, text and tag rules above. Quick search links directly to those rules. The Hub uses the existing V1.2 Merged semantic tag colours.
+
 ## CPF LIFE and RA external tool (6 November 2026)
 
 - `tools/cpf-life-ra.html` is a new self-contained public calculator linked from Tools and the site map, opening outside the dashboard in a new tab. It is indexed automatically as a Page; existing CPF/RA tags retain Singapore Jade from the verified V1.2 Merged master.
