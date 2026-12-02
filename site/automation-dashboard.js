@@ -11,6 +11,12 @@
     mas: "data/sgs-daily-status.json",
     wsj: "data/wsj-treasury-dashboard.json"
   };
+  const archivedFeeds = {
+    prices: ["Share-price refresh", "prices"],
+    price_quality: ["Share-price data checks", "prices"],
+    mas: ["MAS SGS refresh", "mas"],
+    wsj: ["WSJ Treasury check", "wsj"]
+  };
   const channels = [
     { label: "Bonds & Credit", stem: "bond-credit-full" },
     { label: "Earnings / Companies", stem: "us-earnings-full" },
@@ -27,6 +33,7 @@
     timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric"
   });
   const shortFormatter = new Intl.DateTimeFormat("en-SG", { timeZone: "UTC", day: "numeric", month: "short" });
+  const monthFormatter = new Intl.DateTimeFormat("en-SG", { timeZone: "UTC", month: "long", year: "numeric" });
 
   function stamp(value) {
     if (value == null) return {};
@@ -38,6 +45,35 @@
 
   function shift(day, offset) {
     return new Date(Date.parse(day) + offset * dayMs).toISOString().slice(0, 10);
+  }
+
+  function shiftMonth(month, offset) {
+    const date = new Date(month + "-01");
+    date.setUTCMonth(date.getUTCMonth() + offset);
+    return date.toISOString().slice(0, 7);
+  }
+
+  function outcomeState(day) {
+    return day.failed ? "failed" : day.unknown ? "unknown" : day.scheduled ? "scheduled" : "passed";
+  }
+
+  function feedFacts(result) {
+    return [result?.detail, result?.observation_date && `Observation ${result.observation_date}`,
+      result?.refreshed_sgt && `Snapshot ${stamp(result.refreshed_sgt).day} ${stamp(result.refreshed_sgt).time} SGT`,
+      result?.exceptions?.map(row => row.symbol + " " + row.state.replaceAll("_", " ")).join(" · ")].filter(Boolean);
+  }
+
+  function archivedMarketRows(checks) {
+    return Object.entries(archivedFeeds).flatMap(([key, [label, link]]) => {
+      const latest = checks.findLast(check => Object.hasOwn(labels, check.feeds?.[key]?.state));
+      if (!latest) return [];
+      // A late snapshot can lack same-day evidence. Keep the last known outcome for that day.
+      const check = checks.findLast(entry => ["passed", "failed"].includes(entry.feeds?.[key]?.state)) || latest;
+      const result = check.feeds[key];
+      const when = stamp(check.checked_at_sgt);
+      return [{ time: when.time, label, state: result.state, link: links[link],
+        detail: [`Saved check observed ${when.day} at ${when.time} SGT.`, ...feedFacts(result)].join(" · ") }];
+    });
   }
 
   function datesThrough(day) {
@@ -217,7 +253,8 @@
   }
 
   if (typeof module !== "undefined") {
-    module.exports = { channels, collectRecords, reportOutcome, auditRows, marketRows, datesThrough, stamp };
+    module.exports = { channels, collectRecords, reportOutcome, auditRows, marketRows, datesThrough, stamp,
+      shiftMonth, outcomeState, archivedMarketRows };
     return;
   }
 
@@ -228,6 +265,7 @@
   const historyRange = get("history-range");
   let clock = stamp(Date.now());
   let selectedDay = clock.day;
+  let calendarMonth = selectedDay.slice(0, 7);
   let evidence;
   let selectedFlag;
   const archiveCache = new Map();
@@ -253,6 +291,7 @@
       return;
     }
     selectedDay = day;
+    calendarMonth = day.slice(0, 7);
     selectedFlag = undefined;
     render();
   }
@@ -271,9 +310,12 @@
     }
   }
 
-  function drawFlags(snapshot) {
-    const rows = [...auditRows(snapshot.day, clock, evidence), ...snapshot.reports,
-      ...marketRows(snapshot.day, clock, evidence)].sort((a, b) => a.time.localeCompare(b.time));
+  function drawFlags(snapshot, checks = []) {
+    const market = marketRows(snapshot.day, clock, evidence);
+    const saved = snapshot.day === clock.day ? [] : archivedMarketRows(checks);
+    const rows = [...auditRows(snapshot.day, clock, evidence), ...snapshot.reports, ...market,
+      ...saved.filter(row => !market.some(item => item.label === row.label && item.state === row.state))]
+      .sort((a, b) => a.time.localeCompare(b.time));
     const flagList = get("flag-list");
     const buttons = rows.map(row => {
       const item = element("li");
@@ -301,7 +343,7 @@
     const days = history.slice(0, 14).reverse();
     bars.style.setProperty("--columns", days.length);
     for (const day of days) {
-      const state = day.unknown ? "unknown" : day.failed ? "failed" : day.scheduled ? "scheduled" : "passed";
+      const state = outcomeState(day);
       const button = element("button", undefined, `day-bar ${state}`);
       button.type = "button";
       button.setAttribute("aria-label", `${dateFormatter.format(new Date(day.day))} · ${day.passed} of 3 live`);
@@ -316,6 +358,40 @@
       bars.append(button);
     }
     get("delivery-chart").replaceChildren(target, bars);
+  }
+
+  function drawCalendar() {
+    const first = new Date(calendarMonth + "-01");
+    const offset = (first.getUTCDay() + 6) % 7;
+    const end = new Date(shiftMonth(calendarMonth, 1) + "-01");
+    const count = (end - first) / dayMs;
+    const days = get("calendar-days");
+    get("calendar-month").textContent = monthFormatter.format(first);
+    get("previous-month").disabled = calendarMonth <= firstDay.slice(0, 7);
+    get("next-month").disabled = calendarMonth >= clock.day.slice(0, 7);
+    days.replaceChildren(...Array.from({ length: count }, (_, index) => {
+      const date = shift(calendarMonth + "-01", index);
+      const item = element("li");
+      if (index === 0) item.style.gridColumnStart = offset + 1;
+      if (date < firstDay || date > clock.day) {
+        item.append(element("span", String(index + 1), "calendar-inactive"));
+        return item;
+      }
+      const snapshot = reportDay(date);
+      const state = outcomeState(snapshot);
+      const button = element("button", undefined, `calendar-day ${state}`);
+      button.type = "button";
+      button.dataset.day = date;
+      button.setAttribute("aria-label", `${dateFormatter.format(new Date(date))} · ${snapshot.passed} of 3 live · ${labels[state]}`);
+      if (date === selectedDay) button.setAttribute("aria-current", "date");
+      button.append(element("span", String(index + 1)), element("small", snapshot.unknown && !snapshot.failed ? "?" : `${snapshot.passed}/3`));
+      button.addEventListener("click", () => {
+        setDay(date);
+        days.querySelector(`[data-day="${date}"]`)?.focus({ preventScroll: true });
+      });
+      item.append(button);
+      return item;
+    }));
   }
 
   function drawLanes(history) {
@@ -414,8 +490,6 @@
   }
 
   function drawSavedChecks(checks) {
-    const names = { prices: "Share-price refresh", price_quality: "Share-price data checks",
-      mas: "MAS SGS", wsj: "WSJ Treasuries" };
     get("archive-status").textContent = checks.length ?
       `${checks.length} saved ${checks.length === 1 ? "check" : "checks"}` :
       "No automated checks are saved for this date. Earlier audit notes appear in Daily flags.";
@@ -424,7 +498,7 @@
       const when = stamp(check.checked_at_sgt);
       const title = check.scheduled_sgt ? `${check.scheduled_sgt} SGT scheduled check` : "Manual verification";
       const rows = channels.map(channel => [channel.label, check.lanes?.[channel.stem]])
-        .concat(Object.entries(names).map(([key, label]) => [label, check.feeds?.[key]]));
+        .concat(Object.entries(archivedFeeds).map(([key, [label]]) => [label, check.feeds?.[key]]));
       const counts = ["passed", "failed", "scheduled", "unknown"].map(state => {
         const count = rows.filter(([, result]) => (result?.state || "unknown") === state).length;
         return count && element("span", `${count} ${state === "unknown" ? "unverified" : state}`, `flag-state ${state}`);
@@ -437,11 +511,8 @@
       for (const [label, result] of rows) {
         const state = Object.hasOwn(labels, result?.state) ? result.state : "unknown";
         const item = element("li");
-        const facts = [result?.detail, result?.observation_date && `Observation ${result.observation_date}`,
-          result?.refreshed_sgt && `Snapshot ${stamp(result.refreshed_sgt).time} SGT`,
-          result?.exceptions?.map(row => row.symbol + " " + row.state.replaceAll("_", " ")).join(" · ")].filter(Boolean);
         item.append(element("strong", label), element("span", labels[state], `flag-state ${state}`),
-          element("p", facts.join(" · ")));
+          element("p", feedFacts(result).join(" · ")));
         list.append(item);
       }
       panel.append(summary, list);
@@ -466,6 +537,7 @@
         .sort((a, b) => a.checked_at_sgt.localeCompare(b.checked_at_sgt));
       drawSavedChecks(checks);
       drawPosts(day, archive, checks);
+      if (day !== clock.day && checks.length) drawFlags(reportDay(day), checks);
     } catch {
       if (selectedDay === day) get("archive-status").textContent = "Saved checks could not be reached. Use Refresh to try again.";
     }
@@ -480,13 +552,14 @@
     const selected = reportDay(selectedDay);
     const upcoming = windows.find(([time]) => time > clock.time)?.[0];
     get("metric-live").textContent = `${selected.passed} / 3`;
-    get("metric-missed").textContent = selected.unknown ? "—" : String(selected.failed);
+    get("metric-missed").textContent = selected.unknown && !selected.failed ? "—" : String(selected.failed);
     get("metric-rate").textContent = selected.unknown || selected.scheduled ? "—" : `${Math.round(selected.passed / 3 * 100)}%`;
     get("metric-next").textContent = upcoming || "09:00";
     get("next-note").textContent = upcoming ? "Today · Singapore time" : "Tomorrow · Singapore time";
     get("coverage-note").textContent = selected.unknown ? "Public evidence incomplete" : "Selected reporting day";
     get("day-caption").textContent = dateFormatter.format(new Date(selectedDay));
     drawFlags(selected);
+    drawCalendar();
     drawArchive(selectedDay);
     drawTrend(history);
     const range = historyRange.value === "all" ? history : history.slice(0, Number(historyRange.value));
@@ -501,7 +574,10 @@
     archiveCache.clear();
     const lastDay = clock.day;
     clock = stamp(Date.now());
-    if (selectedDay === lastDay) selectedDay = clock.day;
+    if (selectedDay === lastDay && lastDay !== clock.day) {
+      selectedDay = clock.day;
+      if (calendarMonth === lastDay.slice(0, 7)) calendarMonth = clock.day.slice(0, 7);
+    }
     try {
       evidence = await load(clock);
       render();
@@ -519,6 +595,12 @@
   dayInput.addEventListener("change", () => setDay(dayInput.value));
   get("previous-day").addEventListener("click", () => setDay(shift(selectedDay, -1)));
   get("next-day").addEventListener("click", () => setDay(shift(selectedDay, 1)));
+  for (const [id, offset] of [["previous-month", -1], ["next-month", 1]]) {
+    get(id).addEventListener("click", () => {
+      calendarMonth = shiftMonth(calendarMonth, offset);
+      drawCalendar();
+    });
+  }
   historyRange.addEventListener("change", render);
   refresh.addEventListener("click", refreshDashboard);
   for (const control of [dayInput, historyRange, get("previous-day"), get("next-day")]) control.disabled = true;
