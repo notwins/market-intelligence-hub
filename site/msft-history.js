@@ -1,0 +1,523 @@
+(() => {
+  "use strict";
+
+  const byId = id => document.getElementById(id);
+  const escape = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+  const decimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const format = (value, prefix = "", suffix = "") =>
+    Number.isFinite(value) ? prefix + decimal.format(value) + suffix : "—";
+  const money = value => format(value, "$");
+  const billions = value => format(value, "$", "B");
+  const pct = value => format(value, "", "%");
+  const multiple = value => format(value, "", "×");
+  const ratio = (numerator, denominator) =>
+    Number.isFinite(numerator) && Number.isFinite(denominator) && denominator > 0 ? numerator / denominator : null;
+  const billion = value => Number.isFinite(value) ? value / 1e9 : null;
+  const missing = value => value ?? "—";
+  const date = value => value ? NvidiaCharts.date(value) : "—";
+  const palette = ["#245eb6", "#8653ad", "#167c87", "#a45a23", "#5b6eaa"];
+  const issuers = { msft: "Microsoft", amzn: "Amazon", googl: "Alphabet", meta: "Meta", orcl: "Oracle" };
+  const timeline = [
+    ["2026-10-28", "FY2027 Q1 earnings", "https://www.microsoft.com/en-us/investor/earnings/fy-2027-q1/press-release-webcast/"],
+    ["2026-07-29", "Azure exceeds $100B in annual revenue", "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast"],
+    ["2024-05-20", "Copilot+ PCs announced"],
+    ["2023-10-13", "Activision Blizzard acquisition closes"],
+    ["2023-03-16", "Microsoft 365 Copilot introduced"],
+    ["2022-03-04", "Nuance acquisition closes"],
+    ["2021-06-24", "Windows 11 introduced"],
+    ["2018-10-26", "GitHub acquisition closes"],
+    ["2017-03-17", "Teams rolls out globally"],
+    ["2016-12-08", "LinkedIn acquisition closes"]
+  ];
+  const historySource = "https://news.microsoft.com/facts-about-microsoft/";
+  const embedded = window.MsftHistoryEmbedded;
+  const statements = {
+    income: {title: "Revenue and earnings", metrics: ["revenue", "operating", "net"]},
+    balance: {title: "Assets, liabilities, and equity", metrics: ["assets", "liabilities", "equity"]},
+    cash: {title: "Operating cash flow and capital expenditure", metrics: ["cash", "capex", "fcf"]}
+  };
+  const metrics = {
+    revenue: ["Revenue", "income", /^(total (net )?(revenue|sales)|revenue|net sales|revenues)$/i],
+    operating: ["Operating income", "income", /^(operating income|income from operations|operating profit|income \(loss\) from operations)$/i],
+    net: ["Net income", "income", /^(net income|net income to parent|net income attributable to microsoft)$/i],
+    eps: ["Diluted EPS", "income", /^(earnings per share [–—-] diluted|diluted earnings per share|diluted eps)$/i],
+    assets: ["Total assets", "balance", /^total assets$/i],
+    liabilities: ["Total liabilities", "balance", /^total liabilities$/i],
+    equity: ["Stockholders’ equity", "balance", /^total stockholders. equity$/i],
+    liquidity: ["Cash and short-term investments", "balance", /^total cash, cash equivalents, and short-term investments$/i],
+    cash: ["Operating cash flow", "cash", /^(operating cash flow|net cash (from|provided by) (operating activities|operations))$/i],
+    capex: ["Cash capex", "cash", /^(capital expenditures|additions to property and equipment)$/i],
+    fcf: ["Free cash flow", "cash", null],
+    margin: ["Operating margin", "income", null]
+  };
+  const companyData = new Map();
+  let archive = null;
+  let prices = [];
+  let close = null;
+  let priceError = false;
+  let localRead = 0;
+  let currentMarketDates = [];
+
+  async function load(path) {
+    if (embedded?.data[path]) return embedded.data[path];
+    const response = await fetch(path);
+    if (!response.ok) throw new Error("Data unavailable");
+    return response.json();
+  }
+
+  function filingLink(url, label) {
+    try {
+      if (new URL(url).protocol === "https:") return `<a href="${escape(url)}">${escape(label)}</a>`;
+    } catch { /* An absent filing has no destination. */ }
+    return escape(label);
+  }
+
+  function table(title, columns, rows) {
+    if (!rows.length) return '<p class="nv-muted">No observations for this selection.</p>';
+    return `<div class="nv-table-scroll" tabindex="0" role="region" aria-label="${escape(title)}"><table class="nv-table">
+      <thead><tr>${columns.map(header => `<th scope="col">${escape(header)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(([label, ...cells]) => `<tr><th scope="row" class="ms-row-title">${label}</th>
+      ${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+
+  function metric(period, key) {
+    if (key === "fcf") {
+      const operating = metric(period, "cash");
+      const capex = metric(period, "capex");
+      return operating === null || capex === null ? null : operating - capex;
+    }
+    if (key === "margin") {
+      const share = ratio(metric(period, "operating"), metric(period, "revenue"));
+      return share === null ? null : share * 100;
+    }
+    const match = period?.rows.find(row => metrics[key][2].test(row[1].trim()));
+    return match ? (key === "capex" ? Math.abs(match[2]) : match[2]) : null;
+  }
+
+  function plot(id, {title, dates, series, format: formatPoint = billions, axis = formatPoint, ...options}) {
+    NvidiaCharts.render(byId(id), {title, dates, series, format: formatPoint, axis, ...options});
+  }
+
+  function statementRows(period) {
+    const groups = new Set(period.rows.map(row => row[0]).filter(Boolean));
+    const showGroup = groups.size > 1;
+    return period.rows.map(([group, row, amount, unit]) => [
+      escape(row),
+      ...(showGroup ? [escape(group || "—")] : []),
+      unit === "USD" ? format(amount / 1e6) : format(amount),
+      unit === "USD" ? "USD millions" : unit === "per share" ? "USD/share" : escape(unit)
+    ]);
+  }
+
+  function statementDetails(periods, index) {
+    const period = periods[index];
+    if (!period) return;
+    byId("ms-fin-period").value = period.end;
+    byId("ms-fin-source").innerHTML = [
+      filingLink(period.url, period.form || "Source filing"),
+      `Period ended ${date(period.end)}`,
+      period.filed && `Filed ${date(period.filed)}`,
+      escape(period.basis)
+    ].filter(Boolean).join(" · ");
+    const rows = statementRows(period);
+    byId("ms-fin-table").innerHTML = table(period.label + " statement figures",
+      rows[0]?.length === 4 ? ["Filing line", "Group", "Amount", "Unit"] : ["Filing line", "Amount", "Unit"], rows);
+  }
+
+  function financials(event) {
+    const type = byId("ms-fin-type").value;
+    const frequency = byId("ms-fin-frequency").value;
+    const descriptor = statements[type];
+    const periods = companyData.get("msft")?.[frequency]?.[type]?.slice().reverse() ?? [];
+    const select = byId("ms-fin-period");
+    const oldDate = event?.currentTarget.id === "ms-fin-frequency" ? "" : select.value;
+    select.replaceChildren(...periods.slice().reverse().map(period => new Option(period.label, period.end)));
+    select.disabled = !periods.length;
+    const title = descriptor.title;
+    byId("ms-fin-title").textContent = title;
+    byId("ms-fin-status").textContent = periods.length
+      ? `${periods.length} periods · ${date(periods[0].end)} to ${date(periods.at(-1).end)} · USD billions in chart`
+      : "Company filings are temporarily unavailable.";
+    const index = periods.findIndex(period => period.end === oldDate);
+    plot("ms-fin-chart", {
+      title, dates: periods.map(period => period.end), selectionLabels: periods.map(period => `${period.label} · ${date(period.end)}`),
+      series: descriptor.metrics.map((key, i) => ({
+        label: metrics[key][0], color: palette[i], values: periods.map(period => billion(metric(period, key)))
+      })),
+      active: index >= 0 ? index : periods.length - 1,
+      onSelect: selected => statementDetails(periods, selected)
+    });
+  }
+
+  function monthEnd(points) {
+    const months = new Map();
+    for (const point of points) {
+      const month = point[0].slice(0, 7);
+      if (!months.has(month) || point[0] >= months.get(month)[0]) months.set(month, point);
+    }
+    return [...months.values()].sort(([a], [b]) => a.localeCompare(b));
+  }
+
+  function bosArchive(data) {
+    const listing = data.listings.find(row => row[0] === "MSFT US" && row[1] === "USD");
+    return listing[2].map(([index, price, eps, rating, reference, , gap]) => {
+      const [month, reportDate, priceDate] = data.months[index];
+      return {month, reportDate, priceDate, price, eps, rating, reference, gap};
+    });
+  }
+
+  const marketViews = {
+    price: ["Microsoft closing price", money],
+    reference: ["BOS price and reference value", money],
+    eps: ["BOS implied forward EPS", money],
+    pe: ["BOS implied forward P/E", multiple],
+    gap: ["BOS gap to reference", pct]
+  };
+
+  function market() {
+    const key = byId("ms-market-metric").value;
+    const requestedMonths = Number(byId("ms-market-range").value);
+    const [title, formatter] = marketViews[key];
+    const usePublic = key === "price" && prices.length > 0;
+    const source = usePublic ? prices.map(([day, value]) => ({day, price: value})) :
+      (archive ?? []).filter(row => row.priceDate).map(row => ({day: row.priceDate, ...row}));
+    const lastDay = source.at(-1)?.day;
+    const cutoff = lastDay ? new Date(lastDay.slice(0, 7) + "-01T00:00:00Z") : null;
+    if (cutoff) cutoff.setUTCMonth(cutoff.getUTCMonth() - requestedMonths + 1);
+    const cutoffDay = cutoff?.toISOString().slice(0, 10);
+    const points = cutoff ? source.filter(row => row.day >= cutoffDay) : [];
+    currentMarketDates = points.map(row => row.day);
+    const series = key === "reference" ? [["BOS quoted price", "price"], ["BOS reference value", "reference"]] :
+      [[key === "price" ? (usePublic ? "USD close" : "BOS quoted price") : title, key]];
+    byId("ms-market-title").textContent = key === "price" && !usePublic && priceError ? "BOS archived price" : title;
+    byId("ms-market-status").textContent = usePublic
+      ? `${embedded?.priceLabel || "Hub public close"} · ${date(points[0]?.day)} to ${date(lastDay)} · last observation per month`
+      : key === "price" && !priceError ? "Loading public closing prices…" : archive
+        ? `Bank of Singapore · USD listing · through ${date(lastDay)}${priceError && key === "price" ? " · public close feed unavailable" : ""}`
+        : "Market archive unavailable.";
+    plot("ms-market-chart", {
+      title: byId("ms-market-title").textContent, dates: currentMarketDates, format: formatter,
+      series: series.map(([label, field], index) => ({
+        label, color: palette[index], values: points.map(row =>
+          field === "pe" ? ratio(row.price, row.eps) : field === "gap" && Number.isFinite(row.gap) ? 100 * row.gap : row[field])
+      })),
+      extra: points.map(row => row.reportDate ? `Report ${date(row.reportDate)}` : ""),
+      marketStyle: true
+    });
+  }
+
+  function fillBosTable() {
+    const latest = archive?.at(-1);
+    byId("ms-bos-latest").textContent = latest
+      ? `${date(latest.reportDate)} coverage · ${latest.rating || "Unrated"} · ${money(latest.reference)} reference · price ${money(latest.price)} dated ${date(latest.priceDate)}.`
+      : "Bank of Singapore monthly observations are temporarily unavailable.";
+    byId("ms-bos-table").innerHTML = table("Dated Bank of Singapore observations",
+      ["Archive month", "Report date", "Price date", "Price", "Reference", "Rating", "Forward EPS", "Forward P/E"],
+      (archive ?? []).slice().reverse().map(row => [
+        escape(row.month), date(row.reportDate), date(row.priceDate), money(row.price),
+        money(row.reference), escape(missing(row.rating)), money(row.eps), multiple(ratio(row.price, row.eps))
+      ]));
+  }
+
+  function offsetMonth(day, offset) {
+    const month = new Date(day.slice(0, 7) + "-01T00:00:00Z");
+    month.setUTCMonth(month.getUTCMonth() + offset);
+    return month.toISOString().slice(0, 7);
+  }
+
+  function events() {
+    const monthly = new Map(prices.map(([day, value]) => [day.slice(0, 7), value]));
+    const latestMonth = prices.at(-1)?.[0].slice(0, 7);
+    const rows = timeline.map(([day, title, source]) => {
+      const previous = monthly.get(offsetMonth(day, -1));
+      const change = offset => {
+        const target = offsetMonth(day, offset);
+        const growth = target < latestMonth ? ratio(monthly.get(target), previous) : null;
+        return Number.isFinite(growth) ? pct((growth - 1) * 100) : "—";
+      };
+      const action = monthly.has(day.slice(0, 7)) ? `<button type="button" data-ms-event="${day}">Show close</button>` : "—";
+      return [date(day), filingLink(source ?? historySource, title), change(1), change(3), action];
+    });
+    byId("ms-event-table").innerHTML = table("Microsoft milestones and subsequent price changes",
+      ["Date", "Milestone and source", "1 month after", "3 months after", "Chart"], rows);
+  }
+
+  function peers() {
+    const key = byId("ms-peer-metric").value;
+    const [label, group] = metrics[key];
+    const reference = companyData.get("msft")?.annual[group] ?? [];
+    const years = reference.slice(0, 5).map(period => period.label.match(/\d{4}/)?.[0]).reverse();
+    const selection = Object.entries(issuers).map(([symbol, name], index) => ({
+      name, color: palette[index],
+      periods: years.map(year => companyData.get(symbol)?.annual[group].find(period => period.label.endsWith(year)))
+    }));
+    const select = byId("ms-peer-year");
+    const previous = years.indexOf(select.value);
+    select.replaceChildren(...years.slice().reverse().map(year => new Option("FY" + year, year)));
+    select.disabled = !years.length;
+    const latestShared = years.findLastIndex((_, i) => selection.every(item => item.periods[i]));
+    const active = previous >= 0 ? previous : latestShared >= 0 ? latestShared : years.length - 1;
+    const convert = key === "margin" ? value => value : billion;
+    const formatter = key === "margin" ? pct : billions;
+    const title = label + " by fiscal year";
+    byId("ms-peer-title").textContent = title;
+    byId("ms-peer-status").textContent = years.length
+      ? `${companyData.size} of ${Object.keys(issuers).length} issuers loaded · compare the exact period ends below`
+      : "Peer filings are temporarily unavailable.";
+    plot("ms-peer-chart", {
+      title, dates: years.map(year => year + "-06-30"), selectionLabels: years.map(year => "FY" + year),
+      series: selection.map(({name, color, periods}) => ({label: name, color, values: periods.map(period => convert(metric(period, key)))})),
+      format: formatter, active,
+      onSelect: index => {
+        select.value = years[index];
+        byId("ms-peer-table").innerHTML = table("Peer comparisons", ["Issuer", "Period end", label, "Filing"],
+          selection.map(({name, periods}) => {
+            const period = periods[index];
+            return [name, date(period?.end), formatter(convert(metric(period, key))), filingLink(period?.url, period?.form ?? "—")];
+          }));
+      }
+    });
+  }
+
+  function credit() {
+    const data = companyData.get("msft");
+    for (const [id, group, keys] of [
+      ["cash", "cash", ["cash", "capex", "fcf"]],
+      ["credit", "balance", ["liquidity", "equity", "liabilities"]]
+    ]) {
+      const records = data?.annual[group].slice(0, 6).reverse() ?? [];
+      plot(`ms-${id}-chart`, {
+        title: id === "cash" ? "Cash flow and investment" : "Balance sheet and liquidity",
+        dates: records.map(period => period.end), selectionLabels: records.map(period => period.label),
+        series: keys.map((key, index) => ({
+          label: metrics[key][0], color: palette[index], values: records.map(period => billion(metric(period, key)))
+        })),
+        onSelect: index => {
+          const period = records[index];
+          byId(`ms-${id}-table`).innerHTML = table(period.label + " figures",
+            [period.label, "Value"], keys.map(key => [metrics[key][0], billions(billion(metric(period, key)))]));
+        }
+      });
+    }
+  }
+
+  function trailing(data, key) {
+    const group = metrics[key][1];
+    const annual = metric(data?.annual[group][0], key);
+    const recent = metric(data?.quarterly[group][0], key);
+    const prior = metric(data?.quarterly[group][4], key);
+    return [annual, recent, prior].every(Number.isFinite) ? annual + recent - prior : null;
+  }
+
+  function simulation() {
+    const data = companyData.get("msft");
+    const eps = trailing(data, "eps");
+    const stockholders = metric(data?.quarterly.balance[0], "equity");
+    const commonStock = data?.quarterly.balance[0].rows.find(row => /shares authorized.*outstanding/i.test(row[1]));
+    const sharesMillions = commonStock?.[1].match(/outstanding ([\d,]+)/i)?.[1];
+    const shares = sharesMillions ? Number(sharesMillions.replaceAll(",", "")) * 1e6 : null;
+    const book = ratio(stockholders, shares);
+    const freeCash = trailing(data, "fcf");
+    const input = byId("ms-what-if");
+    const hypothetical = input.value !== "" && input.validity.valid && input.valueAsNumber > 0 ? input.valueAsNumber : null;
+    byId("ms-what-if-status").textContent = [
+      close ? `${embedded?.priceLabel || "Latest validated USD close"} · ${date(close.date)}` : "Public close unavailable or loading",
+      `Trailing diluted EPS ${money(eps)}`, `Trailing free cash flow ${billions(billion(freeCash))}`,
+      `Book value per share ${money(book)}`, input.value && hypothetical === null ? "Enter a positive USD price to the nearest cent" : ""
+    ].filter(Boolean).join(" · ");
+    const outcomes = value => [
+      money(value), multiple(ratio(value, eps)), multiple(ratio(value, book)),
+      multiple(ratio(value, ratio(freeCash, shares)))
+    ];
+    const current = outcomes(close?.close);
+    const scenario = outcomes(hypothetical);
+    byId("ms-what-if-table").innerHTML = table("Microsoft valuation at two prices",
+      ["Measure", "Latest USD close", "Your what-if price"],
+      ["Price", "Approx. trailing P/E", "Price / book", "Price / trailing free cash flow"].map((label, index) =>
+        [label, current[index], scenario[index]]));
+  }
+
+  function brief(data) {
+    byId("ms-research-date").textContent = `${data.provider} · ${date(data.date)} · archived equity research`;
+    const detail = data.financials;
+    const forecast = detail && table("Morningstar historical actuals and estimates",
+      ["Published measure", ...detail.periods], detail.rows.map(row => row.map(escape)));
+    byId("ms-research-brief").innerHTML = `
+      <p>${escape(data.outlook)}</p>
+      <p><strong>${escape(data.rating)}</strong> · analyst fair value ${escape(data.target.currency)} ${escape(data.target.value)} (dated ${date(data.target.date)}) · report reference close ${escape(data.close.currency)} ${escape(data.close.value)} (dated ${date(data.close.date)})</p>
+      <p>${filingLink(data.source, "Open the Morningstar report hosted by Bank of Singapore")}</p>
+      ${forecast ? `<details class="ms-details"><summary>Published actuals and estimates</summary><p class="nv-muted">A marks an actual and E marks an estimate in the dated analyst report. Free cash flow to the firm is the analyst’s measure.</p>${forecast}</details>` : ""}`;
+  }
+
+  function researchCarousel() {
+    const cards = [...document.querySelectorAll("[data-ms-research-card]")];
+    const previous = byId("ms-research-prev");
+    const next = byId("ms-research-next");
+    let active = 0;
+    function show(position) {
+      active = (position + cards.length) % cards.length;
+      cards.forEach((card, index) => { card.hidden = index !== active; });
+      byId("ms-research-position").textContent = `Topic ${active + 1} of ${cards.length}`;
+    }
+    previous.addEventListener("click", () => show(active - 1));
+    next.addEventListener("click", () => show(active + 1));
+    show(0);
+  }
+
+  function showLocal(data) {
+    if (data?.format !== "mih-msft-local-sources" || data.version !== 1 || data.ticker !== "MSFT US" ||
+      !Array.isArray(data.collections) || !data.collections.length || data.collections.length > 80 ||
+      data.collections.some(item => !item || typeof item.label !== "string" || typeof item.source !== "string" ||
+        !Array.isArray(item.columns) || !item.columns.length || item.columns.length > 180 ||
+        !Array.isArray(item.rows) || item.rows.length > 8000 ||
+        item.rows.some(row => !Array.isArray(row) || row.length !== item.columns.length || row.some(
+          value => value !== null && !["string", "number", "boolean"].includes(typeof value))))) {
+      throw new Error("Choose a supported Microsoft History source pack.");
+    }
+    const content = byId("ms-local-content");
+    const label = document.createElement("label");
+    const controls = document.createElement("div");
+    const description = document.createElement("p");
+    const output = document.createElement("div");
+    const chooser = document.createElement("select");
+    const search = document.createElement("input");
+    const searchLabel = document.createElement("label");
+    const pageStatus = document.createElement("span");
+    const prev = document.createElement("button");
+    const next = document.createElement("button");
+    const navigation = document.createElement("div");
+    let page = 0;
+    const perPage = 80;
+    search.type = "search";
+    searchLabel.append("Filter rows", search);
+    pageStatus.setAttribute("role", "status");
+    prev.type = next.type = "button";
+    prev.textContent = "Previous rows";
+    next.textContent = "Next rows";
+    navigation.className = "ms-local-pagination";
+    navigation.append(pageStatus, prev, next);
+    controls.className = "nv-controls";
+    description.className = "nv-muted";
+    label.append("Source", chooser);
+    controls.append(label, searchLabel);
+    content.replaceChildren(controls, description, output, navigation);
+    chooser.replaceChildren(...data.collections.map(({label: name}, index) => new Option(name, index)));
+    const show = () => {
+      const item = data.collections[Number(chooser.value)];
+      const query = search.value.trim().toLowerCase();
+      const rows = query ? item.rows.filter(row => row.some(value => String(value ?? "").toLowerCase().includes(query))) : item.rows;
+      const first = page * perPage;
+      const shown = rows.slice(first, first + perPage);
+      description.textContent = [item.source, item.note, `${item.rows.length} rows`].filter(Boolean).join(" · ");
+      output.innerHTML = table(item.label, item.columns, shown.map(row => row.map(value => escape(missing(value)))));
+      navigation.hidden = rows.length <= perPage;
+      pageStatus.textContent = `${first + 1}–${first + shown.length} of ${rows.length}`;
+      prev.disabled = page === 0;
+      next.disabled = first + shown.length >= rows.length;
+    };
+    chooser.addEventListener("change", () => { page = 0; search.value = ""; show(); });
+    search.addEventListener("input", () => { page = 0; show(); });
+    prev.addEventListener("click", () => { page--; show(); });
+    next.addEventListener("click", () => { page++; show(); });
+    show();
+    byId("ms-local-status").textContent = `${data.collections.length} source views open in this tab.`;
+    byId("ms-local-clear").hidden = false;
+  }
+
+  function closeLocal() {
+    localRead++;
+    byId("ms-local-input").value = "";
+    byId("ms-local-content").replaceChildren();
+    byId("ms-local-status").textContent = "";
+    byId("ms-local-clear").hidden = true;
+  }
+
+  byId("ms-local-input").addEventListener("change", async event => {
+    const file = event.currentTarget.files[0];
+    closeLocal();
+    const selection = localRead;
+    if (!file) return;
+    try {
+      if (file.size > 12 * 1024 * 1024) throw new Error("This source pack exceeds 12 MB.");
+      const data = JSON.parse(await file.text());
+      if (localRead === selection) showLocal(data);
+    } catch (error) {
+      if (localRead === selection) byId("ms-local-status").textContent = error instanceof SyntaxError
+        ? "The selected file is not a readable source pack." : error.message;
+    }
+  });
+  byId("ms-local-clear").addEventListener("click", () => {
+    closeLocal();
+    byId("ms-local-input").focus();
+  });
+  byId("ms-print").addEventListener("click", () => window.print());
+  for (const id of ["ms-fin-frequency", "ms-fin-type"]) byId(id).addEventListener("change", financials);
+  byId("ms-fin-period").addEventListener("change", event => {
+    const type = byId("ms-fin-type").value;
+    const frequency = byId("ms-fin-frequency").value;
+    const records = companyData.get("msft")[frequency][type];
+    const index = records.findIndex(period => period.end === event.target.value);
+    NvidiaCharts.select(byId("ms-fin-chart"), records.length - 1 - index);
+  });
+  for (const id of ["ms-market-range", "ms-market-metric"]) byId(id).addEventListener("change", market);
+  byId("ms-event-table").addEventListener("click", event => {
+    const day = event.target.closest("[data-ms-event]")?.dataset.msEvent;
+    if (!day) return;
+    byId("ms-market-metric").value = "price";
+    byId("ms-market-range").value = "240";
+    market();
+    const target = currentMarketDates.find(value => value.startsWith(day.slice(0, 7)));
+    if (target) NvidiaCharts.seek(byId("ms-market-chart"), target);
+    byId("ms-market-chart").querySelector("canvas")?.focus();
+  });
+  byId("ms-peer-metric").addEventListener("change", peers);
+  byId("ms-peer-year").addEventListener("change", event => {
+    const select = event.currentTarget;
+    NvidiaCharts.select(byId("ms-peer-chart"), select.options.length - select.selectedIndex - 1);
+  });
+  byId("ms-what-if").addEventListener("input", simulation);
+  researchCarousel();
+
+  const jump = document.querySelector(".nv-jump");
+  new ResizeObserver(() => document.body.style.setProperty("--ms-jump-height", jump.offsetHeight + "px")).observe(jump);
+  const jumpLinks = [...jump.querySelectorAll("a")];
+  function highlight() {
+    const match = jumpLinks.find(link => link.hash === location.hash) ?? jumpLinks[0];
+    jumpLinks.forEach(link => link === match ? link.setAttribute("aria-current", "location") : link.removeAttribute("aria-current"));
+  }
+  window.addEventListener("hashchange", highlight);
+  highlight();
+
+  Promise.allSettled(Object.keys(issuers).map(async symbol => {
+    try {
+      companyData.set(symbol, await load(`data/historical-statements/${symbol}.json`));
+    } finally {
+      if (symbol === "msft") {
+        financials();
+        credit();
+        simulation();
+      }
+    }
+  })).then(peers);
+
+  load("data/bos-monthly-history.json").then(data => { archive = bosArchive(data); }).catch(() => {}).finally(() => {
+    fillBosTable();
+    market();
+  });
+  const priceLoad = embedded?.price ? Promise.resolve(embedded.price) : MarketPrices.series("MSFT");
+  priceLoad.then(result => {
+    prices = monthEnd([...result.base.monthly, ...result.base.weekly, ...result.daily]);
+    close = result.quote;
+  }).catch(() => { priceError = true; }).finally(() => {
+    market();
+    simulation();
+    events();
+  });
+  events();
+  load("data/stocks-beta2-research-briefs.json").then(data => brief(data.briefs["MSFT US"])).catch(() => {
+    byId("ms-research-date").textContent = "The archived summary is temporarily unavailable. Open the Bank of Singapore archive for dated observations.";
+  });
+  if (embedded?.local) showLocal(embedded.local);
+})();

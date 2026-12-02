@@ -1,0 +1,102 @@
+body.msft-history-page {
+  --nv-ink: #17263e;
+  --nv-paper: #f5f7fc;
+  --nv-white: #fff;
+  --nv-sage: #e7eefb;
+  --nv-line: #d3deee;
+  --nv-muted: #475977;
+  --nv-green: #204da4;
+  --nv-navy: #11274c;
+  --nv-lime: #b9d1ff;
+  margin: 0;
+  color: var(--nv-ink);
+  background: var(--nv-paper);
+  font: 16px/1.55 var(--nv-sans);
+}
+.msft-history-page .nv-hero { background: #eaf0fc; border-color: var(--nv-line); }
+.msft-history-page .nv-hero h1 { font-size: clamp(4rem, 7.5vw, 7rem); }
+.msft-history-page .nv-hero h1 em { color: #2855a6; }
+.msft-history-page .nv-main :is(h1,h2,h3) > .workspace-icon { display: none; }
+.msft-history-page .nv-brand i { background: #4c7bd3; }
+.msft-history-page .nv-hero-copy > p { color: var(--nv-muted); }
+.msft-history-page .nv-primary { background: var(--nv-green); }
+.msft-history-page .nv-primary:hover { background: #163779; }
+.msft-history-page .nv-hero-image { background: #15294d; box-shadow: 0 14px 48px #14294b28; }
+.msft-history-page .nv-hero-image figcaption { color: #f1f5fd; background: linear-gradient(transparent,#0b1931e8); }
+.msft-history-page .nv-hero-foot { border-color: var(--nv-line); }
+.msft-history-page .nv-jump { background: #f8fafff5; }
+.msft-history-page .nv-jump a { color: var(--nv-muted); }
+.msft-history-page .nv-jump a:hover { background: #eaf0fc; }
+.msft-history-page .nv-jump a[aria-current] { color: #163779; border-color: #4c7bd3; }
+.msft-history-page :is(section,header)[id] { scroll-margin-top: calc(var(--hub-primary-height, 0px) + var(--ms-jump-height, 50px) + 12px); }
+.msft-history-page :is(button,select,input,a,[tabindex]):focus-visible { outline: 2px solid #3969bf; outline-offset: 3px; }
+.msft-history-page .nv-label, .msft-history-page .nv-kpis small { color: #305493; }
+.msft-history-page .nv-insights article, .msft-history-page .nv-source-grid article { border-top-color: #9db5df; }
+.msft-history-page :is(button, input[type="number"], input[type="search"]), .msft-history-page ::file-selector-button {
+  font: 650 .875rem var(--nv-sans);
+}
+.msft-history-page :is(button, input[type="number"]) { min-height: 42px; }
+.msft-history-page .nv-main button, .msft-history-page ::file-selector-button,
+.msft-history-page .nv-main :is(input[type="number"],input[type="search"],select) {
+  color: var(--nv-ink);
+  border: 1px solid #bacbe8;
+  background: #f2f6ff;
+  border-radius: 7px;
+  padding: 8px 12px;
+}
+.msft-history-page .nv-main button, .msft-history-page ::file-selector-button { cursor: pointer; }
+.msft-history-page .nv-main button:hover:not(:disabled) { border-color: #4c7bd3; }
+.msft-history-page .nv-main button:disabled { opacity: .55; cursor: default; }
+.msft-history-page input[type="file"] { max-width: min(100%, 300px); padding-block: 4px; }
+.msft-history-page .nv-controls { min-width: 0; }
+.msft-history-page .nv-controls label { min-width: 0; font-size: .85rem; }
+.msft-history-page .nv-main input[type="number"] { width: min(210px, 100%); }
+.msft-history-page .nv-chart-values { background: #edf3ff; border-color: var(--nv-line); }
+.msft-history-page .nv-table-scroll { max-height: 30rem; border-color: var(--nv-line); }
+.msft-history-page .nv-table :is(th,td) { border-color: #e1e9f6; }
+.msft-history-page .nv-table thead th { background: #eaf0fc; color: var(--nv-ink); }
+.msft-history-page .nv-table tbody tr:nth-child(even) { --nv-row-bg: #f5f8fe; }
+.msft-history-page .nv-table tbody tr:hover { --nv-row-bg: #edf3ff; }
+.msft-history-page .nv-table :is(td, th).ms-text { text-align: left; white-space: normal; min-width: 12ch; }
+.msft-history-page .nv-foot { background: #12284a; color: #eef4ff; }
+.msft-history-page .nv-main table .ms-row-title { max-width: 54ch; white-space: normal; min-width: 16ch; }
+.msft-history-page #ms-local-content .nv-controls select { width: min(100%, 38rem); }
+.msft-history-page #ms-local-content td { max-width: 50ch; white-space: normal; overflow-wrap: anywhere; }
+.ms-local-pagination { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center; color: var(--nv-muted); }
+.ms-quarter-kpis { grid-template-columns: repeat(6,minmax(0,1fr)); }
+.ms-quarter-kpis dd { font-size: clamp(1.45rem, 2.75vw, 2.85rem); }
+.ms-split { display: grid; gap: 20px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.ms-split h3, .ms-local h3 { margin: 0; }
+.ms-details, .ms-local { margin-top: 20px; }
+.ms-details > summary { width: fit-content; cursor: pointer; font-weight: 700; color: var(--nv-green); padding-block: 8px; }
+.ms-research { background: #edf3ff; }
+.ms-research-nav { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 18px; color: var(--nv-muted); }
+.ms-research article h3 { font: 500 clamp(1.65rem, 3.25vw, 2.8rem)/1.12 var(--nv-serif); margin: 0; }
+.ms-research article > p, .ms-research #ms-research-brief > p { max-width: 75ch; }
+.msft-history-page [hidden] { display: none !important; }
+@media (max-width: 1040px) {
+  .ms-quarter-kpis { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ms-quarter-kpis > div:nth-child(4) { border-left: 0; }
+  .ms-quarter-kpis > div:nth-child(n+4) { border-top: 1px solid var(--nv-line); }
+}
+@media (max-width: 760px) {
+  .msft-history-page .nv-hero h1 { font-size: clamp(3.25rem, 11vw, 5.15rem); }
+  .ms-split { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 500px) {
+  .ms-quarter-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ms-quarter-kpis > div:nth-child(n+3) { border-top: 1px solid var(--nv-line); }
+  .ms-quarter-kpis > div:nth-child(odd) { border-left: 0; }
+  .ms-quarter-kpis > div:nth-child(even) { border-left: 1px solid var(--nv-line); }
+}
+@media print {
+  body.msft-history-page { background: #fff; }
+  .msft-history-page :is(.nv-jump,.nv-skip,.nv-hero-links,.nv-controls,.ms-local,.ms-research-nav),
+  body.msft-history-page > :not(main,footer) { display: none !important; }
+  .msft-history-page .nv-shell { width: 100%; }
+  .msft-history-page .nv-section { padding-block: 18px; }
+  .msft-history-page .nv-table-scroll { max-height: none; overflow: visible; }
+  .msft-history-page .nv-hero-grid, .ms-split { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .msft-history-page .nv-hero h1 { font-size: 40pt; }
+  .msft-history-page .nv-section-head, .msft-history-page .nv-chart { break-inside: avoid; }
+}
