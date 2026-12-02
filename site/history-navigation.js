@@ -13,7 +13,8 @@ const groups=[
   ['ust-selection','UST selection desk','treasury','v4.html#ust'],
   ['yield','Yield history','yield'],
   ['curves','Historical curves','curves'],
-  ['fx','FX history','fx']
+  ['fx','FX history','fx'],
+  ['usd-sgd','USD/SGD &amp; Singapore reserves','fx','usd-sgd-history.html']
  ]},
  {id:'shares',label:'Shares',icon:'shares',items:[
   ['stocks-beta','Stocks BETA','shares','stocks-beta.html'],

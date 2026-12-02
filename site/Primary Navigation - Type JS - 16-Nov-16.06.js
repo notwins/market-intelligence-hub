@@ -115,7 +115,7 @@
     [xauCoupon[1], 'xau']
   ]);
   const watchlist = ['Bonds & shares watchlist', 'v4.html#watchlist'];
-  const crossMarketRoute = /^cross-market-history(?:-beta2)?\.html(?:#|$)/;
+  const historicalRoute = /^(?:cross-market-history(?:-beta2)?|usd-sgd-history)\.html(?:#|$)/;
   const newsLinks = [
     ['Daily briefing', 'v4.html#overview'],
     ['US earnings', 'v4.html#earnings'],
@@ -148,6 +148,7 @@
     ['Tools', [...toolShortcuts, xauCoupon, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
     ['Historical charts', [
       ['Cross-market history', 'cross-market-history.html'], ['Cross-Market History Beta 2', 'cross-market-history-beta2.html'],
+      ['USD/SGD & Singapore reserves', 'usd-sgd-history.html'],
       ['Gold charts', 'tools/gold-charts.html'],
       ['SI pricing data', 'v4.html#history/si'], ['SI 2 data', 'si-beta2.html#si-library'],
       ['Yield history', 'v4.html#history/yield'], ['Historical curves', 'v4.html#history/curves'],
@@ -266,7 +267,7 @@
     [/^(?:stocks-beta[23]?\.html|bos-monthly\.html|si-beta2\.html|nvda-history\.html|desk\.html#(?:stock-moves|main-company-cards)|v4\.html#history\/(?:shares|si|spx|beta[24]-shares))/, 'green'],
     [/^(?:bonds-beta\.html|bond-cashflow\.html|desk\.html#(?:market-bonds|yield-curves)|v4\.html#(?:credit|ust|history\/(?:yield|curves)))/, 'maroon'],
     [/^(?:fred\/|(?:historical-fred|fred-[123]|fred-feed)\.html)/, 'purple'],
-    [crossMarketRoute, 'rose'],
+    [historicalRoute, 'rose'],
     [/^(?:desk\.html#full-history|v4\.html#history$)/, 'rose'],
     [/^(?:v4\.html#(?:overview|earnings|policy|calls|hourly|headlines|reports|research)|market-understanding\/|archive\.html|research-editions\.html)/, 'orange'],
     [/^(?:v4\.html#(?:master|tools|watchlist|history\/fx)|desk\.html#market-rates|saved-securities\.html)/, 'blue']
@@ -386,6 +387,7 @@
     "tools/gold-charts.html": "gold",
     "cross-market-history.html": "cross",
     "cross-market-history-beta2.html": "exchange",
+    "usd-sgd-history.html": "fx",
     "site-map.html": "map",
     "blueprint.html": "blueprint",
     "v4.html#home": "home",
@@ -425,7 +427,7 @@
     [/^(?:fred\/|historical-fred\.html|fred-[123]\.html|fred-feed\.html)|^v4\.html#policy/, 'fred'],
     [/^(?:bonds-beta|bond-cashflow)\.html|^desk\.html#market-bonds|^v4\.html#(?:credit|ust|history\/(?:yield|curves))/, 'bonds'],
     [/^(?:stocks-beta[23]?|nvda-history|si-beta2)\.html|^v4\.html#history\/(?:si|shares|spx|beta[24]-shares)/, 'shares'],
-    [/^cross-market-history|^desk\.html#full-history|^v4\.html#history/, 'history'],
+    [/^cross-market-history|^usd-sgd-history|^desk\.html#full-history|^v4\.html#history/, 'history'],
     [/^desk\.html$/, 'home']
   ];
   const artFor = (href, fallback = 'chart') => destinationArt[href] ?? routeArtwork.find(([pattern]) => pattern.test(href))?.[1] ?? fallback;
@@ -1059,7 +1061,7 @@
       : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
       : ['bonds-beta.html','bond-cashflow.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'Bonds BETA'
-      : /#master(?:\/|$)/.test(location.hash) ? 'Master Pivot' : /#history(?:\/|$)/.test(location.hash) || crossMarketRoute.test(relative) ? 'Historical charts'
+      : /#master(?:\/|$)/.test(location.hash) ? 'Master Pivot' : /#history(?:\/|$)/.test(location.hash) || historicalRoute.test(relative) ? 'Historical charts'
       : onWorkspace && (route === '#hourly' || newsLinks.some(([, href]) => href === 'v4.html' + route)) ? 'News'
       : deskMode === 'markets' ? 'Markets' : deskMode === 'full-history' ? 'Historical charts' : onDesk || relative === '' ? 'Home' : '';
     if (onWorkspace && workspaceToolbar) workspaceToolbar.dataset.navTone = toneFor(relative + route, 'blue');

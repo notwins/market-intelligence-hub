@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "reports": [
+    {
+      "year": 2026,
+      "mas": {"pnl": 20.0, "translation": -16.4, "report": "https://www.mas.gov.sg/publications/annual-report/2026/annual-report-2025-2026", "evidence": "https://www.mas.gov.sg/news/speeches/2026/md-remarks-for-mas-ar-2025-2026/"},
+      "gic": {"usd20": 5.6, "real20": 3.4, "report": "https://www.gic.com.sg/newsroom/reports/report-on-the-management-of-the-governments-portfolio-for-the-year-2025-26/"},
+      "temasek": {"sgd1": 10.5, "usd1": 14.8, "basis": "Mark-to-market basis", "report": "https://www.temasekreview.com.sg/performance-and-portfolio.html"}
+    },
+    {
+      "year": 2025,
+      "mas": {"pnl": 19.7, "translation": -3.4, "report": "https://www.mas.gov.sg/publications/annual-report/2025/annual-report-2024-2025", "evidence": "https://www.bis.org/speeches/20250805-remarks-mas-annual-report-20242025"},
+      "gic": {"usd20": 5.7, "real20": 3.8, "report": "https://www.gic.com.sg/newsroom/reports/report-on-the-management-of-the-governments-portfolio-for-the-year-2024-25/"},
+      "temasek": {"sgd1": 11.8, "usd1": 12.4, "basis": "As originally reported", "report": "https://www.temasek.com.sg/en/news-and-resources/news-room/news/2025/temasek-net-portfolio-value-grows-to-record-high-of-434-billion"}
+    },
+    {
+      "year": 2024,
+      "mas": {"pnl": 3.8, "translation": 1.7, "report": "https://www.mas.gov.sg/-/media/mas-media-library/publications/annual-report/2025/mas-financial-statements-2024_2025.pdf#page=11", "evidence": "https://www.bis.org/speeches/20240723-remarks-mas-annual-report-20232024"},
+      "gic": {"usd20": 5.8, "real20": 3.9, "report": "https://www.gic.com.sg/newsroom/reports/report-on-the-management-of-the-governments-portfolio-for-the-year-2023-24/"},
+      "temasek": {"sgd1": 1.60, "usd1": 0.17, "basis": "As originally reported", "report": "https://www.temasek.com.sg/en/news-and-resources/news-room/news/2024/temasek-review-2024-389-billion-net-portfolio-value"}
+    },
+    {
+      "year": 2023,
+      "mas": {"pnl": -30.8, "translation": null, "translationNote": "Negative", "report": "https://www.mas.gov.sg/-/media/mas-media-library/publications/annual-report/2023/mas-financial-statement-2022_2023.pdf#page=3"},
+      "gic": {"usd20": 6.9, "real20": 4.6, "report": "https://www.gic.com.sg/newsroom/reports/report-on-the-management-of-the-governments-portfolio-for-the-year-2022-2023/"},
+      "temasek": {"sgd1": -5.07, "usd1": -3.37, "basis": "As originally reported", "report": "https://www.temasek.com.sg/en/news-and-resources/news-room/news/2023/temasek-review-2023-our-compass-in-a-complex-world"}
+    },
+    {
+      "year": 2022,
+      "mas": {"pnl": -7.4, "translation": -8.7, "report": "https://www.bis.org/speeches/20220719-remarks-mas-annual-report-20212022", "evidence": "https://www.mof.gov.sg/news-resources/newsroom/impact-of-monetary-authority-of-singapore-s-7-4-billion-loss-on-government-budget/"},
+      "gic": {"usd20": 7.0, "real20": 4.2, "report": "https://www.gic.com.sg/newsroom/reports/report-on-the-management-of-the-governments-portfolio-for-the-year-2021-2022/"},
+      "temasek": {"sgd1": 5.81, "usd1": 5.07, "basis": "As originally reported", "report": "https://www.temasek.com.sg/en/news-and-resources/news-room/news/2022/temasek-review-2022-so-every-generation-prospers"}
+    }
+  ]
+}
