@@ -375,7 +375,7 @@
   }
 
   async function start() {
-    const response = await fetch("data/amzn-history.json?v=2");
+    const response = await fetch("data/amzn-history.json?v=3");
     if (!response.ok) throw new Error(`History request returned ${response.status}`);
     const data = await response.json();
     if (!chart || data.schema !== 1) throw new Error("Invalid Amazon history snapshot");

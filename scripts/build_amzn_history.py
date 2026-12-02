@@ -56,10 +56,11 @@ PEER_LISTINGS = {
     "MSFT": ("NASDAQ common stock", "FY2027 Q1", "Azure and enterprise cloud"),
     "BABA": ("NYSE ADS, representing eight ordinary shares", "FY2027 Q2", "Cloud and online marketplaces"),
 }
-# Alibaba’s 26 November Form 6-K, Exhibit 99.1. Figures use the issuer’s USD
-# translations for the quarter and quarter-end balance sheet. Ratios use RMB.
+# Alibaba’s September-quarter Form 6-K, Exhibit 99.1. Figures use the issuer’s
+# USD translations. Debt sums the five borrowings and notes on pages 32–33.
 BABA_USD_MILLIONS = {"revenue": 40498, "opIncome": 4343, "netIncome": 9626, "ocf": 2340,
-                     "capex": 7529, "cash": 28659, "assets": 318754, "equity": 183619, "debt": None}
+                     "capex": 7529, "cash": 28659, "assets": 318754, "equity": 183619,
+                     "debt": 3468 + 9880 + 17089 + 8099 + 1319}
 NOTES_TERM_SHEET = "https://www.sec.gov/Archives/edgar/data/1018724/000110465926106322/tm2624614d4_fwp.htm"
 
 
