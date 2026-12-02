@@ -161,7 +161,7 @@
       ['Fred-2 · Response Matrix', 'fred-2.html'], ['Fred-3 · Transmission Desk', 'fred-3.html'],
       ['V1 Market Desk', 'fred/market-desk.html'], ['V2 Risk Observatory', 'fred/risk-observatory.html'],
       ['V3 Signal Review', 'fred/signal-review.html'], ['V4 Cross-Market Replay', 'fred/cross-market-replay.html'],
-      ['Raw FRED data & citations', 'fred/data.html']
+      ['Raw FRED data & citations', 'fred/data.html'], ['SG-STATS', 'sg-stats/']
     ], 'purple', 'fred'],
     ['Site', [['Site map', 'site-map.html'], ['External sources', 'external-sources.html'], ['Site tags', 'tag-map.html']], 'blue', 'map']
   ];
