@@ -30,6 +30,7 @@ const page = {
   view: 'charts',
   metric: 'source',
   years: DEFAULT_BASELINE,
+  pointDate: null,
   analysis: null,
   renderLibrary: null,
   loadRisk: null,
@@ -113,7 +114,8 @@ function seriesHref(id, range = null, years = null, pointDate = null) {
 }
 
 function updateURL(series, range) {
-  const url = seriesHref(series.id, range, page.metric === 'sd' ? page.years : null);
+  const url = seriesHref(series.id, range, page.metric === 'sd' ? page.years : null,
+    page.metric === 'sd' ? page.pointDate : null);
   if (url !== location.href) history.pushState(null, '', url);
 }
 
@@ -236,6 +238,7 @@ function setRange(range, updateHistory) {
   const {series, rows} = page;
   page.range = range;
   page.visible = observationsInRange(rows, range);
+  if (page.pointDate && (page.pointDate < range.start || page.pointDate > range.end)) page.pointDate = null;
   page.tablePage = 0;
   $('range-start').value = range.start;
   $('range-end').value = range.end;
@@ -274,6 +277,12 @@ function setRange(range, updateHistory) {
   text('table-count', formatCount(page.visible.length) + (page.visible.length === 1 ? ' record' : ' records'));
   if ($('observations').open && page.visible.length) renderTable();
   if (updateHistory) updateURL(series, range);
+  if (page.pointDate) {
+    const token = page.token, pointDate = page.pointDate;
+    requestAnimationFrame(() => {
+      if (token === page.token && page.view === 'series' && page.pointDate === pointDate) chart.inspectDate(pointDate);
+    });
+  }
 }
 
 function renderChart(series, range, hasSource) {
@@ -300,7 +309,7 @@ function renderChart(series, range, hasSource) {
   const rows = observationsInRange(page.analysis.rows, range);
   const unit = riskUnit(series);
   const last = rows.findLast(row => row.value !== null);
-  const focal = last || rows.findLast(row => row.raw !== null);
+  const focal = rows.find(row => row.date === page.pointDate) || last || rows.findLast(row => row.raw !== null);
   const score = focal?.z ?? null;
   text('sd-score', score === null ? 'SD unavailable' : formatScore(score));
   text('sd-period', focal ? formatPeriod(focal.period, series.frequency) : '');
@@ -318,6 +327,7 @@ async function selectSeries(series, {range = null, updateHistory = false, focus 
   const token = ++page.token;
   const nextRange = range || rangeForPreset(series, 'all');
   page.series = series;
+  page.pointDate = validRange(pointDate, pointDate) ? pointDate : null;
   page.analysis = null;
   page.rows = [];
   page.visible = [];
@@ -355,9 +365,6 @@ async function selectSeries(series, {range = null, updateHistory = false, focus 
     if (!Array.isArray(bundle[series.id])) throw new Error('Series is absent from observation file');
     page.rows = readObservations(bundle[series.id]);
     setRange(nextRange, false);
-    if (pointDate) requestAnimationFrame(() => {
-      if (token === page.token && page.view === 'series') chart.inspectDate(pointDate);
-    });
   } catch {
     if (token !== page.token) return;
     page.bundles.delete(series.file);
