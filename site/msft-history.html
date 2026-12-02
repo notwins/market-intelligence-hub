@@ -10,12 +10,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261130.gldbeta3">
   <link rel="stylesheet" href="nvda-history.css?v=20261201.scroll">
-  <link rel="stylesheet" href="msft-history.css?v=1">
+  <link rel="stylesheet" href="msft-history.css?v=2">
   <link rel="stylesheet" href="legal-footer.css">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.msft"></script>
   <script defer src="nvda-history-charts.js?v=12"></script>
   <script defer src="share-prices.js?v=20261128.event-moves" data-price-render-only></script>
-  <script defer src="msft-history.js?v=1"></script>
+  <script defer src="msft-history.js?v=2"></script>
 </head>
 <body class="msft-history-page">
   <a class="nv-skip" href="#main">Skip to Microsoft history</a>
@@ -46,9 +46,9 @@
       <dl class="nv-kpis ms-quarter-kpis">
         <div><dt>Revenue</dt><dd>$92.28B</dd><small>+19% year over year</small></div>
         <div><dt>Microsoft Cloud</dt><dd>$63.9B</dd><small>+30% year over year</small></div>
-        <div><dt>Operating income</dt><dd>$45.92B</dd><small>49.8% operating margin</small></div>
+        <div><dt>Operating income</dt><dd>$45.92B</dd><small>49.8% derived operating margin</small></div>
         <div><dt>Diluted GAAP EPS</dt><dd>$4.92</dd><small>+32% year over year</small></div>
-        <div><dt>Free cash flow</dt><dd>$18.63B</dd><small>Operating cash less cash capex</small></div>
+        <div><dt>Free cash flow</dt><dd>$18.63B</dd><small>Derived · operating cash less cash capex</small></div>
         <div><dt>Total assets</dt><dd>$779.40B</dd><small>$470.51B stockholders’ equity</small></div>
       </dl>
       <div class="nv-insights">
@@ -89,12 +89,13 @@
       </article>
     </section>
     <section class="nv-section nv-shell" id="peers">
-      <div class="nv-section-head"><div><p class="nv-label">Cloud and AI platforms</p><h2>Peer financials</h2></div><p>Compare Microsoft with Amazon, Alphabet, Meta, and Oracle. Each issuer retains its own fiscal period end. Consolidated figures include activities outside cloud and AI.</p></div>
+      <div class="nv-section-head"><div><p class="nv-label">Cloud and AI platforms</p><h2>Peer financials</h2></div><p>Compare issuer-wide USD figures, ranked by the selected measure. Fiscal year ends differ. Operating margin is operating income divided by revenue.</p></div>
       <article class="nv-panel">
         <div class="nv-panel-head"><div><h3 id="ms-peer-title">Revenue by fiscal year</h3><p id="ms-peer-status" class="nv-muted" role="status">Loading peer filing data…</p></div>
           <div class="nv-controls"><label>Measure<select id="ms-peer-metric"><option value="revenue">Revenue</option><option value="margin">Operating margin</option><option value="cash">Operating cash flow</option><option value="assets">Total assets</option></select></label><label>Fiscal year<select id="ms-peer-year" disabled></select></label></div>
         </div>
         <div class="nv-chart" id="ms-peer-chart"></div><div id="ms-peer-table"></div>
+        <details class="ms-details"><summary>Why these peers are included</summary><div id="ms-peer-universe"></div></details>
       </article>
     </section>
     <section class="nv-section nv-shell" id="credit">
@@ -132,10 +133,14 @@
     <section class="nv-section nv-shell" id="sources">
       <div class="nv-section-head"><div><p class="nv-label">Data &amp; methodology</p><h2>Sources and methodology</h2></div><p>Coverage follows the actual source dates. Values absent from a filing or source series appear as a dash.</p></div>
       <div class="nv-source-grid">
-        <article><h3>Filings and periods</h3><p>Company filings from December 2016 through September 2026. Financial tables retain original labels, source dates, and period notes. Some quarterly rows are reconciled or partial.</p><p><a href="filings.html">Hub filing directory</a> · <a href="https://www.sec.gov/edgar/browse/?CIK=789019&amp;owner=exclude">Microsoft on EDGAR</a></p></article>
-        <article><h3>Market price and BOS</h3><p>Closing-price charts show the last available observation each month. Price changes exclude dividend reinvestment. BOS observations use their own source prices, report dates, and forecast horizon.</p><p><a href="v4.html#history/shares">Hub share-price archive</a> · <a href="bos-monthly.html">BOS monthly archive</a></p></article>
-        <article><h3>Trailing multiples</h3><p>Trailing diluted EPS and free cash flow use the last fiscal year plus the latest quarter less the prior-year quarter. The EPS bridge is approximate because weighted share counts can change. P/B and price to cash flow use the latest filed shares outstanding.</p></article>
+        <article><h3>Filings and periods</h3><p>SEC filings supply the reported statements. The FY2027 Q1 release corroborates the overview and supplies the cloud metrics. See the 10-Q, Part I, Item 1, for the income statement, balance sheet, and cash flows. The FY2026 10-K, Item 8, supplies the annual financial statements.</p><p><a href="https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm">Q1 FY2027 10-Q</a> · <a href="https://www.microsoft.com/investor/reports/ar26/">FY2026 annual report</a> · <a href="filings.html">Hub filing directory</a></p></article>
+        <article><h3>Market price and BOS</h3><p>The closing-price chart uses the last available observation each month and excludes dividend reinvestment. BOS monthly quotes, analyst fair value, and public daily closes have separate dates. The BOS forward earnings horizon is unspecified. The displayed forward P/E is reconstructed from the archive’s price and implied EPS.</p><p><a href="v4.html#history/shares">Hub share-price archive</a> · <a href="bos-monthly.html">BOS monthly archive</a></p></article>
+        <article><h3>Trailing multiples</h3><p>Trailing EPS sums four reported quarterly diluted GAAP EPS figures. Quarterly EPS uses the weighted share count for each period. Trailing free cash flow sums four standalone quarters after cash capex. P/B and price to free cash flow use the latest filed shares outstanding.</p><p><a href="https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast">FY2026 Q4 release, income and cash-flow statements</a></p></article>
       </div>
+      <details class="ms-details"><summary>Source differences and cross-checks</summary>
+        <p>Microsoft’s FY2027 Q1 release reports 48% growth on its recast Azure measure. The October Morningstar note quotes 45% for the reported quarter and about 50% in its discussion of next-quarter guidance. The difference between the two reported-quarter figures remains unresolved.</p>
+        <p>Morningstar’s quarterly statement exports corroborate the latest reported headline figures. Its analyst report’s free cash flow to the firm has a separate definition. The BOS monthly archive and Morningstar report also use different price dates.</p>
+      </details>
     </section>
   </main>
   <footer class="nv-foot"><div class="nv-shell"><span>Market Intelligence Hub · Microsoft History</span><a href="#overview">Back to overview</a></div></footer>

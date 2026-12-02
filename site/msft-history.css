@@ -90,13 +90,43 @@ body.msft-history-page {
   .ms-quarter-kpis > div:nth-child(even) { border-left: 1px solid var(--nv-line); }
 }
 @media print {
-  body.msft-history-page { background: #fff; }
+  @page { size: A4; margin: 12mm; }
+  body.msft-history-page { background: #fff; font-size: 9pt; line-height: 1.4; print-color-adjust: exact; }
   .msft-history-page :is(.nv-jump,.nv-skip,.nv-hero-links,.nv-controls,.ms-local,.ms-research-nav),
-  body.msft-history-page > :not(main,footer) { display: none !important; }
+  body.msft-history-page > :not(main,footer),
+  .msft-history-page details:not([open]),
+  .msft-history-page .nv-table button { display: none !important; }
+  .msft-history-page .nv-main { --nv-section-padding: 0px; }
+  .msft-history-page .nv-hero { break-inside: avoid; background: #eef3fc; padding-inline: 12px; }
+  .msft-history-page .nv-hero-grid { padding: 8px 0 16px; }
+  .msft-history-page .nv-hero-copy > p { font-size: 11pt; margin: 12px 0; }
   .msft-history-page .nv-shell { width: 100%; }
-  .msft-history-page .nv-section { padding-block: 18px; }
-  .msft-history-page .nv-table-scroll { max-height: none; overflow: visible; }
+  .msft-history-page .nv-section { padding-block: 12px; }
+  .msft-history-page :is(#financials,#market,#peers,#credit,#bos-research) { break-before: page; }
+  .msft-history-page .nv-section-head { display: block; margin-bottom: 10px; }
+  .msft-history-page .nv-section-head h2 { font-size: 22pt; }
+  .msft-history-page .nv-section-head p { max-width: none; }
+  .msft-history-page .nv-kpis > div { padding: 9px 7px; }
+  .msft-history-page .nv-kpis dt, .msft-history-page .nv-kpis small { font-size: 8pt; }
+  .msft-history-page .nv-kpis dd { font-size: 17pt; }
+  .msft-history-page .nv-panel { padding: 10px; }
+  .msft-history-page :is(.nv-insights,.nv-source-grid) { gap: 12px; margin-top: 12px; }
+  .msft-history-page :is(.nv-insights,.nv-source-grid) p { font-size: 9pt; }
+  .msft-history-page .nv-table-scroll { max-height: none; overflow: visible; margin-top: 7px; }
+  .msft-history-page .nv-table { width: 100%; font-size: 8pt; white-space: normal; }
+  .msft-history-page .nv-table :is(th,td) { position: static; padding: 4px 5px; overflow-wrap: anywhere; }
+  .msft-history-page .nv-table thead { display: table-header-group; }
+  .msft-history-page .nv-table tr { break-inside: avoid; }
+  .msft-history-page #ms-event-table .nv-table tr > :last-child { display: none; }
   .msft-history-page .nv-hero-grid, .ms-split { grid-template-columns: 1fr 1fr; gap: 12px; }
   .msft-history-page .nv-hero h1 { font-size: 40pt; }
-  .msft-history-page .nv-section-head, .msft-history-page .nv-chart { break-inside: avoid; }
+  .msft-history-page .nv-chart { min-height: 0; margin-top: 5px; }
+  .msft-history-page .nv-chart canvas { height: 205px; }
+  .msft-history-page .nv-chart-small canvas { height: 140px; }
+  .msft-history-page .nv-chart-values { font-size: 8pt; padding: 6px; gap: 2px 7px; }
+  .msft-history-page .nv-chart > img { display: block; width: 100%; }
+  .msft-history-page .nv-chart:has(> img) canvas { display: none; }
+  .msft-history-page :is(.nv-section-head,.nv-chart,.ms-split,#valuation,.nv-source-grid) { break-inside: avoid; }
+  .msft-history-page .ms-details > summary { font-size: 9pt; padding-block: 4px; break-after: avoid; }
+  .msft-history-page .ms-details { margin-top: 10px; }
 }
