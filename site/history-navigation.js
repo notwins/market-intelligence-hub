@@ -24,6 +24,7 @@ const groups=[
   ['msft-history','Microsoft History','shares','msft-history.html'],
   ['alphabet-history','Alphabet Historical','filing','alphabet-history.html'],
   ['baba-history','Alibaba Historical','shares','baba-history.html'],
+  ['tsmc-history','TSMC in History','chip','tsmc-history.html'],
   ['amzn-history','Amazon Historical','shares','amzn-history.html'],
   ['shares','Share prices','ticker'],
   ['si','SI pricing','pricing'],
