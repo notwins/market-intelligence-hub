@@ -50,11 +50,11 @@ class VisitorNavigation(unittest.TestCase):
 
     def test_advanced_operators_are_inside_disclosure(self):
         html = (SITE / 'search.html').read_text(encoding='utf-8')
-        start = html.index('<details class="advanced">')
+        start = html.index('<details id="search-rules"')
         toolbar = html.index('<div class="insert-toolbar"')
         self.assertLess(start, toolbar)
         self.assertLess(toolbar, html.index('</details>', start))
-        for token in ('AND', 'OR', 'text:', 'tag:', '(', ')'):
+        for token in ('AND', 'OR', 'NOT', 'text:', 'tag:', '(', ')'):
             self.assertIn('data-insert="' + token + '"', html)
 
 if __name__ == '__main__':

@@ -13,13 +13,19 @@ const groups=[
   ['ust-selection','UST selection desk','treasury','v4.html#ust'],
   ['yield','Yield history','yield'],
   ['curves','Historical curves','curves'],
-  ['fx','FX history','fx']
+  ['fx','FX history','fx'],
+  ['usd-sgd','USD/SGD &amp; Singapore reserves','fx','usd-sgd-history.html']
  ]},
  {id:'shares',label:'Shares',icon:'shares',items:[
   ['stocks-beta','Stocks BETA','shares','stocks-beta.html'],
   ['stocks-beta2','Stocks BETA 2','compare','stocks-beta2.html'],
   ['stocks-beta3','Shares Beta 3 · 10-K filings','filing','stocks-beta3.html'],
   ['nvda-history','NVIDIA Historical','chip','nvda-history.html'],
+  ['msft-history','Microsoft History','shares','msft-history.html'],
+  ['alphabet-history','Alphabet Historical','filing','alphabet-history.html'],
+  ['baba-history','Alibaba Historical','shares','baba-history.html'],
+  ['tsmc-history','TSMC in History','chip','tsmc-history.html'],
+  ['amzn-history','Amazon Historical','shares','amzn-history.html'],
   ['shares','Share prices','ticker'],
   ['si','SI pricing','pricing'],
   ['beta2-shares','Event studies','event'],

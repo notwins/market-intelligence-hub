@@ -1,0 +1,2281 @@
+{
+  "schema": 1,
+  "id": "20261202T180014SGT",
+  "checkedAt": "2026-12-02T18:00:14+08:00",
+  "sources": {
+    "hub": "3d0cb3ae7493a3c192413062d4a92e4781e2d828",
+    "content": "4940464790f6e0e92a6cf93487772a98530da621"
+  },
+  "baseline": "20261201T060355SGT",
+  "rollbackCommit": null,
+  "comparison": "Previous sweep snapshot",
+  "checked": 445,
+  "sections": [
+    {
+      "section": "Research",
+      "subsection": "Independent reports",
+      "checked": 67,
+      "changed": 13,
+      "tags": 13,
+      "colour": 13,
+      "logos": 6
+    },
+    {
+      "section": "Research",
+      "subsection": "Market Understanding",
+      "checked": 2,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Research archive",
+      "checked": 60,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Calls",
+      "checked": 3,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "checked": 313,
+      "changed": 30,
+      "tags": 30,
+      "colour": 28,
+      "logos": 6
+    }
+  ],
+  "changes": [
+    {
+      "key": "content:bond-credit-full-2026-12-01",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Bonds & Credit · Global Markets & Credit Research · 1 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-01/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.fixed_income_bonds",
+          "geo.global_cross_border",
+          "geo.india",
+          "macro.money_supply_liquidity",
+          "macro.treasury_yields_rates"
+        ],
+        "colour": {
+          "tag": "asset.fixed_income_bonds",
+          "light": "#166534",
+          "dark": "#86EFAC",
+          "chips": {
+            "asset.fixed_income_bonds": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "geo.global_cross_border": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "geo.india": {
+              "text": "#9A3412",
+              "background": "#FFF7ED",
+              "dark_text": "#FDBA74",
+              "dark_background": "#431407"
+            },
+            "macro.money_supply_liquidity": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:bond-credit-full-2026-12-02",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Bonds & Credit · Global Markets & Credit Research · 2 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-02/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.fixed_income_bonds",
+          "geo.global_cross_border",
+          "macro.delinquencies_arrears",
+          "macro.treasury_yields_rates"
+        ],
+        "colour": {
+          "tag": "asset.fixed_income_bonds",
+          "light": "#166534",
+          "dark": "#86EFAC",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.fixed_income_bonds": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "geo.global_cross_border": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "macro.delinquencies_arrears": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:central-banks-policy-full-2026-12-01",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Central Banks, Rates, FX & US Administration · 1 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-01/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.foreign_exchange",
+          "geo.united_states",
+          "institution.federal_reserve",
+          "macro.money_supply_liquidity",
+          "macro.treasury_yields_rates",
+          "person.kazuo_ueda",
+          "sector.financials_banking"
+        ],
+        "colour": {
+          "tag": "institution.federal_reserve",
+          "light": "#4338CA",
+          "dark": "#A5B4FC",
+          "chips": {
+            "institution.federal_reserve": {
+              "text": "#4338CA",
+              "background": "#EEF2FF",
+              "dark_text": "#A5B4FC",
+              "dark_background": "#1E1B4B"
+            },
+            "macro.money_supply_liquidity": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "person.kazuo_ueda": {
+              "text": "#9D174D",
+              "background": "#FFF1F2",
+              "dark_text": "#FDA4AF",
+              "dark_background": "#4C0519"
+            },
+            "sector.financials_banking": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:central-banks-policy-full-2026-12-02",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Central Banks, Rates, FX & US Administration · 2 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-02/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.foreign_exchange",
+          "asset.usd_jpy",
+          "event.tariffs_trade_restrictions",
+          "geo.united_states",
+          "institution.federal_reserve",
+          "macro.treasury_yields_rates",
+          "sector.financials_banking"
+        ],
+        "colour": {
+          "tag": "institution.federal_reserve",
+          "light": "#4338CA",
+          "dark": "#A5B4FC",
+          "chips": {
+            "asset.usd_jpy": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "event.tariffs_trade_restrictions": {
+              "text": "#9A3412",
+              "background": "#FFF7ED",
+              "dark_text": "#FDBA74",
+              "dark_background": "#431407"
+            },
+            "institution.federal_reserve": {
+              "text": "#4338CA",
+              "background": "#EEF2FF",
+              "dark_text": "#A5B4FC",
+              "dark_background": "#1E1B4B"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "sector.financials_banking": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:standalone-berkshire-buffett-succession-2026-12-02",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Why Buffett split Berkshire’s top job in two",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-berkshire-buffett-succession-2026-12-02/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.equities_shares",
+          "geo.united_states",
+          "sector.agriculture_food",
+          "ticker.berkshire_hathaway_brk",
+          "ticker.entity.brk-b"
+        ],
+        "colour": {
+          "tag": "ticker.berkshire_hathaway_brk",
+          "light": "#1E40AF",
+          "dark": "#BFDBFE",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            },
+            "sector.agriculture_food": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "ticker.berkshire_hathaway_brk": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": [
+          "BRK-B"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-company-filings-2026-12-02",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Company filings for the Top 110 and NVIDIA peers",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-company-filings-2026-12-02/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "institution.sec",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "institution.sec",
+          "light": "#1E40AF",
+          "dark": "#BFDBFE",
+          "chips": {
+            "institution.sec": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-hdb-bond-prospectus-2026-12-01",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "HDB Bond Prospectus Research Dashboard",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-hdb-bond-prospectus-2026-12-01/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.fixed_income_bonds",
+          "asset.investment_grade_credit",
+          "geo.singapore",
+          "macro.debt_issuance_supply",
+          "sector.property_real_estate"
+        ],
+        "colour": {
+          "tag": "asset.fixed_income_bonds",
+          "light": "#166534",
+          "dark": "#86EFAC",
+          "chips": {
+            "asset.fixed_income_bonds": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "asset.investment_grade_credit": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "macro.debt_issuance_supply": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            },
+            "sector.property_real_estate": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:standalone-hdb-bond-prospectus-2026-12-02",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "HDB Bond Prospectus Research Dashboard · Interactive edition",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-hdb-bond-prospectus-2026-12-02/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.fixed_income_bonds",
+          "asset.investment_grade_credit",
+          "geo.singapore",
+          "macro.debt_issuance_supply",
+          "sector.property_real_estate"
+        ],
+        "colour": {
+          "tag": "asset.fixed_income_bonds",
+          "light": "#166534",
+          "dark": "#86EFAC",
+          "chips": {
+            "asset.fixed_income_bonds": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "asset.investment_grade_credit": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "macro.debt_issuance_supply": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            },
+            "sector.property_real_estate": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-accumulator-pre-start-knock-out-2026-12-01",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVDA accumulator | Knock-out before the start date",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-accumulator-pre-start-knock-out-2026-12-01/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.equities_shares",
+          "asset.options_derivatives",
+          "geo.singapore",
+          "geo.united_states",
+          "sector.semiconductors",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda",
+          "ticker.ocbc_o39"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            },
+            "sector.semiconductors": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "ticker.ocbc_o39": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            }
+          }
+        },
+        "logos": [
+          "NVDA",
+          "O39.SI"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-ram-memory-shortage-2026-12-02",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Why RAM got expensive",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-ram-memory-shortage-2026-12-02/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "company.000660_ks",
+          "company.005930_ks",
+          "event.supply_chain_disruption",
+          "geo.singapore",
+          "geo.south_korea",
+          "geo.taiwan",
+          "geo.united_states",
+          "macro.corporate_earnings_metrics",
+          "sector.artificial_intelligence",
+          "sector.semiconductors",
+          "ticker.micron_mu",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "sector.semiconductors",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "company.000660_ks": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "company.005930_ks": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "event.supply_chain_disruption": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "geo.south_korea": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "geo.taiwan": {
+              "text": "#9D174D",
+              "background": "#FFF1F2",
+              "dark_text": "#FDA4AF",
+              "dark_background": "#4C0519"
+            },
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            },
+            "macro.corporate_earnings_metrics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "sector.artificial_intelligence": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "sector.semiconductors": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "ticker.micron_mu": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "MU",
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-wang-fuk-court-fire-2026-12-02",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "The Wang Fuk Court fire and the warnings that went unanswered",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-wang-fuk-court-fire-2026-12-02/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.hong_kong",
+          "sector.infrastructure_construction",
+          "sector.property_real_estate"
+        ],
+        "colour": {
+          "tag": "geo.hong_kong",
+          "light": "#B91C1C",
+          "dark": "#FCA5A5",
+          "chips": {
+            "geo.hong_kong": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "sector.infrastructure_construction": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "sector.property_real_estate": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:us-earnings-full-2026-12-01",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "US Earnings · Recovery, retail demand & funding pressure · 1 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-12-01/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "company.adbe",
+          "geo.united_states",
+          "macro.corporate_earnings_metrics",
+          "sector.retail_e_commerce",
+          "sector.semiconductors",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "macro.corporate_earnings_metrics",
+          "light": "#0369A1",
+          "dark": "#7DD3FC",
+          "chips": {
+            "company.adbe": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "macro.corporate_earnings_metrics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "sector.retail_e_commerce": {
+              "text": "#9A3412",
+              "background": "#FFF7ED",
+              "dark_text": "#FDBA74",
+              "dark_background": "#431407"
+            },
+            "sector.semiconductors": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:us-earnings-full-2026-12-02",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "US Earnings · Growth, dilution & the price of capital · 2 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-12-02/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.united_states",
+          "macro.corporate_earnings_metrics",
+          "macro.treasury_yields_rates",
+          "sector.retail_e_commerce",
+          "sector.semiconductors",
+          "ticker.berkshire_hathaway_brk"
+        ],
+        "colour": {
+          "tag": "macro.corporate_earnings_metrics",
+          "light": "#0369A1",
+          "dark": "#7DD3FC",
+          "chips": {
+            "macro.corporate_earnings_metrics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "sector.retail_e_commerce": {
+              "text": "#9A3412",
+              "background": "#FFF7ED",
+              "dark_text": "#FDBA74",
+              "dark_background": "#431407"
+            },
+            "sector.semiconductors": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "ticker.berkshire_hathaway_brk": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": [
+          "BRK-B"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "reuters:R-20261105-NVDA-CONGRESS-CHINA-SECURITY-BRIEFING",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Nvidia CFO maintains growth outlook; CEO responds to scrutiny",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [
+          "ticker.entity.nvda"
+        ],
+        "colour": null,
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "after": {
+        "tags": [
+          "sector.cloud_data_centres",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "sector.cloud_data_centres",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "sector.cloud_data_centres": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261127-CHINA-NOVEMBER-PMI-POLL",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "China private November PMI stays above 50 but growth slows",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [
+          "geo.mainland_china",
+          "macro.pmi_ism"
+        ],
+        "colour": {
+          "tag": "geo.mainland_china",
+          "light": "#B91C1C",
+          "dark": "#FCA5A5",
+          "chips": {
+            "geo.mainland_china": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "macro.pmi_ism": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            }
+          }
+        },
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.global_cross_border",
+          "geo.mainland_china",
+          "macro.pmi_ism"
+        ],
+        "colour": {
+          "tag": "geo.mainland_china",
+          "light": "#B91C1C",
+          "dark": "#FCA5A5",
+          "chips": {
+            "geo.global_cross_border": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "geo.mainland_china": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "macro.pmi_ism": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261130-EUROPE-NOVEMBER-PRELIMINARY-INFLATION",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Euro-area November inflation slows to 3.7%, below the 3.9% forecast",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [
+          "geo.germany",
+          "person.christine_lagarde"
+        ],
+        "colour": {
+          "tag": "geo.germany",
+          "light": "#4338CA",
+          "dark": "#A5B4FC",
+          "chips": {
+            "geo.germany": {
+              "text": "#4338CA",
+              "background": "#EEF2FF",
+              "dark_text": "#A5B4FC",
+              "dark_background": "#1E1B4B"
+            },
+            "person.christine_lagarde": {
+              "text": "#4338CA",
+              "background": "#EEF2FF",
+              "dark_text": "#A5B4FC",
+              "dark_background": "#1E1B4B"
+            }
+          }
+        },
+        "logos": []
+      },
+      "after": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261130-GICS-2028-CLASSIFICATION-REVISION",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "MSCI and S&P plan industry classification changes for 2028",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cryptocurrency",
+          "sector.materials_chemicals",
+          "sector.software_cybersecurity"
+        ],
+        "colour": {
+          "tag": "sector.software_cybersecurity",
+          "light": "#86198F",
+          "dark": "#F0ABFC",
+          "chips": {
+            "asset.cryptocurrency": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "sector.materials_chemicals": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FDE68A",
+              "dark_background": "#451A03"
+            },
+            "sector.software_cybersecurity": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261130-INDIA-GDP-RUPEE-NOVEMBER",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "India partially unwinds emergency FX support for oil refiners",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [
+          "geo.india"
+        ],
+        "colour": {
+          "tag": "geo.india",
+          "light": "#9A3412",
+          "dark": "#FDBA74",
+          "chips": {
+            "geo.india": {
+              "text": "#9A3412",
+              "background": "#FFF7ED",
+              "dark_text": "#FDBA74",
+              "dark_background": "#431407"
+            }
+          }
+        },
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.foreign_exchange",
+          "asset.oil_crude",
+          "geo.india",
+          "sector.financials_banking"
+        ],
+        "colour": {
+          "tag": "geo.india",
+          "light": "#9A3412",
+          "dark": "#FDBA74",
+          "chips": {
+            "geo.india": {
+              "text": "#9A3412",
+              "background": "#FFF7ED",
+              "dark_text": "#FDBA74",
+              "dark_background": "#431407"
+            },
+            "sector.financials_banking": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261130-THAMES-WATER-RESCUE-REVISED-OFFER",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Thames Water recommends revised creditor rescue with GBP6.4bn Class A write-off",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "extra.011"
+        ],
+        "colour": {
+          "tag": "extra.011",
+          "light": "#B91C1C",
+          "dark": "#FCA5A5",
+          "chips": {
+            "extra.011": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261130-US-CHINA-BUSINESS-ADVISORY",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "US business advisory warns of greater legal risks in China",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "event.sanctions",
+          "event.tariffs_trade_restrictions",
+          "geo.mainland_china",
+          "geo.united_states",
+          "sector.property_real_estate"
+        ],
+        "colour": {
+          "tag": "geo.mainland_china",
+          "light": "#B91C1C",
+          "dark": "#FCA5A5",
+          "chips": {
+            "event.sanctions": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "event.tariffs_trade_restrictions": {
+              "text": "#9A3412",
+              "background": "#FFF7ED",
+              "dark_text": "#FDBA74",
+              "dark_background": "#431407"
+            },
+            "geo.mainland_china": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "sector.property_real_estate": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-AMZN-CONVERTIBLE-NOTES-2030",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Amazon seeks $13bn convertible-note funding",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.options_derivatives",
+          "ticker.entity.amzn"
+        ],
+        "colour": {
+          "tag": "asset.options_derivatives",
+          "light": "#86198F",
+          "dark": "#F0ABFC",
+          "chips": {
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            }
+          }
+        },
+        "logos": [
+          "AMZN"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-BUFFETT-DEATH-BERKSHIRE",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Warren Buffett dies aged 96",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "person.entity.person.warren-buffett"
+        ],
+        "colour": null,
+        "logos": [
+          "PERSON:WARREN-BUFFETT"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "logos"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-ECB-OIL-SHOCK-BANK-CREDIT-LAG",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "ECB supervisor warns bank credit losses may lag oil shock",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.oil_crude",
+          "institution.european_central_bank",
+          "sector.financials_banking"
+        ],
+        "colour": {
+          "tag": "sector.financials_banking",
+          "light": "#1E40AF",
+          "dark": "#BFDBFE",
+          "chips": {
+            "sector.financials_banking": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-EUROZONE-NOVEMBER-MANUFACTURING-PMI",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Euro-area manufacturing PMI reaches 53.0, a 54-month high",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.global_cross_border",
+          "macro.pmi_ism",
+          "sector.defence_aerospace",
+          "sector.infrastructure_construction"
+        ],
+        "colour": {
+          "tag": "macro.pmi_ism",
+          "light": "#0E7490",
+          "dark": "#67E8F9",
+          "chips": {
+            "geo.global_cross_border": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "macro.pmi_ism": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "sector.defence_aerospace": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "sector.infrastructure_construction": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-JAPAN-Q3-CORPORATE-CAPEX",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Japan corporate investment rises 5.4% year-on-year in Q3",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.japan"
+        ],
+        "colour": {
+          "tag": "geo.japan",
+          "light": "#9D174D",
+          "dark": "#FDA4AF",
+          "chips": {
+            "geo.japan": {
+              "text": "#9D174D",
+              "background": "#FFF1F2",
+              "dark_text": "#FDA4AF",
+              "dark_background": "#4C0519"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-KOREA-NOVEMBER-EXPORTS-AI",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "South Korea November exports double as chip shipments reach a record",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.south_korea",
+          "macro.trade_data",
+          "sector.cloud_data_centres"
+        ],
+        "colour": {
+          "tag": "geo.south_korea",
+          "light": "#0369A1",
+          "dark": "#7DD3FC",
+          "chips": {
+            "geo.south_korea": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "macro.trade_data": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "sector.cloud_data_centres": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-MARVELL-FY2028-GUIDANCE",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Marvell raises revenue outlook, but acquisition concerns weigh on shares",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.equities_shares",
+          "event.guidance_change",
+          "event.mergers_acquisitions",
+          "macro.corporate_earnings_metrics"
+        ],
+        "colour": {
+          "tag": "macro.corporate_earnings_metrics",
+          "light": "#0369A1",
+          "dark": "#7DD3FC",
+          "chips": {
+            "event.guidance_change": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "event.mergers_acquisitions": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "macro.corporate_earnings_metrics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-NVDA-CEREBRAS-INFERENCE-PARTNERSHIP",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Nvidia and Cerebras announce multi-year inference partnership",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "ticker.entity.cbrs",
+          "ticker.intel_intc",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.intel_intc",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "ticker.intel_intc": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "CBRS",
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-NVDA-ORBITAL-DATACENTRE",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Nvidia unveils Kyber Galaxy for a planned 2027 orbital deployment",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "macro.corporate_earnings_metrics",
+          "sector.cloud_data_centres",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "sector.cloud_data_centres",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "macro.corporate_earnings_metrics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "sector.cloud_data_centres": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-REUTERS-FX-FORECAST-DECEMBER",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Reuters poll pushes dollar weakness further into 2027",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.chf_sgd",
+          "asset.usd_sgd"
+        ],
+        "colour": {
+          "tag": "asset.usd_sgd",
+          "light": "#6D28D9",
+          "dark": "#C4B5FD",
+          "chips": {
+            "asset.chf_sgd": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "asset.usd_sgd": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-RUSSIA-SOVEREIGN-DEBT-SERVICE",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Russia debt-service forecasts show the limits of a low debt-to-GDP ratio",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.options_derivatives",
+          "geo.russia",
+          "macro.debt_issuance_supply",
+          "macro.government_deficits_debt"
+        ],
+        "colour": {
+          "tag": "geo.russia",
+          "light": "#B91C1C",
+          "dark": "#FCA5A5",
+          "chips": {
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "geo.russia": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "macro.debt_issuance_supply": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            },
+            "macro.government_deficits_debt": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-SIA-AIR-INDIA-CAPITAL",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Singapore Airlines approves up to US$935.58m for Air India",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "geo.india",
+          "geo.singapore",
+          "sector.transport_logistics",
+          "ticker.entity.c6l.si",
+          "ticker.singapore_airlines_c6l"
+        ],
+        "colour": {
+          "tag": "geo.singapore",
+          "light": "#047857",
+          "dark": "#6EE7B7",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "geo.india": {
+              "text": "#9A3412",
+              "background": "#FFF7ED",
+              "dark_text": "#FDBA74",
+              "dark_background": "#431407"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "sector.transport_logistics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "ticker.singapore_airlines_c6l": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            }
+          }
+        },
+        "logos": [
+          "C6L.SI"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-SOCGEN-AI-DATACENTRE-LENDING",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "SocGen expects slower AI data-centre financing and more selective lending",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "event.ai_capital_expenditure",
+          "sector.artificial_intelligence"
+        ],
+        "colour": {
+          "tag": "event.ai_capital_expenditure",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "event.ai_capital_expenditure": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-UK-NOVEMBER-HOUSE-PRICES",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "UK annual house-price growth stalls in November",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.united_kingdom"
+        ],
+        "colour": null,
+        "logos": []
+      },
+      "kinds": [
+        "tags"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-US-ENERGY-PERMITTING-BILL",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "US House passes energy and infrastructure permitting legislation",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "event.regulatory_legal_decision",
+          "geo.united_states",
+          "sector.cloud_data_centres",
+          "sector.infrastructure_construction"
+        ],
+        "colour": {
+          "tag": "sector.infrastructure_construction",
+          "light": "#334155",
+          "dark": "#CBD5E1",
+          "chips": {
+            "event.regulatory_legal_decision": {
+              "text": "#7E22CE",
+              "background": "#FAF5FF",
+              "dark_text": "#D8B4FE",
+              "dark_background": "#3B0764"
+            },
+            "sector.cloud_data_centres": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "sector.infrastructure_construction": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261201-US-JOLTS-ISM-LABOUR-DEMAND",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "US vacancies surprise higher; factories remain resilient",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "macro.job_openings_jolts",
+          "macro.pmi_ism"
+        ],
+        "colour": {
+          "tag": "macro.job_openings_jolts",
+          "light": "#0E7490",
+          "dark": "#67E8F9",
+          "chips": {
+            "macro.job_openings_jolts": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "macro.pmi_ism": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261202-AI-CREDIT-SPREAD-DIVERGENCE",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "AI credit selloff separates stronger borrowers from project financing",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "sector.artificial_intelligence",
+          "sector.cloud_data_centres",
+          "sector.semiconductors",
+          "ticker.alphabet_googl",
+          "ticker.amazon_amzn",
+          "ticker.microsoft_msft"
+        ],
+        "colour": {
+          "tag": "sector.semiconductors",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "sector.cloud_data_centres": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "sector.semiconductors": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "ticker.alphabet_googl": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "ticker.amazon_amzn": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "ticker.microsoft_msft": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261202-BERKELEY-MARGIN-WARNING",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Berkeley warns housing weakness will squeeze margins",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "sector.infrastructure_construction"
+        ],
+        "colour": {
+          "tag": "sector.infrastructure_construction",
+          "light": "#334155",
+          "dark": "#CBD5E1",
+          "chips": {
+            "sector.infrastructure_construction": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261202-CHINA-NVDA-BUDGET-REALLOCATION",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Chinese technology groups reconsider 2027 Nvidia budgets",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "macro.corporate_earnings_metrics",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "macro.corporate_earnings_metrics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "reuters:R-20261202-IDR-RECORD-LOW",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Indonesia’s rupiah reaches a record low",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "event.credit_downgrade_upgrade",
+          "geo.indonesia"
+        ],
+        "colour": {
+          "tag": "geo.indonesia",
+          "light": "#0F766E",
+          "dark": "#5EEAD4",
+          "chips": {
+            "event.credit_downgrade_upgrade": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            },
+            "geo.indonesia": {
+              "text": "#0F766E",
+              "background": "#F0FDFA",
+              "dark_text": "#5EEAD4",
+              "dark_background": "#042F2E"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261202-KOREA-NOV-CPI",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "South Korean headline inflation eases while core inflation rises",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "macro.consumer_price_index_cpi"
+        ],
+        "colour": {
+          "tag": "macro.consumer_price_index_cpi",
+          "light": "#0E7490",
+          "dark": "#67E8F9",
+          "chips": {
+            "macro.consumer_price_index_cpi": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261202-KOREA-POTENTIAL-GROWTH-AI",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "Bank of Korea estimates higher potential growth through 2028",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.south_korea",
+          "institution.bank_of_korea"
+        ],
+        "colour": {
+          "tag": "institution.bank_of_korea",
+          "light": "#0369A1",
+          "dark": "#7DD3FC",
+          "chips": {
+            "institution.bank_of_korea": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "reuters:R-20261202-UBS-GOLD-TARGET-REVISION",
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "title": "UBS lowers year-end gold price target",
+      "href": "https://notwins.github.io/market-intelligence-hub/v4.html#hourly",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.gold"
+        ],
+        "colour": {
+          "tag": "asset.gold",
+          "light": "#92400E",
+          "dark": "#FDE68A",
+          "chips": {
+            "asset.gold": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FDE68A",
+              "dark_background": "#451A03"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    }
+  ]
+}

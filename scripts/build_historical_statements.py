@@ -10,6 +10,8 @@ import json
 from pathlib import Path
 import re
 from build_nvda_history import public_url
+from alibaba_filing_reconciliations import reconcile_alibaba
+from alphabet_filing_reconciliations import reconcile_alphabet
 
 
 RELEASE_URL = ('https://nvidianews.nvidia.com/news/'
@@ -550,6 +552,10 @@ def write_bundle(result, listings, destination):
         for freq in (key for key in ('quarterly', 'annual', 'interim') if key in company):
             company[freq] = {kind: sorted(periods.values(), key=lambda period: period['end'], reverse=True)
                              for kind, periods in company[freq].items() if periods}
+        if ticker == 'GOOGL':
+            reconcile_alphabet(company)
+        if ticker == 'BABA':
+            reconcile_alibaba(company)
         (destination / f'{slug}.json').write_text(json.dumps(company, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n',
                                                   encoding='utf-8')
         names = [ticker, ticker + ' US', *ALIASES.get(ticker, [])] if ' ' not in ticker else [ticker]

@@ -11,7 +11,7 @@ function brief(entry){const sections=entry.reading||[];if(!sections.length)retur
 function tagStats(entries){const counts=new Map();for(const entry of entries)for(const tag of Q.record(entry).tags){const v=counts.get(tag)||{tag,count:0,articles:0};v.count++;if(Q.isArticle(entry))v.articles++;counts.set(tag,v);}return [...counts.values()].sort((a,b)=>b.articles-a.articles||b.count-a.count||a.tag.localeCompare(b.tag));}
 function insertRule(query,start,end,token,join='AND'){
  query=String(query||'');start=Number.isInteger(start)?Math.max(0,Math.min(query.length,start)):query.length;end=Number.isInteger(end)?Math.max(start,Math.min(query.length,end)):start;
- if(!['AND','OR','text:','tag:','(',')'].includes(token))return{query,caret:end};
+ if(!['AND','OR','NOT','text:','tag:','(',')'].includes(token))return{query,caret:end};
  const left=query.slice(0,start).trimEnd(),right=query.slice(end).trimStart(),selected=query.slice(start,end);let part=token;
  if(['AND','OR'].includes(token)&&!left)return{query,caret:start};
  if(token.endsWith(':')){if(selected.trim())part+=JSON.stringify(selected.trim());if(left&&!/(?:\bAND|\bOR|\bNOT|\()$/i.test(left))part=(join==='OR'?'OR':'AND')+' '+part;}
@@ -22,7 +22,29 @@ const api={search:Q.search,safe,E,readingHTML,brief,summaryExcerpt,tagStats,inse
 if(!root.document)return;
 let data=null,companyResources=null,standard=null,offset=0,results=[],size=40,timer;const $=id=>document.getElementById(id);
 function link(href,label){const u=safe(href);return u?'<a href="'+E(u)+'"'+(u.startsWith('https:')?' target="_blank" rel="noopener noreferrer"':'')+'>'+E(label)+'</a>':E(label);}
-function snippet(entry){const text=String(entry.text||'');let at=-1;for(const term of Q.parse($('q').value).terms){const pos=text.toLowerCase().indexOf(term.value.toLowerCase());if(pos>=0&&(at<0||pos<at))at=pos;}const start=Math.max(0,at-80);return (start?'…':'')+text.slice(start,start+300)+(text.length>start+300?'…':'');}
+function snippet(entry,terms){const text=String(entry.text||''),folded=text.toLowerCase();let at=-1;for(const term of terms){const pos=folded.indexOf(term.value.toLowerCase());if(pos>=0&&(at<0||pos<at))at=pos;}const start=Math.max(0,at-80);return (start?'…':'')+text.slice(start,start+300)+(text.length>start+300?'…':'');}
+function resultHTML(entry,group,terms){
+ const location=entry.location||{label:entry.kind,href:entry.href};
+ const href=safe(entry.href),locationHref=safe(location.href),external=href?.startsWith('https:');
+ const head='<h3>'+link(href,entry.title)+(external?'<span class="external-label">External ↗</span>':'')+'</h3>';
+ if(group==='dashboards'||group==='sections'){
+  const parent=location.label===entry.title?'':'<p class="meta">'+E(location.label)+'</p>';
+  const summary=entry.text&&entry.text!==entry.title?'<p class="result-summary">'+E(snippet(entry,terms))+'</p>':'';
+  return '<article class="result navigation-result">'+head+parent+summary+'</article>';
+ }
+ const separateLocation=locationHref&&(!href||new URL(locationHref,root.location.href).href!==new URL(href,root.location.href).href);
+ const kind=entry.kind==='Page'&&group==='articles'?'Published article':entry.kind;
+ const badge=kind+(href&&href===locationHref&&location.exact===false?' · Section link':'');
+ const content=brief(entry)||'<p class="result-summary">'+E(snippet(entry,terms))+'</p>'+
+  (entry.text.length>300?'<details class="saved-text"><summary>Read the full saved text</summary><p>'+E(entry.text)+'</p></details>':'');
+ const source=entry.source_access==='restricted'?'<p class="meta">Source access restricted · not linked</p>':
+  safe(entry.source)&&entry.source!==entry.href?link(entry.source,'External source reference ↗'):'';
+ return '<article class="result"><span class="badge">'+E(badge)+'</span>'+head+
+  '<p class="result-date"><strong>'+E(M.dateLabel(entry))+':</strong> '+M.sourceDate(entry)+'</p>'+
+  '<p class="result-location"><strong>Located in:</strong> '+E(location.label)+
+  (separateLocation?' · '+link(locationHref,'Open '+(location.exact?'saved page':'section')):'')+'</p>'+
+  M.compactTagsHTML(Q.record(entry).tags,standard,Q.canonical)+content+'<p class="meta">'+E(entry.status)+'</p>'+source+'</article>';
+}
 function companyHub(){
  const tree=Q.parse($('q').value).tree, names={Alibaba:'BABA',Google:'GOOGL',Microsoft:'MSFT',Amazon:'AMZN',Nvidia:'NVDA',Apple:'AAPL',Meta:'META',Tesla:'TSLA','Berkshire Hathaway':'BRK.B',AMD:'AMD',Broadcom:'AVGO',Micron:'MU',TSMC:'TSM'};
  const name=tree?.type==='term'&&tree.field!=='text'?Q.canonical(tree.value):null,ticker=names[name],slot=$('company-hub');
@@ -45,30 +67,41 @@ function tagChoices(){
 function appendRule(rule){try{Q.parse($('q').value);Q.parse(rule);}catch(e){error('Fix the current rule before adding a filter. '+e.message);$('q').focus();return;}$('q').value=$('q').value.trim()?'('+$('q').value.trim()+') '+($('join').value==='OR'?'OR':'AND')+' ('+rule+')':'('+rule+')';offset=0;render();}
 function activeFilters(){
  const query=$('q').value.trim(),scope=$('scope').value,kind=$('kind').value,slot=$('active-filters');if(!slot)return;
- const chips=[];if(query)chips.push('<span class="active-filter"><strong>Rule:</strong> '+E(query)+' <button type="button" data-clear-filter="q" aria-label="Clear search rule">×</button></span>');if(scope==='articles')chips.push('<span class="active-filter">Articles &amp; reports <button type="button" data-clear-filter="scope" aria-label="Show all content">×</button></span>');if(kind)chips.push('<span class="active-filter">'+E(kind)+' <button type="button" data-clear-filter="kind" aria-label="Clear content group">×</button></span>');
- slot.innerHTML='<div class="active-filter-list">'+(chips.join('')||'<span class="meta">All saved content · no search rule</span>')+'</div><p class="meta">'+($('sort').value==='newest'?'Newest dated first':'Best text match')+' · <button type="button" data-open-tags>Tag clicks: '+E($('join').value)+' · change</button></p>';
+ const chips=[];if(query)chips.push('<span class="active-filter"><strong>Rule:</strong> '+E(query)+' <button type="button" data-clear-filter="q" aria-label="Clear search rule">×</button></span>');if(Object.hasOwn(Q.resultGroups,scope))chips.push('<span class="active-filter">'+E(Q.resultGroups[scope])+' <button type="button" data-clear-filter="scope" aria-label="Show all content">×</button></span>');if(kind)chips.push('<span class="active-filter">'+E(kind)+' <button type="button" data-clear-filter="kind" aria-label="Clear content group">×</button></span>');
+ slot.innerHTML='<div class="active-filter-list">'+(chips.join('')||'<span class="meta">All saved content · no search rule</span>')+'</div><p class="meta">'+($('sort').value==='newest'?'Newest dated first':'Best text match')+' within groups · <button type="button" data-open-tags>Tag clicks: '+E($('join').value)+' · change</button></p>';
 }
 function error(message){if($('active-filters'))$('active-filters').innerHTML='<p class="meta">The rule is incomplete. No filters have been applied to results.</p>';$('query-error').textContent=message;$('q').setAttribute('aria-invalid','true');$('results').innerHTML='';$('status').textContent='Fix the rule above to search. No results are being shown.';$('prev').disabled=$('next').disabled=true;}
 function render(){
- try{results=Q.search(data.entries,$('q').value,$('kind').value,$('scope').value);}catch(e){error(e.message);return;}
- if($('sort').value==='newest')results.sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+ const query=$('q').value;
+ let terms;
+ try{results=Q.search(data.entries,query,$('kind').value,$('scope').value);terms=Q.parse(query).terms;}catch(e){error(e.message);return;}
+ const groups=Q.groupResults(results);
+ if($('sort').value==='newest')for(const group of ['articles','references'])groups[group].sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+ results=Object.values(groups).flat();
  $('query-error').textContent='';$('q').removeAttribute('aria-invalid');companyHub();activeFilters();offset=Math.min(offset,Math.max(0,Math.floor((results.length-1)/size)*size));
  const page=results.slice(offset,offset+size);
  $('status').textContent=results.length+' matches from '+data.entries.length+' indexed records. Showing '+(results.length?offset+1:0)+'–'+Math.min(offset+size,results.length)+'.'+(results.length>size?' Use Next to see every match.':'');
- $('results').innerHTML=page.map(e=>{const tags=Q.record(e).tags,location=e.location||{label:e.kind,href:e.href};return '<article class="result"><span class="badge">'+E(e.kind)+'</span><h2>'+link(e.href,e.title)+(safe(e.href)?.startsWith('https:')?'<span class="external-label">External ↗</span>':'')+'</h2><p class="result-date"><strong>'+E(M.dateLabel(e))+':</strong> '+M.sourceDate(e)+'</p><p class="result-location"><strong>Located in:</strong> '+E(location.label)+(safe(location.href)&&new URL(location.href,root.location.href).href!==new URL(e.href,root.location.href).href?' · '+link(location.href,'Open '+(location.exact?'saved page':'section')):'')+'</p>'+M.compactTagsHTML(tags,standard,Q.canonical)+(brief(e)||'<p class="result-summary">'+E(snippet(e))+'</p>'+(e.text.length>300?'<details class="saved-text"><summary>Read the full saved text</summary><p>'+E(e.text)+'</p></details>':''))+'<p class="meta">'+E(e.status)+'</p>'+(e.source_access==='restricted'?'<p class="meta">Source access restricted · not linked</p>':safe(e.source)&&e.source!==e.href?link(e.source,'External source reference ↗'):'')+'</article>';}).join('')||'<p class="note">No matching saved text or tags. Try OR, fewer terms, or All content. Private reports and external article bodies are not indexed. This is not evidence that an event did not occur.</p>';
+ $('results').innerHTML=Object.entries(Q.groupResults(page)).filter(([,rows])=>rows.length).map(([group,rows])=>
+  '<section class="result-group" aria-labelledby="results-'+group+'"><h2 id="results-'+group+'">'+E(Q.resultGroups[group])+
+  ' <span class="result-count">'+groups[group].length+'</span></h2>'+rows.map(entry=>resultHTML(entry,group,terms)).join('')+'</section>'
+ ).join('')||'<p class="note">No matching saved text or tags. Try OR, fewer terms, or All content. Private reports and external article bodies are not indexed. This is not evidence that an event did not occur.</p>';
  $('prev').disabled=offset===0;$('next').disabled=offset+size>=results.length;
  const u=new URL(location.href);for(const id of ['q','kind','scope','sort']){const value=$(id).value;if(value&&!((id==='scope'&&value==='all')||(id==='sort'&&value==='newest')))u.searchParams.set(id,value);else u.searchParams.delete(id);}history.replaceState({},'',u);
 }
 function addTag(tag){try{Q.parse($('q').value);}catch(e){error('Fix the current rule before adding a tag. '+e.message);$('q').focus();return;}$('q').value=Q.appendTag($('q').value,tag,$('join').value);offset=0;render();}
-function fromURL(){const q=new URLSearchParams(location.search);$('q').value=q.get('q')||'';$('kind').value=q.get('kind')||'';$('scope').value=q.get('scope')==='articles'?'articles':'all';$('sort').value=q.get('sort')==='relevance'?'relevance':'newest';}
+function fromURL(){const q=new URLSearchParams(location.search),scope=q.get('scope');$('q').value=q.get('q')||'';$('kind').value=q.get('kind')||'';$('scope').value=Object.hasOwn(Q.resultGroups,scope)?scope:'all';$('sort').value=q.get('sort')==='relevance'?'relevance':'newest';}
 // Accept a query immediately; loading the catalogue must not reset typing or submit the page.
 let ready=false,pendingKind=new URLSearchParams(location.search).get('kind')||'';
 fromURL();
+if(location.hash==='#search-rules')$('search-rules').open=true;
 $('q').addEventListener('input',()=>{offset=0;clearTimeout(timer);if(ready)timer=setTimeout(render,120);});
 $('search-form').addEventListener('submit',e=>{e.preventDefault();clearTimeout(timer);offset=0;if(ready)render();});
 $('clear').onclick=()=>{$('q').value='';$('kind').value='';pendingKind='';$('scope').value='all';$('sort').value='newest';offset=0;if(ready)render();$('q').focus();};
 async function init(){try{
  const r=await fetch('data/site-search.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);data=await r.json();if(!Array.isArray(data.entries))throw Error('Invalid catalogue');if(root.ContentDelivery)data.entries=await root.ContentDelivery.search(data.entries);
+ const groups=new Map();
+ for(const entry of data.entries)groups.set(entry.kind,(groups.get(entry.kind)||0)+1);
+ data.counts=Object.fromEntries([...groups].sort(([a],[b])=>a.localeCompare(b)));
  try{const colours=await fetch('data/search-colour-standard.json');if(colours.ok)standard=await colours.json();}catch{}
  try{const resourceResponse=await fetch('data/watchlist/company-resources.json',{cache:'no-store'});if(resourceResponse.ok){const metadata=await resourceResponse.json();if(metadata&&typeof metadata.companies==='object')companyResources=metadata;}}catch{}
  $('kind').innerHTML='<option value="">All groups</option>'+Object.keys(data.counts).map(k=>'<option value="'+E(k)+'">'+E(k)+' ('+data.counts[k]+')</option>').join('');

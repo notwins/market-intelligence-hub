@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="USD/SGD history, Singapore and US economic data, and fiscal-year comparisons of MAS profit and loss, GIC USD returns and Temasek shareholder returns.">
+  <title>USD/SGD &amp; Singapore reserves · Market Intel</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261121.layout1">
+  <link rel="stylesheet" href="usd-sgd-history.css?v=3">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.usd-sgd"></script>
+  <script defer src="usd-sgd-history-data.js?v=2"></script>
+  <script defer src="usd-sgd-history.js?v=3"></script>
+</head>
+<body class="fx-history-page">
+  <main id="fx-main" class="fx-main">
+    <header class="fx-heading">
+      <nav aria-label="Breadcrumb"><a href="desk.html">Market Intel</a><span aria-hidden="true"> / </span><a href="v4.html#history">Historical charts</a></nav>
+      <h1><span>USD/SGD</span> &amp; Singapore reserves</h1>
+      <p>Compare exchange-rate moves with fiscal-year results from MAS, GIC and Temasek.</p>
+      <div class="fx-actions">
+        <div class="fx-switch" role="group" aria-label="Timeline view">
+          <button type="button" data-mode="timeline" aria-pressed="true">FX timeline</button>
+          <button type="button" data-mode="fiscal" aria-pressed="false">Fiscal year</button>
+          <button type="button" data-mode="losses" aria-pressed="false">MAS loss years</button>
+        </div>
+        <nav class="fx-jumps" aria-label="On this page"><a href="#indicators">Indicators ↓</a><a href="#annual-reports">Annual reports ↓</a></nav>
+      </div>
+    </header>
+
+    <section class="fx-panel fx-chart-panel" aria-labelledby="fx-chart-title">
+      <div class="fx-section-head">
+        <div>
+          <h2 id="fx-chart-title">USD/SGD exchange rate</h2>
+          <p id="fx-chart-period">SGD per US dollar</p>
+        </div>
+        <div class="fx-controls">
+          <label id="fx-range-label">Chart range
+            <select id="fx-range"><option value="5">5 years</option><option value="10" selected>10 years</option><option value="20">20 years</option><option value="all">All history</option></select>
+          </label>
+          <label id="fx-year-label">Fiscal year
+            <select id="fx-year" disabled></select>
+          </label>
+        </div>
+      </div>
+      <p id="fx-status" role="status">Loading shared Market Intel data…</p>
+      <div id="fx-key-values" class="fx-key-values" aria-live="polite"></div>
+      <p id="fx-boundaries" class="fx-boundaries" hidden></p>
+      <figure id="fx-figure" aria-labelledby="fx-chart-title" hidden>
+        <div class="fx-plot" id="fx-plot"></div>
+        <figcaption class="fx-caption">
+          <output id="fx-cursor"></output>
+          <label for="fx-scrub">Inspect date <input class="fx-scrub" id="fx-scrub" type="range" min="0" max="1" value="1"></label>
+        </figcaption>
+      </figure>
+      <p id="fx-explanation" class="fx-explanation">A falling rate means one US dollar buys fewer Singapore dollars.</p>
+      <div class="fx-chart-footer">
+        <span>Daily <a href="https://fred.stlouisfed.org/series/DEXSIUS">Federal Reserve DEXSIUS</a> · <a href="data/metals/dexsius.csv">Hub observations</a></span>
+        <label><input id="fx-events-toggle" type="checkbox"> Show Hub market events</label>
+      </div>
+      <div id="fx-events" hidden></div>
+    </section>
+
+    <section aria-labelledby="fx-macro-title" class="fx-section" id="indicators">
+      <div class="fx-section-head">
+        <div><h2 id="fx-macro-title">Singapore &amp; US indicators</h2><p id="fx-macro-period">Latest observations from the shared Market Intel feeds.</p></div>
+        <a href="fred/data.html">FRED data library ↗</a>
+      </div>
+      <div id="fx-macro" class="fx-macro-grid"></div>
+    </section>
+
+    <section aria-labelledby="fx-reports-title" class="fx-section" id="annual-reports">
+      <div class="fx-section-head">
+        <div><h2 id="fx-reports-title">MAS, GIC &amp; Temasek annual reports</h2><p>Financial years end on 31 March. Select a year to compare its results with the same 12 months of USD/SGD.</p></div>
+      </div>
+      <div id="fx-institutions" class="fx-institutions" aria-live="polite"></div>
+      <p class="fx-table-hint" id="fx-table-hint" hidden>Scroll sideways to compare all columns.</p>
+      <div class="fx-table-wrap" id="fx-table-wrap" tabindex="0" role="region" aria-label="Annual report comparisons">
+        <table class="fx-table">
+          <thead><tr><th scope="col">Fiscal year</th><th scope="col">USD/SGD <small>12-month change</small></th><th scope="col">MAS net P&amp;L <small>S$ billion</small></th><th scope="col">MAS FX translation <small>S$ billion</small></th><th scope="col" class="fx-usd">GIC USD return <small>Nominal · 20-year annualised</small></th><th scope="col">Temasek SGD TSR <small>1 year</small></th><th scope="col" class="fx-usd">Temasek USD TSR <small>1 year</small></th></tr></thead>
+          <tbody id="fx-reports"></tbody>
+        </table>
+      </div>
+      <p class="fx-note">MAS’s currency translation covers its foreign-currency reserves across several currencies. GIC’s annual reports disclose long-term returns ending that year. Temasek’s figures use each edition’s published valuation basis, including mark-to-market for FY2025/26.</p>
+      <p class="fx-links"><a href="https://www.mas.gov.sg/publications?content_type=Annual+Reports">MAS annual reports ↗</a><a href="https://www.gic.com.sg/our-portfolio/gic-reports/">GIC reports ↗</a><a href="https://www.temasek.com.sg/en/our-financials/library">Temasek investor library ↗</a></p>
+    </section>
+
+    <details class="fx-panel fx-methods">
+      <summary>Sources and calculation methods</summary>
+      <p>FX and S&amp;P 500 changes use the last observation on or before each March 31 boundary, within seven calendar days. The observation dates are shown on the FX chart. SPX is a USD price return excluding dividends. In the timeline view the SPX reading is calendar year-to-date.</p>
+      <p>US headline CPI and payroll growth compare matching months a year apart. Singapore headline inflation uses SingStat’s published year-over-year figure. Singapore employment and unemployment use Ministry of Manpower series in the shared SG-STATS catalogue. The page dates monthly and quarterly readings at the end of their observation periods. Fiscal-year rates show the latest valid observation in the selected window. Daily MAS and month-end SingStat yields retain their own observation dates.</p>
+      <p class="fx-links"><a href="data/fred/catalog.json">FRED catalogue</a><a href="data/fred-daily.json">Daily FX and US Treasury yields</a><a href="data/sgs-daily-snapshot.json">Daily SGS</a><a href="data/cross-market-sgs-month-end.json">Month-end SGS</a><a href="data/spx/history.csv">SPX closes</a><a href="data/historical-fred-events.json">Historical event data</a></p>
+    </details>
+    <noscript><p>Enable JavaScript to display the shared market series and compare fiscal years.</p></noscript>
+  </main>
+</body>
+</html>
