@@ -134,7 +134,7 @@
     };
   }
 
-  function generate(selection, market, withResearch, logos, valuation, scenario) {
+  function generate(selection, market, withResearch, logos, valuation, scenario, stamp, terms) {
     if (!selection) throw Error('Enter a valid starting price and budget to prepare the sheet.');
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is loading. Please try again.');
     const {quote:q, spot, capital, simulation:sim, path, usingDatedSpot} = selection;
@@ -163,13 +163,15 @@
     }
     function header(title,page) {
       text('MARKET INTELLIGENCE HUB',15,15,9,teal,true);
-      text(symbol + '  /  '+(page===1?'PRICING':'RESEARCH'),195,15,9,muted,true,'right');
+      const edition = page === 1 ? 'PRICING' : 'RESEARCH';
+      text([symbol, edition, terms].filter(Boolean).join('  /  '),195,15,9,muted,true,'right',115);
       rule(15,19,195,19);
       doc.setFont('times','bold'); doc.setFontSize(27); doc.setTextColor(navy);
       doc.text(title,15,33);
       mark(symbol,181,23,14,12);
       rule(15,279,195,279);
       text(symbol + ' accumulator   /   USD',15,285,8.5,muted);
+      text('Generated ' + stamp + ' SGT',105,285,8.5,muted,false,'center');
       text(page+' / '+sheetCount,195,285,8.5,muted,false,'right');
     }
     function mark(ticker,x,y,w,h) {
@@ -469,6 +471,7 @@
   async function download(withResearch) {
     if (downloading) return;
     downloading=true;
+    const stamp = fmt.pdfTimestamp(new Date());
     const status=document.getElementById('sheet-status');
     const panel=document.getElementById('client-sheet');
     panel.setAttribute('aria-busy','true');
@@ -486,8 +489,10 @@
         scenario?window.AccumulatorBetaPdfGraphics.rasterize({svg:scenario.chart},3000):null
       ]);
       const logos=Object.fromEntries(tickers.map((ticker,index)=>[ticker,images[index]]));
-      const pdf=generate(selection,market,withResearch,logos,valuation,scenario && {...scenario,image:chart});
-      pdf.save(symbol+(withResearch?'_Pricing_Payoffs_and_Research.pdf':'_Pricing_and_Payoffs.pdf'));
+      const terms = withResearch ? null : fmt.pdfTerms(selection);
+      const pdf=generate(selection,market,withResearch,logos,valuation,scenario && {...scenario,image:chart},stamp,terms);
+      const filename = withResearch ? symbol + '_Pricing_Payoffs_and_Research' : symbol + '_Pricing_and_Payoffs_' + terms;
+      pdf.save(filename + '.pdf');
       status.textContent=withResearch?'Two-page client PDF downloaded.':'One-page client PDF downloaded.';
     } catch(error) {
       status.textContent=error.message;

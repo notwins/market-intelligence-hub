@@ -2,6 +2,7 @@
   'use strict';
   const {snapshotSvg, rasterize} = window.AccumulatorBetaPdfGraphics;
   const profile = window.AccumulatorBetaProfile;
+  const fmt = window.AccumulatorFormat;
   const symbol = profile?.symbol ?? 'NVDA';
   const editionLabel = profile?.edition ?? 'Beta 2';
   const byId = id => document.getElementById(id);
@@ -269,16 +270,13 @@
     .replace(/\u2265/g, '>=').replace(/\u2264/g, '<=')
     .replace(/\u2713/g, '[selected]').replace(/\u25b2/g, '+').replace(/\u25bc/g, '-');
 
-  async function createPdf(mode, style, colour, view, snapshot, market, live, stress) {
+  async function createPdf(mode, style, colour, view, snapshot, market, live, stress, stamp) {
     if (!window.jspdf?.jsPDF) throw new Error('The PDF library could not load. Reload the page and try again.');
     const doc = new window.jspdf.jsPDF({format: 'a4', unit: 'mm', compress: true, putOnlyUsedFonts: true});
     const margin = 13;
     const pageWidth = doc.internal.pageSize.getWidth();
     const bottom = doc.internal.pageSize.getHeight() - 15;
     const width = pageWidth - 2 * margin;
-    const stamp = new Intl.DateTimeFormat('en-SG', {
-      dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Singapore'
-    }).format(new Date()) + ' SGT';
     const needsResearch = !profile && ['equity', 'competitors', 'pack'].includes(mode);
     const [logos, images, research] = await Promise.all([
       Promise.all([symbol, 'JPM', ...(profile ? [] : ['O39.SI'])].map(async name =>
@@ -454,7 +452,6 @@
       packBookmark('Exact overview calculations');
       page('Calculation notes');
       heading({text:'Exact overview calculations'});
-      const fmt = window.AccumulatorFormat;
       const {simulation: sim, spot} = view.live;
       const {exit} = sim;
       const {salePlan} = view;
@@ -491,11 +488,13 @@
       doc.line(margin, bottom + 4, pageWidth - margin, bottom + 4);
       font(8, 'muted');
       doc.text(`Market Intelligence Hub  /  ${style}`, margin, bottom + 9);
+      doc.text(`Generated ${stamp}`, pageWidth / 2, bottom + 9, {align: 'center'});
       doc.text(`${number} / ${pages}`, pageWidth - margin, bottom + 9, {align: 'right'});
     }
     const version = editions[mode];
     doc.setProperties({title:version.title, subject:style + ' page style', author:'Market Intelligence Hub'});
-    doc.save([symbol + '-Accumulator-' + editionLabel.replace(' ', '-'), version.suffix, style].filter(Boolean).join('-') + '.pdf');
+    const terms = mode === 'client' ? fmt.pdfTerms(live) : null;
+    doc.save([symbol + '-Accumulator-' + editionLabel.replace(' ', '-'), version.suffix, style, terms].filter(Boolean).join('-') + '.pdf');
     return Boolean(missedFigures || research?.partial);
   }
 
@@ -506,6 +505,7 @@
     const live = window.AccumulatorMarket.getClientSelection();
     if (busy || (mode === 'brief' && !chosen.length) || (['client', 'pack'].includes(mode) && !live)) return;
     busy = true;
+    const stamp = fmt.pdfTimestamp(new Date()) + ' SGT';
     sectionControls.disabled = true;
     edition.disabled = true;
     appendix.disabled = true;
@@ -521,7 +521,7 @@
       const snapshot = reportWithSections && appendix.checked ?
         chosen.map(section => collect(section, selected)).filter(section => section.content.length) : [];
       const stress = mode === 'equity' || mode === 'pack' ? window.AccumulatorQuickBrief.captureStress() : null;
-      const missed = await createPdf(mode, style, colours, view, snapshot, window.AccumulatorMarket.getState(), live, stress);
+      const missed = await createPdf(mode, style, colours, view, snapshot, window.AccumulatorMarket.getState(), live, stress, stamp);
       status.textContent = missed ? 'PDF downloaded. Some source data or figures were unavailable.' : 'PDF downloaded.';
     } catch (error) {
       status.textContent = error instanceof Error && error.message.startsWith('The PDF library') ?

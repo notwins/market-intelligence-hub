@@ -10,7 +10,7 @@
   const paper = '#F2F6F6', mint = '#EAF3EF', blush = '#F7EFEB', white = '#FFFFFF';
   const clean = value => String(value ?? '').replace(/[‘’]/g, "'").replace(/[–—−]/g, '-').replace(/→/g,'to').replace(/[\u202f\u00a0]/g,' ');
 
-  function generate() {
+  function generate(generatedAt = new Date()) {
     const state = window.AccumulatorComparison?.getSnapshot();
     if (!state?.notes?.length || !state.rows?.length)
       throw Error('Choose an available strike and check your comparison inputs before downloading.');
@@ -20,7 +20,7 @@
     const doc = new window.jspdf.jsPDF({format:'a4', unit:'mm', compress:true, putOnlyUsedFonts:true});
     doc.setProperties({title:symbol + ' normal accumulator | Scenario comparison', author:'Market Intelligence Hub',
       subject:'Illustrative payouts, price paths and a historical-volatility cone'});
-    const date = new Intl.DateTimeFormat('en-SG',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Singapore'}).format(new Date());
+    const stamp = fmt.pdfTimestamp(generatedAt);
     const all = state.notes.map((note,index) => ({...note, index, letter:String.fromCharCode(65+index)}));
     const rows = Object.fromEntries(state.rows.map(row => [row.id,row]));
     const batchSize = 5;
@@ -58,7 +58,7 @@
       text(title,margin,34,24,navy,true);
       const y=wrap(subtitle,margin,43,width,10.5,muted,false,5.1);
       rule(margin,279,195,279);
-      text('USD   |   Report generated '+date+' SGT',margin,285,8.2,muted);
+      text('USD   |   Report generated '+stamp+' SGT',margin,285,8.2,muted);
       const scope=group ? 'Notes '+group.map(n=>n.letter).join(', ') : 'Shared ' + symbol + ' context';
       text(scope+'    /    '+page+' of '+numberOfPages,195,285,8.2,muted,false,'right');
       return y+4;

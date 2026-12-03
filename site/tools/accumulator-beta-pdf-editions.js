@@ -178,6 +178,7 @@
     const discount = fmt.quote(Math.abs(gap) / spot * 100);
     w.page('CLIENT ONE-PAGER  /  INDICATIVE STRUCTURE', symbol + ' accumulator',
       quote.product + '  /  ' + quote.months + ' months  /  ' + quote.minimum + '-month guarantee  /  Quote ' + date(quote.asOf));
+    w.write(fmt.pdfTerms(live), w.left, 44, {size:9, tone:'accent', weight:'bold', span:w.width});
     w.cards([
       {label:gap >= 0 ? 'ENTRY DISCOUNT' : 'ENTRY PREMIUM',value:discount,
         note:fmt.price(simulation.strike) + ' strike vs ' + fmt.price(spot) + ' starting price'},
