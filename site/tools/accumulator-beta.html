@@ -136,10 +136,10 @@
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
-<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=4">
+<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=5">
 <script src="accumulator-beta-rollover-model.js?v=2" defer></script>
-<script src="accumulator-beta-rollover.js?v=3" defer></script>
-<script src="accumulator-beta-game-plan.js?v=5" defer></script>
+<script src="accumulator-beta-rollover.js?v=4" defer></script>
+<script src="accumulator-beta-game-plan.js?v=6" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator.html">Accumulator</a><span>/</span><b aria-current="page">Beta 2</b><span>/</span><a href="accumulator-3d.html">3D pricing</a></nav></div>
@@ -443,6 +443,12 @@
 <section class="panel" id="nvda-game-plan" aria-labelledby="nvda-game-plan-title">
   <h2 id="nvda-game-plan-title"><span class="gp-asset">NVDA</span> Accumulator Game Plan</h2>
   <p class="gp-intro">Choose a new JPM SN at each knock-out (KO). See how many NVDA shares you receive, how much cash comes back, and how much more cash the next trade needs.</p>
+  <nav class="gp-section-links" aria-label="Game Plan sections">
+    <a href="#gp-roll-compare-title">Compare strategies</a>
+    <a href="#nvda-rollover">Change inputs</a>
+    <a href="#nvda-game-plan-branches">Explore the tree</a>
+    <a href="#gp-methodology">Terms</a>
+  </nav>
 
   <section class="gp-rollover" id="nvda-rollover" aria-labelledby="gp-rollover-title">
     <div class="gp-card gp-rollover-settings">
@@ -469,13 +475,34 @@
           <label>Tenor · months<input type="number" data-roll-input="decu-months" min="1" max="12" step="1" value="9" required></label>
           <label>Settled shares unavailable<input type="number" data-roll-unavailable min="0" max="10000000" step="1" value="0" required></label>
         </div>
-        <p class="gp-meta">A Normal Decu schedules sales at the strike while active. The downside KO can stop future sales, subject to the guarantee. Tranches use the USD 160,000 threshold and whole shares per day.</p>
       </section>
       <p class="gp-roll-error" data-roll-error role="alert" hidden></p>
     </div>
 
     <div data-roll-results>
-      <div class="gp-journey">
+      <section class="gp-card gp-roll-compare" aria-labelledby="gp-roll-compare-title">
+        <h4 id="gp-roll-compare-title">105%, 115% and 120% KO rollovers</h4>
+        <p class="gp-meta">Every strategy uses the same NVDA path. The benchmark notes restart at the new spot after a KO.</p>
+        <div class="gp-compare-controls">
+          <div class="gp-month-links" role="group" aria-label="Comparison month" data-roll-month-links></div>
+          <label class="gp-roll-check"><input type="checkbox" data-roll-precision><span>Show cash cents</span></label>
+        </div>
+        <div data-roll-snapshot aria-live="polite"></div>
+        <aside class="gp-decu-impact" data-roll-decu-summary>
+          <h5>Decu effect</h5>
+          <dl data-roll-decu-stats hidden></dl>
+          <p class="gp-meta" data-roll-decu-impact></p>
+        </aside>
+        <h5 class="gp-table-title">All months</h5>
+        <p class="gp-meta gp-table-hint">Swipe across for cash and share details. Tap a value for its workings.</p>
+        <div class="gp-table-wrap" tabindex="0" role="region" aria-label="Rollover strategy comparison">
+          <table>
+            <thead><tr><th scope="col">Strategy</th><th scope="col">Gross P&amp;L</th><th scope="col">Fresh cash in</th><th scope="col">Notes opened</th><th scope="col">KOs</th><th scope="col">First KO fixing</th><th scope="col">Shares bought or due</th><th scope="col">Decu shares sold</th><th scope="col">Decu proceeds</th><th scope="col">Shares left</th><th scope="col">Purchase cost</th><th scope="col">Retained shares’ value</th><th scope="col">Cash in open Accu</th></tr></thead>
+            <tbody data-roll-compare></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="gp-journey" id="nvda-rollover-decisions">
         <div class="gp-card">
           <h4>Rollover tree</h4>
           <p class="gp-meta">Select a decision to change that trade’s terms.</p>
@@ -511,27 +538,8 @@
             <tbody data-roll-ledger></tbody>
           </table>
         </div>
-        <p class="gp-meta">Funding required is the higher of your target and the note payment after whole-share sizing. Fresh cash is that amount less usable cash carried forward, floored at zero. Purchased shares stay in the holding and their market value stays out of available cash.</p>
       </section>
 
-      <section class="gp-card gp-roll-compare" aria-labelledby="gp-roll-compare-title">
-        <h4 id="gp-roll-compare-title">105%, 115% and 120% KO rollovers</h4>
-        <p class="gp-meta" data-roll-compare-note></p>
-        <div class="gp-roll-summary" data-roll-summary aria-live="polite"></div>
-        <p class="gp-meta" data-roll-decu-impact></p>
-        <div class="gp-compare-controls">
-          <nav class="gp-month-links" aria-label="Jump to a comparison month" data-roll-month-links></nav>
-          <label class="gp-roll-check"><input type="checkbox" data-roll-precision><span>Show cents</span></label>
-        </div>
-        <div class="gp-table-wrap" tabindex="0" role="region" aria-label="Rollover strategy comparison">
-          <table>
-            <thead><tr><th scope="col">Strategy</th><th scope="col">Gross P&amp;L</th><th scope="col">Fresh cash in</th><th scope="col">Notes opened</th><th scope="col">KOs</th><th scope="col">First KO fixing</th><th scope="col">Shares bought or due</th><th scope="col">Decu shares sold</th><th scope="col">Decu proceeds</th><th scope="col">Shares left</th><th scope="col">Purchase cost</th><th scope="col">Retained shares’ value</th><th scope="col">Cash in open Accu</th></tr></thead>
-            <tbody data-roll-compare></tbody>
-          </table>
-        </div>
-        <p class="gp-meta">Best and worst rank gross P&amp;L at each month before display rounding. Gross P&amp;L equals retained share value plus modeled Decu sale proceeds less accrued Accu purchase cost. Fees, dividends, financing, taxes and the fair value of future open-note obligations are excluded. Decu proceeds stay outside the Accu funding pool.</p>
-      </section>
-      <p class="gp-meta gp-sources">Use confirmed KO fixings, final quotes, cash release dates and deliverable holdings before placing trades. The Decu check uses market value at the fourth decision and its sizing page uses separate sale terms. <a href="https://www.moneysense.gov.sg/investments/understanding-structured-notes/">MoneySense on structured notes</a> · <a href="https://www.hkma.gov.hk/media/eng/doc/key-information/guidelines-and-circular/2024/20240418e1.pdf">SFC and HKMA on Accu and Decu risks</a></p>
     </div>
   </section>
 
@@ -543,10 +551,10 @@
       <p class="gp-meta">Each letter adds one decision or event to the path.</p>
       <div class="gp-shortcuts" aria-label="Jump to a scenario">
         <button type="button" data-plan-select="">Setup</button>
-        <button type="button" data-plan-select="AAAA" title="Three knock-outs, then review the Accu and Decu decision">AAAA</button>
+        <button type="button" data-plan-select="AAAA">After 3 KOs</button>
         <button type="button" data-plan-select="AAAAB">Pullback to $170</button>
-        <button type="button" data-plan-select="AAAAAAAA">AAAAAAAA</button>
-        <button type="button" data-plan-select="ABCD" title="Second note falls to strike, then review an unwind">ABCD</button>
+        <button type="button" data-plan-select="AAAAAAAA">Month 7 rally <small>AAAAAAAA</small></button>
+        <button type="button" data-plan-select="ABCD">Review an unwind</button>
       </div>
       <div class="gp-tree" data-plan-tree></div>
     </div>
@@ -554,7 +562,7 @@
       <p class="gp-path" data-plan-selected></p>
       <h3 data-plan-title tabindex="-1">Start with the first JPM SN</h3>
       <p class="gp-action" data-plan-action></p>
-      <p><a href="#gp-roll-compare-title">See the strategy comparison</a> · <a href="#nvda-rollover" data-plan-rollover>Choose an Accu in the rollover tree</a></p>
+      <div class="gp-section-links"><a href="#gp-roll-compare-title" data-plan-compare>Compare this path</a> <a href="#nvda-rollover-decisions" data-plan-rollover>Choose the next note</a></div>
       <p class="gp-check"><strong>Check before acting.</strong> <span data-plan-check></span></p>
       <figure class="gp-chart">
         <figcaption><strong>Illustrative NVDA price</strong> <span class="gp-meta">· USD per share</span></figcaption>
@@ -576,14 +584,28 @@
         <p class="gp-meta" data-plan-next-caption></p>
         <div class="gp-choices" data-plan-next></div>
       </div>
-      <details data-plan-alternatives hidden>
-        <summary>Other choices at this step</summary>
+      <div class="gp-next" data-plan-alternatives hidden>
+        <h4>Other choices at this step</h4>
         <div class="gp-choices" data-plan-siblings></div>
-      </details>
+      </div>
     </div>
   </div>
 
   </section>
+  <section class="gp-card gp-methodology" id="gp-methodology" aria-labelledby="gp-methodology-title">
+    <h3 id="gp-methodology-title">Model terms and sources</h3>
+    <p class="gp-meta" data-roll-compare-note></p>
+    <p class="gp-meta">Gross P&amp;L equals retained share value plus modeled Decu sale proceeds less accrued Accu purchase cost. Best and Worst use unrounded values. Fees, dividends, financing, taxes and the fair value of future open-note obligations are excluded.</p>
+    <p class="gp-meta">Funding required is the higher of the target and the sized note payment. Fresh cash is that amount less usable cash carried forward, floored at zero. Share value and Decu proceeds stay outside the Accu funding pool.</p>
+    <p class="gp-meta">A Normal Decu schedules sales at the strike while active. The downside KO can stop future sales, subject to the guarantee. Sizing uses settled shares, the USD 160,000 entry-value threshold and whole shares per day. Confirm issuer terms, KOs and actual settlement before trading.</p>
+    <p class="gp-meta"><a href="https://www.moneysense.gov.sg/investments/understanding-structured-notes/">MoneySense on structured notes</a> · <a href="https://www.hkma.gov.hk/media/eng/doc/key-information/guidelines-and-circular/2024/20240418e1.pdf">SFC and HKMA on Accus and Decus</a></p>
+  </section>
+  <dialog id="gp-value-dialog" aria-labelledby="gp-value-title" aria-describedby="gp-value-help">
+    <h3 id="gp-value-title"></h3>
+    <p class="gp-value-exact" data-gp-exact></p>
+    <p id="gp-value-help"></p>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </dialog>
 </section>
 <section class="panel" id="accumulator-reports" aria-labelledby="accumulator-reports-title">
   <div class="heading"><h2 id="accumulator-reports-title">Reports</h2><a href="../market-understanding/#my-thoughts">My Thoughts</a></div>

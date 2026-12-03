@@ -91,7 +91,7 @@
     steps[rally] = [150 + month * 10, 'NVDA extends the rally',
       'Compare new KOs, their fresh cash top-ups and the shares still held at this checkpoint.',
       'The next note uses its own entry spot and KO barrier. Any Decu sales take place at the sale strike under the modeled terms.'];
-    steps[pullback] = [170, 'NVDA stays at $170',
+    steps[pullback] = [170, 'NVDA holds steady',
       'Review cumulative sales and the remaining share exposure. Check how much cash is still committed to each open Accu.',
       'The $190 target is never reached on this path. Any Decu sales are subject to the downside KO, guarantee and tenor.'];
     scenarioPaths.set(rally, {mode: 'rise', month});
@@ -111,11 +111,29 @@
   const name = code => code || 'Setup';
   const months = {A: 1, AA: 2, AAB: 3, AAC: 3, AAD: 3, AAAB: 3, AAAC: 3, AAAD: 3, AAAAC: 4};
   const monthOf = code => scenarioPaths.get(code)?.month ?? months[code];
+  const stressPaths = new Set(['C', 'AAC', 'AAACB', 'ABD', 'ABC', 'ABCB', 'ABCD', 'ABCDA', 'ABCDB', 'BC', 'CC', 'CCA']);
+  const flatPaths = new Set(['B', 'AB', 'AAB', 'ABB', 'ABCC', 'AABB', 'BB', 'CB', 'CBA']);
   const buttons = new Map();
   const groups = new Map();
+  const tree = get('tree');
   const chart = get('chart');
+  const selectedPath = get('selected');
+  const shortcuts = [...plan.querySelectorAll('.gp-shortcuts [data-plan-select]')];
   const hashBase = '#' + plan.id;
+  const defaultScenario = 'AAAAB';
   let selected = '';
+
+  function scenarioTone(code) {
+    if (!code) return 'neutral';
+    if (stressPaths.has(code)) return 'risk';
+    const mode = scenarioPaths.get(code)?.mode;
+    if (mode) return mode;
+    const previous = steps[code.slice(0, -1)][0];
+    const current = steps[code][0];
+    if (flatPaths.has(code)) return 'sideways';
+    if (previous === null || current === null || previous === current) return 'neutral';
+    return current > previous ? 'rise' : 'pullback';
+  }
 
   function buttonFor(code, className) {
     const button = tag('button', null, className);
@@ -124,6 +142,7 @@
     const [price, title] = steps[code];
     const branch = code.at(-1) || 'setup';
     button.dataset.planBranch = branch;
+    button.dataset.planTone = scenarioTone(code);
     if (monthOf(code) >= 5) button.dataset.planDeep = '';
     if (scenarioPaths.get(code)?.mode === 'pullback') button.dataset.planBranch = 'B';
     const label = tag('span', title, 'gp-node-label');
@@ -181,12 +200,15 @@
     const upper = Math.ceil((max + tick / 2) / tick) * tick;
     const left = 46;
     const right = width - 32;
-    const top = 20;
+    const top = 24;
     const bottom = height - 31;
     const x = index => points.length === 1 ? (left + right) / 2 : left + index * (right - left) / (points.length - 1);
     const y = value => bottom - (value - lower) * (bottom - top) / (upper - lower);
     const palette = getComputedStyle(chart);
     const colour = token => palette.getPropertyValue(token).trim();
+    const violet = colour('--gp-violet');
+    const tone = colour('--gp-tone') || violet;
+    const labelFor = code => !code ? 'Start' : monthly ? 'M' + monthOf(code) : 'Step ' + code.length;
     ctx.font = '600 12px ' + palette.fontFamily;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
@@ -202,7 +224,7 @@
     }
 
     ctx.beginPath();
-    ctx.strokeStyle = colour('--gp-violet');
+    ctx.strokeStyle = violet;
     ctx.lineWidth = 2.5;
     ctx.setLineDash([6, 4]);
     values.forEach((value, index) => {
@@ -217,17 +239,44 @@
     points.forEach((code, index) => {
       const latest = index === lastIndex;
       ctx.beginPath();
-      ctx.fillStyle = colour('--gp-violet');
+      ctx.fillStyle = latest ? tone : violet;
       ctx.arc(x(index), y(values[index]), latest ? 5 : 4, 0, Math.PI * 2);
       ctx.fill();
       if (index === 0 || latest || (index % labelEvery === 0 && lastIndex - index >= labelEvery)) {
-        const label = monthly && code ? 'M' + monthOf(code) : name(code);
-        ctx.fillText(label, x(index), bottom + 17);
+        ctx.fillStyle = colour('--gp-muted');
+        ctx.fillText(labelFor(code), x(index), bottom + 17);
       }
     });
+    const finalPrice = usd(values[lastIndex]);
+    const labelWidth = ctx.measureText(finalPrice).width / 2;
+    const finalX = Math.min(x(lastIndex), width - labelWidth - 4);
+    const finalY = y(values[lastIndex]) - 13;
+    ctx.strokeStyle = colour('--gp-tone-pale') || colour('--gp-violet-pale');
+    ctx.lineWidth = 4;
+    ctx.strokeText(finalPrice, finalX, finalY);
+    ctx.fillStyle = tone;
+    ctx.fillText(finalPrice, finalX, finalY);
+
     chart.setAttribute('aria-label', 'Illustrative NVDA price in USD per share. ' +
-      points.map(code => (monthly && code ? 'Month ' + monthOf(code) : name(code)) +
-        ' ' + usd(steps[code][0])).join(', ') + '.');
+      'Starts at ' + usd(values[0]) + ' and the last priced checkpoint is ' + finalPrice + '. View the path timeline for all values.');
+  }
+
+  function timelinePrice(price) {
+    const cell = tag('td');
+    if (price === null) {
+      cell.textContent = 'Unpriced';
+      return cell;
+    }
+    const value = usd(price);
+    const button = tag('button', value, 'gp-value');
+    button.type = 'button';
+    button.dataset.gpValueLabel = 'NVDA spot price';
+    button.dataset.gpValueExact = value;
+    button.dataset.gpValueHelp = 'The illustrative NVDA share price in US dollars at this checkpoint.';
+    button.setAttribute('aria-label', 'Explain the NVDA spot price of ' + value);
+    button.setAttribute('aria-haspopup', 'dialog');
+    cell.append(button);
+    return cell;
   }
 
   function showTimeline(path) {
@@ -235,10 +284,10 @@
     const rows = path.flatMap(code => {
       const [price, title, action] = steps[code];
       const row = tag('tr');
+      if (code === selected) row.dataset.planTone = scenarioTone(code);
       const point = tag('th', name(code));
       point.scope = 'row';
-      row.append(point, tag('td', price === null ? 'Unpriced' : usd(price)),
-        tag('td', title), tag('td', action));
+      row.append(point, timelinePrice(price), tag('td', title), tag('td', action));
       const month = monthOf(code);
       const newMonth = month >= 3 && month !== previousMonth;
       previousMonth = month;
@@ -263,6 +312,16 @@
     get('siblings').replaceChildren(...alternatives.map(key => buttonFor(key, 'gp-option')));
   }
 
+  function revealSelection(code) {
+    if (tree.scrollHeight <= tree.clientHeight) return;
+    const bounds = tree.getBoundingClientRect();
+    const visibleTop = bounds.top + tree.clientTop + 4;
+    const visibleBottom = bounds.top + tree.clientTop + tree.clientHeight - 4;
+    const selectedBounds = buttons.get(code).getBoundingClientRect();
+    if (selectedBounds.top < visibleTop) tree.scrollTop -= visibleTop - selectedBounds.top;
+    else if (selectedBounds.bottom > visibleBottom) tree.scrollTop += selectedBounds.bottom - visibleBottom;
+  }
+
   function show(code, focus = false, sync = false) {
     selected = code;
     const path = [''];
@@ -275,50 +334,74 @@
       list.hidden = !path.includes(key);
       buttons.get(key).setAttribute('aria-expanded', String(!list.hidden));
     });
+    for (const button of shortcuts) button.setAttribute('aria-pressed', String(button.dataset.planSelect === code));
 
     const [price, title, action, check] = steps[code];
     const month = monthOf(code);
-    get('selected').textContent = (code ? 'Path ' + code : 'Setup') +
+    const tone = scenarioTone(code);
+    selectedPath.textContent = (code ? 'Path ' + code : 'Setup') +
       (month ? ' · Month ' + month : '') +
       (price === null ? ' · No price specified' : ' · ' + usd(price) + ' illustrative spot');
     get('title').textContent = title;
+    get('title').closest('.gp-detail').dataset.planTone = tone;
+    chart.dataset.planTone = tone;
+    chart.closest('figure').dataset.planTone = tone;
+    const chartSummary = get('chart-summary');
+    if (chartSummary) chartSummary.textContent = price === null ? 'Selected step is unpriced' : usd(price) + ' at this step';
     get('action').textContent = action;
     get('check').textContent = check;
     showTimeline(path);
     showChoices(code);
     drawChart();
     const scenario = scenarioPaths.get(code);
+    get('compare').textContent = scenario ? 'Compare this path' : 'Compare modeled paths';
     get('rollover').dataset.rollMonth = scenario?.month ?? (code === 'A' || code === 'AA' ? code.length : '');
     if (sync && scenario) {
       plan.dispatchEvent(new CustomEvent('nvda-rollover-scenario', {
-        detail: {code, mode: scenario.mode, months: Math.max(4, scenario.month)}
+        detail: {code, mode: scenario.mode, month: scenario.month, months: Math.max(4, scenario.month)}
       }));
     }
+    revealSelection(code);
     if (focus) get('title').focus();
   }
 
   function readHash() {
     const hash = window.location.hash;
     if (hash === hashBase) {
-      show('');
+      show(selected || defaultScenario);
     } else if (hash.startsWith(hashBase + '/')) {
-      const code = hash.slice(hashBase.length + 1).toUpperCase();
+      const route = hash.slice(hashBase.length + 1).toUpperCase();
+      const code = route === 'SETUP' ? '' : route;
       show(Object.hasOwn(steps, code) ? code : '', false, true);
       document.getElementById('nvda-game-plan-branches').scrollIntoView();
     }
   }
 
-  get('tree').append(buildTree(['']));
+  tree.append(buildTree(['']));
+  selectedPath.setAttribute('aria-live', 'polite');
+  for (const button of shortcuts) button.dataset.planTone = scenarioTone(button.dataset.planSelect);
+  const valueDialog = document.getElementById('gp-value-dialog');
+  plan.addEventListener('click', event => {
+    const value = event.target.closest('button[data-gp-value-exact]');
+    if (!value || valueDialog.open) return;
+    document.getElementById('gp-value-title').textContent = value.dataset.gpValueLabel;
+    valueDialog.querySelector('[data-gp-exact]').textContent = value.dataset.gpValueExact;
+    document.getElementById('gp-value-help').textContent = value.dataset.gpValueHelp;
+    valueDialog.showModal();
+  });
   plan.addEventListener('click', event => {
     const button = event.target.closest('[data-plan-select]');
     if (!button) return;
     const code = button.dataset.planSelect;
-    const hash = code ? hashBase + '/' + code : hashBase;
+    const hash = hashBase + '/' + (code || 'SETUP');
+    const anchor = shortcuts.includes(button) ? button : button.closest('[data-plan-tree]');
+    const anchorTop = anchor?.getBoundingClientRect().top;
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
-    show(code, !button.closest('[data-plan-tree]'), true);
+    show(code, button.classList.contains('gp-option'), true);
+    if (anchor) window.scrollBy({top: anchor.getBoundingClientRect().top - anchorTop, behavior: 'instant'});
   });
   window.addEventListener('hashchange', readHash);
   new ResizeObserver(drawChart).observe(chart);
-  show('AAAAB');
+  show(defaultScenario);
   readHash();
 })();
