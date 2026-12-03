@@ -806,6 +806,7 @@
   }
   async function savePDF() {
     if (!report || dirty) return;
+    const generatedAt = new Date();
     const button = $('pdf'),
       label = button.textContent;
     button.disabled = true;
@@ -813,7 +814,10 @@
     try {
       await new Promise((resolve) => setTimeout(resolve, 30));
       const pdf = R.pdf(report, window.jspdf.jsPDF);
-      pdf.save('Bond Cashflow Report - Type PDF - ' + stamp() + '.pdf');
+      const filename = window.MarketIntelPdfNames?.filename({
+        section: 'Bonds', subsection: 'Cashflow', type: 'Simulator', title: 'Portfolio Cashflow'
+      }, generatedAt) ?? ('Bond Cashflow Report - Type PDF - ' + stamp() + '.pdf');
+      pdf.save(filename);
       toast('15-page A4 landscape PDF generated.');
     } catch (e) {
       toast('PDF could not be generated: ' + e.message);
@@ -1114,17 +1118,14 @@
   $('comparePdf').addEventListener('click', async () => {
     if (!result || dirty) return;
     try {
+      const generatedAt = new Date();
       const compareYears = selectedYears();
       const doc = R.pdf(comparisonReport(compareYears), window.jspdf.jsPDF);
-      doc.save(
-        'Bond Year ' +
-          compareYears[0] +
-          ' vs ' +
-          compareYears[1] +
-          ' - Type PDF - ' +
-          stamp() +
-          '.pdf'
-      );
+      const title = 'Bond Year ' + compareYears[0] + ' vs ' + compareYears[1];
+      const filename = window.MarketIntelPdfNames?.filename({
+        section: 'Bonds', subsection: 'Cashflow', type: 'Simulator', title
+      }, generatedAt) ?? (title + ' - Type PDF - ' + stamp() + '.pdf');
+      doc.save(filename);
     } catch (e) {
       toast('Could not generate comparison PDF: ' + e.message);
     }

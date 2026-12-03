@@ -525,6 +525,7 @@
   }
 
   async function save(report, { rankings, companyMark, asOf, status }) {
+    const generatedAt = new Date();
     const [JsPdf, imageTools] = await Promise.all([
       load("vendor/jspdf-4.2.0.umd.min.js", () => window.jspdf?.jsPDF),
       load("vendor/html-to-image-1.11.13.min.js", () => window.htmlToImage),
@@ -546,7 +547,11 @@
         text(pdf, i + 1, pageWidth - margin, pageHeight - 5, { size: 8, color: muted, align: "right" });
       }
       for (const [label, pageNumber] of bookmarks) pdf.outline.add(null, label, { pageNumber });
-      pdf.save("NVIDIA Historical Dashboard - " + asOf + ".pdf");
+      const filename = window.MarketIntelPdfNames?.filename({
+        section: "Shares", subsection: "NVDA", type: "Dashboard", title: "Financial History",
+        edition: asOf, editionType: "As of"
+      }, generatedAt) ?? ("NVIDIA Historical Dashboard - " + asOf + ".pdf");
+      pdf.save(filename);
     } finally {
       stage.frame.remove();
     }

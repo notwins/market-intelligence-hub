@@ -647,8 +647,12 @@ async function merge() {
   if (importing || merging) return;
   const pages = order.filter((page) => page.keep);
   if (!pages.length) return;
-  const filename = downloadName();
-  $("filename").value = filename.slice(0, -4);
+  const requestedName = downloadName();
+  const title = requestedName.slice(0, -4);
+  $("filename").value = title;
+  const filename = globalThis.MarketIntelPdfNames?.filename({
+    section: "Tools", subsection: "PDF Merge", type: "Utility", title
+  }) ?? requestedName;
   const fileGroups = new Map();
   for (const page of pages) {
     if (!fileGroups.has(page.source)) fileGroups.set(page.source, []);

@@ -389,8 +389,11 @@
   function download(){
     const status=document.getElementById('report-status');
     try {
+      const generatedAt = new Date();
       const pdf=generate();
-      const name='NVDA_Accumulator_Scenarios.pdf';
+      const name=window.MarketIntelPdfNames?.filename({
+        section: 'Tools', subsection: 'Accumulators', type: 'Simulator', title: 'NVDA Scenario Comparison'
+      }, generatedAt) ?? 'NVDA_Accumulator_Scenarios.pdf';
       pdf.save(name);
       if(status)status.textContent=pdf.getNumberOfPages()+'-page PDF generated. Open '+name+' in your downloads.';
     } catch(error) {

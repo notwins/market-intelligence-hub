@@ -8,6 +8,12 @@ const navigationVersion = '?v=20261130.gldbeta3';
 const navigationCSS = 'Primary Navigation - Type CSS - 16-Nov-16.06.css';
 const navigationJS = 'Primary Navigation - Type JS - 16-Nov-16.06.js';
 const mobileCharts = 'Mobile Charts - Type JS - 16-Nov-16.06.js';
+const pdfNamesVersion = '?v=20261203-pdf-names';
+const pdfExportScripts = new Set([
+  'bond-cashflow/studio.js', 'nvda-pdf-download.js', 'si-beta2.js',
+  'tools/accumulator-client-sheet.js', 'tools/accumulator-report.js', 'tools/accumulator-beta-report.js',
+  'tools/accumulator-beta-quick-pdf.js', 'tools/pdf-merge/app.js'
+]);
 const settingsVersion = '?v=20261127.usage1';
 const accessFile = path.join(root, 'data/blueprint-access.json');
 const access = fs.existsSync(accessFile) ? JSON.parse(fs.readFileSync(accessFile, 'utf8')) : null;
@@ -30,9 +36,19 @@ for (const filename of walk(root).filter(p => p.toLowerCase().endsWith('.html'))
   const addPath = filename => path.posix.relative(directory, filename);
   const addScript = filename => '<script defer src="' + addPath(filename) + '"></script>';
   let assets = '';
+  const retired = /<script\b[^>]*\bsrc="[^"]*\blegacy-redirect\.js\b/.test(content);
+  if (!privateTradeVault && !retired && !content.includes('data-mih-pdf-names')) {
+    assets += '<script defer data-mih-pdf-names src="' + addPath('pdf-download-names.js') + pdfNamesVersion + '"></script>';
+  }
+  if (!privateTradeVault && !retired) {
+    content = content.replace(/(<script\b[^>]*\bsrc=")([^"?]+)(?:\?[^"]*)?"/g, (original, opening, source) => {
+      const asset = path.posix.normalize(path.posix.join(directory, source));
+      return pdfExportScripts.has(asset) ? opening + source + pdfNamesVersion + '"' : original;
+    });
+  }
   // The article reader has its own compact toolbar and reading pane.
   // Retired entry points immediately forward to a page with the shared navigation.
-  if (!privateTradeVault && relative !== 'research-reader.html' && !/<script\b[^>]*\bsrc="[^"]*\blegacy-redirect\.js\b/.test(content)) {
+  if (!privateTradeVault && relative !== 'research-reader.html' && !retired) {
     if (!dependencies.includes(navigationCSS)) assets += '<link id="hub-primary-assets" rel="stylesheet" href="' + addPath(navigationCSS) + navigationVersion + '">';
     if (!dependencies.includes(navigationJS)) assets += addScript(navigationJS + navigationVersion);
   }

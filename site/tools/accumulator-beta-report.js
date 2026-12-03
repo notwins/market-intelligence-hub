@@ -411,8 +411,11 @@
   function download(){
     const status=document.getElementById('report-status');
     try {
-      const pdf=generate();
-      const name=symbol + '_Accumulator_Scenarios.pdf';
+      const generatedAt = new Date();
+      const pdf=generate(generatedAt);
+      const name=window.MarketIntelPdfNames?.filename({
+        section: 'Tools', subsection: 'Accumulators', type: 'Simulator', title: symbol + ' Scenario Comparison'
+      }, generatedAt) ?? symbol + '_Accumulator_Scenarios.pdf';
       pdf.save(name);
       if(status)status.textContent=pdf.getNumberOfPages()+'-page PDF generated. Open '+name+' in your downloads.';
     } catch(error) {

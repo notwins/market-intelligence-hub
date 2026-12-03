@@ -270,13 +270,14 @@
     .replace(/\u2265/g, '>=').replace(/\u2264/g, '<=')
     .replace(/\u2713/g, '[selected]').replace(/\u25b2/g, '+').replace(/\u25bc/g, '-');
 
-  async function createPdf(mode, style, colour, view, snapshot, market, live, stress, stamp) {
+  async function createPdf(mode, style, colour, view, snapshot, market, live, stress, generatedAt) {
     if (!window.jspdf?.jsPDF) throw new Error('The PDF library could not load. Reload the page and try again.');
     const doc = new window.jspdf.jsPDF({format: 'a4', unit: 'mm', compress: true, putOnlyUsedFonts: true});
     const margin = 13;
     const pageWidth = doc.internal.pageSize.getWidth();
     const bottom = doc.internal.pageSize.getHeight() - 15;
     const width = pageWidth - 2 * margin;
+    const stamp = fmt.pdfTimestamp(generatedAt) + ' SGT';
     const needsResearch = !profile && ['equity', 'competitors', 'pack'].includes(mode);
     const [logos, images, research] = await Promise.all([
       Promise.all([symbol, 'JPM', ...(profile ? [] : ['O39.SI'])].map(async name =>
@@ -494,7 +495,15 @@
     const version = editions[mode];
     doc.setProperties({title:version.title, subject:style + ' page style', author:'Market Intelligence Hub'});
     const terms = mode === 'client' ? fmt.pdfTerms(live) : null;
-    doc.save([symbol + '-Accumulator-' + editionLabel.replace(' ', '-'), version.suffix, style, terms].filter(Boolean).join('-') + '.pdf');
+    const pricing = ['client', 'brief', 'pack'].includes(mode);
+    const fallback = [symbol + '-Accumulator-' + editionLabel.replace(' ', '-'), version.suffix, style, terms].filter(Boolean).join('-') + '.pdf';
+    const filename = window.MarketIntelPdfNames?.filename({
+      section: pricing ? 'Tools' : 'Shares', subsection: pricing ? 'Accumulators' : symbol,
+      type: mode === 'client' ? 'One-Pager' : pricing ? 'Simulator' : 'Research',
+      title: version.title, detail: [style, terms].filter(Boolean).join(' - '),
+      edition: pricing ? live?.quote.asOf : undefined, editionType: 'Quote'
+    }, generatedAt) ?? fallback;
+    doc.save(filename);
     return Boolean(missedFigures || research?.partial);
   }
 
@@ -505,7 +514,7 @@
     const live = window.AccumulatorMarket.getClientSelection();
     if (busy || (mode === 'brief' && !chosen.length) || (['client', 'pack'].includes(mode) && !live)) return;
     busy = true;
-    const stamp = fmt.pdfTimestamp(new Date()) + ' SGT';
+    const generatedAt = new Date();
     sectionControls.disabled = true;
     edition.disabled = true;
     appendix.disabled = true;
@@ -521,7 +530,7 @@
       const snapshot = reportWithSections && appendix.checked ?
         chosen.map(section => collect(section, selected)).filter(section => section.content.length) : [];
       const stress = mode === 'equity' || mode === 'pack' ? window.AccumulatorQuickBrief.captureStress() : null;
-      const missed = await createPdf(mode, style, colours, view, snapshot, window.AccumulatorMarket.getState(), live, stress, stamp);
+      const missed = await createPdf(mode, style, colours, view, snapshot, window.AccumulatorMarket.getState(), live, stress, generatedAt);
       status.textContent = missed ? 'PDF downloaded. Some source data or figures were unavailable.' : 'PDF downloaded.';
     } catch (error) {
       status.textContent = error instanceof Error && error.message.startsWith('The PDF library') ?

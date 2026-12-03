@@ -1,6 +1,7 @@
 /* Load the Hub banner on direct archive pages. Embedded previews keep the article-only view. */
 (() => {
   'use strict';
+  import('./pdf-download-names.js?v=20261203-pdf-names').catch(() => {});
   if (window.self !== window.top) return;
   const path = location.pathname;
   if (path.startsWith('/market-intelligence-content/research/standalone-nvda-')) {

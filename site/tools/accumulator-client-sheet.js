@@ -471,7 +471,8 @@
   async function download(withResearch) {
     if (downloading) return;
     downloading=true;
-    const stamp = fmt.pdfTimestamp(new Date());
+    const generatedAt = new Date();
+    const stamp = fmt.pdfTimestamp(generatedAt);
     const status=document.getElementById('sheet-status');
     const panel=document.getElementById('client-sheet');
     panel.setAttribute('aria-busy','true');
@@ -491,8 +492,13 @@
       const logos=Object.fromEntries(tickers.map((ticker,index)=>[ticker,images[index]]));
       const terms = withResearch ? null : fmt.pdfTerms(selection);
       const pdf=generate(selection,market,withResearch,logos,valuation,scenario && {...scenario,image:chart},stamp,terms);
-      const filename = withResearch ? symbol + '_Pricing_Payoffs_and_Research' : symbol + '_Pricing_and_Payoffs_' + terms;
-      pdf.save(filename + '.pdf');
+      const fallback = withResearch ? symbol + '_Pricing_Payoffs_and_Research.pdf' : symbol + '_Pricing_and_Payoffs_' + terms + '.pdf';
+      const filename = window.MarketIntelPdfNames?.filename({
+        section: 'Tools', subsection: 'Accumulators', type: withResearch ? 'Simulator' : 'One-Pager',
+        title: symbol + (withResearch ? ' Pricing and Research' : ' Pricing and Payoffs'),
+        detail: terms, edition: selection.quote.asOf, editionType: 'Quote'
+      }, generatedAt) ?? fallback;
+      pdf.save(filename);
       status.textContent=withResearch?'Two-page client PDF downloaded.':'One-page client PDF downloaded.';
     } catch(error) {
       status.textContent=error.message;
