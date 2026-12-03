@@ -20,6 +20,27 @@
     }
   }
 
+  function indexedRevenue(model) {
+    const first = model.dates.findIndex((_, i) => model.series.every(series => series.values[i] > 0));
+    if (first < 0) return model;
+    const latest = model.dates.findLastIndex((_, i) => model.series.every(series => Number.isFinite(series.values[i])));
+    const start = model.dates[first];
+    const base = start.slice(0, 4) + " Q" + Number(start.slice(5, 7)) / 3;
+    const amounts = model.series.map(series => series.label + " " + model.format(series.values[latest]));
+    const dates = model.extra?.[latest];
+    const caption = ["100 at first shared quarter (" + base + ")", "Latest shared quarter", ...amounts, dates].filter(Boolean);
+    const index = value => value.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    return {
+      ...model, dates: model.dates.slice(first), axis: index, format: index,
+      series: model.series.map(series => ({
+        ...series,
+        values: series.values.slice(first).map(value => Number.isFinite(value) ? value / series.values[first] * 100 : null),
+      })),
+      printActive: latest - first,
+      printCaption: caption.join(" · "),
+    };
+  }
+
   function addContents(report, make) {
     const entries = [
       ["financials", "Financials"],
@@ -30,6 +51,7 @@
       ["rankings", "Financial peer rankings"],
       ["simulation", "What if NVDA trades at your selected price?"],
       ["market", "Market history"],
+      ["events", "NVDA price moves after each event"],
       ["credit", "Credit"],
       ["sources", "Sources and notes"],
     ];
@@ -56,6 +78,13 @@
   }
 
   function append(report, { picked, make, printFigure, printTable, printFilings, peerCards, overviewGroups }) {
+    function bubble(content, tone, label) {
+      content.classList.add("nv-print-bubble");
+      content.dataset.tone = tone;
+      content.prepend(make("strong", label, "nv-print-bubble-title"));
+      return content;
+    }
+
     function sheet(group, title, tone, detail = "") {
       const page = make("section", "", "nv-print-sheet");
       page.dataset.printTopic = tone;
@@ -68,17 +97,24 @@
       return page;
     }
 
-    function chart(id, title, detail = "", wide = false) {
+    function chart(id, title, detail = "", wide = false, options = {}) {
       const panel = make("section", "", "nv-print-chart-panel");
       if (title) panel.append(make("h3", title));
       if (detail) panel.append(make("p", detail, "nv-print-description"));
-      const figure = printFigure($(id), wide ? { width: 920, height: 290 } : undefined);
+      const figure = printFigure($(id), { ...(wide ? { width: 920, height: 290 } : {}), ...options });
       const emphasis = /cash flow|liabilities|assets|revenue|cash/i.exec(title || "")?.[0];
       if (emphasis) figure.dataset.watermark = emphasis.toUpperCase();
       const selected = $(id).querySelector(".nv-chart-values:not([hidden])");
-      if (selected) {
+      if (selected && figure.querySelector("img") && !figure.querySelector("figcaption")) {
         const values = Array.from(selected.children, item => item.textContent.trim()).filter(Boolean);
-        figure.append(make("figcaption", values.join(" · "), "nv-print-note"));
+        const caption = make("figcaption", options.balance ? "" : values.join(" · "), "nv-print-note");
+        if (options.balance) {
+          values.forEach((value, i) => {
+            if (i) caption.append(" · ");
+            caption.append(/^liabilities\s/i.test(value) ? make("span", value, "nv-print-liability") : value);
+          });
+        }
+        figure.append(caption);
       }
       panel.append(figure);
       return panel;
@@ -93,15 +129,18 @@
     if (picked.has("financials")) {
       const summary = document.querySelector(".nv-summary");
       const financials = sheet("Financials", summary.querySelector("h2").textContent, "financials", summary.querySelector(".nv-label").textContent);
+      const explanation = make("p", summary.querySelector(".nv-section-head > p").textContent, "nv-print-description");
       financials.append(
-        make("p", summary.querySelector(".nv-section-head > p").textContent, "nv-print-description"),
+        bubble(explanation, "takeaway", "What this means for NVIDIA"),
         copy(summary.querySelector(".nv-kpis")),
         chart("nv-fin-chart", text("nv-fin-chart-title"), text("nv-fin-detail"), true),
+        chart("nv-fin-chart", "NVDA share price", "Split-adjusted monthly closes · USD per share", true,
+          { transform: model => model.printPrice?.(model.dates) }),
       );
 
       const trends = sheet("Financials", "Balance sheet and margin history", "financials", choice("nv-frequency"));
       trends.append(
-        pair(chart("nv-balance-chart", "Assets, liabilities & equity", "Closing balances · USD billions"),
+        pair(chart("nv-balance-chart", "Assets, liabilities & equity", "Closing balances · USD billions", false, { balance: true }),
           chart("nv-margin-chart", "Margins over time", "Gross, operating and net · % of revenue")),
         copy(summary.querySelector(".nv-insights")),
       );
@@ -148,7 +187,9 @@
         make("p", text("nv-revenue-growth-detail"), "nv-print-description"), barFigure);
       growth.append(pair(chart("nv-revenue-scale-chart", text("nv-revenue-scale-title")), growthBars));
 
-      growth.append(chart("lab-trend", "Historical peer trend", choice("lab-trend-peer") + " · " + choice("lab-trend-metric"), true));
+      const trendMetric = choice("lab-trend-metric");
+      growth.append(chart("lab-trend", "Historical peer trend", choice("lab-trend-peer") + " · " + trendMetric, true,
+        trendMetric === "Revenue" ? { transform: indexedRevenue } : {}));
     }
 
     report.append(...peerCards);
@@ -157,10 +198,12 @@
 
     if (picked.has("market")) {
       const market = sheet("Market history", "Price & valuation", "market", choice("nv-market-range") + " · " + text("nv-market-detail"));
+      const peerHistory = chart("nv-peer-chart", "Indexed peer price history", "100 at the first shared month · " + choice("nv-peer-range"), true);
+      bubble(peerHistory.querySelector(".nv-print-description"), "explain", "How to read this");
       market.append(
         copy($("nv-market-kpis")),
         chart("nv-market-chart", text("nv-market-title"), "", true),
-        chart("nv-peer-chart", "Indexed peer price history", "100 at the first shared month · " + choice("nv-peer-range"), true),
+        peerHistory,
       );
 
       const secondary = [
@@ -173,16 +216,35 @@
         overlays.append(pair(...secondary));
       }
 
-      const moves = sheet("Market history", text("nv-market-returns-title"), "market");
+      const moves = sheet("Market history", text("nv-market-returns-title"), "events",
+        "Split-adjusted USD per share · Excludes dividends");
+      moves.classList.add("nv-print-event-sheet");
       const eventTable = printTable(document.querySelector(".nv-market-event-table"), "NVDA event price moves");
       eventTable.classList.add("nv-print-events", "nv-market-event-table");
+      const events = new Map(window.NvdaMarketEvents.map(event => ["#" + event.id, event]));
+      for (const row of eventTable.tBodies[0].rows) {
+        const title = row.cells[1];
+        const event = events.get(title.querySelector("a")?.getAttribute("href"));
+        if (!event?.points) continue;
+        const source = make("a", "Source", "nv-print-event-source");
+        source.href = event.url;
+        source.title = event.source;
+        const points = make("ul", "", "nv-print-event-points");
+        points.append(...event.points.map(point => make("li", point)));
+        title.append(source, points);
+        for (const change of row.querySelectorAll("td[data-move]")) {
+          change.replaceChildren(make("span", change.textContent));
+        }
+      }
       linkToDashboard(eventTable);
       moves.append(eventTable);
     }
 
     if (picked.has("credit")) {
       const credit = sheet("Credit", "Liquidity and leverage", "credit");
-      credit.append(copy(document.querySelector("#credit .nv-grid-2")), copy(document.querySelector("#credit .nv-insights")));
+      const insights = copy(document.querySelector("#credit .nv-insights"));
+      bubble(insights.lastElementChild, "watch", "Watch next");
+      credit.append(copy(document.querySelector("#credit .nv-grid-2")), insights);
     }
 
     if (picked.has("sources")) {

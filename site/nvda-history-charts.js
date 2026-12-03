@@ -3,6 +3,13 @@
   const plots = new WeakMap();
   const fmtDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const compactDate = new Intl.DateTimeFormat("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" });
+  const preciseBillions = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const axisBillions = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+  function formatPdfBillions(text, fixed = true) {
+    return String(text).replace(/(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*B\b/g, (_, amount) =>
+      (fixed ? preciseBillions : axisBillions).format(Number(amount.replaceAll(",", ""))) + " bil");
+  }
   function date(value, compact = false) {
     if (!value) return "—";
     const when = new Date(value.length === 7 ? value + "-01" : value);
@@ -258,8 +265,7 @@
     return plot;
   }
 
-  function render(container, model) {
-    const plot = plots.get(container) || createPlot(container);
+  function modelLimits(model) {
     const series = model.stacked ? [-1, 1].map(direction => ({
       values: model.dates.map((_, index) => {
         const points = model.series.map(s => s.values[index]).filter(Number.isFinite);
@@ -267,7 +273,12 @@
       }),
     })) : model.series;
     const auto = scale(series, model.zero || model.bars, model.marketStyle ? 5 : 4);
-    const limits = auto && (model.domain || auto);
+    return auto && (model.domain || auto);
+  }
+
+  function render(container, model) {
+    const plot = plots.get(container) || createPlot(container);
+    const limits = modelLimits(model);
     plot.canvas.hidden = !limits;
     plot.summary.hidden = !limits;
     plot.placeholder.hidden = Boolean(limits);
@@ -296,18 +307,23 @@
     if (index >= 0) select(container, index);
   }
 
-  function printChart(container, { width = 490, height = 275 } = {}) {
+  function printChart(container, { width = 490, height = 275, transform } = {}) {
     const plot = plots.get(container);
     if (!plot?.model.limits) return null;
     const canvas = document.createElement("canvas");
-    const { onLayout, ...model } = plot.model;
+    const { onLayout, ...original } = plot.model;
+    const model = transform ? transform(original) : original;
+    if (!model) return null;
+    if (model !== original) model.limits = modelLimits(model);
+    if (!model.limits) return null;
     const fontFamily = getComputedStyle(container).getPropertyValue("--nv-sans").trim();
-    redraw({ canvas, model, active: plot.active }, { width, height, fontFamily });
+    const printModel = { ...model, axis: value => formatPdfBillions(model.axis(value), false) };
+    redraw({ canvas, model: printModel, active: model.printActive ?? plot.active }, { width, height, fontFamily });
     const image = document.createElement("img");
     image.src = canvas.toDataURL("image/png");
     image.alt = model.title;
-    return { image, series: model.series.map(({ label, color, dash }) => ({ label, color, dash })) };
+    return { image, caption: model.printCaption, series: model.series.map(({ label, color, dash }) => ({ label, color, dash })) };
   }
 
-  window.NvidiaCharts = { render, date, select, seek, printChart };
+  window.NvidiaCharts = { render, date, select, seek, printChart, formatPdfBillions };
 })();

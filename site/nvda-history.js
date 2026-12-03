@@ -111,6 +111,29 @@
     return null;
   }
 
+  function financialWindowPrice(dates) {
+    const start = dates[0], end = dates.at(-1);
+    const observations = monthKeys.map(month => {
+      const closeDate = mkt(month, "Close Date");
+      return { date: closeDate || month + "-01", price: closeDate ? mkt(month, "Split-adjusted Close") : null };
+    }).filter(observation => observation.date >= start && observation.date <= end);
+    const firstClose = observations.find(observation => Number.isFinite(observation.price));
+    const lastClose = observations.findLast(observation => Number.isFinite(observation.price));
+    if (!lastClose) return null;
+    if (observations[0].date !== start) observations.unshift({ date: start, price: null });
+    if (observations.at(-1).date !== end) observations.push({ date: end, price: null });
+    const format = value => dollar(value);
+    return {
+      title: "NVDA share price", dates: observations.map(observation => observation.date),
+      zero: true, format, axis: value => dollar(value, 0),
+      series: [{ label: "NVDA split-adjusted close", color: colors[1], values: observations.map(observation => observation.price) }],
+      printActive: observations.indexOf(lastClose),
+      printCaption: "Financial window " + charts.date(start) + "–" + charts.date(end)
+        + " · First monthly close " + charts.date(firstClose.date) + " " + format(firstClose.price)
+        + " · Last monthly close " + charts.date(lastClose.date) + " " + format(lastClose.price),
+    };
+  }
+
   function drawFinancialHistory({ metric, view, detail, chart, title }) {
     const annual = $("nv-frequency").value === "annual";
     const list = nvidiaPeriods[annual ? "annual" : "quarterly"];
@@ -130,6 +153,7 @@
     charts.render(chart, { title: seriesName, dates, bars: true,
       zero: type === "money", format: display, axis: n => financialAmount(n, type, true),
       series: [{ label: seriesName, values: data, color: colors[0] }],
+      printPrice: title ? financialWindowPrice : undefined,
       extra: mode === "actual" ? undefined : list.map(period => {
         const prior = actual(period, interval + " / Prior reporting period ending");
         return prior ? "vs. " + charts.date(prior) : "";
