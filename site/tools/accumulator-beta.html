@@ -133,9 +133,10 @@
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
-<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=2">
-<script src="accumulator-beta-rally.js?v=1" defer></script>
-<script src="accumulator-beta-game-plan.js?v=2" defer></script>
+<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=3">
+<script src="accumulator-beta-rollover-model.js?v=1" defer></script>
+<script src="accumulator-beta-rollover.js?v=1" defer></script>
+<script src="accumulator-beta-game-plan.js?v=3" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator.html">Accumulator</a><span>/</span><b aria-current="page">Beta 2</b><span>/</span><a href="accumulator-3d.html">3D pricing</a></nav></div>
@@ -395,59 +396,90 @@
 </section>
 <section class="panel" id="nvda-game-plan" aria-labelledby="nvda-game-plan-title">
   <h2 id="nvda-game-plan-title"><span class="gp-asset">NVDA</span> Accumulator Game Plan</h2>
-  <p class="gp-intro">Start at an illustrative USD 150 and branch into what to do after a knock-out (KO), a sideways market, or a drop. <a href="#nvda-game-plan/AAAA">Compare the 120% and 105% KOs on Path AAAA.</a></p>
+  <p class="gp-intro">Choose a new JPM SN at each knock-out (KO). See how many NVDA shares you receive, how much cash comes back, and how much more cash the next trade needs.</p>
 
-  <section class="gp-card gp-rally" data-plan-rally hidden aria-labelledby="gp-rally-title">
-    <h3 id="gp-rally-title" data-plan-rally-title tabindex="-1">Path AAAA · Which note does better on a rally to $180?</h3>
-    <p>Both notes start at $150. Hold the shares as NVDA rises through $160 and $170 to $180. Each strategy opens up to three $50,000 target lots.</p>
-    <fieldset class="gp-roll-timing">
-      <legend>When to enter the next note</legend>
-      <label><input type="radio" name="gp-roll-timing" value="ko" checked> At each KO close</label>
-      <label><input type="radio" name="gp-roll-timing" value="checkpoints"> At the $160 and $170 checkpoints</label>
-    </fieldset>
-    <div class="gp-rally-results" data-plan-rally-results aria-live="polite"></div>
-    <p class="gp-meta" data-plan-rally-timing></p>
-    <p class="gp-meta" data-plan-rally-pricing></p>
-    <p class="gp-meta">Gross gain equals shares acquired or due × $180 less purchase cost. Path AAAA considers the $190 decumulator only after three confirmed KOs and settlement of enough unpledged shares. The comparison excludes a decumulator sale, fees, financing, dividends and taxes.</p>
-    <details data-plan-rally-workings>
-      <summary>See the entries, KO fixings and share costs</summary>
-      <p class="gp-meta">Day 0 is the opening trade. Between checkpoints the model interpolates daily closes. Both strategies use the same $300,000 planning budget. Each note is sized to the nearest whole share per month. The KO fixing day earns no regular shares, and an early KO preserves the guaranteed minimum.</p>
-      <div data-plan-rally-legs></div>
-    </details>
+  <section class="gp-rollover" id="nvda-rollover" aria-labelledby="gp-rollover-title">
+    <div class="gp-card gp-rollover-settings">
+      <h3 id="gp-rollover-title">NVDA rollover decisions</h3>
+      <p class="gp-meta">Illustrative starting spot and close path. The JPM grid supplies strike percentages. Each rollover reapplies its selected terms to the new entry spot.</p>
+      <div class="gp-rollover-fields">
+        <label>Starting NVDA spot · USD<input type="number" data-roll-input="spot" min="1" max="10000" step="0.01" value="150" required></label>
+        <label>Rise per checkpoint · USD<input type="number" data-roll-input="rise" min="1" max="10000" step="0.01" value="10" required></label>
+        <label>Trading days per move<input type="number" data-roll-input="interval" min="1" max="63" step="1" value="21" required></label>
+        <label>Funding target per note · USD<input type="number" data-roll-input="budget" min="300000" max="100000000" step="0.01" value="300000" required></label>
+        <label>Close path<select data-roll-input="path"><option value="step">Checkpoint moves</option><option value="daily">Gradual daily rise</option></select></label>
+      </div>
+      <p class="gp-meta" data-roll-path></p>
+      <p class="gp-roll-error" data-roll-error role="alert" hidden></p>
+    </div>
+
+    <div data-roll-results>
+      <div class="gp-journey">
+        <div class="gp-card">
+          <h4>Rollover tree</h4>
+          <p class="gp-meta">Select a decision to change that trade’s terms.</p>
+          <ol class="gp-roll-nodes" data-roll-nodes aria-label="Rollover decisions"></ol>
+        </div>
+        <div class="gp-card gp-detail" data-roll-detail>
+          <p class="gp-path" data-roll-at></p>
+          <h4 class="gp-roll-decision" data-roll-heading tabindex="-1"></h4>
+          <dl class="gp-roll-metrics" data-roll-metrics></dl>
+          <label class="gp-roll-check" data-roll-settlement-row hidden>
+            <input type="checkbox" data-roll-settlement checked>
+            <span>Assume this KO’s shares and cash have settled before the next trade</span>
+          </label>
+          <div class="gp-roll-choice">
+            <label>Choose the next JPM SN Accu<select data-roll-quote></select></label>
+            <div class="gp-shortcuts gp-roll-shortcuts" data-roll-shortcuts aria-label="Common KO terms"></div>
+            <p class="gp-meta" data-roll-outcome aria-live="polite"></p>
+          </div>
+          <div class="gp-roll-decu" data-roll-decu hidden>
+            <h4>Decu alongside Accu 4</h4>
+            <label>Settled shares pledged or otherwise unavailable<input type="number" id="gp-roll-unavailable" data-roll-unavailable min="0" max="10000000" step="1" value="0" required></label>
+            <p data-roll-decu-status aria-live="polite"></p>
+            <label class="gp-roll-check"><input type="checkbox" data-roll-pair><span>Plan one Decu alongside Accu 4</span></label>
+            <a data-roll-decu-link hidden>Open Decu sizing with these shares</a>
+          </div>
+          <button type="button" class="gp-roll-next" data-roll-next hidden></button>
+        </div>
+      </div>
+
+      <section class="gp-card gp-roll-ledger" aria-labelledby="gp-roll-ledger-title">
+        <h4 id="gp-roll-ledger-title">Share and cash ledger</h4>
+        <div class="gp-table-wrap" tabindex="0" role="region" aria-label="Rollover share and cash ledger">
+          <table>
+            <thead><tr><th scope="col">SN Accu</th><th scope="col">Entry</th><th scope="col">Strike</th><th scope="col">KO barrier</th><th scope="col">Outcome</th><th scope="col">Shares this note</th><th scope="col">Cumulative shares</th><th scope="col">Purchase cost</th><th scope="col">Cash released</th><th scope="col">Funding required</th><th scope="col">Fresh cash</th></tr></thead>
+            <tbody data-roll-ledger></tbody>
+          </table>
+        </div>
+        <p class="gp-meta">Funding required is the higher of your target and the note payment after whole-share sizing. Fresh cash is that amount less usable cash carried forward, floored at zero. Purchased shares stay in the holding and their market value stays out of available cash.</p>
+      </section>
+
+      <section class="gp-card gp-roll-compare" aria-labelledby="gp-roll-compare-title">
+        <h4 id="gp-roll-compare-title">Three 105% KOs vs one 115% or 120% from the start</h4>
+        <p class="gp-meta" data-roll-compare-note></p>
+        <div class="gp-table-wrap" tabindex="0" role="region" aria-label="Rollover strategy comparison">
+          <table>
+            <thead><tr><th scope="col">Checkpoint</th><th scope="col">Strategy</th><th scope="col">KOs</th><th scope="col">First KO fixing</th><th scope="col">Shares acquired or due</th><th scope="col">Share cost</th><th scope="col">Share value</th><th scope="col">Gross gain</th><th scope="col">Fresh cash paid in</th><th scope="col">Cash still in open note</th></tr></thead>
+            <tbody data-roll-compare></tbody>
+          </table>
+        </div>
+        <p class="gp-meta" data-roll-compare-verdict></p>
+        <p class="gp-meta">Gross gain is share value less purchase cost. This excludes Decu proceeds, fees, dividends, financing and taxes. Notes open on the chosen day retain their remaining cash commitment.</p>
+      </section>
+      <p class="gp-meta gp-sources">Use confirmed KO fixings, final quotes, cash release dates and deliverable holdings before placing trades. The Decu check uses market value at the fourth decision and its sizing page uses separate sale terms. <a href="https://www.moneysense.gov.sg/investments/understanding-structured-notes/">MoneySense on structured notes</a> · <a href="https://www.hkma.gov.hk/media/eng/doc/key-information/guidelines-and-circular/2024/20240418e1.pdf">SFC and HKMA on Accu and Decu risks</a></p>
+    </div>
   </section>
 
-  <div class="gp-summary">
-    <div class="gp-card gp-terms">
-      <h3>Plan the capital and exits</h3>
-      <ul class="gp-capital">
-        <li><span>Planning budget</span><strong>USD 300,000</strong></li>
-        <li><span>First three target lots</span><strong>3 × USD 50,000</strong></li>
-        <li><span>Other lot sizes to compare</span><strong>USD 30,000 / 60,000</strong></li>
-        <li><span>Planning buy strikes</span><strong>USD 142 / 152 / 163</strong></li>
-        <li><span>Target decumulator strike</span><strong>USD 190</strong></li>
-      </ul>
-      <p class="gp-meta">Review a decumulator after three confirmed KOs and check that enough shares have settled and are free to deliver. The lot sizes are planning targets. Actual purchases and released cash follow each contract and its settlement schedule.</p>
-    </div>
-    <div class="gp-card">
-      <h3>JPM SN pricing variations</h3>
-      <p class="gp-meta" data-plan-pricing-date>See the <a href="#library">indicative pricing grid</a> for dated strike indications.</p>
-      <div class="gp-table-wrap">
-        <table aria-label="JPM NOTE pricing variations">
-          <thead><tr><th scope="col">Guarantee / tenor</th><th scope="col">KO at $150</th><th scope="col">Strike</th><th scope="col">What changes</th></tr></thead>
-          <tbody data-plan-pricing-rows></tbody>
-        </table>
-      </div>
-      <p class="gp-meta">A lower KO barrier can be reached sooner on the same eligible fixing path. A longer guarantee can leave more shares due even after an early KO. Confirm the quote, dates and payoff terms before trading. <a href="#library">Full pricing grid</a></p>
-    </div>
-  </div>
-
+  <details class="gp-original-tree" id="nvda-game-plan-branches">
+    <summary>Sideways, downside and unwind scenarios</summary>
   <div class="gp-journey">
     <div class="gp-card">
       <h3>Scenario tree</h3>
       <p class="gp-meta">Each letter adds one decision or event to the path.</p>
       <div class="gp-shortcuts" aria-label="Jump to a scenario">
         <button type="button" data-plan-select="">Setup</button>
-        <button type="button" data-plan-select="AAAA" title="Three knock-outs, then price a decumulator">AAAA</button>
+        <button type="button" data-plan-select="AAAA" title="Three knock-outs, then review the Accu and Decu decision">AAAA</button>
         <button type="button" data-plan-select="ABCD" title="Second note falls to strike, then review an unwind">ABCD</button>
       </div>
       <div class="gp-tree" data-plan-tree></div>
@@ -456,6 +488,7 @@
       <p class="gp-path" data-plan-selected></p>
       <h3 data-plan-title tabindex="-1">Start with the first JPM SN</h3>
       <p class="gp-action" data-plan-action></p>
+      <p><a href="#nvda-rollover" data-plan-rollover>Choose an Accu in the rollover tree</a></p>
       <p class="gp-check"><strong>Check before acting.</strong> <span data-plan-check></span></p>
       <figure class="gp-chart">
         <figcaption><strong>Illustrative NVDA price</strong> <span class="gp-meta">· USD per share</span></figcaption>
@@ -484,21 +517,7 @@
     </div>
   </div>
 
-  <details>
-    <summary>Worked example · Sell at USD 180 or compare a USD 190 target</summary>
-    <p>If three USD 50,000 lots were fully available to buy whole shares at the planning strikes, USD 142, USD 152 and USD 163 buy 352, 328 and 306 shares respectively. That totals 986 shares at a cost of USD 149,718. An actual KO can deliver fewer shares.</p>
-    <div class="gp-table-wrap">
-      <table aria-label="Illustrative proceeds for 986 shares">
-        <thead><tr><th scope="col">Illustrative exit</th><th scope="col">Gross proceeds</th><th scope="col">Gain before costs</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">All shares sell at USD 180</th><td>USD 177,480</td><td>USD 27,762</td></tr>
-          <tr><th scope="row">All shares sell at USD 190</th><td>USD 187,340</td><td>USD 37,622</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>The USD 190 row values a hypothetical full sale. A decumulator can sell shares in stages and may end early under its terms. Calculate actual proceeds from units sold, actual prices and costs.</p>
   </details>
-  <p class="gp-meta gp-sources">Market milestones in the tree are examples. Use the final term sheet for actual KO observations, delivery, issuer exposure and maximum obligations. <a href="https://www.moneysense.gov.sg/investments/understanding-structured-notes/">MoneySense on structured notes</a> · <a href="https://www.hkma.gov.hk/media/eng/doc/key-information/guidelines-and-circular/2024/20240418e1.pdf">SFC and HKMA on accumulator and decumulator risks</a></p>
 </section>
 <section class="panel" id="accumulator-reports" aria-labelledby="accumulator-reports-title">
   <div class="heading"><h2 id="accumulator-reports-title">Reports</h2><a href="../market-understanding/#my-thoughts">My Thoughts</a></div>

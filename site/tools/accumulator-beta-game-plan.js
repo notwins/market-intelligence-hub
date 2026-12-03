@@ -6,13 +6,13 @@
 
   // Each node adds one decision to its parent. Prices are illustrative checkpoints.
   const steps = {
-    '': [150, 'Start with the first JPM SN', 'Compare the guarantee and KO before requesting terms. The first planning lot is USD 50,000, with an illustrative USD 142 buy strike.', 'Confirm sizing, dates, maximum purchase commitment and available USD funding.'],
+    '': [150, 'Start with the first JPM SN', 'Compare the guarantee and KO before requesting terms. The rollover planner above sizes the note from your USD funding target.', 'Confirm sizing, dates, maximum purchase commitment and available USD funding.'],
     A: [160, 'First knock-out confirmed', 'Reconcile the first delivery and cash release, then compare a second JPM SN at a USD 152 planning strike.', 'A new quote uses its own reference price, guarantee and KO. Roll only after checking settlement and total exposure.'],
     B: [150, 'NVDA stays around the entry price', 'Keep the first note funded and check the next fixing. A normal note can continue buying shares even when spot is above strike.', 'Cash earmarked for remaining purchases is still committed.'],
     C: [142, 'NVDA falls to the first buy strike', 'Pause new exposure and check whether you can fund the first note through its full term.', 'A further fall can leave you committed to buying above market. Check the actual note terms and any multiplier.'],
     D: [160, 'Early rally during the guarantee', 'Ask for the issuer’s KO notice and the quantity still due under the guarantee.', 'Price on its own does not establish the contractual event, the number of shares due or the cash release date.'],
 
-    AA: [170, 'Second knock-out confirmed', 'Review the two lots received, then request a third JPM SN indication against the USD 163 planning strike.', 'A third USD 50,000 planning lot needs its own funding and concentration check.'],
+    AA: [170, 'Second knock-out confirmed', 'Review the two lots received, then request a third JPM SN indication against the USD 163 planning strike.', 'Reserve the full funding for the third note, including any top-up shown in the rollover planner.'],
     AB: [160, 'Second note stays open', 'Keep the cash reserved. Track the second note’s fixing, delivery and next review date.', 'Current shares and shares still due both count towards NVDA exposure.'],
     AC: [160, 'Hold the first lot and skip the roll', 'Keep the delivered shares if the NVDA position fits your allocation. Retain the released cash.', 'The shares still participate in the full move in NVDA.'],
     AD: [160, 'Trim after the first knock-out', 'Compare selling some settled shares at the available bid with holding the rest.', 'Confirm settled, unpledged shares and the executable bid before sizing a sale.'],
@@ -22,7 +22,7 @@
     AAC: [163, 'Third note falls back to strike', 'Pause new trades and review the cash needed if the third note runs to maturity.', 'A purchase at the strike can sit above a later market bid.'],
     AAD: [170, 'Stop rolling after two knock-outs', 'Hold or trim settled shares and keep unused cash until the next review.', 'Two confirmed KOs leave the planned decumulator checkpoint open.'],
 
-    AAAA: [180, 'Request a decumulator quote', 'Use USD 190 as a target sell strike for comparison. Ask how much stock could be sold, when, and under which KO terms.', 'Confirm the maximum deliverable shares, any multiplier and any pledged stock. Compare against an immediate sale at the actual bid.'],
+    AAAA: [180, 'Review Accu 4 and a Decu together', 'Open the rollover planner to choose Accu 4. It checks the USD 160,000 share-value threshold using eligible settled holdings.', 'Confirm the sale terms and the maximum deliverable shares before placing a decumulator.'],
     AAAB: [180, 'Sell part of the settled stock', 'Compare an immediate partial sale with keeping the remaining shares as a core position.', 'USD 180 is the scenario spot. Real proceeds depend on the bid, filled shares and costs.'],
     AAAC: [180, 'Price a fourth JPM SN', 'Compare illustrative buy strikes of USD 171, USD 162 and USD 153, equal to 95%, 90% and 85% of spot.', 'Request new terms and check total exposure before rolling. These are target levels and issuer terms may differ.'],
     AAAD: [180, 'Hold shares and keep cash free', 'Maintain the settled position and revisit at the next price or portfolio trigger.', 'The stock can fall while you wait. Review the size of the position as part of total exposure.'],
@@ -79,15 +79,6 @@
     DCA: [150, 'Continue with the original note if active', 'Keep reserves in place and continue to the next fixing.', 'The original terms govern purchases and delivery.']
   };
 
-  const options = [
-    [6, 1, 105, 'Lower KO barrier for the same tenor'],
-    [6, 1, 110, 'One-month minimum purchase window'],
-    [9, 1, 110, 'Longer term with a one-month minimum'],
-    [9, 2, 110, 'Two-month minimum purchase window'],
-    [12, 2, 110, 'Longer term at the same KO level'],
-    [12, 2, 115, 'Higher KO barrier for the same tenor']
-  ];
-
   const usd = price => '$' + price.toLocaleString('en-US', { maximumFractionDigits: 2 });
   const tag = (name, content, className) => {
     const node = document.createElement(name);
@@ -109,7 +100,12 @@
     const button = tag('button', null, className);
     button.type = 'button';
     button.dataset.planSelect = code;
-    button.append(tag('span', name(code), 'gp-code'), tag('span', steps[code][1]));
+    const [price, title] = steps[code];
+    const branch = code.at(-1) || 'setup';
+    button.dataset.planBranch = branch;
+    const label = tag('span', title, 'gp-node-label');
+    if (price !== null) label.append(tag('small', usd(price)));
+    button.append(tag('span', name(code), 'gp-code'), label);
     return button;
   }
 
@@ -219,107 +215,6 @@
     get('siblings').replaceChildren(...alternatives.map(key => buttonFor(key, 'gp-option')));
   }
 
-  function rallyCard(months, quotes, results) {
-    const fmt = window.AccumulatorFormat;
-    const card = tag('article', null, 'gp-rally-card');
-    const title = months + '-month rally';
-    const difference = results[0].profitCents - results[1].profitCents;
-    const leader = difference >= 0 ? 0 : 1;
-    const gap = Math.abs(difference) / 100;
-    const verdict = difference === 0 ? 'Both notes have the same gain' :
-      quotes[leader].ko + '% KO leads by ' + (gap < 1 ? fmt.price(gap) : fmt.money(gap));
-    card.append(tag('h4', title), tag('p', verdict, 'gp-rally-verdict'));
-
-    const table = tag('table');
-    table.setAttribute('aria-label', title + ' at $180');
-    const header = table.createTHead().insertRow();
-    const metric = tag('th', 'At $180');
-    metric.scope = 'col';
-    header.append(metric);
-    for (const quote of quotes) {
-      const heading = tag('th', quote.ko + '% KO');
-      heading.scope = 'col';
-      heading.append(tag('small', quote.minimum + ' GM / ' + quote.months + 'M'));
-      header.append(heading);
-    }
-    const body = table.createTBody();
-    const metrics = [
-      ['Gross gain', result => fmt.signedMoney(result.profitCents / 100)],
-      ['Shares', result => fmt.shares(result.shares)],
-      ['Purchase cost', result => fmt.money(result.costCents / 100)],
-      ['Knock-outs', result => String(result.kos)]
-    ];
-    for (const [label, format] of metrics) {
-      const row = body.insertRow();
-      const key = tag('th', label);
-      key.scope = 'row';
-      row.append(key);
-      results.forEach((result, i) => {
-        const highlight = label === 'Gross gain' && difference !== 0 && i === leader;
-        row.append(tag('td', format(result), highlight ? 'gp-leading-gain' : ''));
-      });
-    }
-    card.append(table);
-    return card;
-  }
-
-  function rallyWorkings(months, quotes, results) {
-    const fmt = window.AccumulatorFormat;
-    const wrap = tag('div', null, 'gp-table-wrap');
-    wrap.tabIndex = 0;
-    wrap.setAttribute('role', 'region');
-    wrap.setAttribute('aria-label', months + '-month trade workings');
-    const table = tag('table');
-    table.createCaption().textContent = months + '-month rally';
-    const header = table.createTHead().insertRow();
-    for (const label of ['Note', 'Entry close', 'Buy strike', 'KO barrier', 'KO fixing', 'Note funding', 'Shares', 'Purchase cost']) {
-      const heading = tag('th', label);
-      heading.scope = 'col';
-      header.append(heading);
-    }
-    const body = table.createTBody();
-    results.forEach((result, i) => result.legs.forEach((leg, index) => {
-      const row = body.insertRow();
-      const note = tag('th', quotes[i].ko + '% KO · ' + (index + 1));
-      note.scope = 'row';
-      const fixing = leg.koDay === null ? 'Open at horizon' : 'Day ' + leg.koDay + ' · ' + fmt.price(leg.fixing);
-      row.append(note, tag('td', 'Day ' + leg.entryDay + ' · ' + fmt.price(leg.entry)),
-        tag('td', fmt.price(leg.strike)), tag('td', fmt.price(leg.barrier)), tag('td', fixing),
-        tag('td', fmt.money(leg.payment)), tag('td', fmt.shares(leg.shares)), tag('td', fmt.price(leg.costCents / 100)));
-    }));
-    wrap.append(table);
-    return wrap;
-  }
-
-  function showRally() {
-    const ids = ['sn-12-120-3', 'sn-12-105-2'];
-    const quotes = ids.map(id => Accumulator.quotes.find(quote => quote.id === id));
-    const available = quotes.every(quote => Number.isFinite(quote?.strike) && quote.strike > 0);
-    get('rally-workings').hidden = !available;
-    const timing = plan.querySelector('input[name="gp-roll-timing"]:checked').value;
-    get('rally-timing').textContent = timing === 'ko'
-      ? 'Each roll assumes fresh funding and the same quoted percentages at the KO close. The next note starts observing on the following trading day.'
-      : 'After a KO, the next note waits for the next $160 or $170 checkpoint. Each roll assumes fresh funding and the same quoted percentages at that close.';
-    if (!available) {
-      get('rally-pricing').textContent = 'The JPM SN grid needs both 12-month strikes to compare these trades.';
-      get('rally-results').replaceChildren();
-      get('rally-legs').replaceChildren();
-      return;
-    }
-    const checkpoints = ['', 'A', 'AA', 'AAA'].map(code => steps[code][0]);
-    const targetLot = 50000;
-    const quotedTerms = quotes.map(quote => {
-      const terms = window.AccumulatorModel.terms(quote, checkpoints[0], targetLot);
-      return quote.ko + '% KO buys at ' + window.AccumulatorFormat.price(terms.strike) +
-        ' (' + quote.strike.toFixed(2) + '% of entry) with ' + quote.minimum + ' guaranteed months';
-    });
-    get('rally-pricing').textContent = 'JPM SN indicative grid · ' + Accumulator.indicationDates(quotes) +
-      '. ' + quotedTerms.join('. ') + '.';
-    const horizons = window.AccumulatorRally.compare(quotes, checkpoints, targetLot, timing);
-    get('rally-results').replaceChildren(...horizons.map(({months, results}) => rallyCard(months, quotes, results)));
-    get('rally-legs').replaceChildren(...horizons.map(({months, results}) => rallyWorkings(months, quotes, results)));
-  }
-
   function show(code, focus = false) {
     selected = code;
     const path = [''];
@@ -339,35 +234,10 @@
     get('title').textContent = title;
     get('action').textContent = action;
     get('check').textContent = check;
-    const rally = code === 'AAAA';
-    get('rally').hidden = !rally;
-    if (rally) showRally();
     showTimeline(path);
     showChoices(code);
     drawChart();
-    if (focus) get(rally ? 'rally-title' : 'title').focus();
-  }
-
-  function fillPricing() {
-    const table = window.AccumulatorQuotes?.find(quote => quote.id === 'sn');
-    if (!table) return;
-    const date = new Intl.DateTimeFormat('en-SG', {
-      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
-    }).format(new Date(table.asOf + 'T00:00:00Z'));
-    const rows = options.map(([months, gm, ko, description]) => {
-      const quote = table.rows.find(row => row.months === months && row.ko === ko);
-      const strike = quote?.strikes[(quote.guarantees || table.guarantees).indexOf(gm)];
-      const row = tag('tr');
-      const structure = tag('th', gm + 'M / ' + months + 'M');
-      structure.scope = 'row';
-      const koPrice = 150 * ko / 100;
-      row.append(structure, tag('td', ko + '% · ' + usd(koPrice)),
-        tag('td', Number.isFinite(strike) ? strike + '%' : 'Unavailable'), tag('td', description));
-      return row;
-    });
-    get('pricing-date').textContent = 'JPM SN indicative grid · ' + date +
-      ' · Example KO levels use a USD 150 starting spot.';
-    get('pricing-rows').replaceChildren(...rows);
+    if (focus) get('title').focus();
   }
 
   function readHash() {
@@ -375,24 +245,21 @@
     if (hash === hashBase) {
       show('');
     } else if (hash.startsWith(hashBase + '/')) {
+      document.getElementById('nvda-game-plan-branches').open = true;
       const code = hash.slice(hashBase.length + 1).toUpperCase();
       show(Object.hasOwn(steps, code) ? code : '');
-      plan.scrollIntoView();
+      document.getElementById('nvda-game-plan-branches').scrollIntoView();
     }
   }
 
-  fillPricing();
   get('tree').append(buildTree(['']));
-  get('rally').addEventListener('change', event => {
-    if (event.target.name === 'gp-roll-timing') showRally();
-  });
   plan.addEventListener('click', event => {
     const button = event.target.closest('[data-plan-select]');
     if (!button) return;
     const code = button.dataset.planSelect;
     const hash = code ? hashBase + '/' + code : hashBase;
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
-    show(code, code === 'AAAA' || !button.closest('[data-plan-tree]'));
+    show(code, !button.closest('[data-plan-tree]'));
   });
   window.addEventListener('hashchange', readHash);
   new ResizeObserver(drawChart).observe(chart);

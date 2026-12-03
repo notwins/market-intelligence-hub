@@ -566,6 +566,17 @@
     if (event.key === 'Escape' && !picker.hidden) setPicker(false, true);
   });
 
+  const rollover = new URLSearchParams(window.location.search);
+  const rolloverSpot = rollover.get('rollSpot') || '';
+  const rolloverShares = rollover.get('rollShares') || '';
+  if (/^\d{1,7}(\.\d{1,2})?$/.test(rolloverSpot) && +rolloverSpot >= 0.01 && +rolloverSpot <= 1000000 &&
+      /^\d{1,8}$/.test(rolloverShares) && +rolloverShares >= 1 && +rolloverShares <= 10000000) {
+    preferDated = false;
+    spotSource = 'Illustrative rollover checkpoint';
+    $('spot').value = rolloverSpot;
+    $('holdings').value = rolloverShares;
+    $('shares-per-day').value = Math.max(1, Math.min(num('shares-per-day'), Math.floor(+rolloverShares / examples.days)));
+  }
   setPreset('flat');
   select(examples, source);
   try {
