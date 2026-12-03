@@ -122,8 +122,9 @@
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
-<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=1">
-<script src="accumulator-beta-game-plan.js?v=1" defer></script>
+<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=2">
+<script src="accumulator-beta-rally.js?v=1" defer></script>
+<script src="accumulator-beta-game-plan.js?v=2" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator.html">Accumulator</a><span>/</span><b aria-current="page">Beta 2</b><span>/</span><a href="accumulator-3d.html">3D pricing</a></nav></div>
@@ -382,7 +383,26 @@
 </section>
 <section class="panel" id="nvda-game-plan" aria-labelledby="nvda-game-plan-title">
   <h2 id="nvda-game-plan-title"><span class="gp-asset">NVDA</span> Accumulator Game Plan</h2>
-  <p class="gp-intro">Start at an illustrative USD 150 and branch into what to do after a knock-out (KO), a sideways market, or a drop. Open any path to see its NVDA price chart, timeline and next choices.</p>
+  <p class="gp-intro">Start at an illustrative USD 150 and branch into what to do after a knock-out (KO), a sideways market, or a drop. <a href="#nvda-game-plan/AAAA">Compare the 120% and 105% KOs on Path AAAA.</a></p>
+
+  <section class="gp-card gp-rally" data-plan-rally hidden aria-labelledby="gp-rally-title">
+    <h3 id="gp-rally-title" data-plan-rally-title tabindex="-1">Path AAAA · Which note does better on a rally to $180?</h3>
+    <p>Both notes start at $150. Hold the shares as NVDA rises through $160 and $170 to $180. Each strategy opens up to three $50,000 target lots.</p>
+    <fieldset class="gp-roll-timing">
+      <legend>When to enter the next note</legend>
+      <label><input type="radio" name="gp-roll-timing" value="ko" checked> At each KO close</label>
+      <label><input type="radio" name="gp-roll-timing" value="checkpoints"> At the $160 and $170 checkpoints</label>
+    </fieldset>
+    <div class="gp-rally-results" data-plan-rally-results aria-live="polite"></div>
+    <p class="gp-meta" data-plan-rally-timing></p>
+    <p class="gp-meta" data-plan-rally-pricing></p>
+    <p class="gp-meta">Gross gain equals shares acquired or due × $180 less purchase cost. Path AAAA considers the $190 decumulator only after three confirmed KOs and settlement of enough unpledged shares. The comparison excludes a decumulator sale, fees, financing, dividends and taxes.</p>
+    <details data-plan-rally-workings>
+      <summary>See the entries, KO fixings and share costs</summary>
+      <p class="gp-meta">Day 0 is the opening trade. Between checkpoints the model interpolates daily closes. Both strategies use the same $300,000 planning budget. Each note is sized to the nearest whole share per month. The KO fixing day earns no regular shares, and an early KO preserves the guaranteed minimum.</p>
+      <div data-plan-rally-legs></div>
+    </details>
+  </section>
 
   <div class="gp-summary">
     <div class="gp-card gp-terms">
@@ -472,7 +492,7 @@
 <script src="accumulator-format.js?v=2"></script>
 <script src="accumulator-nvda-chart.js?v=20261130-history-range"></script>
 <script src="accumulator-benchmark.js?v=1"></script>
-<script src="accumulator-beta-model.js?v=20261126-ko"></script>
+<script src="accumulator-beta-model.js?v=20261203-rally"></script>
 <script src="accumulator-beta-ledger-workings.js?v=20261127-monthly-sales"></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
 <script src="accumulator-beta-exit-sensitivity.js?v=20261130-exit-valuation"></script>

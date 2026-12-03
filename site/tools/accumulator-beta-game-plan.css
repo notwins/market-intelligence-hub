@@ -108,13 +108,38 @@
 .gp-sources { margin-top: 15px !important; }
 #nvda-game-plan [hidden] { display: none; }
 
+.gp-rally { margin-top: 16px; border-top: 3px solid var(--gp-violet); }
+.gp-rally h3 { margin: 0; font-size: clamp(1.2rem, 2vw, 1.55rem); }
+.gp-rally h3:focus { scroll-margin-top: 5rem; }
+.gp-roll-timing { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 0; padding: 0; border: 0; }
+.gp-roll-timing legend { margin-bottom: 3px; padding: 0; font-weight: 700; }
+#nvda-game-plan .gp-roll-timing label { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; font-size: .9375rem; cursor: pointer; }
+#nvda-game-plan .gp-roll-timing input { width: 1rem; min-height: 0; height: 1rem; margin: 0; padding: 0; accent-color: var(--gp-violet); }
+.gp-rally-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.gp-rally-card { min-width: 0; padding: 12px; border: 1px solid var(--gp-line); border-radius: 8px; }
+.gp-rally-card h4 { margin: 0; color: var(--gp-muted); font-size: .9375rem; }
+.gp-rally-card .gp-rally-verdict { margin: 3px 0 10px; font-size: 1.125rem; font-weight: 750; }
+.gp-rally-card table { width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+#nvda-game-plan .gp-rally-card :is(th, td) { padding: 6px 4px; }
+#nvda-game-plan .gp-rally-card :is(th, td):not(:first-child) { text-align: right; }
+.gp-rally-card th small { display: block; font-size: .8125rem; font-weight: 500; }
+.gp-leading-gain { color: var(--gp-violet); background: var(--gp-violet-pale); font-weight: 750; }
+.gp-rally details { margin-top: 12px; }
+.gp-rally details table { min-width: 640px; }
+.gp-rally caption { padding: 8px; text-align: left; font-weight: 700; }
+
 @media (max-width: 850px) {
   .gp-summary { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
+  .gp-rally-results { grid-template-columns: 1fr; }
   .gp-journey { grid-template-columns: 1fr; }
   .gp-tree { max-height: 20rem; }
   .gp-choices { grid-template-columns: 1fr; }
   #nvda-game-plan .gp-timeline :is(th, td) { padding: 6px; }
   .gp-timeline table { min-width: 370px; }
+}
+@media (max-width: 400px) {
+  .gp-rally-card { padding: 10px 7px; }
+  #nvda-game-plan .gp-rally-card :is(th, td) { white-space: normal; }
 }

@@ -219,6 +219,107 @@
     get('siblings').replaceChildren(...alternatives.map(key => buttonFor(key, 'gp-option')));
   }
 
+  function rallyCard(months, quotes, results) {
+    const fmt = window.AccumulatorFormat;
+    const card = tag('article', null, 'gp-rally-card');
+    const title = months + '-month rally';
+    const difference = results[0].profitCents - results[1].profitCents;
+    const leader = difference >= 0 ? 0 : 1;
+    const gap = Math.abs(difference) / 100;
+    const verdict = difference === 0 ? 'Both notes have the same gain' :
+      quotes[leader].ko + '% KO leads by ' + (gap < 1 ? fmt.price(gap) : fmt.money(gap));
+    card.append(tag('h4', title), tag('p', verdict, 'gp-rally-verdict'));
+
+    const table = tag('table');
+    table.setAttribute('aria-label', title + ' at $180');
+    const header = table.createTHead().insertRow();
+    const metric = tag('th', 'At $180');
+    metric.scope = 'col';
+    header.append(metric);
+    for (const quote of quotes) {
+      const heading = tag('th', quote.ko + '% KO');
+      heading.scope = 'col';
+      heading.append(tag('small', quote.minimum + ' GM / ' + quote.months + 'M'));
+      header.append(heading);
+    }
+    const body = table.createTBody();
+    const metrics = [
+      ['Gross gain', result => fmt.signedMoney(result.profitCents / 100)],
+      ['Shares', result => fmt.shares(result.shares)],
+      ['Purchase cost', result => fmt.money(result.costCents / 100)],
+      ['Knock-outs', result => String(result.kos)]
+    ];
+    for (const [label, format] of metrics) {
+      const row = body.insertRow();
+      const key = tag('th', label);
+      key.scope = 'row';
+      row.append(key);
+      results.forEach((result, i) => {
+        const highlight = label === 'Gross gain' && difference !== 0 && i === leader;
+        row.append(tag('td', format(result), highlight ? 'gp-leading-gain' : ''));
+      });
+    }
+    card.append(table);
+    return card;
+  }
+
+  function rallyWorkings(months, quotes, results) {
+    const fmt = window.AccumulatorFormat;
+    const wrap = tag('div', null, 'gp-table-wrap');
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', months + '-month trade workings');
+    const table = tag('table');
+    table.createCaption().textContent = months + '-month rally';
+    const header = table.createTHead().insertRow();
+    for (const label of ['Note', 'Entry close', 'Buy strike', 'KO barrier', 'KO fixing', 'Note funding', 'Shares', 'Purchase cost']) {
+      const heading = tag('th', label);
+      heading.scope = 'col';
+      header.append(heading);
+    }
+    const body = table.createTBody();
+    results.forEach((result, i) => result.legs.forEach((leg, index) => {
+      const row = body.insertRow();
+      const note = tag('th', quotes[i].ko + '% KO · ' + (index + 1));
+      note.scope = 'row';
+      const fixing = leg.koDay === null ? 'Open at horizon' : 'Day ' + leg.koDay + ' · ' + fmt.price(leg.fixing);
+      row.append(note, tag('td', 'Day ' + leg.entryDay + ' · ' + fmt.price(leg.entry)),
+        tag('td', fmt.price(leg.strike)), tag('td', fmt.price(leg.barrier)), tag('td', fixing),
+        tag('td', fmt.money(leg.payment)), tag('td', fmt.shares(leg.shares)), tag('td', fmt.price(leg.costCents / 100)));
+    }));
+    wrap.append(table);
+    return wrap;
+  }
+
+  function showRally() {
+    const ids = ['sn-12-120-3', 'sn-12-105-2'];
+    const quotes = ids.map(id => Accumulator.quotes.find(quote => quote.id === id));
+    const available = quotes.every(quote => Number.isFinite(quote?.strike) && quote.strike > 0);
+    get('rally-workings').hidden = !available;
+    const timing = plan.querySelector('input[name="gp-roll-timing"]:checked').value;
+    get('rally-timing').textContent = timing === 'ko'
+      ? 'Each roll assumes fresh funding and the same quoted percentages at the KO close. The next note starts observing on the following trading day.'
+      : 'After a KO, the next note waits for the next $160 or $170 checkpoint. Each roll assumes fresh funding and the same quoted percentages at that close.';
+    if (!available) {
+      get('rally-pricing').textContent = 'The JPM SN grid needs both 12-month strikes to compare these trades.';
+      get('rally-results').replaceChildren();
+      get('rally-legs').replaceChildren();
+      return;
+    }
+    const checkpoints = ['', 'A', 'AA', 'AAA'].map(code => steps[code][0]);
+    const targetLot = 50000;
+    const quotedTerms = quotes.map(quote => {
+      const terms = window.AccumulatorModel.terms(quote, checkpoints[0], targetLot);
+      return quote.ko + '% KO buys at ' + window.AccumulatorFormat.price(terms.strike) +
+        ' (' + quote.strike.toFixed(2) + '% of entry) with ' + quote.minimum + ' guaranteed months';
+    });
+    get('rally-pricing').textContent = 'JPM SN indicative grid · ' + Accumulator.indicationDates(quotes) +
+      '. ' + quotedTerms.join('. ') + '.';
+    const horizons = window.AccumulatorRally.compare(quotes, checkpoints, targetLot, timing);
+    get('rally-results').replaceChildren(...horizons.map(({months, results}) => rallyCard(months, quotes, results)));
+    get('rally-legs').replaceChildren(...horizons.map(({months, results}) => rallyWorkings(months, quotes, results)));
+  }
+
   function show(code, focus = false) {
     selected = code;
     const path = [''];
@@ -238,10 +339,13 @@
     get('title').textContent = title;
     get('action').textContent = action;
     get('check').textContent = check;
+    const rally = code === 'AAAA';
+    get('rally').hidden = !rally;
+    if (rally) showRally();
     showTimeline(path);
     showChoices(code);
     drawChart();
-    if (focus) get('title').focus({ preventScroll: false });
+    if (focus) get(rally ? 'rally-title' : 'title').focus();
   }
 
   function fillPricing() {
@@ -271,7 +375,7 @@
     if (hash === hashBase) {
       show('');
     } else if (hash.startsWith(hashBase + '/')) {
-      const code = hash.slice(hashBase.length + 1);
+      const code = hash.slice(hashBase.length + 1).toUpperCase();
       show(Object.hasOwn(steps, code) ? code : '');
       plan.scrollIntoView();
     }
@@ -279,13 +383,16 @@
 
   fillPricing();
   get('tree').append(buildTree(['']));
+  get('rally').addEventListener('change', event => {
+    if (event.target.name === 'gp-roll-timing') showRally();
+  });
   plan.addEventListener('click', event => {
     const button = event.target.closest('[data-plan-select]');
     if (!button) return;
     const code = button.dataset.planSelect;
     const hash = code ? hashBase + '/' + code : hashBase;
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
-    show(code, !button.closest('[data-plan-tree]'));
+    show(code, code === 'AAAA' || !button.closest('[data-plan-tree]'));
   });
   window.addEventListener('hashchange', readHash);
   new ResizeObserver(drawChart).observe(chart);
