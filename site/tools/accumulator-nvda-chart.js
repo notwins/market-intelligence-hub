@@ -148,10 +148,14 @@
       const fairValue = enabled.target ? target : undefined;
       const legend = area.querySelector('[data-nvda-legend="target"]');
       const targetLabel = fairValue && (fixedOverlays ? 'BOS / ' : '') + fairValue.provider + ' fair value';
-      legend.textContent = fairValue ? targetLabel + ' · ' + formatPrice(fairValue.value) : '';
-      legend.hidden = !fairValue;
-      area.querySelector('.legend .hist').hidden = !pricesVisible || !first;
-      area.querySelector('[data-nvda-legend="earnings"]').hidden = !earnings.length;
+      if (legend) {
+        legend.textContent = fairValue ? targetLabel + ' · ' + formatPrice(fairValue.value) : '';
+        legend.hidden = !fairValue;
+      }
+      const historyLegend = area.querySelector('.legend .hist');
+      if (historyLegend) historyLegend.hidden = !pricesVisible || !first;
+      const earningsLegend = area.querySelector('[data-nvda-legend="earnings"]');
+      if (earningsLegend) earningsLegend.hidden = !earnings.length;
       const callsLegend = area.querySelector('[data-nvda-legend="calls"]');
       if (callsLegend) callsLegend.hidden = !house.length;
 

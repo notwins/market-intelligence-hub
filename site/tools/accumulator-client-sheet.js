@@ -250,7 +250,7 @@
       metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
       const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
       text(path+'  /  '+exit+' at '+scenarioPrice(sim.exit.price),15,77,11,navy,true);
-      text(shares+' shares bought  /  '+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L',
+      text(shares+' shares bought  /  '+(symbol==='NVDA' ? money(sim.exit.spent)+' purchase cost  /  ' : '')+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L',
         15,82,9.5,ink,true);
 
       const chartTop=85;

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Browse Singapore’s economic time series, download the data and monitor movements against rolling historical standard deviations.">
+  <title>SG-STATS · Market Intelligence Hub</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="sg-stats.css">
+  <script src="../fred/sigma.js" defer></script>
+  <script type="module" src="sg-stats.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#page-title">Skip to SG-STATS</a>
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="../desk.html"><span class="brand-mark" aria-hidden="true"></span>Market Intelligence Hub</a>
+      <nav class="related-nav" aria-label="Data sections">
+        <a href="../fred/">FRED</a>
+        <a href="./" aria-current="page">SG-STATS</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="intro-label">Singapore economic data</p>
+        <h1 id="page-title" tabindex="-1">SG-STATS</h1>
+        <p class="intro-copy">Singapore’s economy, public finances and markets in historical data.</p>
+      </div>
+      <div class="snapshot" id="snapshot" hidden>
+        <span>Data snapshot</span>
+        <time id="snapshot-date"></time>
+      </div>
+    </section>
+
+    <nav class="section-nav" id="section-nav" aria-label="SG-STATS sections">
+      <a href="?view=charts" data-view="charts" aria-current="page">All charts</a>
+      <a href="?view=series" data-view="series">Series explorer</a>
+      <a href="?view=risk" data-view="risk">Risk dashboard</a>
+    </nav>
+
+    <section id="charts-view" class="charts-view" aria-labelledby="charts-title">
+      <div class="view-head">
+        <div>
+          <h2 id="charts-title" tabindex="-1">Chart library</h2>
+          <p id="library-status" role="status">Loading the series catalog…</p>
+        </div>
+        <div class="filter-bar" role="search" aria-label="Find charts">
+          <label for="chart-search">Search charts<input id="chart-search" type="search" placeholder="Try CPI, USDSGD or SORA" autocomplete="off" disabled></label>
+          <label for="chart-topic">Topic<select id="chart-topic" disabled><option value="">All topics</option></select></label>
+          <label for="chart-frequency">Frequency<select id="chart-frequency" disabled><option value="">All frequencies</option></select></label>
+        </div>
+      </div>
+      <nav class="topic-picker library-topics" id="chart-topics" aria-label="Jump to a chart group"></nav>
+      <div id="chart-groups" class="chart-groups"></div>
+      <nav class="result-pages library-pages" id="chart-pages" aria-label="Chart pages" hidden>
+        <button class="secondary-button" id="chart-previous" type="button">Previous</button>
+        <button class="secondary-button" id="chart-next" type="button">Next</button>
+      </nav>
+      <button class="secondary-button" id="catalog-retry" type="button" hidden>Retry loading catalog</button>
+    </section>
+
+    <section id="risk-view" class="risk-view" aria-labelledby="risk-title" hidden>
+      <div class="view-head">
+        <div>
+          <h2 id="risk-title" tabindex="-1">Singapore risk dashboard</h2>
+          <p>Track indicators moving beyond 1 or 2 standard deviations from their own history.</p>
+        </div>
+        <label class="filter-label" for="risk-baseline">Prior baseline<select id="risk-baseline"></select></label>
+      </div>
+      <div class="risk-totals" id="risk-totals" aria-label="Signal counts"></div>
+      <div class="risk-board">
+        <div class="risk-board-head">
+          <div class="presets" id="risk-modes" role="group" aria-label="Signal history">
+            <button type="button" data-mode="current" aria-pressed="true">Latest signals</button>
+            <button type="button" data-mode="crossings" aria-pressed="false">Recent crossings</button>
+            <button type="button" data-mode="coverage" aria-pressed="false">Coverage</button>
+          </div>
+          <div class="filter-bar" aria-label="Filter risk signals">
+            <label for="risk-search">Search indicators<input id="risk-search" type="search" placeholder="Try GDP or revenue" autocomplete="off"></label>
+            <label for="risk-topic">Topic<select id="risk-topic"><option value="">All topics</option></select></label>
+            <label for="risk-frequency">Frequency<select id="risk-frequency"><option value="">All frequencies</option></select></label>
+            <label for="risk-threshold" id="threshold-field">Threshold
+              <select id="risk-threshold">
+                <option value="2">2σ or more</option><option value="1">1σ or more</option><option value="0">All scores</option>
+              </select>
+            </label>
+            <label for="risk-direction" id="direction-field">Direction
+              <select id="risk-direction">
+                <option value="">Both directions</option><option value="above">Above prior mean</option><option value="below">Below prior mean</option>
+              </select>
+            </label>
+          </div>
+          <p id="risk-status" role="status">Loading risk signals…</p>
+          <button type="button" id="risk-retry" class="secondary-button" hidden>Retry loading risk signals</button>
+        </div>
+        <div id="risk-records"></div>
+        <nav class="result-pages risk-pages" id="risk-pages" aria-label="Risk signal pages" hidden>
+          <button class="secondary-button" id="risk-previous" type="button">Previous</button>
+          <button class="secondary-button" id="risk-next" type="button">Next</button>
+        </nav>
+      </div>
+      <details class="detail-panel risk-method">
+        <summary><span>SD method and coverage</span></summary>
+        <div class="detail-content">
+          <p>Each score is the observation’s distance from its prior mean, divided by the sample standard deviation. It uses the selected number of calendar years strictly before that observation, with at least 12 comparable readings and a nonzero SD. Short windows may leave annual indicators unscored.</p>
+          <p>Published rates and growth measures use the source value. Many levels use year-over-year growth, while fiscal amounts and selected signed series use the difference from a year earlier. Source gaps, fiscal estimates and periods before known reporting changes are excluded where applicable.</p>
+          <p>Latest signals use the most recent reported period in the saved snapshot. A reading is listed under Coverage once its period ended more than 14 days ago for daily series, 75 for monthly, 180 for quarterly or 550 for annual and fiscal series. Recent crossings cover 18 months and require successive scored observations.</p>
+          <p>Positive and negative scores show direction. The economic significance depends on the indicator.</p>
+        </div>
+      </details>
+    </section>
+
+    <div class="workspace" id="series-view" hidden>
+      <aside class="explorer" aria-labelledby="browse-title">
+        <div class="explorer-head">
+          <h2 id="browse-title">Browse series</h2>
+          <form id="search-form" role="search">
+            <label class="visually-hidden" for="series-search">Search series</label>
+            <input id="series-search" type="search" placeholder="Try core CPI, jobs or GST" autocomplete="off" disabled>
+          </form>
+          <label class="filter-label explorer-topic" for="series-topic-filter">Topic<select id="series-topic-filter" disabled><option value="">All topics</option></select></label>
+          <p class="result-count" id="search-status" role="status">Loading the series catalog…</p>
+        </div>
+        <ul id="results" class="series-list" aria-label="Series results"></ul>
+        <nav class="result-pages" id="result-pages" aria-label="Series result pages" hidden>
+          <button type="button" class="secondary-button" id="results-previous">Previous</button>
+          <button type="button" class="secondary-button" id="results-next">Next</button>
+        </nav>
+      </aside>
+
+      <div class="reader">
+        <section class="series-panel" aria-labelledby="series-title" id="series-panel">
+          <div class="series-heading">
+            <div class="series-heading-copy">
+              <p class="series-topic" id="series-topic"></p>
+              <h2 id="series-title" tabindex="-1">Observation history</h2>
+              <p class="series-subtitle" id="series-subtitle"></p>
+            </div>
+            <div class="latest" id="latest" hidden>
+              <span class="latest-label" id="latest-label">Latest in range</span>
+              <strong id="latest-value"></strong>
+              <span id="latest-period"></span>
+              <span id="latest-status" hidden></span>
+            </div>
+          </div>
+
+          <form id="range-form" class="range-bar" aria-label="Observation date range" hidden>
+            <div class="presets" role="group" aria-label="Date range presets" id="presets">
+              <button type="button" data-range="1" aria-pressed="false" aria-label="Last 1 year">1Y</button>
+              <button type="button" data-range="5" aria-pressed="false" aria-label="Last 5 years">5Y</button>
+              <button type="button" data-range="10" aria-pressed="false" aria-label="Last 10 years">10Y</button>
+              <button type="button" data-range="30" aria-pressed="false" aria-label="Last 30 years">30Y</button>
+              <button type="button" data-range="all" aria-pressed="true">All</button>
+            </div>
+            <div class="date-fields">
+              <label for="range-start">From<input id="range-start" type="date" required></label>
+              <label for="range-end">To<input id="range-end" type="date" required></label>
+              <button type="submit" class="secondary-button apply-button">Apply</button>
+            </div>
+          </form>
+          <p class="range-error" id="range-error" role="alert" hidden></p>
+
+          <div class="chart-block">
+            <div class="analysis-controls" id="analysis-controls" hidden>
+              <div class="presets" role="group" id="metric-picker" aria-label="Chart view">
+                <button type="button" data-metric="source" aria-pressed="true">Source values</button>
+                <button type="button" data-metric="sd" aria-pressed="false">SD analysis</button>
+              </div>
+              <label for="chart-baseline" class="filter-label" id="chart-baseline-field" hidden>Prior baseline<select id="chart-baseline"></select></label>
+            </div>
+            <div class="sd-summary" id="sd-summary" hidden>
+              <div><strong id="sd-score"></strong><span id="sd-period"></span></div>
+              <p id="sd-baseline-summary"></p>
+            </div>
+            <div class="chart-topline">
+              <div class="chart-labels">
+                <span class="chart-unit" id="chart-unit"></span>
+                <div class="chart-legend" id="chart-legend" hidden>
+                  <span class="legend-key">Published values</span>
+                  <span class="legend-key legend-estimate">Estimates</span>
+                </div>
+                <div class="chart-legend" id="sd-legend" hidden>
+                  <span class="legend-key">Analysis measure</span>
+                  <span class="legend-key legend-mean">Prior mean</span>
+                  <span class="legend-key legend-band">±1σ</span>
+                  <span class="legend-key legend-limit">±2σ</span>
+                </div>
+              </div>
+              <button id="download" class="primary-button" type="button" disabled>Download CSV</button>
+            </div>
+            <div class="plot" id="plot">
+              <canvas id="history-chart" tabindex="0" role="img" aria-label="Time series chart" aria-describedby="chart-help" hidden></canvas>
+              <p id="chart-help" class="visually-hidden">Use the left and right arrow keys to inspect observations. Open the data table to read the complete selected range.</p>
+              <p id="point-status" class="visually-hidden" aria-live="polite"></p>
+              <div id="chart-tooltip" class="chart-tooltip" aria-hidden="true" hidden></div>
+              <div id="chart-notice" class="chart-notice">
+                <p id="chart-message" role="status">Loading Singapore economic data…</p>
+                <button type="button" class="secondary-button" id="retry" hidden>Retry</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="view-status" role="status" id="view-status"></p>
+          <p class="view-status" id="source-attribution" hidden></p>
+        </section>
+
+        <details class="detail-panel" id="observations" hidden>
+          <summary><span>Data table</span><span class="details-meta" id="table-count"></span></summary>
+          <div class="detail-content">
+            <div class="table-scroll">
+              <table>
+                <caption class="visually-hidden" id="table-caption">Observations in the selected date range, newest first</caption>
+                <thead><tr><th scope="col">Period</th><th scope="col" class="numeric">Value</th><th scope="col">Status</th><th scope="col">Source flag</th></tr></thead>
+                <tbody id="observation-rows"></tbody>
+              </table>
+            </div>
+            <div class="table-pages" id="table-pages" hidden>
+              <span id="table-page-status" role="status"></span>
+              <div>
+                <button type="button" class="secondary-button" id="table-previous">Previous</button>
+                <button type="button" class="secondary-button" id="table-next">Next</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="detail-panel" id="source-details" hidden>
+          <summary><span>Source and notes</span></summary>
+          <div class="detail-content source-content">
+            <dl id="source-metadata"></dl>
+            <p id="dataset-note"></p>
+            <p id="series-note"></p>
+
+            <p id="period-note">The CSV includes observations within the selected dates. Blank values and source flags are preserved.</p>
+            <a id="source-link" target="_blank" rel="noopener noreferrer">Open official source</a>
+          </div>
+        </details>
+      </div>
+    </div>
+    <noscript><p>Enable JavaScript to search, chart and download SG-STATS series.</p></noscript>
+  </main>
+
+  <footer class="shell footer">
+    <p>Public Singapore statistics. This edition includes only datasets with verified reuse terms. Direct reports and non-cleared datasets remain outside the public chart library.</p>
+    <p>Publisher, access date, original source and reuse terms are listed below. Sources do not endorse this independent dashboard.</p>
+    <details><summary>Dataset credits and reuse terms</summary><ul id="licence-sources"></ul></details>
+    <a href="https://data.gov.sg/open-data-licence" target="_blank" rel="noopener noreferrer">Singapore Open Data Licence</a>
+  </footer>
+</body>
+</html>

@@ -98,8 +98,10 @@
   const gldAccumulatorBeta = ['GLD ETF Accumulator Beta 2', 'tools/gld-accumulator-beta.html', {src:'tools/gld-accumulator-beta-icon.svg'}];
   const gldAccumulatorBeta3 = ['GLD ETF Accumulator Beta 3', 'tools/gld-accumulator-beta3.html', {src:'tools/gld-accumulator-beta3-icon.svg'}];
   const xauCoupon = ['XAU fixed coupon note', 'tools/xau-fcn.html'];
-  const toolShortcuts = [
-    ['PDF Merge', 'tools/pdf-merge/'],
+  const pdfMerge = ['PDF Merge', 'tools/pdf-merge/'];
+  const nvidiaGoldSection = 'NVIDIA & Gold';
+  const nvidiaGoldRoute = 'v4.html#nvidia-gold';
+  const nvidiaGoldShortcuts = [
     accumulatorBeta,
     ['NVDA History', nvidiaHistory[1]],
     ['MSFT History', microsoftHistory[1]],
@@ -108,6 +110,15 @@
     ['GLD ETF accumulator', 'tools/gld-accumulator.html'],
     ['Gold in History · XAU', 'xau-history.html']
   ];
+  const nvidiaGoldLinks = [
+    ...nvidiaGoldShortcuts,
+    xauCoupon,
+    ['NVDA Accumulator', 'tools/accumulator.html'],
+    ['NVDA Accumulator 3D pricing', 'tools/accumulator-3d.html'],
+    ['NVDA Normal accumulator capital', 'tools/accumulator-capital.html'],
+    ['NVDA SI Capital Flow & SOFR', 'tools/accumulator-si-flow.html']
+  ];
+  const highlightedToolRoutes = new Set([pdfMerge, ...nvidiaGoldShortcuts].map(([, href]) => href));
   const financeToolLinks = [
     ['Mortgage Amortisation', 'tools/mortgage.html'],
     ['Single Bond Cashflow', 'bond-cashflow.html'],
@@ -133,6 +144,7 @@
   const sections = [
     ['Home', 'desk.html', 'home', 'blue'],
     ['Tools', 'v4.html#tools', 'tools', 'blue'],
+    [nvidiaGoldSection, nvidiaGoldRoute, 'gold', 'green'],
     ['News', 'v4.html#overview', 'news', 'orange'],
     ['Shares', 'stocks-beta.html', 'shares', 'green'],
     ['Bonds BETA', 'bonds-beta.html', 'bonds', 'maroon'],
@@ -152,7 +164,8 @@
       treasury, ['SI pricing', 'v4.html#history/si'], ['SI BETA 2', 'si-beta2.html'],
       ['Security master', 'v4.html#master/explore'], ['Saved securities', 'saved-securities.html']
     ], 'green', 'shares'],
-    ['Tools', [...toolShortcuts, xauCoupon, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
+    ['Tools', [pdfMerge, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
+    [nvidiaGoldSection, [[nvidiaGoldSection, nvidiaGoldRoute], ...nvidiaGoldLinks], 'green', 'gold'],
     ['Historical charts', [
       ['Cross-market history', 'cross-market-history.html'], ['Cross-Market History Beta 2', 'cross-market-history-beta2.html'],
       ['USD/SGD & Singapore reserves', 'usd-sgd-history.html'],
@@ -168,22 +181,15 @@
       ['Fred-2 · Response Matrix', 'fred-2.html'], ['Fred-3 · Transmission Desk', 'fred-3.html'],
       ['V1 Market Desk', 'fred/market-desk.html'], ['V2 Risk Observatory', 'fred/risk-observatory.html'],
       ['V3 Signal Review', 'fred/signal-review.html'], ['V4 Cross-Market Replay', 'fred/cross-market-replay.html'],
-      ['Raw FRED data & citations', 'fred/data.html']
+      ['Raw FRED data & citations', 'fred/data.html'], ['SG-STATS', 'sg-stats/']
     ], 'purple', 'fred'],
     ['Site', [['Site map', 'site-map.html'], ['External sources', 'external-sources.html'], ['Site tags', 'tag-map.html']], 'blue', 'map']
   ];
   const jumpGroups = new Map(moreLinks);
   const subsections = new Map([
     ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
-    ['Tools', [
-      ['All tools & simulators', 'v4.html#tools'],
-      ...toolShortcuts,
-      xauCoupon,
-      ['NVDA Accumulator', 'tools/accumulator.html'],
-      ['NVDA Accumulator 3D pricing', 'tools/accumulator-3d.html'],
-      ['NVDA Normal accumulator capital', 'tools/accumulator-capital.html'],
-      ['NVDA SI Capital Flow & SOFR', 'tools/accumulator-si-flow.html']
-    ]],
+    ['Tools', [['All tools & simulators', 'v4.html#tools'], pdfMerge]],
+    [nvidiaGoldSection, nvidiaGoldLinks],
     ['News', newsLinks],
     ['Shares', [
       ['Stocks BETA', 'stocks-beta.html'],
@@ -362,6 +368,7 @@
     "tools/mortgage.html": "calc",
     "tools/pdf-merge/": "folio",
     "v4.html#tools": "tools",
+    "v4.html#nvidia-gold": "gold",
     "tag-map.html": "tags",
     "colour-templates-v3/": "palette",
     "colour-reference.html": "swatch",
@@ -473,12 +480,12 @@
     control.dataset.navArt = key;
     control.prepend(destinationPicture(key, brandedIcon));
   }
-  function link(label, href, {art = artFor(href), tone, brandedIcon, inTools = false} = {}) {
+  function link(label, href, {art = artFor(href), tone, brandedIcon, toolMenu = false} = {}) {
     const a = document.createElement('a');
     a.href = new URL(href, base);
     if (tone) a.dataset.navTone = tone;
-    if (inTools) {
-      if (toolShortcuts.some(([, route]) => route === href)) a.classList.add('hub-tool-shortcut');
+    if (toolMenu) {
+      if (highlightedToolRoutes.has(href)) a.classList.add('hub-tool-shortcut');
       const metal = toolMetals.get(href);
       if (metal) a.dataset.toolMetal = metal;
     }
@@ -632,7 +639,7 @@
     panel.id = 'hub-primary-subsections-' + index;
     panel.hidden = true;
     panel.append(...links.map(([label, route, brandedIcon]) =>
-      link(label, route, {art: artFor(route, art), tone: toneFor(route, tone), brandedIcon, inTools: name === 'Tools'})));
+      link(label, route, {art: artFor(route, art), tone: toneFor(route, tone), brandedIcon, toolMenu: name === 'Tools' || name === nvidiaGoldSection})));
     button.type = 'button';
     button.setAttribute('aria-label', name + ' subsections');
     button.setAttribute('aria-controls', panel.id);
@@ -810,7 +817,7 @@
     const items = document.createElement('div');
     items.className = 'hub-menu-items';
     items.append(...links.map(([name, href, brandedIcon]) =>
-      link(name, href, {art: artFor(href, art), tone: toneFor(href, tone), brandedIcon, inTools: title === 'Tools'})));
+      link(name, href, {art: artFor(href, art), tone: toneFor(href, tone), brandedIcon, toolMenu: title === 'Tools' || title === nvidiaGoldSection})));
     group.append(heading, items);
     destinations.append(group);
   });
@@ -1069,11 +1076,12 @@
     const route = location.hash || '#overview';
     const deskMode = onDesk ? document.querySelector('.modebar [aria-selected=true]')?.dataset.mode : null;
     const onWorkspace = relative === 'v4.html';
-    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'nvda-history.html', 'alphabet-history.html', 'msft-history.html', 'baba-history.html', 'amzn-history.html', 'aapl-history.html'].includes(relative)
+    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'alphabet-history.html', 'msft-history.html', 'baba-history.html', 'amzn-history.html', 'aapl-history.html'].includes(relative)
       || (onWorkspace && route === '#history/si');
-    const tools = relative.startsWith('tools/') || relative === 'xau-history.html' || (onWorkspace && route === '#tools');
+    const nvidiaGold = nvidiaGoldLinks.some(([, href]) => href === relative) || relative + route === nvidiaGoldRoute;
+    const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
-      : tools ? 'Tools' : shares ? 'Shares'
+      : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
       : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'Bonds BETA'
       : /#master(?:\/|$)/.test(location.hash) ? 'Master Pivot' : /#history(?:\/|$)/.test(location.hash) || historicalRoute.test(relative) ? 'Historical charts'
