@@ -5,7 +5,12 @@
   const {simulate, validatePricing, validateQuote} = DecumulatorModel;
   const {price, shares, pdfTimestamp, pdfTerms} = AccumulatorFormat;
   const start = {months: 6, minimum: 1, days: 125, ko: '94', strike: '106'};
-  const paths = {fall: -0.24, flat: 0, rise: 0.30};
+  const paths = {
+    fall: {label: 'Sell-off', change: -0.24},
+    flat: {label: 'Flat', change: 0},
+    rise: {label: 'Rally', change: 0.30}
+  };
+  const pricingStorageKey = 'mih.nvda-decumulator.pricing.v1';
   const closeButton = $('dated-close');
   const canvas = $('price-chart');
   const dayInput = $('override-day');
@@ -36,10 +41,14 @@
     alert.textContent = message;
   }
 
+  function presetRatios(name) {
+    return Array.from({length: selected.months}, (_, i) => 1 + paths[name].change * (i + 1) / selected.months);
+  }
+
   function setPreset(name) {
     path = name;
     override = null;
-    ratios = Array.from({length: selected.months}, (_, i) => 1 + paths[name] * (i + 1) / selected.months);
+    ratios = presetRatios(name);
     document.querySelectorAll('[data-path]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.path === name));
     });
@@ -111,9 +120,41 @@
   function loadPricing(data) {
     const next = validatePricing(data);
     const first = next.quotes.find(q => q.strike !== null);
+    try {
+      sessionStorage.setItem(pricingStorageKey, JSON.stringify({...next, schema: 'nvda-decumulator-pricing-v1',
+        underlying: 'NVDA', style: 'Normal', settlement: 'Monthly'}));
+    } catch {
+      // Pricing still works for the current page when browser storage is unavailable.
+    }
     pricing = next;
     if (first) select(first, next.issuer + ' indicative · ' + dateLabel(next.date));
     else renderPricing();
+  }
+
+  function loadPricingLink() {
+    const fragment = location.hash;
+    if (!fragment.startsWith('#pricing=')) return;
+    history.replaceState(history.state, '', '#library');
+    pricingRequest++;
+    $('pricing-file').value = '';
+    setError('pricing-error');
+    try {
+      const encoded = fragment.slice('#pricing='.length);
+      if (!encoded || encoded.length > 88000 || !/^[A-Za-z0-9_-]+$/.test(encoded)) throw Error('Invalid pricing link');
+      const decoded = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
+      const bytes = Uint8Array.from(decoded, character => character.charCodeAt(0));
+      loadPricing(JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes)));
+    } catch {
+      setError('pricing-error', 'The pricing link could not be loaded. Open the full link again or load a pricing file.');
+    }
+    $('library').scrollIntoView();
+  }
+
+  function outcomeCells(value) {
+    const moneyCell = amount => `<td class="${amount < 0 ? 'negative' : ''}">${price(amount)}</td>`;
+    return `<td>${value.koDay || 'No KO'}</td><td>${shares(value.sold)}</td>
+      <td class="${value.remaining < 0 ? 'negative' : ''}">${shares(value.remaining)}</td><td>${price(value.proceeds)}</td>
+      ${moneyCell(value.marketDifference)}${moneyCell(value.holdDifference)}`;
   }
 
   function renderComparison(inputs) {
@@ -128,10 +169,35 @@
         <td>${rate(quote.strike)}</td><td>${rate(quote.ko)}</td>`;
       try {
         const alternative = simulate(quote, {...inputs, override: inputs.override?.day <= quote.days ? inputs.override : null});
-        return lead + `<td>${alternative.koDay || 'No KO'}</td><td>${shares(alternative.sold)}</td>
-          <td>${price(alternative.proceeds)}</td><td>${price(alternative.marketDifference)}</td></tr>`;
+        return lead + outcomeCells(alternative) + '</tr>';
       } catch {
-        return lead + '<td colspan="4">Unavailable for these scenario inputs</td></tr>';
+        return lead + '<td colspan="6">Unavailable for these scenario inputs</td></tr>';
+      }
+    }).join('');
+  }
+
+  function renderPathComparison(inputs) {
+    $('path-comparison').hidden = !inputs;
+    if (!inputs) {
+      $('path-comparison-rows').replaceChildren();
+      return;
+    }
+    $('path-comparison-terms').textContent = [
+      selected.months + 'M tenor',
+      selected.minimum + 'M guarantee',
+      rate(selected.strike) + ' strike',
+      rate(selected.ko) + ' downside KO'
+    ].join(' · ');
+    const cases = Object.entries(paths).map(([name, {label}]) => [
+      label, {...inputs, prices: presetRatios(name).map(ratio => fixed(inputs.spot * ratio)), override: null}
+    ]);
+    if (path === 'custom' || inputs.override) cases.push(['Current edited path', inputs]);
+    $('path-comparison-rows').innerHTML = cases.map(([label, scenario]) => {
+      const lead = `<tr><th scope="row">${label}</th>`;
+      try {
+        return lead + outcomeCells(simulate(selected, scenario)) + '</tr>';
+      } catch {
+        return lead + '<td colspan="6">Unavailable for these scenario inputs</td></tr>';
       }
     }).join('');
   }
@@ -154,10 +220,12 @@
     try {
       const value = simulate(selected, inputs);
       renderComparison(inputs);
+      renderPathComparison(inputs);
       result = value;
     } catch (error) {
       setError('simulation-error', error.message);
       renderComparison(null);
+      renderPathComparison(null);
     }
 
     $('decu-pdf').disabled = !result;
@@ -347,6 +415,11 @@
     pricingRequest++;
     pricing = null;
     $('pricing-file').value = '';
+    try {
+      sessionStorage.removeItem(pricingStorageKey);
+    } catch {
+      // If browser storage is unavailable, there is no saved pricing to clear.
+    }
     setError('pricing-error');
     select(start, 'Illustrative terms');
   });
@@ -428,6 +501,14 @@
   new ResizeObserver(drawChart).observe(canvas);
   setPreset('flat');
   select(start, source);
+  try {
+    const saved = sessionStorage.getItem(pricingStorageKey);
+    if (saved) loadPricing(JSON.parse(saved));
+  } catch {
+    // Leave the default scenario available if stored pricing cannot be restored.
+  }
+  loadPricingLink();
+  window.addEventListener('hashchange', loadPricingLink);
 
   (async () => {
     try {

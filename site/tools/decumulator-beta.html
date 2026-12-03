@@ -16,7 +16,7 @@
 <script defer src="../vendor/jspdf-4.2.0.umd.min.js"></script>
 <script defer data-mih-pdf-names src="../pdf-download-names.js?v=20261203-pdf-names"></script>
 <script defer src="decumulator-beta-model.js?v=1"></script>
-<script defer src="decumulator-beta.js?v=1"></script>
+<script defer src="decumulator-beta.js?v=2"></script>
 </head>
 <body class="accumulator-beta decumulator-beta" data-beta-style="harbour" data-tool-style="analytical">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator-beta.html">NVDA Accumulator Beta 2</a><span>/</span><b aria-current="page">Decumulator</b></nav></div>
@@ -26,7 +26,7 @@
       <p class="eyebrow">EQUITY STRUCTURED NOTES</p>
       <h1><img class="beta-page-icon" src="../assets/company-logos/NVDA.webp" width="42" height="42" alt="">NVDA Decumulator <span class="beta-version">Beta 2</span></h1>
       <p>Sell NVIDIA shares in stages at a fixed strike. A fall can trigger knock-out while some shares are still unsold. A rally can leave you selling below market.</p>
-      <nav class="section-links" aria-label="Decumulator sections"><a href="#library">Choose pricing</a><a href="#setup">Size shares</a><a href="#overview">Price path</a><a href="#ledger">Sale ledger</a><a href="#compare">Compare quotes</a><a href="#notes">Notes &amp; terms</a></nav>
+      <nav class="section-links" aria-label="Decumulator sections"><a href="#library">Choose pricing</a><a href="#setup">Size shares</a><a href="#overview">Price path</a><a href="#ledger">Sale ledger</a><a href="#compare">Compare quotes</a><a href="#path-comparison">Compare price paths</a><a href="#notes">Notes &amp; terms</a></nav>
     </div>
     <div class="hero-side"><span>Underlying</span><strong>NVDA</strong><small>NVIDIA · Nasdaq · USD</small></div>
   </header>
@@ -48,7 +48,7 @@
       <input id="pricing-file" type="file" accept=".json,application/json">
       <button type="button" id="clear-pricing" hidden>Clear pricing</button>
     </div>
-    <p class="small">Imported terms and scenario inputs stay in this tab. Download a PDF to keep a copy of the selected scenario.</p>
+    <p class="small">Pricing opened from a private link or file stays in this tab. Clear pricing to remove it.</p>
     <p id="pricing-error" class="error" role="alert" hidden></p>
     <div class="tableScroll decu-quote-table" id="pricing-grid" tabindex="0" aria-label="Indicative strike matrix" hidden>
       <table><caption>Indicative sell strike (% of starting price)</caption>
@@ -122,8 +122,18 @@
     <div class="heading"><div><h2 id="compare-title">Compare quotes on the same path</h2><p id="compare-note">Load a pricing file to compare structures with the same tenor.</p></div></div>
     <div class="tableScroll" tabindex="0" aria-label="Scenario comparison across quotes" id="compare-table" hidden>
       <table>
-        <thead><tr><th scope="col">Guarantee</th><th scope="col">Strike</th><th scope="col">KO level</th><th scope="col">Trigger day</th><th scope="col">Shares sold</th><th scope="col">Gross proceeds</th><th scope="col">vs daily market sales</th></tr></thead>
+        <thead><tr><th scope="col">Guarantee</th><th scope="col">Strike</th><th scope="col">KO level</th><th scope="col">Trigger day</th><th scope="col">Shares sold</th><th scope="col">Shares remaining</th><th scope="col">Gross proceeds</th><th scope="col">vs daily market sales</th><th scope="col">vs holding to exit</th></tr></thead>
         <tbody id="compare-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="path-comparison" aria-labelledby="path-comparison-title" hidden>
+    <div class="heading"><div><h2 id="path-comparison-title">Compare price paths for the selected quote</h2><p id="path-comparison-terms"></p><p>Each preset uses the same terms, starting price and share quantity. The sell-off and rally end 24% below and 30% above the starting price respectively.</p></div></div>
+    <div class="tableScroll" tabindex="0" aria-label="Outcomes across price paths">
+      <table>
+        <thead><tr><th scope="col">Price path</th><th scope="col">Trigger day</th><th scope="col">Shares sold</th><th scope="col">Shares remaining</th><th scope="col">Gross proceeds</th><th scope="col">vs daily market sales</th><th scope="col">vs holding to exit</th></tr></thead>
+        <tbody id="path-comparison-rows"></tbody>
       </table>
     </div>
   </section>
