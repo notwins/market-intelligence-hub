@@ -4,6 +4,9 @@
   const $ = id => document.getElementById(id);
   const {simulate, validatePricing, validateQuote} = DecumulatorModel;
   const {price, shares} = AccumulatorFormat;
+  const figures = DecumulatorFigures;
+  const {amount, units, percent, label, button: figure, cells} = figures;
+  const tone = value => value < 0 ? 'negative' : value > 0 ? 'positive' : 'money';
   const examples = {months: 6, minimum: 1, days: 125, ko: '94', strike: '106'};
   const presets = {fall: ['Sell-off', -.24], flat: ['Flat', 0], rise: ['Rally', .30]};
   const styleNames = ['harbour', 'sage', 'plum'];
@@ -18,10 +21,7 @@
   const rate = value => value + '%';
   const dateLabel = new Intl.DateTimeFormat('en-SG', {dateStyle: 'medium', timeZone: 'UTC'});
   const date = iso => dateLabel.format(new Date(iso + 'T00:00:00Z'));
-  const fullTerms = q => q.minimum + 'M guarantee · ' + q.months + 'M tenor · ' + rate(q.ko) + ' KO · ' + rate(q.strike) + ' strike';
-  const styleText = (label, value, negative = false) =>
-    `<article><span>${label}</span><strong${negative ? ' class="negative"' : ''}>${value}</strong></article>`;
-  const sign = value => value < 0 ? ' class="negative"' : '';
+  const fullTerms = q => q.minimum + 'M guarantee · ' + q.months + 'M tenor · ' + rate(+q.ko) + ' KO · ' + rate(+q.strike) + ' strike';
   let selected = examples;
   let source = 'Illustrative terms';
   let pricing = null;
@@ -39,8 +39,8 @@
   let setupRequest = 0;
 
   const charts = [
-    DecumulatorChart.mount($('overview-chart'), 'NVDA price overview. Scroll to see history and edit the monthly dots.', true, editPrice),
-    DecumulatorChart.mount($('detail-chart'), 'NVDA price history and simulated prices. Scroll to see the timeline.', false, editPrice)
+    DecumulatorChart.mount($('overview-chart'), 'NVDA price overview. Scroll to see history and edit the monthly dots.', true, editPrice, inspectChart),
+    DecumulatorChart.mount($('detail-chart'), 'NVDA price history and simulated prices. Scroll to see the timeline.', false, editPrice, inspectChart)
   ];
 
   function showError(id, message = '') {
@@ -110,8 +110,35 @@
     document.querySelectorAll('[data-path]').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.path === path));
     });
-    $('override-status').textContent = override ? 'Day ' + override.day + ' close set to ' + price(override.price) + '.' : '';
+    $('override-status').innerHTML = override ? 'Day ' +
+      figure(units('Override observation day', override.day, 'trading days', 'This is the observation with a manually entered closing price.')) +
+      ' close set to ' + figure(amount('Override NVDA close', override.price, 'This price replaces the interpolated value for the selected trading day.')) + '.' : '';
     $('clear-override').disabled = !override;
+  }
+
+  function quoteTenor(q) {
+    return label('Tenor', q.months + 'M', 'Scheduled months before maturity, subject to knock-out.');
+  }
+
+  function quoteMinimum(q) {
+    return label('Guaranteed period', q.minimum + 'M', 'Minimum scheduled sale period in the model, even after an earlier knock-out.');
+  }
+
+  function barrierCalculation(level) {
+    const spot = num('spot');
+    if (!Number.isFinite(spot) || spot <= 0) return '';
+    const cents = Math.round(fixed(spot) * 100);
+    return price(cents / 100) + ' × ' + rate(level) + ' = ' + price(Math.round(cents * +level / 100) / 100);
+  }
+
+  function quoteStrike(q) {
+    return percent('Sell strike', q.strike, 'Indicative fixed sale price as a percentage of the starting price.',
+      () => barrierCalculation(q.strike));
+  }
+
+  function quoteKO(level) {
+    return percent('Downside knock-out level', level, 'The model tests each daily close against this percentage of the starting price.',
+      () => barrierCalculation(level), 'ko');
   }
 
   function matrix(mode) {
@@ -126,17 +153,20 @@
       const {months, days} = entries[0].q;
       const guarantees = [...new Set(entries.map(({q}) => q.minimum))].sort((a,b) => a - b);
       const levels = [...new Set(entries.map(({q}) => +q.ko))].sort((a,b) => b - a);
-      return `<section class="quote-issuer sn"><h3>${months}M tenor</h3><p class="pricing-note">${days} observation days</p>
+      return `<section class="quote-issuer sn"><h3>${figure(quoteTenor({months}))} tenor</h3>
+        <p class="pricing-note">${figure(units('Observation days', days, 'days', 'Number of quoted trading-day observations for this tenor.'))} observation days</p>
         <div class="tableScroll"><table class="priceMatrix"><thead><tr><th scope="col">KO</th>
-        ${guarantees.map(g => `<th scope="col">${g}M<small>guarantee</small></th>`).join('')}</tr></thead>
-        <tbody>${levels.map(level => `<tr><th scope="row">${level}%</th>${guarantees.map(g => {
+        ${guarantees.map(g => `<th scope="col">${figure(quoteMinimum({minimum:g}))}<small>guarantee</small></th>`).join('')}</tr></thead>
+        <tbody>${levels.map(level => `<tr><th scope="row">${figure(quoteKO(level))}</th>${guarantees.map(g => {
           const entry = entries.find(({q}) => +q.ko === level && q.minimum === g);
           if (!entry) return '<td>—</td>';
           if (entry.q.strike === null) return '<td><span class="unquoted">Unquoted</span></td>';
           const used = mode === 'select' ? entry.q === selected : compare.has(entry.index);
+          const action = mode === 'select' ? 'Use' : used ? 'Remove' : 'Add';
           const aria = mode === 'select' ? 'aria-current' : 'aria-pressed';
-          return `<td><button type="button" class="strike-button" data-${mode}="${entry.index}" ${aria}="${used}"
-            aria-label="${rate(entry.q.strike)} strike, ${months}M tenor, ${g}M guarantee, ${level}% KO">${rate(entry.q.strike)}</button></td>`;
+          return `<td><div class="decu-quote-cell">${figure(quoteStrike(entry.q))}
+            <button type="button" class="strike-button" data-${mode}="${entry.index}" ${aria}="${used}"
+              aria-label="${action} ${rate(entry.q.strike)} strike, ${months}M tenor, ${g}M guarantee, ${level}% KO">${used ? '✓' : action}</button></div></td>`;
         }).join('')}</tr>`).join('')}</tbody></table></div></section>`;
     }).join('')}</div>`;
   }
@@ -147,10 +177,18 @@
     $('pricing-grid').innerHTML = matrix('compare');
     $('pricing-grid').hidden = $('compare-actions').hidden = !pricing;
     $('clear-pricing').hidden = !privatePricing;
-    $('pricing-status').textContent = pricing ? [
-      pricing.issuer + ' indicative · ' + date(pricing.date), 'Normal · Monthly settlement',
-      'KO+1 settlement ' + (pricing.koPlusOne ? 'Yes' : 'No'), 'Offset ' + pricing.offset, 'UF ' + pricing.ufBp + ' bp'
-    ].join(' · ') : 'Load a pricing file to see the indicative strikes.';
+    $('pricing-status').innerHTML = pricing
+      ? '<span class="decu-issuer">' + pricing.issuer + '</span> indicative · ' + date(pricing.date)
+      : 'Load a pricing file to see the indicative strikes.';
+    const settlement = $('settlement-terms');
+    settlement.hidden = !pricing;
+    if (pricing) settlement.innerHTML = [
+      'Normal · Monthly settlement',
+      pricing.koPlusOne ? figure(label('KO+1 settlement', 'KO+1', 'The pricing sheet quotes a KO+1 settlement schedule. The issuer term sheet controls actual dates.')) + ' settlement' : 'KO+1 settlement unavailable',
+      'Offset ' + figure(units('Quoted offset', pricing.offset, 'days', 'The offset as quoted on the pricing sheet. The final term sheet defines its application.')),
+      'UF ' + figure(label('Quoted UF', shares(pricing.ufBp) + ' bp', 'Upfront fee quoted in basis points on the pricing sheet. The scenario shows gross economics.',
+        pricing.ufBp + ' basis points ÷ 100 = ' + pricing.ufBp / 100 + '%'))
+    ].join(' · ');
   }
 
   function useQuote(index) {
@@ -179,25 +217,46 @@
     });
   }
 
-  function outcomeCells(s) {
-    return `<td>${s.koDay || 'No KO'}</td><td>${shares(s.sold)}</td>
-      <td${sign(s.remaining)}>${shares(s.remaining)}</td><td>${price(s.proceeds)}</td>
-      <td${sign(s.marketDifference)}>${price(s.marketDifference)}</td>
-      <td${sign(s.holdDifference)}>${price(s.holdDifference)}</td>`;
+  function saleFigures(s, values) {
+    const marketProceeds = fixed(s.proceeds - s.marketDifference);
+    const heldValue = fixed(s.sold * s.exitPrice);
+    return {
+      trigger: s.koDay ? units('Knock-out observation', s.koDay, 'trading days',
+        'First model observation that meets the downside knock-out test.',
+        price(s.closes[s.koDay - 1]) + (values.inclusive ? ' ≤ ' : ' < ') + price(s.ko), 'ko') : 'No KO',
+      sold: units('Shares sold', s.sold, 'shares', 'Shares scheduled for sale through the model exit, including guaranteed sales.',
+        shares(s.sold / values.sharesPerDay) + ' sale days × ' + shares(values.sharesPerDay) + ' shares/day = ' + shares(s.sold) + ' shares'),
+      remaining: units('Shares remaining', s.remaining, 'shares',
+        'Shares still held after scheduled sales. A negative quantity is a delivery shortfall.',
+        shares(values.holdings) + ' − ' + shares(s.sold) + ' = ' + shares(s.remaining) + ' shares', s.remaining < 0 ? 'negative' : 'quantity'),
+      proceeds: amount('Gross sale proceeds', s.proceeds, 'Cash from shares sold at the fixed sell strike, before costs.',
+        shares(s.sold) + ' × ' + price(s.strike) + ' = ' + price(s.proceeds)),
+      market: amount('Difference vs daily market sales', s.marketDifference,
+        'Actual model strike proceeds less the proceeds from selling the same shares at their modelled daily closes.',
+        price(s.proceeds) + ' − ' + price(marketProceeds) + ' = ' + price(s.marketDifference), tone(s.marketDifference)),
+      hold: amount('Difference vs holding to exit', s.holdDifference,
+        'Strike proceeds less the model exit value of the same shares sold.',
+        price(s.proceeds) + ' − (' + shares(s.sold) + ' × ' + price(s.exitPrice) + ') = ' +
+          price(s.proceeds) + ' − ' + price(heldValue) + ' = ' + price(s.holdDifference), tone(s.holdDifference))
+    };
   }
 
   function drawComparison(values) {
     const items = comparedScenarios(values);
     $('compare-table').hidden = !items.length;
-    $('compare-note').textContent = items.length
-      ? items.length + ' selected · Same spot, shares per day and monthly path. Longer tenors extend the final monthly price.'
+    $('compare-note').innerHTML = items.length
+      ? figure(units('Selected quotes', items.length, 'quotes', 'Number of indicative structures currently in the comparison.')) +
+        ' selected · Same spot, shares per day and monthly path. Longer tenors extend the final monthly price.'
       : 'Choose strikes above or compare all available quotes for the active tenor.';
-    $('compare-rows').innerHTML = items.map(({index, quote: q, scenario: s}) =>
-      `<tr${q === selected ? ' class="ko-row"' : ''}><th scope="row">${q.months}M / ${q.minimum}M GM</th>
-        <td>${rate(q.strike)}</td><td>${rate(q.ko)}</td>
-        ${s ? outcomeCells(s) : '<td colspan="6">Unavailable for these inputs</td>'}
-        <td><button type="button" data-select="${index}"${q === selected ? ' disabled' : ''}>${q === selected ? 'Active' : 'Use quote'}</button></td></tr>`
-    ).join('');
+    let previous = [];
+    $('compare-rows').innerHTML = items.map(({index, quote: q, scenario: s}) => {
+      const data = s ? [quoteStrike(q), quoteKO(q.ko), ...Object.values(saleFigures(s, values))] : [quoteStrike(q), quoteKO(q.ko)];
+      const row = cells(data, previous);
+      previous = s ? data : [];
+      return `<tr${q === selected ? ' class="ko-row"' : ''}><th scope="row">${figure(quoteTenor(q))} / ${figure(quoteMinimum(q))} GM</th>
+        ${row}${s ? '' : '<td colspan="6">Unavailable for these inputs</td>'}
+        <td><button type="button" data-select="${index}"${q === selected ? ' disabled' : ''}>${q === selected ? 'Active' : 'Use quote'}</button></td></tr>`;
+    }).join('');
   }
 
   function scenarioValues(values) {
@@ -214,6 +273,78 @@
     cutoff.setUTCFullYear(cutoff.getUTCFullYear() - Number($('years').value));
     const iso = cutoff.toISOString().slice(0,10);
     return market.filter(p => p[0] >= iso);
+  }
+
+  function termsLine(s, expanded = false) {
+    const q = selected;
+    const values = inputs();
+    const line = [
+      figure(quoteMinimum(q)) + ' guarantee', figure(quoteTenor(q)) + ' tenor',
+      figure(quoteKO(q.ko)) + ' KO', figure(quoteStrike(q)) + ' strike',
+      'Sell ' + figure(units('Daily sale quantity', values.sharesPerDay, 'shares per day',
+        'Fixed whole-share quantity scheduled on each eligible observation day.')) + '/day',
+      figure(amount('Sell strike in USD', s.strike, 'Fixed selling price for each share sold under the note.',
+        () => barrierCalculation(q.strike), 'strike')) + ' sell price',
+      figure(amount('Knock-out in USD', s.ko, 'Daily downside knock-out barrier in US dollars.',
+        () => barrierCalculation(q.ko), 'ko')) + ' KO'
+    ];
+    if (expanded) line.push(
+      figure(units('Minimum sale quantity', s.guaranteedShares, 'shares', 'Shares scheduled through the modelled guaranteed period.',
+        shares(s.guaranteeDay) + ' days × ' + shares(values.sharesPerDay) + ' shares/day')) + ' minimum shares',
+      figure(units('Maximum sale quantity', s.maximumShares, 'shares', 'Shares scheduled if the model runs to maturity.',
+        shares(q.days) + ' days × ' + shares(values.sharesPerDay) + ' shares/day')) + ' maximum shares'
+    );
+    return '<span>' + line.join('</span><span class="decu-terms-divider" aria-hidden="true">·</span><span>') + '</span>';
+  }
+
+  function monthFigure(row) {
+    return label('Settlement period', 'M' + row.month, 'The accrual ends on observation day ' + row.day + '. Actual dates follow the issuer term sheet.');
+  }
+
+  function periodFigures(row, s, values) {
+    const total = values.holdings - row.remaining;
+    return {
+      day: units('Last observation in this period', row.day, 'trading days', 'Cumulative trading days at the end of this row.'),
+      close: amount('NVDA close at period end', row.price, 'Modelled closing price on observation day ' + row.day + '.'),
+      sold: units('Shares sold this period', row.sold, 'shares', 'Scheduled sale days in this period × shares per day.',
+        shares(row.sold / values.sharesPerDay) + ' × ' + shares(values.sharesPerDay) + ' = ' + shares(row.sold)),
+      total: units('Cumulative shares sold', total, 'shares', 'All scheduled shares sold through this settlement row.',
+        shares(values.holdings) + ' − (' + shares(row.remaining) + ') = ' + shares(total)),
+      proceeds: amount('Gross sale proceeds this period', row.proceeds, 'Shares sold this period at the fixed strike.',
+        shares(row.sold) + ' × ' + price(s.strike) + ' = ' + price(row.proceeds)),
+      remaining: units('Shares still held', row.remaining, 'shares', 'Starting holdings less all shares sold through this period.',
+        shares(values.holdings) + ' − ' + shares(total) + ' = ' + shares(row.remaining), row.remaining < 0 ? 'negative' : 'quantity'),
+      difference: amount('Difference vs daily market sales this period', row.marketDifference,
+        'Strike proceeds for the period less the value of the same shares at their modelled daily closes.',
+        price(row.proceeds) + ' − ' + price(fixed(row.proceeds - row.marketDifference)) + ' = ' + price(row.marketDifference), tone(row.marketDifference))
+    };
+  }
+
+  function exitFigures(s, values, mark) {
+    const remaining = fixed(s.remaining * mark);
+    const total = fixed(s.proceeds + remaining);
+    const hold = fixed(values.holdings * mark);
+    const difference = fixed(total - hold);
+    return {
+      left: amount(s.remaining < 0 ? 'Cost to cover shortfall' : 'Value of unsold shares', remaining,
+        'Model exit price times the unsold shares. A negative amount values the delivery shortfall.',
+        shares(s.remaining) + ' × ' + price(mark) + ' = ' + price(remaining), tone(remaining)),
+      total: amount('Cash plus share value at exit', total, 'Gross proceeds received plus the value of remaining shares.',
+        price(s.proceeds) + ' + (' + price(remaining) + ') = ' + price(total)),
+      hold: amount('Value if all original shares were held', hold, 'Starting shares × the selected exit price.',
+        shares(values.holdings) + ' × ' + price(mark) + ' = ' + price(hold)),
+      difference: amount('Difference vs holding', difference, 'Cash and share value under the note less the value of holding all original shares.',
+        price(total) + ' − ' + price(hold) + ' = ' + price(difference), tone(difference))
+    };
+  }
+
+  function inspectChart(point, opener) {
+    const title = point.date ? 'NVDA historical close' : point.month ? 'NVDA month ' + point.month + ' price' : point.day ?
+      'NVDA observation ' + point.day + ' price' : 'Starting price';
+    const note = point.date ? 'Market Intel historical closing series · ' + date(point.date) + '.' : point.month ?
+      'Scenario checkpoint used to interpolate the surrounding daily closes. Use the arrows or drag this point to edit it.' :
+      point.day ? 'Simulated daily close used to test strike and knock-out levels.' : 'Starting spot for the simulated price path.';
+    figures.show(amount(title, point.price, note), opener);
   }
 
   function render(toStart = false) {
@@ -247,92 +378,128 @@
       $('chartNote').textContent = 'Enter valid pricing and share inputs to view your scenario.';
       $('chartTerms').textContent = $('overviewTerms').textContent = $('monthResult').textContent = '';
       $('chartAfterKo').hidden = true;
+      figures.collect();
       return;
     }
     const s = result;
-    const summary = [fullTerms(selected), 'Sell ' + shares(values.sharesPerDay) + '/day', price(s.strike) + ' sell price', price(s.ko) + ' KO'];
-    $('overviewTerms').textContent = $('chartTerms').textContent = summary.join(' · ');
-    $('active-terms').innerHTML = [...summary, shares(s.guaranteedShares) + ' minimum shares', shares(s.maximumShares) + ' maximum shares']
-      .map(term => '<span>' + term + '</span>').join('');
+    const economics = saleFigures(s, values);
+    $('overviewTerms').innerHTML = termsLine(s);
+    $('chartTerms').innerHTML = termsLine(s);
+    $('active-terms').innerHTML = termsLine(s, true);
     if (s.maximumShares > values.holdings) {
       $('coverage-warning').hidden = false;
-      $('coverage-warning').textContent = 'Full-tenor sales exceed your holdings by ' + shares(s.maximumShares - values.holdings) +
-        ' shares. Check delivery requirements before committing.';
+      const shortfall = s.maximumShares - values.holdings;
+      $('coverage-warning').innerHTML = 'Full-tenor shortfall · ' + figure(units('Full-tenor delivery shortfall', shortfall, 'shares',
+        'Additional shares required to cover the full-tenor sale quantity.',
+        shares(s.maximumShares) + ' − ' + shares(values.holdings) + ' = ' + shares(shortfall), 'negative')) +
+        ' shares · <a href="#notes">See delivery terms</a>';
     }
 
     const flat = scenarios.find(item => item.id === 'flat').scenario;
     const fall = scenarios.find(item => item.id === 'fall').scenario;
+    const premium = fixed(s.strike - values.spot);
     $('quote-case').innerHTML = [
-      ['Strike vs starting price', price(fixed(s.strike - values.spot)), 'Per NVDA share.'],
-      ['If NVDA stays flat', price(flat.marketDifference), 'Gross benefit vs selling at the same market closes.'],
-      ['Shares left on a sell-off', shares(fall.remaining), fall.koDay ? 'Modelled knock-out on day ' + fall.koDay + '.' : 'The example path reaches maturity.']
-    ].map(([label, v, note]) => `<article><h3>${label}</h3><strong>${v}</strong><p>${note}</p></article>`).join('');
+      ['Strike vs starting price', amount('Strike vs starting price', premium, 'Premium or discount per share at the starting price.',
+        price(s.strike) + ' − ' + price(values.spot) + ' = ' + price(premium), tone(premium)), 'Per NVDA share.'],
+      ['If NVDA stays flat', saleFigures(flat, values).market, 'vs selling at the same market closes.'],
+      ['Shares left on a sell-off', saleFigures(fall, values).remaining, fall.koDay
+        ? 'After modelled knock-out on day ' + figure(saleFigures(fall, values).trigger) + '.' : 'The example path reaches maturity.']
+    ].map(([label, v, note]) => `<article><h3>${label}</h3><strong>${figure(v)}</strong><p>${note}</p></article>`).join('');
 
     const inventoryLabel = s.remaining < 0 ? 'Share shortfall' : 'Shares still held';
+    const inventory = s.remaining < 0 ? units('Shares to cover', -s.remaining, 'shares', 'Absolute size of the delivery shortfall.',
+      shares(s.sold) + ' − ' + shares(values.holdings) + ' = ' + shares(-s.remaining), 'negative') : economics.remaining;
     $('held-label').textContent = inventoryLabel;
-    $('sold-overview').textContent = shares(s.sold);
-    $('held-overview').textContent = shares(Math.abs(s.remaining));
+    $('sold-overview').innerHTML = figure(economics.sold);
+    $('held-overview').innerHTML = figure(inventory);
     const used = s.sold / Math.max(s.sold, values.holdings, 1);
     $('sold-bar').style.width = used * 100 + '%';
     $('held-bar').style.width = (1 - used) * 100 + '%';
-    $('sale-tranches').innerHTML = s.rows.map(row => `<div class="cash-tranche">
-      <span class="cash-tranche-month">M${row.month} · ${shares(row.sold)} sold</span><strong>${price(row.proceeds)}</strong></div>`).join('');
-    const ko = s.koDay ? 'KO on day ' + s.koDay + ' at ' + price(s.closes[s.koDay - 1]) +
-      ' · Model exit day ' + s.exitDay + (s.exitDay > s.koDay ? ' after guaranteed sales' : '') : 'No KO over ' + selected.days + ' observations';
-    $('overviewKoSummary').textContent = ko;
+    const periods = s.rows.map(row => periodFigures(row, s, values));
+    $('sale-tranches').innerHTML = s.rows.map((row, index) => `<div class="cash-tranche">
+      <span class="cash-tranche-month">${figure(monthFigure(row))} · ${figure(periods[index].sold)} sold</span>
+      <strong>${figure(periods[index].proceeds)}</strong></div>`).join('');
+
+    $('overviewKoSummary').innerHTML = s.koDay
+      ? 'KO on day ' + figure(economics.trigger) + ' at ' +
+        figure(amount('NVDA price at knock-out', s.closes[s.koDay - 1], 'Simulated close on the first date that meets the KO condition.',
+          economics.trigger.calculation, 'ko')) + ' · Model exit day ' +
+        figure(units('Model exit day', s.exitDay, 'trading days',
+          s.exitDay > s.koDay ? 'The model completes the guaranteed sales after knock-out.' : 'Modelled knock-out date ends the contract.', '', 'ko'))
+      : 'No KO over ' + figure(units('Observation count', selected.days, 'trading days', 'The simulated path stays above the applicable KO test through maturity.')) + ' observations';
     $('chartAfterKo').hidden = !s.koDay || s.exitDay === s.closes.length;
     $('chartNote').textContent = (context.length ? 'Hub closes ' + date(context[0][0]) + ' to ' + date(context.at(-1)[0]) + '. ' : '') +
-      ko + '. Drag a dot or use up and down arrows. Shading shows the hypothetical path after exit.';
+      'Tap a chart value to inspect it. Drag a monthly dot or use up and down arrows. Shading shows the hypothetical path after exit.';
 
-    const holdingValue = fixed(s.remaining * s.exitPrice);
-    const portfolio = fixed(s.proceeds + holdingValue);
-    const hold = fixed(values.holdings * s.exitPrice);
     $('summary').innerHTML = [
-      ['Total shares sold', shares(s.sold)], [inventoryLabel, shares(Math.abs(s.remaining)), s.remaining < 0],
-      ['Gross sale proceeds', price(s.proceeds)], ['NVDA exit close', price(s.exitPrice)],
-      ['vs daily market sales', price(s.marketDifference), s.marketDifference < 0],
-      ['vs holding to exit', price(s.holdDifference), s.holdDifference < 0]
-    ].map(values => styleText(...values)).join('');
-    $('exit-summary-rows').innerHTML = [
-      ['Strike proceeds', s.proceeds],
-      [s.remaining < 0 ? 'Cost to cover shortfall' : 'Value of unsold shares', holdingValue],
-      ['Cash + share value at exit', portfolio], ['If all original shares held', hold],
-      ['Difference vs holding', s.holdDifference]
-    ].map(([label, v]) => '<tr><th scope="row">' + label + '</th><td' + sign(v) + '>' + price(v) + '</td></tr>').join('');
+      ['Total shares sold', economics.sold], [inventoryLabel, inventory],
+      ['Gross sale proceeds', economics.proceeds],
+      ['NVDA exit close', amount('NVDA exit closing price', s.exitPrice, 'Modelled close on the last observation of the contract.')],
+      ['vs daily market sales', economics.market], ['vs holding to exit', economics.hold]
+    ].map(([label, value]) => `<article><span>${label}</span><strong>${figure(value)}</strong></article>`).join('');
 
-    $('sensitivity-inventory').textContent = s.remaining < 0 ? 'Cost to cover shortfall' : 'Value of unsold shares';
+    const atExit = exitFigures(s, values, s.exitPrice);
+    $('exit-summary-rows').innerHTML = [
+      ['Strike proceeds', economics.proceeds], [atExit.left.title, atExit.left],
+      ['Cash + share value at exit', atExit.total], ['If all original shares held', atExit.hold],
+      ['Difference vs holding', atExit.difference]
+    ].map(([label, value]) => '<tr><th scope="row">' + label + '</th><td>' + figure(value) + '</td></tr>').join('');
+
+    $('sensitivity-inventory').textContent = atExit.left.title;
+    let previous = [];
     $('saleRange').innerHTML = [...new Set([.8, .9, 1, 1.1, 1.2].map(factor => fixed(s.exitPrice * factor)))].map(mark => {
-      const unsold = fixed(s.remaining * mark);
-      const held = fixed(values.holdings * mark);
-      const total = fixed(s.proceeds + unsold);
-      return `<tr${mark === s.exitPrice ? ' class="ko-row"' : ''}><th scope="row">${price(mark)}${mark === s.exitPrice ? ' · Model exit' : ''}</th>
-        <td>${price(s.proceeds)}</td><td${sign(unsold)}>${price(unsold)}</td><td>${price(total)}</td>
-        <td>${price(held)}</td><td${sign(total - held)}>${price(fixed(total - held))}</td></tr>`;
+      const data = [economics.proceeds, ...Object.values(exitFigures(s, values, mark))];
+      const row = cells(data, previous);
+      previous = data;
+      return `<tr${mark === s.exitPrice ? ' class="ko-row"' : ''}><th scope="row">
+        ${figure(amount('Alternative NVDA exit price', mark, 'Revalues the remaining inventory at this price while keeping the shares sold fixed.'))}
+        ${mark === s.exitPrice ? ' · Model exit' : ''}</th>${row}</tr>`;
     }).join('');
 
-    const status = row => row.ko ? 'KO day ' + s.koDay : row.day === s.exitDay ? (s.koDay ? 'Guarantee ends' : 'Maturity') : 'Monthly accrual';
-    $('overviewRows').innerHTML = s.rows.map(row => `<tr${row.ko ? ' class="ko-row"' : ''}>
-      <th scope="row">M${row.month}${row.ko ? ' · KO' : ''}</th><td>${price(row.price)}</td><td>${shares(row.sold)}</td>
-      <td>${shares(values.holdings - row.remaining)}</td><td>${price(row.proceeds)}</td>
-      <td${sign(row.remaining)}>${shares(row.remaining)}</td><td${sign(row.marketDifference)}>${price(row.marketDifference)}</td></tr>`).join('');
-    $('ledger-rows').innerHTML = s.rows.map(row => `<tr${row.ko ? ' class="ko-row"' : ''}>
-      <th scope="row">M${row.month}</th><td>${row.day}</td><td>${price(row.price)}</td><td>${status(row)}</td>
-      <td>${shares(row.sold)}</td><td>${price(row.proceeds)}</td><td${sign(row.marketDifference)}>${price(row.marketDifference)}</td>
-      <td${sign(row.remaining)}>${shares(row.remaining)}</td></tr>`).join('');
-    $('scenarios').innerHTML = scenarios.map(({id, name, scenario: trial}) => `<article class="scenario"><h3>${name}</h3>
-      <strong class="return${trial.holdDifference < 0 ? ' negative' : ''}">${price(trial.holdDifference)}</strong><small>vs holding to exit</small>
-      <p>${trial.koDay ? 'KO day ' + trial.koDay : 'No KO'} · ${shares(trial.sold)} shares sold · ${price(trial.proceeds)} gross proceeds</p>
-      <button type="button" data-path="${id}" aria-pressed="${id === path}">Apply ${name.toLowerCase()} path</button></article>`).join('');
+    const status = row => row.ko ? 'KO day ' + figure(economics.trigger) : row.day === s.exitDay ? (s.koDay ? 'Guarantee ends' : 'Maturity') : 'Monthly accrual';
+    previous = [];
+    $('overviewRows').innerHTML = s.rows.map((row, index) => {
+      const p = periods[index];
+      const data = [p.close, p.sold, p.total, p.proceeds, p.remaining, p.difference];
+      const rendered = cells(data, previous);
+      previous = data;
+      return `<tr${row.ko ? ' class="ko-row"' : ''}><th scope="row">${figure(monthFigure(row))}${row.ko ? ' · KO' : ''}</th>${rendered}</tr>`;
+    }).join('');
+    previous = [];
+    $('ledger-rows').innerHTML = s.rows.map((row, index) => {
+      const p = periods[index];
+      const data = [p.day, p.close, status(row), p.sold, p.proceeds, p.difference, p.remaining];
+      const rendered = cells(data, previous);
+      previous = data;
+      return `<tr${row.ko ? ' class="ko-row"' : ''}><th scope="row">${figure(monthFigure(row))}</th>${rendered}</tr>`;
+    }).join('');
+    $('scenarios').innerHTML = scenarios.map(({id, name, scenario: trial}) => {
+      const e = saleFigures(trial, values);
+      return `<article class="scenario"><h3>${name}</h3>
+        <strong class="return">${figure(e.hold)}</strong><small>vs holding to exit</small>
+        <p>${trial.koDay ? 'KO day ' + figure(e.trigger) : 'No KO'} · ${figure(e.sold)} shares sold · ${figure(e.proceeds)} gross proceeds</p>
+        <button type="button" data-path="${id}" aria-pressed="${id === path}">Apply ${name.toLowerCase()} path</button></article>`;
+    }).join('');
 
-    $('path-comparison-terms').textContent = fullTerms(selected);
+    $('path-comparison-terms').innerHTML = termsLine(s);
+    $('path-presets-note').innerHTML = 'Sell-off ends ' +
+      figure(percent('Sell-off endpoint', '24', 'The preset ends 24% below starting spot.')) + ' below spot. Rally ends ' +
+      figure(percent('Rally endpoint', '30', 'The preset ends 30% above starting spot.')) + ' above spot.';
     const paths = path === 'custom' || override ? [...scenarios, {name:'Current edited path', scenario:s}] : scenarios;
-    $('path-comparison-rows').innerHTML = paths.map(({name, scenario}) =>
-      '<tr><th scope="row">' + name + '</th>' + outcomeCells(scenario) + '</tr>'
-    ).join('');
+    previous = [];
+    $('path-comparison-rows').innerHTML = paths.map(({name, scenario}) => {
+      const data = Object.values(saleFigures(scenario, values));
+      const rendered = cells(data, previous);
+      previous = data;
+      return '<tr><th scope="row">' + name + '</th>' + rendered + '</tr>';
+    }).join('');
 
     const row = s.rows[month];
-    $('monthResult').textContent = row ? 'M' + (month + 1) + ' · ' + shares(row.sold) + ' shares sold · ' +
-      price(row.proceeds) + ' proceeds · ' + status(row) : 'M' + (month + 1) + ' is after the modelled contract exit.';
+    const p = periods[month];
+    $('monthResult').innerHTML = row ? figure(monthFigure(row)) + ' · ' + figure(p.sold) + ' shares sold · ' +
+      figure(p.proceeds) + ' proceeds · ' + status(row) : figure(label('Month after exit', 'M' + (month + 1),
+        'The modelled contract has already ended by this month.')) + ' is after the modelled contract exit.';
+    figures.collect();
   }
 
   async function jsonFile(input) {
@@ -528,9 +695,32 @@
   $('compare-clear').onclick = () => { compareMode = 'manual'; compare.clear(); updatePricing(); render(); };
   $('compare-tenor').onclick = () => { compareMode = 'tenor'; compareActiveTenor(); updatePricing(); render(); };
 
+  const inputDetails = {
+    spot: ['Starting NVDA price', 'Starting spot sets the USD strike and KO prices.'],
+    holdings: ['NVDA shares held', 'Starting inventory used to calculate remaining shares or a delivery shortfall.', 'shares'],
+    'shares-per-day': ['Daily sale quantity', 'Fixed share quantity per eligible sale day. Size from holdings divides inventory by the tenor day count and rounds down.', 'shares per day'],
+    'month-price': ['Selected month closing price', 'Sets a monthly checkpoint for the interpolated daily price path.'],
+    'override-day': ['Override observation day', 'Select which daily close to replace between monthly checkpoints.', 'trading days'],
+    'override-price': ['Override NVDA close', 'Closing price used for the selected trading day instead of the interpolated value.'],
+    'custom-strike': ['Custom strike', 'Set the fixed selling price as a percentage of starting spot.', '%'],
+    'custom-ko': ['Custom knock-out', 'Set the downside knock-out level as a percentage of starting spot.', '%'],
+    'custom-months': ['Custom tenor', 'Scheduled maturity measured in months.', 'months'],
+    'custom-minimum': ['Custom guarantee', 'Minimum scheduled sale period if the note knocks out early.', 'months'],
+    'custom-days': ['Custom observation count', 'Number of trading-day observations in the custom structure.', 'trading days']
+  };
+
+  document.querySelectorAll('[data-input-figure]').forEach(button => button.addEventListener('click', () => {
+    const id = button.dataset.inputFigure;
+    const [title, note, unit] = inputDetails[id];
+    const value = num(id);
+    const valueDetails = !Number.isFinite(value) ? label(title, 'Enter a value', note) :
+      unit === '%' ? percent(title, $(id).value, note) : unit ? units(title, value, unit, note) : amount(title, value, note);
+    figures.show(valueDetails, button);
+  }));
+
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!picker.hidden && !event.target.closest('#quote-field')) setPicker(false);
+    if (!picker.hidden && !event.target.closest('#quote-field, #decu-figure-dialog')) setPicker(false);
     if (!button) return;
     const {path: next, month: dot, jump, level, select: pick, compare: include, betaStyle, pdf} = button.dataset;
     if (next && presets[next]) {
@@ -563,7 +753,7 @@
     if (pdf) exportPdf(+pdf);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !picker.hidden) setPicker(false, true);
+    if (event.key === 'Escape' && !picker.hidden && !$('decu-figure-dialog').open) setPicker(false, true);
   });
 
   const rollover = new URLSearchParams(window.location.search);
@@ -593,7 +783,8 @@
     const quote = item && MarketPrices.rawQuote(item);
     if (item?.ticker === 'NVDA' && item.currency === 'USD' && quote?.date && quote.close > 0) {
       close = [quote.date, quote.close];
-      $('market-status').textContent = 'Hub close · ' + date(close[0]) + ' · ' + price(close[1]);
+      $('market-status').innerHTML = '<span class="decu-nvda">NVDA</span> close · ' + date(close[0]) + ' · ' +
+        figure(amount('Dated NVDA close', close[1], 'Latest dated closing price in the Market Intel feed.'));
       $('dated-close').disabled = false;
       if (preferDated) {
         $('spot').value = fixed(close[1]);

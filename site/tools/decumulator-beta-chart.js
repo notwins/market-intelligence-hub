@@ -1,11 +1,11 @@
 (() => {
   'use strict';
-  const fmt = AccumulatorFormat.price;
-  const axisFormat = new Intl.NumberFormat('en-SG', {notation: 'compact', maximumFractionDigits: 1});
+  const fmt = DecumulatorFigures.wholeMoney;
+  const axisFormat = new Intl.NumberFormat('en-SG', {notation: 'compact', maximumFractionDigits: 0});
   const tickFormat = new Intl.DateTimeFormat('en-SG', {timeZone: 'UTC', month: 'short', year: '2-digit'});
   const date = iso => Date.parse(iso + 'T00:00:00Z');
 
-  function mount(frame, label, compact, onChange) {
+  function mount(frame, label, compact, onChange, onInspect) {
     frame.innerHTML = `<canvas class="axis" aria-hidden="true"></canvas><div class="ec-scroll" tabindex="0" aria-label="${label}"><div class="ec-content"><canvas role="img" aria-label="NVDA close and hypothetical decumulator path in US dollars"></canvas><div class="ec-dots"></div></div></div>`;
     const scroll = frame.querySelector('.ec-scroll');
     const axis = frame.querySelector('.axis');
@@ -14,6 +14,7 @@
     let state = null;
     let layout = null;
     let gesture = null;
+    let lastDrag = null;
     let cachedWidth = 0;
 
     function surface(element, width, height) {
@@ -64,7 +65,7 @@
       const bottom = height - 31;
       const y = v => bottom - (bottom - top) * (v - low) / (high - low);
       const x = day => start + scenarioWidth * day / closes.length;
-      layout = {start, y, x, span: high - low, height: bottom - top};
+      layout = {start, y, x, span: high - low, height: bottom - top, historicalX: null};
 
       const palette = getComputedStyle(document.body);
       const colour = name => palette.getPropertyValue(name).trim();
@@ -79,7 +80,9 @@
       for (let i = 0; i <= 4; i++) {
         const level = low + (high - low) * i / 4;
         line(ctx, [[0, y(level)], [end, y(level)]], colour('--line'));
-        a.fillText(level >= 1000 ? axisFormat.format(level) : Number(level.toFixed(2)).toString(), axis.clientWidth - 5, y(level) + 4);
+        const tick = level >= 1000 && (high - low) >= 4000
+          ? axisFormat.format(level) : Number(level.toFixed(high - low < 4 ? 2 : 0)).toLocaleString('en-US');
+        a.fillText(tick, axis.clientWidth - 5, y(level) + 4);
       }
       ctx.fillStyle = colour('--muted');
 
@@ -87,6 +90,7 @@
         const first = date(market[0][0]);
         const span = date(market.at(-1)[0]) - first || 1;
         const hx = iso => 12 + (start - 31) * (date(iso) - first) / span;
+        layout.historicalX = hx;
         line(ctx, market.map(([iso, value]) => [hx(iso), y(value)]), colour('--beta-history'), 1.6);
         let lastTick = -60;
         for (const [iso] of market) {
@@ -120,7 +124,8 @@
         const dy = y(value);
         button.style.left = dx + 'px';
         button.style.top = dy + 'px';
-        button.setAttribute('aria-label', 'Month ' + (i + 1) + ' · ' + fmt(value) + ' · Use up or down arrows to adjust');
+        button.setAttribute('aria-label', 'Month ' + (i + 1) + ' · ' + AccumulatorFormat.price(value) + ' · View exact value or use up/down to edit');
+        button.setAttribute('aria-haspopup', 'dialog');
         button.title = 'Month ' + (i + 1) + ' · ' + fmt(value);
         ctx.fillStyle = colour('--muted');
         ctx.fillText('M' + (i + 1), dx, bottom + 18);
@@ -132,23 +137,53 @@
       const button = event.target.closest('button');
       if (!button || event.button !== 0 || !layout || !state) return;
       const month = +button.dataset.month;
+      lastDrag = null;
       gesture = {month, startY: event.clientY, value: state.values[month], going: state.values[month],
-        y: layout.y, unit: layout.span / layout.height};
+        y: layout.y, unit: layout.span / layout.height, moved: false};
       button.setPointerCapture(event.pointerId);
     });
     dots.addEventListener('pointermove', event => {
       if (!gesture) return;
       const change = event.clientY - gesture.startY;
+      if (Math.abs(change) >= 4) gesture.moved = true;
+      if (!gesture.moved) return;
       gesture.going = Math.max(0, Math.min(1000000, gesture.value - change * gesture.unit));
       dots.children[gesture.month].style.top = gesture.y(gesture.going) + 'px';
     });
     dots.addEventListener('pointerup', () => {
       if (!gesture) return;
-      const {month, going} = gesture;
+      const {month, going, moved} = gesture;
       gesture = null;
-      onChange(month, going);
+      if (moved) {
+        lastDrag = month;
+        onChange(month, going);
+      }
     });
     dots.addEventListener('pointercancel', () => { gesture = null; draw(); });
+    dots.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || !state) return;
+      const month = +button.dataset.month;
+      if (lastDrag === month && event.detail > 0) {
+        lastDrag = null;
+        event.stopPropagation();
+        return;
+      }
+      onInspect({month: month + 1, price: state.values[month]}, button);
+    });
+    canvas.addEventListener('click', event => {
+      if (!layout || !state) return;
+      const px = event.clientX - canvas.getBoundingClientRect().left;
+      if (px < layout.start && layout.historicalX) {
+        const {market} = state;
+        const point = market.reduce((nearest, current) =>
+          Math.abs(layout.historicalX(current[0]) - px) < Math.abs(layout.historicalX(nearest[0]) - px) ? current : nearest);
+        onInspect({date:point[0], price:point[1]}, scroll);
+      } else {
+        const day = Math.max(0, Math.min(state.result.closes.length, Math.round((px - layout.start) / (layout.x(1) - layout.start))));
+        onInspect({day, price:day ? state.result.closes[day - 1] : state.spot}, scroll);
+      }
+    });
     dots.addEventListener('keydown', event => {
       const button = event.target.closest('button');
       if (!button || !['ArrowUp', 'ArrowDown'].includes(event.key) || !state) return;

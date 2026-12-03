@@ -11,16 +11,17 @@
 <link rel="stylesheet" href="accumulator-beta.css?v=20261130-exit-valuation">
 <link rel="stylesheet" href="accumulator-guide.css?v=1">
 <link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261130-strike-dropdown">
-<link rel="stylesheet" href="decumulator-beta.css?v=20261203-layout">
+<link rel="stylesheet" href="decumulator-beta.css?v=20261203-figures">
 <script defer src="accumulator-format.js?v=20261203-pdf-stamp"></script>
 <script defer src="accumulator-beta-model.js?v=20261203-rally"></script>
 <script defer data-price-render-only src="../share-prices.js"></script>
 <script defer src="../vendor/jspdf-4.2.0.umd.min.js"></script>
 <script defer data-mih-pdf-names src="../pdf-download-names.js?v=20261203-pdf-names"></script>
 <script defer src="decumulator-beta-model.js?v=1"></script>
-<script defer src="decumulator-beta-chart.js?v=20261203-layout"></script>
+<script defer src="decumulator-beta-figures.js?v=20261203-figures"></script>
+<script defer src="decumulator-beta-chart.js?v=20261203-figures"></script>
 <script defer src="decumulator-beta-pdf.js?v=20261203-layout"></script>
-<script defer src="decumulator-beta.js?v=20261203-rollover"></script>
+<script defer src="decumulator-beta.js?v=20261203-figures"></script>
 <script type="application/json" id="published-pricing">
 {
   "schema": "nvda-decumulator-pricing-v1",
@@ -127,8 +128,8 @@
   <header class="hero tool-cover">
     <div><p class="eyebrow">EQUITY STRUCTURED NOTES</p>
       <h1><img class="beta-page-icon" src="accumulator-beta-icon.svg" width="42" height="42" alt="">NVDA Decumulator <span class="beta-version">Beta 2</span></h1>
-      <p>Would you sell NVIDIA shares above their starting price? A decumulator fixes the sale price. A fall can knock out the note while you still hold shares. On a rally, you may have to sell below market.</p>
-      <nav class="section-links" aria-label="Simulator sections"><a href="#setup">Size shares</a><a href="#library">Choose quotes</a><a href="#compare">KO comparison</a><a href="#chartTitle">Edit price path</a><a href="#ledger">Share sales</a><a href="#path-comparison">Compare price paths</a><a href="#client-sheet">Client PDF</a><a href="#accumulator-guide">Step-by-step guide</a><a href="#notes">Notes &amp; terms</a><a href="accumulator-beta.html">NVDA Accumulator</a></nav>
+      <p>Compare indicative sale strikes, model NVDA price paths and see the shares sold, gross cash proceeds and remaining holdings.</p>
+      <nav class="section-links" aria-label="Simulator sections"><a href="#setup">Size shares</a><a href="#library">Choose quotes</a><a href="#compare">KO comparison</a><a href="#chartTitle">Edit price path</a><a href="#ledger">Share sales</a><a href="#path-comparison">Compare price paths</a><a href="#client-sheet">Client PDF</a><a href="#accumulator-guide">Step-by-step guide</a><a href="#notes">Terms &amp; disclaimers</a><a href="accumulator-beta.html">NVDA Accumulator</a></nav>
     </div>
     <div class="hero-side"><span>Underlying</span><strong>NVDA</strong><small>NVIDIA · Nasdaq · USD</small></div>
     <div class="tool-plate" aria-hidden="true"></div>
@@ -155,16 +156,17 @@
           <div class="inline actions"><button type="button" id="example-quote">Illustrative structure</button><a href="#pricing-file" id="quote-import-link">Load pricing</a><a href="#custom-pricing" id="quote-custom-link">Enter custom terms</a></div>
         </div>
       </div>
-      <label>Starting price · USD<input id="spot" type="number" min="0.01" max="1000000" step="0.01" value="100" required></label>
-      <label>NVDA shares held<input id="holdings" type="number" min="0" max="10000000" value="1000" required></label>
-      <label>Shares sold per day<input id="shares-per-day" type="number" min="1" max="10000000" value="5" required></label>
+      <div class="decu-input"><div class="decu-input-label"><label for="spot">Starting price · USD</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Starting price · USD" data-input-figure="spot">?</button></div><input id="spot" type="number" min="0.01" max="1000000" step="0.01" value="100" required></div>
+      <div class="decu-input"><div class="decu-input-label"><label for="holdings">NVDA shares held</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain NVDA shares held" data-input-figure="holdings">?</button></div><input id="holdings" type="number" min="0" max="10000000" value="1000" required></div>
+      <div class="decu-input"><div class="decu-input-label"><label for="shares-per-day">Shares sold per day</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Shares sold per day" data-input-figure="shares-per-day">?</button></div><input id="shares-per-day" type="number" min="1" max="10000000" value="5" required></div>
     </div>
     <div class="inline actions">
       <button type="button" id="dated-close" disabled>Use dated NVDA close</button><button type="button" id="size-position">Size from shares held</button>
-      <button type="button" id="restore-example">Restore $100 example</button><button type="button" id="setup-open" aria-haspopup="dialog">Saved setups</button>
+      <button type="button" id="restore-example">Restore example</button><button type="button" id="setup-open" aria-haspopup="dialog">Saved setups</button>
       <span class="small" id="market-status" role="status"></span>
     </div>
     <p id="active-quote" class="small"></p>
+    <p class="small decu-reading-key">Tap any underlined figure for its exact value and workings. <span class="decu-repeat-key">=</span> means the same value as the row above.</p>
     <div class="quote-case" id="quote-case" role="group" aria-label="Economics of the selected quote"></div>
     <div class="termstrip" id="active-terms"></div>
     <p class="risk" id="coverage-warning" hidden></p>
@@ -225,7 +227,7 @@
   </section>
 
   <section class="panel quote-matrices" id="library" aria-labelledby="pricingTitle">
-    <div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p id="pricing-status" role="status">Loading published indicative strikes…</p><p>Select strikes to add them to the comparison. The top pricing picker changes the active scenario.</p></div></div>
+    <div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p id="pricing-status" role="status">Loading published indicative strikes…</p><p>Tap a strike for its terms. Use the adjacent button to select or compare a quote.</p></div></div>
     <div class="quote-actions inline"><label for="pricing-file">Load pricing file (.json)</label><input id="pricing-file" type="file" accept=".json,application/json"><button type="button" id="clear-pricing" hidden>Clear private pricing</button><a href="#compare">View comparison</a></div>
     <p class="small">You can load an alternate pricing file in this tab. Clear private pricing to return to the published quotes.</p>
     <p id="pricing-error" class="error" role="alert" hidden></p>
@@ -233,11 +235,11 @@
     <details id="custom-pricing">
       <summary>Enter custom terms</summary>
       <form id="custom-form" class="decu-grid decu-custom">
-        <label>Strike (%)<input name="strike" type="number" min="0.0001" max="999" step="0.0001" value="106" required></label>
-        <label>Downside KO (%)<input name="ko" type="number" min="0.0001" max="99.9999" step="0.0001" value="94" required></label>
-        <label>Tenor (months)<input name="months" type="number" min="1" max="36" value="6" required></label>
-        <label>Guarantee (months)<input name="minimum" type="number" min="0" max="36" value="1" required></label>
-        <label>Observation days<input name="days" type="number" min="1" max="1000" value="125" required></label>
+        <div class="decu-input"><div class="decu-input-label"><label for="custom-strike">Strike (%)</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Strike (%)" data-input-figure="custom-strike">?</button></div><input id="custom-strike" name="strike" type="number" min="0.0001" max="999" step="0.0001" value="106" required></div>
+        <div class="decu-input"><div class="decu-input-label"><label for="custom-ko">Downside KO (%)</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Downside KO (%)" data-input-figure="custom-ko">?</button></div><input id="custom-ko" name="ko" type="number" min="0.0001" max="99.9999" step="0.0001" value="94" required></div>
+        <div class="decu-input"><div class="decu-input-label"><label for="custom-months">Tenor (months)</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Tenor (months)" data-input-figure="custom-months">?</button></div><input id="custom-months" name="months" type="number" min="1" max="36" value="6" required></div>
+        <div class="decu-input"><div class="decu-input-label"><label for="custom-minimum">Guarantee (months)</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Guarantee (months)" data-input-figure="custom-minimum">?</button></div><input id="custom-minimum" name="minimum" type="number" min="0" max="36" value="1" required></div>
+        <div class="decu-input"><div class="decu-input-label"><label for="custom-days">Observation days</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Observation days" data-input-figure="custom-days">?</button></div><input id="custom-days" name="days" type="number" min="1" max="1000" value="125" required></div>
         <button type="submit">Use custom terms</button>
       </form>
     </details>
@@ -253,13 +255,13 @@
 
   <section class="panel" id="accumulator-guide" aria-labelledby="guide-title">
     <details class="walkthrough"><summary id="guide-title">How to use the Decumulator</summary>
-      <ol><li>Load the pricing file and use the top strike picker, or enter your own terms.</li><li>Enter your NVDA holdings and choose a daily share count. Size from holdings to round down to whole shares.</li><li>Try a sell-off, flat path or rally. Drag a monthly dot or enter a daily close to test the KO.</li><li>Check shares sold, cash received and shares still held. Compare strikes before exporting a PDF.</li></ol>
+      <ol><li>Choose a published strike in the top quote picker or enter your own terms.</li><li>Enter your NVDA holdings and choose a daily share count. Size from holdings to round down to whole shares.</li><li>Try a sell-off, flat path or rally. Drag a monthly dot or enter a daily close to test the KO.</li><li>Check shares sold, cash received and shares still held. Compare strikes before exporting a PDF.</li></ol>
     </details>
   </section>
 
   <div id="sim">
     <section class="panel chartpanel" aria-labelledby="chartTitle">
-      <div class="heading"><div><h2 id="chartTitle" tabindex="-1">Price path &amp; share sales</h2><p>Drag a monthly dot below the knock-out line to test when sales stop. Raise the path above the strike to see what you give up by selling at the fixed price.</p><p class="small" id="chartTerms"></p></div></div>
+      <div class="heading"><div><h2 id="chartTitle" tabindex="-1">Price path &amp; share sales</h2><p>Drag a monthly dot to change the simulated close. Tap the chart to inspect historical and scenario prices.</p><p class="small" id="chartTerms"></p></div></div>
       <div class="chart-tools"><label>NVDA history<select id="years"><option value="1">1 year</option><option value="3">3 years</option><option value="5" selected>5 years</option><option value="10">10 years</option><option value="20">20 years</option></select></label><span class="small" id="historyStamp" role="status"></span></div>
       <div class="legend"><span class="hist">Historical close</span><span class="path">Simulated NVDA close</span><span class="strike">Sell strike</span><span class="ko">Downside KO</span><span class="after-ko" id="chartAfterKo" hidden>After contract exit</span></div>
       <div class="chartFrame ec-chart" id="detail-chart"></div>
@@ -267,10 +269,10 @@
       <p class="small" id="chartNote"></p>
       <div class="month-editor" role="group" aria-labelledby="edit">
         <div class="heading"><h3 id="edit">Simulate a monthly price</h3><span id="pathName" class="chip"></span></div>
-        <form id="month-form" class="decu-grid decu-editor"><label>Month to edit<select id="month"></select></label><label>Simulated NVDA price · USD<input type="number" id="month-price" min="0" max="1000000" step="0.01" required></label><button class="primary" type="submit">Apply price</button></form>
-        <div class="inline quick"><span>Set this month to</span><button type="button" data-level="above">10% above strike</button><button type="button" data-level="strike">Strike</button><button type="button" data-level="ko">Knock-out</button></div>
+        <form id="month-form" class="decu-grid decu-editor"><label>Month to edit<select id="month"></select></label><div class="decu-input"><div class="decu-input-label"><label for="month-price">Simulated NVDA price · USD</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Simulated NVDA price · USD" data-input-figure="month-price">?</button></div><input type="number" id="month-price" min="0" max="1000000" step="0.01" required></div><button class="primary" type="submit">Apply price</button></form>
+        <div class="inline quick"><span>Set this month to</span><button type="button" data-level="above">Above strike</button><button type="button" data-level="strike">Strike</button><button type="button" data-level="ko">Knock-out</button></div>
         <details><summary>Set a single trading-day close</summary>
-          <form id="day-form" class="decu-grid decu-editor"><label>Trading day<input id="override-day" type="number" min="1" value="1" required></label><label>Daily close · USD<input id="override-price" type="number" min="0" max="1000000" step="0.01" required></label><button type="submit" class="primary">Apply daily close</button></form>
+          <form id="day-form" class="decu-grid decu-editor"><div class="decu-input"><div class="decu-input-label"><label for="override-day">Trading day</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Trading day" data-input-figure="override-day">?</button></div><input id="override-day" type="number" min="1" value="1" required></div><div class="decu-input"><div class="decu-input-label"><label for="override-price">Daily close · USD</label><button type="button" class="decu-input-info" aria-haspopup="dialog" aria-label="Explain Daily close · USD" data-input-figure="override-price">?</button></div><input id="override-price" type="number" min="0" max="1000000" step="0.01" required></div><button type="submit" class="primary">Apply daily close</button></form>
           <div class="inline quick"><button type="button" id="clear-override">Clear override</button><span class="small" id="override-status" role="status"></span></div>
         </details>
         <div class="inline quick"><button type="button" data-path="fall">Sell-off</button><button type="button" data-path="flat">Flat</button><button type="button" data-path="rise">Rally</button></div>
@@ -287,7 +289,7 @@
       <div class="heading"><div><h2 id="scenario-returns">Three scenarios to try</h2><p>See what happens to the same quote in a sell-off, a flat market or a rally.</p></div></div><div class="scenario-grid" id="scenarios"></div>
     </section>
     <section class="panel" id="path-comparison" aria-labelledby="path-comparison-title">
-      <div class="heading"><div><h2 id="path-comparison-title">Compare price paths for the selected quote</h2><p id="path-comparison-terms"></p><p>The sell-off ends 24% below spot. The rally ends 30% above spot. All paths share the same quote and daily share quantity.</p></div></div>
+      <div class="heading"><div><h2 id="path-comparison-title">Compare price paths for the selected quote</h2><p id="path-comparison-terms"></p><p>All paths use the same quote and daily share quantity. <span id="path-presets-note"></span></p></div></div>
       <div class="tableScroll" tabindex="0" aria-label="Outcomes across price paths">
         <table><thead><tr><th scope="col">Price path</th><th scope="col">Trigger day</th><th scope="col">Shares sold</th><th scope="col">Shares still held</th><th scope="col">Gross proceeds</th><th scope="col">vs daily market sales</th><th scope="col">vs holding to exit</th></tr></thead><tbody id="path-comparison-rows"></tbody></table>
       </div>
@@ -295,8 +297,9 @@
   </div>
 
   <section class="panel" id="notes" aria-labelledby="notes-title">
-    <div class="heading"><h2 id="notes-title">Notes, assumptions &amp; risks</h2></div>
+    <div class="heading"><h2 id="notes-title">Terms, assumptions &amp; disclaimers</h2></div>
     <label class="decu-ko-rule">Daily KO test (model)<select id="ko-test"><option value="inclusive">At or below KO</option><option value="strict">Strictly below KO</option></select></label>
+    <p class="decu-settlement" id="settlement-terms" hidden></p>
     <ul class="decu-notes">
       <li>The model spreads the observation days across the tenor and interpolates daily closes. It rounds price levels to cents. The final term sheet sets actual fixing days, offsets, guaranteed deliveries and settlement dates.</li>
       <li>Regular sales stop before the KO observation. If KO occurs during the guarantee, the model completes the guaranteed sales.</li>
@@ -313,6 +316,14 @@
 <dialog id="decu-setup-dialog" aria-labelledby="setup-title"><form method="dialog"><h2 id="setup-title">Saved setups</h2><p>Save the current quote, price path and share sizing as a file you can load again.</p>
   <div class="inline actions"><button type="button" class="primary" id="save-setup">Download setup</button><button>Close</button></div>
   <label class="actions">Load a saved setup (.json)<input id="setup-file" type="file" accept=".json,application/json"></label><p class="small" id="setup-status" role="status"></p></form>
+</dialog>
+<dialog id="decu-figure-dialog" aria-labelledby="decu-figure-title" aria-describedby="decu-figure-description">
+  <form method="dialog">
+    <div class="heading"><h2 id="decu-figure-title"></h2><button type="submit" aria-label="Close figure explanation" autofocus>Close</button></div>
+    <strong id="decu-figure-value"></strong>
+    <p id="decu-figure-description"></p>
+    <p id="decu-figure-calculation" hidden></p>
+  </form>
 </dialog>
 </body>
 </html>
