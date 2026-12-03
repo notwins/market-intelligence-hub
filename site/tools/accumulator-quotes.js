@@ -2,7 +2,7 @@
 window.AccumulatorQuotes = [
   {
     "id": "sn",
-    "asOf": "2026-12-02",
+    "asOf": "2026-12-03",
     "label": "JPM SN",
     "guarantees": [
       1,
@@ -14,9 +14,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 130,
         "strikes": [
-          90.78,
-          91.31,
-          92.05
+          90.95,
+          91.52,
+          92.28
         ],
         "days": 251
       },
@@ -24,9 +24,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 125,
         "strikes": [
-          89.54,
-          90.32,
-          91.35
+          89.77,
+          90.59,
+          91.62
         ],
         "days": 251
       },
@@ -34,9 +34,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 120,
         "strikes": [
-          88.51,
-          89.69,
-          91.1
+          88.74,
+          89.96,
+          91.36
         ],
         "days": 251
       },
@@ -44,9 +44,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 115,
         "strikes": [
-          87.88,
-          89.68,
-          91.56
+          88.14,
+          90.0,
+          91.85
         ],
         "days": 251
       },
@@ -54,9 +54,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 110,
         "strikes": [
-          88.76,
-          91.49,
-          93.76
+          89.12,
+          91.91,
+          94.14
         ],
         "days": 251
       },
@@ -64,71 +64,11 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 105,
         "strikes": [
-          94.67,
-          97.72,
-          99.73
-        ],
-        "days": 251
-      },
-      {
-        "months": 9,
-        "ko": 130,
-        "strikes": [
-          93.76,
-          94.38,
-          95.23
-        ],
-        "days": 188
-      },
-      {
-        "months": 9,
-        "ko": 125,
-        "strikes": [
-          92.57,
-          93.46,
-          94.61
-        ],
-        "days": 188
-      },
-      {
-        "months": 9,
-        "ko": 120,
-        "strikes": [
-          91.53,
-          92.85,
-          94.37
-        ],
-        "days": 188
-      },
-      {
-        "months": 9,
-        "ko": 115,
-        "strikes": [
-          90.86,
-          92.8,
-          94.73
-        ],
-        "days": 188
-      },
-      {
-        "months": 9,
-        "ko": 110,
-        "strikes": [
-          91.56,
-          94.34,
-          96.74
-        ],
-        "days": 188
-      },
-      {
-        "months": 9,
-        "ko": 105,
-        "strikes": [
-          96.45,
-          99.64,
+          95.2,
+          98.27,
           null
         ],
-        "days": 188,
+        "days": 251,
         "missing": [
           null,
           null,
@@ -136,11 +76,76 @@ window.AccumulatorQuotes = [
         ]
       },
       {
+        "months": 9,
+        "ko": 130,
+        "strikes": [
+          93.95,
+          94.62,
+          95.47
+        ],
+        "days": 188
+      },
+      {
+        "months": 9,
+        "ko": 125,
+        "strikes": [
+          92.79,
+          93.73,
+          94.87
+        ],
+        "days": 188
+      },
+      {
+        "months": 9,
+        "ko": 120,
+        "strikes": [
+          91.78,
+          93.14,
+          94.64
+        ],
+        "days": 188
+      },
+      {
+        "months": 9,
+        "ko": 115,
+        "strikes": [
+          91.14,
+          93.13,
+          95.02
+        ],
+        "days": 188
+      },
+      {
+        "months": 9,
+        "ko": 110,
+        "strikes": [
+          91.85,
+          94.69,
+          97.03
+        ],
+        "days": 188
+      },
+      {
+        "months": 9,
+        "ko": 105,
+        "strikes": [
+          97.05,
+          null,
+          null
+        ],
+        "days": 188,
+        "missing": [
+          null,
+          "No strike supplied",
+          "No strike supplied"
+        ]
+      },
+      {
         "months": 6,
         "ko": 130,
         "strikes": [
-          97.29,
-          98.21,
+          97.42,
+          98.41,
           null
         ],
         "days": 124,
@@ -154,8 +159,8 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 125,
         "strikes": [
-          96.22,
-          97.47,
+          96.38,
+          97.69,
           null
         ],
         "days": 124,
@@ -169,8 +174,8 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 120,
         "strikes": [
-          95.19,
-          96.9,
+          95.39,
+          97.15,
           null
         ],
         "days": 124,
@@ -184,8 +189,8 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 115,
         "strikes": [
-          94.53,
-          96.87,
+          94.74,
+          97.14,
           null
         ],
         "days": 124,
@@ -199,8 +204,8 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 110,
         "strikes": [
-          94.92,
-          97.95,
+          95.14,
+          98.23,
           null
         ],
         "days": 124,
@@ -214,7 +219,7 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 105,
         "strikes": [
-          98.73,
+          99.13,
           null,
           null
         ],
@@ -274,7 +279,7 @@ window.AccumulatorQuotes = [
         "months": 3,
         "ko": 115,
         "strikes": [
-          99.54,
+          99.67,
           null,
           null
         ],
@@ -289,7 +294,7 @@ window.AccumulatorQuotes = [
         "months": 3,
         "ko": 110,
         "strikes": [
-          99.65,
+          99.8,
           null,
           null
         ],
