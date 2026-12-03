@@ -26,6 +26,7 @@ const groups=[
   ['baba-history','Alibaba Historical','shares','baba-history.html'],
   ['tsmc-history','TSMC in History','chip','tsmc-history.html'],
   ['amzn-history','Amazon Historical','shares','amzn-history.html'],
+  ['aapl-history','Apple History','shares','aapl-history.html'],
   ['shares','Share prices','ticker'],
   ['si','SI pricing','pricing'],
   ['beta2-shares','Event studies','event'],

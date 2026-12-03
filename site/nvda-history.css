@@ -86,6 +86,7 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-section { padding-block: var(--nv-section-padding); }
 .nv-related-research { --nv-section-padding: clamp(28px,4vw,48px); }
 .nv-related-research-card { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,.85fr); gap: clamp(28px,4vw,56px); padding: clamp(24px,4vw,48px); border: 1px solid var(--nv-line); border-radius: 16px; background: var(--nv-sage); }
+.nv-related-research-card + .nv-related-research-card { margin-top: 1rem; }
 .nv-related-research-copy h3 { margin: 0; max-width: 19ch; font: 500 clamp(2rem,3.6vw,3.65rem)/1.02 var(--nv-serif); letter-spacing: -.04em; }
 .nv-related-research .nv-label { font-size: .875rem; }
 .nv-related-research-copy > p:not(.nv-label) { color: var(--nv-muted); max-width: 56ch; }

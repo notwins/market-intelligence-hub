@@ -203,7 +203,9 @@
         w: 92,
         label: 'CAPITAL CASH - STARTING AMOUNT',
         value: cap.capitalCurrency + ' ' + fmt(cap.amount),
-        note: 'Your starting cash, before any upfront fees',
+        note: p.x.nominal !== undefined
+          ? 'Calculated from face value, accrued interest and fees'
+          : 'Cash available for the purchase and fees',
         fill: C.navy,
         color: C.white
       }
@@ -1087,9 +1089,11 @@
     const left = [
       [
         'Your starting cash',
-        'Your budget and fees are in ' +
-          p.x.capitalCurrency +
-          '. The purchase uses the clean price plus accrued interest. Unspent cash stays in the original investment currency.'
+        p.x.nominal !== undefined
+          ? 'Starting cash in ' + p.x.capitalCurrency +
+            ' is the face value multiplied by the dirty price per 100, plus upfront fees.'
+          : 'Your budget and fees are in ' + p.x.capitalCurrency +
+            '. The purchase uses the clean price plus accrued interest. Unspent cash stays in the original investment currency.'
       ],
       [
         'Cashflow means interest received',
