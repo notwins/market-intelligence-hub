@@ -1,0 +1,329 @@
+{
+  "schema": 1,
+  "id": "20261204T055803SGT",
+  "checkedAt": "2026-12-04T05:58:03+08:00",
+  "sources": {
+    "hub": "792d964e935da274d943d8e899b5ccf54d962fd7",
+    "content": "7eff2321e91a013213697c22fbd2daf35770cd2c"
+  },
+  "baseline": "20261203T175814SGT",
+  "rollbackCommit": null,
+  "comparison": "Previous sweep snapshot",
+  "checked": 461,
+  "sections": [
+    {
+      "section": "Research",
+      "subsection": "Independent reports",
+      "checked": 79,
+      "changed": 4,
+      "tags": 4,
+      "colour": 4,
+      "logos": 4
+    },
+    {
+      "section": "Research",
+      "subsection": "Market Understanding",
+      "checked": 2,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Research archive",
+      "checked": 60,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Calls",
+      "checked": 3,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "checked": 317,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    }
+  ],
+  "changes": [
+    {
+      "key": "content:standalone-nvda-accumulator-in-plain-english-2026-12-03-r2",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "The NVDA accumulator in plain English · V2",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-accumulator-in-plain-english-2026-12-03-r2/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.equities_shares",
+          "asset.options_derivatives",
+          "geo.singapore",
+          "geo.united_states",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-accumulator-in-plain-english-2026-12-03-r3",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "The NVDA accumulator in plain English · V3",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-accumulator-in-plain-english-2026-12-03-r3/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.equities_shares",
+          "asset.options_derivatives",
+          "geo.singapore",
+          "geo.united_states",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-peter-lynch-growth-valuation-2026-12-04",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Peter Lynch: growth is only half the story",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-peter-lynch-growth-valuation-2026-12-04/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.equities_shares",
+          "geo.singapore",
+          "geo.united_states",
+          "macro.corporate_earnings_metrics",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "asset.equities_shares",
+          "light": "#0E7490",
+          "dark": "#67E8F9",
+          "chips": {
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            },
+            "macro.corporate_earnings_metrics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-spx-floor-cap-v2-2026-12-03",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "SPX floors and caps V2: What lower USD rates change",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-spx-floor-cap-v2-2026-12-03/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.entity.currency.usd",
+          "asset.options_derivatives",
+          "asset.us_treasuries",
+          "event.buybacks_dividends",
+          "geo.united_states",
+          "macro.treasury_yields_rates"
+        ],
+        "colour": {
+          "tag": "asset.options_derivatives",
+          "light": "#86198F",
+          "dark": "#F0ABFC",
+          "chips": {
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "asset.us_treasuries": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "event.buybacks_dividends": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": [
+          "CURRENCY:USD"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    }
+  ]
+}
