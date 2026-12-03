@@ -1,5 +1,124 @@
 {
   "checks": {
+    "1000": {
+      "checked_at_sgt": "2026-12-03T08:09:45+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-01T08:01:07+08:00",
+          "detail": "No same-day MAS check in the public status.",
+          "observation_date": "2026-11-30",
+          "state": "unknown"
+        },
+        "price_quality": {
+          "detail": "1 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-03T05:53:04.391811+08:00",
+          "state": "unknown"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-01",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-12-03"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "bond-credit-full-2026-12-02",
+          "state": "passed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-02",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "us-earnings-full-2026-12-02",
+          "state": "passed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-02T15:00:00+08:00",
+          "id": "standalone-wang-fuk-court-fire-2026-12-02",
+          "recorded_sgt": "2026-12-02T15:09:07+08:00",
+          "title": "The Wang Fuk Court fire and the warnings that went unanswered",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-wang-fuk-court-fire-2026-12-02/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-02T15:00:00+08:00",
+          "id": "standalone-ram-memory-shortage-2026-12-02",
+          "recorded_sgt": "2026-12-02T15:10:26+08:00",
+          "title": "Why RAM got expensive",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-ram-memory-shortage-2026-12-02/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-02T15:32:27+08:00",
+          "id": "standalone-berkshire-buffett-succession-2026-12-02",
+          "recorded_sgt": "2026-12-02T15:33:03+08:00",
+          "title": "Why Buffett split Berkshire’s top job in two",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-berkshire-buffett-succession-2026-12-02/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-02T07:57:52+08:00",
+          "id": "bond-credit-full-2026-12-02",
+          "recorded_sgt": "2026-12-02T17:00:30+08:00",
+          "title": "Bonds & Credit · Global Markets & Credit Research · 2 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-02/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-02T08:05:54+08:00",
+          "id": "central-banks-policy-full-2026-12-02",
+          "recorded_sgt": "2026-12-02T17:00:30+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 2 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-02/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-02T08:00:22+08:00",
+          "id": "us-earnings-full-2026-12-02",
+          "recorded_sgt": "2026-12-02T17:00:30+08:00",
+          "title": "US Earnings · Growth, dilution & the price of capital · 2 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-12-02/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-02T17:04:42+08:00",
+          "id": "standalone-hdb-bond-prospectus-2026-12-02",
+          "recorded_sgt": "2026-12-02T17:09:21+08:00",
+          "title": "HDB Bond Prospectus Research Dashboard · Interactive edition",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-hdb-bond-prospectus-2026-12-02/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-02T17:19:44+08:00",
+          "id": "standalone-company-filings-2026-12-02",
+          "recorded_sgt": "2026-12-02T17:22:43+08:00",
+          "title": "Company filings for the Top 110 and NVIDIA peers",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-company-filings-2026-12-02/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-30T18:20:27+08:00",
+          "id": "standalone-credit-stress-my-calls-2026-11-30",
+          "recorded_sgt": "2026-12-02T18:15:11+08:00",
+          "title": "The next shock may come from credit, not equities",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-credit-stress-my-calls-2026-11-30/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/47000893145",
+      "scheduled_sgt": "10:00"
+    },
     "manual-170954178022": {
       "checked_at_sgt": "2026-12-02T17:09:54+08:00",
       "feeds": {
