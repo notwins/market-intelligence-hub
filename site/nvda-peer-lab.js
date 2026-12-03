@@ -142,7 +142,7 @@
       const entries = model.ranking(metric, peers.map(i => ({
         company: companies[i], value: observed[i][metric.id],
       })).concat(cases));
-      return { title: metric.label, higher: metric.higher, format: value => point(value, metric.unit),
+      return { metric: metric.id, title: metric.label, higher: metric.higher, format: value => point(value, metric.unit),
         median: point(model.median(peers.map(i => observed[i][metric.id])), metric.unit),
         entries, prices: { now: closingPrice, whatIf: dollar(price), quote: charts.date(nv.quote),
           cohort: $("sim-group").selectedOptions[0].textContent } };

@@ -8,6 +8,7 @@
   const paperHeight = pageHeight - top * 2;
   const rankingsPerPage = 3;
   const peerLimit = 9;
+  const yieldMetrics = new Set(["ey", "fcfy"]);
   const navy = "#17251c";
   const muted = "#43574a";
   const libraries = new Map();
@@ -67,13 +68,91 @@
       printStyle.textContent = printRules.join("\n") + `
         html { scrollbar-width: none; }
         .nv-statement-print { display: flow-root !important; }
+        .nv-statement-print > .nv-print-sheet + .nv-print-sheet {
+          margin-top: 3mm;
+          padding-top: 2mm;
+          border-top: .25mm solid var(--nv-line);
+        }
         .nv-print-intro > div { flex: 1; min-width: 0; }
+        .nv-print-toc::before, .nv-print-toc::after { display: none; }
         .nv-print-layout { display: grid; grid-template-columns: 1fr; gap: 3mm; }
         .nv-print-card .nv-print-figure > img { max-height: 55mm; }
         .nv-print-sheet .nv-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .nv-print-sheet .nv-source-grid { align-items: start; }
         .nv-print-sheet .nv-source-grid article { display: block; }
         .nv-statement-print .workspace-icon { width: 1em; height: 1em; vertical-align: -.12em; margin-right: .22em; }
+        .nv-print-sheet .nv-print-bubble {
+          padding: 1.5mm 2.2mm;
+          border: 0;
+          border-radius: 2.2mm;
+          background: var(--nv-bubble-bg);
+          color: #334155;
+        }
+        .nv-print-sheet .nv-insights article.nv-print-bubble { padding-top: 1.5mm; }
+        .nv-print-sheet .nv-print-bubble h3 { font-size: 9pt; margin: .7mm 0 .5mm; }
+        .nv-print-bubble[data-tone="explain"] { --nv-bubble-bg: #f0f9ff; --nv-bubble-ink: #075985; }
+        .nv-print-bubble[data-tone="takeaway"] { --nv-bubble-bg: #f5f3ff; --nv-bubble-ink: #6d28d9; }
+        .nv-print-bubble[data-tone="watch"] { --nv-bubble-bg: #fef2f2; --nv-bubble-ink: #a61b25; }
+        .nv-print-bubble[data-tone="cashflow"] { --nv-bubble-bg: #edf8f6; --nv-bubble-ink: #115e59; }
+        .nv-print-peer-aside { min-width: 0; }
+        .nv-print-peer-aside > .nv-print-issuer-table { border-inline-start: .4mm solid var(--nv-line); }
+        .nv-print-peer-aside > .nv-print-presenter { margin-top: 1.5mm; }
+        .nv-print-peer-charts > .nv-print-presenter { grid-column: 2 / -1; }
+        .nv-print-presenter { font-size: 8.5pt; line-height: 1.26; }
+        .nv-print-presenter p { margin: 0; }
+        .nv-print-presenter p + p { margin-top: .65mm; }
+        .nv-print-peer-sheet .nv-print-presenter-table :is(th, td) { padding-inline: .75mm; }
+        .nv-print-peer-sheet .nv-print-presenter-table th:first-child { width: 18%; }
+        .nv-print-peer-sheet .nv-print-presenter-table th:nth-child(2) { width: 9%; }
+        .nv-print-overview-sets h3 { margin: 1.3mm 0 .6mm; }
+        .nv-print-bubble-title {
+          display: block;
+          margin-bottom: .4mm;
+          color: var(--nv-bubble-ink);
+          font-weight: 730;
+        }
+        .nv-print-full .nv-print-liability,
+        .nv-print-full .nv-print-table td.nv-print-liability,
+        .nv-print-full .nv-print-table td.nv-print-adverse,
+        .nv-print-full .nv-print-rank-band .nv-print-adverse,
+        .nv-print-full .nv-print-rank-band[data-accent="liabilities"] :is(.nv-print-rank-table td:last-child, .nv-print-rank-notes .nv-print-now) {
+          color: #9e292d;
+        }
+        .nv-print-peer-overview .nv-print-liability-heading { white-space: nowrap; }
+        .nv-print-rank-band[data-accent="liabilities"] .nv-print-rank-bar,
+        .nv-print-margin-change .nv-print-rank-bar.nv-print-rank-negative { background: #a4494f; }
+        .nv-print-fcf-margin-change .nv-print-rank-zero { border-left: .32mm solid #334155; z-index: 1; }
+        .nv-print-fcf-margin-change .nv-print-rank-table thead th:nth-child(2) { width: auto; }
+        .nv-print-fcf-margin-change .nv-print-rank-table thead th:nth-child(3) { width: 34%; }
+        .nv-print-rank-reference { margin: 3mm 0 0; }
+        .nv-print-rank-reference .nv-print-table { margin: 1mm 0; }
+        .nv-print-rank-reference .nv-print-note { margin: 1mm 0; }
+        .nv-print-event-sheet {
+          --nv-group-ink: #28605a;
+          --nv-group-tint: #e4efea;
+          --nv-group-mark: var(--hist-curve);
+        }
+        .nv-print-toc [data-toc-topic="events"] { --nv-toc-mark: var(--hist-curve); }
+        .nv-print-event-sheet .nv-print-events { table-layout: fixed; }
+        .nv-print-event-sheet .nv-print-events thead th:first-child { width: 12%; }
+        .nv-print-event-sheet .nv-print-events thead th:nth-child(2) { width: 48%; }
+        .nv-print-event-sheet .nv-print-events :is(td, th) { padding: .55mm 1mm; vertical-align: top; }
+        .nv-print-event-sheet .nv-print-events tbody td:first-child { white-space: normal; }
+        .nv-print-event-sheet .nv-print-events td[data-move] { background: transparent; }
+        .nv-print-event-sheet .nv-print-events td[data-move] > span {
+          display: inline-block;
+          padding: .2mm .6mm;
+          border-radius: .65mm;
+          background: var(--move-bg, transparent);
+        }
+        .nv-print-event-source { margin-inline-start: 1.6mm; font-size: 7.3pt; font-weight: 600; }
+        .nv-print-event-points {
+          margin: .55mm 0 0;
+          padding-inline-start: 4mm;
+          list-style: disc;
+          color: #344454;
+          font: 400 8.3pt/1.2 var(--nv-sans);
+        }
       `;
       doc.head.append(printStyle);
       doc.body.className = "nvda-history-page nv-statement-printing";
@@ -87,20 +166,132 @@
     }
   }
 
-  function plan(report, rankings, companyMark) {
+  function markFinancialValues(report) {
+    const isLiability = label => /^(?:total\s+)?(?:current\s+)?liabilities$/i.test(label.trim());
+    for (const row of report.querySelectorAll(".nv-print-filings tbody tr")) {
+      const label = row.cells[0].textContent;
+      for (const cell of [...row.cells].slice(1)) {
+        if (isLiability(label)) cell.classList.add("nv-print-liability");
+        if (/\bmargin\b/i.test(label) && /^[-−]\s*\d.*\bpp$/.test(cell.textContent.trim())) {
+          cell.classList.add("nv-print-adverse");
+        }
+      }
+    }
+    for (const table of report.querySelectorAll(".nv-print-peer-overview, .nv-print-issuer-table")) {
+      for (const [i, heading] of [...table.tHead.rows[0].cells].entries()) {
+        if (isLiability(heading.firstChild?.textContent || "")) {
+          heading.classList.add("nv-print-liability-heading");
+          for (const row of table.tBodies[0].rows) row.cells[i].classList.add("nv-print-liability");
+        }
+      }
+    }
+  }
+
+  function formatAmounts(sheet) {
+    const format = window.NvidiaCharts.formatPdfBillions;
+    const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) walker.currentNode.data = format(walker.currentNode.data);
+    for (const table of sheet.querySelectorAll(".nv-print-peer-overview")) {
+      for (const [i, heading] of [...table.tHead.rows[0].cells].entries()) {
+        const unit = heading.querySelector("small");
+        if (unit?.textContent !== "USD bn") continue;
+        unit.textContent = "USD bil";
+        for (const row of table.tBodies[0].rows) {
+          const amount = row.cells[i].firstChild;
+          if (amount?.nodeType !== Node.TEXT_NODE) continue;
+          amount.data = amount.data.replace(/\d[\d,]*(?:\.\d+)?/, value => format(value + "B").replace(/ bil$/, ""));
+        }
+      }
+    }
+  }
+
+  function mergeGroup(sheet) {
+    if (!sheet || sheet.classList.contains("nv-print-filings") ||
+        !sheet.querySelector(".nv-print-figure, .nv-print-rank-band, .nv-print-rank-reference")) return null;
+    return sheet.dataset.statementFamily || sheet.dataset.printTopic;
+  }
+
+  function continuationSheet(previous, next) {
+    if (!previous.classList.contains("nv-print-ranked-page") || !next.classList.contains("nv-print-ranked-page")) return next;
+    const panels = ".nv-print-rank-band, .nv-print-rank-reference";
+    const headers = sheet => [...sheet.children].filter(child => !child.matches(panels));
+    const first = headers(previous), second = headers(next);
+    if (!first.length || first.length !== second.length || !second.every((child, i) => child.isEqualNode(first[i]))) return next;
+    const continuation = next.cloneNode(false);
+    continuation.append(...[...next.children].filter(child => child.matches(panels)).map(child => child.cloneNode(true)));
+    return continuation;
+  }
+
+  function fitsPage(stage) {
+    const { width, height } = stage.report.getBoundingClientRect();
+    return Math.ceil(height) <= paperHeight * width / paperWidth && stage.report.scrollWidth <= Math.ceil(width);
+  }
+
+  async function splitEventPages(sheet, stage) {
+    const rows = [...sheet.querySelector(".nv-print-events tbody").rows];
+    if (!rows.length) return [{ nodes: [sheet] }];
+    const frame = sheet.cloneNode(true);
+    frame.querySelector(".nv-print-events tbody").replaceChildren();
+    const pages = [];
+    for (let start = 0; start < rows.length;) {
+      const page = frame.cloneNode(true);
+      if (start > 0) {
+        page.removeAttribute("id");
+        page.querySelector("h2").append(" (continued)");
+      }
+      await showPage(stage, [page]);
+      const stagedBody = stage.report.querySelector(".nv-print-events tbody");
+      let end = start;
+      while (end < rows.length) {
+        const row = stage.doc.importNode(rows[end], true);
+        stagedBody.append(row);
+        if (end > start && !fitsPage(stage)) break;
+        end++;
+      }
+      page.querySelector(".nv-print-events tbody").append(...rows.slice(start, end).map(row => row.cloneNode(true)));
+      pages.push({ nodes: [page] });
+      start = end;
+    }
+    return pages;
+  }
+
+  async function packChartPages(pages, stage) {
+    const packed = [pages[0]];
+    for (const page of pages.slice(1)) {
+      const previous = packed.at(-1);
+      const next = page.nodes[0];
+      const category = mergeGroup(next);
+      if (category && category === mergeGroup(previous.nodes.at(-1))) {
+        const continuation = continuationSheet(previous.nodes[0], next);
+        const combined = [...previous.nodes, continuation];
+        await showPage(stage, combined);
+        if (fitsPage(stage)) {
+          previous.nodes.push(continuation);
+          continue;
+        }
+      }
+      packed.push(page);
+    }
+    return packed;
+  }
+
+  async function plan(report, rankings, companyMark, stage) {
+    markFinancialValues(report);
     const [intro, contents, ...sheets] = [...report.children];
+    intro.querySelector("div > p:last-child").append(" · bil = billion");
     const pages = [{ nodes: [intro, contents] }];
-    const destinations = new Map();
     for (const sheet of sheets) {
-      if (sheet.id) destinations.set("#" + sheet.id, pages.length + 1);
       const group = rankings[sheet.dataset.printTopic];
       if (!group?.length) {
-        pages.push({ nodes: [sheet] });
+        formatAmounts(sheet);
+        if (sheet.classList.contains("nv-print-event-sheet")) pages.push(...await splitEventPages(sheet, stage));
+        else pages.push({ nodes: [sheet] });
         continue;
       }
       for (let i = 0; i < group.length;) {
         const count = group.length - i === rankingsPerPage + 1 ? rankingsPerPage - 1 : rankingsPerPage;
         const page = sheet.cloneNode(true);
+        if (i) page.removeAttribute("id");
         page.classList.add("nv-print-ranked-page");
         const prices = group[i].prices;
         if (prices) {
@@ -114,11 +305,23 @@
         } else {
           page.append(node("p", group[i].detail + " · Highest values first", "nv-print-note"));
         }
-        page.append(...group.slice(i, i + count).map((rank, index) => rankingPanel(rank, companyMark, (i + index) % 2 === 1)));
+        const batch = group.slice(i, i + count);
+        const yields = batch.filter(rank => yieldMetrics.has(rank.metric));
+        batch.forEach((rank, index) => {
+          if (rank === yields[0]) page.append(yieldReference(yields));
+          else if (rank.metric === "evEbitda") page.append(ebitdaReference(rank));
+          else if (!yieldMetrics.has(rank.metric)) page.append(rankingPanel(rank, companyMark, (i + index) % 2 === 1));
+        });
+        formatAmounts(page);
         pages.push({ nodes: [page] });
         i += count;
       }
     }
+    const packed = await packChartPages(pages, stage);
+    const destinations = new Map();
+    packed.forEach(({ nodes }, i) => {
+      for (const section of nodes) if (section.id) destinations.set("#" + section.id, i + 1);
+    });
     for (const link of contents.querySelectorAll("a")) {
       link.lastElementChild.textContent = destinations.get(link.getAttribute("href"));
       if (link.getAttribute("href") === "#nv-pdf-simulation" && rankings.simulation?.[0]?.prices) {
@@ -127,7 +330,7 @@
     }
     const bookmarks = [...contents.querySelectorAll("a")].map(link =>
       [link.querySelector(".nv-print-toc-label").textContent, destinations.get(link.getAttribute("href"))]);
-    return { pages, destinations, bookmarks };
+    return { pages: packed, destinations, bookmarks };
   }
 
   function text(pdf, value, x, y, { size = 9, color = navy, bold = false, align = "left", serif = false } = {}) {
@@ -144,6 +347,53 @@
     return element;
   }
 
+  function referenceTable(title, columns, rows) {
+    const section = node("section", "", "nv-print-rank-reference");
+    const table = node("table", "", "nv-print-table");
+    table.setAttribute("aria-label", title);
+    const head = table.createTHead().insertRow();
+    for (const label of columns) head.append(node("th", label));
+    const body = table.createTBody();
+    for (const values of rows) {
+      const row = body.insertRow();
+      for (const value of values) row.append(node("td", value));
+    }
+    section.append(node("h3", title), table);
+    return section;
+  }
+
+  function yieldReference(ranks) {
+    const cases = ranks[0].entries.filter(entry => entry.featured);
+    const columns = ["Measure", ...cases.map(entry => entry.name), "Peer median"];
+    const rows = ranks.map(rank => [rank.title,
+      ...rank.entries.filter(entry => entry.featured).map(entry => rank.format(entry.value)), rank.median]);
+    const section = referenceTable("Valuation yields", columns, rows);
+    const fcf = ranks.find(rank => rank.metric === "fcfy");
+    if (fcf) {
+      const negatives = fcf.entries.filter(entry => !entry.featured && entry.value < 0)
+        .sort((a, b) => a.value - b.value)
+        .map(entry => entry.company.ticker + " " + fcf.format(entry.value).replace(/^-/, "−"));
+      if (negatives.length) {
+        const note = node("p", "Negative free cash flow yields · " + negatives.join(" · "), "nv-print-note");
+        note.style.color = "#9e292d";
+        section.append(note);
+      }
+    }
+    return section;
+  }
+
+  function ebitdaReference(rank) {
+    const cases = rank.entries.filter(entry => entry.featured);
+    const peers = rank.entries.filter(entry => !entry.featured && Number.isFinite(entry.value));
+    const reference = peers.find(entry => entry.company.ticker === "QCOM") || peers[0];
+    const columns = [...cases.map(entry => entry.name), reference?.company.name || "Peer reference"];
+    const values = [...cases.map(entry => rank.format(entry.value)), rank.format(reference?.value)];
+    const section = referenceTable(rank.title, columns, [values]);
+    section.append(node("p", cases[0].formula + " · " + peers.length + " eligible " +
+      (peers.length === 1 ? "peer" : "peers") + " in the selected group", "nv-print-note"));
+    return section;
+  }
+
   function rankingPanel(rank, companyMark, alternate) {
     const ordered = window.NvidiaLogoRanking.orderEntries(rank.entries, !rank.higher);
     const topPeers = new Set(ordered.filter(entry => !entry.featured).slice(0, peerLimit));
@@ -152,6 +402,10 @@
     const panel = node("section", "", "nv-print-rank-band");
     panel.classList.toggle("nv-print-rank-alternate", alternate);
     const key = rank.title.split(" / ")[0];
+    const marginChange = rank.title.endsWith(" change (pp)");
+    const fcfMarginChange = marginChange && /^free cash flow margin$/i.test(key);
+    panel.classList.toggle("nv-print-margin-change", marginChange);
+    panel.classList.toggle("nv-print-fcf-margin-change", fcfMarginChange);
     const accent = /liabilit/i.test(key) ? "liabilities" : /cash flow/i.test(key) ? "cashflow"
       : /assets|equity/i.test(key) ? "assets" : /cash/i.test(key) ? "cash" : "revenue";
     panel.dataset.accent = accent;
@@ -161,7 +415,8 @@
     const table = node("table", "", "nv-print-rank-table");
     table.setAttribute("aria-label", rank.title + " ranking");
     const heading = table.createTHead().insertRow();
-    for (const label of ["Rank", "Relative bar", "Company", "Value"]) heading.append(node("th", label));
+    const columns = fcfMarginChange ? ["Rank", "Company", "Relative bar", "Value"] : ["Rank", "Relative bar", "Company", "Value"];
+    for (const label of columns) heading.append(node("th", label));
     const body = table.createTBody();
     const values = shown.map(entry => entry.value).filter(Number.isFinite);
     const low = Math.min(0, ...values), high = Math.max(0, ...values);
@@ -187,8 +442,9 @@
       const name = node("span", entry.name || entry.company.name, "nv-print-rank-company");
       name.prepend(companyMark(entry.company));
       company.append(name);
-      row.append(node("td", position ? "#" + position : "—"), bar, company,
-        node("td", valid ? rank.format(entry.value) : "—"));
+      const amount = node("td", valid ? rank.format(entry.value) : "—");
+      amount.classList.toggle("nv-print-adverse", marginChange && entry.value < 0);
+      row.append(node("td", position ? "#" + position : "—"), ...(fcfMarginChange ? [company, bar] : [bar, company]), amount);
     }
     chart.append(table);
 
@@ -207,7 +463,11 @@
       const issuer = cases[0];
       const position = ordered.findIndex(entry => entry.value === issuer?.value) + 1;
       if (rank.description) notes.append(node("strong", rank.description, "nv-print-rank-formula"));
-      if (position) notes.append(node("div", "NVIDIA  #" + position + " of " + ordered.length + "  ·  " + rank.format(issuer.value), "nv-print-now"));
+      if (position && marginChange && issuer.value < 0) {
+        const summary = node("div", "NVIDIA  #" + position + " of " + ordered.length + "  ·  ", "nv-print-now");
+        summary.append(node("span", rank.format(issuer.value), "nv-print-adverse"));
+        notes.append(summary);
+      } else if (position) notes.append(node("div", "NVIDIA  #" + position + " of " + ordered.length + "  ·  " + rank.format(issuer.value), "nv-print-now"));
       else notes.append(node("p", "NVIDIA value unavailable"));
     }
     const peerCount = ordered.filter(entry => !entry.featured).length;
@@ -236,12 +496,17 @@
     }
   }
 
-  async function addReportPage(pdf, stage, nodes, destinations, imageTools, fontEmbedCSS) {
+  async function showPage(stage, nodes) {
     const { doc, report } = stage;
     report.replaceChildren(...nodes.map(node => doc.importNode(node, true)));
     const images = [...report.querySelectorAll("img")];
     images.forEach(img => { img.loading = "eager"; });
     await Promise.allSettled(images.map(img => img.decode()));
+  }
+
+  async function addReportPage(pdf, stage, nodes, destinations, imageTools, fontEmbedCSS) {
+    const { doc, report } = stage;
+    await showPage(stage, nodes);
     const bounds = report.getBoundingClientRect();
     const height = Math.ceil(bounds.height);
     const scale = Math.min(paperWidth / bounds.width, paperHeight / height);
@@ -266,11 +531,12 @@
     ]);
     const pdf = new JsPdf({ orientation: "portrait", format: "a4", unit: "mm", compress: true, putOnlyUsedFonts: true });
     pdf.setProperties({ title: "NVIDIA historical dashboard", subject: "Financial history and peer rankings" });
-    const { pages, destinations, bookmarks } = plan(report, rankings, companyMark);
     const stage = await mountStage();
     try {
-      stage.report.append(...pages[0].nodes.map(node => stage.doc.importNode(node, true)));
+      stage.report.append(stage.doc.importNode(report.firstElementChild, true));
       await stage.doc.fonts.ready;
+      const { pages, destinations, bookmarks } = await plan(report, rankings, companyMark, stage);
+      await showPage(stage, pages[0].nodes);
       const fontEmbedCSS = await imageTools.getFontEmbedCSS(stage.report, { preferredFontFormat: "woff2" });
       for (const [i, page] of pages.entries()) {
         if (i) pdf.addPage();

@@ -16,7 +16,7 @@
     ["2019-07-22", "tech", "Microsoft invests $1B in OpenAI", "The partnership combined the investment with plans to build AI supercomputing infrastructure on Azure.",
       "OpenAI announcement", "https://openai.com/index/microsoft-invests-in-and-partners-with-openai/"],
     ["2020-03-11", "us", "WHO characterizes COVID-19 as a pandemic", "The World Health Organization characterized the outbreak as a pandemic as infections spread internationally.",
-      "World Health Organization", "https://www.who.int/emergencies/diseases/novel-coronavirus-2019/events-as-they-happen"],
+      "World Health Organization", "https://www.who.int/news-room/speeches/item/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020"],
     ["2020-04-27", "nvidia", "NVIDIA closes the Mellanox deal", "The acquisition added high-speed networking to NVIDIA’s data-center business.",
       "NVIDIA Newsroom", "https://nvidianews.nvidia.com/news/nvidia-completes-acquisition-of-mellanox-creating-major-force-driving-next-gen-data-centers"],
     ["2020-05-14", "nvidia", "Ampere A100 enters production", "NVIDIA disclosed its A100 data-center GPU and said the Ampere chip was in full production.",
@@ -61,8 +61,151 @@
       "Reuters via Investing.com", "https://www.investing.com/news/stock-market-news/nvidia-halts-server-shipments-to-four-southeast-asian-countries-ft-reports-5052112"],
   ];
 
+  const pointsByDate = {
+    "2016-12-14": [
+      "The Fed raised its federal funds target range.",
+      "The increase was 25 basis points.",
+      "The new target range was 0.50% to 0.75%.",
+    ],
+    "2017-05-10": [
+      "NVIDIA introduced the Volta GPU architecture.",
+      "The V100 was its new data-center GPU.",
+      "Volta brought dedicated Tensor Cores to the platform.",
+    ],
+    "2017-06-12": [
+      "The paper introduced the Transformer architecture.",
+      "It used attention in place of recurrent or convolutional layers.",
+      "The authors demonstrated it on machine translation.",
+    ],
+    "2018-08-13": [
+      "NVIDIA introduced its Turing graphics architecture.",
+      "It added hardware designed for ray tracing.",
+      "The same architecture included dedicated AI hardware.",
+    ],
+    "2018-11-15": [
+      "NVIDIA forecast $2.7B of revenue for the next quarter.",
+      "It cited excess inventory in its sales channels.",
+      "The inventory buildup followed the cryptocurrency boom.",
+    ],
+    "2019-07-22": [
+      "Microsoft announced a $1B investment in OpenAI.",
+      "The companies formed a partnership to build AI computing infrastructure.",
+      "The planned supercomputing systems would run on Azure.",
+    ],
+    "2020-03-11": [
+      "WHO characterized COVID-19 as a pandemic.",
+      "WHO cited more than 118,000 cases.",
+      "Cases had been reported in 114 countries.",
+    ],
+    "2020-04-27": [
+      "NVIDIA completed its acquisition of Mellanox.",
+      "Mellanox brought high-speed networking technology.",
+      "The deal expanded NVIDIA’s data-center business into networking.",
+    ],
+    "2020-05-14": [
+      "NVIDIA unveiled the A100 data-center GPU.",
+      "The chip used the new Ampere architecture.",
+      "NVIDIA said the A100 was already in full production.",
+    ],
+    "2021-07-20": [
+      "NVIDIA started trading on a split-adjusted basis.",
+      "Each pre-split share became four shares.",
+      "The return series already adjusts for the split.",
+    ],
+    "2022-02-07": [
+      "NVIDIA and SoftBank ended the proposed Arm acquisition.",
+      "They cited regulatory hurdles.",
+      "NVIDIA retained its 20-year Arm license.",
+    ],
+    "2022-03-16": [
+      "The Fed began its 2022 rate-hike cycle.",
+      "It raised the federal funds target by 25 basis points.",
+      "The new target range was 0.25% to 0.50%.",
+    ],
+    "2022-03-22": [
+      "NVIDIA announced its Hopper architecture.",
+      "It introduced the H100 accelerator.",
+      "A new Transformer Engine was designed for large AI models.",
+    ],
+    "2022-08-09": [
+      "The CHIPS and Science Act became U.S. law.",
+      "It authorized support for domestic chip manufacturing.",
+      "It also backed semiconductor research programs.",
+    ],
+    "2022-09-15": [
+      "Ethereum completed the Merge.",
+      "The network moved from proof of work to proof of stake.",
+      "Mining ceased to be how Ethereum validated transactions.",
+    ],
+    "2022-10-07": [
+      "The U.S. Commerce Department announced new export controls.",
+      "The rules targeted advanced chips and chipmaking capabilities in China.",
+      "The provisions took effect in phases.",
+    ],
+    "2022-11-30": [
+      "OpenAI made ChatGPT available to the public.",
+      "The launch was a research preview.",
+      "Users could try the model in a conversational interface.",
+    ],
+    "2023-05-24": [
+      "NVIDIA reported $7.19B in fiscal Q1 revenue.",
+      "It forecast $11B for fiscal Q2.",
+      "The forecast included a range of plus or minus 2%.",
+    ],
+    "2024-03-18": [
+      "NVIDIA unveiled its Blackwell platform.",
+      "The announcement covered GPUs and systems.",
+      "The platform was designed to train and serve large AI models.",
+    ],
+    "2024-06-10": [
+      "NVIDIA began trading on a split-adjusted basis.",
+      "Each pre-split share became ten shares.",
+      "The return series already adjusts for the split.",
+    ],
+    "2025-01-20": [
+      "DeepSeek released its R1 reasoning model.",
+      "It released the model weights under the MIT license.",
+      "Users could access R1 on the web and through an API.",
+    ],
+    "2025-03-18": [
+      "NVIDIA presented Blackwell Ultra at GTC.",
+      "The updated platform offered more memory.",
+      "NVIDIA positioned it for AI reasoning workloads.",
+    ],
+    "2025-04-15": [
+      "NVIDIA disclosed a new U.S. export-license requirement.",
+      "It applied to H20 chips shipped to China.",
+      "NVIDIA estimated charges of up to $5.5B at the time.",
+    ],
+    "2026-01-05": [
+      "NVIDIA introduced its Vera Rubin platform.",
+      "It combined new CPUs and GPUs with networking.",
+      "The platform was built for AI infrastructure.",
+    ],
+    "2026-11-17": [
+      "NVIDIA reported $115.844B in quarterly revenue.",
+      "The reporting period ended 25 October 2026.",
+      "The release covered NVIDIA’s third quarter of fiscal 2027.",
+    ],
+    "2026-11-23": [
+      "A filing disclosed Jensen Huang’s reinstatement.",
+      "The board reinstated him as president and CEO.",
+      "The reinstatement took place on 22 November.",
+    ],
+    "2026-11-25": [
+      "S&P put NVIDIA on CreditWatch Negative.",
+      "It kept NVIDIA’s AA ratings in place at the time.",
+      "It cited management and governance risks.",
+    ],
+    "2026-11-26": [
+      "Reuters relayed the FT’s report of a requested shipment pause.",
+      "The report covered AI servers bound for four Southeast Asian countries.",
+      "The reported pause had no confirmed duration.",
+    ],
+  };
+
   window.NvdaMarketEvents = entries.map(([date, category, title, note, source, url]) => ({
     id: "nvda-event-" + date + "-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
-    date, category, title, note, source, url,
+    date, category, title, note, source, url, points: pointsByDate[date],
   }));
 })();

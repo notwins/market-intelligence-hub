@@ -581,6 +581,13 @@
     }
 
     draw();
+    function presenterValue(chart, group, field, ticker) {
+      const view = hosts.get(chart.id.slice("nv-statement-chart-".length))?.tableView;
+      const index = view?.indices.find(i => companies[i].ticker === ticker);
+      if (index === undefined) return null;
+      return group ? usd(view.period, field, group, index) : read(view.period, field, index);
+    }
+
     window.NvdaStatementPrint.mount(picked => {
       if (picked?.has("peers") || picked?.has("rankings")) preparePeerPrint(chosen);
       const requested = Object.entries(sections).filter(([key, section]) => picked ? picked.has(key) : !section.hidden);
@@ -614,7 +621,7 @@
         asOf: financial.asOf,
         printFilings,
       };
-    }, { pdfRankings, companyMark });
+    }, { pdfRankings, companyMark, presenterValue });
   }
 
   window.NvidiaStatementComparisons = { mount };

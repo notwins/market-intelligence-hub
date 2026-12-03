@@ -1,6 +1,10 @@
 (() => {
   "use strict";
 
+  const balanceColors = new Map([
+    ["liabilities", "#a4494f"], ["current liabilities", "#a4494f"], ["cash", "#326b9d"],
+  ]);
+
   function make(tag, text = "", className = "") {
     const node = document.createElement(tag);
     node.textContent = text;
@@ -8,10 +12,20 @@
     return node;
   }
 
-  function printFigure(chart, dimensions) {
+  function printFigure(chart, { balance = false, lines = false, transform, ...dimensions } = {}) {
     const figure = make("figure", "", "nv-print-figure");
     if (chart.classList.contains("nv-chart")) {
-      const snapshot = window.NvidiaCharts.printChart(chart, dimensions);
+      if (balance) {
+        transform = model => ({
+          ...model,
+          ...(lines ? { bars: false, stacked: false, grouped: false } : {}),
+          series: model.series.map(series => {
+            const color = balanceColors.get(series.label.toLowerCase());
+            return color ? { ...series, color, dash: lines && /liabilities/i.test(series.label) ? [5, 3] : series.dash } : series;
+          }),
+        });
+      }
+      const snapshot = window.NvidiaCharts.printChart(chart, { ...dimensions, transform });
       if (!snapshot) {
         figure.append(make("p", "No chart data for this selection."));
         return figure;
@@ -27,11 +41,26 @@
         legend.append(item);
       });
       figure.append(legend);
+      if (snapshot.caption) figure.append(make("figcaption", snapshot.caption, "nv-print-note"));
     } else {
       const bars = [...chart.children].map(node => node.cloneNode(true));
       const rows = bars.find(node => node.classList.contains("nv-statement-bar-body"));
       if (rows) rows.style.setProperty("--nv-print-bar-rows", Math.ceil(rows.children.length / 2));
       figure.append(...bars);
+      if (balance) {
+        const replacement = new Map();
+        for (const item of figure.querySelectorAll(".nv-statement-legend li")) {
+          const color = balanceColors.get(item.textContent.trim().toLowerCase());
+          const marker = item.firstElementChild;
+          if (!color || !marker) continue;
+          replacement.set(marker.style.backgroundColor, color);
+          marker.style.backgroundColor = color;
+        }
+        for (const bar of figure.querySelectorAll(".nv-statement-bar-track i")) {
+          const color = replacement.get(bar.style.backgroundColor);
+          if (color) bar.style.backgroundColor = color;
+        }
+      }
     }
     return figure;
   }
@@ -153,7 +182,72 @@
     return table;
   }
 
-  function groupedPeerPages(groups, coverage, filing) {
+  function presenterBubble(chart, name, presenterValue) {
+    const selected = {
+      "Net income over time": ["How much profit did NVIDIA keep?", "takeaway",
+        "Net income measures profit after tax. Net margin measures profit kept per dollar of sales."],
+      "Revenue bridge": ["Where did each $100 of sales go?", "takeaway",
+        "The revenue bridge separates production costs, operating expenses, and operating profit."],
+      "Free cash flow margin over time": ["How much cash was left after investment?", "cashflow",
+        "Dashboard FCF measures operating cash left after capex. Its margin expresses that cash per dollar of sales."],
+    }[name];
+    if (!selected) return null;
+    const [title, tone, measure] = selected;
+    const aside = make("aside", "", "nv-print-bubble nv-print-presenter");
+    aside.dataset.tone = tone;
+    aside.append(make("strong", title, "nv-print-bubble-title"), make("p", measure));
+    const append = (...lines) => aside.append(...lines.map(line => make("p", line)));
+    const value = (group, field, ticker = "NVDA") => presenterValue(chart, group, field, ticker);
+    const income = (field, ticker) => value("Income statement", field, ticker);
+    const cash = (field, ticker) => value("Cash flow", field, ticker);
+    const number = (n, digits) => n.toLocaleString("en-US", { maximumFractionDigits: digits });
+    const dollars = (n, digits = 3) => (n < 0 ? "−" : "") + "$" + number(Math.abs(n), digits) + "B";
+    const percent = n => number(n, 2) + "%";
+    const per100 = n => (n < 0 ? "−" : "") + "$" + number(Math.abs(n), 0);
+    const all = (...values) => values.every(Number.isFinite);
+    const revenue = income("Revenue");
+    if (name === "Net income over time") {
+      const pretax = income("Pretax income"), tax = income("Income tax expense"), net = income("Net income to parent");
+      if (all(net, revenue) && revenue > 0) {
+        const margin = 100 * net / revenue;
+        const bridge = all(pretax, tax) && Math.abs(pretax - tax - net) < .0011
+          ? dollars(pretax, 2) + " pretax − " + dollars(tax, 2) + " tax ≈ " + dollars(net, 2) + " net income. " : "";
+        append(bridge + dollars(net) + " ÷ " + dollars(revenue) + " sales = " + percent(margin) + " net margin.");
+        const peers = [["MSFT", "Microsoft"], ["AMD", "AMD"]].flatMap(([ticker, issuer]) => {
+          const sales = income("Revenue", ticker), profit = income("Net income to parent", ticker);
+          return sales > 0 && Number.isFinite(profit) ? [per100(100 * profit / sales) + " for " + issuer] : [];
+        });
+        append("NVIDIA kept about " + per100(margin) + " per $100 of sales"
+          + (peers.length ? ", versus " + peers.join(" and ") + "." : ". That puts profit on a comparable scale across companies."));
+      }
+    } else if (name === "Revenue bridge") {
+      const cost = income("Cost of revenue"), gross = income("Gross profit"), operating = income("Operating income");
+      if (all(revenue, cost, gross, operating) && revenue > 0) {
+        const share = amount => 100 * amount / revenue;
+        append("For each $100 of sales, NVIDIA spent about " + per100(share(cost)) + " on cost of revenue and "
+          + per100(share(gross - operating)) + " on operating expenses, leaving " + per100(share(operating)) + " in operating profit.",
+        "The gap between " + percent(share(gross)) + " gross margin and " + percent(share(operating))
+          + " operating margin compares operating expenses per dollar of sales across peers.");
+      }
+    } else {
+      const ocf = cash("Operating cash flow"), capex = cash("Capital expenditures");
+      if (all(ocf, capex, revenue) && revenue > 0) {
+        const fcf = ocf - Math.abs(capex), margin = 100 * fcf / revenue;
+        append(dollars(ocf) + " operating cash flow − " + dollars(Math.abs(capex)) + " capex = " + dollars(fcf)
+          + " dashboard FCF. " + dollars(fcf) + " ÷ " + dollars(revenue) + " sales = " + percent(margin) + " FCF margin.");
+        const msCash = cash("Operating cash flow", "MSFT");
+        const msMargin = value(null, "Ratios and growth / Free cash flow margin %", "MSFT");
+        append(all(msCash, msMargin) && msCash > ocf && margin > msMargin
+          ? "Microsoft generated more operating cash (" + dollars(msCash) + "). NVIDIA kept more after capex per dollar of sales ("
+            + percent(margin) + " vs " + percent(msMargin) + ")."
+          : "The margin compares cash retained after capex per dollar of sales across companies.");
+      }
+    }
+    if (aside.children.length === 2) append("The source figures for NVIDIA’s calculation are unavailable for the period shown.");
+    return aside;
+  }
+
+  function groupedPeerPages(groups, coverage, filing, presenterValue) {
     return groups.flatMap(([family, section]) => {
       const cards = [...section.querySelectorAll(".nv-statement-peer-card")];
       return peerPages[family].map(([title, indices, shared]) => {
@@ -164,10 +258,15 @@
           make("h2", title), make("p", coverage + " · " + filing, "nv-print-caption"));
         page.append(heading);
         const peerCards = indices.map(index => cards[index]);
+        let groupBubble;
         const panels = peerCards.map(card => {
           const name = card.querySelector(".nv-panel-head h3").textContent;
           const chart = card.querySelector(".nv-statement-peer-layout > :first-child");
-          const figure = printFigure(chart, { width: 475, height: 186 });
+          const presenter = presenterBubble(chart, name, presenterValue);
+          const figure = printFigure(chart, {
+            width: 475, height: 186, balance: family === "balance",
+            lines: name === "Cash and current liabilities over time",
+          });
           figure.dataset.watermark = financialAccent(name, family)[0];
           const marks = chart.classList.contains("nv-chart") ? figure.querySelectorAll(".nv-print-legend li") : [];
           const colors = new Map([...marks].map(mark => [mark.textContent, mark.firstElementChild.style.borderColor]));
@@ -184,7 +283,15 @@
             }
             const layout = make("div", "", "nv-print-peer-split");
             figure.replaceWith(layout);
-            layout.append(figure, table);
+            if (presenter) {
+              const aside = make("div", "", "nv-print-peer-aside");
+              aside.append(table, presenter);
+              layout.append(figure, aside);
+            } else {
+              layout.append(figure, table);
+            }
+          } else if (presenter) {
+            groupBubble = presenter;
           }
           return panel;
         });
@@ -194,19 +301,23 @@
           const charts = make("div", "", "nv-print-peer-charts");
           charts.style.setProperty("--chart-count", panels.length);
           charts.append(...panels);
+          if (groupBubble) {
+            charts.append(groupBubble);
+            table.classList.add("nv-print-presenter-table");
+          }
           layout.append(charts, table);
           page.append(layout);
           page.append(make("p", "Table sorted by its first measure. Charts rank companies by their first plotted measure.", "nv-print-note"));
         } else {
           page.append(...panels);
         }
-        page.append(make("p", "USD billions where marked B · dash means unavailable · * liabilities derived from assets less equity", "nv-print-note"));
+        page.append(make("p", "USD billions where marked bil · dash means unavailable · * liabilities derived from assets less equity", "nv-print-note"));
         return page;
       });
     });
   }
 
-  function mount(selection, { pdfRankings, companyMark }) {
+  function mount(selection, { pdfRankings, companyMark, presenterValue }) {
     const printButton = document.getElementById("nv-statement-peer-print");
     const downloadButtons = [...document.querySelectorAll("[data-nv-pdf-download]")];
     const statuses = [...document.querySelectorAll("[data-nv-pdf-status]")];
@@ -242,7 +353,7 @@
       target.classList.toggle("nv-print-full", full);
       target.replaceChildren(intro);
       if (full) {
-        const peerCards = peerSets((sets, label) => groupedPeerPages(sets, label, filing));
+        const peerCards = peerSets((sets, label) => groupedPeerPages(sets, label, filing, presenterValue));
         window.NvdaFullPrint.append(target, { picked, make, printFigure, printTable, printFilings, peerCards, overviewGroups });
       } else {
         target.append(...groups.flatMap(([key, section]) =>
