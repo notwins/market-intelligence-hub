@@ -25,6 +25,7 @@
   let selected = examples;
   let source = 'Illustrative terms';
   let pricing = null;
+  let privatePricing = false;
   let path = 'flat';
   let ratios = [];
   let month = 0;
@@ -144,7 +145,8 @@
     $('quote-picker-value').textContent = fullTerms(selected);
     $('quote-picker-grids').innerHTML = matrix('select');
     $('pricing-grid').innerHTML = matrix('compare');
-    $('pricing-grid').hidden = $('clear-pricing').hidden = $('compare-actions').hidden = !pricing;
+    $('pricing-grid').hidden = $('compare-actions').hidden = !pricing;
+    $('clear-pricing').hidden = !privatePricing;
     $('pricing-status').textContent = pricing ? [
       pricing.issuer + ' indicative · ' + date(pricing.date), 'Normal · Monthly settlement',
       'KO+1 settlement ' + (pricing.koPlusOne ? 'Yes' : 'No'), 'Offset ' + pricing.offset, 'UF ' + pricing.ufBp + ' bp'
@@ -341,12 +343,15 @@
     catch { throw Error('Choose a valid JSON file.'); }
   }
 
-  function applyPricing(data) {
+  function applyPricing(data, {local = true} = {}) {
     const next = validatePricing(data);
-    try {
-      sessionStorage.setItem(pricingStorageKey, JSON.stringify({...next,
-        schema:'nvda-decumulator-pricing-v1', underlying:'NVDA', style:'Normal', settlement:'Monthly'}));
-    } catch { /* The import remains usable when tab storage is unavailable. */ }
+    if (local) {
+      try {
+        sessionStorage.setItem(pricingStorageKey, JSON.stringify({...next,
+          schema:'nvda-decumulator-pricing-v1', underlying:'NVDA', style:'Normal', settlement:'Monthly'}));
+      } catch { /* The import remains usable when tab storage is unavailable. */ }
+    }
+    privatePricing = local;
     pricing = next;
     compareMode = 'tenor';
     const index = next.quotes.findIndex(q => q.strike !== null);
@@ -357,6 +362,14 @@
       render();
     }
     showError('pricing-error');
+  }
+
+  function loadPublishedPricing() {
+    try {
+      applyPricing(JSON.parse($('published-pricing').textContent), {local: false});
+    } catch {
+      showError('pricing-error', 'Published pricing could not be loaded. You can still enter custom terms or load a pricing file.');
+    }
   }
 
   function loadPricingLink() {
@@ -459,12 +472,11 @@
     pricingRequest++;
     $('pricing-file').value = '';
     try { sessionStorage.removeItem(pricingStorageKey); } catch { /* Storage may be unavailable. */ }
-    if (pricing) {
-      pricing = null;
-      compare.clear();
-      showError('pricing-error');
-      select(examples, 'Illustrative terms');
-    }
+    pricing = null;
+    privatePricing = false;
+    compare.clear();
+    select(examples, 'Illustrative terms');
+    loadPublishedPricing();
   };
   toggle.onclick = () => setPicker(picker.hidden);
   $('example-quote').onclick = () => { select(examples, 'Illustrative terms'); setPicker(false, true); };
@@ -559,7 +571,8 @@
   try {
     const saved = sessionStorage.getItem(pricingStorageKey);
     if (saved) applyPricing(JSON.parse(saved));
-  } catch { /* Invalid or unavailable stored pricing leaves the example usable. */ }
+  } catch { /* Invalid or unavailable stored pricing falls back to the published quotes. */ }
+  if (!pricing) loadPublishedPricing();
   loadPricingLink();
   window.addEventListener('hashchange', loadPricingLink);
 

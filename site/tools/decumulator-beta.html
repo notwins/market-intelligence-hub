@@ -20,7 +20,106 @@
 <script defer src="decumulator-beta-model.js?v=1"></script>
 <script defer src="decumulator-beta-chart.js?v=20261203-layout"></script>
 <script defer src="decumulator-beta-pdf.js?v=20261203-layout"></script>
-<script defer src="decumulator-beta.js?v=20261203-layout"></script>
+<script defer src="decumulator-beta.js?v=20261203-pricing"></script>
+<script type="application/json" id="published-pricing">
+{
+  "schema": "nvda-decumulator-pricing-v1",
+  "underlying": "NVDA",
+  "issuer": "JPM",
+  "date": "2026-12-03",
+  "style": "Normal",
+  "settlement": "Monthly",
+  "koPlusOne": true,
+  "offset": 7,
+  "ufBp": 300,
+  "quotes": [
+    {
+      "months": 12,
+      "minimum": 1,
+      "days": 251,
+      "ko": "95",
+      "strike": "108.0"
+    },
+    {
+      "months": 12,
+      "minimum": 3,
+      "days": 251,
+      "ko": "95",
+      "strike": "103.11"
+    },
+    {
+      "months": 9,
+      "minimum": 1,
+      "days": 188,
+      "ko": "95",
+      "strike": "105.4"
+    },
+    {
+      "months": 9,
+      "minimum": 3,
+      "days": 188,
+      "ko": "95",
+      "strike": "101.07"
+    },
+    {
+      "months": 6,
+      "minimum": 1,
+      "days": 124,
+      "ko": "95",
+      "strike": "102.85"
+    },
+    {
+      "months": 6,
+      "minimum": 3,
+      "days": 124,
+      "ko": "95",
+      "strike": null
+    },
+    {
+      "months": 12,
+      "minimum": 1,
+      "days": 251,
+      "ko": "90",
+      "strike": "113.29"
+    },
+    {
+      "months": 12,
+      "minimum": 3,
+      "days": 251,
+      "ko": "90",
+      "strike": "108.54"
+    },
+    {
+      "months": 9,
+      "minimum": 1,
+      "days": 188,
+      "ko": "90",
+      "strike": "109.97"
+    },
+    {
+      "months": 9,
+      "minimum": 3,
+      "days": 188,
+      "ko": "90",
+      "strike": "105.3"
+    },
+    {
+      "months": 6,
+      "minimum": 1,
+      "days": 124,
+      "ko": "90",
+      "strike": "106.21"
+    },
+    {
+      "months": 6,
+      "minimum": 3,
+      "days": 124,
+      "ko": "90",
+      "strike": "100.95"
+    }
+  ]
+}
+</script>
 </head>
 <body class="accumulator-beta decumulator-beta" data-beta-style="harbour" data-tool-style="analytical">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator-beta.html">Accumulator</a><span>/</span><b aria-current="page">Decumulator Beta 2</b></nav></div>
@@ -126,9 +225,9 @@
   </section>
 
   <section class="panel quote-matrices" id="library" aria-labelledby="pricingTitle">
-    <div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p id="pricing-status" role="status">Load a pricing file to see the indicative strikes.</p><p>Select strikes to add them to the comparison. The top pricing picker changes the active scenario.</p></div></div>
-    <div class="quote-actions inline"><label for="pricing-file">Load pricing file (.json)</label><input id="pricing-file" type="file" accept=".json,application/json"><button type="button" id="clear-pricing" hidden>Clear pricing</button><a href="#compare">View comparison</a></div>
-    <p class="small">Pricing from a private link or file stays in this browser tab. Clear pricing to remove it.</p>
+    <div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p id="pricing-status" role="status">Loading published indicative strikes…</p><p>Select strikes to add them to the comparison. The top pricing picker changes the active scenario.</p></div></div>
+    <div class="quote-actions inline"><label for="pricing-file">Load pricing file (.json)</label><input id="pricing-file" type="file" accept=".json,application/json"><button type="button" id="clear-pricing" hidden>Clear private pricing</button><a href="#compare">View comparison</a></div>
+    <p class="small">You can load an alternate pricing file in this tab. Clear private pricing to return to the published quotes.</p>
     <p id="pricing-error" class="error" role="alert" hidden></p>
     <div class="decu-pricing-grid" id="pricing-grid" hidden></div>
     <details id="custom-pricing">
