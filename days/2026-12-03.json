@@ -167,6 +167,104 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/47104554479",
       "scheduled_sgt": "18:00"
+    },
+    "2350": {
+      "checked_at_sgt": "2026-12-04T01:32:35+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-03T21:15:12+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-12-03",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "1 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-04T01:07:03.831201+08:00",
+          "state": "unknown"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-01",
+          "quotes": 6,
+          "state": "passed",
+          "verified_on_sgt": "2026-12-03"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "bond-credit-full-2026-12-03",
+          "state": "passed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-03",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "us-earnings-full-2026-12-03",
+          "state": "passed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-03T08:02:02+08:00",
+          "id": "bond-credit-full-2026-12-03",
+          "recorded_sgt": "2026-12-03T13:12:00+08:00",
+          "title": "Bonds & Credit · Global Markets & Credit Research · 3 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-03/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-03T08:01:18+08:00",
+          "id": "central-banks-policy-full-2026-12-03",
+          "recorded_sgt": "2026-12-03T13:12:00+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 3 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-03/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-03T08:03:56+08:00",
+          "id": "us-earnings-full-2026-12-03",
+          "recorded_sgt": "2026-12-03T13:12:00+08:00",
+          "title": "US Earnings · AI divergence, consumer margins & capital · 3 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-12-03/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-03T17:06:11+08:00",
+          "id": "standalone-why-hold-usd-2026-12-03-r2",
+          "recorded_sgt": "2026-12-03T17:50:59+08:00",
+          "title": "Why hold USD? Five illustrated Singapore stories",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-why-hold-usd-2026-12-03-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-03T21:11:00+08:00",
+          "id": "standalone-spx-floor-cap-v2-2026-12-03",
+          "recorded_sgt": "2026-12-03T21:13:09+08:00",
+          "title": "SPX floors and caps V2: What lower USD rates change",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-spx-floor-cap-v2-2026-12-03/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-03T21:45:41+08:00",
+          "id": "standalone-nvda-accumulator-in-plain-english-2026-12-03-r3",
+          "recorded_sgt": "2026-12-03T21:45:59+08:00",
+          "title": "The NVDA accumulator in plain English · V3",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-accumulator-in-plain-english-2026-12-03-r3/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/47163539360",
+      "scheduled_sgt": "23:50"
     }
   },
   "day": "2026-12-03",
