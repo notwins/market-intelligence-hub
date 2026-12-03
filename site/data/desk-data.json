@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "7b707239b2c7e11d863a268398acc4681b1cc8ad",
-  "built_at": "2026-12-02T21:03:34.692968+00:00",
+  "source_commit": "1fe97ca4eea87c49d562f1eb8a32fac537667cb3",
+  "built_at": "2026-12-03T22:04:10.748113+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -1943,7 +1943,8 @@
         }
       ],
       "news_ids": [
-        "be228449c80b3ab271e3"
+        "c9b2e96bd3fe7cf7579c",
+        "4ebc617bb5480e732407"
       ],
       "research_href": "search.html?q=AAPL"
     },
@@ -8646,9 +8647,20 @@
         }
       ],
       "news_ids": [
-        "291da15072940bb7685e",
-        "676b0b7a35d4e1b23bc0",
-        "62363c3d7a0bb3d02f56"
+        "abaaeafa0c75f6c780fb",
+        "8c5c96fc0e18f85c9506",
+        "e5c1963d46aa1cb94ecb",
+        "f2092d0ee2c1605157a4",
+        "254e591c9af0d4521869",
+        "cf7fe5b0bc18d5680365",
+        "7cb15a163c19b516ab83",
+        "689dbb84bf0769de2803",
+        "c02297fcb9f4b973c22c",
+        "3592ba20ae47ea4c0cf6",
+        "319875300f2ec50a77f8",
+        "abd07e1ae17f0c266308",
+        "e9cbec2e2f2219e31e06",
+        "8e3d8b961c2a0b8ea9d1"
       ],
       "research_href": "search.html?q=NVDA"
     },
@@ -11784,7 +11796,11 @@
         }
       ],
       "news_ids": [
-        "ad8883de35ac20622540"
+        "822537b17045464ab0da",
+        "e4d15ee0943861576d69",
+        "b8e2741edd3e8fa22259",
+        "3ba765036abbb32fb4a6",
+        "6d0e586377c64c488ae5"
       ],
       "research_href": "search.html?q=GOOGL"
     },
@@ -15079,7 +15095,10 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "9049daf0efb214409bcc",
+        "e968edeb7601b6d19dee"
+      ],
       "research_href": "search.html?q=AMZN"
     },
     {
@@ -27910,7 +27929,10 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "9ec18b7601eac0685471",
+        "4e65e3d78cfa4eb34535"
+      ],
       "research_href": "search.html?q=TSLA"
     },
     {
@@ -30907,26 +30929,18 @@
     {
       "id": "ust-2y",
       "label": "US Treasury 2Y",
-      "value": 4.61,
+      "value": 4.74,
       "unit": "%",
-      "as_of": "2026-11-25",
+      "as_of": "2026-11-30",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-11-30T15:38:41+08:00",
+      "checked_at": "2026-12-03T05:05:22+08:00",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-14",
-          "value": 4.82
-        },
-        {
-          "date": "2026-10-15",
-          "value": 4.77
-        },
         {
           "date": "2026-10-16",
           "value": 4.74
@@ -31038,32 +31052,32 @@
         {
           "date": "2026-11-25",
           "value": 4.61
+        },
+        {
+          "date": "2026-11-27",
+          "value": 4.69
+        },
+        {
+          "date": "2026-11-30",
+          "value": 4.74
         }
       ]
     },
     {
       "id": "ust-5y",
       "label": "US Treasury 5Y",
-      "value": 4.65,
+      "value": 4.76,
       "unit": "%",
-      "as_of": "2026-11-25",
+      "as_of": "2026-11-30",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-11-30T15:38:41+08:00",
+      "checked_at": "2026-12-03T05:05:22+08:00",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-14",
-          "value": 5.0
-        },
-        {
-          "date": "2026-10-15",
-          "value": 4.91
-        },
         {
           "date": "2026-10-16",
           "value": 4.89
@@ -31175,32 +31189,32 @@
         {
           "date": "2026-11-25",
           "value": 4.65
+        },
+        {
+          "date": "2026-11-27",
+          "value": 4.74
+        },
+        {
+          "date": "2026-11-30",
+          "value": 4.76
         }
       ]
     },
     {
       "id": "ust-10y",
       "label": "US Treasury 10Y",
-      "value": 4.85,
+      "value": 4.93,
       "unit": "%",
-      "as_of": "2026-11-25",
+      "as_of": "2026-11-30",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-11-30T15:38:41+08:00",
+      "checked_at": "2026-12-03T05:05:22+08:00",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-14",
-          "value": 5.19
-        },
-        {
-          "date": "2026-10-15",
-          "value": 5.1
-        },
         {
           "date": "2026-10-16",
           "value": 5.09
@@ -31312,32 +31326,32 @@
         {
           "date": "2026-11-25",
           "value": 4.85
+        },
+        {
+          "date": "2026-11-27",
+          "value": 4.94
+        },
+        {
+          "date": "2026-11-30",
+          "value": 4.93
         }
       ]
     },
     {
       "id": "ust-30y",
       "label": "US Treasury 30Y",
-      "value": 5.24,
+      "value": 5.31,
       "unit": "%",
-      "as_of": "2026-11-25",
+      "as_of": "2026-11-30",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-11-30T15:38:41+08:00",
+      "checked_at": "2026-12-03T05:05:22+08:00",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-14",
-          "value": 5.52
-        },
-        {
-          "date": "2026-10-15",
-          "value": 5.43
-        },
         {
           "date": "2026-10-16",
           "value": 5.43
@@ -31449,6 +31463,14 @@
         {
           "date": "2026-11-25",
           "value": 5.24
+        },
+        {
+          "date": "2026-11-27",
+          "value": 5.33
+        },
+        {
+          "date": "2026-11-30",
+          "value": 5.31
         }
       ]
     },
@@ -31707,10 +31729,10 @@
   ],
   "news": [
     {
-      "id": "291da15072940bb7685e",
-      "title": "Asia shares bounce, Nvidia under the microscope",
-      "href": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNTkxmREhBQXU1TzhXLV8xUXB5bGhjZ0VfbVd4ZVlPbFRQWkdKTzdpV2U0c2ZocTVTWkZSUkpzSUYzZ3BZRWN5R0NGNVR3clJaOW5GSU1oRk9nbXl4OXNTMnI4bzBUOVgzY295SDhrd19DXzVWUnA5M1lHZjNoU25WQnhFaw?oc=5",
-      "published_at": "2026-11-30T00:59:00+00:00",
+      "id": "abaaeafa0c75f6c780fb",
+      "title": "Nvidia CEO back on Capitol Hill as company's top lawyer is grilled by lawmakers",
+      "href": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQR1doX0lfd1d4aDd4cnJhYWpiRC1VSTZYSVgyV3dxNDFtLUxaOHR3QmJSalN6a1gzVE5BNmtWNExNYVNCcXVkRjFmQVl5QVRYeGk1OXotRmNuYU1Oa1cxQ0tTZFBzdTdvSVdYYS1KdDR6Ulh2TkFwNDh1eW1hWEF1OU4wdnVMeVNoM0gyMDhnN18zblhVbExRenBFa3gyMl9RbU9udGc3ZEhiOGo2?oc=5",
+      "published_at": "2026-12-02T20:07:49+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31719,10 +31741,10 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "676b0b7a35d4e1b23bc0",
-      "title": "Taiwan's Gigabyte traces banned Nvidia chips reportedly in China to Malaysian customer",
-      "href": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQTERyVW5SQ2FCNVJFTE1qd09TUWNCd3hzMFVCVVlCeDJ4MWdLR2l1bjFiLW8wLXZkaXlSMUZXX1ZMYmsyUFNMRlkwU1VGckEwdEpta1pyYVUzOXlrZGRua1FUbUhYRndVeGUzVXRkcWdUVW1qNEF4dDhVOHRzOVppX1hMdHBMbnhLTEw5RHR0X0s3Q2wwS3docU8wSTZ4QjJZTXVxQjBTOHNSdWZSa0JGeDNNWkxwVHIzUXpMTQ?oc=5",
-      "published_at": "2026-11-30T00:32:00+00:00",
+      "id": "8c5c96fc0e18f85c9506",
+      "title": "Wall Street mixed; Nvidia weighs on Nasdaq",
+      "href": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOZVBkREQyVjMwa0N1eVlydkVsQ0Vla3lYYjRoMWs2UWluQWsxTWhya2ZteVEyRFNRbVBfQUthbE50ekJsa3dHNUR4VVJ2ZERnX3QtRFljTERIOVkyMUk2TS1PN1dBS3gxTUptYzB4WmVXVGRMVGJxdldDMEt4WWdVTjB1MWpCTkdlSmtZZDhXc0dOWmRw?oc=5",
+      "published_at": "2026-12-02T19:47:52+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31731,10 +31753,10 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "ad8883de35ac20622540",
-      "title": "Musk says Google is interested in renting more computing capacity from SpaceX",
-      "href": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNYVpCZ09wSmxscjVrdGlzSlp3RkN6bXBWY1dmaTlWcUFMamp2MVVDLXRGSG5PakRfT1ZJYUI1dWVtbHlKZXVFMlZ0N3doYVBScXBObXVMeEEwTGxpdWVWWjhNN1hjZXUtZ01WdHBZOGpSZDh4bHFIUjdqSW0zc2lXMHdEMXNCZE83WFQ4bUczTS1HWGdQRFdNU2Y1OGtFQVpySnFGSkdzYnNTSHFxSzFSYW5WSmhveTk4RHliaDRNV1l1ZDVDZHRj?oc=5",
-      "published_at": "2026-11-28T14:41:43+00:00",
+      "id": "822537b17045464ab0da",
+      "title": "Google to invest $17 billion in new Georgia data center campus",
+      "href": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNTEpVNE40SnAxRFRNX2wteUR1S2ozQVp6aFBzSXd3d2d4ckdleWlrVFRQZ3Z6NVhwaTFFd2I1QTE0UDJOa2l6SW5DTElZdmdZeVc0MmowMERxNk9PUmtfM01Za2JDVTFJaXBaamdCZ1ZLRGJsbEZQOEI3ZXdXWVZaLVpkcmlnUElza2lBY0RvaHI4dE5oMDBZYWRJUVVWclU3RFU1QQ?oc=5",
+      "published_at": "2026-12-02T16:34:02+00:00",
       "tickers": [
         "GOOGL"
       ],
@@ -31743,10 +31765,70 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "be228449c80b3ab271e3",
-      "title": "OpenAI countersues Apple for stealing trade secrets",
-      "href": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQa0FibW0xZFFBUlJ2MGJkd0NEcWZtRzkzUkdWcFl1VnlRN2dRMkpjWHpKVXlIekttSno1b1RMeWxJN2dtU0ZlS085Y1ZqTkpfM2Jaci13RUdMNFVPOWtqRldaazVrX25mMExUSkU0SmJRcHJsdnZxMWJXU05MNXFzc211YzlXNzMwRTVUM1k1MW5RQTdHbnRpU1p6Y2hQMFE0UnVBSk45eHg?oc=5",
-      "published_at": "2026-11-28T11:11:22+00:00",
+      "id": "e5c1963d46aa1cb94ecb",
+      "title": "US DOJ sends subpoenas to Nvidia for help in chip smuggling probes, source says",
+      "href": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNa1RGbWROVUluczdmZlpJRWhwSXhNM2k3aGw2b2g1Ty1VMkZnMzg2VHZmYU9JaE41Rzd3dnpkbWFoSmRIMUt3clNxS1UwTlN4Tzl4UzhuUW8zb29iSHJEcWt0MWxtcjZRUkZhci1YNVFFeUpqcmZqZ21qc2ZybnlOdDIxS0hUTDYxWHJJaVl4bnRTOGkzR3RKdG82dUxkRV9RbHJjMEt5TFllalo1NHZiTmpRSXczLTFDblNYRXFuVGV0UQ?oc=5",
+      "published_at": "2026-12-02T16:31:23+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "e4d15ee0943861576d69",
+      "title": "Groq names ex-Google Cloud executive Sachin Gupta CEO",
+      "href": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNdHlDbDZ6X0E2d3NWcXVLVTd0cV9sNlk4bTZ6bHV4U2dXRVcyZWFVZzYyLWxZb1FGbTVXdXlzVnlaR2YtbDVVejVOeTdmU1ZoUklnazViUzNFZTNXcXVKQ1d0c1BCREpQblBoSFpSWG9ZREJrUDRrc0kxNlRXOUJvUHFSalRyMHh2bmxLQWhNa00zSGhoTDN2Z2QwdmxCbnN5RWc?oc=5",
+      "published_at": "2026-12-02T14:45:42+00:00",
+      "tickers": [
+        "GOOGL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "f2092d0ee2c1605157a4",
+      "title": "Nvidia CEO Jensen Huang on Capitol Hill again on Wednesday morning",
+      "href": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPdkltTjZENHpmT1hicXNSak55aktFNkdaMWlHcjJTZDA2YjduanpjSE5vMUZHUkRuM2FwSVpVSjVvUm1sSkRCbWozUjN1cUZhcE1IeFBycTF0VEJLRnNNbEJWOUktMVp2TUd3b082Q0tpejl0QU1CWTREeGl6RFFiZ05sMGYyRWpSc282MERfc0dYWkZxRWVEVF9BYldTYldUR1RwV3pIV2g?oc=5",
+      "published_at": "2026-12-02T14:39:43+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "254e591c9af0d4521869",
+      "title": "Nvidia has told US government it will cooperate with investigations, Rubio says",
+      "href": "https://news.google.com/rss/articles/CBMixAFBVV95cUxORlc5dVlLcGtrRDVXSFZXQlJ1amUtUXo4Skg1Z3pfR09TVjZpOFVRYld3RVUxanRENlBwZERwamxzZHVzaFhBSlkyR0lCWUZTZFV2UEhVanJjNFJLZUFtNjhoVzVIUjJuVWRBLXRoZFhCN3RveXljQmU4emJSd3ljWEs1MUlIYTNOVlRpWHp6U3g4aDl6QlIwS1MzaGJxajRDWFhfazIyeTdIVjRtM0tXQ3VGMTFMT3NCY2gzbVVsMWRXcmVS?oc=5",
+      "published_at": "2026-12-02T13:02:51+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "9ec18b7601eac0685471",
+      "title": "Tesla's November China-made EV sales fall 1.1% year on year",
+      "href": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQbUpGckFlcUVGZFhCUG9qSGRWX0JNZUZkcGZXN0NyeDRHbWpiNXkxTEJ2LW5zVXpFS1JDWmthU1VaS0wzVTY0bWEwcVBmMTZPQ3RIYXRVQmVDYmpRNEEyeEFKMWgySzNUWVFPa3RJUHJpWW1NSFJ0S1h0ckpFcDhVam00QUJnckRYek1POWhSOU1MSXNSV0dLaXBHTUg5UmtyRFdNY1NPVDN5UHRCa1lyd0xUR19CLUhEM3Vv?oc=5",
+      "published_at": "2026-12-02T12:43:51+00:00",
+      "tickers": [
+        "TSLA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "c9b2e96bd3fe7cf7579c",
+      "title": "Apple wins UK court ruling overturning $502 million patent licence award to Optis",
+      "href": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNQzlLOVM5NWtMZFVxalY3WlczczFrdTZpMGFPLVBia1hlRUh0RXVVMEhJazlhLUljekVadWcwZ2FNbW1EdmstZFNWcDlRQlRZV0Zucm83eUhuZDc3UW02dkNkNWotaXJxVTJBNk5td1dweF91U0ZIa2NMbk93M3dzNEhqLTFfMTlGNXZIaF9hT1FZTGRTSUxyTTg2Z1A4b05DQXJad0xyc001elhGckI5TFpzSHZmT1JGMkpKUkhTY3FSREM5d1FyTm9oMzBJTnRCekE?oc=5",
+      "published_at": "2026-12-02T11:45:04+00:00",
       "tickers": [
         "AAPL"
       ],
@@ -31755,10 +31837,190 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "62363c3d7a0bb3d02f56",
-      "title": "Nvidia halts server shipments to four Southeast Asian countries, FT reports",
-      "href": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOM1ZtZ1FmQ3d0Nk9xZzFmaDNtd3ZURjZ1cm1sWkptUktqcm1aOUc3eWpIYjVpUGoxWGxWd2FjRTZiTzBGRGtaTTA3ZUFsTEJLNk5BV3VfV2VKNHJVbk1mTDJqYkZkdEFPQ09jdzVHRzBHazlKVko5bVp4WDZMSUpUaEpyZk5ZUUUxbm42MjBIRWJCaGZzVXRkNklKN2dfdDRES3RwazQ1UU55Q3Bf?oc=5",
-      "published_at": "2026-11-27T20:46:37+00:00",
+      "id": "4ebc617bb5480e732407",
+      "title": "HSBC rolls out Apple Pay for credit card customers in India",
+      "href": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPYks4WXdvdUpEbGpKcl82TjVmU1JHaGJNanAzMmpKUkhXZFBNUEZDSWxCd3hjWkMwb0JwMXA2STlpZVVfY2hILVJibkYzWUh6bHZvUm5ScjlGZ3lpcWVrNDNZUlozR25aaERINmxXSFVySVNjNS1rRDl1cE55bGpOWmY4WktTWlBHUjRzS3RkQjliTFQ2U0JONEdzWS1DNExHV1E?oc=5",
+      "published_at": "2026-12-02T06:30:00+00:00",
+      "tickers": [
+        "AAPL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "cf7fe5b0bc18d5680365",
+      "title": "EXCLUSIVE: Tencent, Alibaba, and ByteDance shift Nvidia budgets to domestic chips after US curbs, sources say",
+      "href": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOeG10Z2lrM0hYR25tU2dLMW1FaEhxSHljR2llellXMDJYc25MTDRLVWhSMmttdERqX3hHTlFGaTZ2VXA1b0Q5Z2FkSFVDTnVvSlp4VlZ2Vnc5dFFza1dSb1hZYzZFWjJsUUtPZFVvU3ZUQ1d3anh4RDhLMFl1akVZOHVpZ1ZMLVdsdzhvakxPeHdEZjNVSzNaWWpkel8wQ0lHTFc1NV9uRVlibUg1RVhoZnZ5SEFuRHJnUmtyaHc5N0EwSWVlWlU4TFdla3NZTHotOFNB?oc=5",
+      "published_at": "2026-12-02T04:19:00+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "b8e2741edd3e8fa22259",
+      "title": "Selling AI chips did not constrain Google in AI race, infrastructure chief says",
+      "href": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQbENhbFlRdjhUOVVVbVBucFZLa0tndVYwZWpMSFVlZjNWMXU4bmZHZW45eVpzY2x5d3h1aEM4UzlvdlF3LS1IMmZldE5DTDdYN2lZdmktMVhHcG54ZU83UkdFOFNoVE5FUHdqeFVqRlEwOVZzb3RSN05OVExFaEt3SlA5Wm96ZTh2U0FlZmxvZjBoQmtZWmJ0Y1ZOQ2hRZ0pNUFNWRlM5WVdDckh4ZGc0bnRtVUtIVVlRNHgxVw?oc=5",
+      "published_at": "2026-12-02T00:46:00+00:00",
+      "tickers": [
+        "GOOGL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "7cb15a163c19b516ab83",
+      "title": "White House says Lutnick to testify about Nvidia exports before Senate committee",
+      "href": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPMWM5aS16ZmdHSi1nY29adHFxclgxNTNwcDdUTGtKSEhlWTZ2bnFfSjVuUkExTFR4ZFRIS1puai1Kb3Z2NXdlNDVLSHl4Mi1CdnpFeUJaMkUyUkVnWUlFdFhWaURCMHFlaDd2b2tEX1cxNklkS3BDQ2hFVGZ5YmFBRmdkNEZZX3dKQ01BTTlJX2FMeFYzTDVMVFUtLVVnR3l3NnpGMG05RFRGZjA0b2RWVWd5VnNnNjVmNmc?oc=5",
+      "published_at": "2026-12-01T22:45:00+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "9049daf0efb214409bcc",
+      "title": "Amazon cuts white-collar jobs across units as company hosts flashy AWS show",
+      "href": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNb0VpVjhiN0F2Q1pfTVdPdjFpanRXUDkyUnhqX1dpaTdDTk5idlBUVXhoSjZzeml5SkhTWnMzSXBIeDNUbWMydmEtTXJiSDhCTGZ6MFdRNDBsN3dRS2xhZ1VmV1FwUzlRTW53OFVhUUd2RGktNF9PZmoxQk1HYXpIX2t1Wm1FMUxzd29rN2I3NFMybTFGUnBxM0Jobm0wWkZtaFgxZjdJOHI0VUtmUHI0Z0RwaDNCYzNrOHc0QmZhUU96WkE?oc=5",
+      "published_at": "2026-12-01T20:29:49+00:00",
+      "tickers": [
+        "AMZN"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "e968edeb7601b6d19dee",
+      "title": "Amazon aims to raise $13 billion through convertible bonds sale",
+      "href": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQeEtvR2lRYlU0ZVNrUUtlbVBEUXptLUVlRDBhZWVGa3VEOFdVMjQ5LXVoMExfVHpyRm8wN005aC0xb0NKbURvcjVvUGJ5TnNxdUlfeVhyN0QzWkdxM0lqUzg2TVVRNjlTZERGVUVDeDJWV1lwR2VIb0ZYV2UycUpQVWpGOF83emxWM1dLVmNQSkp0OTFpWE1yRkNjMXZaSzJXWFllT3JzeEdyU1l5TmhKQWtqUG1Ndw?oc=5",
+      "published_at": "2026-12-01T18:26:06+00:00",
+      "tickers": [
+        "AMZN"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "689dbb84bf0769de2803",
+      "title": "Nvidia seeks to reassure investors as lawmakers challenge Huang over alleged spy ties",
+      "href": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPal84dXhDRnJpMndkVldUMzl4ck5RS01tSTJKOVFrVWtWbUhUSG1fVFRDSmVKVDdZYTlqQ0FqNlI3MXNMSEFxblNCX1ZKdmVOQWxBV2RWeG5ZOEhkV3V0dnR2V1VDaDdtLWFNbXFubkhxelRUSUxEY211QWZ5eHRVd0lDdEhwWDdkeDVnTVRNUGV4dGRIZ3NqZUZyY19CNUR6RjVUa0tkcWIzY090R2lxaW5Ia0plcno3RnAwMW1hQ0dJaUU?oc=5",
+      "published_at": "2026-12-01T18:18:00+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "4e65e3d78cfa4eb34535",
+      "title": "Tesla registrations rise across Europe in November, Norway bucks trend",
+      "href": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOT3BJNnJfQmdPaGx3NEFtdF9yMUVBS0JZRDQxMXlmdEFzb05tdlk3OHdGYzBsSWVBUDc4V05yNkpCTl85cEoxbDI5ZUNVV3FqeUdYN3dxZnpOQUxnMDU5VDUtbm90TXdiUmpSaEVkUGI1SlYxN0ZFWEtaZV9NUmdQSzdSQjNhMlNWTldybFg4X1RHeFdlX29KTU82U1paSkRYRi1pX1o2NjB0TzBZVWloRmVWbUQta2g5aEpIbERFLTlXSGFkcDB5aXBGN0xOVDlpUEJrNw?oc=5",
+      "published_at": "2026-12-01T18:08:47+00:00",
+      "tickers": [
+        "TSLA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "c02297fcb9f4b973c22c",
+      "title": "Nvidia CFO says export curbs, leadership turmoil have not dented growth plans",
+      "href": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNSXJzdnQ0MVZOS09XdFBaYzhxZ2tFNEpqYVpqa2FnMkp6Ql85dE00V2J1eGs2WWhCNEV3ZC1FRVhERDZ1dFpOSGU1Z2VrbUE0bGJtTHFja3ktcFJQQ2RyR1NMRU1aLW1OTTNXU21OQjVwS0w2emF1NlZjRkJJWW5Hd1VmYUExb3ZDTi1ySHVfRWdiSjZDdlE3MUlYLUxOMmptUjNHWFVHdFBKc3ViVTFGSFJSVHUwWTgyZU0yYkpuZXU?oc=5",
+      "published_at": "2026-12-01T16:10:43+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "3592ba20ae47ea4c0cf6",
+      "title": "Cerebras shares surge on Nvidia tie-up to speed up AI agents",
+      "href": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNdWhTVndmN2t5SnRKeUtxTjd5SlVfbDFBMUZ6ejYyVjlYcUpZMnBqMnJzM0EwbF9fa2dCamt2NTY3ZXgxNFJHMk1HMjVlclBLeDR1MEhEMFlSSmFMSDdQVG5IYnN4eWs3aUNFQ3NlcVlJRng5U2hzZVVLMFVmcE9qc3BnRC04MndTNzlQRl9xdDR1Sm5qYjZfMi04bmdsTVU?oc=5",
+      "published_at": "2026-12-01T16:09:00+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "319875300f2ec50a77f8",
+      "title": "EXCLUSIVE: Megaspeed records reveal $13 billion in Nvidia deals with Alibaba unit, Inspur-linked supplier",
+      "href": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOcHF4NC1zb0E2aFFBRk9EbjBuNGZVRjd2S3FaMTB4WS1uNVdNeFVBREc4Q0h0QW4xRGhXOGVvN2tKbjY5Ull4dmZaQnJ5SWlBcElERVc1NDBsMGRiQnFHUUk3aXptazJUdnhsa20yYnFQLVRIOElWYVJBUGFiR2hTNlhvTDVSQ0E5UF8tRFZvaVVWcVBfMlJxN0FHbmJjS3JZN2ZnRzdNU1VzZGJJdWFmSk9PREpaa1B0U0dSa3h6WVc4VUVyOTBR?oc=5",
+      "published_at": "2026-12-01T13:48:15+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "3ba765036abbb32fb4a6",
+      "title": "Wall Street ends up, led by rebounding Alphabet, other AI stocks",
+      "href": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE8ybURiNlFKRDNYSVN2UWpkZlY4WHhQWXVMbDk4NXlUTFJmemVjUkV2Nl9hWUtOdjZBNll5anhlenlNVXhfUnZMNE8xVGVnZU1ZY25vLU1MZkp6R2VXTlM0QUZ1ODRST00?oc=5",
+      "published_at": "2026-12-01T00:00:52+00:00",
+      "tickers": [
+        "GOOGL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "6d0e586377c64c488ae5",
+      "title": "Wall Street ends up, led by rebounding Alphabet, other AI stocks",
+      "href": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPRlJmVlBoSVZOT3o1cWxPemdBdWhRWktXZWJLWDFXbTNTSXJvZUpteU93N0RSNmI4MURtUlBPVk1DX3p5dnRaV3oxM3ZrN25KRUpPMnhGWkFMbzVoQWVhTVliZTVmSEZtMGtlc3I2NEUxVTZXOUVNNWhOVXdocFdYVWxwM2NicU41LS1mM01OMTF3SzItYTJWWkFBRFFLclZOSXIyNGM0YngyTlloNlNR?oc=5",
+      "published_at": "2026-11-30T23:51:41+00:00",
+      "tickers": [
+        "GOOGL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "abd07e1ae17f0c266308",
+      "title": "Nvidia's rough-and-tumble reputation in Washington won't help it with lawmakers",
+      "href": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPYWxLNFJaS190eUI5Z3VvampWbUlwdWpGRnA1OG9hbFIxWUdIcVZsODJ3Q01yaFd1VnFVTVBrVW1VdHB0RTVKSGpScFpfbGJUQXNrbGttV25PQjlPZWs3aE44TnpvUEpFT2RVNnRIajJoeGQ2YUFwQU10OWdEYlh1UjRBVFkwYUZMcURKWU5ZbDI1YVNkS2dTRkNidmFOU0IxV095MlJsSGFCcHVVcGNiOF9oYnc1V3d4Nm1BWFhJSQ?oc=5",
+      "published_at": "2026-11-30T22:31:57+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "e9cbec2e2f2219e31e06",
+      "title": "Nvidia CEO Jensen Huang's congressional interview to be under oath",
+      "href": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQeVlPQXdZeFdrQkRZcWl4dXEtd01henFXamZRbXRmSUxiZU5MQVd2NWt3b0ZWR0l3WnU4c1E2cGpUOXhFMV9XamNlUU9OQmNYM3B0Ti1KWEJaZHJ2ZTVFdVZubFZWclBwUFp3R3JJNnMxUVJLSXJHdmFidnY1cDVWbmVIYk83TmF6dGpGak9ZXzhUTmN1MmZPUGlzLWFMMVIyTTJVR081Y2VkZUk?oc=5",
+      "published_at": "2026-11-30T22:17:38+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "8e3d8b961c2a0b8ea9d1",
+      "title": "Nvidia puts new compliance chief under CEO Huang, raising governance concerns",
+      "href": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNV0RjN09DZkx5RUg0ZkNYUXM2NUc3U1d2SUJ6Zm9DWHlEczZhWk10SWhmN3RMT0JWX2c2c0hzdk1lRk9DVko2RkgwUEVsLS01UzVhQ0E0VXFZN1BqZWZnU2h0azZENkNNYjNRX01FOFd6NkZtR1hTRk1rQU1zLW0yNElUNkg2emVvUDRIMWNVX0xRdmdsSVJqRUJ6bw?oc=5",
+      "published_at": "2026-11-30T14:06:00+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31767,7 +32029,7 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-11-30T15:38:41+08:00",
+  "news_generated_at": "2026-12-03T05:05:22+08:00",
   "news_status": "ok",
   "calls": [
     {
