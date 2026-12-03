@@ -32,6 +32,9 @@
 #quote-field-label{display:block;margin-bottom:4px;font-size:.875rem;font-weight:650}
 #quote-picker-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:7px 12px;text-align:left;font-size:1rem}
 #quote-picker-toggle::after{content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#saved-trades-samples{margin-top:14px;scroll-margin-top:12px}
+#saved-trades-samples label{max-width:24rem}
+#saved-trade-sample-terms:empty{display:none}
 #quote-picker-toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 #quote-picker{position:absolute;inset-inline:0;z-index:10;max-height:min(540px,55dvh);overflow:auto;overscroll-behavior:contain;margin-top:6px;padding:14px;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px #172a4226}
 #quote-picker .strike-button{min-height:44px}
@@ -164,6 +167,46 @@
 </div><label>Starting price · USD<input id="spot" type="number" placeholder="Dated NVDA close" min="0.01" max="100000" step="0.01" required></label><label>Target budget · USD<input id="capital" type="number" value="300000" min="0.01" max="1000000000" step="0.01" required></label></div>
 <div class="inline actions"><button type="button" id="close">Use dated NVDA close</button><button id="reset">Restore $100 example</button><button type="button" id="beta-setups-open" aria-haspopup="dialog">Saved setups</button><a href="accumulator-saved-pricing.html">Saved Pricing (Actual Trades)</a><span id="marketStatus" class="small" role="status"></span></div>
 <p id="beta-setup-loaded" class="small" role="status"></p>
+<div id="saved-trades-samples">
+  <label for="saved-trade-sample">Saved Trades Samples
+    <select id="saved-trade-sample" aria-controls="saved-trade-sample-terms">
+      <option value="">Choose an NVDA trade</option>
+      <option value="1" data-entry="144.13" data-strike="89.9" data-ko="120" data-tenor="12" data-guarantee="3">Sample 1 · USD 144.13 · 120% KO</option>
+      <option value="2" data-entry="151.83" data-strike="96.94" data-ko="105" data-tenor="6" data-guarantee="1">Sample 2 · USD 151.83 · 105% KO</option>
+      <option value="3" data-entry="151.83" data-strike="83.91" data-ko="115" data-tenor="12" data-guarantee="1">Sample 3 · USD 151.83 · 115% KO</option>
+      <option value="4" data-entry="159.13" data-strike="90.4" data-ko="120" data-tenor="12" data-guarantee="3" data-strike-price="143.8535" data-ko-price="190.9560">Sample 4 · USD 159.13 (implied)</option>
+    </select>
+  </label>
+  <div id="saved-trade-sample-terms" class="termstrip" role="status"></div>
+</div>
+<script>
+(() => {
+  const picker = document.getElementById('saved-trade-sample');
+  const terms = document.getElementById('saved-trade-sample-terms');
+  function showSample() {
+    const sample = picker.selectedOptions[0];
+    terms.replaceChildren();
+    if (!sample?.value) return;
+    const {entry, strike, ko, tenor, guarantee, strikePrice, koPrice} = sample.dataset;
+    const inferred = Boolean(strikePrice);
+    for (const [label, value] of [
+      [inferred ? 'Implied entry spot' : 'Entry spot', 'USD ' + entry],
+      ['Strike', strikePrice ? 'USD ' + strikePrice + ' (' + strike + '% implied)' : strike + '%'],
+      ['Knock-out', koPrice ? 'USD ' + koPrice + ' (' + ko + '% implied)' : ko + '%'],
+      ['Tenor', tenor + ' months'],
+      [inferred ? 'Estimated guarantee' : 'Guarantee', guarantee + (guarantee === '1' ? ' month' : ' months')]
+    ]) {
+      const term = document.createElement('span');
+      const amount = document.createElement('b');
+      amount.textContent = value;
+      term.append(label + ' ', amount);
+      terms.append(term);
+    }
+  }
+  picker.addEventListener('change', showSample);
+  window.addEventListener('pageshow', showSample);
+})();
+</script>
 <div class="quote-case" id="quote-case" role="group" aria-label="Economics of the selected quote" hidden>
   <article><h3>Saving per share at the start</h3><strong id="case-saving"></strong><p id="case-saving-note"></p></article>
   <article><h3>If NVDA finishes flat</h3><strong id="case-flat"></strong><p id="case-flat-note"></p></article>
