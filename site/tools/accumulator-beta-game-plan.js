@@ -346,8 +346,6 @@
     get('title').closest('.gp-detail').dataset.planTone = tone;
     chart.dataset.planTone = tone;
     chart.closest('figure').dataset.planTone = tone;
-    const chartSummary = get('chart-summary');
-    if (chartSummary) chartSummary.textContent = price === null ? 'Selected step is unpriced' : usd(price) + ' at this step';
     get('action').textContent = action;
     get('check').textContent = check;
     showTimeline(path);
