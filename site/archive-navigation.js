@@ -19,7 +19,7 @@
     return;
   }
   const base = new URL('./', document.currentScript.src);
-  const version = '?v=20261203.company-logos';
+  const version = '?v=20261203.companylogos';
   const css = document.createElement('link');
   css.id = 'hub-primary-assets';
   css.rel = 'stylesheet';
