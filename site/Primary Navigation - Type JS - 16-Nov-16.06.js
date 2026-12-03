@@ -93,6 +93,15 @@
   const microsoftHistory = ['Microsoft History', 'msft-history.html'];
   const alphabetHistory = ['Alphabet Historical', 'alphabet-history.html'];
   const alibabaHistory = ['Alibaba Historical', 'baba-history.html'];
+  const companyHistoryTickers = new Map([
+    [nvidiaHistory[1], 'NVDA'],
+    [microsoftHistory[1], 'MSFT'],
+    [alphabetHistory[1], 'GOOG'],
+    [alibabaHistory[1], 'BABA'],
+    [tsmcHistory[1], 'TSM'],
+    [amazonHistory[1], 'AMZN'],
+    [appleHistory[1], 'AAPL']
+  ]);
   const siPrivateLink = ['SI Private', 'https://si-private.winstonnggw.chatgpt.site/'];
   const accumulatorBeta = ['NVDA Accumulator Beta 2', 'tools/accumulator-beta.html', {src:'tools/accumulator-beta-icon.svg'}];
   const gldAccumulatorBeta = ['GLD ETF Accumulator Beta 2', 'tools/gld-accumulator-beta.html', {src:'tools/gld-accumulator-beta-icon.svg'}];
@@ -476,10 +485,21 @@
     image.width = image.height = 24;
     return image;
   }
-  function addIcon(control, key, brandedIcon) {
+  function companyNavigationIcon(ticker) {
+    const badge = document.createElement('span');
+    badge.className = 'hub-nav-icon hub-nav-company-icon';
+    badge.setAttribute('aria-hidden', 'true');
+    const image = document.createElement('img');
+    image.alt = '';
+    image.addEventListener('error', () => { badge.textContent = ticker; }, {once:true});
+    badge.append(image);
+    image.src = new URL('assets/company-logos/' + ticker + '.webp', base).href;
+    return badge;
+  }
+  function addIcon(control, key, brandedIcon, ticker) {
     if (control.querySelector(':scope > .hub-nav-icon, :scope > .accumulator-beta-icon')) return;
     control.dataset.navArt = key;
-    control.prepend(destinationPicture(key, brandedIcon));
+    control.prepend(ticker ? companyNavigationIcon(ticker) : destinationPicture(key, brandedIcon));
   }
   function link(label, href, {art = artFor(href), tone, brandedIcon, toolMenu = false} = {}) {
     const a = document.createElement('a');
@@ -490,7 +510,9 @@
       const metal = toolMetals.get(href);
       if (metal) a.dataset.toolMetal = metal;
     }
-    addIcon(a, art, brandedIcon);
+    const ticker = companyHistoryTickers.get(href);
+    if (ticker) a.dataset.navCompany = ticker;
+    addIcon(a, art, brandedIcon, ticker);
     a.append(document.createTextNode(label));
     return a;
   }

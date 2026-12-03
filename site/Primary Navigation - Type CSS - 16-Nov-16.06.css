@@ -345,6 +345,32 @@ html[data-nav-style=professional] .hub-primary .hub-primary-group[data-nav-art]:
 .hub-primary .hub-primary-dropdown a .hub-nav-icon, .hub-menu-items a .hub-nav-icon {
   width:1.75rem; height:1.75rem;
 }
+/* Company history links pair readable brand colours with a shared navy logo tile. */
+[data-nav-company="NVDA"] { --hub-company-ink:#426100; }
+[data-nav-company="MSFT"] { --hub-company-ink:#005A9E; }
+[data-nav-company="GOOG"] { --hub-company-ink:#A52A30; }
+[data-nav-company="BABA"] { --hub-company-ink:#A53A00; }
+[data-nav-company="TSM"] { --hub-company-ink:#AB202B; }
+[data-nav-company="AMZN"] { --hub-company-ink:#8F4A00; }
+[data-nav-company="AAPL"] { --hub-company-ink:#33363D; }
+.hub-primary .hub-primary-dropdown > a[data-nav-company],
+.hub-sections-menu .hub-menu-items > a[data-nav-company] {
+  color:var(--hub-company-ink);
+  font-weight:650;
+}
+.hub-nav-icon.hub-nav-company-icon {
+  display:grid; place-items:center; padding:3px; border-radius:6px;
+  background:#142D4E; color:#fff; font:700 .48rem/1 system-ui,sans-serif;
+  letter-spacing:0; white-space:nowrap;
+}
+.hub-nav-company-icon > img {
+  display:block; width:100%; height:100%; min-width:0; min-height:0;
+  padding:2px; box-sizing:border-box; object-fit:contain; border-radius:3px; background:#fff;
+}
+@media(forced-colors:active) {
+  .hub-nav-icon.hub-nav-company-icon { border:1px solid ButtonText; }
+}
+
 :is(.hub-primary .hub-primary-dropdown, .hub-sections-menu .hub-menu-items) > a[data-tool-metal] {
   background:var(--metal-paper);
   color:#513600;
