@@ -288,6 +288,7 @@
     showChoices(code);
     drawChart();
     const scenario = scenarioPaths.get(code);
+    get('rollover').dataset.rollMonth = scenario?.month ?? (code === 'A' || code === 'AA' ? code.length : '');
     if (sync && scenario) {
       plan.dispatchEvent(new CustomEvent('nvda-rollover-scenario', {
         detail: {code, mode: scenario.mode, months: Math.max(4, scenario.month)}

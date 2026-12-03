@@ -351,13 +351,11 @@
     render();
   });
   gamePlan.addEventListener('click', event => {
-    if (!event.target.closest('[data-plan-rollover]')) return;
-    const code = location.hash.split('/')[1] || '';
-    const rally = /^A+$/.test(code) ? Math.min(code.length, maxNotes - 1) : /^AAAAB/.test(code) ? 3 : 0;
-    if (result && !get('results').hidden) {
-      selected = rally;
-      renderDecision();
-    }
+    const link = event.target.closest('[data-plan-rollover]');
+    if (!link || !result || get('results').hidden) return;
+    const day = Number(link.dataset.rollMonth) * settings.interval;
+    selected = result.legs.filter(leg => leg.status === 'KO' && leg.endDay <= day).length;
+    renderDecision();
   });
   render();
 })();
