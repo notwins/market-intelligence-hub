@@ -1065,51 +1065,13 @@ body.presentation .header-actions .pill {
   }
 }
 
-.compare-controls {
-  padding: 15px 18px;
-  background: #fff;
-  border: 1px solid #d6e2db;
-  border-radius: 10px;
-  margin: 0 0 14px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.compare-controls strong {
-  font-size: 0.8rem;
-  color: #215f49;
-}
-.compare-controls > div:nth-child(2) > strong {
-  color: #375d97;
-}
-.compare-controls .year-nav {
-  margin: 8px 0 0;
-}
-.compare-controls .year-nav button {
-  min-width: 29px;
-  padding: 7px;
-}
-.compare-controls > p {
-  grid-column: 1/-1;
-  margin: 0;
-  font-size: 0.74rem;
-  color: #65796e;
-}
-.compare-controls > button {
-  justify-self: start;
-  grid-column: 1/-1;
-}
-.compare-controls #compareRight button[aria-pressed='true'] {
-  background: #375d97;
-  border-color: #375d97;
-}
 .compare-delta {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  grid-column: 1/-1;
   border-top: 1px solid #e1e7e3;
   padding-top: 10px;
+  margin-bottom: 12px;
 }
 .compare-delta > strong {
   grid-column: 1/-1;
@@ -1145,36 +1107,7 @@ body.presentation .header-actions .pill {
   color: #6a7b71;
   font-size: 0.7rem;
 }
-.presentation .compare-controls {
-  max-width: 1200px;
-  margin: 0 auto 12px;
-  padding: 8px 12px;
-}
-.presentation .compare-delta,
-.presentation .compare-controls > p,
-.presentation .compare-controls > button {
-  display: none;
-}
-.presentation .compare-controls strong {
-  font-size: 0.7rem;
-}
-.presentation .history-controls {
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-}
-.presentation .compare-controls .year-nav {
-  margin-top: 4px;
-}
 @media (max-width: 520px) {
-  .compare-controls {
-    padding: 12px;
-    gap: 10px;
-  }
-  .compare-controls .year-nav button {
-    min-width: 25px;
-    padding: 6px;
-  }
   .compare-delta b {
     font-size: 0.93rem;
   }
@@ -1183,7 +1116,6 @@ body.presentation .header-actions .pill {
   }
 }
 @media print {
-  .compare-controls,
   .history-controls {
     display: none !important;
   }
