@@ -114,6 +114,7 @@
     ...nvidiaGoldShortcuts,
     xauCoupon,
     ['NVDA Accumulator', 'tools/accumulator.html'],
+    ['NVDA Decumulator Beta 2', 'tools/decumulator-beta.html'],
     ['NVDA Accumulator 3D pricing', 'tools/accumulator-3d.html'],
     ['NVDA Normal accumulator capital', 'tools/accumulator-capital.html'],
     ['NVDA SI Capital Flow & SOFR', 'tools/accumulator-si-flow.html']

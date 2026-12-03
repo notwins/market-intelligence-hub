@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare NVDA decumulator terms, simulate downside knock-out and see how many shares are sold or retained.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>NVDA Decumulator Beta 2 | Market Intelligence Hub</title>
+<link rel="icon" href="../assets/company-logos/NVDA.webp">
+<link rel="stylesheet" href="accumulator-beta.css?v=20261130-exit-valuation">
+<link rel="stylesheet" href="decumulator-beta.css?v=1">
+<link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261130-strike-dropdown">
+<script defer src="accumulator-format.js?v=20261203-pdf-stamp"></script>
+<script defer src="accumulator-beta-model.js?v=20261203-rally"></script>
+<script defer data-price-render-only src="../share-prices.js"></script>
+<script defer src="../vendor/jspdf-4.2.0.umd.min.js"></script>
+<script defer data-mih-pdf-names src="../pdf-download-names.js?v=20261203-pdf-names"></script>
+<script defer src="decumulator-beta-model.js?v=1"></script>
+<script defer src="decumulator-beta.js?v=1"></script>
+</head>
+<body class="accumulator-beta decumulator-beta" data-beta-style="harbour" data-tool-style="analytical">
+<div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator-beta.html">NVDA Accumulator Beta 2</a><span>/</span><b aria-current="page">Decumulator</b></nav></div>
+<main class="wrap">
+  <header class="hero tool-cover">
+    <div>
+      <p class="eyebrow">EQUITY STRUCTURED NOTES</p>
+      <h1><img class="beta-page-icon" src="../assets/company-logos/NVDA.webp" width="42" height="42" alt="">NVDA Decumulator <span class="beta-version">Beta 2</span></h1>
+      <p>Sell NVIDIA shares in stages at a fixed strike. A fall can trigger knock-out while some shares are still unsold. A rally can leave you selling below market.</p>
+      <nav class="section-links" aria-label="Decumulator sections"><a href="#library">Choose pricing</a><a href="#setup">Size shares</a><a href="#overview">Price path</a><a href="#ledger">Sale ledger</a><a href="#compare">Compare quotes</a><a href="#notes">Notes &amp; terms</a></nav>
+    </div>
+    <div class="hero-side"><span>Underlying</span><strong>NVDA</strong><small>NVIDIA · Nasdaq · USD</small></div>
+  </header>
+
+  <div class="beta-display">
+    <div class="beta-styles" role="group" aria-label="Page colour style">
+      <span class="beta-style-label" aria-hidden="true">Page style</span>
+      <button type="button" data-beta-style="harbour" aria-pressed="true">Harbour</button>
+      <button type="button" data-beta-style="sage" aria-pressed="false">Sage</button>
+      <button type="button" data-beta-style="plum" aria-pressed="false">Plum</button>
+    </div>
+    <button type="button" class="primary" id="decu-pdf" disabled>Quick PDF</button>
+  </div>
+
+  <section class="panel" id="library" aria-labelledby="pricing-title">
+    <div class="heading"><div><h2 id="pricing-title">Choose a strike</h2><p id="pricing-status" role="status">Load an indicative pricing file or enter a custom structure.</p></div></div>
+    <div class="inline actions">
+      <label for="pricing-file" class="decu-import-label">Load pricing file (.json)</label>
+      <input id="pricing-file" type="file" accept=".json,application/json">
+      <button type="button" id="clear-pricing" hidden>Clear pricing</button>
+    </div>
+    <p class="small">Imported terms and scenario inputs stay in this tab. Download a PDF to keep a copy of the selected scenario.</p>
+    <p id="pricing-error" class="error" role="alert" hidden></p>
+    <div class="tableScroll decu-quote-table" id="pricing-grid" tabindex="0" aria-label="Indicative strike matrix" hidden>
+      <table><caption>Indicative sell strike (% of starting price)</caption>
+        <thead><tr><th scope="col">Tenor</th><th scope="col">Days</th><th scope="col">Downside KO</th><th scope="col">1M guarantee</th><th scope="col">3M guarantee</th><th scope="col" id="other-guarantee" hidden>Other guarantee</th></tr></thead>
+        <tbody id="pricing-rows"></tbody>
+      </table>
+    </div>
+    <details id="custom-pricing">
+      <summary>Enter custom terms</summary>
+      <form id="custom-form" class="decu-grid decu-custom">
+        <label>Strike (%)<input name="strike" type="number" min="0.0001" max="999" step="0.0001" value="106" required></label>
+        <label>Downside KO (%)<input name="ko" type="number" min="0.0001" max="99.9999" step="0.0001" value="94" required></label>
+        <label>Tenor (months)<input name="months" type="number" min="1" max="36" value="6" required></label>
+        <label>Guarantee (months)<input name="minimum" type="number" min="0" max="36" value="1" required></label>
+        <label>Observation days<input name="days" type="number" min="1" max="1000" value="125" required></label>
+        <button type="submit">Use custom terms</button>
+      </form>
+    </details>
+  </section>
+
+  <section class="panel" id="setup" aria-labelledby="setup-title">
+    <div class="heading"><div><h2 id="setup-title">Pricing &amp; share sizing</h2><p class="small" id="active-quote"></p></div></div>
+    <div class="decu-grid">
+      <label>Starting price (USD)<input id="spot" type="number" min="0.01" max="1000000" step="0.01" value="100" required></label>
+      <label>NVDA shares held<input id="holdings" type="number" min="0" max="10000000" value="1000" required></label>
+      <label>Shares sold per day<input id="shares-per-day" type="number" min="1" max="10000000" value="5" required></label>
+      <label>Daily KO test (model)<select id="ko-test"><option value="inclusive">At or below KO</option><option value="strict">Strictly below KO</option></select></label>
+    </div>
+    <div class="inline actions"><button type="button" id="dated-close" disabled>Use dated NVDA close</button><button type="button" id="size-position">Size from shares held</button><button type="button" id="restore-example">Restore example</button><span class="small" id="market-status" role="status"></span></div>
+    <p class="small">Sizing divides your shares held by the quoted day count and rounds down to whole shares per day.</p>
+    <div class="termstrip" id="active-terms"></div>
+    <p class="risk" id="coverage-warning" hidden></p>
+    <p class="error" id="simulation-error" role="alert" hidden></p>
+  </section>
+
+  <section class="panel" id="overview" aria-labelledby="overview-title">
+    <div class="heading"><div><h2 id="overview-title">Price path, share sales &amp; proceeds</h2><p>Set monthly prices or override one daily close to test a knock-out between month-ends.</p></div></div>
+    <div class="inline actions" aria-label="Illustrative price paths">
+      <button type="button" data-path="fall">Sell-off</button><button type="button" data-path="flat" aria-pressed="true">Flat</button><button type="button" data-path="rise">Rally</button>
+    </div>
+    <div class="legend"><span class="path">Simulated NVDA close</span><span class="strike">Sell strike</span><span class="ko">Downside KO</span></div>
+    <div class="decu-chart"><canvas id="price-chart" role="img" aria-label="Simulated NVDA price path in USD" width="900" height="325"></canvas></div>
+    <p id="chart-note" class="small" aria-live="polite"></p>
+    <details>
+      <summary>Edit monthly closing prices (USD)</summary>
+      <div class="decu-grid" id="month-prices"></div>
+    </details>
+    <details>
+      <summary>Override one trading-day close</summary>
+      <form id="day-form" class="decu-grid decu-override">
+        <label>Observation day<input id="override-day" type="number" min="1" value="1" required></label>
+        <label>Closing price (USD)<input id="override-price" type="number" min="0" max="1000000" step="0.01" required></label>
+        <button type="submit">Apply override</button><button type="button" id="clear-override">Clear override</button>
+      </form>
+      <p id="override-status" class="small" role="status"></p>
+    </details>
+    <div class="metrics" id="summary" aria-label="Scenario results"></div>
+  </section>
+
+  <section class="panel" id="ledger" aria-labelledby="ledger-title">
+    <div class="heading"><div><h2 id="ledger-title">Share sales &amp; monthly settlement</h2><p>Gross proceeds equal shares sold × strike. The market comparison uses the closing price on each modelled sale day.</p></div></div>
+    <div class="tableScroll" tabindex="0" aria-label="Monthly share sale ledger">
+      <table>
+        <thead><tr><th scope="col">Month</th><th scope="col">Through day</th><th scope="col">Close (USD)</th><th scope="col">Shares sold</th><th scope="col">Gross proceeds</th><th scope="col">vs daily market sales</th><th scope="col">Shares remaining</th></tr></thead>
+        <tbody id="ledger-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="compare" aria-labelledby="compare-title">
+    <div class="heading"><div><h2 id="compare-title">Compare quotes on the same path</h2><p id="compare-note">Load a pricing file to compare structures with the same tenor.</p></div></div>
+    <div class="tableScroll" tabindex="0" aria-label="Scenario comparison across quotes" id="compare-table" hidden>
+      <table>
+        <thead><tr><th scope="col">Guarantee</th><th scope="col">Strike</th><th scope="col">KO level</th><th scope="col">Trigger day</th><th scope="col">Shares sold</th><th scope="col">Gross proceeds</th><th scope="col">vs daily market sales</th></tr></thead>
+        <tbody id="compare-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="notes" aria-labelledby="notes-title">
+    <div class="heading"><h2 id="notes-title">Notes, assumptions &amp; risks</h2></div>
+    <ul class="decu-notes">
+      <li>The model spreads the quoted observation days across the tenor and interpolates daily closes between the monthly prices you enter. It starts on observation day 1. The quoted offset and KO+1 convention are shown as terms.</li>
+      <li>The model sells the fixed daily quantity through the trading day before KO and completes at least the guaranteed period. That can mean sales continue after a KO during the guarantee. The final term sheet determines actual fixings, guaranteed deliveries and settlement dates.</li>
+      <li>“vs daily market sales” compares strike proceeds with selling those shares at each modelled observation price. “vs holding to exit” compares proceeds with the value of those same shares at the modelled exit close. Both exclude UF, other fees, dividends, funding, FX and taxes.</li>
+      <li>Check your share inventory and the issuer’s delivery and collateral terms. A sustained rally can mean selling well below market. Covering a share shortfall at higher prices can make losses substantial. An early KO can leave a concentrated stock position.</li>
+    </ul>
+    <p class="small"><a href="../nvda-history.html">NVDA price and company history</a> · <a href="https://apps.sfc.hk/edistributionWeb/api/circular/openFile?lang=EN&amp;refNo=24EC21">SFC and HKMA on decumulator risks</a></p>
+  </section>
+</main>
+</body>
+</html>

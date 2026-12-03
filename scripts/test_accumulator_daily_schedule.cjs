@@ -32,3 +32,22 @@ assert.equal(schedule.session('2027-06-18'), false);
 assert.equal(schedule.session('2027-11-26'), true);
 assert.equal(build(trade, new Map()).rows[0].result, 'missing');
 console.log('PASS calendar cutoffs, missing closes, KO equality and reversal, issuer confirmation and recorded shares');
+
+const de = require('../site/tools/decumulator-beta-model.js');
+const sell = {months: 2, minimum: 1, days: 4, ko: '90', strike: '110'};
+const flat = {spot: 100, holdings: 10, sharesPerDay: 2, prices: [100, 100]};
+const mature = de.simulate(sell, flat);
+assert.deepEqual([mature.koDay, mature.sold, mature.remaining, mature.proceeds, mature.marketDifference],
+  [0, 8, 2, 880, 80]);
+const earlyKO = de.simulate(sell, {...flat, override: {day: 1, price: 90}});
+assert.deepEqual([earlyKO.koDay, earlyKO.exitDay, earlyKO.sold, earlyKO.guaranteedShares, earlyKO.proceeds],
+  [1, 2, 4, 4, 440]);
+assert.equal(de.simulate(sell, {...flat, inclusive: false, override: {day: 1, price: 90}}).koDay, 0);
+const laterKO = de.simulate(sell, {...flat, override: {day: 4, price: 89}});
+assert.deepEqual([laterKO.koDay, laterKO.sold, laterKO.remaining, laterKO.proceeds], [4, 6, 4, 660]);
+const rally = de.simulate(sell, {...flat, holdings: 3, prices: [120, 140]});
+assert.deepEqual([rally.koDay, rally.sold, rally.remaining, rally.marketDifference, rally.holdDifference],
+  [0, 8, -5, -120, -240]);
+assert.throws(() => de.simulate({...sell, strike: null}, flat), /quoted strike/);
+assert.throws(() => de.simulate(sell, {...flat, sharesPerDay: 1.5}), /whole values/);
+console.log('PASS normal decumulator downside KO, guaranteed sales, whole shares, proceeds and rally exposure');
