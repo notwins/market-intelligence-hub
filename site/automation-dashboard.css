@@ -47,6 +47,20 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 .panel-title { padding: .85rem 1rem; background: var(--surface-2); border-radius: .65rem .65rem 0 0; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .55rem 1.4rem; }
 .panel-title h2 { font-size: 1.1rem; font-weight: 670; }
 .panel-title p { font-size: .875rem; }
+.daily-grid { display: grid; grid-template-columns: minmax(0,2fr) minmax(20rem,1fr); gap: 1rem; align-items: start; }
+.daily-grid .flag-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.calendar { padding: .75rem .85rem 1rem; }
+.calendar-controls { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
+.calendar-controls h3 { font-size: 1rem; font-weight: 650; text-align: center; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .26rem; text-align: center; }
+.calendar-grid[aria-hidden] { margin-bottom: .32rem; color: var(--muted); font-size: .875rem; }
+#calendar-days { list-style: none; padding: 0; }
+.calendar-day, .calendar-inactive { width: 100%; min-height: 2.75rem; padding: .2rem .08rem; display: grid; align-content: center; justify-items: center; gap: .05rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.calendar-day { background: color-mix(in srgb, var(--flag) 10%, var(--surface)); border-color: color-mix(in srgb, var(--flag) 55%, var(--surface)); box-shadow: 0 2px 0 color-mix(in srgb, var(--flag) 60%, var(--bg)); margin-bottom: 2px; }
+.calendar-day small { color: var(--flag); font-size: .875rem; }
+.calendar-day:hover, .calendar-day[aria-current="date"] { background: color-mix(in srgb, var(--flag) 22%, var(--surface)); }
+.calendar-day[aria-current="date"] { border-color: var(--text); }
+.calendar-inactive { color: var(--muted); opacity: .68; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem .85rem; list-style: none; padding: 0; font-size: .875rem; }
 .passed { --flag: var(--green); }.failed { --flag: var(--red); }
 .scheduled { --flag: var(--blue); }.unknown { --flag: var(--amber); }
@@ -103,7 +117,8 @@ td span { color: var(--flag); }
 .method summary { color: var(--text); cursor: pointer; }
 .method p { margin-top: .45rem; }
 .method ul { margin-top: .45rem; display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding: 0; list-style: none; }
+@media (max-width: 62rem) { .daily-grid { grid-template-columns: minmax(0,1fr); gap: 0; } }
 @media (max-width: 58rem) { .flag-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 44rem) { .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }.chart-grid { grid-template-columns: minmax(0,1fr); gap: 0; }.bars { grid-template-columns: repeat(min(7,var(--columns)),minmax(0,1fr)); } }
-@media (max-width: 34rem) { .flag-grid { grid-template-columns: minmax(0,1fr); }.flag-row { min-height: 3.25rem; } }
+@media (max-width: 34rem) { .daily-grid .flag-grid { grid-template-columns: minmax(0,1fr); }.flag-row { min-height: 3.25rem; } }
 @media (prefers-reduced-motion: reduce) { .flag-clock { transform: none; } }
