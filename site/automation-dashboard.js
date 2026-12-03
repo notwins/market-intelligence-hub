@@ -1,6 +1,13 @@
 (() => {
   "use strict";
   const firstDay = "2026-11-27";
+  const releaseCheckStart = "2026-12-04";
+  const releaseCheckWindows = [
+    ["04:30", "Release checklist audit", "Review outstanding publications, UI changes and new sections."],
+    ["05:30", "Release progress recheck", "Verify a completed deployment before advancing. Do not duplicate a running batch."],
+    ["06:30", "Release progress recheck", "Advance eligible work after verification, or record all done if the queue is clear."]
+  ];
+  const releaseChecklist = "#release-checklist-title";
   const dayMs = 86400000;
   const content = "https://notwins.github.io/market-intelligence-content/";
   const priceRoot = "https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/";
@@ -22,7 +29,7 @@
     { label: "Earnings / Companies", stem: "us-earnings-full" },
     { label: "Central Banks", stem: "central-banks-policy-full" }
   ];
-  const timelineLanes = ["US Treasuries", "Singapore SGS", "Public publisher", ...channels.map(channel => channel.label),
+  const timelineLanes = ["US Treasuries", "Singapore SGS", "Releases & publisher", ...channels.map(channel => channel.label),
     "Share prices", "Price checks"];
   const researchViews = [
     ["Research Explained · automated editions", research],
@@ -56,6 +63,14 @@
         ["Market Desk · daily SGS yields and historical prices", "desk.html#yields"],
         ["Historical Charts · SGS yields and prices", "v4.html#history/yield"],
         ["Cross-Market History Beta 2 · Market moves", "cross-market-history-beta2.html#market-title"]]
+    },
+    releaseCheck: {
+      lane: 3, icon: "✓", color: "#b6e4c8",
+      source: ["Public Hub Pages runs", "https://github.com/notwins/market-intelligence-hub/actions/workflows/publish.yml"],
+      destination: "Checks missing publications, UI changes and new sections. Eligible work is grouped in batches of up to three, with one deployment per batch.",
+      output: ["Release checklist and verification rules", releaseChecklist],
+      views: [["Daily Automations · release checklist", releaseChecklist],
+        ["Daily Automations · published posts", "#published-title"]]
     },
     publisher: {
       lane: 3, icon: "↗", color: "#d0b7ff",
@@ -232,7 +247,7 @@
 
   function auditRows(day, clock, evidence) {
     const audit = evidence.history[day];
-    return windows.map(([time, label]) => {
+    const rows = windows.map(([time, label]) => {
       const logged = audit?.publisher?.[time];
       const state = logged?.[0] || timeState(day, time, clock);
       return { kind: "publisher", time, label, state, link: research, detail: logged?.[1] ||
@@ -241,6 +256,15 @@
             "Rechecks the public report files, feed entries, search results and Hub cards.") :
           "No public execution result was recorded for this exact window. See the individual delivery flags.") };
     });
+    if (day >= releaseCheckStart) {
+      rows.unshift(...releaseCheckWindows.map(([time, label, scheduledDetail]) => {
+        const state = timeState(day, time, clock);
+        return { kind: "releaseCheck", time, label, state, link: releaseChecklist,
+          detail: state === "scheduled" ? scheduledDetail :
+            "The scheduled time has passed. No matching public check result is shown here." };
+      }));
+    }
+    return rows;
   }
 
   function marketRows(day, clock, evidence) {
@@ -441,8 +465,14 @@
     if (row.detail) result.append(element("p", row.detail));
     if (row.link) {
       const label = flow.reportTables && row.state === "passed" ? "Open full edition" :
-        row.link === research ? "Open Research Explained" : "Open evidence source";
-      result.append(anchor(label, row.link));
+        row.link === research ? "Open Research Explained" :
+          row.link === releaseChecklist ? "Open release checklist" : "Open evidence source";
+      const evidenceLink = anchor(label, row.link);
+      if (row.link === releaseChecklist) evidenceLink.addEventListener("click", () => {
+        flagFocusTarget = get(releaseChecklist.slice(1));
+        flagDialog.close();
+      });
+      result.append(evidenceLink);
     }
     const source = element("section");
     const sourceText = element("p");

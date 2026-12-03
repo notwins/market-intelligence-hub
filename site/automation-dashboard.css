@@ -48,6 +48,24 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 .panel-title h2 { font-size: 1.1rem; font-weight: 670; }
 .panel-title p { font-size: .875rem; }
 .daily-grid { display: grid; grid-template-columns: minmax(0,2fr) minmax(20rem,1fr); gap: 1rem; align-items: start; }
+.release-checklist { scroll-margin-top: 1rem; }
+.release-checklist-body { padding: .75rem .85rem 1rem; }
+.release-lanes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .55rem; }
+.release-times { margin-bottom: .55rem; }
+.release-lanes li { min-width: 0; padding: .7rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: .4rem; }
+.release-times li { border-inline-start: .2rem solid var(--green); }
+.release-lanes h3 { color: var(--text); font-size: 1rem; }
+.release-lanes p, .release-states dd { font-size: .875rem; }
+.release-batch { margin: .75rem 0 .5rem; }
+.release-states { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .5rem; }
+.release-states div { min-width: 0; }
+.release-states dt { color: var(--text); font-weight: 650; }
+.release-states dd { margin: 0; }
+.release-evidence { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .75rem; font-size: .875rem; }
+@media (max-width: 42rem) {
+  .release-lanes { grid-template-columns: minmax(0,1fr); }
+  .release-states { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 .calendar { padding: .75rem .85rem 1rem; }
 .calendar-controls { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
 .calendar-controls h3 { font-size: 1rem; font-weight: 650; text-align: center; }
