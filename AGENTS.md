@@ -16,3 +16,8 @@ Content builds and UI builds do not check out, build, trigger or deploy one anot
 The existing unrelated market-data schedules remain unchanged. Do not change
 credentials, permissions, source schedules or hosting during ordinary UI work.
 Private inputs and review receipts never enter either public repository.
+
+For a public NVDA Decumulator pricing update, use
+`node scripts/add_decumulator_pricing.cjs <pricing.json>` to add the new sheet
+and preserve previous editions. The page shows the last published edition
+as current.

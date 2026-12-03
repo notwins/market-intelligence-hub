@@ -51,3 +51,22 @@ assert.deepEqual([rally.koDay, rally.sold, rally.remaining, rally.marketDifferen
 assert.throws(() => de.simulate({...sell, strike: null}, flat), /quoted strike/);
 assert.throws(() => de.simulate(sell, {...flat, sharesPerDay: 1.5}), /whole values/);
 console.log('PASS normal decumulator downside KO, guaranteed sales, whole shares, proceeds and rally exposure');
+
+const pricing = require('../site/tools/decumulator-beta-pricing.js');
+const quoteSheet = {
+  schema: 'nvda-decumulator-pricing-v1', underlying: 'NVDA', issuer: 'JPM', style: 'Normal', settlement: 'Monthly',
+  date: '2099-01-01', offset: 7, ufBp: 300, koPlusOne: true,
+  quotes: [{months: 6, minimum: 1, days: 124, ko: '95', strike: '108.0'}]
+};
+const original = pricing.readHistory(quoteSheet);
+const revised = {...quoteSheet, quotes: [{...quoteSheet.quotes[0], strike: '106.20'}]};
+const {editions: updated, sheet: latest} = pricing.addEdition(original, revised);
+assert.deepEqual(original.map(s => s.quotes[0].strike), ['108.0']);
+assert.deepEqual(pricing.readHistory(pricing.historyData(updated)).map(s => s.quotes[0].strike), ['108.0', '106.20']);
+assert.equal(updated.at(-1), latest);
+const duplicate = pricing.addEdition(updated, {...quoteSheet, quotes: [{...quoteSheet.quotes[0], strike: '108'}]});
+assert.equal(duplicate.editions, updated);
+assert.equal(duplicate.sheet, updated[0]);
+assert.throws(() => pricing.addEdition(updated, {...quoteSheet, date: '2099-02-30'}), /valid NVDA JPM/);
+assert.throws(() => pricing.readHistory(pricing.historyData([quoteSheet, quoteSheet])), /duplicate/);
+console.log('PASS decumulator pricing moves older editions into history and preserves same-day revisions without duplicates');

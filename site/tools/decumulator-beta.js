@@ -2,7 +2,8 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const {simulate, validatePricing, validateQuote} = DecumulatorModel;
+  const {simulate, validateQuote} = DecumulatorModel;
+  const {readHistory, addEdition, identity, historyData} = DecumulatorPricing;
   const {price, shares} = AccumulatorFormat;
   const figures = DecumulatorFigures;
   const {amount, units, percent, label, button: figure, cells} = figures;
@@ -25,7 +26,8 @@
   let selected = examples;
   let source = 'Illustrative terms';
   let pricing = null;
-  let privatePricing = false;
+  let publishedEditions = [];
+  let privateEditions = [];
   let path = 'flat';
   let ratios = [];
   let month = 0;
@@ -176,9 +178,10 @@
     $('quote-picker-grids').innerHTML = matrix('select');
     $('pricing-grid').innerHTML = matrix('compare');
     $('pricing-grid').hidden = $('compare-actions').hidden = !pricing;
-    $('clear-pricing').hidden = !privatePricing;
+    $('clear-pricing').hidden = !privateEditions.length;
     $('pricing-status').innerHTML = pricing
-      ? '<span class="decu-issuer">' + pricing.issuer + '</span> indicative · ' + date(pricing.date)
+      ? '<span class="decu-issuer">' + pricing.issuer + '</span> indicative · ' + editionDate(pricing) +
+        (pricing === latestEdition() ? '' : ' · <a href="#pricing-archive">Archived edition</a>')
       : 'Load a pricing file to see the indicative strikes.';
     const settlement = $('settlement-terms');
     settlement.hidden = !pricing;
@@ -189,12 +192,14 @@
       'UF ' + figure(label('Quoted UF', shares(pricing.ufBp) + ' bp', 'Upfront fee quoted in basis points on the pricing sheet. The scenario shows gross economics.',
         pricing.ufBp + ' basis points ÷ 100 = ' + pricing.ufBp / 100 + '%'))
     ].join(' · ');
+    renderArchive();
   }
 
   function useQuote(index) {
     const quote = pricing?.quotes[index];
     if (!quote || quote.strike === null) return;
-    select(quote, pricing.issuer + ' indicative · ' + date(pricing.date));
+    const qualifier = pricing === latestEdition() ? '' : 'Archived ';
+    select(quote, qualifier + pricing.issuer + ' indicative · ' + editionDate(pricing));
   }
 
   function inputs() {
@@ -510,33 +515,57 @@
     catch { throw Error('Choose a valid JSON file.'); }
   }
 
-  function applyPricing(data, {local = true} = {}) {
-    const next = validatePricing(data);
-    if (local) {
-      try {
-        sessionStorage.setItem(pricingStorageKey, JSON.stringify({...next,
-          schema:'nvda-decumulator-pricing-v1', underlying:'NVDA', style:'Normal', settlement:'Monthly'}));
-      } catch { /* The import remains usable when tab storage is unavailable. */ }
-    }
-    privatePricing = local;
-    pricing = next;
+  function latestEdition() {
+    return privateEditions.at(-1) ?? publishedEditions.at(-1);
+  }
+
+  function archiveEditions() {
+    return [...publishedEditions, ...privateEditions].filter(sheet => sheet !== latestEdition()).reverse();
+  }
+
+  function editionDate(sheet) {
+    const sameDate = [...publishedEditions, ...privateEditions].filter(entry => entry.date === sheet.date);
+    return date(sheet.date) + (sameDate.length > 1 ? ' · Sheet ' + (sameDate.indexOf(sheet) + 1) : '');
+  }
+
+  function renderArchive() {
+    const latest = latestEdition();
+    const archive = archiveEditions();
+    $('latest-pricing').hidden = !latest || pricing === latest;
+    $('pricing-archive-status').textContent = archive.length
+      ? 'Open a past sheet to view its strikes or load a quote into the simulator.'
+      : 'Previous pricing sheets will appear here when a new sheet is uploaded.';
+    $('pricing-archive-editions').hidden = !archive.length;
+    $('pricing-archive-editions').innerHTML = archive.map((sheet, index) =>
+      `<li><span><strong>${editionDate(sheet)}</strong> · ${sheet.issuer} indicative${privateEditions.includes(sheet) ? ' · This tab' : ''}</span>
+        <button type="button" data-archive-edition="${index}" aria-pressed="${sheet === pricing}">${sheet === pricing ? 'Viewing quotes' : 'View quotes'}</button></li>`
+    ).join('');
+  }
+
+  function useEdition(sheet) {
+    if (!sheet) return;
+    pricing = sheet;
     compareMode = 'tenor';
-    const index = next.quotes.findIndex(q => q.strike !== null);
+    const index = sheet.quotes.findIndex(quote => quote.strike !== null);
     if (index >= 0) useQuote(index);
-    else {
-      compareActiveTenor();
-      updatePricing();
-      render();
-    }
+    else select(examples, 'Illustrative terms');
     showError('pricing-error');
   }
 
-  function loadPublishedPricing() {
-    try {
-      applyPricing(JSON.parse($('published-pricing').textContent), {local: false});
-    } catch {
-      showError('pricing-error', 'Published pricing could not be loaded. You can still enter custom terms or load a pricing file.');
+  function applyPricing(data) {
+    const {editions, sheet} = addEdition(privateEditions, data);
+    const publicMatch = publishedEditions.find(entry => identity(entry) === identity(sheet));
+    if (publicMatch) {
+      useEdition(publicMatch);
+      return;
     }
+    if (editions !== privateEditions) {
+      privateEditions = editions;
+      try {
+        sessionStorage.setItem(pricingStorageKey, JSON.stringify(historyData(privateEditions)));
+      } catch { /* Private pricing remains usable in the open page. */ }
+    }
+    useEdition(sheet);
   }
 
   function loadPricingLink() {
@@ -639,12 +668,24 @@
     pricingRequest++;
     $('pricing-file').value = '';
     try { sessionStorage.removeItem(pricingStorageKey); } catch { /* Storage may be unavailable. */ }
-    pricing = null;
-    privatePricing = false;
-    compare.clear();
-    select(examples, 'Illustrative terms');
-    loadPublishedPricing();
+    privateEditions = [];
+    if (latestEdition()) useEdition(latestEdition());
+    else {
+      pricing = null;
+      compare.clear();
+      select(examples, 'Illustrative terms');
+    }
   };
+  $('latest-pricing').onclick = () => {
+    useEdition(latestEdition());
+    $('pricingTitle').focus();
+  };
+  $('pricing-archive-editions').addEventListener('click', event => {
+    const button = event.target.closest('[data-archive-edition]');
+    if (!button) return;
+    useEdition(archiveEditions()[+button.dataset.archiveEdition]);
+    $('pricingTitle').focus();
+  });
   toggle.onclick = () => setPicker(picker.hidden);
   $('example-quote').onclick = () => { select(examples, 'Illustrative terms'); setPicker(false, true); };
   $('quote-import-link').onclick = () => setPicker(false);
@@ -770,10 +811,16 @@
   setPreset('flat');
   select(examples, source);
   try {
+    publishedEditions = readHistory(JSON.parse($('published-pricing').textContent));
+  } catch {
+    showError('pricing-error', 'Published pricing could not be loaded. You can still enter custom terms or load a pricing file.');
+  }
+  try {
     const saved = sessionStorage.getItem(pricingStorageKey);
-    if (saved) applyPricing(JSON.parse(saved));
+    const known = new Set(publishedEditions.map(identity));
+    if (saved) privateEditions = readHistory(JSON.parse(saved)).filter(sheet => !known.has(identity(sheet)));
   } catch { /* Invalid or unavailable stored pricing falls back to the published quotes. */ }
-  if (!pricing) loadPublishedPricing();
+  useEdition(latestEdition());
   loadPricingLink();
   window.addEventListener('hashchange', loadPricingLink);
 

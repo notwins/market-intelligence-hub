@@ -11,112 +11,118 @@
 <link rel="stylesheet" href="accumulator-beta.css?v=20261130-exit-valuation">
 <link rel="stylesheet" href="accumulator-guide.css?v=1">
 <link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261130-strike-dropdown">
-<link rel="stylesheet" href="decumulator-beta.css?v=20261203-figures">
+<link rel="stylesheet" href="decumulator-beta.css?v=20261203-archive">
 <script defer src="accumulator-format.js?v=20261203-pdf-stamp"></script>
 <script defer src="accumulator-beta-model.js?v=20261203-rally"></script>
 <script defer data-price-render-only src="../share-prices.js"></script>
 <script defer src="../vendor/jspdf-4.2.0.umd.min.js"></script>
 <script defer data-mih-pdf-names src="../pdf-download-names.js?v=20261203-pdf-names"></script>
 <script defer src="decumulator-beta-model.js?v=1"></script>
+<script defer src="decumulator-beta-pricing.js?v=20261203-archive"></script>
 <script defer src="decumulator-beta-figures.js?v=20261203-figures"></script>
 <script defer src="decumulator-beta-chart.js?v=20261203-figures"></script>
 <script defer src="decumulator-beta-pdf.js?v=20261203-layout"></script>
-<script defer src="decumulator-beta.js?v=20261203-figures"></script>
+<script defer src="decumulator-beta.js?v=20261203-archive"></script>
 <script type="application/json" id="published-pricing">
 {
-  "schema": "nvda-decumulator-pricing-v1",
-  "underlying": "NVDA",
-  "issuer": "JPM",
-  "date": "2026-12-03",
-  "style": "Normal",
-  "settlement": "Monthly",
-  "koPlusOne": true,
-  "offset": 7,
-  "ufBp": 300,
-  "quotes": [
+  "schema": "nvda-decumulator-pricing-history-v1",
+  "editions": [
     {
-      "months": 12,
-      "minimum": 1,
-      "days": 251,
-      "ko": "95",
-      "strike": "108.0"
-    },
-    {
-      "months": 12,
-      "minimum": 3,
-      "days": 251,
-      "ko": "95",
-      "strike": "103.11"
-    },
-    {
-      "months": 9,
-      "minimum": 1,
-      "days": 188,
-      "ko": "95",
-      "strike": "105.4"
-    },
-    {
-      "months": 9,
-      "minimum": 3,
-      "days": 188,
-      "ko": "95",
-      "strike": "101.07"
-    },
-    {
-      "months": 6,
-      "minimum": 1,
-      "days": 124,
-      "ko": "95",
-      "strike": "102.85"
-    },
-    {
-      "months": 6,
-      "minimum": 3,
-      "days": 124,
-      "ko": "95",
-      "strike": null
-    },
-    {
-      "months": 12,
-      "minimum": 1,
-      "days": 251,
-      "ko": "90",
-      "strike": "113.29"
-    },
-    {
-      "months": 12,
-      "minimum": 3,
-      "days": 251,
-      "ko": "90",
-      "strike": "108.54"
-    },
-    {
-      "months": 9,
-      "minimum": 1,
-      "days": 188,
-      "ko": "90",
-      "strike": "109.97"
-    },
-    {
-      "months": 9,
-      "minimum": 3,
-      "days": 188,
-      "ko": "90",
-      "strike": "105.3"
-    },
-    {
-      "months": 6,
-      "minimum": 1,
-      "days": 124,
-      "ko": "90",
-      "strike": "106.21"
-    },
-    {
-      "months": 6,
-      "minimum": 3,
-      "days": 124,
-      "ko": "90",
-      "strike": "100.95"
+      "schema": "nvda-decumulator-pricing-v1",
+      "underlying": "NVDA",
+      "style": "Normal",
+      "settlement": "Monthly",
+      "date": "2026-12-03",
+      "issuer": "JPM",
+      "offset": 7,
+      "ufBp": 300,
+      "koPlusOne": true,
+      "quotes": [
+        {
+          "months": 12,
+          "minimum": 1,
+          "days": 251,
+          "ko": "95",
+          "strike": "108.0"
+        },
+        {
+          "months": 12,
+          "minimum": 3,
+          "days": 251,
+          "ko": "95",
+          "strike": "103.11"
+        },
+        {
+          "months": 9,
+          "minimum": 1,
+          "days": 188,
+          "ko": "95",
+          "strike": "105.4"
+        },
+        {
+          "months": 9,
+          "minimum": 3,
+          "days": 188,
+          "ko": "95",
+          "strike": "101.07"
+        },
+        {
+          "months": 6,
+          "minimum": 1,
+          "days": 124,
+          "ko": "95",
+          "strike": "102.85"
+        },
+        {
+          "months": 6,
+          "minimum": 3,
+          "days": 124,
+          "ko": "95",
+          "strike": null
+        },
+        {
+          "months": 12,
+          "minimum": 1,
+          "days": 251,
+          "ko": "90",
+          "strike": "113.29"
+        },
+        {
+          "months": 12,
+          "minimum": 3,
+          "days": 251,
+          "ko": "90",
+          "strike": "108.54"
+        },
+        {
+          "months": 9,
+          "minimum": 1,
+          "days": 188,
+          "ko": "90",
+          "strike": "109.97"
+        },
+        {
+          "months": 9,
+          "minimum": 3,
+          "days": 188,
+          "ko": "90",
+          "strike": "105.3"
+        },
+        {
+          "months": 6,
+          "minimum": 1,
+          "days": 124,
+          "ko": "90",
+          "strike": "106.21"
+        },
+        {
+          "months": 6,
+          "minimum": 3,
+          "days": 124,
+          "ko": "90",
+          "strike": "100.95"
+        }
+      ]
     }
   ]
 }
@@ -129,7 +135,7 @@
     <div><p class="eyebrow">EQUITY STRUCTURED NOTES</p>
       <h1><img class="beta-page-icon" src="accumulator-beta-icon.svg" width="42" height="42" alt="">NVDA Decumulator <span class="beta-version">Beta 2</span></h1>
       <p>Compare indicative sale strikes, model NVDA price paths and see the shares sold, gross cash proceeds and remaining holdings.</p>
-      <nav class="section-links" aria-label="Simulator sections"><a href="#setup">Size shares</a><a href="#library">Choose quotes</a><a href="#compare">KO comparison</a><a href="#chartTitle">Edit price path</a><a href="#ledger">Share sales</a><a href="#path-comparison">Compare price paths</a><a href="#client-sheet">Client PDF</a><a href="#accumulator-guide">Step-by-step guide</a><a href="#notes">Terms &amp; disclaimers</a><a href="accumulator-beta.html">NVDA Accumulator</a></nav>
+      <nav class="section-links" aria-label="Simulator sections"><a href="#setup">Size shares</a><a href="#library">Choose quotes</a><a href="#pricing-archive">Pricing archive</a><a href="#compare">KO comparison</a><a href="#chartTitle">Edit price path</a><a href="#ledger">Share sales</a><a href="#path-comparison">Compare price paths</a><a href="#client-sheet">Client PDF</a><a href="#accumulator-guide">Step-by-step guide</a><a href="#notes">Terms &amp; disclaimers</a><a href="accumulator-beta.html">NVDA Accumulator</a></nav>
     </div>
     <div class="hero-side"><span>Underlying</span><strong>NVDA</strong><small>NVIDIA · Nasdaq · USD</small></div>
     <div class="tool-plate" aria-hidden="true"></div>
@@ -227,9 +233,9 @@
   </section>
 
   <section class="panel quote-matrices" id="library" aria-labelledby="pricingTitle">
-    <div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p id="pricing-status" role="status">Loading published indicative strikes…</p><p>Tap a strike for its terms. Use the adjacent button to select or compare a quote.</p></div></div>
+    <div class="heading"><div><h2 id="pricingTitle" tabindex="-1">Choose strikes to compare</h2><p id="pricing-status" role="status">Loading published indicative strikes…</p><p>Tap a strike for its terms. Use the adjacent button to select or compare a quote.</p></div></div>
     <div class="quote-actions inline"><label for="pricing-file">Load pricing file (.json)</label><input id="pricing-file" type="file" accept=".json,application/json"><button type="button" id="clear-pricing" hidden>Clear private pricing</button><a href="#compare">View comparison</a></div>
-    <p class="small">You can load an alternate pricing file in this tab. Clear private pricing to return to the published quotes.</p>
+    <p class="small">Each new sheet replaces the current sheet in this tab. Previous sheets are kept in the pricing archive. Private uploads stay in this tab.</p>
     <p id="pricing-error" class="error" role="alert" hidden></p>
     <div class="decu-pricing-grid" id="pricing-grid" hidden></div>
     <details id="custom-pricing">
@@ -243,6 +249,15 @@
         <button type="submit">Use custom terms</button>
       </form>
     </details>
+  </section>
+
+  <section class="panel" id="pricing-archive" aria-labelledby="pricing-archive-title">
+    <div class="heading">
+      <div><h2 id="pricing-archive-title">Pricing archive</h2>
+      <p class="small" id="pricing-archive-status" role="status"></p></div>
+      <button type="button" id="latest-pricing" hidden>Return to current pricing</button>
+    </div>
+    <ul id="pricing-archive-editions" class="decu-archive-editions" hidden></ul>
   </section>
 
   <section class="panel" id="compare" aria-labelledby="compare-title">
