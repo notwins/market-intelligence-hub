@@ -82,13 +82,15 @@
     return daily;
   }
 
-  function simulateDaily(quote, spot, target, dailyPrices, completeMonthAtKO) {
+  function simulateDaily(quote, spot, target, dailyPrices, completeMonthAtKO, throughDay) {
     const t = terms(quote, spot, target);
-    if (!Array.isArray(dailyPrices) || dailyPrices.length < t.days ||
-        !dailyPrices.slice(0, t.days).every(validPrice)) {
+    const lastDay = throughDay ?? t.days;
+    if (!Number.isInteger(lastDay) || lastDay < 1 || lastDay > t.days ||
+        !Array.isArray(dailyPrices) || dailyPrices.length < lastDay ||
+        !dailyPrices.slice(0, lastDay).every(validPrice)) {
       throw Error('Enter a valid price for every modelled daily observation.');
     }
-    const closeCents = dailyPrices.slice(0, t.days).map(numberInCents);
+    const closeCents = dailyPrices.slice(0, lastDay).map(numberInCents);
     const strikeCents = numberInCents(t.strike);
     const koCents = numberInCents(t.ko);
     const paymentCents = t.payment * 100;
@@ -118,12 +120,15 @@
     t.monthEnds.forEach((endDay, monthIndex) => {
       const month = monthIndex + 1;
       const priorDay = monthIndex ? t.monthEnds[monthIndex - 1] : 0;
+      if (priorDay >= lastDay) return;
+      // A reporting horizon can cut through a month. Keep the full month's sizing denominator.
+      const observedEnd = Math.min(endDay, lastDay);
       const openingShares = shares;
       const openingRefund = refundCents;
       let extra = 0;
       let status = koDay ? 'After knock-out' : 'Full share allocation';
 
-      for (let day = priorDay + 1; day <= endDay && !koDay; day++) {
+      for (let day = priorDay + 1; day <= observedEnd && !koDay; day++) {
         const priceCents = closeCents[day - 1];
         if (priceCents >= koCents) {
           koDay = day;
@@ -150,11 +155,13 @@
         }
       }
 
-      if (!koDay && month === quote.months) {
+      if (!koDay && observedEnd === t.days) {
         refundCents = paymentCents - shares * strikeCents;
         status = 'Maturity';
+      } else if (!koDay && observedEnd === lastDay) {
+        status = 'Open at horizon';
       }
-      rows.push(snapshot(endDay, month, closeCents[endDay - 1], shares - openingShares, extra, refundCents - openingRefund, status));
+      rows.push(snapshot(observedEnd, month, closeCents[observedEnd - 1], shares - openingShares, extra, refundCents - openingRefund, status));
     });
     const end = rows[rows.length - 1];
     return {...t, rows, end, exit: exit || end, koDay, koMonth, koAfterMonthEnd, profit: end.profit, rate: end.rate};
