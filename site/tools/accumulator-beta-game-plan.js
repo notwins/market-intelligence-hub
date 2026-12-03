@@ -28,7 +28,7 @@
     AAAD: [180, 'Hold shares and keep cash free', 'Maintain the settled position and revisit at the next price or portfolio trigger.', 'The stock can fall while you wait. Review the size of the position as part of total exposure.'],
 
     AAAAA: [190, 'NVDA rallies to the target sell strike', 'Compare shares actually sold under the decumulator with any remaining shares still exposed to NVDA.', 'A USD 190 stock print does not settle the entire position. If NVDA rises further, scheduled sales at USD 190 give up upside on the shares sold.'],
-    AAAAB: [170, 'NVDA pulls back before planned sales finish', 'Check the downside KO, where applicable, and the delivery or cash settlement still due. Review the shares retained.', 'A drop can leave the stock position exposed and future sales depend on final terms.'],
+    AAAAB: [170, 'NVDA pulls back without reaching $190', 'Use the comparison above to see how many shares the active Decu sells at its agreed strike and how many shares remain exposed at $170.', 'A live Decu can schedule sales even when NVDA stays below its sell strike. A downside KO may stop later sales under the quoted terms.'],
     AAAAC: [180, 'The decumulator quote misses the target', 'Compare a smaller spot sale with holding. Request revised terms only if there is still a reason to sell over time.', 'Review sale strike, maximum obligation and liquidity together before considering a changed quote.'],
     AAABA: [190, 'Keep a core position after the partial sale', 'Review whether to sell another portion or leave the retained shares exposed to further upside.', 'A higher stock price does not change the proceeds of the shares already sold.'],
     AAABB: [170, 'Reassess the remaining shares after a pullback', 'Compare keeping the retained position with reducing it further against your allocation.', 'The partial sale reduced exposure. The remaining position still moves with NVDA.'],
@@ -79,6 +79,25 @@
     DCA: [150, 'Continue with the original note if active', 'Keep reserves in place and continue to the next fixing.', 'The original terms govern purchases and delivery.']
   };
 
+  const scenarioPaths = new Map([
+    ['AAA', {mode: 'rise', month: 3}],
+    ['AAAA', {mode: 'rise', month: 3}],
+    ['AAAAA', {mode: 'rise', month: 4}],
+    ['AAAAB', {mode: 'pullback', month: 4}]
+  ]);
+  for (let month = 5; month <= 14; month++) {
+    const rally = 'A'.repeat(month + 1);
+    const pullback = 'AAAAB' + 'A'.repeat(month - 4);
+    steps[rally] = [150 + month * 10, 'NVDA extends the rally',
+      'Compare new KOs, their fresh cash top-ups and the shares still held at this checkpoint.',
+      'The next note uses its own entry spot and KO barrier. Any Decu sales take place at the sale strike under the modeled terms.'];
+    steps[pullback] = [170, 'NVDA stays at $170',
+      'Review cumulative sales and the remaining share exposure. Check how much cash is still committed to each open Accu.',
+      'The $190 target is never reached on this path. Any Decu sales are subject to the downside KO, guarantee and tenor.'];
+    scenarioPaths.set(rally, {mode: 'rise', month});
+    scenarioPaths.set(pullback, {mode: 'pullback', month});
+  }
+
   const usd = price => '$' + price.toLocaleString('en-US', { maximumFractionDigits: 2 });
   const tag = (name, content, className) => {
     const node = document.createElement(name);
@@ -90,6 +109,8 @@
   const children = code => Object.keys(steps).filter(key =>
     key.length === code.length + 1 && key.startsWith(code));
   const name = code => code || 'Setup';
+  const months = {A: 1, AA: 2, AAB: 3, AAC: 3, AAD: 3, AAAB: 3, AAAC: 3, AAAD: 3, AAAAC: 4};
+  const monthOf = code => scenarioPaths.get(code)?.month ?? months[code];
   const buttons = new Map();
   const groups = new Map();
   const chart = get('chart');
@@ -103,6 +124,8 @@
     const [price, title] = steps[code];
     const branch = code.at(-1) || 'setup';
     button.dataset.planBranch = branch;
+    if (monthOf(code) >= 5) button.dataset.planDeep = '';
+    if (scenarioPaths.get(code)?.mode === 'pullback') button.dataset.planBranch = 'B';
     const label = tag('span', title, 'gp-node-label');
     if (price !== null) label.append(tag('small', usd(price)));
     button.append(tag('span', name(code), 'gp-code'), label);
@@ -111,8 +134,14 @@
 
   function buildTree(codes) {
     const list = tag('ul');
+    const previousMonth = monthOf(codes[0].slice(0, -1));
+    const month = monthOf(codes[0]);
+    if (month >= 3 && month !== previousMonth) {
+      list.append(tag('li', 'Month ' + month, 'gp-month-break'));
+    }
     for (const code of codes) {
       const node = tag('li');
+      if (monthOf(code) >= 5) node.dataset.planDeep = '';
       const button = buttonFor(code, 'gp-node');
       buttons.set(code, button);
       node.append(button);
@@ -142,12 +171,16 @@
 
     const checkpoints = [''];
     for (let i = 1; i <= selected.length; i++) checkpoints.push(selected.slice(0, i));
-    const points = checkpoints.filter(code => steps[code][0] !== null);
+    const monthly = scenarioPaths.has(selected);
+    const points = checkpoints.filter(code => steps[code][0] !== null && (!monthly || code !== 'AAAA'));
     const values = points.map(code => steps[code][0]);
-    const lower = Math.floor((Math.min(...values) - 5) / 10) * 10;
-    const upper = Math.ceil((Math.max(...values) + 5) / 10) * 10;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const tick = Math.max(10, Math.ceil((max - min) / 60) * 10);
+    const lower = Math.floor((min - tick / 2) / tick) * tick;
+    const upper = Math.ceil((max + tick / 2) / tick) * tick;
     const left = 46;
-    const right = width - 27;
+    const right = width - 32;
     const top = 20;
     const bottom = height - 31;
     const x = index => points.length === 1 ? (left + right) / 2 : left + index * (right - left) / (points.length - 1);
@@ -158,7 +191,7 @@
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 1;
-    for (let value = lower; value <= upper; value += 10) {
+    for (let value = lower; value <= upper; value += tick) {
       ctx.strokeStyle = colour('--gp-line');
       ctx.fillStyle = colour('--gp-muted');
       ctx.beginPath();
@@ -179,27 +212,42 @@
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.textAlign = 'center';
+    const lastIndex = points.length - 1;
+    const labelEvery = Math.max(1, Math.ceil(46 * lastIndex / Math.max(1, right - left)));
     points.forEach((code, index) => {
-      const latest = index === points.length - 1;
+      const latest = index === lastIndex;
       ctx.beginPath();
       ctx.fillStyle = colour('--gp-violet');
       ctx.arc(x(index), y(values[index]), latest ? 5 : 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillText(name(code), x(index), bottom + 17);
+      if (index === 0 || latest || (index % labelEvery === 0 && lastIndex - index >= labelEvery)) {
+        const label = monthly && code ? 'M' + monthOf(code) : name(code);
+        ctx.fillText(label, x(index), bottom + 17);
+      }
     });
     chart.setAttribute('aria-label', 'Illustrative NVDA price in USD per share. ' +
-      points.map(code => name(code) + ' ' + usd(steps[code][0])).join(', ') + '.');
+      points.map(code => (monthly && code ? 'Month ' + monthOf(code) : name(code)) +
+        ' ' + usd(steps[code][0])).join(', ') + '.');
   }
 
   function showTimeline(path) {
-    const rows = path.map(code => {
+    let previousMonth;
+    const rows = path.flatMap(code => {
       const [price, title, action] = steps[code];
       const row = tag('tr');
       const point = tag('th', name(code));
       point.scope = 'row';
       row.append(point, tag('td', price === null ? 'Unpriced' : usd(price)),
         tag('td', title), tag('td', action));
-      return row;
+      const month = monthOf(code);
+      const newMonth = month >= 3 && month !== previousMonth;
+      previousMonth = month;
+      if (!newMonth) return [row];
+      const divider = tag('tr', null, 'gp-month-break');
+      const cell = tag('th', 'Month ' + month);
+      cell.colSpan = 4;
+      divider.append(cell);
+      return [divider, row];
     });
     get('rows').replaceChildren(...rows);
   }
@@ -215,7 +263,7 @@
     get('siblings').replaceChildren(...alternatives.map(key => buttonFor(key, 'gp-option')));
   }
 
-  function show(code, focus = false) {
+  function show(code, focus = false, sync = false) {
     selected = code;
     const path = [''];
     for (let i = 1; i <= code.length; i++) path.push(code.slice(0, i));
@@ -229,7 +277,9 @@
     });
 
     const [price, title, action, check] = steps[code];
+    const month = monthOf(code);
     get('selected').textContent = (code ? 'Path ' + code : 'Setup') +
+      (month ? ' · Month ' + month : '') +
       (price === null ? ' · No price specified' : ' · ' + usd(price) + ' illustrative spot');
     get('title').textContent = title;
     get('action').textContent = action;
@@ -237,6 +287,12 @@
     showTimeline(path);
     showChoices(code);
     drawChart();
+    const scenario = scenarioPaths.get(code);
+    if (sync && scenario) {
+      plan.dispatchEvent(new CustomEvent('nvda-rollover-scenario', {
+        detail: {code, mode: scenario.mode, months: Math.max(4, scenario.month)}
+      }));
+    }
     if (focus) get('title').focus();
   }
 
@@ -245,9 +301,8 @@
     if (hash === hashBase) {
       show('');
     } else if (hash.startsWith(hashBase + '/')) {
-      document.getElementById('nvda-game-plan-branches').open = true;
       const code = hash.slice(hashBase.length + 1).toUpperCase();
-      show(Object.hasOwn(steps, code) ? code : '');
+      show(Object.hasOwn(steps, code) ? code : '', false, true);
       document.getElementById('nvda-game-plan-branches').scrollIntoView();
     }
   }
@@ -259,10 +314,10 @@
     const code = button.dataset.planSelect;
     const hash = code ? hashBase + '/' + code : hashBase;
     if (window.location.hash !== hash) window.history.pushState(null, '', hash);
-    show(code, !button.closest('[data-plan-tree]'));
+    show(code, !button.closest('[data-plan-tree]'), true);
   });
   window.addEventListener('hashchange', readHash);
   new ResizeObserver(drawChart).observe(chart);
-  show('');
+  show('AAAAB');
   readHash();
 })();

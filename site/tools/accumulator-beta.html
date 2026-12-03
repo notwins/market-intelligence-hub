@@ -136,10 +136,10 @@
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
-<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=3">
-<script src="accumulator-beta-rollover-model.js?v=1" defer></script>
-<script src="accumulator-beta-rollover.js?v=1" defer></script>
-<script src="accumulator-beta-game-plan.js?v=3" defer></script>
+<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=4">
+<script src="accumulator-beta-rollover-model.js?v=2" defer></script>
+<script src="accumulator-beta-rollover.js?v=2" defer></script>
+<script src="accumulator-beta-game-plan.js?v=4" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator.html">Accumulator</a><span>/</span><b aria-current="page">Beta 2</b><span>/</span><a href="accumulator-3d.html">3D pricing</a></nav></div>
@@ -450,9 +450,24 @@
         <label>Rise per checkpoint · USD<input type="number" data-roll-input="rise" min="1" max="10000" step="0.01" value="10" required></label>
         <label>Trading days per move<input type="number" data-roll-input="interval" min="1" max="63" step="1" value="21" required></label>
         <label>Funding target per note · USD<input type="number" data-roll-input="budget" min="300000" max="100000000" step="0.01" value="300000" required></label>
-        <label>Close path<select data-roll-input="path"><option value="step">Checkpoint moves</option><option value="daily">Gradual daily rise</option></select></label>
+        <label>Market scenario<select data-roll-input="mode"><option value="pullback">Pullback at month 4</option><option value="rise">Continue rising</option><option value="sideways">Go sideways after month 3</option></select></label>
+        <label data-roll-pullback-field>Pullback close · USD<input type="number" data-roll-input="pullback" min="0.01" max="10000" step="0.01" value="170" required></label>
+        <label>Close path<select data-roll-input="path"><option value="step">Checkpoint moves</option><option value="daily">Gradual daily moves</option></select></label>
+        <label>Simulate through month<input type="number" data-roll-input="months" min="4" max="14" step="1" value="14" required></label>
       </div>
       <p class="gp-meta" data-roll-path></p>
+      <section class="gp-roll-decu" aria-labelledby="gp-roll-decu-terms">
+        <h4 id="gp-roll-decu-terms">Illustrative Decu alongside Accu 4</h4>
+        <label class="gp-roll-check"><input type="checkbox" data-roll-pair checked><span>Model a covered Decu after KO 3 using settled shares</span></label>
+        <div class="gp-rollover-fields" data-roll-decu-fields>
+          <label>Sell strike · USD<input type="number" data-roll-input="decu-strike" min="0.01" max="1000000" step="0.01" value="190" required></label>
+          <label>Downside KO · % of entry<input type="number" data-roll-input="decu-ko" min="0.01" max="99.99" step="0.01" value="95" required></label>
+          <label>Guaranteed months<input type="number" data-roll-input="decu-minimum" min="0" max="12" step="1" value="1" required></label>
+          <label>Tenor · months<input type="number" data-roll-input="decu-months" min="1" max="12" step="1" value="9" required></label>
+          <label>Settled shares unavailable<input type="number" data-roll-unavailable min="0" max="10000000" step="1" value="0" required></label>
+        </div>
+        <p class="gp-meta">A Normal Decu schedules sales at the strike while active. The downside KO can stop future sales, subject to the guarantee. Tranches use the USD 160,000 threshold and whole shares per day.</p>
+      </section>
       <p class="gp-roll-error" data-roll-error role="alert" hidden></p>
     </div>
 
@@ -478,9 +493,7 @@
           </div>
           <div class="gp-roll-decu" data-roll-decu hidden>
             <h4>Decu alongside Accu 4</h4>
-            <label>Settled shares pledged or otherwise unavailable<input type="number" id="gp-roll-unavailable" data-roll-unavailable min="0" max="10000000" step="1" value="0" required></label>
             <p data-roll-decu-status aria-live="polite"></p>
-            <label class="gp-roll-check"><input type="checkbox" data-roll-pair><span>Plan one Decu alongside Accu 4</span></label>
             <a data-roll-decu-link hidden>Open Decu sizing with these shares</a>
           </div>
           <button type="button" class="gp-roll-next" data-roll-next hidden></button>
@@ -499,23 +512,28 @@
       </section>
 
       <section class="gp-card gp-roll-compare" aria-labelledby="gp-roll-compare-title">
-        <h4 id="gp-roll-compare-title">Three 105% KOs vs one 115% or 120% from the start</h4>
+        <h4 id="gp-roll-compare-title">105%, 115% and 120% KO rollovers</h4>
         <p class="gp-meta" data-roll-compare-note></p>
+        <div class="gp-roll-summary" data-roll-summary aria-live="polite"></div>
+        <p class="gp-meta" data-roll-decu-impact></p>
+        <div class="gp-compare-controls">
+          <nav class="gp-month-links" aria-label="Jump to a comparison month" data-roll-month-links></nav>
+          <label class="gp-roll-check"><input type="checkbox" data-roll-precision><span>Show cents</span></label>
+        </div>
         <div class="gp-table-wrap" tabindex="0" role="region" aria-label="Rollover strategy comparison">
           <table>
-            <thead><tr><th scope="col">Checkpoint</th><th scope="col">Strategy</th><th scope="col">KOs</th><th scope="col">First KO fixing</th><th scope="col">Shares acquired or due</th><th scope="col">Share cost</th><th scope="col">Share value</th><th scope="col">Gross gain</th><th scope="col">Fresh cash paid in</th><th scope="col">Cash still in open note</th></tr></thead>
+            <thead><tr><th scope="col">Strategy</th><th scope="col">Gross P&amp;L</th><th scope="col">Fresh cash in</th><th scope="col">Notes opened</th><th scope="col">KOs</th><th scope="col">First KO fixing</th><th scope="col">Shares bought or due</th><th scope="col">Decu shares sold</th><th scope="col">Decu proceeds</th><th scope="col">Shares left</th><th scope="col">Purchase cost</th><th scope="col">Retained shares’ value</th><th scope="col">Cash in open Accu</th></tr></thead>
             <tbody data-roll-compare></tbody>
           </table>
         </div>
-        <p class="gp-meta" data-roll-compare-verdict></p>
-        <p class="gp-meta">Gross gain is share value less purchase cost. This excludes Decu proceeds, fees, dividends, financing and taxes. Notes open on the chosen day retain their remaining cash commitment.</p>
+        <p class="gp-meta">Best and worst rank gross P&amp;L at each month before display rounding. Gross P&amp;L equals retained share value plus modeled Decu sale proceeds less accrued Accu purchase cost. Fees, dividends, financing, taxes and the fair value of future open-note obligations are excluded. Decu proceeds stay outside the Accu funding pool.</p>
       </section>
       <p class="gp-meta gp-sources">Use confirmed KO fixings, final quotes, cash release dates and deliverable holdings before placing trades. The Decu check uses market value at the fourth decision and its sizing page uses separate sale terms. <a href="https://www.moneysense.gov.sg/investments/understanding-structured-notes/">MoneySense on structured notes</a> · <a href="https://www.hkma.gov.hk/media/eng/doc/key-information/guidelines-and-circular/2024/20240418e1.pdf">SFC and HKMA on Accu and Decu risks</a></p>
     </div>
   </section>
 
-  <details class="gp-original-tree" id="nvda-game-plan-branches">
-    <summary>Sideways, downside and unwind scenarios</summary>
+  <section class="gp-original-tree" id="nvda-game-plan-branches" aria-labelledby="gp-scenario-title">
+    <h3 id="gp-scenario-title">Sideways, downside and unwind scenarios</h3>
   <div class="gp-journey">
     <div class="gp-card">
       <h3>Scenario tree</h3>
@@ -523,6 +541,8 @@
       <div class="gp-shortcuts" aria-label="Jump to a scenario">
         <button type="button" data-plan-select="">Setup</button>
         <button type="button" data-plan-select="AAAA" title="Three knock-outs, then review the Accu and Decu decision">AAAA</button>
+        <button type="button" data-plan-select="AAAAB">Pullback to $170</button>
+        <button type="button" data-plan-select="AAAAAAAA">AAAAAAAA</button>
         <button type="button" data-plan-select="ABCD" title="Second note falls to strike, then review an unwind">ABCD</button>
       </div>
       <div class="gp-tree" data-plan-tree></div>
@@ -531,7 +551,7 @@
       <p class="gp-path" data-plan-selected></p>
       <h3 data-plan-title tabindex="-1">Start with the first JPM SN</h3>
       <p class="gp-action" data-plan-action></p>
-      <p><a href="#nvda-rollover" data-plan-rollover>Choose an Accu in the rollover tree</a></p>
+      <p><a href="#gp-roll-compare-title">See the strategy comparison</a> · <a href="#nvda-rollover" data-plan-rollover>Choose an Accu in the rollover tree</a></p>
       <p class="gp-check"><strong>Check before acting.</strong> <span data-plan-check></span></p>
       <figure class="gp-chart">
         <figcaption><strong>Illustrative NVDA price</strong> <span class="gp-meta">· USD per share</span></figcaption>
@@ -560,7 +580,7 @@
     </div>
   </div>
 
-  </details>
+  </section>
 </section>
 <section class="panel" id="accumulator-reports" aria-labelledby="accumulator-reports-title">
   <div class="heading"><h2 id="accumulator-reports-title">Reports</h2><a href="../market-understanding/#my-thoughts">My Thoughts</a></div>

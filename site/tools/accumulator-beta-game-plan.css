@@ -163,13 +163,36 @@
 #nvda-game-plan .gp-roll-next { margin-top: 12px; min-height: 44px; color: white; background: var(--gp-step); border-color: var(--gp-step); }
 .gp-roll-ledger, .gp-roll-compare, .gp-original-tree { margin-top: 14px; }
 .gp-roll-ledger table { min-width: 920px; }
-.gp-roll-compare table { min-width: 830px; }
+.gp-roll-compare table { min-width: 1020px; font-variant-numeric: tabular-nums; }
 #nvda-game-plan :is(.gp-roll-ledger, .gp-roll-compare) tbody th { white-space: normal; }
 .gp-original-tree { border-top: 1px solid var(--gp-line); padding-top: 12px; scroll-margin-top: 5rem; }
+.gp-tree li[data-plan-deep] > ul { margin-left: 0; --gp-indent: 4px; }
+#nvda-game-plan .gp-node[data-plan-deep] { display: grid; gap: 2px; }
+.gp-tree .gp-month-break { padding: 5px 0 0 4px; color: var(--gp-muted); font-size: .875rem; font-weight: 700; }
+.gp-tree li > ul > .gp-month-break::before { display: none; }
+.gp-roll-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 8px; margin-top: 12px; }
+.gp-roll-summary article { border: 1px solid var(--gp-line); border-radius: 8px; padding: 10px 12px; background: var(--beta-subtle, #f4f8fb); }
+.gp-roll-summary p { font-size: .875rem; margin-top: 3px; }
+.gp-compare-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 8px; }
+.gp-month-links { display: flex; flex-wrap: wrap; gap: 4px; }
+#nvda-game-plan .gp-month-links button { min-width: 42px; min-height: 38px; padding: 4px 7px; }
+#nvda-game-plan .gp-month-break th { background: var(--gp-violet-pale); color: #4338ca; border-top: 2px solid var(--gp-line); }
+.gp-roll-compare .gp-month-break { scroll-margin-top: 5rem; }
+.gp-roll-compare .gp-month-break span { position: sticky; left: 9px; }
+#nvda-game-plan .gp-roll-compare :is(th, td):nth-child(-n+3) { min-width: 100px; }
+#nvda-game-plan .gp-roll-compare :is(th, td):first-child { min-width: 120px; }
+.gp-roll-compare .gp-gain { color: #166534; }
+.gp-roll-compare .gp-loss { color: var(--gp-risk); }
+.gp-rank { display: block; width: fit-content; margin-top: 3px; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+.gp-best { color: #166534; background: #dcfce7; }
+.gp-worst { color: #991b1b; background: #fee2e2; }
+.gp-tie { color: #4338ca; background: #eef2ff; }
 
 @media (max-width: 700px) {
   .gp-journey { grid-template-columns: 1fr; }
   .gp-tree { max-height: 20rem; }
+  #nvda-game-plan .gp-roll-compare :is(th, td):nth-child(-n+3) { min-width: 86px; }
+  #nvda-game-plan .gp-roll-compare :is(th, td):first-child { min-width: 98px; }
   .gp-choices { grid-template-columns: 1fr; }
   #nvda-game-plan .gp-timeline :is(th, td) { padding: 6px; }
   .gp-timeline table { min-width: 370px; }
