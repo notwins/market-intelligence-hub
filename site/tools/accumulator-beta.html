@@ -183,6 +183,9 @@
 (() => {
   const picker = document.getElementById('saved-trade-sample');
   const terms = document.getElementById('saved-trade-sample-terms');
+  const number = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 2});
+  const price = value => 'USD ' + number.format(value);
+  const percent = value => number.format(value) + '%';
   function showSample() {
     const sample = picker.selectedOptions[0];
     terms.replaceChildren();
@@ -190,9 +193,9 @@
     const {entry, strike, ko, tenor, guarantee, strikePrice, koPrice} = sample.dataset;
     const inferred = Boolean(strikePrice);
     for (const [label, value] of [
-      [inferred ? 'Implied entry spot' : 'Entry spot', 'USD ' + entry],
-      ['Strike', strikePrice ? 'USD ' + strikePrice + ' (' + strike + '% implied)' : strike + '%'],
-      ['Knock-out', koPrice ? 'USD ' + koPrice + ' (' + ko + '% implied)' : ko + '%'],
+      [inferred ? 'Implied entry spot' : 'Entry spot', price(entry)],
+      ['Strike', strikePrice ? price(strikePrice) + ' (' + percent(strike) + ' implied)' : percent(strike)],
+      ['Knock-out', koPrice ? price(koPrice) + ' (' + percent(ko) + ' implied)' : percent(ko)],
       ['Tenor', tenor + ' months'],
       [inferred ? 'Estimated guarantee' : 'Guarantee', guarantee + (guarantee === '1' ? ' month' : ' months')]
     ]) {
