@@ -90,6 +90,13 @@ body.amzn-history-page {
 .amzn-panel details { border-top: 1px solid var(--amzn-line); margin-top: 12px; }
 .amzn-panel summary { cursor: pointer; font-weight: 690; width: fit-content; padding-block: 10px 4px; }
 .amzn-comparison, .amzn-focus { margin-top: 22px; }
+.amzn-competitor-controls { align-items: end; }
+.amzn-competitor-controls > p { margin: 0 0 4px; }
+.amzn-competitor-group { margin-top: 16px; }
+.amzn-competitor-group .amzn-ranking { margin-block: 16px; }
+.amzn-competitor-group .amzn-table table { white-space: normal; min-width: 36rem; }
+.amzn-competitor-group .amzn-table { max-height: none; }
+.amzn-competitor-group .amzn-table :is(th,td):nth-child(2) { text-align: left; }
 .amzn-focus { border-top: 1px solid var(--amzn-line); padding-top: 16px; }
 .amzn-table { overflow: auto; max-height: 370px; margin-top: 8px; border: 1px solid var(--amzn-line); border-radius: 7px; }
 .amzn-table:empty { display: none; }

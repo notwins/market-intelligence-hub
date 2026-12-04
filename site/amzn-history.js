@@ -359,6 +359,79 @@
     drawPrice();
   }
 
+  function competitorSection(data) {
+    const select = el("competitor-group");
+    const metric = el("competitor-metric");
+    const container = el("competitor-groups");
+    const { groups, bos } = data;
+    const format = value => formatted(value, v => `$${(v / 1000).toFixed(2)}B`);
+    options(select, [...groups.map(group => [group.id, group.title]), ["all", "All four groups"]]);
+
+    function draw() {
+      const groupsToShow = groups.filter(group => select.value === "all" || group.id === select.value);
+      container.replaceChildren(...groupsToShow.map(group => {
+        const section = node("article", "", "amzn-panel amzn-competitor-group");
+        const valueKey = metric.value;
+        const valueFormat = valueKey === "sales" ? format : percent;
+        const sorted = group.rows.toSorted((a, b) => (b[valueKey] ?? -Infinity) - (a[valueKey] ?? -Infinity));
+        const ranked = sorted.filter(row => Number.isFinite(row[valueKey]));
+        const lowest = Math.min(0, ...ranked.map(row => row[valueKey]));
+        const highest = Math.max(0, ...ranked.map(row => row[valueKey]));
+        const point = value => 100 * (value - lowest) / (highest - lowest || 1);
+        const zero = point(0);
+        const ranking = node("div", "", "amzn-ranking");
+        ranking.setAttribute("aria-label", metric.selectedOptions[0].text);
+        for (const [index, row] of ranked.entries()) {
+          const line = node("div", "", "amzn-rank-row");
+          line.toggleAttribute("data-amazon", row.symbol === "AMZN");
+          const name = node("div", "", "amzn-rank-name");
+          name.append(node("span", String(index + 1), "amzn-rank-position"), row.name);
+          const track = node("span", "", "amzn-rank-track");
+          track.setAttribute("aria-hidden", "true");
+          track.style.setProperty("--amzn-rank-zero", `${zero}%`);
+          const bar = node("span", "", "amzn-rank-fill");
+          const end = point(row[valueKey]);
+          bar.style.left = `${Math.min(zero, end)}%`;
+          bar.style.width = `${Math.abs(end - zero)}%`;
+          track.append(bar);
+          line.append(name, track, node("strong", valueFormat(row[valueKey]), "amzn-rank-value"));
+          ranking.append(line);
+        }
+        const figures = node("div", "", "amzn-table");
+        const profit = group.rows.some(row => Number.isFinite(row.profit));
+        table(figures, ["Company", "Reported business line", "Period end", "Sales", "YoY", ...(profit ? ["Operating income"] : []), "Filing"],
+          sorted.map(row => [`${row.name} (${row.symbol})`, row.line, date(row.end), format(row.sales),
+            formatted(row.growth, value => `${percent(value)} · ${row.growthBasis}`),
+            ...(profit ? [format(row.profit)] : []), link(row.url, row.locator)]));
+        const quotes = node("div", "", "amzn-table");
+        const sourceRows = group.rows.toSorted((a, b) => (bos.quotes[b.symbol]?.pe ?? -Infinity) - (bos.quotes[a.symbol]?.pe ?? -Infinity));
+        table(quotes, ["Company", "BOS rating", "Quote", "Fair value", "Forward P/E", "Source"],
+          sourceRows.map(row => {
+            const quote = bos.quotes[row.symbol];
+            return [row.symbol, quote?.rating || "—", dollars(quote?.price), dollars(quote?.fair), multiple(quote?.pe), link(quote?.url, `Page ${quote?.page}`)];
+          }));
+        const rationale = node("div", "", "amzn-table");
+        table(rationale, ["Company", "Listing", "Why it belongs"], group.rows.map(row => [row.name, row.listing, row.reason]));
+        for (const [element, heading] of [[figures, "Reported business results"], [quotes, "BOS valuation"], [rationale, "Company and listing rationale"]]) {
+          element.tabIndex = 0;
+          element.setAttribute("role", "region");
+          element.setAttribute("aria-label", group.title + " · " + heading);
+        }
+        section.append(node("h3", group.title), node("p", group.summary),
+          node("p", `Ranked by ${metric.selectedOptions[0].text}. A dash marks an unavailable value.`, "amzn-note"),
+          ranking, figures, node("p", group.basis, "amzn-note"),
+          node("h3", "Company and listing rationale", "amzn-comparison"), rationale,
+          node("h3", "BOS valuation", "amzn-comparison"),
+          node("p", `Issuer-level forward P/E and USD per share. Coverage dated ${date(bos.report)}, quotes as of ${date(bos.quoteDate)}. Restricted or unavailable values remain blank.`, "amzn-note"), quotes);
+        return section;
+      }));
+    }
+    select.addEventListener("change", draw);
+    metric.addEventListener("change", draw);
+    draw();
+    el("competitor-pdf").disabled = false;
+  }
+
   function otherSections(data) {
     const quarter = data.financial.quarterly.at(-1);
     const notes = el("credit-notes");
@@ -481,23 +554,31 @@
     const sync = () => { submit.disabled = !boxes.some(box => box.checked); };
     el("print-options").addEventListener("change", sync);
     const selectPreset = preset => {
-      boxes.forEach(box => { box.checked = preset === "all" || ["peers", "market", "research"].includes(box.value); });
+      boxes.forEach(box => { box.checked = !box.disabled && (preset === "all" || ["peers", "market", "research"].includes(box.value)); });
       sync();
     };
     print.querySelectorAll("[data-amzn-pdf-preset]").forEach(button =>
       button.addEventListener("click", () => selectPreset(button.dataset.amznPdfPreset)));
     el("peer-pdf").addEventListener("click", () => { selectPreset("peers"); print.showModal(); });
+    el("competitor-pdf").addEventListener("click", () => {
+      boxes.forEach(box => { box.checked = box.value === "competitors"; });
+      sync();
+      print.showModal();
+    });
     el("print-form").addEventListener("submit", async event => {
       event.preventDefault();
       const sections = printable.filter((_, index) => boxes[index].checked);
       if (!sections.length) return;
       const open = el("print-open");
       const peerOpen = el("peer-pdf");
+      const competitorOpen = el("competitor-pdf");
+      const competitorWasDisabled = competitorOpen.disabled;
       const includeTables = el("pdf-tables").checked;
       print.close();
       open.disabled = true;
       peerOpen.disabled = true;
-      const announce = text => [el("pdf-status"), el("peer-pdf-status")].forEach(status => {
+      competitorOpen.disabled = true;
+      const announce = text => [el("pdf-status"), el("peer-pdf-status"), el("competitor-pdf-status")].forEach(status => {
         status.hidden = false;
         status.textContent = text;
       });
@@ -511,6 +592,7 @@
       } finally {
         open.disabled = false;
         peerOpen.disabled = false;
+        competitorOpen.disabled = competitorWasDisabled;
       }
     });
     window.addEventListener("beforeprint", () => {
@@ -528,6 +610,20 @@
   }
 
   async function start() {
+    const competitors = fetch("data/amzn-competitors.json?v=1").then(response => {
+      if (!response.ok) throw new Error(`Competitor request returned ${response.status}`);
+      return response.json();
+    }).then(data => {
+      if (data.schema !== 1) throw new Error("Invalid competitor snapshot");
+      competitorSection(data);
+    }).catch(error => {
+      el("competitor-groups").append(node("p", "Competitor comparisons could not be loaded. Refresh the page to try again.", "amzn-note"));
+      [el("competitor-group"), el("competitor-metric")].forEach(control => { control.disabled = true; });
+      const checkbox = el("print-options").querySelector('input[value="competitors"]');
+      checkbox.checked = false;
+      checkbox.disabled = true;
+      console.error(error);
+    });
     const response = await fetch("data/amzn-history.json?v=4");
     if (!response.ok) throw new Error(`History request returned ${response.status}`);
     const data = await response.json();
@@ -538,6 +634,7 @@
     peerSection(data.peers, data.peerPrices, data.peerBos);
     periodSection("credit", data.financial, { default: { title: "Liquidity and debt", series: [["liquid", "Cash and short-term investments"], ["debt", "Debt"], ["equity", "Shareholders’ equity"]] } });
     otherSections(data);
+    await competitors;
     el("print-open").disabled = false;
     el("peer-pdf").disabled = false;
   }

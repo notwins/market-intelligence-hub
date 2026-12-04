@@ -33,10 +33,14 @@
   function capture(section, includeTables) {
     const heading = section.querySelector("h2");
     const blocks = [];
+    const compact = section.id === "competitors";
+    let competitorGroups = 0;
     function visit(element) {
       if (element.hidden || element === heading || element.matches(".amzn-controls,.amzn-kicker,.amzn-actions,form,button,summary,[data-amzn-pdf-hide]")) return;
+      if (compact && element.matches(".amzn-heading")) return;
       if (!includeTables && element.matches("details,.amzn-filings")) return;
       if (!includeTables && element.matches(".amzn-events") && !element.querySelector("#amzn-event-detail").textContent) return;
+      if (element.matches(".amzn-competitor-group") && competitorGroups++ > 0) blocks.push({ kind: "page" });
       if (element.matches(".amzn-chart")) {
         const output = window.NvidiaCharts.printChart(element, { width: 740, height: 280 });
         if (output) blocks.push({
@@ -84,7 +88,7 @@
       for (const child of element.children) visit(child);
     }
     visit(section);
-    return { title: text(heading), blocks };
+    return { title: text(heading), blocks, compact };
   }
 
   function render(pdf, sections) {
@@ -122,17 +126,22 @@
       }
       y += 2;
     }
-    function table(rows) {
+    function table(rows, compact) {
       const n = rows[0].length;
-      const weights = n <= 3 ? [1.25, ...Array(n - 1).fill(1)] : [1.4, ...Array(n - 1).fill(1)];
+      let weights = [n <= 3 ? 1.25 : 1.4, ...Array(n - 1).fill(1)];
+      if (compact && rows[0][1].label === "Listing") weights = [16, 25, 59];
+      if (compact && rows[0][1].label === "Reported business line") {
+        weights = n === 7 ? [17, 23, 12, 10, 12, 11, 15] : [17, 28, 13, 11, 14, 17];
+      }
       const total = weights.reduce((sum, weight) => sum + weight, 0);
       const widths = weights.map(weight => width * weight / total);
-      const size = n > 6 ? 7.6 : 8.6;
+      const size = n > 6 ? 7.6 : compact ? 8.2 : 8.6;
       const step = size * .43;
+      const padding = compact ? 2.6 : 3.4;
       function layout(row, heading) {
         font(size, heading);
         const cells = row.map((cell, index) => ({ ...cell, lines: pdf.splitTextToSize(cell.label, widths[index] - 4) }));
-        return { cells, height: Math.max(1, ...cells.map(cell => cell.lines.length)) * step + 3.4 };
+        return { cells, height: Math.max(1, ...cells.map(cell => cell.lines.length)) * step + padding };
       }
       function line(row, heading, stripe) {
         pdf.setFillColor(heading ? soft : stripe ? "#f8f7f5" : "#ffffff");
@@ -141,7 +150,7 @@
         row.cells.forEach((cell, index) => {
           font(size, heading, cell.url ? amber : ink);
           cell.lines.forEach((label, offset) => {
-            const baseline = y + 2 + (offset + 1) * step - .7;
+            const baseline = y + padding / 2 + (offset + 1) * step - .4;
             if (cell.url) pdf.textWithLink(label, x + 2, baseline, { url: cell.url });
             else pdf.text(label, x + 2, baseline);
           });
@@ -222,13 +231,14 @@
       const start = pdf.getNumberOfPages();
       targets.push(start);
       pdf.outline.add(null, section.title, { pageNumber: start });
-      paragraph(section.title, { size: 21, bold: true });
+      if (!section.compact) paragraph(section.title, { size: 21, bold: true });
       for (const [index, block] of section.blocks.entries()) {
-        if (block.kind === "heading") {
+        if (block.kind === "page") page();
+        else if (block.kind === "heading") {
           need(section.blocks[index + 1]?.kind === "chart" ? width / 740 * 280 + 34 : 18);
           y += 2;
           paragraph(block.label, { size: 13, bold: true });
-        } else if (block.kind === "table") table(block.rows);
+        } else if (block.kind === "table") table(block.rows, section.compact);
         else if (block.kind === "chart") chart(block);
         else if (block.kind === "ranking") ranking(block.rows);
         else {
@@ -254,11 +264,12 @@
 
   async function download(selected, { includeTables }) {
     const sections = selected.map(section => capture(section, includeTables));
+    const competitorsOnly = selected.length === 1 && selected[0].id === "competitors";
     const JsPdf = await load();
     const pdf = new JsPdf({ orientation: "portrait", unit: "mm", format: "a4", compress: true, putOnlyUsedFonts: true });
     pdf.setProperties({ title: "Amazon History", subject: "Amazon financial history, comparisons and equity research", creator: "Market Intelligence Hub" });
     render(pdf, sections);
-    await pdf.save("Amazon History.pdf", { returnPromise: true });
+    await pdf.save(competitorsOnly ? "Amazon Competitor Comparison.pdf" : "Amazon History.pdf", { returnPromise: true });
   }
 
   window.AmazonHistoryPdf = { download };

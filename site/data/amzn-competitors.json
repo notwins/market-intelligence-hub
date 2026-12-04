@@ -1,0 +1,340 @@
+{
+  "schema": 1,
+  "groups": [
+    {
+      "id": "cloud",
+      "title": "Cloud and AI infrastructure",
+      "summary": "Compare AWS with cloud infrastructure providers and broader cloud businesses.",
+      "basis": "Google Cloud includes Workspace. Oracle is OCI only. Alibaba uses issuer-translated USD revenue and CNY growth. Microsoft discloses Azure growth in this release. The profit column uses operating income for the named business where it is disclosed.",
+      "rows": [
+        {
+          "symbol": "AMZN",
+          "name": "Amazon",
+          "listing": "Nasdaq common stock",
+          "line": "AWS segment",
+          "end": "2026-09-30",
+          "sales": 45984,
+          "priorUsd": 33006,
+          "growth": 39.3201,
+          "growthBasis": "USD",
+          "profit": 17773,
+          "reason": "Amazon’s cloud and AI infrastructure business.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+          "locator": "10-Q, Note 8"
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "Alphabet",
+          "listing": "Nasdaq Class A",
+          "line": "Google Cloud segment",
+          "end": "2026-09-30",
+          "sales": 30709,
+          "priorUsd": 15157,
+          "growth": 102.6061,
+          "growthBasis": "USD",
+          "profit": 11121,
+          "reason": "Google Cloud Platform and Workspace compete for enterprise IT workloads.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm",
+          "locator": "8-K exhibit, Segment Results"
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft",
+          "listing": "Nasdaq common stock",
+          "line": "Azure and other cloud services",
+          "end": "2026-09-30",
+          "sales": null,
+          "priorUsd": null,
+          "growth": 48,
+          "growthBasis": "Reported",
+          "profit": null,
+          "reason": "Azure competes with AWS for infrastructure, AI and enterprise workloads.",
+          "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436122/msft-ex99_1.htm",
+          "locator": "8-K exhibit, Business Highlights"
+        },
+        {
+          "symbol": "ORCL",
+          "name": "Oracle",
+          "listing": "NYSE common stock",
+          "line": "Cloud infrastructure (OCI)",
+          "end": "2026-08-31",
+          "sales": 7388,
+          "priorUsd": 3347,
+          "growth": 120.735,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "OCI competes for cloud infrastructure and AI capacity.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/orcl-20260831.htm",
+          "locator": "10-Q, Cloud and Software"
+        },
+        {
+          "symbol": "BABA",
+          "name": "Alibaba",
+          "listing": "NYSE ADS, eight ordinary shares",
+          "line": "AI Cloud and Compute Services",
+          "end": "2026-09-30",
+          "sales": 9094,
+          "priorUsd": null,
+          "growth": 52.7609,
+          "growthBasis": "CNY",
+          "profit": null,
+          "reason": "Alibaba competes for cloud and AI workloads, particularly in China.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm",
+          "locator": "6-K exhibit, Segment Results"
+        }
+      ]
+    },
+    {
+      "id": "retail",
+      "title": "Retail and fulfilment",
+      "summary": "Compare merchandise sales with two major store and distribution networks.",
+      "basis": "Amazon combines online and physical store sales. Walmart and Costco report consolidated net sales. Membership and seller-service fees sit outside these lines. Costco reports a 16-week quarter. The periods differ and the sales bars show scale without a duration adjustment.",
+      "rows": [
+        {
+          "symbol": "AMZN",
+          "name": "Amazon",
+          "listing": "Nasdaq common stock",
+          "line": "Online and physical stores combined",
+          "end": "2026-09-30",
+          "sales": 74180,
+          "priorUsd": 72985,
+          "growth": 1.6373,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "Amazon competes through selection, delivery and physical stores.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+          "locator": "10-Q, Note 8"
+        },
+        {
+          "symbol": "WMT",
+          "name": "Walmart",
+          "listing": "Nasdaq common stock",
+          "line": "Consolidated net sales",
+          "end": "2026-10-31",
+          "sales": 186757,
+          "priorUsd": 177769,
+          "growth": 5.056,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "Walmart combines stores, grocery, pickup and delivery.",
+          "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031.htm",
+          "locator": "10-Q, Statements of Income"
+        },
+        {
+          "symbol": "COST",
+          "name": "Costco",
+          "listing": "Nasdaq common stock",
+          "line": "Consolidated net sales · 16 weeks",
+          "end": "2026-08-30",
+          "sales": 93873,
+          "priorUsd": 84432,
+          "growth": 11.1818,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "Costco competes in grocery and general merchandise through its warehouse network.",
+          "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000084/costex9918-k92426.htm",
+          "locator": "8-K exhibit, Statements of Income"
+        }
+      ]
+    },
+    {
+      "id": "marketplaces",
+      "title": "Marketplaces and merchant services",
+      "summary": "Compare the ways platforms earn revenue from third-party commerce.",
+      "basis": "Each row measures a different way of monetising sellers. Amazon includes fulfilment fees, Shopify includes payments, eBay reports company-wide net revenues, and Alibaba includes merchant marketing and commissions. Revenue is separate from merchandise volume. Alibaba uses its reported USD translation and CNY growth.",
+      "rows": [
+        {
+          "symbol": "AMZN",
+          "name": "Amazon",
+          "listing": "Nasdaq common stock",
+          "line": "Third-party seller services",
+          "end": "2026-09-30",
+          "sales": 46492,
+          "priorUsd": 42486,
+          "growth": 9.429,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "Amazon earns fees from sellers and offers fulfilment services.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+          "locator": "10-Q, Note 8"
+        },
+        {
+          "symbol": "BABA",
+          "name": "Alibaba",
+          "listing": "NYSE ADS, eight ordinary shares",
+          "line": "China E-commerce customer management",
+          "end": "2026-09-30",
+          "sales": 11191,
+          "priorUsd": null,
+          "growth": -4.8469,
+          "growthBasis": "CNY",
+          "profit": null,
+          "reason": "Taobao and Tmall monetise merchants through marketing and other seller services.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm",
+          "locator": "6-K exhibit, Segment Results"
+        },
+        {
+          "symbol": "SHOP",
+          "name": "Shopify",
+          "listing": "Nasdaq Class A subordinate voting shares",
+          "line": "Merchant solutions",
+          "end": "2026-09-30",
+          "sales": 2906,
+          "priorUsd": 2145,
+          "growth": 35.4779,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "Shopify helps merchants sell directly and monetises payments and services.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000068/shop-20260930.htm",
+          "locator": "10-Q, Statements of Operations"
+        },
+        {
+          "symbol": "EBAY",
+          "name": "eBay",
+          "listing": "Nasdaq common stock",
+          "line": "Consolidated net revenues",
+          "end": "2026-09-30",
+          "sales": 3206,
+          "priorUsd": 2820,
+          "growth": 13.6879,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "eBay provides a marketplace comparison focused on third-party commerce.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1065088/000106508826000212/ebay-20260930.htm",
+          "locator": "10-Q, Results of Operations"
+        }
+      ]
+    },
+    {
+      "id": "ads",
+      "title": "Advertising",
+      "summary": "Compare Amazon’s retail media business with search, video and social advertising platforms.",
+      "basis": "The rows show reported advertising sales across different channels. Platform-wide operating profit has a broader scope than these advertising revenue lines.",
+      "rows": [
+        {
+          "symbol": "AMZN",
+          "name": "Amazon",
+          "listing": "Nasdaq common stock",
+          "line": "Advertising services",
+          "end": "2026-09-30",
+          "sales": 19637,
+          "priorUsd": 17703,
+          "growth": 10.9247,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "Amazon sells ads close to the shopping decision.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+          "locator": "10-Q, Note 8"
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "Alphabet",
+          "listing": "Nasdaq Class A",
+          "line": "Google advertising",
+          "end": "2026-09-30",
+          "sales": 82012,
+          "priorUsd": 74182,
+          "growth": 10.5551,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "Google competes for search, video and display budgets.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000080/googexhibit991q32026.htm",
+          "locator": "8-K exhibit, Segment Results"
+        },
+        {
+          "symbol": "META",
+          "name": "Meta",
+          "listing": "Nasdaq Class A",
+          "line": "Advertising revenue",
+          "end": "2026-09-30",
+          "sales": 63061,
+          "priorUsd": 50082,
+          "growth": 25.9155,
+          "growthBasis": "USD",
+          "profit": null,
+          "reason": "Meta competes for performance and brand advertising across its apps.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm",
+          "locator": "10-Q, MD&A Revenue"
+        }
+      ]
+    }
+  ],
+  "bos": {
+    "report": "2026-11-20",
+    "quoteDate": "2026-11-19",
+    "quotes": {
+      "AMZN": {
+        "rating": "Hold",
+        "price": 257.37,
+        "fair": 280,
+        "pe": 21.1,
+        "url": "https://productgroup.bankofsingapore.com/equities_research/2026-11-20_equity_coverage_universe.pdf#page=4",
+        "page": 4
+      },
+      "GOOGL": {
+        "rating": "Restricted",
+        "price": 272.66,
+        "fair": null,
+        "pe": 16.7,
+        "url": "https://productgroup.bankofsingapore.com/equities_research/2026-11-20_equity_coverage_universe.pdf#page=3",
+        "page": 3
+      },
+      "MSFT": {
+        "rating": "Hold",
+        "price": 498.3,
+        "fair": 600,
+        "pe": 23.1,
+        "url": "https://productgroup.bankofsingapore.com/equities_research/2026-11-20_equity_coverage_universe.pdf#page=12",
+        "page": 12
+      },
+      "ORCL": {
+        "rating": "Buy",
+        "price": 110.57,
+        "fair": 195,
+        "pe": 11.6,
+        "url": "https://productgroup.bankofsingapore.com/equities_research/2026-11-20_equity_coverage_universe.pdf#page=11",
+        "page": 11
+      },
+      "BABA": {
+        "rating": "Buy",
+        "price": 83.31,
+        "fair": 207,
+        "pe": 10.2,
+        "url": "https://productgroup.bankofsingapore.com/equities_research/2026-11-20_equity_coverage_universe.pdf#page=23",
+        "page": 23
+      },
+      "WMT": {
+        "rating": "Sell",
+        "price": 126.04,
+        "fair": 81,
+        "pe": 39.6,
+        "url": "https://productgroup.bankofsingapore.com/equities_research/2026-11-20_equity_coverage_universe.pdf#page=5",
+        "page": 5
+      },
+      "COST": {
+        "rating": "Sell",
+        "price": 1093.83,
+        "fair": 770,
+        "pe": 46.9,
+        "url": "https://productgroup.bankofsingapore.com/equities_research/2026-11-20_equity_coverage_universe.pdf#page=5",
+        "page": 5
+      },
+      "SHOP": {
+        "rating": "Hold",
+        "price": 131.97,
+        "fair": 145,
+        "pe": 54.2,
+        "url": "https://productgroup.bankofsingapore.com/equities_research/2026-11-20_equity_coverage_universe.pdf#page=12",
+        "page": 12
+      },
+      "META": {
+        "rating": "Buy",
+        "price": 596.22,
+        "fair": 850,
+        "pe": 16.1,
+        "url": "https://productgroup.bankofsingapore.com/equities_research/2026-11-20_equity_coverage_universe.pdf#page=3",
+        "page": 3
+      }
+    }
+  }
+}
