@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.menu-art1">
   <link rel="stylesheet" href="grouping-pivot.css?v=table-ui-242">
   <link rel="stylesheet" href="table-controls.css?v=20261121.layout1">
-  <link rel="stylesheet" href="bond-intel.css?v=1">
+  <link rel="stylesheet" href="bond-intel.css?v=20261204.archive">
   <script src="light-mode.js"></script>
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.bond-ipo"></script>
   <script defer src="bonds-beta-data.js?v=20261202.csv"></script>
   <script defer src="grouping-pivot.js?v=table-ui-243"></script>
   <script defer src="table-controls.js?v=20261121.layout1"></script>
-  <script defer src="bond-intel.js?v=2"></script>
+  <script defer src="bond-intel.js?v=20261204.archive"></script>
 </head>
 <body class="bond-ipo-page">
   <a class="skip" href="#main">Skip to bond issues</a>
@@ -45,14 +45,14 @@
       <div class="ipo-panel-head">
         <div>
           <h2 id="ipo-register-title">Issue register</h2>
-          <div class="ipo-buttons" role="group" aria-label="Issue register view">
+          <div class="ipo-buttons ipo-views" role="group" aria-label="Issue register view">
             <button type="button" data-ipo-view="public" aria-pressed="true">Latest issues</button>
             <button type="button" data-ipo-view="poems" aria-pressed="false">POEMS archive</button>
           </div>
         </div>
         <div class="ipo-buttons">
-          <button type="button" id="ipo-import">Open POEMS CSV</button>
-          <input id="ipo-file" type="file" accept=".csv,text/csv" hidden>
+          <button type="button" id="ipo-import">Add POEMS files</button>
+          <input id="ipo-file" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain,text/tab-separated-values" multiple hidden>
           <button type="button" id="ipo-forget" hidden>Forget POEMS archive</button>
         </div>
       </div>
@@ -68,12 +68,11 @@
         </div>
         <div class="ipo-fields">
           <label>Search issues<input id="ipo-search" type="search" placeholder="Issuer, bond or ISIN" autocomplete="off"></label>
-          <label>Currency<select id="ipo-currency"><option value="">USD and SGD</option><option>SGD</option><option>USD</option></select></label>
+          <label>Currency<select id="ipo-currency"><option value="">All currencies</option><option>SGD</option><option>USD</option></select></label>
           <label id="ipo-stage-label">Status<select id="ipo-stage"><option value="">All statuses</option><option>Announced</option><option>Priced</option><option>Issued</option><option>Reopening priced</option><option>Reopening issued</option><option>Withdrawn</option></select></label>
           <label>Group rows by<select id="ipo-group"><option value="region">Region</option><option value="currency">Currency</option><option value="issuer">Issuer</option><option value="">None</option></select></label>
           <label>Table size<select id="ipo-size"><option value="standard">Standard</option><option value="compact">Compact</option><option value="large">Large</option></select></label>
         </div>
-        <p class="ipo-meta">Use a column’s menu to sort, filter, change colour or move it. Drag a column edge or enter a width in its menu.</p>
         <p id="ipo-count" class="ipo-meta" role="status"></p>
       </div>
       <div id="ipo-pivot" hidden></div>
@@ -83,7 +82,8 @@
         <ul>
           <li>Latest issues shows selected deals backed by public announcements. An announced or priced bond may still be awaiting issue or settlement. A reopening adds to an existing series.</li>
           <li>Singapore and Rest of world follow the named issuer, including a financing subsidiary where applicable. Currency and listing exchange are separate.</li>
-          <li>The POEMS archive accepts the supplied CSV and remembers it in this browser. It includes the POEMS New &amp; Recent table and can also include individually listed POEMS factsheets. Listing dates are supplied for recent-table rows. The POEMS data date identifies the snapshot for any indicative ask price or yield.</li>
+          <li>Add a POEMS CSV or the tab-separated text copied from the POEMS table. Text imports add to the archive saved in this browser. A new CSV replaces the CSV portion of that archive.</li>
+          <li>Ask prices are per 100 of face value. The source date, when available, identifies the quote snapshot. Pasted tables without quote or listing dates display those dates as unavailable.</li>
         </ul>
       </details>
     </section>
