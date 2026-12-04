@@ -294,6 +294,7 @@
       format: formatter, active,
       onSelect: index => {
         select.value = years[index];
+        compareStatements();
         const rows = selection.map(item => ({
           ...item, period: item.periods[index], value: convert(metric(item.periods[index], key))
         })).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
@@ -302,6 +303,32 @@
             [name, listing, date(period?.end), formatter(value), filingLink(period?.url, period?.form ?? "—")]));
       }
     });
+  }
+
+  function compareStatements() {
+    const frequency = byId("ms-comparison-period").value;
+    const group = byId("ms-comparison-type").value;
+    const year = byId("ms-peer-year").value;
+    const cutoff = companyData.get("msft")?.quarterly.income[0]?.end;
+    const keys = {
+      income: ["revenue", "operating", "margin", "net"],
+      balance: ["assets", "liabilities", "equity"],
+      cash: ["cash", "capex", "fcf"]
+    }[group];
+    const basis = group === "cash" ? " USD billions. Free cash flow is operating cash flow less cash capex." : " USD billions, except percentages.";
+    byId("ms-comparison-status").textContent = (frequency === "quarterly"
+      ? (cutoff ? `Latest available quarter through ${date(cutoff)}. Fiscal period ends can differ.` : "Loading quarterly filings…")
+      : (year ? `FY${year} from the ranking above. Fiscal period ends can differ.` : "Loading annual filings…")) + basis;
+    const rows = Object.entries(issuers).map(([symbol, [name, listing]]) => {
+      const periods = companyData.get(symbol)?.[frequency]?.[group] ?? [];
+      const period = periods.find(item => frequency === "annual" ? year && item.label.endsWith(year) : cutoff && item.end <= cutoff);
+      return [name, listing, date(period?.end), ...keys.map(key => {
+        const value = metric(period, key);
+        return key === "margin" ? pct(value) : billions(billion(value));
+      }), filingLink(period?.url, period?.form ?? "—")];
+    });
+    byId("ms-comparison-table").innerHTML = table("Peer statement comparison",
+      ["Issuer", "Listing", "Period end", ...keys.map(key => metrics[key][0]), "Filing"], rows);
   }
 
   function credit() {
@@ -510,6 +537,8 @@
     byId("ms-market-chart").querySelector("canvas")?.focus();
   });
   byId("ms-peer-metric").addEventListener("change", peers);
+  for (const id of ["ms-comparison-period", "ms-comparison-type"]) byId(id).addEventListener("change", compareStatements);
+  compareStatements();
   byId("ms-peer-year").addEventListener("change", event => {
     const select = event.currentTarget;
     NvidiaCharts.select(byId("ms-peer-chart"), select.options.length - select.selectedIndex - 1);
