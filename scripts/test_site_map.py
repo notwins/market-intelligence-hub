@@ -38,7 +38,8 @@ class SiteMapTests(unittest.TestCase):
         self.assertIn('tools/gld-accumulator-beta.html', current)
         self.assertIn('tools/gld-accumulator-beta3.html', current)
         self.assertIn('tools/pdf-merge/', current)
-        self.assertEqual(len(current), 103)
+        self.assertIn('automation-dashboard.html', current)
+        self.assertEqual(len(current), 104)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):
