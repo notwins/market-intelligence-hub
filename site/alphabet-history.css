@@ -141,6 +141,9 @@
   .ah-controls label { max-width: 100%; }
   .ah-table-scroll :is(th,td) { padding-inline: 7px; }
 }
+.ah-pair { margin-top: 24px; }
+.ah-pair > .ah-button { margin-top: 8px; }
+#ah-pdf-status:empty { display: none; }
 @media print {
   .alphabet-history-page { background: white; }
   .alphabet-history-page .ah-print-excluded { display: none !important; }

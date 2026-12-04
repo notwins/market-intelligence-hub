@@ -239,15 +239,50 @@
     return `${day.getUTCFullYear()} Q${Math.floor(day.getUTCMonth() / 3) + 1}`;
   }
   function quarterDate(label) {
+    if (label.length === 4) return label + '-12-31';
     return label.slice(0, 4) + ['-03-31','-06-30','-09-30','-12-31'][Number(label.at(-1)) - 1];
+  }
+  function peerPeriod(end) {
+    return $('peer-period').value === 'annual' ? end.slice(0, 4) : quarter(end);
+  }
+  function setPeerPeriods() {
+    const mode = $('peer-period').value;
+    peerPeriods = [...new Set(Object.values(peers).flatMap(peer => (peer[mode]?.income || []).map(point => peerPeriod(point.end))))].sort();
+    const latestAlphabet = peers.googl?.[mode]?.income?.[0]?.end;
+    setOptions($('peer-date'), peerPeriods.slice().reverse().map(period => [period, period]), latestAlphabet ? peerPeriod(latestAlphabet) : peerPeriods.at(-1));
+    updatePeers();
   }
   function peerData(id, metric, period) {
     const kind = ['ocf', 'capex', 'fcf'].includes(metric) ? 'cash' : metric === 'assets' ? 'balance' : 'income';
     const end = Date.parse(quarterDate(period));
-    const row = peers[id]?.quarterly[kind].filter(point => quarter(point.end) === period)
+    const row = peers[id]?.[$('peer-period').value]?.[kind]?.filter(point => peerPeriod(point.end) === period)
       .sort((a, b) => Math.abs(Date.parse(a.end) - end) - Math.abs(Date.parse(b.end) - end))[0];
     const value = metricValue(metric, row);
     return { row, value: metric === 'margin' ? value : asBillions(value) };
+  }
+  function updatePair(period = $('peer-date').value) {
+    const id = $('pair-peer').value;
+    if (!id || !period) return [];
+    const name = companies[id][0];
+    $('pair-heading').textContent = name;
+    $('pair-note').textContent = `${period} · ${$('peer-period').value === 'annual' ? 'Fiscal years ending in the same calendar year' : 'Standalone quarters grouped around calendar quarter-end'}. Financial values are in USD billions. Operating margin gaps are in percentage points.`;
+    const rows = ['revenue', 'op', 'margin', 'net', 'assets', 'ocf', 'capex', 'fcf'].map(metric => {
+      const a = peerData('googl', metric, period), b = peerData(id, metric, period);
+      const gap = finite(a.value) && finite(b.value) ? a.value - b.value : null;
+      return { metric, a, b, gap };
+    });
+    $('pair-rows').innerHTML = rows.map(({metric, a, b, gap}) => {
+      const format = metric === 'margin' ? percent : dollars;
+      const cell = ({row, value}) => `${format(value)}<small>${date(row?.end)}</small>`;
+      return `<tr><th scope="row">${metrics[metric][0]}</th><td>${cell(a)}</td><td>${cell(b)}</td><td>${metric === 'margin' && finite(gap) ? number(gap, 2) + ' pp' : format(gap)}</td></tr>`;
+    }).join('');
+    const rankedSources = new Map();
+    for (const { a, b } of rows) {
+      if (a.row?.url) rankedSources.set(a.row.url, `Alphabet · ${a.row.form} · ${date(a.row.end)}`);
+      if (b.row?.url) rankedSources.set(b.row.url, `${name} · ${b.row.form} · ${date(b.row.end)}`);
+    }
+    $('pair-sources').innerHTML = [...rankedSources].map(([url, label]) => link(url, label)).join(' · ');
+    return rows;
   }
   function updatePeers() {
     if (!peerPeriods.length) return;
@@ -262,6 +297,7 @@
       onSelect(index) {
         const period = peerPeriods[index];
         $('peer-date').value = period;
+        updatePair(period);
         $('peer-rows').innerHTML = selection.map(id => ({ id, ...peerData(id, metric, period) }))
           .sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity))
           .map(({ id, row, value }) => {
@@ -302,6 +338,10 @@
     const { records, reportDate, sourceUrl } = data.latestBos;
     $('bos-latest').innerHTML = `<div><dt>BOS coverage · ${date(reportDate)}</dt><dd>${link(sourceUrl + '#page=3', 'Original Equity Coverage Universe PDF · p. 3')}</dd></div>` +
       Object.entries(records).map(([symbol, record]) => `<div><dt>${symbol} · priced ${date(record.priceAsOf)}</dt><dd>${esc(record.rating)} · ${usd(record.fairValueOrTargetPrice)} reference value · ${multiple(record.pe)} forward P/E</dd></div>`).join('');
+    $('bos-pair-rows').innerHTML = Object.entries(records).map(([symbol, r]) => {
+      const upside = r.price > 0 && finite(r.fairValueOrTargetPrice) ? 100 * (r.fairValueOrTargetPrice / r.price - 1) : null;
+      return `<tr><th scope="row">${esc(symbol)} · ${secureClass(symbol)}</th><td>${date(r.priceAsOf)}</td><td>${usd(r.price)}</td><td>${multiple(r.pe)}</td><td>${multiple(r.pb)}</td><td>${percent(r.dividendYieldPct)}</td><td>${usd(r.fairValueOrTargetPrice)}</td><td>${move(upside)}</td></tr>`;
+    }).join('');
   }
 
   function setupTour() {
@@ -353,6 +393,16 @@
     if (eventRows.length) download(`Alphabet-${$('stock').value}-events.csv`, [['Event date', 'Event', 'Source', 'Next closing session %', 'Five closing sessions %', 'Event close USD', 'Next close date', 'Next close USD', 'Fifth close date', 'Fifth close USD'], ...eventRows]);
   });
   ['peer-metric', 'peer-date', 'peer-list'].forEach(id => $(id).addEventListener('change', updatePeers));
+  $('peer-period').addEventListener('change', setPeerPeriods);
+  $('pair-peer').addEventListener('change', () => updatePair());
+  $('pair-csv').addEventListener('click', () => {
+    const rows = updatePair();
+    const name = $('pair-peer').value.toUpperCase(), period = $('peer-date').value;
+    if (rows.length) download(`Alphabet-vs-${name}-${period.replace(' ', '-')}.csv`, [
+      ['Metric', 'Unit', 'Alphabet', 'Alphabet period end', 'Alphabet source', name, 'Peer period end', 'Peer source', 'Alphabet minus peer'],
+      ...rows.map(({metric, a, b, gap}) => [metrics[metric][0], metric === 'margin' ? '% / pp difference' : 'USD billions', a.value, a.row?.end, a.row?.url, b.value, b.row?.end, b.row?.url, gap]),
+    ]);
+  });
   ['val-stock', 'val-basis'].forEach(id => $(id).addEventListener('change', updateValuation));
   ['val-price', 'val-custom'].forEach(id => $(id).addEventListener('input', updateValuation));
   $('val-reset').addEventListener('click', () => { if (data) $('val-price').value = data.market[$('val-stock').value].close[1].toFixed(2); updateValuation(); });
@@ -370,16 +420,32 @@
   });
   const printSubmit = $('print-form').querySelector('[type="submit"]');
   $('print-options').addEventListener('change', () => { printSubmit.disabled = !printOptions.some(input => input.checked); });
-  $('print').addEventListener('click', () => printDialog.showModal());
+  $('print').addEventListener('click', () => { $('pdf-status').textContent = ''; printDialog.showModal(); });
   $('print-cancel').addEventListener('click', () => printDialog.close());
-  $('print-form').addEventListener('submit', event => {
-    event.preventDefault();
+  $('print-browser').addEventListener('click', () => {
+    if (!printOptions.some(input => input.checked)) return;
     for (const input of printOptions) {
       document.getElementById(input.value).classList.toggle('ah-print-excluded', !input.checked);
     }
     document.querySelector('[data-print-section="overview"]').classList.toggle('ah-print-excluded', !printOptions[0].checked);
     printDialog.close();
     window.print();
+  });
+  $('print-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const chosen = printOptions.filter(input => input.checked).map(input => input.value);
+    if (!chosen.length || printSubmit.disabled) return;
+    printSubmit.disabled = true;
+    $('pdf-status').textContent = 'Preparing your PDF…';
+    try {
+      await window.AlphabetHistoryPdf.save(chosen);
+      printDialog.close();
+    } catch (error) {
+      console.error(error);
+      $('pdf-status').textContent = 'The download could not be generated. Use Print to save a PDF from your browser.';
+    } finally {
+      printSubmit.disabled = !printOptions.some(input => input.checked);
+    }
   });
   function selectSection() {
     const targets = jumpLinks.map(a => document.getElementById(a.hash.slice(1)));
@@ -414,8 +480,7 @@
       label.title = `${listing}. ${reason}.`;
       $('peer-list').append(label);
     });
-    peerPeriods = [...new Set(Object.values(peers).flatMap(peer => peer.quarterly.income.map(point => quarter(point.end))))].sort();
-    setOptions($('peer-date'), peerPeriods.slice().reverse().map(period => [period, period]), peerPeriods.at(-1));
-    updatePeers();
+    setOptions($('pair-peer'), entries.filter(([id]) => id !== 'googl' && peers[id]).map(([id, [name]]) => [id, name]), 'msft');
+    setPeerPeriods();
   });
 })();
