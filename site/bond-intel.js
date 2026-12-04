@@ -130,8 +130,8 @@
   }
 
   function archiveKey(row) {
-    const name = row.name.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
-    return JSON.stringify([name, row.currency, row.coupon_pct === '' ? '' : Number(row.coupon_pct), row.maturity]);
+    const identity = [row.issuer, row.name].map(value => value.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim());
+    return JSON.stringify([...identity, row.currency, row.coupon_pct === '' ? '' : Number(row.coupon_pct), row.maturity]);
   }
 
   function pastedDate(value) {
