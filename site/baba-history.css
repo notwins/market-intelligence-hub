@@ -132,3 +132,18 @@
   .baba-history-page :is(tr, figure, .nv-kpis, .baba-timeline, .baba-events, .baba-sim-results, .nv-chart, .nv-insights article, .nv-methods details) { break-inside: avoid-page; }
   .baba-history-page :is(#book-value, #financials, #market, #related-research, #price-simulator) { break-before: page; }
 }
+.baba-peer-context { margin-bottom: 22px; }
+.baba-peer-panel .baba-links { margin: 12px 0; }
+.baba-peer-panel .nv-chart[hidden], .baba-controls label[hidden] { display: none; }
+.baba-peer-panel [aria-sort] { color: var(--nv-green); }
+.baba-pdf-dialog { width: min(450px, calc(100% - 32px)); border: 1px solid var(--nv-line); border-radius: 14px; padding: 22px; color: var(--nv-ink); background: var(--nv-white); }
+.baba-pdf-dialog::backdrop { background: #24182799; }
+.baba-pdf-dialog h2 { margin-top: 0; font-family: var(--nv-serif); }
+.baba-pdf-dialog fieldset { border: 1px solid var(--nv-line); border-radius: 8px; }
+.baba-pdf-dialog label { display: block; padding: 5px; }
+.baba-history-page .baba-pdf-dialog input { min-height: 0; accent-color: var(--nv-green); }
+.baba-pdf-actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media print {
+  .baba-history-page :is(.baba-pdf-inline, .baba-pdf-dialog) { display: none !important; }
+  .baba-history-page #comparisons { break-before: page; }
+}

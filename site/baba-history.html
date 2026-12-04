@@ -8,11 +8,12 @@
   <title>Alibaba Historical · Market Intel Shares</title>
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
   <link rel="stylesheet" href="nvda-history.css?v=20261201.scroll">
-  <link rel="stylesheet" href="baba-history.css?v=4">
+  <link rel="stylesheet" href="baba-history.css?v=20261204.peers">
   <link rel="stylesheet" href="legal-footer.css">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.baba"></script>
   <script defer src="nvda-history-charts.js?v=12"></script>
-  <script defer src="baba-history.js?v=2"></script>
+  <script defer src="baba-history.js?v=20261204.peers"></script>
+  <script defer src="baba-pdf.js?v=20261204"></script>
 </head>
 <body class="nvda-history-page baba-history-page" data-market="shares" data-edition="archive">
 <a class="nv-skip" href="#main">Skip to analysis</a>
@@ -24,7 +25,7 @@
         <div class="nv-brand"><img src="assets/company-logos/BABA.webp" width="44" height="44" alt=""><span>NYSE BABA · HKEX 9988</span></div>
         <h1>Alibaba<br><em>in history.</em></h1>
         <p>At the 1 December close, BABA traded at 1.22× reported book. What do shareholders own at that price, and what needs to improve for the stock to re-rate?</p>
-        <div class="nv-hero-links"><a class="nv-primary" href="#book-value">See what’s in book value</a><a href="#price-simulator">Try a price scenario</a><button type="button" id="baba-print">Print / Save PDF</button></div>
+        <div class="nv-hero-links"><a class="nv-primary" href="#book-value">See what’s in book value</a><a href="#price-simulator">Try a price scenario</a><button type="button" data-baba-pdf aria-haspopup="dialog">Download PDF</button><button type="button" id="baba-print">Print page</button></div>
       </div>
       <figure class="baba-hero-figure">
         <figcaption><strong>Price against book value</strong><span>USD per BABA ADS · 1 Dec 2026 close</span></figcaption>
@@ -40,7 +41,7 @@
   </div></header>
 
   <nav class="nv-jump" aria-label="Alibaba sections"><div class="nv-shell">
-    <a href="#overview" aria-current="location">Overview</a><a href="#book-value">Book value</a><a href="#financials">Financials</a><a href="#market">Market history</a><a href="#credit">Liquidity</a><a href="#related-research">BOS &amp; research</a><a href="#price-simulator">Price simulator</a><a href="#sources">Sources</a>
+    <a href="#overview" aria-current="location">Overview</a><a href="#book-value">Book value</a><a href="#financials">Financials</a><a href="#market">Market history</a><a href="#comparisons">Comparisons</a><a href="#credit">Liquidity</a><a href="#related-research">BOS &amp; research</a><a href="#price-simulator">Price simulator</a><a href="#sources">Sources</a>
   </div></nav>
 
   <section class="nv-section nv-shell nv-summary" id="quarter-summary" aria-labelledby="baba-summary-title">
@@ -131,6 +132,29 @@
     </details>
   </div></section>
 
+  <section class="nv-section nv-shell" id="comparisons">
+    <div class="nv-section-head"><div><p class="nv-label">Peer comparison</p><h2>Where Alibaba stands</h2></div><p>Compare how the three businesses earned and generated cash in the same calendar quarter, or compare what investors paid for book value and earnings in the same BOS edition.</p></div>
+    <div class="nv-insights baba-peer-context">
+      <article><h3>Alibaba</h3><p>Commerce and cloud anchor the comparison. BABA and 9988 are two listings of the same issuer.</p></article>
+      <article><h3>Tencent</h3><p>China internet and cloud exposure, with a larger contribution from games and digital services.</p></article>
+      <article><h3>Amazon</h3><p>Another commerce-and-cloud model. AWS and first-party retail give it a different mix of margins and capital needs.</p></article>
+    </div>
+    <div class="nv-panel baba-peer-panel">
+      <div class="baba-controls"><label>Compare<select id="baba-peer-mode"><option value="actual">Reported quarter</option><option value="bos">BOS market snapshot</option></select></label><label>Rank by<select id="baba-peer-metric"></select></label><label id="baba-peer-month-control" hidden>BOS edition<select id="baba-peer-month"></select></label></div>
+      <h3 id="baba-peer-title">Quarter ended 30 September 2026</h3><p class="nv-muted" id="baba-peer-basis" role="status"></p>
+      <div class="baba-table-wrap"><table class="baba-table" id="baba-peer-table"><thead></thead><tbody></tbody></table></div>
+      <div class="nv-chart" id="baba-peer-chart" hidden></div>
+      <p class="baba-fine" id="baba-peer-reading"></p>
+      <div class="baba-links">
+        <a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm">Alibaba results</a>
+        <a href="https://www.tencent.com/wp-content/uploads/2026/11/Tencent-Announces-2026-Third-Quarter-Results.pdf#page=5">Tencent results, pp. 1–5</a>
+        <a href="https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/">Amazon results</a>
+        <a href="bos-monthly.html">BOS equity archive</a>
+      </div>
+      <button type="button" class="baba-pdf-inline" data-baba-pdf aria-haspopup="dialog">Download PDF</button>
+    </div>
+  </section>
+
   <section class="nv-section nv-shell" id="credit">
     <div class="nv-section-head"><div><p class="nv-label">Capital allocation</p><h2>How much usable cash backs the book?</h2></div><p>Alibaba reported US$72.8bn of cash and other liquid investments and management cited US$32.9bn of net cash at 30 September 2026. Those measures include eligible treasury investments. The interim report put debt at 17.8% of total capital. <a href="https://data.alibabagroup.com/ecms-files/1508695866/87d58f6a-5e0e-4114-a706-92716642156a/EN%20Sep%202026%20Q%20-%20Alibaba%20Earnings%20Call.pdf#page=7">Earnings call</a></p></div>
     <div class="nv-insights">
@@ -192,6 +216,22 @@
       </details>
     </div>
   </section>
+  <dialog id="baba-pdf-dialog" class="baba-pdf-dialog" aria-labelledby="baba-pdf-title">
+    <form id="baba-pdf-form">
+      <h2 id="baba-pdf-title">Choose PDF sections</h2>
+      <p>Charts, the selected filing, peer view and price scenario reflect your current selections.</p>
+      <fieldset><legend>Sections</legend>
+        <label><input type="checkbox" name="section" value="book-value" checked> Book value and latest results</label>
+        <label><input type="checkbox" name="section" value="financials" checked> Financial history and selected filing</label>
+        <label><input type="checkbox" name="section" value="comparisons" checked> Selected peer comparison</label>
+        <label><input type="checkbox" name="section" value="market" checked> Price and valuation chart</label>
+        <label><input type="checkbox" name="section" value="related-research" checked> BOS and Morningstar research</label>
+        <label><input type="checkbox" name="section" value="price-simulator" checked> Selected price scenario</label>
+      </fieldset>
+      <p id="baba-pdf-status" role="status"></p>
+      <div class="baba-pdf-actions"><button type="button" id="baba-pdf-cancel">Cancel</button><button type="submit">Download PDF</button></div>
+    </form>
+  </dialog>
 </main>
 <footer class="nv-foot"><div class="nv-shell"><span>Market Intelligence Hub · Shares</span><div class="baba-links"><a href="v4.html#history/shares">Share history</a><a href="nvda-history.html">NVIDIA Historical</a></div></div></footer>
 <noscript><p class="nv-shell">JavaScript enables the charts, statement explorer and price simulator.</p></noscript>
