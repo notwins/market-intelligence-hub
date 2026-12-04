@@ -136,12 +136,13 @@
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
-<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=10">
-<script src="accumulator-beta-rollover-model.js?v=4" defer></script>
-<script src="accumulator-beta-strategies-model.js?v=2" defer></script>
+<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=11">
+<script src="accumulator-beta-rollover-model.js?v=5" defer></script>
+<script src="accumulator-beta-strategies-model.js?v=3" defer></script>
+<script src="accumulator-beta-investor.js?v=1" defer></script>
 <script src="accumulator-beta-price-trace.js?v=1" defer></script>
 <script src="accumulator-beta-rollover.js?v=6" defer></script>
-<script src="accumulator-beta-strategies.js?v=2" defer></script>
+<script src="accumulator-beta-strategies.js?v=3" defer></script>
 <script src="accumulator-beta-game-plan.js?v=9" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
@@ -649,6 +650,15 @@
     </div>
     <label class="gp-roll-check"><input type="checkbox" data-strategy-cents> <span>Show cents</span></label>
   </div>
+  <section class="gp-investor-section" aria-labelledby="gp-investor-funding">
+    <h3 id="gp-investor-funding">Can I fund this through a bad market?</h3>
+    <div class="gp-rollover-fields">
+      <label>Cash limit · USD<input type="number" min="1" max="100000000" step="0.01" placeholder="Enter your available cash" data-strategy-cap-limit></label>
+      <label>Put contracts per route<input type="number" min="1" max="10000" step="1" placeholder="Maximum affordable" data-strategy-put-contracts></label>
+    </div>
+    <p class="gp-meta">Your limit applies to every play. A blank limit uses the cash required for the largest modeled rollover path. The stress starts at $150, drops to $120 in month 1 and $90 in month 2, then stays there.</p>
+    <div data-investor-funding></div>
+  </section>
   <div class="gp-rollover-fields">
     <label>Steady rally<input type="text" data-strategy-code maxlength="14" value="AAAAAAAAAAAAAA" spellcheck="false" autocapitalize="characters"></label>
     <label>Rally with pauses<input type="text" data-strategy-code maxlength="14" value="AAAAABAAAB" spellcheck="false" autocapitalize="characters"></label>
@@ -687,8 +697,40 @@
   </details>
   <p class="gp-roll-error" data-strategy-error role="alert" hidden></p>
   <div data-strategy-results>
-    <h3>Monthly comparison</h3>
+    <h3>Why did the selected path win or lose?</h3>
     <div class="gp-shortcuts gp-strategy-tabs" data-strategy-tabs role="group" aria-label="Select scenario"></div>
+    <label class="gp-investor-control">Selected checkpoint <select data-strategy-month aria-label="Select checkpoint for strategy details"></select></label>
+    <div data-investor-explanation aria-live="polite"></div>
+    <details class="gp-investor-section" open>
+      <summary>Accumulator trade ledger</summary>
+      <label class="gp-investor-control">Accumulator route
+        <select data-investor-route><option value="all">All four routes</option><option value="0">105% KO</option><option value="1">110% KO</option><option value="2">115% KO</option><option value="3">120% KO</option></select>
+      </label>
+      <div data-investor-ledger></div>
+    </details>
+    <details class="gp-investor-section" open>
+      <summary>Same end price, different paths</summary>
+      <div data-investor-paths></div>
+    </details>
+    <details class="gp-investor-section" open>
+      <summary>Hold shares, sell calls or use a Decu</summary>
+      <div class="gp-rollover-fields">
+        <label>Price path<select data-investor-exit-path><option value="selected">Selected scenario</option><option value="stress">Funding stress</option></select></label>
+        <label>Settled shares from
+          <select data-investor-shares-source><option value="accu">105% Accu · first eligible settlement</option><option value="7">105% put assignment</option><option value="8">110% put assignment</option><option value="9">120% put assignment</option><option value="manual">Enter settled shares</option></select>
+        </label>
+        <label data-investor-manual hidden>Shares at start<input type="number" data-investor-shares min="1" max="10000000" step="1" value="1000"></label>
+        <label data-investor-manual hidden>Starting checkpoint<input type="number" data-investor-start min="0" max="14" step="1" value="3"></label>
+        <label>Common sell strike · USD<input type="number" data-investor-strike min="0.01" max="1000000" step="0.01" placeholder="Use modeled strike"></label>
+      </div>
+      <div data-investor-exits></div>
+    </details>
+    <details class="gp-investor-section" open>
+      <summary>Do short puts still lead at lower premiums?</summary>
+      <label class="gp-investor-control">Lower flat IV · %<input type="number" data-investor-low-iv min="1" max="300" step="0.1" value="35"></label>
+      <div data-investor-volatility></div>
+    </details>
+    <h3>Monthly comparison</h3>
     <div class="gp-strategy-table-controls">
       <p class="gp-meta">Each column shows gross P&amp;L and return on the same starting cash. Scroll across for more strategies.</p>
       <label for="gp-strategy-view">Show strategies</label>
@@ -696,7 +738,6 @@
     </div>
     <div data-strategy-timeline></div>
     <div class="gp-strategy-checkpoint">
-      <label>Checkpoint details <select data-strategy-month aria-label="Select checkpoint for strategy details"></select></label>
       <div data-strategy-checkpoint></div>
     </div>
     <h3>First short put premiums</h3>
@@ -707,7 +748,7 @@
     <details class="gp-strategy-assumptions">
       <summary>Funding, settlement and risks</summary>
       <ul>
-        <li>Starting cash is the highest modeled cumulative funding needed by any of the four rollover benchmarks across the entered paths, before E purchases. It is deposited at the start for every play. Accus can reopen after a final-checkpoint KO. Each new note requires the full per-note funding target or its rounded subscription payment, whichever is higher. A trade is skipped when that amount is unavailable.</li>
+        <li>Every play starts with your cash limit. A blank limit uses the highest modeled cumulative funding needed by the four rollover benchmarks across the entered paths, before E purchases. Accus can reopen after a final-checkpoint KO. Each new note requires the full per-note funding target or its rounded subscription payment, whichever is higher. A trade is skipped when that amount is unavailable.</li>
         <li>Outright buys whole shares at entry. DCA uses equal cash allotments at each month-end, carries rounding balances, and spends available cash on the last installment. E can bring spending forward. Proceeds from the matched Decu and call overlays stay in cash outside Accu funding and E purchases.</li>
         <li>Each Decu starts on the first KO or maturity that leaves eligible settled shares worth at least US$160,000. The covered call uses the same 105% Accu inventory and sell strike, starting at that route’s first eligible settlement. The Decu sells scheduled shares until its downside KO or maturity, subject to the guarantee. The call uses whole 100-share lots and can sell the covered block at one expiry. Excess shares stay invested.</li>
         <li>Options settle at the modeled close. The model assumes full assignment below the put strike or above the call strike at expiry. Real American-style options can be assigned early or in part. An open matched call is marked to its modeled close cost. Callable-note balances are carried at face value and future note obligations have no separate market value in this comparison.</li>
