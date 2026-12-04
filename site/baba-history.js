@@ -212,6 +212,108 @@
     render();
   }
 
+  function initPeers(bos) {
+    const mode = byId("baba-peer-mode");
+    const metric = byId("baba-peer-metric");
+    const month = byId("baba-peer-month");
+    const graph = byId("baba-peer-chart");
+    const table = byId("baba-peer-table");
+    const peers = [
+      { name: "Alibaba", ticker: "9988 HK", currency: "CNY", sales: 271.519, prior: 247.795, operating: 29.116, cash: 15.690 },
+      { name: "Tencent", ticker: "700 HK", currency: "CNY", sales: 207.336, prior: 192.869, operating: 59.147, cash: 2.6 },
+      { name: "Amazon", ticker: "AMZN US", currency: "USD", sales: 201.944, prior: 180.169, operating: 28.076, cash: 42.422 },
+    ];
+    const actualColumns = [
+      ["growth", "Revenue growth", p => (p.sales / p.prior - 1) * 100, "%"],
+      ["margin", "Operating margin", p => p.operating / p.sales * 100, "%"],
+      ["cash", "Operating cash / revenue", p => p.cash / p.sales * 100, "%"],
+    ];
+    const archiveColumns = ["forward_pb", "forward_pe", "forward_roe_pct", "dividend_yield_pct"].map(key => {
+      const index = bos.metrics.findIndex(([id]) => id === key);
+      const [, label, unit] = bos.metrics[index];
+      return [key, label, (p, indexMonth) => p.history.get(indexMonth)?.[index + 1], unit];
+    });
+    for (const peer of peers) {
+      const series = bos.securities.find(row => row.ticker === peer.ticker);
+      peer.history = new Map(series.observations.map(row => [row[0], row]));
+    }
+    month.replaceChildren(...bos.months.map(([label, issued], index) => new Option(issued ? chart.date(issued) : label, index)).reverse());
+
+    function render() {
+      const forward = mode.value === "bos";
+      const columns = forward ? archiveColumns : actualColumns;
+      const indexMonth = Number(month.value);
+      const [label, issued, quote] = bos.months[indexMonth];
+      const [, metricName, value, unit] = columns.find(([key]) => key === metric.value);
+      const measured = peers.map(peer => ({ ...peer, score: value(peer, indexMonth) }));
+      const direction = ["forward_pb", "forward_pe"].includes(metric.value) ? 1 : -1;
+      const sorted = measured.sort((a, b) => Number.isFinite(a.score)
+        ? Number.isFinite(b.score) ? direction * (a.score - b.score) : -1
+        : Number.isFinite(b.score) ? 1 : 0);
+      const head = document.createElement("tr");
+      const names = ["Issuer", ...(forward ? [] : ["Revenue (local currency)"]), ...columns.map(([, name]) => name)];
+      for (const name of names) {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = name;
+        if (name === metricName) th.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+        head.append(th);
+      }
+      table.tHead.replaceChildren(head);
+      table.tBodies[0].replaceChildren(...sorted.map(peer => {
+        const row = document.createElement("tr");
+        row.classList.toggle("baba-total", peer.name === "Alibaba");
+        const title = document.createElement("th");
+        title.scope = "row";
+        title.textContent = peer.name + (forward ? " · " + peer.ticker : "");
+        row.append(title);
+        const cells = columns.map(([, , readValue, suffix]) => {
+          const result = readValue(peer, indexMonth);
+          return Number.isFinite(result) ? number(result, 2) + suffix : "—";
+        });
+        if (!forward) cells.unshift(peer.currency + " " + number(peer.sales, 1) + "bn");
+        for (const cell of cells) {
+          const td = document.createElement("td");
+          td.textContent = cell;
+          row.append(td);
+        }
+        return row;
+      }));
+      byId("baba-peer-title").textContent = forward ? "BOS edition · " + (issued ? chart.date(issued) : label) : "Quarter ended 30 September 2026";
+      byId("baba-peer-basis").textContent = forward
+        ? "Quote date " + chart.date(quote) + " · same-edition estimates · 36 monthly slots through the selected edition."
+        : "Issuer-reported figures · US GAAP for Alibaba and Amazon, IFRS for Tencent. Rankings use rates rather than comparing CNY and USD revenue amounts.";
+      byId("baba-peer-reading").textContent = forward
+        ? metricName + (direction === 1 ? " ranks low to high." : " ranks high to low.") + " A low multiple can reflect weaker expected returns on equity. BOS does not specify the exact forecast horizon."
+        : "Operating margin and operating cash / revenue use reported amounts. Tencent reports operating cash flow rounded to CNY 0.1bn. Operating cash flow precedes capital spending.";
+      graph.hidden = !forward;
+      if (forward) {
+        const start = Math.max(0, indexMonth - 35);
+        const dates = bos.months.slice(start, indexMonth + 1).map(([date]) => date);
+        chart.render(graph, {
+          title: metricName, dates, active: dates.length - 1,
+          series: peers.map((peer, i) => ({
+            label: peer.name, color: colors[i], values: dates.map((_, offset) => value(peer, start + offset) ?? null),
+          })),
+          axis: n => number(n, 1) + unit,
+          format: n => number(n) + unit,
+        });
+      }
+    }
+
+    function changeMode() {
+      const forward = mode.value === "bos";
+      byId("baba-peer-month-control").hidden = !forward;
+      metric.replaceChildren(...(forward ? archiveColumns : actualColumns).map(([key, name]) => new Option(name, key)));
+      render();
+    }
+
+    mode.addEventListener("change", changeMode);
+    metric.addEventListener("change", render);
+    month.addEventListener("change", render);
+    changeMode();
+  }
+
   function initNavigation() {
     const jump = document.querySelector(".nv-jump");
     const links = [...jump.querySelectorAll("a[href^='#']")];
@@ -251,8 +353,9 @@
         if (!details.has(section)) details.set(section, section.open);
         section.open = true;
       }
-      for (const id of ["baba-financial-chart", "baba-market-chart"]) {
+      for (const id of ["baba-financial-chart", "baba-market-chart", "baba-peer-chart"]) {
         const graph = byId(id);
+        if (graph.hidden) continue;
         graph.querySelector(".baba-print-chart")?.remove();
         const exportChart = chart.printChart(graph, { width: 640, height: 225 });
         if (exportChart) {
@@ -275,6 +378,6 @@
   read("data/historical-statements/baba.json").then(initFinancials)
     .catch(error => unavailable("baba-financial-chart", "The filing archive could not load. Use the source links below.", error));
   Promise.all([read("data/stocks-beta2-monthly-history.json"), read("data/baba-market-history.json")])
-    .then(([bos, prices]) => initMarket(bos, prices))
+    .then(([bos, prices]) => { initMarket(bos, prices); initPeers(bos); })
     .catch(error => unavailable("baba-market-chart", "The price archive could not load. Use the source links below.", error));
 })();
