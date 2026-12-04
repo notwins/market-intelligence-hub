@@ -33,9 +33,11 @@
   function capture(section, includeTables) {
     const heading = section.querySelector("h2");
     const blocks = [];
+    const compact = section.id === "competitors";
     let competitorGroups = 0;
     function visit(element) {
       if (element.hidden || element === heading || element.matches(".amzn-controls,.amzn-kicker,.amzn-actions,form,button,summary,[data-amzn-pdf-hide]")) return;
+      if (compact && element.matches(".amzn-heading")) return;
       if (!includeTables && element.matches("details,.amzn-filings")) return;
       if (!includeTables && element.matches(".amzn-events") && !element.querySelector("#amzn-event-detail").textContent) return;
       if (element.matches(".amzn-competitor-group") && competitorGroups++ > 0) blocks.push({ kind: "page" });
@@ -86,7 +88,7 @@
       for (const child of element.children) visit(child);
     }
     visit(section);
-    return { title: text(heading), blocks, compact: section.id === "competitors" };
+    return { title: text(heading), blocks, compact };
   }
 
   function render(pdf, sections) {
@@ -229,7 +231,7 @@
       const start = pdf.getNumberOfPages();
       targets.push(start);
       pdf.outline.add(null, section.title, { pageNumber: start });
-      paragraph(section.title, { size: 21, bold: true });
+      if (!section.compact) paragraph(section.title, { size: 21, bold: true });
       for (const [index, block] of section.blocks.entries()) {
         if (block.kind === "page") page();
         else if (block.kind === "heading") {
