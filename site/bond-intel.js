@@ -185,6 +185,18 @@
     const state = { view: 'public', region: '', public: [], poems: [], checks: null };
     const densityKey = 'mih:bond-ipo:size';
     let savedCsv = '', csvRows = [], imported = new Map();
+    const analysis = window.IpoBondAnalysis?.mount(get('analysis'));
+    let analysisRows = [], analysisArchive = false, analysisHasSource = false, pendingAnalysis;
+    function syncAnalysis() {
+      const excluded = new Set([...grid.querySelectorAll('tr[data-ipo-index].tc-filtered, tr[data-ipo-index][hidden]')]
+        .map(tr => Number(tr.dataset.ipoIndex)));
+      analysis?.update(analysisRows.filter((_, index) => !excluded.has(index)), analysisArchive, analysisHasSource);
+    }
+    if (analysis) new MutationObserver(records => {
+      if (!records.some(record => record.target.matches('tr[data-ipo-index]'))) return;
+      cancelAnimationFrame(pendingAnalysis);
+      pendingAnalysis = requestAnimationFrame(syncAnalysis);
+    }).observe(grid, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 
     function remember(key, value) {
       try {
@@ -283,6 +295,7 @@
       }
       const group = get('group').value;
       const groups = new Map();
+      const indices = new Map(rows.map((row, index) => [row, index]));
       for (const row of rows) {
         const key = group ? row[group] : '';
         if (!groups.has(key)) groups.set(key, []);
@@ -299,7 +312,11 @@
           th.colSpan = defs.length;
           tr.append(th);
         }
-        for (const row of matches) body.insertRow().append(...defs.map(col => cell(col, row)));
+        for (const row of matches) {
+          const tr = body.insertRow();
+          tr.dataset.ipoIndex = indices.get(row);
+          tr.append(...defs.map(col => cell(col, row)));
+        }
       }
       const scroll = element('div', null, 'ipo-scroll');
       scroll.tabIndex = 0;
@@ -346,6 +363,10 @@
       get('count').textContent = rows.length ? rows.length + ' of ' + source.length + ' issues' +
         (archive ? ' · † Minimum purchase in the bond currency.' : '') : 'No issues match these filters.';
       buildTable(rows, archive);
+      analysisRows = rows;
+      analysisArchive = archive;
+      analysisHasSource = !!source.length;
+      syncAnalysis();
       if (!source.length && !archive && state.checks) {
         grid.append(element('p', 'No verified issue records are available in the saved feeds.'));
       }
