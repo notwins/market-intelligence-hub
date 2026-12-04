@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore option premiums in three dimensions and find where estimated time decay steepens.">
+<title>Theta Surface · Market Intel</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="shell top-inner">
+    <a class="brand" href="./" aria-label="Theta Surface home"><span class="brand-icon" aria-hidden="true">Θ</span>Theta Surface</a>
+    <div class="top-actions">
+      <a class="button subtle" href="../options-lab/">Options Lab</a>
+      <a class="button subtle" href="../../v4.html#tools">Hub Tools</a>
+      <span class="status" id="source-badge">Simulated data</span>
+      <button type="button" class="button subtle" id="data-open">Data source</button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro" aria-labelledby="page-title">
+    <h1 id="page-title">Options Chain Explorer</h1>
+    <p>Map premiums across strikes and expiries. See where estimated time decay starts to steepen.</p>
+  </section>
+  <section class="toolbar" aria-label="Options chain controls">
+    <form id="ticker-form" class="ticker-form">
+      <label for="ticker">Ticker</label>
+      <div class="ticker-input"><input id="ticker" name="ticker" list="universe" autocomplete="off" maxlength="12" value="SPY" aria-label="Ticker symbol"><datalist id="universe"></datalist><button class="button primary" type="submit">Load chain</button></div>
+    </form>
+    <div class="watch">
+      <span class="label">Watchlist</span>
+      <div id="watchlist" class="watchlist"><button data-ticker="TLT">TLT</button><button data-ticker="SPY" aria-pressed="true">SPY</button><button data-ticker="QQQ">QQQ</button><button data-ticker="NVDA">NVDA</button></div>
+    </div>
+    <div class="toolbar-field universe"><label for="large-caps">Browse tickers</label><select id="large-caps"><option value="">Top 30 U.S. stocks</option></select></div>
+    <div class="toolbar-field side"><span class="label">Option type</span><div class="segments" id="side" aria-label="Option type"><button data-value="call" aria-pressed="true">Calls</button><button data-value="put" aria-pressed="false">Puts</button></div></div>
+  </section>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <div class="quote-strip">
+    <div class="quote-identity"><strong id="quote-symbol">SPY</strong><span id="quote-name">SPDR S&amp;P 500 ETF Trust</span></div>
+    <div class="strip-value"><span class="label">Share price</span><strong id="spot">—</strong></div>
+    <div class="strip-value"><span class="label">Expiries loaded</span><strong id="expiry-count">—</strong></div>
+    <div class="strip-right" id="chain-time"></div>
+  </div>
+  <div class="chart-grid">
+    <section class="panel surface" aria-labelledby="surface-heading">
+      <div class="panel-head">
+        <div><h2 id="surface-heading">Premium surface</h2><p>Strike × days to expiry</p></div>
+        <div class="surface-actions"><label class="sr-only" for="quote-field">Surface premium</label><select id="quote-field"><option value="mid">Mid premium</option><option value="bid">Bid premium</option><option value="ask">Ask premium</option></select><button class="button icon-button" id="reset-view" title="Reset view" aria-label="Reset surface view">↺</button></div>
+      </div>
+      <div id="surface-plot" class="surface-plot"><canvas id="surface-canvas" role="img" aria-label="Interactive three-dimensional options premium surface. Exact values and contract selection are available in the option chain table."></canvas><div class="plot-tip" id="surface-tip" hidden></div></div>
+      <div class="surface-foot"><span>Drag to rotate · Scroll to zoom · Click to select</span><span class="premium-legend"><span>Low</span><i aria-hidden="true"></i><span>High premium</span></span></div>
+    </section>
+    <section class="panel decay" aria-labelledby="decay-heading">
+      <div class="panel-head"><div><h2 id="decay-heading">Theta decay</h2><p>Estimated premium lost in one calendar day</p></div><button class="button icon-button" type="button" id="method-open" aria-label="How theta and steepening are calculated" title="How it works">?</button></div>
+      <div class="decay-controls">
+        <div class="segments compare" id="comparison" aria-label="Compare theta"><button data-value="strikes" aria-pressed="true">Across strikes</button><button data-value="expiries" aria-pressed="false">Across expiries</button></div>
+        <div class="decay-fields">
+          <label><span id="slice-label">Expiry</span><select id="slice"></select></label>
+          <label><span>Decay units</span><select id="units"><option value="dollars">$/share/day</option><option value="percent">% of midpoint/day</option></select></label>
+        </div>
+      </div>
+      <div class="bars-wrap"><div id="decay-chart" class="bars" role="group" aria-label="Estimated daily theta loss"></div></div>
+      <div class="zone" aria-live="polite">
+        <div class="zone-icon" aria-hidden="true">⌁</div><div><div class="zone-title">Steepening zone</div><strong id="zone-value">—</strong><p id="zone-description"></p></div>
+      </div>
+    </section>
+  </div>
+  <section class="panel chain" aria-labelledby="chain-heading">
+    <div class="panel-head"><div><h2 id="chain-heading">Option chain</h2><p id="chain-caption">Premium and theta per share</p></div><label class="chain-filter"><span>Expiry</span><select id="chain-expiry"></select></label></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Strike</th><th scope="col">Bid</th><th scope="col">Ask</th><th scope="col">Mid</th><th scope="col">Spread</th><th scope="col">Implied vol.</th><th scope="col">Est. theta/day</th></tr></thead><tbody id="chain-body"></tbody></table></div>
+  </section>
+</main>
+<footer class="shell footer"><span>Theta is an estimate with share price and volatility held constant.</span><a href="https://stockanalysis.com/list/largest-us-companies/" target="_blank" rel="noopener">Market-cap list source</a></footer>
+<dialog id="data-dialog" aria-labelledby="data-title">
+  <div class="dialog-head"><h2 id="data-title">Data source</h2><button class="button icon-button" type="button" data-close aria-label="Close data sources">×</button></div>
+  <button type="button" class="source-option" id="use-demo"><strong>Simulated chain</strong><span>Explore representative prices, strikes and expiries.</span></button>
+  <div class="source-option"><strong>Import a chain CSV</strong><span>Use your own quote snapshot in the template format. The file stays in this tab.</span><label class="sr-only" for="csv-file">Chain CSV file</label><input type="file" id="csv-file" accept=".csv,text/csv"><button class="button subtle" type="button" id="csv-template">Download CSV template</button></div>
+  <p id="data-error" role="alert" hidden></p>
+</dialog>
+<dialog id="method-dialog" aria-labelledby="method-title">
+  <div class="dialog-head"><h2 id="method-title">How steepening is measured</h2><button class="button icon-button" type="button" data-close aria-label="Close methodology">×</button></div>
+  <p>Each bar estimates the premium lost over the next calendar day, or the time remaining for a same-day contract. The Black–Scholes model holds the underlying price and implied volatility fixed. When a CSV omits implied volatility, the model fits it from the bid/ask midpoint when possible. The model uses a 4% fixed rate and an indicative dividend yield, and treats the option as European.</p>
+  <p>Across strikes, the scan moves in toward the peak decay from each side. Across expiries, it moves from longer-dated to nearer-dated contracts. Each slope accounts for the gap between strikes or expiry dates. The highlighted area spans adjacent contracts at the first meaningful rise at least 60% as steep as the strongest rise in that direction.</p>
+  <p>Use the highlighted range to compare premium, spread and time decay side by side. A range describes this slice of the chain and its model assumptions.</p>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

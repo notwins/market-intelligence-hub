@@ -4,7 +4,7 @@ const {walk, protectedHtml} = require('./publication_policy.cjs');
 const root = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../site');
 const protectedPaths = protectedHtml(root);
 const marker = '<!-- MIH_LEGAL_FOOTER_V1 -->';
-const navigationVersion = '?v=20261203.companylogos';
+const navigationVersion = '?v=20261204.options';
 const dashboardVersion = '?v=20261130.gldbeta3';
 const navigationCSS = 'Primary Navigation - Type CSS - 16-Nov-16.06.css';
 const navigationJS = 'Primary Navigation - Type JS - 16-Nov-16.06.js';
@@ -62,7 +62,8 @@ for (const filename of walk(root).filter(p => p.toLowerCase().endsWith('.html'))
   content = content.replace(/((?:href|src)="[^"]*Primary(?:%20| )Navigation(?:%20| )-(?:%20| )Type(?:%20| )(?:CSS|JS)(?:%20| )-(?:%20| )16-Nov-16\.06\.(?:css|js))(?:\?[^"]*)?"/g, '$1' + navigationVersion + '"');
   content = content.replace(/(\bsrc="[^"]*\/?(?:research-feed|company-dashboard)\.js)(?:\?[^"]*)?"/g, '$1' + dashboardVersion + '"');
   // Standalone local tools operate without usage tracking.
-  const localTool = ['tools/cpf-life-ra.html', 'tools/pdf-merge/index.html', 'tools/decumulator-beta.html'].includes(relative);
+  const localTool = ['tools/cpf-life-ra.html', 'tools/pdf-merge/index.html', 'tools/decumulator-beta.html'].includes(relative)
+    || /^(?:tools\/options-lab|tools\/theta-surface)\//.test(relative);
   if (!privateTradeVault && !localTool && !content.includes('id="mih-usage"') && !/(?:-preview|-backup)\.html$/i.test(relative)) {
     const script = path.posix.relative(directory, 'hub-usage.js');
     content = content.replace(/<\/head\s*>/i, '<script id="mih-usage" defer src="' + script + '?v=3"></script></head>');
