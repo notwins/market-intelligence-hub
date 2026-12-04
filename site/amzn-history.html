@@ -7,11 +7,11 @@
   <title>Amazon Historical · Market Intel Shares</title>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
-  <link rel="stylesheet" href="amzn-history.css?v=4">
+  <link rel="stylesheet" href="amzn-history.css?v=5">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.amzn"></script>
   <script defer src="nvda-history-charts.js?v=20261202.shared"></script>
-  <script defer src="amzn-history-pdf.js?v=4"></script>
-  <script defer src="amzn-history.js?v=4"></script>
+  <script defer src="amzn-history-pdf.js?v=5"></script>
+  <script defer src="amzn-history.js?v=5"></script>
 </head>
 <body class="amzn-history-page">
   <a class="amzn-skip" href="#main">Skip to analysis</a>
@@ -27,6 +27,7 @@
             <div class="amzn-actions">
               <a class="amzn-primary" href="#financials">Explore financials</a>
               <a href="#peers">Compare companies</a>
+              <a href="#competitors">Compare competitors</a>
               <button type="button" id="amzn-tour-open">Guided tour</button>
               <button type="button" class="amzn-primary" id="amzn-print-open" aria-haspopup="dialog" aria-controls="amzn-print" disabled>Download Amazon PDF</button>
             </div>
@@ -39,7 +40,7 @@
     </header>
 
     <nav class="amzn-jump" aria-label="Amazon history sections"><div class="amzn-shell">
-      <a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#segments">Business segments</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#credit">Credit</a><a href="#simulator">Price simulator</a><a href="#research">BOS research</a><a href="#sources">Sources</a>
+      <a href="#overview" aria-current="location">Overview</a><a href="#financials">Financials</a><a href="#segments">Business segments</a><a href="#market">Market history</a><a href="#peers">Peers</a><a href="#competitors">Competitors</a><a href="#credit">Credit</a><a href="#simulator">Price simulator</a><a href="#research">BOS research</a><a href="#sources">Sources</a>
     </div></nav>
     <div class="amzn-shell amzn-status" id="amzn-status" role="status" hidden></div>
 
@@ -154,6 +155,17 @@
         <article><h3>Financial statements</h3><p>Open the filing index for annual, quarterly and institutional disclosures, including wider company coverage.</p><a href="filings.html">Open company filings</a></article>
       </div>
     </section>
+
+    <section class="amzn-band" id="competitors" aria-labelledby="amzn-competitor-heading"><div class="amzn-shell amzn-section">
+      <div class="amzn-heading"><div><p class="amzn-kicker">Business-level comparisons</p><h2 id="amzn-competitor-heading">Where Amazon competes</h2></div><p>Compare the business lines that compete with Amazon using recent filings. The BOS tables compare the corresponding listed companies using the same report date.</p></div>
+      <div class="amzn-panel amzn-controls amzn-competitor-controls">
+        <label>Competitor group<select id="amzn-competitor-group"></select></label>
+        <label>Rank by<select id="amzn-competitor-metric"><option value="sales">Reported sales</option><option value="growth">Year-over-year growth</option></select></label>
+        <button type="button" id="amzn-competitor-pdf" aria-haspopup="dialog" aria-controls="amzn-print" disabled>Download competitor PDF</button>
+        <p id="amzn-competitor-pdf-status" class="amzn-note" role="status" hidden></p>
+      </div>
+      <div id="amzn-competitor-groups"></div>
+    </div></section>
 
     <section class="amzn-band" id="credit" aria-labelledby="amzn-credit-heading"><div class="amzn-shell amzn-section">
       <div class="amzn-heading"><div><p class="amzn-kicker">Balance-sheet history</p><h2 id="amzn-credit-heading">Liquidity and leverage</h2></div><p>Compare cash and short-term investments with short- and long-term debt, excluding leases. The current ratio divides current assets by current liabilities. The ratings below apply to the dated sterling note issue.</p></div>
