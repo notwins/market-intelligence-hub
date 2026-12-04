@@ -43,7 +43,8 @@
             !Array.isArray(p.library?.peers?.rows) || !Array.isArray(p.library?.projections?.rows) ||
             !Number.isFinite(p.latestCoverage?.price)) throw new Error("Choose the TSMC research data JSON.");
         try {
-          activate({ ...base, ...Object.fromEntries(privateKeys.map(key => [key, p[key]])) });
+          const issues = Array.isArray(p.coverageIssues) ? p.coverageIssues.filter(r => typeof r?.edition === "string" && typeof r.priceDate === "string" && Number.isFinite(r.price)) : [];
+          activate({ ...base, ...Object.fromEntries(privateKeys.map(key => [key, p[key]])), coverageIssues: issues });
         } catch {
           activate(base);
           throw new Error("The research data could not be read.");
@@ -112,6 +113,7 @@
   }
 
   const chartSelections = new Map();
+  const chartSnapshots = new Map();
   let printing = false;
   function draw(id, readout, points, { name, units, format = number, selected, onSelect } = {}) {
     const mount = $(id);
@@ -125,6 +127,7 @@
     const bottom = height - 35;
     const observed = points.map((point, index) => ({ ...point, index })).filter(point => valid(point.value));
     if (!observed.length) {
+      chartSnapshots.delete(id);
       mount.replaceChildren();
       out.textContent = "No observations for this selection.";
       return;
@@ -142,6 +145,8 @@
     const y = value => bottom - (value - min) / (max - min) * (bottom - top);
     const selectionKey = [id, name, units].join("|");
     const active = observed.find(point => point.label === (selected ?? chartSelections.get(selectionKey))) ?? observed.at(-1);
+    const snapshot = {title:name + " · " + units, labels:points.map(p => p.label), series:[{label:name, color:"#862f48", values:points.map(p => p.value)}], active:active.index};
+    chartSnapshots.set(id, snapshot);
     let path = "";
     points.forEach(({ value }, i) => {
       if (valid(value)) path += `${i > 0 && valid(points[i - 1].value) ? "L" : "M"}${x(i).toFixed(1)},${y(value).toFixed(1)} `;
@@ -167,6 +172,7 @@
       const selectPoint = () => {
         show(point);
         chartSelections.set(selectionKey, point.label);
+        snapshot.active = index;
         mount.querySelector('[tabindex="0"]')?.setAttribute("tabindex", "-1");
         node.setAttribute("tabindex", "0");
         mount.querySelector(".marker.selected")?.classList.remove("selected");
@@ -212,8 +218,6 @@
     ["Diluted earnings", twdAmount(get(income, "Diluted EPS")), "Per common share · US$4.60 per ADR"],
   ]);
   function twdAmount(n) { return valid(n) ? "NT$" + number(n, 2) : "—"; }
-  bars("node-mix", [["2nm", 8], ["3nm", 33, true], ["5nm", 28], ["7nm", 10], ["Other nodes", 21]], pct);
-  bars("platform-mix", [["HPC", 68, true], ["Smartphone", 21], ["IoT", 4], ["Automotive", 4], ["Other", 3]], pct);
 
   const moneyFin = n => number(n, 2);
   const finMetrics = {
@@ -245,8 +249,29 @@
   const financialPeriods = Object.fromEntries(["annual", "quarterly"].map(key => [key, periods(filings[key])]));
   let statementRows = [];
   let statementMeta = [];
+  let lineSources = {};
 
+  let bridge;
+  function renderBridge(){
+    const rows = financialPeriods[$("fin-frequency").value];
+    const now = rows.find(p => p.end === $("fin-period").value);
+    const prevEnd = String(Number(now.end.slice(0,4)) - 1) + now.end.slice(4);
+    const prev = rows.find(p => p.end === prevEnd);
+    function measures(p){
+      if(!p) return Array(6).fill(null);
+      const rev = revenueOf(p.income);
+      const cashFlow = get(p.cash,"Operating cash flow"), spending=get(p.cash,"Capital expenditures");
+      return [get(p.income,"Gross profit"), get(p.income,"Operating income"), get(p.income,"Net income to parent"), cashFlow, spending, delta(cashFlow,spending)].map(n=>scale(div(n,rev),100));
+    }
+    const a=measures(prev), b=measures(now);
+    const labels=["Gross profit","Operating profit","Net income to parent","Operating cash flow","Cash capital spending","Free cash flow"];
+    bridge={previous:prev?.label??"Prior-year gap",current:now.label,rows:labels.map((k,i)=>[k,a[i],b[i],delta(b[i],a[i])]),url:now.income?.url,cashUrl:now.cash?.url};
+    $("bridge-rows").innerHTML=table(["Per NT$100 of revenue",bridge.previous,bridge.current,"Change"],bridge.rows.map(([k,a,b,d])=>[esc(k),twdAmount(a),twdAmount(b),esc(signed(d," NT$"))]),{numeric:[1,2,3]});
+    $("bridge-note").innerHTML="Profit measures and cash flows use different accounting bases. Free cash flow equals operating cash flow less cash capital spending. "+link(bridge.url,"Income statement")+" · "+link(bridge.cashUrl,"Cash flow statement");
+  }
   function renderStatement() {
+    renderBridge();
+    lineSources = {};
     const frequency = $("fin-frequency").value;
     const kind = $("statement-kind").value;
     const source = $("statement-source").value;
@@ -271,12 +296,15 @@
       const filingBasis = period?.basis || "Source gap";
       const page = selected.end === "2026-09-30" ? { income: "5–6", balance: "4", cash: "8–9" }[kind] : null;
       $("statement-note").innerHTML = `${esc(selected.label)} · ${esc(selected.end)} · ${esc(filingBasis)}${page ? " · pages " + page : ""}${period ? " · " + link(period.url, "Issuer filing") : ""}${local && original?.path ? " · " + link(original.path, "Local original") : ""}`;
+      lineSources=period?.rowSources||{};
+      const extra=(period?.sourceUrls||[]).filter(href=>href!==period.url);
+      if(extra.length)$("statement-note").innerHTML+=" · "+extra.map((href,i)=>link(href,"Supporting source "+(i+1)+(href.includes("#page=")?" · p. "+href.split("#page=")[1]:""))).join(" · ");
       statementMeta = ["TSMC", selected.label, selected.end, filingBasis + (page ? " (pages " + page + ")" : ""), period?.url];
     }
     const query = $("statement-search").value.trim().toLowerCase();
     statementRows = statementRows.filter(([section, line]) => `${section} ${line}`.toLowerCase().includes(query));
     $("statement-table").innerHTML = table(["Line item", "Value", "Basis"], statementRows.map(([, line, n, unit]) => [
-      esc(line), esc(number(n, 4)), esc(unit === "per share" ? "TWD per common share" : unit),
+      esc(line), esc(number(n, 4)), esc(unit === "per share" ? "TWD per common share" : unit)+(lineSources[line]?" · "+link(lineSources[line].url,"Original source for this row"):""),
     ]), { numeric: [1] });
   }
   function renderFinancial() {
@@ -313,7 +341,7 @@
       return '"' + (typeof raw === "string" && /^[=+@\-\t\r]/.test(cell) ? "'" + cell : cell).replaceAll('"', '""') + '"';
     };
     const rows = [["Group", "Line item", "Value", "Unit", "Publisher", "Period", "Period end", "Basis", "Source"],
-      ...statementRows.map(([group, line, value, unit]) => [group, line, value, unit === "per share" ? "TWD per common share" : unit, ...statementMeta])];
+      ...statementRows.map(([group, line, value, unit]) => [group, line, value, unit === "per share" ? "TWD per common share" : unit, ...statementMeta.slice(0,3),lineSources[line]?.basis||statementMeta[3],lineSources[line]?.url||statementMeta[4]])];
     const href = URL.createObjectURL(new Blob(["\ufeff", rows.map(row => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = href;
@@ -365,7 +393,7 @@
     const [name, units, format, column] = metrics[selected];
     let points;
     if (selected === "close") {
-      points = data.market[symbol].map(([label, value]) => ({ label, tick: label.slice(5), value, x: Date.parse(label), note: us ? "Hub daily close feed" : "Taiwan Stock Exchange" }));
+      points = data.market[symbol].map(([label, value]) => ({ label, tick: label.slice(5), value, x: Date.parse(label), note: us ? (label === data.market.tsm.at(-1)[0] ? "Nasdaq Historical" : "Hub daily close feed") : "Taiwan Stock Exchange" }));
     } else if (selected === "months" || selected === "dividends") {
       points = data.listingHistory[symbol][selected].map(([label, value]) => ({
         label, tick: label.slice(0, 7), value, x: Date.parse(label),
@@ -439,7 +467,8 @@
       const eligible = periods(company[frequency]).map(p => ({ ...p, distance: Math.abs(Date.parse(p.end) - target) / day }))
         .filter(p => p.distance <= limit).sort((a, b) => a.distance - b.distance || b.end.localeCompare(a.end));
       const source = eligible[0];
-      return { key, company, source, value: source ? derive(source) : null };
+      const groupedSpend = key === "nvda" && $("peer-metric").value === "capex";
+      return { key, company, source, value: source && !groupedSpend ? derive(source) : null };
     }).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
     bars("peer-bars", rows.map(row => [row.company.name, row.value, row.key === "tsm"]), format,
       Math.max(1, ...rows.filter(row => valid(row.value)).map(row => Math.abs(row.value))));
@@ -453,7 +482,7 @@
     data.foundries.map(company => {
       const f = company.financials;
       return [esc(company.name), esc(data.foundryListings[company.ticker]), esc(company.period), esc(company.currency), number(scale(f.sales, 0.001), 1),
-        pct(scale(div(f.operatingProfit, f.sales), 100)), pct(scale(div(f.capex, f.sales), 100)), link(company.source, "Filing")];
+        pct(scale(div(f.operatingProfit, f.sales), 100)), company.ticker === "GFS US" ? "—" : pct(scale(div(f.capex, f.sales), 100)), link(company.source, "Filing")];
     }), { numeric: [4, 5, 6], highlight: i => data.foundries[i].ticker === "TSM US" });
 
   const ocf = get(cash, "Operating cash flow");
@@ -483,6 +512,7 @@
       ["Hypothetical trailing P/E", active ? multiple(price / ttm) : "—", active ? pct((price / reference - 1) * 100) + " vs. reference price" : "Enter a positive USD price"],
     ]);
   }
+  $("sim-sensitivity").innerHTML=table(["Illustrative trailing P/E","Implied ADR price","Change vs. reference close"],[15,20,25,30,35].map(m=>[multiple(m),usd(m*ttm),signed((m*ttm/reference-1)*100,"%")]),{numeric:[0,1,2]});
   $("sim-note").innerHTML = `Earnings are the sum of four issuer-reported USD figures per ADR: US$3.14, US$3.49, US$4.31 and US$4.60. See ${link("https://investor.tsmc.com/english/quarterly-results/2025/q4", "Q4 2025")}, ${link("https://investor.tsmc.com/english/quarterly-results/2026/q1", "Q1 2026")}, ${link("https://investor.tsmc.com/english/quarterly-results/2026/q2", "Q2 2026")} and ${link("https://investor.tsmc.com/english/quarterly-results/2026/q3", "Q3 2026")}.`;
   $("sim-price").addEventListener("input", renderSimulator);
   $("sim-reference").addEventListener("click", () => { $("sim-price").value = reference.toFixed(2); renderSimulator(); });
@@ -518,7 +548,7 @@
   }
   $("research-open").innerHTML = link("https://notwins.github.io/market-intelligence-hub/research/tsm-2026-11-05/index.html", "Open Hub equity research")
     + (local && data.hubResearch?.path ? " · " + link(data.hubResearch.path, "Open local copy") : "");
-  $("market-method").textContent = "Recent TSM closes are from the Hub feed. NYSE month-end prices generally retain month labels from the Hub archive. Taiwan prices use actual trading dates from TWSE. Cash dividends follow TSMC’s distribution table by ex-date. Close prices exclude dividend reinvestment." +
+  $("market-method").textContent = "Recent TSM closes use the Hub feed through 2 December 2026 and Nasdaq Historical for 3 December. NYSE month-end prices generally retain month labels from the Hub archive. Taiwan prices use actual trading dates from TWSE. Cash dividends follow TSMC’s distribution table by ex-date. Close prices exclude dividend reinvestment." +
     (privateReady ? " BOS edition and quote dates can differ. Implied forward EPS is the quoted price divided by forward P/E. The forecast horizon is unspecified in the archive." : "");
   function renderArchive() {
     const query = $("filing-search").value.trim().toLowerCase();
@@ -531,7 +561,7 @@
   if (privateReady) {
     const exports = Object.values(data.morningstar.annual).concat(Object.values(data.morningstar.quarterly), valuation);
     const originals = local ? [...data.localFiles, ...exports, ...data.duplicates, ...data.records, data.hubResearch] : exports;
-    $("raw-sources").innerHTML = `<p>Company and provider exports retain their source definitions. ${esc(valuation.reconciledRevenue)} overlapping revenue values match at source precision. The two small FY2025 and Q4 2025 differences are shown below in TWD.</p>
+    $("raw-sources").innerHTML = `<p>Company and provider exports retain their source definitions. ${esc(valuation.reconciledRevenue)} overlapping revenue values match at source precision. The table shows all overlapping differences in whole TWD using the Taiwan consolidated filing figures.</p>
       ${table(["Period", "Company filing", "Morningstar", "Morningstar less company"], (valuation.revenueAudit || []).map(r => r.map(value => typeof value === "number" ? number(value) : esc(value))), { numeric: [1, 2, 3] })}
       <ul class="sources-list">${originals.map(row => `<li>${link(row.path, row.label)}${(row.urls || []).map(url => " · " + link(url, "Publisher")).join("")}</li>`).join("")}</ul>`;
   }
@@ -543,24 +573,48 @@
   }
   addEventListener("scroll", setCurrent, { passive: true, signal });
   setCurrent();
+  const comparisons=window.TsmcComparisons.start(data,signal);
   const printSections = [
-    ["latest", "Latest actuals and revenue mix"], ["financials", "Financial history and selected statement"], ["market", "Market history"],
-    ["timeline", "Timeline and selected market event"], ["peers", "Peer comparison"], ["credit", "Credit"],
-    ["simulator", "Price simulation"], ["research", "BOS and equity research"], ["sources", "Sources and methodology"],
+    ["latest","Earnings and revenue mix"], ["comparisons","Company pair and peer rankings"],
+    ["financials","Financial history and selected statement"], ["market","Indexed returns, valuation and selected listing"],
+    ["timeline","Foundry milestones"], ["peers","Historical peer comparison"], ["credit","Cash flow and liquidity"],
+    ["simulator","ADR price scenario"], ["sources","Sources and methodology"],
+    ...(privateReady ? [["research","Private BOS and Morningstar research"]] : []),
   ];
-  $("print-options").insertAdjacentHTML("beforeend", printSections.map(([id, label]) =>
-    `<label><input type="checkbox" value="${id}" ${["latest", "financials", "market", "peers", "credit"].includes(id) ? "checked" : ""}> ${esc(label)}</label>`).join(""));
-  document.querySelector("[data-print-open]").addEventListener("click", () => $("print-dialog").showModal(), { signal });
+  $("print-options").insertAdjacentHTML("beforeend", printSections.map(([id,label])=>
+    `<label><input type="checkbox" value="${id}" ${id==="research"?"":"checked"}> ${esc(label)}</label>`).join(""));
+  const openPdf=()=>{$("pdf-status").textContent="";$("print-dialog").showModal();};
+  document.querySelectorAll("[data-print-open]").forEach(button=>button.addEventListener("click",openPdf,{signal}));
+  const selectedSections=()=>[...$("print-options").querySelectorAll("input:checked")].map(i=>i.value);
+  function checkPdf(){
+    const ids=selectedSections();
+    const privateSelection=(ids.includes("financials") && $("statement-source").value === "morningstar") ||
+      (ids.includes("market") && !["months","close","dividends"].includes($("market-metric").value));
+    const msg=!ids.length?"Choose at least one section.":privateSelection && !ids.includes("research")?"Include private research to export the selected provider figures, or choose company filings and public market prices.":"";
+    $("pdf-status").textContent=msg;return !msg;
+  }
+  $("pdf-download").addEventListener("click",async()=>{
+    if(!checkPdf())return;
+    const button=$("pdf-download");button.disabled=true;$("pdf-status").textContent="Preparing your PDF…";
+    try{
+      const ids=selectedSections();
+      await window.TsmcHistoryPdf.save({ids,sections:printSections,data,comparisons,financialPeriods,bridge,statementRows,statementMeta,lineSources,chartSnapshots,closeDate,reference,ttm});
+      $("pdf-status").textContent="PDF ready. Your browser has received the download.";
+    }catch(err){console.error(err);$("pdf-status").textContent="The download could not be prepared. Try again or use Print page sections.";}
+    finally{button.disabled=false;}
+  },{signal});
   $("print-run").addEventListener("click", () => {
-    for (const input of $("print-options").querySelectorAll("input")) $(input.value).toggleAttribute("data-print-hidden", !input.checked);
+    if(!checkPdf())return;
+    const ids=selectedSections();
+    for(const section of document.querySelectorAll("main > section"))section.toggleAttribute("data-print-hidden",!ids.includes(section.id));
+    document.body.toggleAttribute("data-print-public",!ids.includes("research"));
     $("print-dialog").close();
-    printing = true;
-    drawAll();
-    window.print();
-  }, { signal });
+    printing=true;drawAll();window.print();
+  },{signal});
   addEventListener("afterprint", () => {
     printing = false;
-    printSections.forEach(([id]) => $(id).removeAttribute("data-print-hidden"));
+    document.body.removeAttribute("data-print-public");
+    document.querySelectorAll("[data-print-hidden]").forEach(el=>el.removeAttribute("data-print-hidden"));
     drawAll();
   }, { signal });
 
@@ -584,4 +638,6 @@
   }, { signal });
   }
   activate(base);
+  window.TsmcComparisons.tour();
+  if (location.hash === "#pdf") document.querySelector("[data-print-open]").click();
 })();

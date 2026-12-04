@@ -174,3 +174,73 @@ fieldset input { min-height: auto; accent-color: var(--wine); }
   .kpi:first-child { color: var(--ink); background: var(--white); border-color: var(--line); }
   .kpi strong { font-size: 17pt; }
 }
+
+.text-button { color:var(--wine); background:transparent; border-color:transparent; text-decoration:underline; text-underline-offset:.23em; }
+.mix-columns { margin-top:15px; gap:clamp(15px,3vw,36px); }
+.mix-columns h4 { margin:0 0 6px; font-size:1.02rem; }
+.mix-columns table, #bridge-rows table { width:100%; min-width:0; }
+.mix-columns :is(th,td):not(:first-child), #bridge-rows :is(th,td):not(:first-child) { text-align:right; font-variant-numeric:tabular-nums; }
+.mix-columns tbody th, #rank-table tbody th { font-weight:500; }
+.mix-columns tr:last-child, #bridge-rows tr:last-child { color:var(--wine); }
+.company-duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.company-ident { border-top:3px solid var(--wine); padding:14px 17px; background:#f6ebe9; border-radius:0 0 8px 8px; }
+.company-ident + .company-ident { background:#edf4f2; border-color:#2a6664; }
+.company-ident small, .pair-scores small, .return-values small { display:block; font-size:.88rem; color:var(--muted); }
+.company-ident h4 { font:500 clamp(1.45rem,2.8vw,2.2rem)/1.12 var(--serif); margin:3px 0 5px; }
+.company-ident p { font-size:.94rem; }
+.company-ident a { display:inline-block; margin-top:6px; }
+.pair-scores, .return-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr)); gap:12px; margin-top:17px; }
+.pair-scores > div, .return-values > div { border-top:1px solid var(--line); padding:11px 0 0; }
+.pair-scores p { font-size:1.25rem; font-variant-numeric:tabular-nums; }
+.pair-scores strong { color:var(--wine); } .pair-scores p span { color:#245c5a; }
+.comparison-finding { margin:9px 0 15px; color:var(--dark); font-weight:650; }
+.rank-row { display:grid; grid-template-columns:2ch minmax(90px,190px) minmax(40px,1fr) 7ch; align-items:center; gap:12px; padding:5px 8px; font-variant-numeric:tabular-nums; font-size:.95rem; }
+.rank-row.focus-company { background:var(--rose); border-radius:5px; font-weight:700; } .rank-row .rank-pos { color:var(--muted); text-align:right; }
+.rank-row i { height:11px; display:block; position:relative; background:#f0e9e7; border-radius:2px; }
+.rank-row i::before { content:""; position:absolute; left:var(--origin); top:-3px; bottom:-3px; width:1px; background:#ad9b97; }
+.rank-row i b { position:absolute; inset-block:0; background:#a68479; border-radius:2px; } .focus-company i b { background:var(--wine); }
+.rank-row strong { text-align:right; } .panel-actions { margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; }
+.line-switches { border:0; margin:12px 0 7px; padding:0; display:flex; flex-wrap:wrap; gap:6px 14px; }
+.line-switches legend { font-size:.86rem; color:var(--muted); margin-bottom:4px; }
+.line-switches label { display:flex; flex-direction:row; align-items:center; font-weight:600; color:var(--ink); }
+.line-switches input { accent-color:var(--series,var(--wine)); width:16px; height:16px; min-height:0; }
+.comparison-line svg { display:block; width:100%; }
+.comparison-line svg text { font:12px var(--sans); fill:var(--muted); }
+.comparison-line .guide { stroke:var(--line); } .comparison-line .cursor { stroke:#846e70; stroke-dasharray:3 4; }
+.return-values > div { border-color:var(--series); } .return-values strong { display:block; font:500 clamp(1.5rem,2.3vw,2rem) var(--serif); color:var(--series); }
+.return-values span { display:block; font-size:.88rem; color:var(--muted); }
+.range-field { display:flex; flex-direction:row; align-items:center; width:100%; margin-top:14px; gap:15px; }
+.range-field input { width:min(100%,500px); padding:0; min-height:24px; accent-color:var(--wine); }
+#overlay-charts { display:grid; gap:10px; } .mini-overlay > div:first-child { display:flex; justify-content:space-between; gap:10px; margin-block:8px 0; font-size:.96rem; }
+.mini-overlay > div:first-child span { color:var(--muted); font-variant-numeric:tabular-nums; }
+#return-panel + .panel, #overlay-panel + .panel { margin-top:14px; }
+#pdf-status { min-height:1.6em; font-size:.92rem; color:var(--wine); }
+#print-dialog { width:min(540px,calc(100% - 24px)); max-height:92dvh; overflow:auto; }
+#print-options { border:0; border-block:1px solid var(--line); padding:10px 0; }
+#print-options legend { padding-right:9px; font-weight:650; }
+#print-options label { padding:3px 0; font-size:.95rem; color:var(--ink); }
+.tour-card {position:fixed; right:20px; bottom:max(68px,env(safe-area-inset-bottom)); z-index:9999; width:min(350px,calc(100% - 28px)); padding:16px 18px; border:1px solid var(--wine); border-radius:12px; background:var(--white); box-shadow:0 6px 28px #36141c30; }
+.tour-card > div:first-child { display:flex; justify-content:space-between; align-items:center; }
+.tour-card > div:first-child span { font-size:.84rem; color:var(--muted); }
+.tour-card button { min-height:34px; padding:4px 9px; } .tour-card p { font-size:.95rem; margin:7px 0 12px; }
+.tour-target { outline:3px solid var(--copper); outline-offset:2px; scroll-margin-top:80px; }
+@media(max-width:650px){
+  .company-duo { gap:8px; } .company-ident { padding:10px; } .company-ident a,.company-ident p { font-size:.88rem; overflow-wrap:anywhere; }
+  .pair-scores,.return-values { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .rank-row { grid-template-columns:2ch minmax(75px,1.2fr) minmax(35px,1fr) 6ch; gap:7px; font-size:.86rem; }
+  .mix-columns table { font-size:.85rem; } .mix-columns :is(td,th) { padding:6px 3px; }
+  #bridge-rows table { font-size:.85rem; } #bridge-rows :is(td,th) { padding:6px 4px; }
+  .tour-card { right:14px; padding:12px 14px; } .panel-head .controls { margin-top:8px; }
+}
+@media print {
+  .tour-card, .panel-actions, .line-switches, .range-field { display:none!important; }
+  [data-print-public] [data-private] { display:none!important; }
+  .tour-target { outline:0; } .mix-columns,.company-duo { grid-template-columns:1fr 1fr; }
+  .mini-overlay, .comparison-line, .company-ident { break-inside:avoid; } .comparison-line svg { max-height:52mm; }
+}
+
+@media print {
+  #simulator, .company-duo, .pair-scores, .pair-scores > div, #group-medians, #holder-sample { break-inside:avoid; }
+  .pair-scores { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #sim-sensitivity { break-inside:avoid; }
+}
