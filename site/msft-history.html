@@ -10,15 +10,34 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261130.gldbeta3">
   <link rel="stylesheet" href="nvda-history.css?v=20261201.scroll">
-  <link rel="stylesheet" href="msft-history.css?v=2">
+  <link rel="stylesheet" href="msft-history.css?v=3">
   <link rel="stylesheet" href="legal-footer.css">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.msft"></script>
   <script defer src="nvda-history-charts.js?v=12"></script>
   <script defer src="share-prices.js?v=20261128.event-moves" data-price-render-only></script>
-  <script defer src="msft-history.js?v=2"></script>
+  <script defer src="msft-history.js?v=3"></script>
+  <script defer src="msft-history-pdf.js?v=1"></script>
 </head>
 <body class="msft-history-page">
   <a class="nv-skip" href="#main">Skip to Microsoft history</a>
+  <dialog id="ms-report-dialog" aria-labelledby="ms-report-title">
+    <form id="ms-report-form">
+      <h2 id="ms-report-title">Microsoft History PDF</h2>
+      <p>Choose sections. Charts and tables use your current page selections.</p>
+      <fieldset><legend>Report sections</legend>
+        <label><input type="checkbox" name="section" value="overview" checked> Company overview</label>
+        <label><input type="checkbox" name="section" value="financials" checked> Financial history and selected filing</label>
+        <label><input type="checkbox" name="section" value="peers" checked> Peer rankings and statement comparison</label>
+        <label><input type="checkbox" name="section" value="market" checked> Price history and milestones</label>
+        <label><input type="checkbox" name="section" value="bos-research" checked> BOS coverage and Morningstar research</label>
+        <label><input type="checkbox" name="section" value="credit"> Cash flow and liquidity</label>
+        <label><input type="checkbox" name="section" value="valuation"> Price scenario</label>
+        <label><input type="checkbox" name="section" value="sources" checked> Sources and methodology</label>
+      </fieldset>
+      <p id="ms-report-status" role="status"></p>
+      <div class="ms-report-actions"><button type="button" id="ms-report-close">Cancel</button><button type="submit">Download PDF</button></div>
+    </form>
+  </dialog>
   <main id="main" class="nv-main">
     <header class="nv-hero" id="overview">
       <div class="nv-shell">
@@ -28,7 +47,7 @@
             <div class="nv-brand"><img src="assets/company-logos/MSFT.webp" alt="" width="44" height="44"><span>MICROSOFT CORP. <i></i> NASDAQ: MSFT</span></div>
             <h1>Microsoft<br><em>in history.</em></h1>
             <p>From Windows and Office to Azure and Copilot. Follow the filings, the share price, and how the AI buildout changes cash flow.</p>
-            <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore financials</a><a href="#bos-research">Read BOS research</a><button type="button" id="ms-print">Print / PDF</button></div>
+            <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore financials</a><a href="#bos-research">Read BOS research</a><button type="button" id="ms-download">Download PDF</button><button type="button" id="ms-print">Print</button></div>
           </div>
           <figure class="nv-hero-image">
             <img src="assets/msft-history-datacenter.webp" width="1200" height="800" alt="" fetchpriority="high">
@@ -95,6 +114,16 @@
           <div class="nv-controls"><label>Measure<select id="ms-peer-metric"><option value="revenue">Revenue</option><option value="margin">Operating margin</option><option value="cash">Operating cash flow</option><option value="assets">Total assets</option></select></label><label>Fiscal year<select id="ms-peer-year" disabled></select></label></div>
         </div>
         <div class="nv-chart" id="ms-peer-chart"></div><div id="ms-peer-table"></div>
+        <section class="ms-comparison" aria-labelledby="ms-comparison-title">
+          <div class="nv-panel-head">
+            <div><h3 id="ms-comparison-title">Compare financial statements</h3><p class="nv-muted" id="ms-comparison-status" role="status"></p></div>
+            <div class="nv-controls">
+              <label>Reporting window<select id="ms-comparison-period"><option value="quarterly">Latest filed quarter</option><option value="annual">Selected fiscal year</option></select></label>
+              <label>Statement<select id="ms-comparison-type"><option value="income">Income statement</option><option value="balance">Balance sheet</option><option value="cash">Cash flow</option></select></label>
+            </div>
+          </div>
+          <div id="ms-comparison-table"></div>
+        </section>
         <details class="ms-details"><summary>Why these peers are included</summary><div id="ms-peer-universe"></div></details>
       </article>
     </section>

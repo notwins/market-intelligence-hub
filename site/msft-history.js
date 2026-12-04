@@ -49,16 +49,16 @@
     cash: {title: "Operating cash flow and capital expenditure", metrics: ["cash", "capex", "fcf"]}
   };
   const metrics = {
-    revenue: ["Revenue", "income", /^(total (net )?(revenue|sales)|revenue|net sales|revenues)$/i],
+    revenue: ["Revenue", "income", /^(total (net )?(revenues?|sales)|revenues?|net sales)$/i],
     operating: ["Operating income", "income", /^(operating income|income from operations|operating profit|income \(loss\) from operations)$/i],
     net: ["Net income", "income", /^(net income|net income to parent|net income attributable to microsoft)$/i],
     eps: ["Diluted EPS", "income", /^(earnings per share [–—-] diluted|diluted earnings per share|diluted eps)$/i],
     assets: ["Total assets", "balance", /^total assets$/i],
     liabilities: ["Total liabilities", "balance", /^total liabilities$/i],
-    equity: ["Stockholders’ equity", "balance", /^total stockholders. equity$/i],
+    equity: ["Stockholders’ equity", "balance", /^total (?:stockholders. )?equity$/i],
     liquidity: ["Cash and short-term investments", "balance", /^total cash, cash equivalents, and short-term investments$/i],
     cash: ["Operating cash flow", "cash", /^(operating cash flow|net cash (from|provided by) (operating activities|operations))$/i],
-    capex: ["Cash capex", "cash", /^(capital expenditures|additions to property and equipment)$/i],
+    capex: ["Cash capex", "cash", /^(capital expenditures|additions to property and equipment|purchases of property and equipment)$/i],
     fcf: ["Free cash flow", "cash", null],
     margin: ["Operating margin", "income", null]
   };
@@ -103,6 +103,11 @@
       return share === null ? null : share * 100;
     }
     const match = period?.rows.find(row => metrics[key][2].test(row[1].trim()));
+    if (key === "liabilities" && !match) {
+      const current = period?.rows.find(row => /^total current liabilities$/i.test(row[1]))?.[2];
+      const nonCurrent = period?.rows.find(row => /^total non-current liabilities$/i.test(row[1]))?.[2];
+      if (Number.isFinite(current) && Number.isFinite(nonCurrent)) return current + nonCurrent;
+    }
     if (match && Number.isFinite(match[2])) return key === "capex" ? Math.abs(match[2]) : match[2];
     if (key === "eps" && period?.label?.startsWith("Q4")) return juneEarnings.eps[period.end] ?? null;
     return null;
@@ -113,9 +118,10 @@
   }
 
   function statementRows(period) {
-    const groups = new Set(period.rows.map(row => row[0]).filter(Boolean));
+    const figures = period.rows.filter(([, label]) => !/^\(In millions\b/i.test(label));
+    const groups = new Set(figures.map(row => row[0]).filter(Boolean));
     const showGroup = groups.size > 1;
-    return period.rows.map(([group, row, amount, unit]) => [
+    return figures.map(([group, row, amount, unit]) => [
       escape(row),
       ...(showGroup ? [escape(group || "—")] : []),
       unit === "USD" ? format(amount / 1e6) : format(amount),
@@ -294,6 +300,7 @@
       format: formatter, active,
       onSelect: index => {
         select.value = years[index];
+        compareStatements();
         const rows = selection.map(item => ({
           ...item, period: item.periods[index], value: convert(metric(item.periods[index], key))
         })).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
@@ -302,6 +309,32 @@
             [name, listing, date(period?.end), formatter(value), filingLink(period?.url, period?.form ?? "—")]));
       }
     });
+  }
+
+  function compareStatements() {
+    const frequency = byId("ms-comparison-period").value;
+    const group = byId("ms-comparison-type").value;
+    const year = byId("ms-peer-year").value;
+    const cutoff = companyData.get("msft")?.quarterly.income[0]?.end;
+    const keys = {
+      income: ["revenue", "operating", "margin", "net"],
+      balance: ["assets", "liabilities", "equity"],
+      cash: ["cash", "capex", "fcf"]
+    }[group];
+    const basis = group === "cash" ? " USD billions. Free cash flow is operating cash flow less cash capex." : group === "balance" ? " USD billions. Where needed, total liabilities sum the reported current and non-current totals." : " USD billions, except operating margin. Net income follows the filing basis shown for each issuer.";
+    byId("ms-comparison-status").textContent = (frequency === "quarterly"
+      ? (cutoff ? `Latest available quarter through ${date(cutoff)}. Fiscal period ends can differ.` : "Loading quarterly filings…")
+      : (year ? `FY${year} from the ranking above. Fiscal period ends can differ.` : "Loading annual filings…")) + basis;
+    const rows = Object.entries(issuers).map(([symbol, [name, listing]]) => {
+      const periods = companyData.get(symbol)?.[frequency]?.[group] ?? [];
+      const period = periods.find(item => frequency === "annual" ? year && item.label.endsWith(year) : cutoff && item.end <= cutoff);
+      return [name, listing, date(period?.end), ...keys.map(key => {
+        const value = metric(period, key);
+        return key === "margin" ? pct(value) : billions(billion(value));
+      }), filingLink(period?.url, period?.form ?? "—")];
+    });
+    byId("ms-comparison-table").innerHTML = table("Peer statement comparison",
+      ["Issuer", "Listing", "Period end", ...keys.map(key => metrics[key][0]), "Filing"], rows);
   }
 
   function credit() {
@@ -510,6 +543,8 @@
     byId("ms-market-chart").querySelector("canvas")?.focus();
   });
   byId("ms-peer-metric").addEventListener("change", peers);
+  for (const id of ["ms-comparison-period", "ms-comparison-type"]) byId(id).addEventListener("change", compareStatements);
+  compareStatements();
   byId("ms-peer-year").addEventListener("change", event => {
     const select = event.currentTarget;
     NvidiaCharts.select(byId("ms-peer-chart"), select.options.length - select.selectedIndex - 1);
