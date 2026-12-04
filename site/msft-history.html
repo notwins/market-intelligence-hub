@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261130.gldbeta3">
   <link rel="stylesheet" href="nvda-history.css?v=20261201.scroll">
-  <link rel="stylesheet" href="msft-history.css?v=3">
+  <link rel="stylesheet" href="msft-history.css?v=4">
   <link rel="stylesheet" href="legal-footer.css">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.msft"></script>
   <script defer src="nvda-history-charts.js?v=12"></script>
   <script defer src="share-prices.js?v=20261128.event-moves" data-price-render-only></script>
-  <script defer src="msft-history.js?v=3"></script>
-  <script defer src="msft-history-pdf.js?v=1"></script>
+  <script defer src="msft-history.js?v=4"></script>
+  <script defer src="msft-history-pdf.js?v=2"></script>
 </head>
 <body class="msft-history-page">
   <a class="nv-skip" href="#main">Skip to Microsoft history</a>
@@ -24,10 +24,16 @@
     <form id="ms-report-form">
       <h2 id="ms-report-title">Microsoft History PDF</h2>
       <p>Choose sections. Charts and tables use your current page selections.</p>
+      <div class="ms-pdf-presets" role="group" aria-label="PDF presets">
+        <button type="button" data-ms-preset="brief">Company brief</button>
+        <button type="button" data-ms-preset="compare">Comparison pack</button>
+        <button type="button" data-ms-preset="full">Full report</button>
+      </div>
       <fieldset><legend>Report sections</legend>
         <label><input type="checkbox" name="section" value="overview" checked> Company overview</label>
         <label><input type="checkbox" name="section" value="financials" checked> Financial history and selected filing</label>
         <label><input type="checkbox" name="section" value="peers" checked> Peer rankings and statement comparison</label>
+        <label><input type="checkbox" name="section" value="peer-filing"> Selected peer filing detail</label>
         <label><input type="checkbox" name="section" value="market" checked> Price history and milestones</label>
         <label><input type="checkbox" name="section" value="bos-research" checked> BOS coverage and Morningstar research</label>
         <label><input type="checkbox" name="section" value="credit"> Cash flow and liquidity</label>
@@ -108,21 +114,29 @@
       </article>
     </section>
     <section class="nv-section nv-shell" id="peers">
-      <div class="nv-section-head"><div><p class="nv-label">Cloud and AI platforms</p><h2>Peer financials</h2></div><p>Compare issuer-wide USD figures, ranked by the selected measure. Fiscal year ends differ. Operating margin is operating income divided by revenue.</p></div>
+      <div class="nv-section-head"><div><p class="nv-label">Cloud and AI platforms</p><h2>Peer financials</h2></div><p>Rank five cloud and AI platforms or add Apple and NVIDIA as benchmarks. Compare annual and quarterly statements, then open the filed figures behind a company.</p></div>
       <article class="nv-panel">
         <div class="nv-panel-head"><div><h3 id="ms-peer-title">Revenue by fiscal year</h3><p id="ms-peer-status" class="nv-muted" role="status">Loading peer filing data…</p></div>
-          <div class="nv-controls"><label>Measure<select id="ms-peer-metric"><option value="revenue">Revenue</option><option value="margin">Operating margin</option><option value="cash">Operating cash flow</option><option value="assets">Total assets</option></select></label><label>Fiscal year<select id="ms-peer-year" disabled></select></label></div>
+          <div class="nv-controls"><label>Peer group<select id="ms-peer-group"><option value="core">Cloud and AI platforms</option><option value="extended">Plus Apple and NVIDIA</option></select></label><label>Measure<select id="ms-peer-metric"><option value="revenue">Revenue</option><option value="margin">Operating margin</option><option value="netmargin">Net margin</option><option value="cash">Operating cash flow</option><option value="fcf">Free cash flow</option><option value="assets">Total assets</option><option value="leverage">Liabilities / assets</option></select></label><label>Fiscal year<select id="ms-peer-year" disabled></select></label></div>
         </div>
         <div class="nv-chart" id="ms-peer-chart"></div><div id="ms-peer-table"></div>
         <section class="ms-comparison" aria-labelledby="ms-comparison-title">
           <div class="nv-panel-head">
             <div><h3 id="ms-comparison-title">Compare financial statements</h3><p class="nv-muted" id="ms-comparison-status" role="status"></p></div>
             <div class="nv-controls">
-              <label>Reporting window<select id="ms-comparison-period"><option value="quarterly">Latest filed quarter</option><option value="annual">Selected fiscal year</option></select></label>
+              <label>Reporting window<select id="ms-comparison-period"><option value="quarterly">Calendar quarter</option><option value="annual">Fiscal year</option></select></label>
+              <label id="ms-comparison-quarter-label">Quarter<select id="ms-comparison-quarter" disabled></select></label>
               <label>Statement<select id="ms-comparison-type"><option value="income">Income statement</option><option value="balance">Balance sheet</option><option value="cash">Cash flow</option></select></label>
+              <label>Show<select id="ms-comparison-view"><option value="level">Reported and derived values</option><option value="change">Year-over-year change</option></select></label>
             </div>
           </div>
           <div id="ms-comparison-table"></div>
+          <details class="ms-details" id="ms-peer-detail">
+            <summary>Open a peer filing</summary>
+            <div class="nv-controls"><label>Company<select id="ms-detail-issuer"></select></label></div>
+            <p class="nv-muted" id="ms-detail-source" role="status"></p>
+            <div id="ms-detail-table"></div>
+          </details>
         </section>
         <details class="ms-details"><summary>Why these peers are included</summary><div id="ms-peer-universe"></div></details>
       </article>
@@ -143,6 +157,13 @@
     </section>
     <section class="nv-section nv-shell" id="bos-research">
       <div class="nv-section-head"><div><p class="nv-label">Bank of Singapore &amp; Morningstar</p><h2>Equity research</h2></div><p>Read the dated analyst brief, inspect the coverage history, and compare the research assumptions with Microsoft’s public filings.</p></div>
+      <article class="nv-panel ms-bos-snapshot" aria-labelledby="ms-bos-snapshot-title">
+        <h3 id="ms-bos-snapshot-title">Bank of Singapore coverage snapshot</h3>
+        <p class="nv-muted" id="ms-bos-snapshot-date" role="status"></p>
+        <dl class="nv-kpis" id="ms-bos-kpis"></dl>
+        <p class="nv-muted">The reference gap uses the BOS reference value and the BOS quoted price from the same observation.</p>
+        <a href="#market" id="ms-bos-history-link">Chart BOS price and reference history</a>
+      </article>
       <div class="nv-panel ms-research">
         <div class="ms-research-nav"><span id="ms-research-position" role="status"></span><div>
           <button type="button" id="ms-research-prev">Previous</button><button type="button" id="ms-research-next">Next</button>
