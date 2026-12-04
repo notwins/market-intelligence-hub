@@ -9,13 +9,14 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from bs4 import BeautifulSoup
-from alphabet_filing_reconciliations import Q4_2025
+from alphabet_filing_reconciliations import COMPARISON_FACTS, Q4_2025
 
 
 ROOT = Path(__file__).resolve().parents[1] / 'site' / 'data'
 FEED = 'https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/'
 CLASSES = ('GOOGL', 'GOOG')
-SYMBOLS = (*CLASSES, 'MSFT', 'AMZN', 'META', 'ORCL', 'AAPL', '^GSPC')
+BOS_SYMBOLS = (*CLASSES, 'MSFT', 'AMZN', 'META', 'ORCL', 'AAPL')
+SYMBOLS = (*BOS_SYMBOLS, '^GSPC')
 PRODUCTS = {
     'google search & other': 'search', 'youtube ads': 'youtube',
     'google network': 'network', "google network members' properties": 'network',
@@ -169,11 +170,16 @@ def market_data():
     return series, metrics
 
 
-def bos_archive():
+def bos_history_inputs():
     data = json.loads((ROOT / 'bos-monthly-history.json').read_text(encoding='utf-8'))
     detail = json.loads((ROOT / 'stocks-beta2-monthly-history.json').read_text(encoding='utf-8'))
     if detail['months'] != data['months']:
         raise ValueError('The BOS projections use different archive calendars.')
+    return data, detail
+
+
+def bos_archive():
+    data, detail = bos_history_inputs()
     result = {}
     for symbol in CLASSES:
         _, _, rows, _ = next(row for row in data['listings'] if row[0] == symbol + ' US')
@@ -186,6 +192,26 @@ def bos_archive():
     return result
 
 
+def bos_peer_history():
+    data, detail = bos_history_inputs()
+    histories = {}
+    for symbol in BOS_SYMBOLS:
+        listing = symbol + ' US'
+        _, currency, rows, _ = next(item for item in data['listings'] if item[0] == listing)
+        security = next(item for item in detail['securities'] if item['ticker'] == listing)
+        if currency != 'USD' or security['currency'] != 'USD':
+            raise ValueError(f'BOS listing currency does not match: {listing}')
+        metrics = {row[0]: row for row in security['observations']}
+        histories[symbol] = []
+        for index, price, _, rating, target, _, _ in rows:
+            record = metrics.get(index)
+            if record is None or record[1] != price:
+                raise ValueError(f'BOS quote does not match the published metrics: {listing}, {data["months"][index]}')
+            histories[symbol].append([index, price, record[4], record[5], record[3],
+                                      target if isinstance(target, (int, float)) else None, rating])
+    return {'periods': data['months'], 'rows': histories}
+
+
 def latest_bos():
     manifest = read_feed('bos/manifest.json')
     if not manifest.get('publicDisplayApproved'):
@@ -193,12 +219,15 @@ def latest_bos():
     ref = manifest['latest']
     edition = read_feed('bos/' + ref['path'], ref['sha256'])
     records = {}
-    for symbol in CLASSES:
-        record = next(row for row in edition['records'] if row['instrumentId'] == symbol + ' US'
+    for symbol in BOS_SYMBOLS:
+        record = next(row for row in edition['records'] if row['instrumentId'] == symbol + ' US' and row['ticker'] == symbol + ' US'
                       and row['currency'] == 'USD' and row['instrumentType'] == 'equity')
-        records[symbol] = {key: record[key] for key in ('price', 'priceAsOf', 'pe', 'pb', 'rating',
-                                                       'fairValueOrTargetPrice', 'sourcePage', 'dividendYieldPct')}
-    return {'reportDate': edition['reportDate'], 'sourceUrl': edition['sourceUrl'], 'records': records}
+        if record['priceAsOf'] != edition['priceAsOf']:
+            raise ValueError(f'BOS quote date does not match the edition: {symbol}')
+        records[symbol] = {key: record.get(key) for key in ('price', 'priceAsOf', 'pe', 'pb', 'rating',
+                                                           'fairValueOrTargetPrice', 'sourcePage', 'dividendYieldPct')}
+    return {'reportDate': edition['reportDate'], 'priceAsOf': edition['priceAsOf'], 'sourceUrl': edition['sourceUrl'],
+            'records': {symbol: records[symbol] for symbol in CLASSES}, 'peerRecords': records}
 
 
 def main():
@@ -212,7 +241,8 @@ def main():
         bos = pool.submit(latest_bos)
         market_series, valuation = market.result()
         payload = {'version': 1, 'segments': segments.result(), 'market': market_series, 'valuation': valuation,
-                   'bos': bos_archive(), 'latestBos': bos.result()}
+                   'bos': bos_archive(), 'latestBos': bos.result(), 'bosPeers': bos_peer_history(),
+                   'comparisonFacts': COMPARISON_FACTS}
     (ROOT / 'alphabet-history.json').write_text(json.dumps(payload, separators=(',', ':'), ensure_ascii=False) + '\n', encoding='utf-8')
 
 

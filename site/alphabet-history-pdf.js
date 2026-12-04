@@ -14,13 +14,16 @@
     }).catch(error => { library = undefined; throw error; });
   }
 
-  async function save(ids) {
+  async function save(ids, preset) {
     const JsPDF = await load();
     const pdf = new JsPDF({ format: 'a4', unit: 'mm', compress: true });
     pdf.setProperties({ title: 'Alphabet in History', subject: 'Financial history, comparisons and dated sources' });
     const margin = 14, width = 182, bottom = 277;
     let y = 0;
-    let title;
+    const sections = ids.map(id => ({
+      id, node: document.getElementById(id),
+      title: document.querySelector('.ah-jump a[href="#' + id + '"]').textContent.trim(),
+    }));
 
     function page(first = false) {
       if (!first) pdf.addPage();
@@ -40,18 +43,68 @@
       return pdf.splitTextToSize(normalize(value), available);
     }
 
-    function paragraph(value, size = 9, bold = false, href) {
+    function paragraph(value, size = 9, bold = false, href, inlineLinks = []) {
       if (!value.trim()) return;
-      const content = lines(value, size, bold);
+      const text = normalize(value);
+      const content = lines(text, size, bold);
       const step = size * .43;
+      let offset = 0;
+      room(content.length * step + 1.2);
       for (const line of content) {
         room(step);
         pdf.setFont('helvetica', bold ? 'bold' : 'normal').setFontSize(size).setTextColor(href ? '#394ba3' : '#26283a');
         if (href) pdf.textWithLink(line, margin, y, { url: href });
-        else pdf.text(line, margin, y);
+        else {
+          const start = inlineLinks.length ? text.indexOf(line, offset) : -1;
+          const end = start + line.length;
+          if (start < 0) pdf.text(line, margin, y);
+          else {
+            let drawn = start;
+            const x = position => margin + pdf.getTextWidth(text.slice(start, position));
+            for (const link of inlineLinks) {
+              const from = Math.max(start, link.start), to = Math.min(end, link.end);
+              if (from >= to) continue;
+              if (from > drawn) pdf.setTextColor('#26283a').text(text.slice(drawn, from), x(drawn), y);
+              pdf.setTextColor('#394ba3').textWithLink(text.slice(from, to), x(from), y, { url: link.url });
+              drawn = to;
+            }
+            if (drawn < end) pdf.setTextColor('#26283a').text(text.slice(drawn, end), x(drawn), y);
+            offset = end;
+          }
+        }
         y += step;
       }
       y += 1.2;
+    }
+
+    function linkedParagraph(node) {
+      const text = normalize(node.innerText);
+      let offset = 0;
+      const links = [];
+      for (const anchor of node.querySelectorAll('a[href]')) {
+        const label = normalize(anchor.innerText);
+        const start = text.indexOf(label, offset);
+        if (!label || start < 0 || !/^https?:$/.test(new URL(anchor.href).protocol)) continue;
+        offset = start + label.length;
+        links.push({ start, end: offset, url: anchor.href });
+      }
+      paragraph(text, 9, false, undefined, links);
+    }
+
+    function chartReadout(node) {
+      let x = margin;
+      pdf.setFont('helvetica', 'normal').setFontSize(8);
+      room(12);
+      for (const item of node.children) {
+        const color = item.querySelector('i')?.style.getPropertyValue('--series-color');
+        const label = normalize(item.textContent);
+        const length = pdf.getTextWidth(label) + (color ? 4 : 0);
+        if (x + length > margin + width && x > margin) { y += 5; x = margin; }
+        if (color) pdf.setFillColor(color).circle(x + 1, y - 1, 1, 'F');
+        pdf.setTextColor('#26283a').text(label, x + (color ? 4 : 0), y);
+        x += length + 5;
+      }
+      y += 6;
     }
 
     function table(element) {
@@ -80,9 +133,10 @@
         pdf.setDrawColor('#e1e4ef').line(margin, y - 3, margin + width, y - 3);
       }
       const header = layout(head);
-      room(header.height + 12);
+      const rows = Array.from(element.tBodies).flatMap(body => Array.from(body.rows));
+      room(header.height + (rows.length ? layout(rows[0]).height : 0));
       draw(head, header);
-      for (const row of Array.from(element.tBodies).flatMap(body => Array.from(body.rows))) {
+      for (const row of rows) {
         const entry = layout(row);
         if (y + entry.height > bottom) {
           page();
@@ -101,19 +155,22 @@
         return;
       }
       if (node.matches('canvas') && node.width && node.height) {
-        const height = Math.min(64, width * node.height / node.width);
-        room(height + 9);
-        const chartWidth = Math.min(width, height * node.width / node.height);
-        pdf.addImage(node, 'PNG', margin, y, chartWidth, height);
-        y += height + 5;
+        const figure = window.NvidiaCharts.printChart(node.parentElement, { width: 820, height: 290 });
+        if (figure) {
+          const height = width * 290 / 820;
+          room(height + 18);
+          pdf.addImage(figure.image.src, 'PNG', margin, y, width, height);
+          y += height + 5;
+        }
       } else if (node.matches('table')) {
         table(node);
       } else if (node.matches('h1,h2,h3,summary')) {
         room(20);
         paragraph(node.innerText, node.matches('h1,h2') ? 16 : 11, true);
-      } else if (node.matches('p,li,dt,dd,.ah-kpis article,.ah-hero-meta,.ah-seg-detail,.ah-market-detail,[id$="-plot-values"]')) {
-        paragraph(node.innerText);
-        for (const a of node.querySelectorAll('a[href]')) if (/^https?:$/.test(new URL(a.href).protocol)) paragraph(a.innerText, 8, false, a.href);
+      } else if (node.matches('.nv-chart-values')) {
+        chartReadout(node);
+      } else if (node.matches('p,li,dt,dd,.ah-kpis article,.ah-hero-meta,.ah-seg-detail,.ah-market-detail')) {
+        linkedParagraph(node);
       } else if (node.matches('a[href]')) {
         if (/^https?:$/.test(new URL(node.href).protocol)) paragraph(node.innerText, 9, false, node.href);
       } else {
@@ -121,24 +178,39 @@
       }
     }
 
-    for (const [index, id] of ids.entries()) {
-      const section = document.getElementById(id);
-      title = document.querySelector('.ah-jump a[href="#' + id + '"]').textContent.trim();
-      if (index === 0 || y > 165) page(index === 0);
-      else {
+    page(true);
+    const contentsY = y;
+    if (sections.length > 1) y += 15 + sections.length * 5;
+    for (const [index, section] of sections.entries()) {
+      const threshold = section.node.matches('#research, #sources') ? 95 : 145;
+      if (index && y > threshold) page();
+      else if (index) {
         y += 6;
         pdf.setDrawColor('#c5cbe7').line(margin, y - 5, margin + width, y - 5);
       }
-      pdf.outline.add(null, title, { pageNumber: pdf.getNumberOfPages() });
-      write(section);
-      if (id === 'overview') write(document.querySelector('[data-print-section="overview"]'));
+      section.pageNumber = pdf.getNumberOfPages();
+      section.top = y - 5;
+      pdf.outline.add(null, section.title, { pageNumber: section.pageNumber });
+      write(section.node);
+      if (section.id === 'overview') write(document.querySelector('[data-print-section="overview"]'));
+    }
+    if (sections.length > 1) {
+      pdf.setPage(1).setFont('helvetica', 'bold').setFontSize(13).setTextColor('#262155');
+      pdf.text('Contents', margin, contentsY);
+      pdf.setFont('helvetica', 'normal').setFontSize(9).setTextColor('#394ba3');
+      sections.forEach(({ title, pageNumber, top }, index) => {
+        const at = contentsY + 7 + index * 5;
+        pdf.textWithLink(title, margin, at, { pageNumber, top, magFactor: 'XYZ' });
+        pdf.text(String(pageNumber), 196, at, { align: 'right' });
+      });
     }
     for (let i = 1; i <= pdf.getNumberOfPages(); i++) {
       pdf.setPage(i).setFontSize(8).setTextColor('#515775');
       pdf.text('Market Intelligence Hub', margin, 289);
       pdf.text(String(i), 196, 289, { align: 'right' });
     }
-    pdf.save('Alphabet in History - ' + (ids.length === 1 ? title : 'Selected sections') + '.pdf');
+    const name = preset || (sections.length === 1 ? sections[0].title : 'Selected sections');
+    pdf.save('Alphabet in History - ' + name + '.pdf');
   }
   window.AlphabetHistoryPdf = { save };
 })();
