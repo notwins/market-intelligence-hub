@@ -792,84 +792,84 @@
       "observation_id": "3a7fbdb934ff600200858c72"
     },
     "US87973RAW07": {
-      "date": "2026-12-03",
-      "observed_at": "2026-12-03T08:21:23Z",
+      "date": "2026-12-04",
+      "observed_at": "2026-12-04T07:39:29Z",
       "time_precision": "second",
-      "bid": 48.212,
-      "ask": 48.867,
-      "yield_pct": 5.747,
-      "ask_yield_pct": 5.675,
+      "bid": 48.341,
+      "ask": 48.99,
+      "yield_pct": 5.733,
+      "ask_yield_pct": 5.661,
       "yield_basis": "Bid yield to worst",
       "source": "Bondsupermart",
       "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/US87973RAW07",
       "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/US87973RAW07",
-      "source_sha256": "a9208f71732417e22e3e10b3179d579c4661cddc60c176caf0b4a5800d7b15a3",
-      "retrieved_at": "2026-12-03T22:07:04Z",
-      "observation_id": "22efbd7ed608ac9effac71c3"
+      "source_sha256": "ef7a05733c39ed8eaaab64621e401050ff8feac15ce389133ecce9db5446e671",
+      "retrieved_at": "2026-12-04T11:31:03Z",
+      "observation_id": "cc06abaa1b9c4a7cbef63009"
     },
     "AU000XCLWAP3": {
-      "date": "2026-12-03",
-      "observed_at": "2026-12-03T08:21:25Z",
+      "date": "2026-12-04",
+      "observed_at": "2026-12-04T07:39:29Z",
       "time_precision": "second",
-      "bid": 83.706,
-      "ask": 83.835,
-      "yield_pct": 5.016,
-      "ask_yield_pct": 5.001,
+      "bid": 83.818,
+      "ask": 83.96,
+      "yield_pct": 5.003,
+      "ask_yield_pct": 4.986,
       "yield_basis": "Bid yield to maturity",
       "source": "Bondsupermart",
       "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/AU000XCLWAP3",
       "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/AU000XCLWAP3",
-      "source_sha256": "ac30319a9e975f8055ae8fceb66cf0d4d22757cd4f4ade3142e4e6db79751e26",
-      "retrieved_at": "2026-12-03T22:07:04Z",
-      "observation_id": "fbe979aab9778abb9d7b4283"
+      "source_sha256": "ad17f3ce7f3003215ee3eae7c2410deaaf58d2db4f2dadbc8ec4a94457e22c22",
+      "retrieved_at": "2026-12-04T11:31:03Z",
+      "observation_id": "724270bb1efd004381236794"
     },
     "NC22300W": {
-      "date": "2026-12-03",
-      "observed_at": "2026-12-03T08:21:23Z",
+      "date": "2026-12-04",
+      "observed_at": "2026-12-04T07:39:29Z",
       "time_precision": "second",
-      "bid": 113.075,
-      "ask": 114.75,
-      "yield_pct": 2.517,
-      "ask_yield_pct": 2.46,
+      "bid": 112.447,
+      "ask": 114.93,
+      "yield_pct": 2.538,
+      "ask_yield_pct": 2.454,
       "yield_basis": "Bid yield to maturity",
       "source": "Bondsupermart",
       "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/NC22300W",
       "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/NC22300W",
-      "source_sha256": "80f28a2d00c39270642292185cb2919d1d5009398c585c564aaf2d4f0c72587c",
-      "retrieved_at": "2026-12-03T22:07:04Z",
-      "observation_id": "90d46b30d80288273b70b80e"
+      "source_sha256": "b92fcbe51a37e36834248f5d9d005753b3401187bbae006bc0d51f98732f8ee8",
+      "retrieved_at": "2026-12-04T11:31:03Z",
+      "observation_id": "7cba30a159c3003c5aaa5800"
     },
     "NZ13100V": {
-      "date": "2026-12-03",
-      "observed_at": "2026-12-03T08:21:24Z",
+      "date": "2026-12-04",
+      "observed_at": "2026-12-04T07:39:29Z",
       "time_precision": "second",
-      "bid": 107.689,
-      "ask": 108.008,
-      "yield_pct": 2.142,
-      "ask_yield_pct": 2.093,
+      "bid": 107.695,
+      "ask": 108.041,
+      "yield_pct": 2.141,
+      "ask_yield_pct": 2.088,
       "yield_basis": "Bid yield to maturity",
       "source": "Bondsupermart",
       "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/NZ13100V",
       "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/NZ13100V",
-      "source_sha256": "b5ce95490ace629d2f4d37ad9c590730a3800f137a240975e9b4ec68a161181c",
-      "retrieved_at": "2026-12-03T22:07:04Z",
-      "observation_id": "84fc8ced1f2c7be09550ec00"
+      "source_sha256": "54fe04edff948688192773fe48823e71a409a34a09304eeff7df4a279d46d019",
+      "retrieved_at": "2026-12-04T11:31:03Z",
+      "observation_id": "e26d529019dc54a44a36d74a"
     },
     "NX24100T": {
-      "date": "2026-12-03",
-      "observed_at": "2026-12-03T08:21:23Z",
+      "date": "2026-12-04",
+      "observed_at": "2026-12-04T07:39:29Z",
       "time_precision": "second",
-      "bid": 108.253,
-      "ask": 108.553,
-      "yield_pct": 2.162,
-      "ask_yield_pct": 2.12,
+      "bid": 108.278,
+      "ask": 108.595,
+      "yield_pct": 2.158,
+      "ask_yield_pct": 2.114,
       "yield_basis": "Bid yield to maturity",
       "source": "Bondsupermart",
       "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/NX24100T",
       "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/NX24100T",
-      "source_sha256": "7b229d7c9f8f383206be553edbdcb69817256afca748f460cd0299cc643fe6d2",
-      "retrieved_at": "2026-12-03T22:07:04Z",
-      "observation_id": "888775506f85f2c5ce4775a0"
+      "source_sha256": "2a024189ca3273feafe8078b50d50f7fc1a77c3710acbdcd77cc6e782989afbc",
+      "retrieved_at": "2026-12-04T11:31:03Z",
+      "observation_id": "6b913677b5fff5e1e299a536"
     }
   },
   "history": {
@@ -6514,6 +6514,22 @@
         "source_sha256": "a9208f71732417e22e3e10b3179d579c4661cddc60c176caf0b4a5800d7b15a3",
         "retrieved_at": "2026-12-03T22:07:04Z",
         "observation_id": "22efbd7ed608ac9effac71c3"
+      },
+      {
+        "date": "2026-12-04",
+        "observed_at": "2026-12-04T07:39:29Z",
+        "time_precision": "second",
+        "bid": 48.341,
+        "ask": 48.99,
+        "yield_pct": 5.733,
+        "ask_yield_pct": 5.661,
+        "yield_basis": "Bid yield to worst",
+        "source": "Bondsupermart",
+        "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/US87973RAW07",
+        "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/US87973RAW07",
+        "source_sha256": "ef7a05733c39ed8eaaab64621e401050ff8feac15ce389133ecce9db5446e671",
+        "retrieved_at": "2026-12-04T11:31:03Z",
+        "observation_id": "cc06abaa1b9c4a7cbef63009"
       }
     ],
     "AU000XCLWAP3": [
@@ -6724,6 +6740,22 @@
         "source_sha256": "ac30319a9e975f8055ae8fceb66cf0d4d22757cd4f4ade3142e4e6db79751e26",
         "retrieved_at": "2026-12-03T22:07:04Z",
         "observation_id": "fbe979aab9778abb9d7b4283"
+      },
+      {
+        "date": "2026-12-04",
+        "observed_at": "2026-12-04T07:39:29Z",
+        "time_precision": "second",
+        "bid": 83.818,
+        "ask": 83.96,
+        "yield_pct": 5.003,
+        "ask_yield_pct": 4.986,
+        "yield_basis": "Bid yield to maturity",
+        "source": "Bondsupermart",
+        "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/AU000XCLWAP3",
+        "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/AU000XCLWAP3",
+        "source_sha256": "ad17f3ce7f3003215ee3eae7c2410deaaf58d2db4f2dadbc8ec4a94457e22c22",
+        "retrieved_at": "2026-12-04T11:31:03Z",
+        "observation_id": "724270bb1efd004381236794"
       }
     ],
     "NC22300W": [
@@ -6934,6 +6966,22 @@
         "source_sha256": "80f28a2d00c39270642292185cb2919d1d5009398c585c564aaf2d4f0c72587c",
         "retrieved_at": "2026-12-03T22:07:04Z",
         "observation_id": "90d46b30d80288273b70b80e"
+      },
+      {
+        "date": "2026-12-04",
+        "observed_at": "2026-12-04T07:39:29Z",
+        "time_precision": "second",
+        "bid": 112.447,
+        "ask": 114.93,
+        "yield_pct": 2.538,
+        "ask_yield_pct": 2.454,
+        "yield_basis": "Bid yield to maturity",
+        "source": "Bondsupermart",
+        "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/NC22300W",
+        "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/NC22300W",
+        "source_sha256": "b92fcbe51a37e36834248f5d9d005753b3401187bbae006bc0d51f98732f8ee8",
+        "retrieved_at": "2026-12-04T11:31:03Z",
+        "observation_id": "7cba30a159c3003c5aaa5800"
       }
     ],
     "NZ13100V": [
@@ -7144,6 +7192,22 @@
         "source_sha256": "b5ce95490ace629d2f4d37ad9c590730a3800f137a240975e9b4ec68a161181c",
         "retrieved_at": "2026-12-03T22:07:04Z",
         "observation_id": "84fc8ced1f2c7be09550ec00"
+      },
+      {
+        "date": "2026-12-04",
+        "observed_at": "2026-12-04T07:39:29Z",
+        "time_precision": "second",
+        "bid": 107.695,
+        "ask": 108.041,
+        "yield_pct": 2.141,
+        "ask_yield_pct": 2.088,
+        "yield_basis": "Bid yield to maturity",
+        "source": "Bondsupermart",
+        "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/NZ13100V",
+        "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/NZ13100V",
+        "source_sha256": "54fe04edff948688192773fe48823e71a409a34a09304eeff7df4a279d46d019",
+        "retrieved_at": "2026-12-04T11:31:03Z",
+        "observation_id": "e26d529019dc54a44a36d74a"
       }
     ],
     "NX24100T": [
@@ -7354,181 +7418,197 @@
         "source_sha256": "7b229d7c9f8f383206be553edbdcb69817256afca748f460cd0299cc643fe6d2",
         "retrieved_at": "2026-12-03T22:07:04Z",
         "observation_id": "888775506f85f2c5ce4775a0"
+      },
+      {
+        "date": "2026-12-04",
+        "observed_at": "2026-12-04T07:39:29Z",
+        "time_precision": "second",
+        "bid": 108.278,
+        "ask": 108.595,
+        "yield_pct": 2.158,
+        "ask_yield_pct": 2.114,
+        "yield_basis": "Bid yield to maturity",
+        "source": "Bondsupermart",
+        "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/NX24100T",
+        "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/NX24100T",
+        "source_sha256": "2a024189ca3273feafe8078b50d50f7fc1a77c3710acbdcd77cc6e782989afbc",
+        "retrieved_at": "2026-12-04T11:31:03Z",
+        "observation_id": "6b913677b5fff5e1e299a536"
       }
     ]
   },
   "checks": {
     "US91282CJJ18": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US91282CJZ59": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US91282CMM00": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810FT08": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810PT97": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810PU60": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810PX00": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810QC53": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810QE10": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810QN19": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810QQ40": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TC27": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "unavailable",
       "message": "Exact coupon/maturity match unavailable; no substitute bond used"
     },
     "US912810QW18": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TM09": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TW80": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TZ12": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RJ97": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RK60": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810UL07": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RM27": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RP57": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RQ31": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810UV88": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SA79": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SD19": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SF66": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SL35": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SZ21": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TL26": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US87973RAW07": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
       "result": "New source observation"
     },
     "AU000XCLWAP3": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
       "result": "New source observation"
     },
     "NC22300W": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
       "result": "New source observation"
     },
     "NZ13100V": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
       "result": "New source observation"
     },
     "NX24100T": {
-      "checked_at": "2026-12-03T22:07:04Z",
+      "checked_at": "2026-12-04T11:31:03Z",
       "status": "ok",
       "result": "New source observation"
     }
   },
-  "checked_at": "2026-12-03T22:07:04Z",
+  "checked_at": "2026-12-04T11:31:03Z",
   "status": "partial"
 }
