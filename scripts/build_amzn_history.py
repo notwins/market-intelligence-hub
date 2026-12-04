@@ -51,10 +51,11 @@ MARKET = {
 }
 PEER_METRICS = ("revenue", "opIncome", "netIncome", "ocf", "capex", "cash", "assets", "debt", "equity")
 PEER_LISTINGS = {
-    "AMZN": ("NASDAQ common stock", "FY2026 Q3", "Subject company"),
-    "GOOGL": ("NASDAQ Class A common stock", "FY2026 Q3", "Google Cloud and digital advertising"),
-    "MSFT": ("NASDAQ common stock", "FY2027 Q1", "Azure and enterprise cloud"),
-    "BABA": ("NYSE ADS, representing eight ordinary shares", "FY2027 Q2", "Cloud and online marketplaces"),
+    "AMZN": ("Nasdaq common stock", "Subject company"),
+    "GOOGL": ("Nasdaq Class A common stock", "Google Cloud and digital advertising"),
+    "MSFT": ("Nasdaq common stock", "Azure and enterprise cloud"),
+    "ORCL": ("NYSE common stock", "Oracle Cloud Infrastructure"),
+    "BABA": ("NYSE ADS, representing eight ordinary shares", "Cloud and online marketplaces"),
 }
 # Alibaba’s September-quarter Form 6-K, Exhibit 99.1. Figures use the issuer’s
 # USD translations. Debt sums the five borrowings and notes on pages 32–33.
@@ -255,7 +256,7 @@ def research_history(raw):
                         "close": round(price / scale, 4) if price is not None else None,
                         "value": round(value / scale, 4) if value is not None else None,
                         "forwardPe": pe, "impliedEps": round(price / scale / pe, 4) if price is not None and pe else None,
-                        "rating": row["bos_rating"]})
+                        "rating": row["bos_rating"], "page": number(row["source_page"])})
     return history
 
 
@@ -276,7 +277,7 @@ def recent_coverage(raw):
         rating, price, value, pe = row.groups()
         coverage.append({"end": date, "quoteDate": quote_date, "close": number(price), "value": number(value),
                          "forwardPe": number(pe), "impliedEps": round(number(price) / number(pe), 4), "rating": rating,
-                         "url": f"https://productgroup.bankofsingapore.com/equities_research/{date}_equity_coverage_universe.pdf#page=4"})
+                         "page": 4, "url": f"https://productgroup.bankofsingapore.com/equities_research/{date}_equity_coverage_universe.pdf#page=4"})
     return coverage
 
 
@@ -348,42 +349,103 @@ def long_price_history(raw, market):
     return list(months.values()) + market, events
 
 
+def peer_history(index):
+    history = {"annual": {}, "quarterly": {}}
+    for company, observations in index.items():
+        name, symbol = company.rstrip(")").rsplit(" (", 1)
+        listing, comparison = PEER_LISTINGS[symbol]
+        for period, row in observations.items():
+            end = row.get("Period ending")
+            start = row.get("Period starting (filing date range or inferred)")
+            url = row.get("Source document", "")
+            if not end or not start or not url.startswith("https://"):
+                continue
+            annual = period.startswith("Annual ")
+            mode = "annual" if annual else "quarterly"
+            # Group by calendar period end and retain the issuer's actual dates.
+            key = end[:4] if annual else f"{end[:4]}-Q{(int(end[5:7]) - 1) // 3 + 1}"
+            figures = numeric_fields(row, {metric: FINANCIAL[metric] for metric in PEER_METRICS})
+            if symbol == "BABA" and end == "2026-09-30" and not annual:
+                figures.update(BABA_USD_MILLIONS)
+            if symbol == "ORCL" and end == "2026-08-31" and not annual:
+                # Oracle Form 10-Q Part I, Item 1, balance sheet. Excludes leases.
+                figures["debt"] = 7625 + 117712
+            ocf, capex = figures["ocf"], figures["capex"]
+            revenue, operating = (number(row.get("Income statement / " + item + " (million in reporting currency)"))
+                                  for item in ("Revenue", "Operating income"))
+            entry = {"name": name, "symbol": symbol, "start": start, "end": end,
+                     "filed": row.get("Filing or release date"), "url": url,
+                     "listing": listing, "comparison": comparison, **figures,
+                     "fcf": ocf - capex if ocf is not None and capex is not None else None,
+                     "opMargin": round(100 * operating / revenue, 2) if revenue and operating is not None else None,
+                     "growth": number(row.get("YoY / Revenue growth (%)"))}
+            cohort = history[mode].setdefault(key, {})
+            if symbol in cohort:
+                raise ValueError(f"More than one filing period for {symbol} in {mode} {key}")
+            cohort[symbol] = entry
+    return {mode: {key: list(rows.values()) for key, rows in sorted(cohorts.items()) if "AMZN" in rows}
+            for mode, cohorts in history.items()}
+
+
+def peer_market(market_rows):
+    prices = {company.rsplit(" (", 1)[1][:-1]: [] for company in PEERS}
+    for row in market_rows:
+        symbol = row["Ticker"]
+        if symbol not in prices or row["Price Symbol"] != symbol or row["Price Currency"] != "USD":
+            continue
+        close = number(row["Split-adjusted Close"])
+        if row["Close Date"] and close is not None and close > 0:
+            prices[symbol].append([row["Close Date"], close])
+    for symbol, rows in prices.items():
+        if len(rows) != 120 or rows != sorted(rows) or len({day[:7] for day, _ in rows}) != len(rows):
+            raise ValueError(f"Incomplete, unsorted or duplicate comparison prices for {symbol}")
+    return prices
+
+
+def peer_bos_snapshot(raw, market_rows):
+    report = "2026-11-20"
+    quote = "2026-11-19"
+    path = raw / f"BOS Equity Research 2026-11-03/{report}_equity_coverage_universe.pdf"
+    pdf = PdfReader(path)
+    publisher = f"https://productgroup.bankofsingapore.com/equities_research/{path.name}"
+    symbols = {company.rsplit(" (", 1)[1][:-1] for company in PEERS}
+    results = []
+    for row in market_rows:
+        ticker = row["Ticker"]
+        if ticker not in symbols or row["BOS Report Date"] != report:
+            continue
+        page = int(row["BOS Source Page"])
+        content = pdf.pages[page - 1].extract_text()
+        found = re.search(rf"\b{ticker} US\s+[\d,.]+\s+(Buy|Hold|Sell|Restricted)\s+USD"
+                          r"\s+([\d.]+)\s+(Restricted|[\d.]+)\s+(?:NA|[-\d]+)\s+[\d.]+\s+([\d.]+)", content)
+        if not found or row["BOS Listing"] != ticker + " US" or row["BOS Quote Date"] != quote or "19-Nov" not in content:
+            raise ValueError(f"BOS peer row or quote date not verified for {ticker}")
+        rating, price, value, forward_pe = found.groups()
+        if (number(price), number(forward_pe)) != (number(row["BOS Price"]), number(row["BOS Consensus Forward P/E x"])):
+            raise ValueError(f"BOS peer cross-check failed for {ticker}")
+        results.append({"symbol": ticker, "rating": rating, "price": number(price), "page": page,
+                        "value": None if value == "Restricted" else number(value), "forwardPe": number(forward_pe),
+                        "url": publisher + f"#page={page}"})
+    if len(results) != len(symbols) or {row["symbol"] for row in results} != symbols:
+        raise ValueError("BOS comparison requires one row per listing")
+    return {"end": report, "quoteDate": quote, "rows": results}
+
+
 def snapshot(raw):
     folder = raw / "NVDA"
     index = accounts(folder)
     annual, quarters, filings = add_segment_history(raw)
     financial = company_history(index[AMAZON], annual, quarters)
     valuation = provider_check(raw, financial)
+    market_rows = csv_dicts(folder / "NVIDIA and 30 Peers - Monthly Prices Dividends and Valuation - Nov-2026.csv")
     market = [
         {"end": row["Close Date"], "label": row["Month"], "earningsEnd": row["TTM Net Income Period End"],
          "disclosed": row["Earnings Disclosure Date"], "bookEnd": row["Book Equity Period End"],
          "bookDisclosed": row["Book Equity Disclosure Date"], "sharesDate": row["Shares Source Date"],
          "capBasis": row["Market Cap Basis"], **numeric_fields(row, MARKET)}
-        for row in csv_dicts(folder / "NVIDIA and 30 Peers - Monthly Prices Dividends and Valuation - Nov-2026.csv")
+        for row in market_rows
         if row["Ticker"] == "AMZN" and row["Close Date"]
     ]
-    peers = []
-    for company, periods in index.items():
-        name, symbol = company.rstrip(")").rsplit(" (", 1)
-        matched = {}
-        for row in periods.values():
-            date = row.get("Period ending", "")
-            if date != "2026-09-30" or row.get("Period starting (filing date range or inferred)") != "2026-07-01":
-                continue
-            listing, fiscal, comparison = PEER_LISTINGS[symbol]
-            figures = numeric_fields(row, {key: FINANCIAL[key] for key in PEER_METRICS})
-            if symbol == "BABA":
-                figures.update(BABA_USD_MILLIONS)
-            capex, ocf = figures.get("capex"), figures.get("ocf")
-            figures["fcf"] = ocf - capex if ocf is not None and capex is not None else None
-            revenue, operating = (number(row.get("Income statement / " + item + " (million in reporting currency)"))
-                                  for item in ("Revenue", "Operating income"))
-            matched = {"end": date, "url": row["Source document"], "listing": listing, "fiscal": fiscal,
-                       "comparison": comparison, **figures,
-                       "opMargin": round(100 * operating / revenue, 2) if revenue and operating is not None else None,
-                       "growth": number(row.get("YoY / Revenue growth (%)"))}
-        if matched:
-            peers.append({"name": name, "symbol": symbol, **matched})
     credit = [{"agency": row["Agency"], "rating": row["Rating"],
                "url": NOTES_TERM_SHEET, "scope": "September 2026 sterling note issue", "evidence": "2026-09-09"}
               for row in csv_dicts(folder / "NVIDIA and 30 Peers - Three Agency Credit Checks - Nov-2026.csv")
@@ -400,9 +462,10 @@ def snapshot(raw):
     # Q4 EPS is separately disclosed in the FY2025 release; annual minus YTD EPS
     # can differ because each period has its own diluted share denominator.
     financial["quarterly"][-4]["eps"] = 1.95
-    return {"schema": 1, "financial": financial, "market": market, "prices": prices, "events": events,
+    return {"schema": 2, "financial": financial, "market": market, "prices": prices, "events": events,
             "bos": research_history(raw) + recent_coverage(raw), "valuation": valuation,
-            "peers": peers, "credit": credit, "filings": filings, "fairValue": morningstar_fair_value(raw)}
+            "peers": peer_history(index), "peerPrices": peer_market(market_rows), "peerBos": peer_bos_snapshot(raw, market_rows),
+            "credit": credit, "filings": filings, "fairValue": morningstar_fair_value(raw)}
 
 
 if __name__ == "__main__":

@@ -7,10 +7,11 @@
   <title>Amazon Historical · Market Intel Shares</title>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
-  <link rel="stylesheet" href="amzn-history.css?v=2">
+  <link rel="stylesheet" href="amzn-history.css?v=4">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.amzn"></script>
   <script defer src="nvda-history-charts.js?v=20261202.shared"></script>
-  <script defer src="amzn-history.js?v=3"></script>
+  <script defer src="amzn-history-pdf.js?v=4"></script>
+  <script defer src="amzn-history.js?v=4"></script>
 </head>
 <body class="amzn-history-page">
   <a class="amzn-skip" href="#main">Skip to analysis</a>
@@ -25,10 +26,11 @@
             <p>Follow how AWS, retail and advertising changed Amazon’s earnings, cash flow and valuation, from the filings through Bank of Singapore’s equity coverage.</p>
             <div class="amzn-actions">
               <a class="amzn-primary" href="#financials">Explore financials</a>
-              <a href="#research">Read the research</a>
+              <a href="#peers">Compare companies</a>
               <button type="button" id="amzn-tour-open">Guided tour</button>
-              <button type="button" id="amzn-print-open">Print / save PDF</button>
+              <button type="button" class="amzn-primary" id="amzn-print-open" aria-haspopup="dialog" aria-controls="amzn-print" disabled>Download Amazon PDF</button>
             </div>
+            <p id="amzn-pdf-status" class="amzn-note" role="status" hidden></p>
           </div>
           <figure class="amzn-hero-image"><img src="assets/amzn-history-fulfillment.webp" width="1200" height="800" alt="" fetchpriority="high"><figcaption><span>Fulfillment infrastructure</span><span>Concept illustration</span></figcaption></figure>
         </div>
@@ -70,6 +72,10 @@
         </div></div>
         <div class="amzn-chart" id="amzn-financial-chart"></div>
         <p class="amzn-note" id="amzn-financial-note"></p>
+        <div class="amzn-focus">
+          <div class="amzn-panel-head"><div><h3>Filing snapshot</h3><p class="amzn-note" data-amzn-pdf-hide>Choose a chart point or a filing period.</p></div><div class="amzn-controls"><label>Filing period<select id="amzn-financial-focus-period"></select></label></div></div>
+          <div class="amzn-table" id="amzn-financial-focus" tabindex="0" role="region" aria-label="Selected Amazon filing figures"></div>
+        </div>
         <details><summary>View financial table</summary><div class="amzn-table" id="amzn-financial-table" tabindex="0" role="region" aria-label="Financial period values"></div></details>
       </div>
     </section>
@@ -99,7 +105,7 @@
         <details><summary>View market history table</summary><div class="amzn-table" id="amzn-market-table" tabindex="0" role="region" aria-label="Market observations"></div></details>
       </div>
       <div class="amzn-panel amzn-events">
-        <div class="amzn-panel-head"><h3>Market milestones</h3><p>Choose an event to locate its month on the price chart.</p></div>
+        <div class="amzn-panel-head"><h3>Market milestones</h3><p data-amzn-pdf-hide>Choose an event to locate its month on the price chart.</p></div>
         <div class="amzn-event-buttons" id="amzn-event-buttons"></div>
         <p id="amzn-event-detail" aria-live="polite"></p>
         <details><summary>See Amazon’s returns around macro events</summary>
@@ -110,16 +116,37 @@
     </div></section>
 
     <section class="amzn-shell amzn-section" id="peers" aria-labelledby="amzn-peer-heading">
-      <div class="amzn-heading"><div><p class="amzn-kicker">Comparable quarters</p><h2 id="amzn-peer-heading">Amazon and its peers</h2></div><p>Compare consolidated results for the three months ended 30 September 2026. Amounts use US dollars. Growth and margins use each company’s reporting currency.</p></div>
+      <div class="amzn-heading"><div><p class="amzn-kicker">Financial statements and share prices</p><h2 id="amzn-peer-heading">Amazon and its peers</h2></div><p>Rank the group, compare two companies line by line, and see how their share prices moved from a common starting date.</p></div>
       <div class="amzn-panel">
-        <div class="amzn-panel-head"><h3>Quarter ended 30 September 2026</h3><div class="amzn-controls"><label>Rank by<select id="amzn-peer-metric"><option value="revenue">Revenue</option><option value="growth">Revenue growth YoY</option><option value="opIncome">Operating income</option><option value="opMargin">Operating margin</option></select></label></div></div>
+        <div class="amzn-panel-head"><h3>Financial statement comparison</h3><div class="amzn-controls">
+          <label>Frequency<select id="amzn-peer-frequency"><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></label>
+          <label>Calendar period<select id="amzn-peer-period"></select></label>
+          <label>Statement<select id="amzn-peer-statement"><option value="income">Income statement</option><option value="balance">Balance sheet</option><option value="cash">Cash flow</option></select></label>
+          <label>Rank by<select id="amzn-peer-metric"></select></label>
+        </div></div>
+        <div class="amzn-actions"><button type="button" id="amzn-peer-pdf" aria-haspopup="dialog" aria-controls="amzn-print" disabled>Download comparison PDF</button><p id="amzn-peer-pdf-status" class="amzn-note" role="status" hidden></p></div>
+        <p class="amzn-note" id="amzn-peer-rank-note" aria-live="polite"></p>
         <div id="amzn-peer-rank" class="amzn-ranking"></div>
-        <details><summary>Compare financial statements and filings</summary>
-          <div class="amzn-controls amzn-peer-statement"><label>Statement<select id="amzn-peer-statement"><option value="income">Income statement</option><option value="balance">Balance sheet</option><option value="cash">Cash flow</option></select></label></div>
-          <div class="amzn-table" id="amzn-peer-table" tabindex="0" role="region" aria-label="Peer financial comparison"></div>
-          <p class="amzn-note">Peer figures use each filing’s consolidated statements. Alibaba’s 6-K supplies the US dollar translations. Its debt sums bank borrowings, senior notes, convertible notes and exchangeable bonds on pages 32–33. The cash flow comparison subtracts reported capital spending from operating cash flow. Amazon’s history chart deducts net spending after proceeds and incentives.</p>
-        </details>
+        <div class="amzn-table" id="amzn-peer-table" tabindex="0" role="region" aria-label="Peer financial comparison"></div>
+        <p class="amzn-note">Periods are grouped by calendar end. Each row shows the issuer’s actual dates. USD comparisons use average exchange rates for historical flows and period-end rates for balances. Alibaba’s September 2026 6-K supplies the USD translations, with debt from pages 32–33. Peer free cash flow uses operating cash flow less capital expenditures. Amazon’s own reported free cash flow uses net spending after proceeds and incentives.</p>
         <details><summary>Listings, fiscal periods and why each peer was selected</summary><div class="amzn-table" id="amzn-peer-identity" tabindex="0" role="region" aria-label="Peer listings, fiscal periods and rationale"></div></details>
+      </div>
+      <div class="amzn-panel amzn-comparison">
+        <div class="amzn-panel-head"><h3>Compare two companies</h3><div class="amzn-controls">
+          <label>First company<select id="amzn-peer-first"></select></label>
+          <label>Second company<select id="amzn-peer-second"></select></label>
+          <label>Price window<select id="amzn-peer-window"><option value="13">1 year</option><option value="37" selected>3 years</option><option value="61">5 years</option><option value="all">Full archive</option></select></label>
+        </div></div>
+        <p id="amzn-peer-pair-note" class="amzn-note" aria-live="polite"></p>
+        <div class="amzn-table" id="amzn-peer-pair" tabindex="0" role="region" aria-label="Two-company statement comparison"></div>
+        <h3 class="amzn-comparison">Indexed price comparison</h3>
+        <div class="amzn-chart" id="amzn-peer-price-chart"></div>
+        <p class="amzn-note" id="amzn-peer-price-note"></p>
+      </div>
+      <div class="amzn-panel amzn-comparison">
+        <h3>BOS forward valuation comparison</h3>
+        <p class="amzn-note" id="amzn-peer-bos-note"></p>
+        <div class="amzn-table" id="amzn-peer-bos" tabindex="0" role="region" aria-label="Bank of Singapore forward valuation across peers"></div>
       </div>
       <div class="amzn-insights amzn-peer-notes">
         <article><h3>Cloud</h3><p>AWS competes with Microsoft Azure and Google Cloud. The peer table uses consolidated accounts because companies report their cloud businesses differently.</p></article>
@@ -149,12 +176,18 @@
         </form>
         <div id="amzn-price-result" class="amzn-price-result" aria-live="polite">Enter a share price to compare valuation.</div>
       </div>
+      <div class="amzn-panel amzn-comparison">
+        <h3>Archived valuation references</h3>
+        <p class="amzn-note" id="amzn-price-reference-note"></p>
+        <div class="amzn-table" id="amzn-price-reference" tabindex="0" role="region" aria-label="Archived price and fair value references"></div>
+      </div>
     </section>
 
     <section class="amzn-band" id="research" aria-labelledby="amzn-research-heading"><div class="amzn-shell amzn-section">
       <div class="amzn-heading"><div><p class="amzn-kicker">Bank of Singapore and Morningstar</p><h2 id="amzn-research-heading">Equity coverage &amp; research</h2></div><p>Track changes in Bank of Singapore’s coverage alongside Morningstar’s valuation, competitive analysis and cash-flow assumptions.</p></div>
       <div class="amzn-panel">
-        <div class="amzn-panel-head"><h3>Bank of Singapore coverage updates</h3><p>November 2026 equity coverage universe, page 4</p></div>
+        <div class="amzn-panel-head"><h3>Bank of Singapore coverage updates</h3><div class="amzn-controls"><label>Coverage window<select id="amzn-bos-window"><option value="editions">3 November editions</option><option value="12">Latest 12 observations</option><option value="all">Full archive</option></select></label></div></div>
+        <p id="amzn-bos-note" class="amzn-note"></p>
         <div class="amzn-table" id="amzn-bos-table" tabindex="0" role="region" aria-label="Recent Bank of Singapore analyst coverage"></div>
         <p class="amzn-note">The quote is dated separately from publication. The fair value shown is the figure carried in the coverage report.</p>
         <a href="bos-monthly.html">Open Hub BOS archive</a>
@@ -197,7 +230,14 @@
     <form method="dialog"><p class="amzn-kicker" id="amzn-tour-progress"></p><h2 id="amzn-tour-title"></h2><p id="amzn-tour-text"></p><div class="amzn-actions"><a class="amzn-primary" id="amzn-tour-link" href="#overview">Open section</a><button type="button" id="amzn-tour-prev">Previous</button><button type="button" id="amzn-tour-next">Next</button><button value="close">Close</button></div></form>
   </dialog>
   <dialog id="amzn-print" class="amzn-dialog" aria-labelledby="amzn-print-title">
-    <form id="amzn-print-form"><h2 id="amzn-print-title">Choose PDF sections</h2><p>Select sections to print or save as a PDF using your browser.</p><div id="amzn-print-options"></div><div class="amzn-actions"><button class="amzn-primary" type="submit">Print</button><button type="button" id="amzn-print-close">Cancel</button></div></form>
+    <form id="amzn-print-form">
+      <h2 id="amzn-print-title">Choose PDF sections</h2>
+      <p>The A4 download uses the periods, companies and chart views currently selected on the page.</p>
+      <div class="amzn-actions amzn-pdf-presets"><button type="button" data-amzn-pdf-preset="all">Full report</button><button type="button" data-amzn-pdf-preset="peers">Comparison brief</button></div>
+      <div id="amzn-print-options"></div>
+      <label class="amzn-pdf-detail"><input id="amzn-pdf-tables" type="checkbox"> Include supporting tables and filing index</label>
+      <div class="amzn-actions"><button class="amzn-primary" type="submit">Download PDF</button><button type="button" id="amzn-print-close">Cancel</button></div>
+    </form>
   </dialog>
 </body>
 </html>

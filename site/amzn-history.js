@@ -90,6 +90,11 @@
     container.replaceChildren(result);
   }
 
+  function options(select, choices, preferred = select.value) {
+    select.replaceChildren(...choices.map(([value, title]) => new Option(title, value)));
+    if (choices.some(([value]) => value === preferred)) select.value = preferred;
+  }
+
   function renderChart(container, rows, view, options = {}) {
     const format = view.format || billions;
     const series = view.series.map(([key, label], index) => ({
@@ -124,9 +129,27 @@
       if (title) title.textContent = view.title;
       if (note) note.textContent = view.note || (name === "segment" && period.value === "quarterly"
         ? "Q4 segment amounts use fiscal-year less nine-month results where available." : "Fiscal years end on 31 December.");
+      const focus = name === "financial" ? el("financial-focus-period") : null;
+      if (focus) {
+        options(focus, rows.toReversed().map(row => [row.end, row.label]), focus.dataset.frequency === period.value ? focus.value : "");
+        focus.dataset.frequency = period.value;
+      }
+      const showFiling = index => {
+        const row = rows[index];
+        if (!focus || !row) return;
+        const snapshot = el("financial-focus");
+        const key = period.value + view.title + row.end;
+        if (focus.value === row.end && snapshot.dataset.rendered === key) return;
+        focus.value = row.end;
+        snapshot.dataset.rendered = key;
+        table(snapshot, ["Line item", row.label + " · " + date(row.end)],
+          [...view.series.map(([key, label]) => [label, format(row[key])]), ["Filed", date(row.filed)], ["Source", link(row.url, "SEC filing")]]);
+      };
       renderChart(chartBox, rows, view, {
         axisLabels: rows.map(period.value === "annual" ? annualLabel : quarterLabel), selectionLabels: rows.map(annualLabel),
+        ...(focus && { active: rows.findIndex(row => row.end === focus.value), onSelect: showFiling }),
       });
+      if (focus) focus.onchange = () => chart.seek(chartBox, focus.value);
       const more = name === "credit" ? [["currentRatio", "Current ratio", currentRatio]] : [];
       table(el(`${name}-table`), ["Period", ...view.series.map(([, label]) => label), ...more.map(([, label]) => label), "Filing"],
         rows.toReversed().map(row => [row.label, ...view.series.map(([key]) => format(row[key])),
@@ -208,23 +231,79 @@
     draw();
   }
 
-  function peerSection(peers) {
+  function peerSection(history, prices, bos) {
+    const frequency = el("peer-frequency");
+    const period = el("peer-period");
     const selector = el("peer-metric");
     const statement = el("peer-statement");
-    const metrics = { revenue: billions, growth: percent, opIncome: billions, opMargin: percent };
+    const first = el("peer-first");
+    const second = el("peer-second");
+    const windowSize = el("peer-window");
     const statements = {
-      income: [["revenue", "Revenue", billions], ["growth", "Revenue growth YoY", percent], ["opIncome", "Operating income", billions], ["opMargin", "Operating margin", percent], ["netIncome", "Net income to common shareholders", billions]],
+      income: [["revenue", "Revenue", billions], ["growth", "Revenue growth YoY", percent], ["opIncome", "Operating income", billions], ["opMargin", "Operating margin", percent], ["netIncome", "Net income attributable to parent", billions]],
       balance: [["cash", "Cash and equivalents", billions], ["assets", "Total assets", billions], ["debt", "Debt", billions], ["equity", "Total equity", billions]],
       cash: [["ocf", "Operating cash flow", billions], ["capex", "Capital expenditures", billions], ["fcf", "Operating cash flow less capex", billions]],
     };
-    table(el("peer-identity"), ["Company", "Ticker", "Listing", "Fiscal period", "Comparison"],
-      peers.map(row => [row.name, row.symbol, row.listing, row.fiscal, row.comparison]));
-    const draw = () => {
-      const key = selector.value;
+    const companies = new Map(Object.values(history.quarterly).flat().map(row => [row.symbol, row]));
+    const choices = [...companies].map(([ticker, row]) => [ticker, `${row.name} (${ticker})`]);
+    options(first, choices, "AMZN");
+    options(second, choices.filter(([ticker]) => ticker !== first.value), "MSFT");
+    el("peer-bos-note").textContent = `Bank of Singapore coverage dated ${date(bos.end)} · USD reference quotes as of ${date(bos.quoteDate)}. Forward P/E uses consensus earnings. A dash marks restricted or unavailable fair value.`;
+    table(el("peer-bos"), ["Company", "BOS rating", "Reference price", "Fair value", "Forward P/E", "Source"],
+      bos.rows.toSorted((a, b) => b.forwardPe - a.forwardPe).map(row => [
+        `${companies.get(row.symbol).name} (${row.symbol})`, row.rating, dollars(row.price), dollars(row.value),
+        multiple(row.forwardPe), link(row.url, `Page ${row.page}`),
+      ]));
+    const selectedRows = () => history[frequency.value][period.value];
+    const prettyPeriod = () => period.value.replace(/(\d{4})-Q(\d)/, "Q$2 $1");
+
+    function drawPair() {
+      const chosen = [first.value, second.value];
+      const rows = chosen.map(symbol => selectedRows().find(row => row.symbol === symbol));
+      const labels = chosen.map(symbol => companies.get(symbol).name);
+      const columns = statements[statement.value];
+      const diff = (a, b, format) => {
+        if (!Number.isFinite(a) || !Number.isFinite(b)) return "—";
+        return format === percent ? `${(a - b).toFixed(1)} pp` : billions(a - b);
+      };
+      const cell = (row, key) => row ? date(row[key]) : "—";
+      const metrics = columns.map(([key, label, format]) => [label, ...rows.map(row => format(row?.[key])), diff(rows[0]?.[key], rows[1]?.[key], format)]);
+      table(el("peer-pair"), ["Metric", ...labels, "First minus second"], [
+        ["Period start", ...rows.map(row => cell(row, "start")), "—"],
+        ["Period end", ...rows.map(row => cell(row, "end")), "—"],
+        ...metrics,
+        ["Source", ...rows.map(row => link(row?.url, "Open filing")), "—"],
+      ]);
+      el("peer-pair-note").textContent = `${prettyPeriod()} · ${statement.selectedOptions[0].text} · ${chosen.join(" vs ")}`
+        + (rows.some(row => !row) ? " · Filing figures unavailable for one company in the selected period." : "");
+    }
+
+    function drawPrice() {
+      const [left, right] = [first.value, second.value];
+      const other = new Map(prices[right]);
+      const shared = prices[left].filter(([day]) => other.has(day));
+      const window = windowSize.value === "all" ? shared : shared.slice(-Number(windowSize.value));
+      const [base, close] = window[0];
+      const rows = window.map(([day, price]) => ({ end: day, left: 100 * price / close, right: 100 * other.get(day) / other.get(base) }));
+      renderChart(el("peer-price-chart"), rows, {
+        title: "Indexed price comparison",
+        series: [["left", left], ["right", right]], format: value => formatted(value, v => v.toFixed(1)),
+      }, { marketStyle: true });
+      const latest = rows.at(-1);
+      el("peer-price-note").textContent = `${date(base)} to ${date(latest.end)} · 100 at the first shared close · ${left} ${percent(latest.left - 100)} · ${right} ${percent(latest.right - 100)}. Split-adjusted USD prices exclude dividends. November 2026 ends on the archive’s 25 November close.`;
+    }
+
+    function draw() {
+      const peers = selectedRows();
+      const columns = statements[statement.value];
+      const [key, rankLabel, format] = columns.find(([key]) => key === selector.value);
       const sorted = peers.toSorted((a, b) => (b[key] ?? -Infinity) - (a[key] ?? -Infinity));
       const ranked = sorted.filter(row => Number.isFinite(row[key]));
-      const max = Math.max(1, ...ranked.map(row => Math.abs(row[key])));
-      const ranking = ranked.map(row => {
+      const low = Math.min(0, ...ranked.map(row => row[key]));
+      const high = Math.max(0, ...ranked.map(row => row[key]));
+      const position = value => 100 * (value - low) / (high - low || 1);
+      const zero = position(0);
+      const ranking = ranked.map((row, index) => {
         const line = node("div", "", "amzn-rank-row");
         if (row.symbol === "AMZN") line.setAttribute("data-amazon", "");
         const label = node("div", "", "amzn-rank-name");
@@ -233,24 +312,51 @@
         logo.width = 26;
         logo.height = 26;
         logo.src = `assets/company-logos/${row.symbol === "GOOGL" ? "GOOG" : row.symbol}.webp`;
-        label.append(logo, row.name);
+        label.append(node("span", String(index + 1), "amzn-rank-position"), logo, row.name);
         const track = node("span", "", "amzn-rank-track");
         track.setAttribute("aria-hidden", "true");
         const bar = node("span", "", "amzn-rank-fill");
-        bar.style.width = `${100 * Math.abs(row[key]) / max}%`;
+        const value = position(row[key]);
+        bar.style.left = `${Math.min(zero, value)}%`;
+        bar.style.width = `${Math.abs(value - zero)}%`;
+        track.style.setProperty("--amzn-rank-zero", `${zero}%`);
         track.append(bar);
-        line.append(label, track, node("strong", metrics[key](row[key]), "amzn-rank-value"));
+        line.append(label, track, node("strong", format(row[key]), "amzn-rank-value"));
         return line;
       });
       el("peer-rank").replaceChildren(...ranking);
-      printSelection(el("peer-rank").previousElementSibling, `Rank by ${selector.selectedOptions[0].text} · ${statement.selectedOptions[0].text} comparison`);
-      const columns = statements[statement.value];
-      table(el("peer-table"), ["Company", ...columns.map(([, label]) => label), "Filing"],
-        sorted.map(row => [`${row.name} (${row.symbol})`, ...columns.map(([metric, , format]) => format(row[metric])), link(row.url, "Open filing")]));
-    };
+      const amazonRank = ranked.findIndex(row => row.symbol === "AMZN");
+      el("peer-rank-note").textContent = `${prettyPeriod()} · ${statement.selectedOptions[0].text} · Ranked by ${rankLabel}`
+        + (amazonRank >= 0 ? ` · Amazon ranks ${amazonRank + 1} of ${ranked.length}` : " · Amazon value unavailable");
+      table(el("peer-table"), ["Company", "Period end", ...columns.map(([, label]) => label), "Filing"],
+        sorted.map(row => [`${row.name} (${row.symbol})`, date(row.end), ...columns.map(([metric, , format]) => format(row[metric])), link(row.url, "Open filing")]));
+      table(el("peer-identity"), ["Company", "Ticker", "Listing", "Period start", "Period end", "Comparison"],
+        peers.map(row => [row.name, row.symbol, row.listing, date(row.start), date(row.end), row.comparison]));
+      drawPair();
+    }
+
+    function updatePeriods() {
+      options(period, Object.keys(history[frequency.value]).reverse().map(key => [key, key.replace(/(\d{4})-Q(\d)/, "Q$2 $1")]));
+      draw();
+    }
+    function updateStatement() {
+      const columns = statements[statement.value].map(([key, label]) => [key, label]);
+      options(selector, columns);
+    }
+    frequency.addEventListener("change", updatePeriods);
+    period.addEventListener("change", draw);
     selector.addEventListener("change", draw);
-    statement.addEventListener("change", draw);
-    draw();
+    statement.addEventListener("change", () => { updateStatement(); draw(); });
+    first.addEventListener("change", () => {
+      options(second, choices.filter(([ticker]) => ticker !== first.value), second.value);
+      drawPair();
+      drawPrice();
+    });
+    second.addEventListener("change", () => { drawPair(); drawPrice(); });
+    windowSize.addEventListener("change", drawPrice);
+    updateStatement();
+    updatePeriods();
+    drawPrice();
   }
 
   function otherSections(data) {
@@ -265,8 +371,18 @@
       card.append(node("h3", agency), node("p", [rating, outlook, scope, dated].filter(Boolean).join(" · ")), link(url, "Rating evidence"));
       notes.append(card);
     }
-    table(el("bos-table"), ["Publication", "Quote date", "BOS rating", "Reference price", "Fair value", "Forward P/E", "Source"],
-      data.bos.slice(-3).toReversed().map(row => [date(row.end), date(row.quoteDate), row.rating, dollars(row.close), dollars(row.value), multiple(row.forwardPe), link(row.url, "Page 4")]));
+    const bosWindow = el("bos-window");
+    function drawBos() {
+      const observations = bosWindow.value === "editions" ? data.bos.filter(row => row.url)
+        : bosWindow.value === "all" ? data.bos : data.bos.slice(-Number(bosWindow.value));
+      el("bos-note").textContent = `${observations.length} observations · ${date(observations[0].end)} to ${date(observations.at(-1).end)}. Quotes and fair values before 6 June 2022 are split-adjusted. “To fair value” divides the fair value by the quote and subtracts one.`;
+      table(el("bos-table"), ["Publication", "Quote date", "BOS rating", "Reference price", "Fair value", "To fair value", "Forward P/E", "Source"],
+        observations.toReversed().map(row => [date(row.end), date(row.quoteDate), row.rating, dollars(row.close), dollars(row.value),
+          percent(row.close > 0 && Number.isFinite(row.value) ? 100 * (row.value / row.close - 1) : null),
+          multiple(row.forwardPe), row.url ? link(row.url, `Page ${row.page}`) : (row.page ? `Archive p. ${row.page}` : "—")]));
+    }
+    bosWindow.addEventListener("change", drawBos);
+    drawBos();
     const selector = el("filing-filter");
     const filings = () => table(el("filing-table"), ["Period ended", "Form", "Filed", "SEC archive"], data.filings.toReversed()
       .filter(row => selector.value === "all" || row.form === selector.value)
@@ -279,6 +395,15 @@
     const reportEps = trailing.every(row => Number.isFinite(row.eps)) ? trailing.reduce((sum, row) => sum + row.eps, 0) : null;
     const { value: fairValue, asOf } = data.fairValue;
     if (reportEps) el("price-basis").textContent = `The sum of four reported diluted EPS figures through 30 September 2026 is ${dollars(reportEps)}. Morningstar’s fair value is dated ${date(asOf)}. The historical P/E chart instead divides market cap by trailing net income.`;
+    const latestClose = data.prices.at(-1);
+    const latestBos = data.bos.at(-1);
+    el("price-reference-note").textContent = `The calculation divides the hypothetical price by ${dollars(reportEps)} of diluted EPS from the four quarters through ${date(quarter.end)}. Each reference keeps its original date and basis.`;
+    table(el("price-reference"), ["Reference", "Date", "USD per share"], [
+      ["Split-adjusted market close", date(latestClose.end), dollars(latestClose.close)],
+      ["BOS reference quote", date(latestBos.quoteDate), dollars(latestBos.close)],
+      [link(latestBos.url, "Fair value in BOS coverage"), date(latestBos.end), dollars(latestBos.value)],
+      ["Morningstar fair value estimate", date(asOf), dollars(fairValue)],
+    ]);
     el("price-form").addEventListener("submit", event => {
       event.preventDefault();
       const price = el("price").valueAsNumber;
@@ -340,6 +465,7 @@
 
     const print = el("print");
     const printable = [document.getElementById("results"), ...sections.slice(1)];
+    const submit = el("print-form").querySelector('button[type="submit"]');
     for (const section of printable) {
       const label = node("label");
       const box = node("input");
@@ -351,17 +477,45 @@
     }
     el("print-open").addEventListener("click", () => print.showModal());
     el("print-close").addEventListener("click", () => print.close());
-    el("print-form").addEventListener("submit", event => {
+    const boxes = [...el("print-options").querySelectorAll("input")];
+    const sync = () => { submit.disabled = !boxes.some(box => box.checked); };
+    el("print-options").addEventListener("change", sync);
+    const selectPreset = preset => {
+      boxes.forEach(box => { box.checked = preset === "all" || ["peers", "market", "research"].includes(box.value); });
+      sync();
+    };
+    print.querySelectorAll("[data-amzn-pdf-preset]").forEach(button =>
+      button.addEventListener("click", () => selectPreset(button.dataset.amznPdfPreset)));
+    el("peer-pdf").addEventListener("click", () => { selectPreset("peers"); print.showModal(); });
+    el("print-form").addEventListener("submit", async event => {
       event.preventDefault();
-      el("print-options").querySelectorAll("input").forEach(box => {
-        document.getElementById(box.value).toggleAttribute("data-amzn-print-exclude", !box.checked);
-      });
+      const sections = printable.filter((_, index) => boxes[index].checked);
+      if (!sections.length) return;
+      const open = el("print-open");
+      const peerOpen = el("peer-pdf");
+      const includeTables = el("pdf-tables").checked;
       print.close();
-      window.print();
+      open.disabled = true;
+      peerOpen.disabled = true;
+      const announce = text => [el("pdf-status"), el("peer-pdf-status")].forEach(status => {
+        status.hidden = false;
+        status.textContent = text;
+      });
+      announce("Preparing your Amazon PDF…");
+      try {
+        await window.AmazonHistoryPdf.download(sections, { includeTables });
+        announce("Amazon PDF downloaded.");
+      } catch (error) {
+        announce("The PDF could not be generated. Try again.");
+        console.error(error);
+      } finally {
+        open.disabled = false;
+        peerOpen.disabled = false;
+      }
     });
     window.addEventListener("beforeprint", () => {
       for (const container of document.querySelectorAll(".amzn-chart")) {
-        if (container.closest("[data-amzn-print-exclude]") || container.querySelector(".amzn-print-chart")) continue;
+        if (container.querySelector(".amzn-print-chart")) continue;
         const snapshot = chart?.printChart(container, { width: 650, height: 290 });
         if (!snapshot) continue;
         snapshot.image.className = "amzn-print-chart";
@@ -369,22 +523,23 @@
       }
     });
     window.addEventListener("afterprint", () => {
-      printable.forEach(section => section.removeAttribute("data-amzn-print-exclude"));
       document.querySelectorAll(".amzn-print-chart").forEach(image => image.remove());
     });
   }
 
   async function start() {
-    const response = await fetch("data/amzn-history.json?v=3");
+    const response = await fetch("data/amzn-history.json?v=4");
     if (!response.ok) throw new Error(`History request returned ${response.status}`);
     const data = await response.json();
-    if (!chart || data.schema !== 1) throw new Error("Invalid Amazon history snapshot");
+    if (!chart || data.schema !== 2) throw new Error("Invalid Amazon history snapshot");
     periodSection("financial", data.financial, financial);
     periodSection("segment", data.financial, segmentViews);
     marketSection(data);
-    peerSection(data.peers);
+    peerSection(data.peers, data.peerPrices, data.peerBos);
     periodSection("credit", data.financial, { default: { title: "Liquidity and debt", series: [["liquid", "Cash and short-term investments"], ["debt", "Debt"], ["equity", "Shareholders’ equity"]] } });
     otherSections(data);
+    el("print-open").disabled = false;
+    el("peer-pdf").disabled = false;
   }
 
   pageControls();
