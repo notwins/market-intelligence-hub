@@ -7,18 +7,28 @@
   const settingsPanel = document.getElementById('gp-roll-settings');
   const get = part => panel.querySelector('[data-strategy-' + part + ']');
   const fields = [...panel.querySelectorAll('[data-strategy-code]')];
+  const decuOptions = [...panel.querySelectorAll('[data-strategy-decu]')];
   const ui = [
-    {label: '105% Accu + Decu', tone: 'decu'},
-    {label: '105% Accu + call', tone: 'call'},
-    {label: '105% Accu + hold', tone: 'hold'},
-    {label: '115% Accu', tone: '115'},
-    {label: '120% Accu', tone: '120'},
-    {label: 'Outright shares', tone: 'stock'},
-    {label: 'Monthly DCA', tone: 'dca'},
-    {label: 'Put · 105% route', tone: 'put105'},
-    {label: 'Put · 110% route', tone: 'put110'},
-    {label: 'Put · 120% route', tone: 'put120'}
+    {label: '105% Accu + Decu', tone: 'decu', group: 'accu', decu: '105'},
+    {label: '105% Accu + call', tone: 'call', group: 'accu'},
+    {label: '105% Accu + hold', tone: 'hold', group: 'accu'},
+    {label: '115% Accu', tone: '115', group: 'accu'},
+    {label: '120% Accu', tone: '120', group: 'accu'},
+    {label: 'Outright shares', tone: 'stock', group: 'shares'},
+    {label: 'Monthly DCA', tone: 'dca', group: 'shares'},
+    {label: 'Put · 105% route', tone: 'put105', group: 'put'},
+    {label: 'Put · 110% route', tone: 'put110', group: 'put'},
+    {label: 'Put · 120% route', tone: 'put120', group: 'put'},
+    {label: '110% Accu', tone: '110', group: 'accu'},
+    {label: '110% Accu + Decu', tone: '110-decu', group: 'accu', decu: '110'},
+    {label: '115% Accu + Decu', tone: '115-decu', group: 'accu', decu: '115'},
+    {label: '120% Accu + Decu', tone: '120-decu', group: 'accu', decu: '120'}
   ];
+  const noteIndices = [2, 10, 3, 4];
+  const putIndices = [7, 8, 9];
+  const displayOrder = [2, 0, 1, 10, 11, 3, 12, 4, 13, 5, 6, ...putIndices];
+  const enabled = () => displayOrder.filter(i => !ui[i].decu || decuOptions.some(input => input.checked && input.dataset.strategyDecu === ui[i].decu));
+  const visible = () => enabled().filter(i => get('view').value === 'all' || get('view').value === ui[i].group);
   const quotes = new Map(Accumulator.quotes.map(quote => [quote.id, quote]));
   const dollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0});
   const exact = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', minimumFractionDigits: 2});
@@ -26,7 +36,7 @@
   const money = value => (get('cents').checked || (value && Math.abs(value) < 100) ? exact : dollars).format(value / 100);
   const sharePrice = value => exact.format(value / 100);
   const percentage = value => (value > 0 ? '+' : '') + value.toFixed(2) + '%';
-  let active = 0;
+  let active = model.presets.findIndex(preset => preset.milestone);
   let chain;
   let comparison;
   let checkpoint;
@@ -54,6 +64,7 @@
       spot: number(field('spot')), rise: number(field('rise')), interval: number(field('interval')),
       months: number(field('months')), budget: number(field('budget')), daily: field('path').value === 'daily',
       decu: {strike: number(field('decu-strike')), ko: number(field('decu-ko')), minimum: min, months: tenor},
+      decuStrikeMode: get('decu-basis').value,
       unavailable: number(settingsPanel.querySelector('[data-roll-unavailable]')),
       haircut: number(get('haircut')) / 100, iv: (chain ? get('iv').valueAsNumber : number(get('iv'))) / 100,
       putBasis: get('basis').value, chain
@@ -123,53 +134,78 @@
     get('premiums').replaceChildren(wrap);
   }
 
-  function position(item) {
+  function koStatus(item) {
+    if (item.openingKo == null) return 'No note opened';
+    const threshold = exact.format(item.openingKo);
+    if (!item.firstKo) return 'No KO · opening barrier ' + threshold;
+    const {day, mark} = item.firstKo;
+    const month = Math.ceil(day / field('interval').valueAsNumber);
+    return 'First KO in M' + month + ' at ' + exact.format(mark) + ' · barrier ' + threshold;
+  }
+
+  function decuStatus(item) {
+    if (item.decu?.sold) return whole.format(item.decu.sold) + ' sold at ' + exact.format(item.decu.strike) + ' · ' + item.decu.status;
+    if (item.decu) return 'Decu opened · no shares sold yet';
+    if (item.decuIssue) return item.decuIssue;
+    if (item.decuStopped) return 'New contracts stopped by D';
+    if (item.decuGate) return 'Waiting for coverage · ' + money(item.decuGate.value) + ' settled vs $160,000 needed';
+    return 'Waiting for eligible settled shares';
+  }
+
+  function position(item, index) {
     if (item.assigned) {
       return whole.format(item.assigned) + ' assigned in M' + item.firstAssignment +
         (item.called ? ' · ' + whole.format(item.called) + ' called away' : ' · ' + money(item.callPremium) + ' in calls');
     }
     if ('putPremium' in item) return 'No assignment · ' + money(item.putPremium) + ' in puts';
-    if (item.decu) return whole.format(item.decu.sold) + ' sold via Decu · ' + item.decu.status;
-    if (item.decuIssue) return item.decuIssue;
+    if (ui[index].decu) return decuStatus(item);
     if (item.call?.covered) return whole.format(item.call.sold) + ' called away · ' + money(item.call.premium) + ' in calls';
-    if ('notes' in item) return item.notes + (item.notes === 1 ? ' note opened' : ' notes opened');
+    if ('notes' in item) return koStatus(item);
     return '—';
   }
 
   function renderCheckpoint() {
     const selected = comparison.scenarios[active].months[checkpoint];
-    const ranks = ranked(selected.results);
+    const included = enabled();
+    const ranks = ranked(included.map(index => selected.results[index]));
     const {wrap, body} = makeTable('Strategy balances for month ' + (checkpoint + 1),
       ['Strategy', 'Gross P&L', 'Return', 'Shares held or due', 'Free cash and proceeds', 'Accu cash reserved', 'Open call liability', 'Activity through checkpoint']);
-    selected.results.forEach((item, index) => {
+    for (const index of visible()) {
+      const item = selected.results[index];
       const row = appendRow(body, ui[index].label, [
         money(item.pnl), percentage(item.pnl / comparison.capital * 100), whole.format(item.shares),
         money(item.cash), item.reserved == null ? '—' : money(item.reserved),
-        item.call?.liability ? money(item.call.liability) : '—', position(item)
+        item.call?.liability ? money(item.call.liability) : '—', position(item, index)
       ]);
       row.cells[0].dataset.strategyTone = ui[index].tone;
-      row.cells[1].append(label(ranks[index]));
-    });
+      row.cells[1].append(label(ranks[included.indexOf(index)]));
+    }
     get('checkpoint').replaceChildren(wrap);
   }
 
   function renderTimeline() {
     const scenario = comparison.scenarios[active];
-    const {wrap, body} = makeTable(model.presets[active].name + ' monthly strategy comparison in USD', ['Month · NVDA', ...ui]);
+    const columns = visible(), included = enabled();
+    const {wrap, body} = makeTable(model.presets[active].name + ' monthly strategy comparison in USD',
+      ['Month · NVDA', ...columns.map(index => ui[index])]);
     const last = scenario.months.length - 1;
+    const milestone = (model.presets[active].milestone ?? scenario.months.length) - 1;
     scenario.months.forEach(({mark, move, results}, month) => {
-      const cells = results.map(result => {
-        const cell = element('div', money(result.pnl), result.pnl < 0 ? 'gp-loss' : 'gp-gain');
+      const cells = columns.map(index => {
+        const result = results[index];
+        const cell = element('div', money(result.pnl), result.pnl < 0 ? 'gp-loss' : result.pnl > 0 ? 'gp-gain' : '');
         cell.append(element('small', percentage(result.pnl / comparison.capital * 100)));
         return cell;
       });
       const row = appendRow(body, 'M' + (month + 1) + ' · ' + move, cells);
       row.cells[0].append(element('small', money(mark)));
-      const ranks = month === last ? ranked(results) : [];
-      results.forEach((_, index) => {
-        const cell = row.cells[index + 1];
+      const rankedMonth = month === last || month === milestone;
+      row.classList.toggle('gp-strategy-ranked-month', rankedMonth);
+      const ranks = rankedMonth ? ranked(included.map(index => results[index])) : [];
+      columns.forEach((index, column) => {
+        const cell = row.cells[column + 1];
         cell.dataset.strategyTone = ui[index].tone;
-        cell.append(label(ranks[index]));
+        cell.append(label(ranks[included.indexOf(index)]));
       });
     });
     get('timeline').replaceChildren(wrap);
@@ -179,7 +215,7 @@
       choice.value = index;
       return choice;
     }));
-    checkpoint = Math.min(checkpoint ?? last, last);
+    checkpoint = Math.min(checkpoint ?? milestone, last);
     month.value = checkpoint;
     renderCheckpoint();
   }
@@ -192,43 +228,52 @@
 
   function renderAnalysis() {
     const {capital, scenarios} = comparison;
+    const included = enabled();
     const resultLabel = (item, index) => ui[index].label + ' ' + percentage(item.pnl / capital * 100) + ' (' + money(item.pnl) + ')';
-    const cards = scenarios.map((scenario, index) => {
-      const {mark, results} = scenario.months.at(-1);
-      const ranks = ranked(results);
+    function analysisCard(scenario, index, through) {
+      const {mark, results} = scenario.months[through - 1];
+      const ranks = ranked(included.map(i => results[i]));
       const ordered = rank => {
-        const indices = results.map((_, i) => i).filter(i => ranks[i]?.label.startsWith(rank))
-          .sort((a, b) => ranks[a].label.localeCompare(ranks[b].label));
-        return indices.length ? [1, 2].map(n => indices.filter(i => ranks[i].label === rank + ' ' + n)
-          .map(i => resultLabel(results[i], i)).join(' / ')).filter(Boolean).join(' · ') : 'All plays tie.';
+        const groups = [1, 2].map(n => included.filter((_, i) => ranks[i]?.label === rank + ' ' + n)
+          .map(i => resultLabel(results[i], i)).join(' / ')).filter(Boolean);
+        return groups.length ? groups.join(' · ') : 'All plays tie.';
       };
-      const overlay = [0, 1, 2].sort((a, b) => results[b].pnl - results[a].pnl);
-      const assigns = results.slice(7).flatMap((item, i) => item.assigned
-        ? [ui[i + 7].label + ' took ' + whole.format(item.assigned) + ' shares in M' + item.firstAssignment] : []);
+      const overlay = [0, 1, 2].filter(i => included.includes(i)).sort((a, b) => results[b].pnl - results[a].pnl);
+      const bestAccu = noteIndices.reduce((best, i) => results[i].pnl > results[best].pnl ? i : best);
+      const shortPuts = putIndices.map(i => resultLabel(results[i], i) + ' · ' + position(results[i], i));
       let risk = {drawdown: 0};
-      results.forEach((_, strategy) => {
+      for (const strategy of included) {
         let peak = capital;
-        scenario.months.forEach(({results: positions}, month) => {
+        scenario.months.slice(0, through).forEach(({results: positions}, month) => {
           const equity = capital + positions[strategy].pnl;
           const drawdown = (peak - equity) / peak * 100;
           if (drawdown > risk.drawdown) risk = {drawdown, strategy, month};
           peak = Math.max(peak, equity);
         });
-      });
+      }
       const list = element('ul');
       list.append(
         analysisItem('Best two.', ordered('Best')),
         analysisItem('Worst two.', ordered('Worst')),
-        analysisItem('Decu, covered call and holding.', overlay.map(i => resultLabel(results[i], i)).join(' · ') +
-          (results[0].decu ? '. Decu sold ' + whole.format(results[0].decu.sold) + ' shares at ' + exact.format(results[0].decu.strike) + '.' : '. The Decu did not start.')),
-        analysisItem('Short puts.', assigns.length ? assigns.join(' · ') + '.' : 'No put assignment on this path. These routes earned premiums while waiting in cash.'),
+        analysisItem('Best standalone Accu.', resultLabel(results[bestAccu], bestAccu) + '.'),
+        analysisItem('Opening Accu KOs.', noteIndices.map(i => ui[i].label + ' · ' + koStatus(results[i])).join(' / ') + '.'),
+        analysisItem('105% Accu exits.', overlay.map(i => resultLabel(results[i], i)).join(' · ') + '.'),
+        analysisItem('Short puts.', shortPuts.join(' / ') + '.'),
         analysisItem('Drawdown.', risk.drawdown > 0
           ? ui[risk.strategy].label + ' had the largest monthly peak-to-trough equity drop, ' + risk.drawdown.toFixed(2) + '% by M' + (risk.month + 1) + '.'
           : 'No strategy had a modeled month-end drawdown. Intramonth losses can be larger.')
       );
+      const decus = included.filter(i => ui[i].decu);
+      if (decus.length) list.append(analysisItem('Decu activity.', decus.map(i =>
+        ui[i].decu + '% · ' + decuStatus(results[i])).join(' / ') + '.'));
       const card = element('article', null, 'gp-strategy-analysis-card');
-      card.append(element('h5', model.presets[index].name + ' · M' + scenario.months.length + ' at ' + money(mark)), list);
+      card.append(element('h4', model.presets[index].name + ' · M' + through + ' at ' + money(mark)), list);
       return card;
+    }
+    const cards = scenarios.flatMap((scenario, index) => {
+      const months = scenario.months.length, milestone = model.presets[index].milestone;
+      return (milestone && milestone < months ? [milestone, months] : [months])
+        .map(through => analysisCard(scenario, index, through));
     });
     const risks = element('ul');
     risks.append(
@@ -241,6 +286,14 @@
   function showScenario() {
     [...get('tabs').children].forEach((button, index) => button.setAttribute('aria-pressed', String(index === active)));
     renderTimeline();
+  }
+
+  function updateDecuSelection() {
+    const all = decuOptions.every(input => input.checked);
+    get('all-decu').setAttribute('aria-pressed', String(all));
+    if (get('results').hidden) return;
+    showScenario();
+    renderAnalysis();
   }
 
   function render() {
@@ -279,6 +332,7 @@
     const button = element('button', name);
     button.type = 'button';
     button.addEventListener('click', () => {
+      if (active !== index) checkpoint = undefined;
       active = index;
       showScenario();
     });
@@ -317,8 +371,15 @@
     checkpoint = Number(get('month').value);
     renderCheckpoint();
   });
+  get('all-decu').addEventListener('click', () => {
+    const checked = decuOptions.some(input => !input.checked);
+    for (const input of decuOptions) input.checked = checked;
+    updateDecuSelection();
+  });
+  get('view').addEventListener('change', renderTimeline);
   panel.addEventListener('change', event => {
-    if (![get('month'), get('file')].includes(event.target)) render();
+    if (decuOptions.includes(event.target)) updateDecuSelection();
+    else if (![get('month'), get('file'), get('view')].includes(event.target)) render();
   });
   settingsPanel.addEventListener('change', render);
   settingsPanel.closest('#nvda-game-plan').addEventListener('nvda-rollover-scenario', render);

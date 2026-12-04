@@ -195,7 +195,7 @@
     return {eligible: shares >= needed, shares, needed, value, shortfall: Math.max(0, decuMinimum - value)};
   }
 
-  const api = {makePath, evaluate, decumulatorGate, minimumCapital, defaultQuoteIds, defaultDecu, maximumMonths};
+  const api = {makePath, evaluate, evaluateDecumulator, decumulatorGate, minimumCapital, defaultQuoteIds, defaultDecu, maximumMonths};
   root.AccumulatorRolloverModel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);

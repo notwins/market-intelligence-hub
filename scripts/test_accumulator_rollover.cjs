@@ -129,10 +129,10 @@ console.log('PASS rollover cash reconciliation, quote changes, 14 decisions, pul
 const Strategies = require('../site/tools/accumulator-beta-strategies-model.js');
 const quotes = new Map([...M.defaultQuoteIds, 'sn-12-110-2'].map(id => [id, quoteFor(id)]));
 const settings = {spot: 150, rise: 10, interval: 21, months: 14, budget: 300000,
-  haircut: 0.25, iv: 0.55, decu: {...M.defaultDecu}, unavailable: 0};
+  haircut: 0.25, iv: 0.55, decu: {...M.defaultDecu}, decuStrikeMode: 'entry', unavailable: 0};
 const codes = Strategies.presets.map(preset => preset.code.toLowerCase());
 const strategyRun = Strategies.compare(codes, settings, quotes);
-assert.deepEqual(strategyRun.scenarios.map(item => item.prices.at(-1)), [29000, 23000, 20000]);
+assert.deepEqual(strategyRun.scenarios.map(item => item.prices.at(-1)), [29000, 23000, 20000, 15000]);
 assert.deepEqual(strategyRun.scenarios[2].prices.slice(4, 12), [19000, 19000, 18000, 19000, 20000, 21000, 21000, 20000]);
 assert(strategyRun.capital > 30000000);
 const pricesAndReturns = strategyRun.scenarios.flatMap(scenario => scenario.months);
@@ -142,13 +142,13 @@ for (const {mark, results} of pricesAndReturns) {
     assert.equal(item.pnl,
       item.cash + item.shares * mark + (item.reserved ?? 0) - (item.call?.liability ?? 0) - strategyRun.capital);
   }
-  assert(results.slice(7).every(item => item.assigned === 0));
+  assert(results.slice(7, 10).every(item => item.assigned === 0));
 }
 assert.equal(strategyRun.scenarios[0].months.at(-1).results[0].decu.sold, 930);
 assert.equal(strategyRun.scenarios[0].months.at(-1).results[1].call.sold, 900);
 const stressed = Strategies.compare(['ccaaaaaaaadd', ...codes.slice(1)], settings, quotes);
-assert.deepEqual(stressed.scenarios[0].months[1].results.slice(7).map(put => put.firstAssignment), [1, 2, 2]);
-assert(stressed.scenarios[0].months.at(-1).results.slice(7).every((put, i) =>
+assert.deepEqual(stressed.scenarios[0].months[1].results.slice(7, 10).map(put => put.firstAssignment), [1, 2, 2]);
+assert(stressed.scenarios[0].months.at(-1).results.slice(7, 10).every((put, i) =>
   put.putPremium === stressed.scenarios[0].months[1].results[i + 7].putPremium && put.callPremium > 0));
 const actions = Strategies.compare(['AADEAAAAAA', ...codes.slice(1)], settings, quotes);
 const [d, e] = actions.scenarios[0].months.slice(2, 4);
@@ -157,6 +157,34 @@ assert.equal(d.results[2].notes, e.results[2].notes);
 assert(e.results[2].shares > d.results[2].shares);
 assert.equal(e.results[7].putPremium, d.results[7].putPremium);
 assert(e.results[7].shares > d.results[7].shares);
+
+const roundTrip = strategyRun.scenarios[3];
+assert.deepEqual(roundTrip.prices.slice(0, 7), [15000, 16000, 17000, 18000, 17000, 16000, 15000]);
+const roundTripPositions = roundTrip.months[5].results;
+assert.deepEqual([2, 10, 3, 4].map(i => roundTripPositions[i].firstKo),
+  [{day: 21, mark: 160}, {day: 42, mark: 170}, {day: 63, mark: 180}, {day: 63, mark: 180}]);
+assert.equal(roundTripPositions[2].kos, 3);
+assert.equal(roundTripPositions[5].pnl, 0);
+assert(roundTripPositions[6].pnl < 0 && roundTripPositions[7].pnl > 0);
+assert.equal(roundTripPositions[0].decu.sold, 105);
+assert.equal(roundTripPositions[0].decu.holdDifference, 420000);
+for (const i of [11, 12, 13]) {
+  assert.equal(roundTripPositions[i].decu, undefined);
+  assert(roundTripPositions[i].decuGate.shortfall > 0);
+}
+const settled = Strategies.compare(['B', 'BD'], settings, quotes);
+for (const i of [0, 11, 12, 13]) {
+  const eligible = settled.scenarios[0].months.at(-1).results[i];
+  assert.equal(eligible.decu.entryDay, 251, 'Maturity can deliver the settled inventory for any Decu');
+  assert.equal(eligible.decu.strike, 158.33);
+  assert(eligible.decu.sold > 0);
+  const stopped = settled.scenarios[1].months.at(-1).results[i];
+  assert(!stopped.decu && stopped.decuStopped);
+}
+for (const i of [11, 12, 13]) {
+  const later = strategyRun.scenarios[0].months.at(-1).results[i].decu;
+  assert(later && later.spot > 180 && later.strike > later.spot, 'A later eligible KO can start a rebased Decu');
+}
 
 const optionCases = Strategies.compare(codes, {...settings, putBasis: 'ko', haircut: 1}, quotes);
 for (const put of optionCases.puts) {
