@@ -1,0 +1,684 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Short Put Game Plan | NVDA Accumulator Beta 2</title><style>
+:root{color-scheme:light;--ink:#172a42;--muted:#536478;--line:#dbe4eb;--navy:#132b53;--green:#166534;--red:#b91c1c;--violet:#6d28d9}*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{width:min(1180px,96%);margin:24px auto}h1{font-size:clamp(25px,5vw,38px);line-height:1.15;margin:0;color:var(--navy)}h2{font-size:20px;margin:0 0 12px}p{margin:8px 0}.sub{color:var(--muted)}section{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(12px,2vw,23px);margin:15px 0}.inputs,.horizons,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}label{font-size:13px;font-weight:650;color:var(--muted);display:block}input,select,button{font:inherit;color:var(--ink);width:100%;min-height:42px;border:1px solid #b8c7d5;border-radius:8px;padding:8px;background:white}input,select{margin-top:4px}button{cursor:pointer;width:auto;font-weight:600;background:#f3f6fa}button:hover{background:#e2eaf4}.horizons{margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}.pair{display:grid;grid-template-columns:1fr 1.2fr;gap:4px}.metric{padding:12px;border:1px solid var(--line);border-radius:10px;min-width:0}.metric span{font-size:13px;color:var(--muted);display:block}.metric strong{font-size:clamp(19px,3vw,28px);display:block;font-variant-numeric:tabular-nums}.pos{color:var(--green)}.neg{color:var(--red)}.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{background:#edf2f8;font-size:13px;color:var(--navy)}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:white;z-index:1}th:first-child{background:#edf2f8}tfoot{font-weight:700;background:#edf2f8}tr:nth-child(even) td:not(:first-child){background:#f8fafc}.bar{height:10px;background:#dce5ed;border-radius:8px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:#168054}.note{font-size:13px;color:var(--muted)}#error{color:var(--red);font-weight:650}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}small{color:var(--muted)}@media(max-width:550px){main{margin:12px auto}.metrics{grid-template-columns:1fr 1fr}.inputs{grid-template-columns:1fr 1fr}th,td{padding:8px}}
+.roll-jumps{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1.05rem 0}
+.roll-jumps a{display:inline-flex;align-items:center;min-height:40px;padding:.4rem .85rem;border:1px solid #b8c7d5;border-radius:7px;color:#132b53;background:#fff;text-decoration:none;font-size:.9rem;font-weight:650}
+.roll-jumps a:first-child{background:#132b53;color:#fff;border-color:#132b53}
+.roll-jumps a:hover,.roll-jumps a:focus-visible{text-decoration:underline}
+#roll-planner{--roll-ink:#132b53;--roll-plum:#7e22ce;--roll-line:#dbe0e4;--roll-soft:#f5f3ff;--roll-text:#4a5c67;background:#fdfcfa;border-color:var(--roll-line);scroll-margin-top:1rem}
+#roll-planner .roll-header{margin-bottom:1.1rem}
+#roll-planner .roll-header h2{color:var(--roll-ink);font-size:clamp(1.45rem,3vw,2rem);margin:0;line-height:1.17}
+#roll-planner .roll-header h2 span{color:#6d28d9}
+#roll-planner .roll-header p,#roll-planner .roll-footnote,#roll-planner .roll-notes{color:var(--roll-text)}
+#roll-planner .roll-header p{max-width:72ch;margin:.4rem 0 0}
+#roll-planner .roll-controls{margin:0;padding:1rem;min-width:0;border:1px solid #c4cfd8;border-radius:10px;background:#fff}
+#roll-planner .roll-controls legend{font-size:1rem;font-weight:700;color:var(--roll-ink);padding:0 .35rem}
+#roll-planner .roll-controls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.7rem}
+#roll-planner .roll-controls-grid label{display:block;font-size:.9rem;font-weight:650;color:var(--roll-ink)}
+#roll-planner .roll-controls-grid small{display:block;font-size:.77rem;font-weight:450;color:var(--roll-text);margin:.1rem 0 .25rem}
+#roll-planner .roll-controls input,#roll-planner .roll-controls select{font-size:1rem;margin:0;min-width:0;height:44px;background:#fff}
+#roll-planner #roll-spot,#roll-planner #roll-iv-move,#roll-planner #roll-strike{font-weight:650}
+#roll-planner #roll-iv-move,#roll-planner #roll-strike{color:var(--roll-plum)}
+#roll-planner .roll-pair{display:grid;grid-template-columns:minmax(2.8rem,.58fr) minmax(5.7rem,1fr);gap:.35rem}
+#roll-planner .roll-controls-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 0}
+#roll-planner .roll-controls-foot p{margin:0;font-size:.9rem;color:var(--roll-text)}
+#roll-planner .roll-controls-foot strong{margin-left:.35rem;color:var(--roll-ink)}
+#roll-planner #roll-reset{width:auto;font-size:.87rem;min-height:35px}
+#roll-planner #roll-error{font-weight:650;color:#b91c1c}
+#roll-planner #roll-error:empty{display:none}
+#roll-planner .roll-comparison{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);gap:.8rem;margin:1rem 0}
+#roll-planner .roll-leg{border:1px solid #c8d7df;border-top:3px solid #132b53;background:#fff;border-radius:10px;padding:clamp(.8rem,2vw,1.2rem);min-width:0}
+#roll-planner .roll-replacement{background:#f8f6fc;border-color:#d8cce9;border-top-color:#6d28d9}
+#roll-planner h3{font-size:1.1rem;font-weight:720;margin:0;color:var(--roll-ink);line-height:1.3}
+#roll-planner .roll-replacement h3{color:#6d28d9}
+#roll-planner .roll-summary{color:var(--roll-text);font-size:.9rem;line-height:1.4;margin:.3rem 0 .75rem}
+#roll-planner .roll-card-figures{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:.55rem}
+#roll-planner dl{margin:0}
+#roll-planner dt{font-size:.82rem;color:var(--roll-text);line-height:1.35}
+#roll-planner dd{margin:.22rem 0 .5rem;font-size:clamp(1.25rem,2.8vw,1.72rem);font-weight:730;line-height:1.2;color:var(--roll-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#roll-planner .roll-replacement dd{color:#6d28d9}
+#roll-planner .roll-footnote{font-size:.86rem;margin:.3rem 0 .7rem}
+#roll-planner .roll-reading{font-size:.96rem;color:var(--roll-ink);margin:.6rem 0 1.2rem}
+#roll-planner .roll-table-panel{margin:1.1rem 0}
+#roll-planner .roll-scroll{border:1px solid var(--roll-line);border-radius:9px;background:#fff;max-width:100%;overflow:auto;overscroll-behavior-x:contain}
+#roll-planner .roll-scroll table{border-spacing:0;border-collapse:separate;font-variant-numeric:tabular-nums;width:100%;font-size:.9rem}
+#roll-planner .roll-scroll th,#roll-planner .roll-scroll td{vertical-align:middle;text-align:right}
+#roll-planner .roll-scroll th{color:#223c57;background:#edf2f8}
+#roll-planner .roll-scroll th small{display:block;font-weight:500;color:var(--roll-text);font-size:.77rem}
+#roll-planner .roll-scroll :is(th,td):first-child{text-align:left}
+#roll-planner .roll-scroll tbody th{background:white;color:var(--roll-ink)}
+#roll-planner .roll-scroll label{display:inline-flex;align-items:center;gap:.35rem;cursor:pointer;min-height:36px;color:var(--roll-ink);font-size:.9rem;white-space:nowrap}
+#roll-planner .roll-scroll input[type="radio"]{appearance:auto;display:inline-block;width:16px;min-height:16px;height:16px;vertical-align:middle;margin:0 .25rem 0 0;padding:0;accent-color:#6d28d9;cursor:pointer}
+#roll-planner #roll-chain tr.is-selected :is(th,td),#roll-planner .roll-scroll tr:has(input:checked) :is(th,td){background:#f5f3ff}
+#roll-planner .roll-scroll td[data-role="mark"]{color:#6d28d9;font-weight:700}
+#roll-planner .roll-scroll button{padding:.25rem .55rem;min-height:34px;font-size:.875rem;font-variant-numeric:tabular-nums;background:#fff;color:#6d28d9;border-color:#d8cce9}
+#roll-planner .roll-scroll .roll-matrix-price.is-selected,#roll-planner .roll-scroll button[aria-pressed="true"]{color:#fff;background:#6d28d9;border-color:#6d28d9}
+#roll-planner .roll-scroll button:hover{border-color:#6d28d9}
+#roll-planner :focus-visible,.roll-jumps :focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+#roll-planner .roll-notes{border-top:1px solid var(--roll-line);padding-top:1rem;font-size:.86rem}
+#roll-planner .roll-notes h3{font-size:1rem}
+#roll-planner .roll-notes a{color:#4338ca}
+@media(max-width:740px){#roll-planner .roll-comparison{grid-template-columns:1fr}#roll-planner .roll-first dl{display:flex;align-items:baseline;justify-content:space-between;gap:.55rem}#roll-planner .roll-first dd{margin:0}#roll-planner .roll-first .roll-summary{margin-bottom:.38rem}}
+@media(max-width:480px){#roll-planner .roll-controls-grid{grid-template-columns:1fr 1fr}#roll-planner .roll-when{grid-column:1/-1;max-width:18rem}#roll-planner .roll-card-figures{grid-template-columns:1fr 1fr}#roll-planner .roll-card-figures dl:first-child{grid-column:1/-1}#roll-planner .roll-controls{padding:.7rem}#roll-planner .roll-scroll{font-size:.86rem}}
+
+.roll-iv-comparison{margin:1rem 0 .5rem;padding:.85rem 1rem;background:white;border:1px solid #dbe0e4;border-radius:8px;max-width:42rem}
+.roll-iv-comparison figcaption{color:#132b53;margin-bottom:.6rem}
+.roll-iv-comparison figcaption small{display:block}
+.roll-bar-line{display:grid;grid-template-columns:6.5rem minmax(1rem,1fr) minmax(5rem,auto);align-items:center;gap:.55rem;margin:.3rem 0;font-size:.9rem}
+.roll-bar-line strong{text-align:right;font-variant-numeric:tabular-nums}
+.roll-bar-track{height:.6rem;background:#edf2f8;border-radius:4px;overflow:hidden}
+.roll-bar-track i{display:block;height:100%;background:#536478}#roll-shift-bar{background:#6d28d9}
+.roll-ending-notes{font-size:.9rem;color:#4a5c67}.roll-ending-notes h3{color:#132b53;margin:0}.roll-ending-notes a{color:#4338ca}
+
+</style><style>
+.put-plan-embedded body { margin:0; padding:0; background:transparent; }
+.put-plan-embedded body > main { display:flow-root; width:100%; max-width:none; margin:0; padding:0; }
+.put-plan-embedded main > header, .put-plan-embedded body > .hub-primary,
+.put-plan-embedded body > .mih-legal-footer { display:none; }
+</style>
+<script>
+if (window.self !== window.top && new URLSearchParams(location.search).get('embed') === '1') {
+  document.documentElement.classList.add('put-plan-embedded');
+}
+</script>
+</head><body><main><header><h1>NVDA · Short Put Simulator</h1><p class="sub">12 cash-secured monthly allocations · American put model · 3 Dec 2026 quote snapshot</p></header>
+<nav class="roll-jumps" aria-label="Simulator sections">
+  <a href="#roll-planner">Roll one short put</a>
+  <a href="#original-book">Original 12-position book</a>
+</nav>
+<section id="roll-planner" aria-labelledby="roll-title">
+  <header class="roll-header">
+    <h2 id="roll-title">Roll one <span>NVDA put</span></h2>
+    <p>Reinvest the cash securing the first put. Choose how far to move forward, then select a replacement strike and expiry.</p>
+  </header>
+
+  <fieldset class="roll-controls">
+    <legend>Roll scenario</legend>
+    <div class="roll-controls-grid">
+      <label for="roll-spot">NVDA at the roll <small>USD per share</small>
+        <input id="roll-spot" type="number" inputmode="decimal" min="0.01" step="0.01" value="175" required>
+      </label>
+      <label for="roll-iv-move">IV change <small>Percentage points</small>
+        <input id="roll-iv-move" type="number" inputmode="decimal" step="any" value="-10" required>
+      </label>
+      <label for="roll-strike">New put strike <small>USD per share</small>
+        <input id="roll-strike" type="number" inputmode="decimal" min="0.01" step="0.01" value="140" required>
+      </label>
+      <label for="roll-cap">Capital for one put <small>USD per monthly allocation</small>
+        <input id="roll-cap" type="number" inputmode="decimal" min="0.01" step="any" value="20000" required>
+      </label>
+      <div class="roll-when"><label for="roll-elapsed">Move forward <small>From 4 Dec 2026</small></label>
+        <div class="roll-pair">
+          <input id="roll-elapsed" type="number" inputmode="numeric" min="0" step="1" value="1" required>
+          <select id="roll-elapsed-unit" aria-label="Elapsed time unit">
+            <option value="days">Days</option><option value="months" selected>Months</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="roll-controls-foot"><p>Roll date <strong id="roll-date">—</strong></p><button type="button" id="roll-reset">Reset roll scenario</button></div>
+  </fieldset>
+  <p id="roll-error" role="alert" aria-atomic="true"></p>
+
+  <div class="roll-comparison">
+    <article class="roll-leg roll-first" aria-labelledby="roll-first-title">
+      <h3 id="roll-first-title">First short put</h3>
+      <p class="roll-summary" id="roll-old-status">—</p>
+      <dl><dt>Gross realised P&amp;L</dt><dd id="roll-old-pnl">—</dd></dl>
+      <p class="roll-footnote" id="roll-old-basis"></p>
+    </article>
+    <article class="roll-leg roll-replacement" aria-labelledby="roll-next-title">
+      <h3 id="roll-next-title">Replacement short put</h3>
+      <p class="roll-summary" id="roll-selected" aria-live="polite">—</p>
+      <div class="roll-card-figures">
+        <dl><dt>New premium collected</dt><dd id="roll-credit">—</dd></dl>
+        <dl><dt>Return if worthless</dt><dd id="roll-yield">—</dd></dl>
+        <dl><dt>Breakeven at expiry</dt><dd id="roll-breakeven">—</dd></dl>
+      </div>
+      <p class="roll-footnote" id="roll-outcome"></p>
+    </article>
+  </div>
+  <figure class="roll-iv-comparison" aria-labelledby="roll-iv-caption">
+    <figcaption id="roll-iv-caption"><strong>How IV changes the selected put’s credit</strong> <small>Same spot, strike and expiry · USD</small></figcaption>
+    <div class="roll-bar-line"><span>Reference IV</span><span class="roll-bar-track"><i id="roll-base-bar"></i></span><strong id="roll-base-credit">—</strong></div>
+    <div class="roll-bar-line"><span>Scenario IV</span><span class="roll-bar-track"><i id="roll-shift-bar"></i></span><strong id="roll-shift-credit">—</strong></div>
+  </figure><p class="roll-reading" id="roll-scenario-note"></p>
+
+  <article class="roll-table-panel">
+    <h3 id="roll-chain-title">Choose a new put by expiry</h3>
+    <p id="roll-expiry-terms" class="roll-footnote">Each row is a separate replacement for the same monthly allocation.</p>
+    <div class="roll-scroll" tabindex="0" role="region" aria-label="Replacement put chain by tenor">
+      <table id="roll-chain" aria-labelledby="roll-chain-title">
+        <thead><tr>
+          <th scope="col">Choose</th><th scope="col">Put price<small>USD / share</small></th>
+          <th scope="col">New credit<small>USD</small></th><th scope="col">Return if worthless<small>% of collateral</small></th>
+          <th scope="col">Model expiry</th><th scope="col">Scenario IV</th>
+          <th scope="col">Base IV</th><th scope="col">Before IV change<small>USD / share</small></th>
+        </tr></thead><tbody></tbody>
+      </table>
+    </div>
+  </article>
+  <article class="roll-table-panel">
+    <h3 id="roll-matrix-title">Compare strikes across expiries</h3>
+    <p class="roll-footnote">Select a premium to choose that strike and tenor. The grid shows $5 strike intervals around your input and the nearest $5 strike to the roll spot. All premiums are theoretical USD per share.</p>
+    <div class="roll-scroll" tabindex="0" role="region" aria-label="Selectable put premiums by tenor and strike">
+      <table id="roll-matrix" aria-labelledby="roll-matrix-title"><thead></thead><tbody></tbody></table>
+    </div>
+  </article>
+</section>
+<div id="original-book">
+<section><h2>Original 12-position book</h2><div class="inputs"><label>Entry share price (USD)<input id="entry" type="number" min="0.01" step="0.01" value="150"></label><label>4 Dec scenario spot (USD)<input id="spot" type="number" min="0.01" step="0.01" value="175"></label><label>Put strike (USD)<input id="strike" type="number" min="0.01" step="0.01" value="140"></label><label>Capital per expiry (USD)<input id="cap" type="number" min="1" step="1" value="20000"></label></div><div class="actions"><button type="button" id="reset">Reset to $175 / $140 / $20K</button><button type="button" data-cap="20000">$20K/month</button><button type="button" data-cap="25000">$25K/month</button></div><p class="sub">Time after 4 Dec 2026 (calendar days or months)</p><div class="horizons" id="horizons"></div><p id="error" role="alert"></p><p class="note">Changing strike simulates a different put sold at entry, not a modification to an existing contract. Only $140 premiums at the original $150 reference spot are quoted; other strikes and entry spots use the fitted $140 expiry-specific IV.</p></section>
+<section><h2>Portfolio at the selected price</h2><div class="metrics" id="metrics"></div></section><section><h2>Gross profit and return by exit date</h2><div class="scroll"><table id="profits"></table></div><p class="note">Expired contracts use intrinsic settlement at the selected scenario price. Assumes NVDA stays at that price through all remaining expiries, no early assignment, costs or interest.</p></section><section><h2>Option chain · USD per share</h2><div class="scroll"><table id="chain"></table></div><p class="note">Repeated expiries represent separate equal capital allocations. An asterisk denotes expiry payoff rather than a live option quote.</p></section><section><h2>Model assumptions</h2><p class="note">Reference quote date 3 Dec 2026; scenario date 4 Dec 2026. American binomial pricing with each expiry's calibrated implied volatility, 4.71% flat risk-free rate and 0.6667% dividend yield. Volatility is held constant even when strike changes (no volatility skew adjustment). Fractional share equivalents = capital per expiry ÷ strike. Gross return = profit ÷ total starting collateral. Premium captured = profit ÷ initial premium, not probability of profit. Early assignment, fees, bid/ask spreads, taxes and interest on collateral are excluded. These are illustrative prices, not live quotes.</p></section></div><section class="roll-notes-wrap" aria-label="Replacement put methodology">  <aside class="roll-notes roll-ending-notes" id="roll-disclosure" aria-label="Roll pricing assumptions">
+    <h3>Pricing assumptions</h3>
+    <p><strong>Model expiries use calendar months from the roll date.</strong> They can fall on weekends or holidays. Confirm a listed expiry and the executable bid before trading.</p>
+    <p><strong>The IV change shifts the whole curve.</strong> A move of −10 percentage points takes 50% IV to 40%. Each tenor uses the curve fitted to the 3 Dec 2026 $140 put snapshot, interpolated by total variance. The model uses the same tenor IV across strikes and floors scenario IV at zero.</p>
+    <p><strong>The cash allocation covers one replacement.</strong> The calculation divides the allocation by its strike for theoretical share equivalents. It excludes commissions, bid–ask spread, taxes and interest on the collateral. The new premium is fully earned if the replacement expires worthless.</p>
+    <p><a href="https://www.optionseducation.org/strategies/all-strategies/cash-secured-put">Cash-secured puts and expiry breakeven · Options Industry Council</a></p>
+  </aside>
+</section></main><script>/* American put valuation of the NVDA $140 option prices displayed on 3 Dec 2026. */
+(function (root, factory) {
+  const model = factory();
+  if (typeof module === 'object' && module.exports) module.exports = model;
+  if (root) root.NvdaPutModel = model;
+})(typeof window === 'undefined' ? null : window, function () {
+  'use strict';
+
+  const QUOTE_DATE = '2026-12-03';
+  const BASE_SPOT = 150;
+  const STRIKE = 140;
+  const RATE = 0.0471;
+  const YIELD = 1 / BASE_SPOT;
+  const DAY = 86400000;
+  const quotes = Object.freeze([
+    ['2026-12-07', 0.59, '3:59 PM'], ['2026-12-09', 1.22, '3:59 PM'],
+    ['2026-12-11', 1.81, '3:59 PM'], ['2026-12-18', 3.15, '3:59 PM'],
+    ['2026-12-24', 3.90, '3:59 PM'], ['2026-12-31', 4.50, '3:59 PM'],
+    ['2027-01-08', 5.26, '3:59 PM'], ['2027-01-15', 6.00, '3:59 PM'],
+    ['2027-02-19', 8.51, '3:59 PM'], ['2027-03-19', 10.40, '3:59 PM'],
+    ['2027-04-16', 11.65, '3:54 PM'], ['2027-05-21', 13.45, '3:33 PM'],
+    ['2027-06-17', 14.40, '3:54 PM'], ['2027-09-17', 17.20, '3:51 PM'],
+    ['2027-11-19', 18.90, '3:17 PM'], ['2027-12-17', 19.60, '3:55 PM'],
+    ['2028-01-21', 20.30, '3:59 PM'], ['2028-06-16', 23.43, '11:19 AM'],
+    ['2028-09-15', 24.75, '2:14 PM'], ['2028-12-15', 26.26, '2:05 PM'],
+    ['2029-01-19', 26.69, '3:56 PM']
+  ].map(([expiry, premium, time]) => Object.freeze({ expiry, premium, time })));
+
+  function utcDate(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) throw new RangeError('Expected an ISO date');
+    const date = new Date(iso + 'T00:00:00Z');
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso) {
+      throw new RangeError('Invalid calendar date');
+    }
+    return date;
+  }
+
+  function daysBetween(from, to) {
+    return (utcDate(to) - utcDate(from)) / DAY;
+  }
+
+  function addHorizon(iso, count, unit) {
+    if (!Number.isInteger(count) || count < 0) throw new RangeError('Expected whole non-negative offsets');
+    const date = utcDate(iso);
+    if (unit === 'days') {
+      date.setUTCDate(date.getUTCDate() + count);
+    } else if (unit === 'months') {
+      const day = date.getUTCDate();
+      date.setUTCDate(1);
+      date.setUTCMonth(date.getUTCMonth() + count + 1, 0);
+      date.setUTCDate(Math.min(day, date.getUTCDate()));
+    } else {
+      throw new RangeError('Expected days or months');
+    }
+    if (!Number.isFinite(date.getTime()) || date.getUTCFullYear() > 9999) throw new RangeError('Date outside supported calendar');
+    return date.toISOString().slice(0, 10);
+  }
+
+  function nearest(targetISO, rows = quotes) {
+    const target = utcDate(targetISO).getTime();
+    let best = null;
+    let minDistance = Infinity;
+    for (const row of rows) {
+      const distance = Math.abs(utcDate(row.expiry).getTime() - target);
+      if (distance < minDistance || (distance === minDistance && row.expiry < best.expiry)) {
+        best = row;
+        minDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  // Abramowitz & Stegun 26.2.17. Absolute CDF error is below 7.5e-8.
+  function normalCdf(z) {
+    const x = Math.abs(z);
+    const t = 1 / (1 + 0.2316419 * x);
+    const polynomial = t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    const tail = Math.exp(-0.5 * x * x) * 0.3989422804014327 * polynomial;
+    return z < 0 ? tail : 1 - tail;
+  }
+
+  // Smooth the last time step with its analytic European continuation value.
+  // At each earlier node the holder may exercise or keep the option.
+  function binomialPut(spot, strike, years, vol, rate, yieldRate, steps) {
+    const dt = years / steps;
+    const move = vol * Math.sqrt(dt);
+    const drift = (rate - yieldRate) * dt;
+    const growth = Math.exp(drift);
+    const up = Math.exp(move);
+    let down = 1 / up;
+    let upProbability = (growth - down) / (up - down);
+    if (!(upProbability >= 0 && upProbability <= 1)) {
+      // A forward-matched equal-probability tree stays well defined near zero volatility.
+      down *= growth / Math.cosh(move);
+      upProbability = 0.5;
+    }
+    const ratio = Math.exp(2 * move);
+    const discount = Math.exp(-rate * dt);
+    const discountedUp = discount * upProbability;
+    const discountedDown = discount * (1 - upProbability);
+    const discountedStrike = strike * discount;
+    const yieldDiscount = Math.exp(-yieldRate * dt);
+    const halfVariance = 0.5 * move * move;
+    const grid = new Float64Array(steps);
+    let bottomSpot = spot * Math.pow(down, steps - 1);
+    let nodeSpot = bottomSpot;
+    for (let j = 0; j < steps; j++) {
+      const d1 = (Math.log(nodeSpot / strike) + drift + halfVariance) / move;
+      const d2 = d1 - move;
+      const hold = discountedStrike * normalCdf(-d2) - nodeSpot * yieldDiscount * normalCdf(-d1);
+      grid[j] = Math.max(0, strike - nodeSpot, hold);
+      nodeSpot *= ratio;
+    }
+    for (let i = steps - 2; i >= 0; i--) {
+      bottomSpot /= down;
+      nodeSpot = bottomSpot;
+      for (let j = 0; j <= i; j++) {
+        const hold = discountedDown * grid[j] + discountedUp * grid[j + 1];
+        grid[j] = Math.max(strike - nodeSpot, hold);
+        nodeSpot *= ratio;
+      }
+    }
+    return grid[0];
+  }
+
+  function americanPut(spot, strike, years, vol, rate = RATE, yieldRate = YIELD) {
+    if (![spot, strike, years, vol, rate, yieldRate].every(Number.isFinite) || spot < 0 || strike <= 0 || years < 0 || vol < 0 || rate < 0 || yieldRate < 0) {
+      throw new RangeError('Invalid American put inputs');
+    }
+    const intrinsic = Math.max(0, strike - spot);
+    if (years === 0 || spot === 0) return intrinsic;
+    if (vol === 0) {
+      // The discounted deterministic payoff can also peak inside the interval when q > r.
+      let best = Math.max(intrinsic, strike * Math.exp(-rate * years) - spot * Math.exp(-yieldRate * years));
+      if (yieldRate > rate && rate > 0) {
+        const peak = Math.log(yieldRate * spot / (rate * strike)) / (yieldRate - rate);
+        if (peak > 0 && peak < years) best = Math.max(best, strike * Math.exp(-rate * peak) - spot * Math.exp(-yieldRate * peak));
+      }
+      return best;
+    }
+    const coarse = binomialPut(spot, strike, years, vol, rate, yieldRate, 96);
+    const fine = binomialPut(spot, strike, years, vol, rate, yieldRate, 192);
+    return Math.min(strike, Math.max(intrinsic, 2 * fine - coarse));
+  }
+
+  const ivCache = new Map();
+  function impliedVol(row) {
+    const key = row.expiry + '/' + row.premium;
+    if (ivCache.has(key)) return ivCache.get(key);
+    const years = daysBetween(QUOTE_DATE, row.expiry) / 365;
+    if (years <= 0 || !Number.isFinite(row.premium) || row.premium <= 0 || row.premium >= STRIKE) {
+      throw new RangeError('No usable expiry and premium for implied volatility');
+    }
+    let low = 0;
+    let high = 1;
+    while (americanPut(BASE_SPOT, STRIKE, years, high) < row.premium) {
+      high *= 2;
+      if (high > 16) throw new RangeError('Premium outside the calibration range');
+    }
+    for (let i = 0; i < 30; i++) {
+      const middle = (low + high) / 2;
+      if (americanPut(BASE_SPOT, STRIKE, years, middle) < row.premium) low = middle;
+      else high = middle;
+    }
+    const vol = (low + high) / 2;
+    ivCache.set(key, vol);
+    return vol;
+  }
+
+  function value(row, spot, valuationISO) {
+    const days = daysBetween(valuationISO, row.expiry);
+    if (!Number.isFinite(spot) || spot < 0) throw new RangeError('Invalid share price');
+    if (days < 0) return null;
+    if (days === 0) return Math.max(STRIKE - spot, 0);
+    return americanPut(spot, STRIKE, days / 365, impliedVol(row));
+  }
+
+  return Object.freeze({ QUOTE_DATE, BASE_SPOT, STRIKE, RATE, YIELD, quotes, daysBetween, addHorizon, nearest, americanPut, impliedVol, value });
+});
+
+</script><script>
+const M=window.NvdaPutModel, base='2026-12-04', $=id=>document.getElementById(id), fmt=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}), usd=n=>'$'+fmt(n), pct=n=>fmt(n,2)+'%', rows=Array.from({length:12},(_,i)=>M.nearest(M.addHorizon(base,i+1,'months'))), defaults=[[10,'days'],[20,'days'],[1,'months'],[2,'months'],[3,'months']];
+const hs=$('horizons'); defaults.forEach(([n,u],i)=>{let item=document.createElement('label');item.innerHTML=`Column ${i+1}<span class="pair"><input aria-label="Column ${i+1} amount" type="number" min="0" max="3650" step="1" value="${n}"><select aria-label="Column ${i+1} unit"><option value="days" ${u==='days'?'selected':''}>Days</option><option value="months" ${u==='months'?'selected':''}>Months</option></select></span>`;hs.append(item)}); const cls=n=>n>=0?'pos':'neg'; const td=(s,c='')=>`<td class="${c}">${s}</td>`;const ivs=rows.map(M.impliedVol);function render(){try{let [entry,spot,strike,cap]=['entry','spot','strike','cap'].map(x=>$(x).valueAsNumber);if(![entry,spot,strike,cap].every(n=>Number.isFinite(n)&&n>0))throw Error('Enter positive values in all four controls.'); const offsets=[['Now',base],...Array.from(hs.children).map(x=>{const n=x.querySelector('input').valueAsNumber,u=x.querySelector('select').value;if(!Number.isInteger(n)||n<0||n>3650)throw Error('Enter whole non-negative horizons up to 3650.');return ['+'+n+' '+(n===1?u.slice(0,-1):u),M.addHorizon(base,n,u)]})];let initial=rows.map((r,i)=>entry===150&&strike===140?r.premium:M.americanPut(entry,strike,M.daysBetween(M.QUOTE_DATE,r.expiry)/365,ivs[i]));let vals=rows.map((r,i)=>offsets.map(([l,date])=>{const d=M.daysBetween(date,r.expiry);return d<=0?Math.max(strike-spot,0):M.americanPut(spot,strike,d/365,ivs[i])})); const qty=cap/strike,total=cap*12,sum=a=>a.reduce((x,y)=>x+y,0),premium=sum(initial)*qty, cost=offsets.map((x,j)=>sum(vals.map(v=>v[j]))*qty), profits=cost.map(v=>premium-v), metrics=[['Total collateral',usd(total),0],['Initial premium',usd(premium),1],['Profit now',usd(profits[0]),profits[0]],['Premium captured',premium?pct(profits[0]/premium*100):'N/A',profits[0]]];$('metrics').innerHTML=metrics.map(([l,v,n])=>`<div class="metric"><span>${l}</span><strong class="${cls(n)}">${v}</strong></div>`).join(''); let pr=offsets.map(([l,d],j)=>[l,d,cost[j],profits[j]]);pr.push(['All expire','At selected spot',Math.max(strike-spot,0)*qty*12,premium-Math.max(strike-spot,0)*qty*12]);$('profits').innerHTML='<thead><tr><th>Exit</th><th>Settlement / buyback</th><th>Gross P&L</th><th>Capital return</th><th>Premium captured</th></tr></thead><tbody>'+pr.map(([l,d,c,p])=>{let pc=premium?p/premium*100:0;return '<tr>'+td(l+'<br><small>'+d+'</small>')+td(usd(c))+td(usd(p),cls(p))+td(pct(p/total*100),cls(p))+td(premium?pct(pc):'N/A',cls(p))+'</tr>'}).join('')+'</tbody>';$('chain').innerHTML='<thead><tr><th>Tenor</th><th>Expiry</th><th>Fitted IV</th><th>Entry premium</th>'+offsets.map(([l])=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr>'+td((i+1)+'M')+td(r.expiry)+td(pct(ivs[i]*100))+td(usd(initial[i]))+vals[i].map((v,j)=>td(usd(v)+(M.daysBetween(offsets[j][1],r.expiry)<=0?'*':''))).join('')+'</tr>').join('')+'</tbody><tfoot><tr>'+td('Sum')+td('')+td('')+td(usd(sum(initial)))+cost.map(c=>td(usd(c/qty))).join('')+'</tr><tr>'+td('Average')+td('')+td('')+td(usd(sum(initial)/12))+cost.map(c=>td(usd(c/qty/12))).join('')+'</tr></tfoot>';$('error').textContent='';}catch(e){$('error').textContent=e.message;['metrics','profits','chain'].forEach(x=>$(x).innerHTML='')}}
+let timer;const originalBook=document.getElementById('original-book');originalBook.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(render,60)});originalBook.addEventListener('change',render);document.querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>{$('cap').value=b.dataset.cap;render()});$('reset').onclick=()=>{['entry','spot','strike','cap'].forEach((x,i)=>$(x).value=[150,175,140,20000][i]);Array.from(hs.children).forEach((x,i)=>{x.querySelector('input').value=defaults[i][0];x.querySelector('select').value=defaults[i][1]});render()};render();</script>
+<script>
+// Prices a replacement cash-secured put using the original NVDA snapshot.
+(function (root, createRollEngine) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) {
+    module.exports = createRollEngine;
+  } else {
+    root.NvdaPutRoll = createRollEngine(root.NvdaPutModel);
+  }
+})(typeof window === 'undefined' ? globalThis : window, function (model) {
+  'use strict';
+
+  const originalValuation = '2026-12-04';
+  const originalPut = model.nearest(model.addHorizon(originalValuation, 1, 'months'));
+  let curve;
+
+  function varianceCurve() {
+    if (!curve) {
+      curve = model.quotes.map(quote => {
+        const days = model.daysBetween(model.QUOTE_DATE, quote.expiry);
+        const iv = model.impliedVol(quote);
+        return {days, iv, totalVariance: iv * iv * days / 365};
+      }).sort((a, b) => a.days - b.days);
+    }
+    return curve;
+  }
+
+  // Preserve the original term structure by remaining maturity at the new date.
+  function tenorIV(days) {
+    const nodes = varianceCurve();
+    if (days <= nodes[0].days) return nodes[0].iv;
+    for (let i = 1; i < nodes.length; i++) {
+      const right = nodes[i];
+      if (days > right.days) continue;
+      if (days === right.days) return right.iv;
+      const left = nodes[i - 1];
+      const weight = (days - left.days) / (right.days - left.days);
+      const variance = left.totalVariance + weight * (right.totalVariance - left.totalVariance);
+      return Math.sqrt(variance / (days / 365));
+    }
+    return nodes[nodes.length - 1].iv;
+  }
+
+  function put(spot, strike, days, iv) {
+    const value = model.americanPut(spot, strike, days / 365, iv);
+    if (!Number.isFinite(value)) throw new RangeError('These inputs exceed the pricing model’s numerical range.');
+    return value;
+  }
+
+  function simulate({
+    elapsed = 1, elapsedUnit = 'months', spot = 175, strike = model.STRIKE,
+    capital = 20000, entrySpot = model.BASE_SPOT, oldStrike = model.STRIKE, ivMove = -10
+  } = {}) {
+    if (!Number.isSafeInteger(elapsed) || elapsed < 0) throw new RangeError('Enter a whole, non-negative elapsed time.');
+    if (![spot, strike, capital, entrySpot, oldStrike, ivMove].every(Number.isFinite) ||
+        spot < 0 || entrySpot < 0 || strike <= 0 || oldStrike <= 0 || capital <= 0) {
+      throw new RangeError('Enter valid stock prices, positive strikes and collateral, and a finite IV change.');
+    }
+    const rollDate = model.addHorizon(originalValuation, elapsed, elapsedUnit);
+    const oldExpiry = originalPut.expiry;
+    const daysLeft = model.daysBetween(rollDate, oldExpiry);
+    const oldQuantity = capital / oldStrike;
+    const oldBaseIV = model.impliedVol(originalPut);
+    const oldIV = Math.max(0, oldBaseIV + ivMove / 100);
+    const quoted = entrySpot === model.BASE_SPOT && oldStrike === model.STRIKE;
+    const oldEntryMark = quoted ? originalPut.premium :
+      put(entrySpot, oldStrike, model.daysBetween(model.QUOTE_DATE, oldExpiry), oldBaseIV);
+    const oldCredit = oldEntryMark * oldQuantity;
+    const oldClosedBeforeExpiry = daysLeft > 0;
+    // Only the roll-date spot is specified. When dates differ, its value cannot
+    // establish the old expiry fixing. After expiry use the explicit no-assignment case.
+    const conflict = daysLeft === 0 && spot < oldStrike;
+    const oldExitMark = conflict ? null : oldClosedBeforeExpiry ? put(spot, oldStrike, daysLeft, oldIV) : 0;
+    const oldExit = conflict ? null : oldExitMark * oldQuantity;
+    const result = {
+      rollDate, oldExpiry, oldQuantity, oldEntryMark, oldExitMark, oldBaseIV, oldIV, oldCredit, oldExit,
+      oldPnl: conflict ? null : oldCredit - oldExit, oldClosedBeforeExpiry, conflict, rows: []
+    };
+    if (conflict) return result;
+
+    const quantity = capital / strike;
+    for (let months = 1; months <= 12; months++) {
+      const expiry = model.addHorizon(rollDate, months, 'months');
+      const days = model.daysBetween(rollDate, expiry);
+      const baseIV = tenorIV(days);
+      const shiftedIV = baseIV + ivMove / 100;
+      const iv = Math.max(0, shiftedIV);
+      const baseMark = put(spot, strike, days, baseIV);
+      const mark = iv === baseIV ? baseMark : put(spot, strike, days, iv);
+      result.rows.push({
+        months, expiry, days, baseIV, iv, ivFloorApplied: shiftedIV < 0, baseMark, mark,
+        credit: mark * quantity, breakeven: strike - mark, yieldPct: mark / strike * 100, quantity
+      });
+    }
+    return result;
+  }
+
+  return Object.freeze({simulate});
+});
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const panel = document.getElementById('roll-planner');
+  const original = document.getElementById('original-book');
+  const byId = id => document.getElementById(id);
+  const control = id => byId('roll-' + id);
+  const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2});
+  const dollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0});
+  const concise = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  const dateFormat = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+  const asDate = iso => dateFormat.format(new Date(iso + 'T00:00:00Z'));
+  const percent = n => concise.format(n) + '%';
+  const money = n => currency.format(n);
+  const price = n => n > 0 && n < 0.005 ? '<$0.01' : money(n);
+  const prettyStrike = n => '$' + concise.format(n);
+  const outputs = ['date','old-status','old-pnl','old-basis','selected','credit','yield','breakeven','scenario-note','outcome','expiry-terms'];
+  const fields = ['spot','iv-move','strike','cap','elapsed','elapsed-unit'];
+  let selectedMonths = 1;
+  let ladderCenter = 140;
+  let refreshTimer;
+
+  function cell(tag, content, attr) {
+    const node = document.createElement(tag);
+    node.textContent = content;
+    if (attr) Object.assign(node,attr);
+    return node;
+  }
+
+  function readParams() {
+    const numeric = (input, label) => {
+      if (!input.validity.valid || !Number.isFinite(input.valueAsNumber)) throw Error('Enter a valid ' + label + '.');
+      return input.valueAsNumber;
+    };
+    const params = {
+      elapsed: numeric(control('elapsed'), 'elapsed time'),
+      elapsedUnit: control('elapsed-unit').value,
+      spot: numeric(control('spot'), 'roll-day share price'),
+      strike: numeric(control('strike'), 'new put strike'),
+      capital: numeric(control('cap'), 'cash allocation'),
+      ivMove: numeric(control('iv-move'), 'IV change in percentage points'),
+      entrySpot: numeric(byId('entry'), 'original entry share price'),
+      oldStrike: numeric(byId('strike'), 'original put strike')
+    };
+    if (params.capital <= 0 || params.strike <= 0 || params.oldStrike <= 0 || params.entrySpot <= 0 ||
+        params.spot < 0 || params.elapsed < 0 || !Number.isSafeInteger(params.elapsed)) {
+      throw Error('Use a positive strike and cash allocation, and a whole non-negative elapsed time.');
+    }
+    return params;
+  }
+
+  function drawChain(results) {
+    const fragment = document.createDocumentFragment();
+    for (const r of results.rows) {
+      const isSelected = r.months === selectedMonths;
+      const tr = document.createElement('tr');
+      tr.classList.toggle('is-selected', isSelected);
+      const th = cell('th', '', {scope:'row'});
+      const label = cell('label','', {className:'roll-tenor'});
+      const radio = document.createElement('input');
+      Object.assign(radio,{type:'radio',name:'roll-choice',value:String(r.months),checked:isSelected});
+      radio.setAttribute('aria-label', 'Select the ' + r.months + '-month short put');
+      label.append(radio, document.createTextNode(r.months + 'M'));
+      th.append(label);
+      const mark = cell('td',price(r.mark));
+      mark.dataset.role = 'mark';
+      tr.append(th,mark,cell('td',money(r.credit)),cell('td',percent(r.yieldPct)),cell('td',asDate(r.expiry)),
+        cell('td',percent(100*r.iv)),cell('td',percent(100*r.baseIV)),cell('td',price(r.baseMark)));
+      fragment.append(tr);
+    }
+    control('chain').tBodies[0].replaceChildren(fragment);
+  }
+
+  function drawStrikeMatrix(params, result) {
+    const atMoney = Math.max(5,Math.round(params.spot / 5) * 5);
+    const strikes = [...new Set([-10,-5,0,5,10].map(offset => Number((ladderCenter + offset).toFixed(2)))
+      .concat(atMoney,params.strike).filter(k => k > 0 && Number.isFinite(k)))].sort((a,b) => a-b);
+    const contractGrid = new Map(strikes.map(k => [k, k === params.strike ? result.rows :
+      window.NvdaPutRoll.simulate({...params,strike:k}).rows]));
+    const table = control('matrix');
+    const hdr = document.createElement('tr');
+    hdr.append(cell('th','Tenor',{scope:'col'}));
+    for (const k of strikes) hdr.append(cell('th',prettyStrike(k) + ' put',{scope:'col'}));
+    table.tHead.replaceChildren(hdr);
+    const fragment = document.createDocumentFragment();
+    for (const r of result.rows) {
+      const tr = document.createElement('tr');
+      tr.append(cell('th',r.months+'M',{scope:'row'}));
+      for (const k of strikes) {
+        const m = contractGrid.get(k)[r.months-1];
+        const button = cell('button',price(m.mark),{type:'button',className:'roll-matrix-price'});
+        const current = k === params.strike && selectedMonths === r.months;
+        button.classList.toggle('is-selected',current);
+        button.dataset.strike = String(k);
+        button.dataset.months = String(r.months);
+        button.setAttribute('aria-pressed',String(current));
+        button.setAttribute('aria-label',r.months+'-month '+prettyStrike(k)+' put, '+price(m.mark)+' per share');
+        const td = cell('td','');
+        td.append(button);
+        tr.append(td);
+      }
+      fragment.append(tr);
+    }
+    table.tBodies[0].replaceChildren(fragment);
+  }
+
+  function showSummary(params, result) {
+    const row = result.rows[selectedMonths-1];
+    const label = (id, text) => {control(id).textContent = text;};
+    label('date',asDate(result.rollDate));
+    label('old-status',result.oldClosedBeforeExpiry ? 'Buy back the first put before expiry' : 'First put expired unassigned');
+    label('old-pnl',money(result.oldPnl));
+    label('old-basis','Original '+prettyStrike(params.oldStrike)+' put · '+asDate(result.oldExpiry)+'. Credit '+money(result.oldCredit)+
+      ' less buyback '+money(result.oldExit)+' = '+money(result.oldPnl)+' gross ('+percent(100*result.oldPnl/params.capital)+' of collateral).');
+    label('selected',row.months+'M · '+prettyStrike(params.strike)+' put · '+asDate(row.expiry));
+    label('credit',money(row.credit));
+    label('yield',percent(row.yieldPct));
+    label('breakeven',money(row.breakeven));
+    const referenceCredit = row.baseMark * row.quantity;
+    const largest = Math.max(referenceCredit,row.credit);
+    label('base-credit',money(referenceCredit));
+    label('shift-credit',money(row.credit));
+    control('base-bar').style.width = (largest ? 100*referenceCredit/largest : 0)+'%';
+    control('shift-bar').style.width = (largest ? 100*row.credit/largest : 0)+'%';
+    const change = row.credit - referenceCredit;
+    const direction = change < -0.005 ? 'less' : 'more';
+    const diffText = Math.abs(change) < .005 ? 'The credit matches the reference-IV case.' :
+      'That is '+money(Math.abs(change))+' '+direction+' than at the reference IV.';
+    label('scenario-note', 'At '+prettyStrike(params.spot)+' spot, '+percent(100*row.baseIV)+' reference IV gives '+price(row.baseMark)+
+      '/share. At '+percent(100*row.iv)+' scenario IV the price is '+price(row.mark)+'/share. '+diffText);
+    const shortfall = Math.max(-result.oldPnl,0);
+    const rollCash = result.oldClosedBeforeExpiry ? ' Net cash flow from buying back the first put and selling the next is '+money(row.credit-result.oldExit)+'.' : '';
+    const fundingText = shortfall > 0.005 ? ' To restore full collateral after the first loss, add '+money(shortfall)+' assuming only the original capital and first-leg cash flows are available.' : '';
+    label('outcome','Selling the replacement adds '+money(row.credit)+' in cash and an equal option liability. New-leg P&L at sale is $0. If it expires worthless, gross profit on both trades totals '+money(result.oldPnl+row.credit)+
+      ' ('+percent(100*(result.oldPnl+row.credit)/params.capital)+' on '+dollars.format(params.capital)+' reused).'+rollCash+fundingText);
+    label('expiry-terms','The selected put runs '+row.days+' calendar days. Below '+money(row.breakeven)+' at expiry the new leg loses money. Assignment requires paying '+prettyStrike(params.strike)+' per share. The maximum new-leg loss if NVDA reaches $0 is '+money(params.capital-row.credit)+'.');
+    label('chain-title','Choose a '+prettyStrike(params.strike)+' short put');
+  }
+
+  function renderRoll() {
+    clearTimeout(refreshTimer);
+    try {
+      const params = readParams();
+      const result = window.NvdaPutRoll.simulate(params);
+      if (result.conflict) throw Error('The first put is below its strike on its expiry date. The unassigned-expiry assumption conflicts with ordinary exercise. Change the scenario spot or select a later roll date with an independently assumed unassigned expiry.');
+      showSummary(params,result);
+      drawChain(result);
+      drawStrikeMatrix(params,result);
+      control('error').textContent = '';
+    } catch (error) {
+      for (const k of [...outputs,'base-credit','shift-credit']) control(k).textContent = '—';
+      control('base-bar').style.width='0';
+      control('shift-bar').style.width='0';
+      control('chain').tBodies[0].replaceChildren();
+      control('matrix').tHead.replaceChildren();
+      control('matrix').tBodies[0].replaceChildren();
+      control('error').textContent = error.message;
+    }
+  }
+
+  function schedule() {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(renderRoll,70);
+  }
+  for (const id of fields) {
+    const input = control(id);
+    const update = () => {
+      if (id === 'strike' && input.validity.valid && input.valueAsNumber>0) ladderCenter = input.valueAsNumber;
+      if (id === 'cap' && byId('cap').value !== input.value) {
+        byId('cap').value = input.value;
+        byId('cap').dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      schedule();
+    };
+    input.addEventListener('input',update);
+    input.addEventListener('change',update);
+  }
+  control('chain').addEventListener('change',event => {
+    if (!event.target.matches('input[name="roll-choice"]')) return;
+    selectedMonths = Number(event.target.value);
+    renderRoll();
+    control('chain').querySelector('input:checked')?.focus({preventScroll:true});
+  });
+  control('matrix').addEventListener('click',event => {
+    const button = event.target.closest('button[data-strike]');
+    if (!button) return;
+    selectedMonths = Number(button.dataset.months);
+    control('strike').value = button.dataset.strike;
+    renderRoll();
+    control('matrix').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  });
+  function reflectOriginalCapital() {
+    control('cap').value = byId('cap').value;
+    schedule();
+  }
+  original.addEventListener('input',event => {
+    if (event.target.id === 'cap') reflectOriginalCapital();
+    if (event.target.id === 'strike' || event.target.id === 'entry') schedule();
+  });
+  original.addEventListener('change',event => {
+    if (event.target.id === 'cap') reflectOriginalCapital();
+    if (event.target.id === 'strike' || event.target.id === 'entry') schedule();
+  });
+  original.addEventListener('click',event => {
+    if (event.target.closest('[data-cap],#reset')) reflectOriginalCapital();
+  });
+  control('reset').addEventListener('click',() => {
+    for (const id of fields) {
+      const el = control(id);
+      if (el.tagName==='SELECT') el.value='months';
+      else el.value=el.defaultValue;
+    }
+    byId('cap').value = control('cap').value;
+    byId('cap').dispatchEvent(new Event('input',{bubbles:true}));
+    ladderCenter=control('strike').valueAsNumber;
+    selectedMonths=1;
+    renderRoll();
+  });
+  renderRoll();
+})();
+
+</script></body></html>
