@@ -80,6 +80,8 @@
   };
 
   const scenarioPaths = new Map([
+    ['A', {mode: 'rise', month: 1}],
+    ['AA', {mode: 'rise', month: 2}],
     ['AAA', {mode: 'rise', month: 3}],
     ['AAAA', {mode: 'rise', month: 3}],
     ['AAAAA', {mode: 'rise', month: 4}],
@@ -122,6 +124,25 @@
   const hashBase = '#' + plan.id;
   const defaultScenario = 'AAAAB';
   let selected = '';
+  const explore = plan.querySelector('[data-roll-explore]');
+  const caseHash = code => hashBase + '/' + (code || 'SETUP');
+
+  function updateExploreLink({prices, month, mode, daily}) {
+    let match = '';
+    if (!daily && prices[0] === steps[''][0]) {
+      for (const [code, example] of scenarioPaths) {
+        if (example.month !== month || (month > 3 && example.mode !== mode)) continue;
+        const pathMatches = [...code].every((_, i) => {
+          const step = code.slice(0, i + 1);
+          return steps[step][0] === prices[monthOf(step)];
+        });
+        if (pathMatches) { match = code; break; }
+      }
+    }
+    explore.dataset.planExample = match;
+    explore.href = caseHash(match);
+    explore.textContent = match ? 'Explore the month ' + month + ' decision' : 'Explore the $150 example tree';
+  }
 
   function scenarioTone(code) {
     if (!code) return 'neutral';
@@ -146,8 +167,11 @@
     if (monthOf(code) >= 5) button.dataset.planDeep = '';
     if (scenarioPaths.get(code)?.mode === 'pullback') button.dataset.planBranch = 'B';
     const label = tag('span', title, 'gp-node-label');
-    if (price !== null) label.append(tag('small', usd(price)));
-    button.append(tag('span', name(code), 'gp-code'), label);
+    const month = monthOf(code);
+    const context = [month && 'Month ' + month, price !== null && usd(price)].filter(Boolean).join(' · ');
+    if (context) label.append(tag('small', context));
+    if (className === 'gp-node') button.append(tag('span', name(code), 'gp-code'));
+    button.append(label);
     return button;
   }
 
@@ -305,10 +329,9 @@
     const next = children(code);
     const alternatives = code ? children(code.slice(0, -1)).filter(key => key !== code) : [];
     get('next').replaceChildren(...next.map(key => buttonFor(key, 'gp-option')));
-    get('next-caption').textContent = next.length
-      ? 'Choose the next event or action to extend this path.'
-      : 'Review the decision check above or compare another choice at this point.';
+    get('next-caption').textContent = next.length ? 'What happens next?' : 'End of this example';
     get('alternatives').hidden = alternatives.length === 0;
+    get('alternatives').open = false;
     get('siblings').replaceChildren(...alternatives.map(key => buttonFor(key, 'gp-option')));
   }
 
@@ -320,6 +343,13 @@
     const selectedBounds = buttons.get(code).getBoundingClientRect();
     if (selectedBounds.top < visibleTop) tree.scrollTop -= visibleTop - selectedBounds.top;
     else if (selectedBounds.bottom > visibleBottom) tree.scrollTop += selectedBounds.bottom - visibleBottom;
+  }
+
+  function syncComparison(code) {
+    const scenario = scenarioPaths.get(code);
+    if (scenario) plan.dispatchEvent(new CustomEvent('nvda-rollover-scenario', {
+      detail: {code, mode: scenario.mode, month: scenario.month, months: Math.max(4, scenario.month)}
+    }));
   }
 
   function show(code, focus = false, sync = false) {
@@ -339,9 +369,11 @@
     const [price, title, action, check] = steps[code];
     const month = monthOf(code);
     const tone = scenarioTone(code);
-    selectedPath.textContent = (code ? 'Path ' + code : 'Setup') +
-      (month ? ' · Month ' + month : '') +
-      (price === null ? ' · No price specified' : ' · ' + usd(price) + ' illustrative spot');
+    selectedPath.textContent = (month ? 'Month ' + month : code ? 'Step ' + code.length : 'Before the first trade') +
+      (price === null ? ' · Unpriced' : ' · NVDA ' + usd(price)) + (code ? ' · Case ' + code : '');
+    const back = get('back');
+    back.hidden = !code;
+    back.dataset.planSelect = code.slice(0, -1);
     get('title').textContent = title;
     get('title').closest('.gp-detail').dataset.planTone = tone;
     chart.dataset.planTone = tone;
@@ -352,26 +384,25 @@
     showChoices(code);
     drawChart();
     const scenario = scenarioPaths.get(code);
-    get('compare').textContent = scenario ? 'Compare this path' : 'Compare modeled paths';
-    get('rollover').dataset.rollMonth = scenario?.month ?? (code === 'A' || code === 'AA' ? code.length : '');
-    if (sync && scenario) {
-      plan.dispatchEvent(new CustomEvent('nvda-rollover-scenario', {
-        detail: {code, mode: scenario.mode, month: scenario.month, months: Math.max(4, scenario.month)}
-      }));
-    }
+    get('compare').textContent = scenario ? 'See month ' + scenario.month + ' returns' : 'Compare modeled price paths';
+    get('rollover').dataset.rollMonth = scenario?.month ?? '';
+    get('rollover').textContent = scenario ? 'Review the next note' : 'Review the opening note';
+    if (sync) syncComparison(code);
     revealSelection(code);
-    if (focus) get('title').focus();
+    if (focus) {
+      get('title').focus({preventScroll: true});
+      get('title').scrollIntoView({block: 'start'});
+    }
   }
 
   function readHash() {
     const hash = window.location.hash;
     if (hash === hashBase) {
-      show(selected || defaultScenario);
+      show(selected);
     } else if (hash.startsWith(hashBase + '/')) {
       const route = hash.slice(hashBase.length + 1).toUpperCase();
       const code = route === 'SETUP' ? '' : route;
-      show(Object.hasOwn(steps, code) ? code : '', false, true);
-      document.getElementById('nvda-game-plan-branches').scrollIntoView();
+      show(Object.hasOwn(steps, code) ? code : '', true, !history.state?.inspectPlan);
     }
   }
 
@@ -379,6 +410,22 @@
   selectedPath.setAttribute('aria-live', 'polite');
   for (const button of shortcuts) button.dataset.planTone = scenarioTone(button.dataset.planSelect);
   const valueDialog = document.getElementById('gp-value-dialog');
+  plan.addEventListener('nvda-checkpoint-view', event => updateExploreLink(event.detail));
+  // The rollover planner renders first. Request its already-calculated checkpoint once for the initial link.
+  const initialMonth = Number(plan.querySelector('[data-roll-month-select]').value);
+  if (initialMonth) plan.dispatchEvent(new CustomEvent('nvda-checkpoint-pick', {detail: {month: initialMonth}}));
+  explore.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const code = explore.dataset.planExample || '';
+    if (window.location.hash !== caseHash(code)) history.pushState({inspectPlan: true}, '', caseHash(code));
+    else history.replaceState({...history.state, inspectPlan: true}, '', caseHash(code));
+    show(code, true);
+  });
+  plan.addEventListener('click', event => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+        event.target.closest('[data-plan-compare], [data-plan-rollover]')) syncComparison(selected);
+  }, true);
   plan.addEventListener('click', event => {
     const value = event.target.closest('button[data-gp-value-exact]');
     if (!value || valueDialog.open) return;
@@ -391,12 +438,10 @@
     const button = event.target.closest('[data-plan-select]');
     if (!button) return;
     const code = button.dataset.planSelect;
-    const hash = hashBase + '/' + (code || 'SETUP');
-    const anchor = shortcuts.includes(button) ? button : button.closest('[data-plan-tree]');
-    const anchorTop = anchor?.getBoundingClientRect().top;
-    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
-    show(code, button.classList.contains('gp-option'), true);
-    if (anchor) window.scrollBy({top: anchor.getBoundingClientRect().top - anchorTop, behavior: 'instant'});
+    const hash = caseHash(code);
+    const inspect = Boolean(history.state?.inspectPlan);
+    if (window.location.hash !== hash) window.history.pushState(inspect ? {inspectPlan: true} : null, '', hash);
+    show(code, true, !inspect);
   });
   window.addEventListener('hashchange', readHash);
   new ResizeObserver(drawChart).observe(chart);

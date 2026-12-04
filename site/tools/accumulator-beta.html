@@ -136,12 +136,13 @@
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
-<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=8">
+<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=9">
 <script src="accumulator-beta-rollover-model.js?v=4" defer></script>
 <script src="accumulator-beta-strategies-model.js?v=2" defer></script>
-<script src="accumulator-beta-rollover.js?v=5" defer></script>
+<script src="accumulator-beta-price-trace.js?v=1" defer></script>
+<script src="accumulator-beta-rollover.js?v=6" defer></script>
 <script src="accumulator-beta-strategies.js?v=2" defer></script>
-<script src="accumulator-beta-game-plan.js?v=7" defer></script>
+<script src="accumulator-beta-game-plan.js?v=8" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator.html">Accumulator</a><span>/</span><b aria-current="page">Beta 2</b><span>/</span><a href="accumulator-3d.html">3D pricing</a></nav></div>
@@ -444,37 +445,67 @@
 </section>
 <section class="panel" id="nvda-game-plan" aria-labelledby="nvda-game-plan-title">
   <h2 id="nvda-game-plan-title"><span class="gp-asset">NVDA</span> Accumulator Game Plan</h2>
-  <p class="gp-intro">Compare three NVDA price paths, then choose a new JPM note at each knock-out (KO) to see how many shares you receive and how much cash the next trade needs.</p>
-  <nav class="gp-section-links" aria-label="Game Plan sections">
-    <a href="#nvda-strategies">Game Plan expanded V2</a>
-    <a href="#gp-roll-compare-title">Compare strategies</a>
-    <a href="#gp-roll-settings">Adjust assumptions</a>
-    <a href="#nvda-game-plan-branches">Explore the tree</a>
-    <a href="#gp-methodology">Terms</a>
-  </nav>
+  <p class="gp-intro">Choose a price path to see which accumulator leads, how much cash it uses and what happens when a note knocks out.</p>
 
   <section class="gp-rollover" id="nvda-rollover" aria-labelledby="gp-rollover-title">
     <section id="gp-three-scenarios" aria-labelledby="gp-rollover-title">
-      <div class="gp-scenario-heading">
-        <div><h3 id="gp-rollover-title">Three NVDA scenarios</h3><p class="gp-meta">Illustrative monthly NVDA close and gross P&amp;L by KO strategy, in USD.</p></div>
-        <label class="gp-roll-check"><input type="checkbox" data-roll-precision><span>Show cash cents</span></label>
-      </div>
-      <div class="gp-scenario-grid" data-roll-scenario-list></div>
+      <h3 id="gp-rollover-title">Choose an NVDA price path</h3>
+      <div class="gp-path-picker" data-roll-scenario-list role="group" aria-label="NVDA price path"></div>
+      <p class="gp-meta gp-path-caption"><span data-roll-current-path></span> <a href="#gp-roll-settings" data-roll-edit-settings>Edit assumptions</a></p>
     </section>
-    <div class="gp-card gp-rollover-settings" id="gp-roll-settings">
-      <h3>Adjust the Game Plan</h3>
-      <p class="gp-meta">The assumptions update all three scenarios. Select a path for the detailed comparison and rollover decisions.</p>
+    <p class="gp-roll-error" data-roll-error role="alert" hidden></p>
+    <section class="gp-card gp-roll-compare" id="gp-roll-result" data-roll-results aria-labelledby="gp-roll-compare-title">
+      <div class="gp-result-controls">
+        <h3 id="gp-roll-compare-title" tabindex="-1">Compare the rollovers</h3>
+        <div class="gp-checkpoint-nav" data-roll-month-links role="group" aria-label="Comparison month">
+          <button type="button" data-roll-prev aria-label="Previous month">Previous</button>
+          <select data-roll-month-select aria-label="Comparison month"></select>
+          <button type="button" data-roll-following aria-label="Next month">Next</button>
+        </div>
+        <label class="gp-roll-check"><input type="checkbox" data-roll-precision><span>Show cents</span></label>
+      </div>
+      <div class="gp-outcome-overview">
+        <div class="gp-result-lead" data-roll-takeaway aria-live="polite" aria-atomic="true"></div>
+        <div class="gp-price-trace" data-roll-price-trace></div>
+      </div>
+      <div data-roll-snapshot></div>
+      <nav class="gp-section-links gp-result-actions" aria-label="Explore the selected path">
+        <a href="#nvda-rollover-decisions" data-roll-review-note>Review my rollover</a>
+        <a href="#nvda-game-plan-branches" data-roll-explore>Explore the scenario tree</a>
+        <a href="#nvda-strategies">Compare shares, puts and Decu in V2</a>
+      </nav>
+      <details class="gp-disclosure gp-decu-impact" data-roll-decu-summary>
+        <summary>Decu sales on the 105% route</summary>
+        <dl data-roll-decu-stats hidden></dl>
+        <p class="gp-meta" data-roll-decu-impact></p>
+      </details>
+      <details class="gp-disclosure" id="gp-comparison-table">
+        <summary>Monthly cash and shares for this path</summary>
+        <p class="gp-meta gp-table-hint">Select a value to see its calculation. Scroll across for all cash and share figures.</p>
+        <div class="gp-table-wrap" tabindex="0" role="region" aria-label="Rollover strategy comparison">
+          <table>
+            <thead><tr><th scope="col">Strategy</th><th scope="col">Gross P&amp;L</th><th scope="col">Fresh cash in</th><th scope="col">Notes opened</th><th scope="col">KOs</th><th scope="col">First KO fixing</th><th scope="col">Shares bought or due</th><th scope="col">Decu shares sold</th><th scope="col">Decu proceeds</th><th scope="col">Shares left</th><th scope="col">Purchase cost</th><th scope="col">Retained shares’ value</th><th scope="col">Cash in open Accu</th></tr></thead>
+            <tbody data-roll-compare></tbody>
+          </table>
+        </div>
+      </details>
+      <details class="gp-disclosure" id="gp-scenario-tables">
+        <summary>Compare monthly results across all three paths</summary>
+        <div class="gp-scenario-grid" data-roll-scenario-tables></div>
+      </details>
+    </section>
+    <details class="gp-disclosure gp-rollover-settings" id="gp-roll-settings">
+      <summary>Change prices, funding and trade terms</summary>
+      <p class="gp-meta">These inputs apply to all three paths. The funding target is the amount available to open each new note.</p>
       <div class="gp-rollover-fields">
         <label>Starting NVDA spot · USD<input type="number" data-roll-input="spot" min="1" max="10000" step="0.01" value="150" required></label>
         <label>Rise per checkpoint · USD<input type="number" data-roll-input="rise" min="1" max="10000" step="0.01" value="10" required></label>
         <label>Trading days per move<input type="number" data-roll-input="interval" min="1" max="63" step="1" value="21" required></label>
         <label>Funding target per note · USD<input type="number" data-roll-input="budget" min="300000" max="100000000" step="0.01" value="300000" required></label>
-        <label>Path for detailed view<select data-roll-input="mode"><option value="pullback">Pullback at month 4</option><option value="rise">Continue rising</option><option value="sideways">Go sideways after month 3</option></select></label>
         <label>Pullback close · USD<input type="number" data-roll-input="pullback" min="0.01" max="10000" step="0.01" value="170" required></label>
         <label>Close path<select data-roll-input="path"><option value="step">Checkpoint moves</option><option value="daily">Gradual daily moves</option></select></label>
         <label>Simulate through month<input type="number" data-roll-input="months" min="4" max="14" step="1" value="14" required></label>
       </div>
-      <p class="gp-meta" data-roll-path></p>
       <section class="gp-roll-decu" aria-labelledby="gp-roll-decu-terms">
         <h4 id="gp-roll-decu-terms">Illustrative Decu alongside Accu 4</h4>
         <label class="gp-roll-check"><input type="checkbox" data-roll-pair checked><span>Model a covered Decu after KO 3 using settled shares</span></label>
@@ -486,118 +517,98 @@
           <label>Settled shares unavailable<input type="number" data-roll-unavailable min="0" max="10000000" step="1" value="0" required></label>
         </div>
       </section>
-      <p class="gp-roll-error" data-roll-error role="alert" hidden></p>
-    </div>
+      <a href="#gp-roll-compare-title" data-roll-return>See updated comparison</a>
+    </details>
 
-    <div data-roll-results>
-      <section class="gp-card gp-roll-compare" aria-labelledby="gp-roll-compare-title">
-        <h4 id="gp-roll-compare-title" tabindex="-1">105%, 115% and 120% KO rollovers</h4>
-        <p class="gp-scenario-current" data-roll-current-path></p>
-        <p class="gp-meta">Every strategy uses the same NVDA path. The benchmark notes restart at the new spot after a KO.</p>
-        <div class="gp-compare-controls">
-          <div class="gp-month-links" role="group" aria-label="Comparison month" data-roll-month-links></div>
-        </div>
-        <div data-roll-snapshot aria-live="polite"></div>
-        <aside class="gp-decu-impact" data-roll-decu-summary>
-          <h5>Decu effect</h5>
-          <dl data-roll-decu-stats hidden></dl>
-          <p class="gp-meta" data-roll-decu-impact></p>
-        </aside>
-        <h5 class="gp-table-title">All months</h5>
-        <p class="gp-meta gp-table-hint">Swipe across for cash and share details. Tap a value for its workings.</p>
-        <div class="gp-table-wrap" tabindex="0" role="region" aria-label="Rollover strategy comparison">
-          <table>
-            <thead><tr><th scope="col">Strategy</th><th scope="col">Gross P&amp;L</th><th scope="col">Fresh cash in</th><th scope="col">Notes opened</th><th scope="col">KOs</th><th scope="col">First KO fixing</th><th scope="col">Shares bought or due</th><th scope="col">Decu shares sold</th><th scope="col">Decu proceeds</th><th scope="col">Shares left</th><th scope="col">Purchase cost</th><th scope="col">Retained shares’ value</th><th scope="col">Cash in open Accu</th></tr></thead>
-            <tbody data-roll-compare></tbody>
-          </table>
-        </div>
-      </section>
+    <div data-roll-extra-results>
       <div class="gp-journey" id="nvda-rollover-decisions">
-        <div class="gp-card">
-          <h4>Rollover tree</h4>
-          <p class="gp-meta">Select a decision to change that trade’s terms.</p>
-          <ol class="gp-roll-nodes" data-roll-nodes aria-label="Rollover decisions"></ol>
-        </div>
         <div class="gp-card gp-detail" data-roll-detail>
           <p class="gp-path" data-roll-at></p>
           <h4 class="gp-roll-decision" data-roll-heading tabindex="-1"></h4>
-          <dl class="gp-roll-metrics" data-roll-metrics></dl>
-          <label class="gp-roll-check" data-roll-settlement-row hidden>
-            <input type="checkbox" data-roll-settlement checked>
-            <span>Assume this KO’s shares and cash have settled before the next trade</span>
-          </label>
           <div class="gp-roll-choice">
-            <label>Choose the next JPM SN Accu<select data-roll-quote></select></label>
+            <label>Accumulator terms for this trade<select data-roll-quote></select></label>
             <div class="gp-shortcuts gp-roll-shortcuts" data-roll-shortcuts aria-label="Common KO terms"></div>
             <p class="gp-meta" data-roll-outcome aria-live="polite"></p>
           </div>
+          <label class="gp-roll-check" data-roll-settlement-row hidden>
+            <input type="checkbox" data-roll-settlement checked>
+            <span>Use this KO’s settled cash and shares for the next trade</span>
+          </label>
           <div class="gp-roll-decu" data-roll-decu hidden>
             <h4>Decu alongside Accu 4</h4>
             <p data-roll-decu-status aria-live="polite"></p>
             <a data-roll-decu-link hidden>Open Decu sizing with these shares</a>
           </div>
           <button type="button" class="gp-roll-next" data-roll-next hidden></button>
+          <details class="gp-decision-details"><summary>Funding and shares at this step</summary><dl class="gp-roll-metrics" data-roll-metrics></dl></details>
+        </div>
+        <div class="gp-card gp-roll-navigation">
+          <h4>Your rollover decisions</h4>
+          <p class="gp-meta">Revisit a trade to try different terms. Each knock-out unlocks the next decision.</p>
+          <ol class="gp-roll-nodes" data-roll-nodes aria-label="Rollover decisions"></ol>
         </div>
       </div>
 
-      <section class="gp-card gp-roll-ledger" aria-labelledby="gp-roll-ledger-title">
-        <h4 id="gp-roll-ledger-title">Share and cash ledger</h4>
+      <details class="gp-card gp-roll-ledger gp-decision-details">
+        <summary id="gp-roll-ledger-title">Share and cash ledger for every note</summary>
         <div class="gp-table-wrap" tabindex="0" role="region" aria-label="Rollover share and cash ledger">
           <table>
             <thead><tr><th scope="col">SN Accu</th><th scope="col">Entry</th><th scope="col">Strike</th><th scope="col">KO barrier</th><th scope="col">Outcome</th><th scope="col">Shares this note</th><th scope="col">Cumulative shares</th><th scope="col">Purchase cost</th><th scope="col">Cash released</th><th scope="col">Funding required</th><th scope="col">Fresh cash</th></tr></thead>
             <tbody data-roll-ledger></tbody>
           </table>
         </div>
-      </section>
+      </details>
 
     </div>
   </section>
 
   <section class="gp-original-tree" id="nvda-game-plan-branches" aria-labelledby="gp-scenario-title">
-    <h3 id="gp-scenario-title">Sideways, downside and unwind scenarios</h3>
-  <div class="gp-journey">
-    <div class="gp-card">
-      <h3>Scenario tree</h3>
-      <p class="gp-meta">Each letter adds one decision or event to the path.</p>
-      <div class="gp-shortcuts" aria-label="Jump to a scenario">
-        <button type="button" data-plan-select="">Setup</button>
-        <button type="button" data-plan-select="AAAA">After 3 KOs</button>
-        <button type="button" data-plan-select="AAAAB">Pullback to $170</button>
-        <button type="button" data-plan-select="AAAAAAAA">Month 7 rally <small>AAAAAAAA</small></button>
-        <button type="button" data-plan-select="ABCD">Review an unwind</button>
-      </div>
-      <div class="gp-tree" data-plan-tree></div>
+    <h3 id="gp-scenario-title">Explore a decision</h3>
+    <p class="gp-meta">Follow a worked example from a $150 entry. Choose a starting point or continue from the selected step.</p>
+    <div class="gp-shortcuts gp-branch-shortcuts" role="group" aria-label="Jump to a decision">
+      <button type="button" data-plan-select="">First note</button>
+      <button type="button" data-plan-select="AAAA">After three knock-outs</button>
+      <button type="button" data-plan-select="AAAAB">Pullback to $170</button>
+      <button type="button" data-plan-select="AAAAAAAA">Month 7 rally</button>
+      <button type="button" data-plan-select="ABCD">Review an unwind</button>
     </div>
+  <div class="gp-journey gp-branch-layout">
     <div class="gp-card gp-detail">
-      <p class="gp-path" data-plan-selected></p>
+      <div class="gp-branch-position">
+        <p class="gp-path" data-plan-selected></p>
+        <button class="gp-branch-back" type="button" data-plan-back>Back one step</button>
+      </div>
       <h3 data-plan-title tabindex="-1">Start with the first JPM SN</h3>
       <p class="gp-action" data-plan-action></p>
-      <div class="gp-section-links"><a href="#gp-roll-compare-title" data-plan-compare>Compare this path</a> <a href="#nvda-rollover-decisions" data-plan-rollover>Choose the next note</a></div>
-      <p class="gp-check"><strong>Check before acting.</strong> <span data-plan-check></span></p>
-      <figure class="gp-chart">
-        <figcaption><strong>Illustrative NVDA price</strong> <span class="gp-meta">· USD per share</span></figcaption>
-        <canvas data-plan-chart role="img" aria-label="Illustrative NVDA price at the selected checkpoints">The timeline below lists each price checkpoint.</canvas>
-        <p class="gp-meta">Read left to right. Dots mark scenario checkpoints. Spacing shows decision order. Unpriced decisions appear in the timeline. Source · Illustrative planning examples.</p>
-      </figure>
-
       <div class="gp-next">
-        <h4>What to do next</h4>
-        <p class="gp-meta" data-plan-next-caption></p>
+        <h4 data-plan-next-caption>What happens next?</h4>
         <div class="gp-choices" data-plan-next></div>
       </div>
-      <div class="gp-next" data-plan-alternatives hidden>
-        <h4>Other choices at this step</h4>
+      <details class="gp-decision-details" data-plan-alternatives hidden>
+        <summary>Try a different outcome at this step</summary>
         <div class="gp-choices" data-plan-siblings></div>
-      </div>
-      <div class="gp-timeline">
-        <h4>Path timeline</h4>
+      </details>
+      <div class="gp-section-links"><a href="#gp-roll-compare-title" data-plan-compare>See strategy returns</a> <a href="#nvda-rollover-decisions" data-plan-rollover>Choose the next note</a></div>
+      <p class="gp-check"><strong>Check before acting.</strong> <span data-plan-check></span></p>
+      <details class="gp-decision-details gp-timeline">
+        <summary>Price chart and step-by-step history</summary>
+        <figure class="gp-chart">
+          <figcaption><strong>Illustrative NVDA price</strong> <span class="gp-meta">· USD per share</span></figcaption>
+          <canvas data-plan-chart role="img" aria-label="Illustrative NVDA price at the selected checkpoints">The table below lists each checkpoint.</canvas>
+          <p class="gp-meta">Each dot is a priced checkpoint. The table includes unpriced decisions.</p>
+        </figure>
         <div class="gp-table-wrap" tabindex="0" role="region" aria-label="Path timeline table">
           <table>
             <thead><tr><th scope="col">Step</th><th scope="col">NVDA spot</th><th scope="col">What happens</th><th scope="col">What you could do</th></tr></thead>
             <tbody data-plan-rows></tbody>
           </table>
         </div>
-      </div>
+      </details>
+    </div>
+    <div class="gp-card gp-branch-map">
+      <h4>Scenario tree</h4>
+      <p class="gp-meta">Select a branch to see that decision.</p>
+      <div class="gp-tree" data-plan-tree></div>
     </div>
   </div>
 

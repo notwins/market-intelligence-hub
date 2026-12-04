@@ -26,14 +26,17 @@
   const usdCompact = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0});
   const usdCents = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2,
     minimumFractionDigits: 0});
+  const usdExact = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
   const price = amount => usdCents.format(amount);
   const roundedDollars = value => {
-    if (get('precision').checked || (value !== 0 && Math.abs(value) < 100)) return price(value / 100);
+    if (get('precision').checked || (value !== 0 && Math.abs(value) < 100)) return usdExact.format(value / 100);
     return usdCompact.format(value / 100);
   };
+  let activeMode = 'pullback';
   let selected = 0;
   let snapshotMonth = 4;
   let comparisons = [];
+  let markets = [];
   let result;
   let path;
   let settings;
@@ -65,7 +68,7 @@
   }
 
   function valueButton(label, value, kind, help, suffix = '') {
-    const exact = kind === 'cash' ? price(value / 100) : kind === 'price' ? price(value) : shares(value);
+    const exact = kind === 'cash' ? usdExact.format(value / 100) : kind === 'price' ? price(value) : shares(value);
     const shown = (kind === 'cash' ? roundedDollars(value) : exact) + suffix;
     const button = element('button', shown);
     button.type = 'button';
@@ -168,8 +171,8 @@
   function benchmarkStrategies() {
     return [
       {id: 'roll105', label: settings.decu ? '105% + Decu' : '105%', name: settings.decu ? '105% KO rolls + Decu' : '105% KO rolls', ids: Array(maxNotes).fill(baseId), decu: settings.decu},
-      {id: 'roll115', label: '115%', name: '115% KO from entry', ids: Array(maxNotes).fill(first115)},
-      {id: 'roll120', label: '120%', name: '120% KO from entry', ids: Array(maxNotes).fill(first120)}
+      {id: 'roll115', label: '115%', name: '115% KO rollovers', ids: Array(maxNotes).fill(first115)},
+      {id: 'roll120', label: '120%', name: '120% KO rollovers', ids: Array(maxNotes).fill(first120)}
     ];
   }
 
@@ -187,16 +190,14 @@
     const card = element('article');
     card.className = 'gp-card gp-scenario-card';
     card.dataset.planTone = mode;
-    const header = element('header');
-    const summary = element('div');
-    const text = element('p', description);
-    text.className = 'gp-meta';
-    summary.append(element('h4', name), text);
-    const open = element('button', 'Rollover details');
+    const open = element('button', name);
     open.type = 'button';
     open.dataset.rollOpenCase = mode;
-    open.setAttribute('aria-label', 'View rollover details for ' + name);
-    header.append(summary, open);
+    open.dataset.planTone = mode;
+    open.setAttribute('aria-controls', 'gp-roll-result');
+    open.setAttribute('aria-label', name + '. ' + description);
+    const header = element('header');
+    header.append(element('h4', name));
     const content = element('div');
     card.append(header, content);
     return {card, open, content};
@@ -205,6 +206,8 @@
   function renderScenario({mode, name, prices, error}, benchmarks) {
     const {open, content} = scenarioViews.get(mode);
     open.disabled = !prices;
+    open.setAttribute('aria-pressed', String(mode === activeMode));
+    if (!document.getElementById('gp-scenario-tables').open) return;
     if (!prices) {
       const message = element('p', error);
       message.className = 'gp-roll-error';
@@ -243,13 +246,21 @@
   function compare(benchmarks) {
     const baseline = chosen.every(id => id === baseId) && pending.every(value => !value);
     if (!baseline) benchmarks.unshift({id: 'custom', name: 'Your rollover choices', ids: chosen, pending, decu: settings.decu});
+    comparisons = Array.from({length: settings.months}, (_, index) => compareCheckpoint(path, index + 1, benchmarks));
+    if (document.getElementById('gp-comparison-table').open) renderComparisonTable();
+    snapshotMonth = Math.min(snapshotMonth, settings.months);
+    renderMonthOptions();
+    renderSnapshot();
+    const quoted = [baseId, first115, first120].map(id => byId.get(id)).filter(Boolean);
+    const terms = quoted.map(q => q.ko + '% KO · ' + q.minimum + 'M GM / ' + q.months + 'M · ' + fmt.quote(q.strike) + ' strike');
+    gamePlan.querySelector('[data-roll-compare-note]').textContent = (quoted.length ? 'JPM indications · ' + Accumulator.indicationDates(quoted) + '. ' : '') +
+      terms.join(' | ') + '. The 115% and 120% routes start with one note each, then reopen the same terms at the new spot after each KO. The next note begins observing on the following trading day.';
+  }
+
+  function renderComparisonTable() {
     const rows = [];
-    comparisons = [];
-    for (let month = 3; month <= settings.months; month++) {
-      const checkpoint = compareCheckpoint(path, month, benchmarks);
-      const {day, mark, entries, best, worst} = checkpoint;
+    for (const {month, day, mark, entries, best, worst} of comparisons) {
       const divider = checkpointRow(month, day, mark);
-      comparisons.push(checkpoint);
       rows.push(divider, ...entries.map(item => {
         const line = comparisonRow(item, best, worst);
         line.dataset.gpComparisonMonth = month;
@@ -258,27 +269,19 @@
       }));
     }
     get('compare').replaceChildren(...rows);
-    snapshotMonth = Math.min(snapshotMonth, settings.months);
-    renderMonthChips();
-    renderSnapshot();
-    const quoted = [baseId, first115, first120].map(id => byId.get(id)).filter(Boolean);
-    const terms = quoted.map(q => q.ko + '% KO · ' + q.minimum + 'M GM / ' + q.months + 'M · ' + fmt.quote(q.strike) + ' strike');
-    gamePlan.querySelector('[data-roll-compare-note]').textContent = (quoted.length ? 'JPM indications · ' + Accumulator.indicationDates(quoted) + '. ' : '') +
-      terms.join(' | ') + '. The 115% and 120% routes start with one note each, then reopen the same terms at the new spot after each KO. The next note begins observing on the following trading day.';
   }
 
-  function renderMonthChips() {
-    const nav = get('month-links');
-    if (nav.childElementCount === comparisons.length) return;
-    const focused = nav.contains(document.activeElement);
-    nav.replaceChildren(...comparisons.map(({month}) => {
-      const chip = element('button', 'M' + month);
-      chip.type = 'button';
-      chip.dataset.rollMonth = month;
-      chip.setAttribute('aria-label', 'Compare month ' + month);
-      return chip;
-    }));
-    if (focused) nav.querySelector('[data-roll-month="' + snapshotMonth + '"]').focus({preventScroll: true});
+  function renderMonthOptions() {
+    const picker = get('month-select');
+    if (picker.options.length !== comparisons.length) {
+      picker.replaceChildren(...comparisons.map(({month}) => new Option('Month ' + month, month)));
+    }
+  }
+
+  function selectMonth(month) {
+    if (!Number.isInteger(month) || month < 1 || month > comparisons.length || get('results').hidden) return;
+    snapshotMonth = month;
+    renderSnapshot();
   }
 
   function snapshotCard({id, name, test}, best, worst) {
@@ -305,29 +308,47 @@
   function renderSnapshot() {
     const checkpoint = comparisons.find(({month}) => month === snapshotMonth);
     if (!checkpoint) return;
-    const {month, day, mark, entries, best, worst} = checkpoint;
-    const monthLinks = get('month-links');
-    for (const chip of monthLinks.children) {
-      chip.setAttribute('aria-pressed', String(Number(chip.dataset.rollMonth) === month));
+    const {month, mark, entries, best, worst} = checkpoint;
+    get('review-note').textContent = 'Review my month ' + month + ' rollover';
+    get('month-select').value = month;
+    get('prev').disabled = month === 1;
+    get('following').disabled = month === comparisons.length;
+
+    const leader = get('takeaway');
+    const sorted = entries.filter(item => item.test).sort((a, b) => b.test.netGain - a.test.netGain);
+    const winners = sorted.filter(item => item.test.netGain === best);
+    const scenario = scenarios.find(item => item.mode === activeMode);
+    const label = element('p', scenario.name + ' · Month ' + month + ' · NVDA ' + price(mark));
+    label.className = 'gp-result-context';
+    const first = element('h4');
+    const explanation = element('p');
+    explanation.className = 'gp-result-explanation';
+    if (winners.length === 0) {
+      first.textContent = 'No benchmark quote available';
+    } else {
+      const name = winners.map(item => item.name).join(' and ');
+      first.textContent = winners.length === 1 ? 'Leading strategy · ' + name : 'Tied for first';
+      const amount = element('strong', roundedDollars(best));
+      amount.className = 'gp-result-pnl';
+      applyPnlTone(amount, best);
+      const next = sorted.find(item => item.test.netGain < best);
+      explanation.append(amount, ' gross P&L');
+      if (winners.length > 1) explanation.append(' for ' + name);
+      explanation.append('.');
+      if (next) {
+        const runnersUp = sorted.filter(item => item.test.netGain === next.test.netGain).map(item => item.name).join(' and ');
+        explanation.append(' ' + roundedDollars(best - next.test.netGain) + ' ahead of ' + runnersUp + '.');
+      }
     }
-    const activeChip = monthLinks.querySelector('[aria-pressed="true"]');
-    const visible = monthLinks.getBoundingClientRect();
-    const chip = activeChip.getBoundingClientRect();
-    if (chip.left < visible.left) monthLinks.scrollLeft += chip.left - visible.left - 3;
-    else if (chip.right > visible.right) monthLinks.scrollLeft += chip.right - visible.right + 3;
-    const title = element('h4', 'Month ' + month);
-    const close = element('p', 'NVDA ');
-    close.append(valueButton('NVDA close', mark, 'price', 'The modeled NVDA closing price on trading day ' + day + '.'),
-      ' · trading day ' + day);
-    const heading = element('header');
-    heading.className = 'gp-snapshot-heading';
-    heading.append(title, close);
+    leader.replaceChildren(label, first, explanation);
     const grid = element('div');
     grid.className = 'gp-snapshot-grid';
     grid.append(...entries.map(item => snapshotCard(item, best, worst)));
     const snapshot = get('snapshot');
     snapshot.dataset.rollActiveMonth = month;
-    snapshot.replaceChildren(heading, grid);
+    snapshot.replaceChildren(grid);
+    const prices = [path[0], ...comparisons.map(checkpoint => checkpoint.mark)];
+    gamePlan.dispatchEvent(new CustomEvent('nvda-checkpoint-view', {detail: {prices, month, mode: activeMode, daily: field('path').value === 'daily'}}));
     renderDecuImpact(entries.find(item => item.id === 'roll105')?.test, checkpoint);
   }
 
@@ -502,15 +523,18 @@
 
   function render() {
     const error = get('error');
+    let problemInput;
+    for (const input of planner.querySelectorAll('[aria-invalid="true"]')) input.removeAttribute('aria-invalid');
     try {
-      const mode = field('mode').value;
+      const mode = activeMode;
       const pullback = field('pullback');
       get('decu-fields').hidden = !get('pair').checked;
       const inputs = [...planner.querySelectorAll('[data-roll-input][type="number"]')];
-      const invalid = inputs.find(input => input !== pullback && !input.closest('[hidden]') && !input.validity.valid);
-      if (invalid) {
-        for (const scenario of scenarios) renderScenario({...scenario, error: 'Check the shared assumptions below.'});
-        throw Error('Check ' + invalid.closest('label').firstChild.textContent.toLowerCase() + '. ' + invalid.validationMessage);
+      inputs.push(get('unavailable'));
+      problemInput = inputs.find(input => input !== pullback && !input.closest('[hidden]') && !input.validity.valid);
+      if (problemInput) {
+        for (const scenario of scenarios) renderScenario({...scenario, error: 'Check the prices, funding and trade terms.'});
+        throw Error(problemInput.closest('label').firstChild.textContent.trim() + '. ' + problemInput.validationMessage);
       }
       const decu = get('pair').checked ? {strike: field('decu-strike').valueAsNumber, ko: field('decu-ko').valueAsNumber,
         minimum: field('decu-minimum').valueAsNumber, months: field('decu-months').valueAsNumber} : undefined;
@@ -518,7 +542,7 @@
       settings = {interval: field('interval').valueAsNumber, budget: field('budget').valueAsNumber,
         months: field('months').valueAsNumber, decu, unavailable};
       const benchmarks = benchmarkStrategies();
-      const markets = scenarios.map(scenario => {
+      markets = scenarios.map(scenario => {
         try {
           if (scenario.mode === 'pullback' && !pullback.validity.valid) throw Error('Check the pullback close. ' + pullback.validationMessage);
           const prices = M.makePath(field('spot').valueAsNumber, field('rise').valueAsNumber, settings.interval,
@@ -530,24 +554,44 @@
       });
       for (const scenario of markets) renderScenario(scenario, benchmarks);
       const active = markets.find(scenario => scenario.mode === mode);
-      if (active.error) throw Error(active.error);
+      if (active.error) {
+        if (active.mode === 'pullback') problemInput = pullback;
+        throw Error(active.error);
+      }
       path = active.prices;
       result = M.evaluate(path, chosen.map(id => byId.get(id)), settings.budget, pending, unavailable, {decu});
-      const last = settings.months > 4 ? ' · Month ' + settings.months + ' close ' + price(path.at(-1)) : '';
-      get('path').textContent = 'Price checkpoints · ' +
-        [0, 1, 2, 3, 4].map(index => price(path[index * settings.interval])).join(' → ') + last + '.';
       get('ledger').replaceChildren(...result.legs.map(ledgerRow));
       renderDecision();
-      get('current-path').textContent = active.name + ' scenario';
+      const month3 = price(path[3 * settings.interval]);
+      const month4 = price(path[4 * settings.interval]);
+      const description = mode === 'pullback' ? 'falls to ' + month4 + ' in month 4 and holds there' :
+        mode === 'sideways' ? 'holds at ' + month3 : 'keeps rising to ' + price(path.at(-1)) + ' by month ' + settings.months;
+      get('current-path').textContent = 'NVDA starts at ' + price(path[0]) + ', reaches ' + month3 + ' in month 3, then ' + description + '.';
       get('current-path').dataset.planTone = active.mode;
       compare(benchmarks);
       error.hidden = true;
       get('results').hidden = false;
+      get('extra-results').hidden = false;
+      get('return').hidden = false;
     } catch (exception) {
-      get('path').textContent = '';
-      error.textContent = exception.message;
+      get('current-path').textContent = '';
+      document.getElementById('gp-roll-settings').open = true;
+      error.replaceChildren(exception.message + ' ');
+      const edit = element('a', problemInput ? 'Edit this input' : 'Review assumptions');
+      edit.href = '#gp-roll-settings';
+      if (problemInput) {
+        problemInput.setAttribute('aria-invalid', 'true');
+        edit.addEventListener('click', event => {
+          event.preventDefault();
+          document.getElementById('gp-roll-settings').open = true;
+          problemInput.focus();
+        });
+      }
+      error.append(edit);
       error.hidden = false;
       get('results').hidden = true;
+      get('extra-results').hidden = true;
+      get('return').hidden = true;
     }
   }
 
@@ -561,31 +605,53 @@
   }
 
   planner.addEventListener('change', event => {
+    if (event.target === get('month-select')) {
+      selectMonth(Number(event.target.value));
+      return;
+    }
     if (event.target === quotePicker) chosen[selected] = quotePicker.value;
     if (event.target === get('settlement')) pending[selected - 1] = !event.target.checked;
     render();
   });
-  get('month-links').addEventListener('click', event => {
-    const link = event.target.closest('[data-roll-month]');
-    if (!link) return;
-    snapshotMonth = Number(link.dataset.rollMonth);
-    renderSnapshot();
+  get('prev').addEventListener('click', () => selectMonth(snapshotMonth - 1));
+  get('following').addEventListener('click', () => selectMonth(snapshotMonth + 1));
+  get('edit-settings').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const disclosure = document.getElementById('gp-roll-settings');
+    disclosure.open = true;
+    requestAnimationFrame(() => disclosure.querySelector('summary').focus({preventScroll: true}));
   });
+  gamePlan.addEventListener('nvda-checkpoint-pick', event => selectMonth(event.detail?.month));
   const scenarioViews = new Map(scenarios.map(scenario => [scenario.mode, scenarioCard(scenario)]));
   const scenarioList = get('scenario-list');
-  scenarioList.append(...[...scenarioViews.values()].map(({card}) => card));
-  scenarioList.addEventListener('click', event => {
-    const open = event.target.closest('[data-roll-open-case]');
-    if (!open) return;
-    field('mode').value = open.dataset.rollOpenCase;
-    render();
-    if (!get('results').hidden) {
-      const heading = document.getElementById('gp-roll-compare-title');
-      heading.focus({preventScroll: true});
-      heading.scrollIntoView({block: 'start'});
+  scenarioList.append(...[...scenarioViews.values()].map(({open}) => open));
+  get('scenario-tables').append(...[...scenarioViews.values()].map(({card}) => card));
+  document.getElementById('gp-scenario-tables').addEventListener('toggle', event => {
+    if (event.currentTarget.open && !get('results').hidden) {
+      const benchmarks = benchmarkStrategies();
+      for (const scenario of markets) renderScenario(scenario, benchmarks);
     }
   });
+  document.getElementById('gp-comparison-table').addEventListener('toggle', event => {
+    if (event.currentTarget.open && !get('results').hidden) renderComparisonTable();
+  });
+  scenarioList.addEventListener('click', event => {
+    const open = event.target.closest('[data-roll-open-case]');
+    if (!open || open.dataset.rollOpenCase === activeMode) return;
+    activeMode = open.dataset.rollOpenCase;
+    render();
+  });
   get('next').addEventListener('click', () => navigate(selected + 1));
+  get('review-note').addEventListener('click', event => {
+    if (!result || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const day = snapshotMonth * settings.interval;
+    selected = result.legs.filter(leg => leg.status === 'KO' && leg.endDay <= day).length;
+    renderDecision();
+    requestAnimationFrame(() => {
+      get('heading').focus({preventScroll: true});
+      get('detail').scrollIntoView({block: 'start'});
+    });
+  });
   get('shortcuts').addEventListener('click', event => {
     const pick = event.target.closest('[data-roll-quote-id]');
     if (!pick) return;
@@ -595,7 +661,7 @@
   });
   gamePlan.addEventListener('nvda-rollover-scenario', event => {
     const {mode, months, month = months} = event.detail;
-    field('mode').value = mode;
+    activeMode = mode;
     field('spot').value = 150;
     field('rise').value = 10;
     if (mode === 'pullback') field('pullback').value = 170;
@@ -610,5 +676,18 @@
     selected = result.legs.filter(leg => leg.status === 'KO' && leg.endDay <= day).length;
     renderDecision();
   });
+  function openLinkedDetails() {
+    const id = window.location.hash.slice(1);
+    if (/^gp-compare-month-(?:[1-9]|1[0-4])$/.test(id)) {
+      document.getElementById('gp-comparison-table').open = true;
+      renderComparisonTable();
+      document.getElementById(id)?.scrollIntoView({block: 'start'});
+      return;
+    }
+    const target = document.getElementById(id);
+    if (target?.matches('#gp-roll-settings, #gp-comparison-table, #gp-scenario-tables')) target.open = true;
+  }
+  window.addEventListener('hashchange', openLinkedDetails);
   render();
+  openLinkedDetails();
 })();
