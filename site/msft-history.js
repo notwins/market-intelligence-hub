@@ -60,7 +60,7 @@
     eps: ["Diluted EPS", "income", /^(earnings per share [–—-] diluted|diluted earnings per share|diluted eps)$/i],
     assets: ["Total assets", "balance", /^total assets$/i],
     liabilities: ["Total liabilities", "balance", /^total liabilities$/i],
-    equity: ["Stockholders’ equity", "balance", /^total (?:stockholders. )?equity$/i],
+    equity: ["Stockholders’ equity", "balance", /^total (?:(?:stock|share)holders. )?equity$/i],
     liquidity: ["Cash and short-term investments", "balance", /^total cash, cash equivalents, and short-term investments$/i],
     cash: ["Operating cash flow", "cash", /^(operating cash flow|net cash (from|provided by) (operating activities|operations))$/i],
     capex: ["Cash capex", "cash", /^(capital expenditures|additions to property and equipment|purchases of property and equipment)$/i],
@@ -119,6 +119,9 @@
       const current = period?.rows.find(row => /^total current liabilities$/i.test(row[1]))?.[2];
       const nonCurrent = period?.rows.find(row => /^total non-current liabilities$/i.test(row[1]))?.[2];
       if (Number.isFinite(current) && Number.isFinite(nonCurrent)) return current + nonCurrent;
+      const equity = period?.rows.find(row => /^total equity$/i.test(row[1]))?.[2];
+      const assets = metric(period, "assets");
+      if (Number.isFinite(assets) && Number.isFinite(equity) && assets >= equity) return assets - equity;
     }
     if (match && Number.isFinite(match[2])) return key === "capex" ? Math.abs(match[2]) : match[2];
     if (key === "eps" && period?.label?.startsWith("Q4")) return juneEarnings.eps[period.end] ?? null;
@@ -316,7 +319,7 @@
     const title = label + " by fiscal year";
     byId("ms-peer-title").textContent = title;
     byId("ms-peer-status").textContent = years.length
-      ? `${selectedPeers().filter(symbol => companyData.has(symbol)).length} of ${selection.length} issuers loaded · compare the exact period ends below`
+      ? `${selectedPeers().filter(symbol => companyData.has(symbol)).length} of ${selection.length} issuers loaded · compare the exact period ends below${key === "leverage" ? ". Liabilities may be derived from assets less reported total equity." : ""}`
       : "Peer filings are temporarily unavailable.";
     plot("ms-peer-chart", {
       title, dates: years.map(year => year + "-06-30"), selectionLabels: years.map(year => "FY" + year),
@@ -384,7 +387,7 @@
     }[group];
     const basis = {
       income: "Operating margin uses each issuer’s reported revenue. Net income follows the linked filing basis.",
-      balance: "Liabilities / assets compares consolidated balances. Total liabilities may sum the filed current and non-current totals.",
+      balance: "Liabilities / assets compares consolidated balances. Total liabilities may sum filed liability subtotals or equal assets less reported total equity.",
       cash: "Free cash flow is operating cash flow less cash capex."
     }[group];
     const subtitle = quarterly ? (cutoff ? `Period ends from ${date(start)} through ${date(cutoff)}.` : "Loading quarterly filings…")

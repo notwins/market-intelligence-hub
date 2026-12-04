@@ -168,6 +168,7 @@
       }],
       peers: ["Peer comparison", () => {
         paragraphs([chosen("#ms-peer-group"), chosen("#ms-peer-metric"), chosen("#ms-peer-year")].join("  /  "), {bold: true});
+        paragraphs(content("#ms-peer-status"), {size: 9});
         chart("ms-peer-chart", 50);
         table("#ms-peer-table table", {compact: true});
         paragraphs("Statement comparison - " + [chosen("#ms-comparison-type"), chosen("#ms-comparison-view")].join(" / "), {bold: true});
