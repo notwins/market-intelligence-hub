@@ -28,8 +28,10 @@ class NavigationShortcutsTests(unittest.TestCase):
   config=ROOT/'data/blueprint-access.json';owner=json.loads(config.read_text())['owner_url'] if config.exists() else None
   loader=(ROOT/'site-navigation.js').read_text(encoding='utf-8')
   external_tools=set(json.loads(loader.split('const externalTools = new Set(',1)[1].split(');',1)[0]))
-  self.assertEqual(len(external_tools),8)
+  self.assertEqual(len(external_tools),7)
   self.assertTrue(external_tools.issubset(p.links))
+  self.assertIn('tools/options-lab/',p.links)
+  self.assertIn('tools/theta-surface/',p.links)
   for href in p.links:
    if href.startswith('https://'):
     self.assertIn(href,external_tools | {owner});continue
