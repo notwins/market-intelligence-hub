@@ -11,12 +11,14 @@
   <link rel="stylesheet" href="grouping-pivot.css?v=table-ui-242">
   <link rel="stylesheet" href="table-controls.css?v=20261121.layout1">
   <link rel="stylesheet" href="bond-intel.css?v=20261204.archive">
+  <link rel="stylesheet" href="bond-ipo-analysis.css?v=20261204">
   <script src="light-mode.js"></script>
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.bond-ipo"></script>
   <script defer src="bonds-beta-data.js?v=20261202.csv"></script>
   <script defer src="grouping-pivot.js?v=table-ui-243"></script>
   <script defer src="table-controls.js?v=20261121.layout1"></script>
-  <script defer src="bond-intel.js?v=20261204.archive2"></script>
+  <script defer src="bond-ipo-analysis.js?v=20261204"></script>
+  <script defer src="bond-intel.js?v=20261204.analysis"></script>
 </head>
 <body class="bond-ipo-page">
   <a class="skip" href="#main">Skip to bond issues</a>
@@ -73,10 +75,71 @@
           <label>Group rows by<select id="ipo-group"><option value="region">Region</option><option value="currency">Currency</option><option value="issuer">Issuer</option><option value="">None</option></select></label>
           <label>Table size<select id="ipo-size"><option value="standard">Standard</option><option value="compact">Compact</option><option value="large">Large</option></select></label>
         </div>
-        <p id="ipo-count" class="ipo-meta" role="status"></p>
+        <div class="ipo-register-summary">
+          <p id="ipo-count" class="ipo-meta" role="status"></p>
+          <a href="#ipo-analysis">Go to bond analysis</a>
+        </div>
       </div>
-      <div id="ipo-pivot" hidden></div>
       <div id="ipo-grid"></div>
+      <section id="ipo-analysis" class="ipo-analysis" aria-labelledby="ipo-analysis-title" hidden>
+        <div class="ipo-analysis-head">
+          <h2 id="ipo-analysis-title">Bond analysis</h2>
+          <p id="ipo-analysis-scope" role="status"></p>
+        </div>
+        <article class="ipo-analysis-card" aria-labelledby="ipo-matrix-title">
+          <div class="ipo-analysis-head">
+            <div>
+              <h3 id="ipo-matrix-title">Pivot table</h3>
+              <p>Select a cell to focus the charts and timeline.</p>
+            </div>
+            <div class="ipo-analysis-controls">
+              <label>Rows<select id="ipo-rows-by"></select></label>
+              <label>Columns<select id="ipo-columns-by"></select></label>
+              <label>Measure<select id="ipo-measure"></select></label>
+            </div>
+          </div>
+          <div id="ipo-matrix"></div>
+          <div class="ipo-analysis-selection" id="ipo-pivot-selection" hidden>
+            <span id="ipo-pivot-focus" role="status"></span>
+            <button type="button" id="ipo-clear-focus">Clear selection</button>
+          </div>
+        </article>
+        <div class="ipo-analysis-pair">
+          <article class="ipo-analysis-card" aria-labelledby="ipo-rates-title">
+            <div class="ipo-analysis-head">
+              <h3 id="ipo-rates-title">Rate ranges by currency</h3>
+              <div class="ipo-analysis-controls">
+                <label>Rate<select id="ipo-rate"></select></label>
+                <label>Range<select id="ipo-range-mode"><option value="full">Full range</option><option value="middle">Middle 80%</option></select></label>
+              </div>
+            </div>
+            <div id="ipo-ranges"></div>
+          </article>
+          <article class="ipo-analysis-card" aria-labelledby="ipo-structure-title">
+            <h3 id="ipo-structure-title">Maturity structure</h3>
+            <div id="ipo-structure"></div>
+          </article>
+        </div>
+        <article class="ipo-analysis-card ipo-timeline" aria-labelledby="ipo-timeline-title">
+          <div class="ipo-analysis-head">
+            <div>
+              <h3 id="ipo-timeline-title">Bond timeline</h3>
+              <p id="ipo-timeline-note"></p>
+            </div>
+            <div class="ipo-analysis-controls ipo-timeline-controls">
+              <label>Date<select id="ipo-timeline-date"></select></label>
+              <label>Jump to year<select id="ipo-timeline-year"></select></label>
+              <div class="ipo-timeline-buttons" aria-label="Scroll timeline" role="group">
+                <button type="button" id="ipo-timeline-prev">Earlier</button>
+                <button type="button" id="ipo-timeline-next">Later</button>
+              </div>
+            </div>
+          </div>
+          <div id="ipo-timeline-track" class="ipo-timeline-track" role="region" aria-label="Bond timeline, scroll left or right" tabindex="0"></div>
+          <div id="ipo-timeline-detail"></div>
+        </article>
+      </section>
+      <div id="ipo-pivot" hidden></div>
       <details class="ipo-method">
         <summary>Coverage and definitions</summary>
         <ul>
