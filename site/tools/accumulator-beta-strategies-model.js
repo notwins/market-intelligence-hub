@@ -11,7 +11,8 @@
   const presets = [
     {name: 'Steady rally', code: 'AAAAAAAAAAAAAA'},
     {name: 'Rally with pauses', code: 'AAAAABAAAB'},
-    {name: 'Rally with pullbacks', code: 'AAAABCAAABC'}
+    {name: 'Rally with pullbacks', code: 'AAAABCAAABC'},
+    {name: 'Three rises, three falls', code: 'AAACCC', milestone: 6}
   ];
 
   function makeScenario(code, {spot, rise, interval, months, daily}) {
@@ -175,14 +176,23 @@
     });
   }
 
-  function coveredCall(test, scenario, horizon, settings) {
-    const third = test.legs[2], fourth = test.legs[3];
-    const gate = rollover.decumulatorGate(third?.status === 'KO' ? third : null);
-    if (!gate.eligible || !fourth) return {pnl: 0, sold: 0, premium: 0, liability: 0, proceeds: 0, covered: 0};
+  function overlayEntry(test, stopDay) {
+    let gate;
+    for (const leg of test.legs) {
+      if (leg.status === 'Open' || leg.endDay >= stopDay) break;
+      gate = rollover.decumulatorGate(leg);
+      if (gate.eligible) return {entry: {entryDay: leg.endDay, spot: leg.mark}, gate};
+    }
+    return {gate};
+  }
+
+  function coveredCall(coverage, scenario, horizon, settings) {
+    const {entry, gate} = coverage;
+    if (!entry) return {pnl: 0, sold: 0, premium: 0, liability: 0, proceeds: 0, covered: 0};
     const strike = cents(settings.decu.strike);
     const units = Math.floor(gate.shares / contract) * contract;
     let premium = 0;
-    for (let day = fourth.entryDay; day < horizon && day < scenario.stopDay && units; day += settings.interval) {
+    for (let day = entry.entryDay; day < horizon && day < scenario.stopDay && units; day += settings.interval) {
       const expiry = day + settings.interval;
       premium += units * option('C', scenario.path[day], strike / 100, settings.interval, settings).credit;
       if (expiry > horizon) {
@@ -200,14 +210,13 @@
 
   function compare(codes, settings, quotes) {
     const [base, mid, high] = rollover.defaultQuoteIds.map(id => quotes.get(id));
-    if (![base, mid, high, ...putIds.map(id => quotes.get(id))].every(Boolean)) {
+    const lower = quotes.get(putIds[1]);
+    if (![base, lower, mid, high].every(Boolean)) {
       throw Error('The current JPM grid is missing a benchmark quote.');
     }
     const scenarios = codes.map(code => makeScenario(code, settings));
-    const basePlan = Array(settings.months + 1).fill(base);
-    const midPlan = Array(settings.months + 1).fill(mid);
-    const highPlan = Array(settings.months + 1).fill(high);
-    const capital = Math.max(...scenarios.flatMap(scenario => [basePlan, midPlan, highPlan].map(plan =>
+    const plans = [base, lower, mid, high].map(quote => Array(settings.months + 1).fill(quote));
+    const capital = Math.max(...scenarios.flatMap(scenario => plans.map(plan =>
       rollover.evaluate(scenario.path, plan, settings.budget, [], 0, {stopDay: scenario.stopDay}).injected)));
     const decu = settings.decu;
     const opening = settings.spot;
@@ -229,18 +238,32 @@
         const day = (index + 1) * settings.interval;
         const path = scenario.path.slice(0, day + 1);
         const limits = {capitalLimit: capital, stopDay: scenario.stopDay, cashBuyDays: scenario.cashBuyDays};
-        const hold = rollover.evaluate(path, basePlan, settings.budget, [], settings.unavailable, limits);
-        const paired = rollover.evaluate(path, basePlan, settings.budget, [], settings.unavailable, {...limits, decu});
-        const higher = [midPlan, highPlan].map(plan => rollover.evaluate(path, plan, settings.budget, [], settings.unavailable, limits));
-        const call = coveredCall(hold, scenario, day, settings);
-        const note = test => ({pnl: test.netGain, shares: test.remainingShares + test.cashShares,
-          cash: test.cash + test.saleProceeds, reserved: test.reserved, notes: test.legs.length,
-          decu: test.decu, decuIssue: test.decuIssue});
-        const uneventful = note(hold);
+        const notes = plans.map(plan => rollover.evaluate(path, plan, settings.budget, [], settings.unavailable, limits));
+        const coverages = notes.map(test => overlayEntry(test, scenario.stopDay));
+        const reference = settings.spot + 3 * settings.rise;
+        const decuTerms = coverages.map(({entry}) => entry && settings.decuStrikeMode === 'entry'
+          ? {...decu, strike: cents(decu.strike * entry.spot / reference) / 100} : decu);
+        const holdings = notes.map(test => {
+          const first = test.legs.find(leg => leg.status === 'KO');
+          return {pnl: test.netGain, shares: test.shares + test.cashShares,
+            cash: test.cash, reserved: test.reserved, notes: test.legs.length, kos: test.kos,
+            openingKo: test.legs[0]?.terms.ko,
+            firstKo: first && {day: first.endDay, mark: first.mark}};
+        });
+        const paired = holdings.map((hold, index) => {
+          const {entry, gate} = coverages[index];
+          const overlay = entry ? rollover.evaluateDecumulator(path, entry, gate, decuTerms[index]) : {};
+          return {...hold, decu: overlay.decu, decuIssue: overlay.decuIssue, decuGate: gate,
+            decuStopped: day >= scenario.stopDay, pnl: hold.pnl + (overlay.decu?.holdDifference ?? 0),
+            shares: hold.shares - (overlay.decu?.sold ?? 0), cash: hold.cash + (overlay.decu?.proceeds ?? 0)};
+        });
+        const call = coveredCall(coverages[0], scenario, day, {...settings, decu: decuTerms[0]});
+        const [uneventful, hold110, hold115, hold120] = holdings;
         const covered = {...uneventful, pnl: uneventful.pnl + call.pnl, call,
           shares: uneventful.shares - call.sold, cash: uneventful.cash + call.premium + call.proceeds};
-        return {mark, move: scenario.code[index], results: [note(paired), covered, uneventful,
-          ...higher.map(note), outright[index], dca[index], ...putPaths.map(positions => positions[index])]};
+        return {mark, move: scenario.code[index], results: [paired[0], covered, uneventful,
+          hold115, hold120, outright[index], dca[index], ...putPaths.map(positions => positions[index]),
+          hold110, ...paired.slice(1)]};
       });
       return {...scenario, months};
     }

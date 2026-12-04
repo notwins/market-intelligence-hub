@@ -1,4 +1,4 @@
-#nvda-game-plan {
+:is(#nvda-game-plan, #nvda-strategies) {
   --gp-violet: #6d28d9;
   --gp-violet-pale: #f5f3ff;
   --gp-risk: #b91c1c;
@@ -14,7 +14,7 @@
 .gp-section-links { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 12px 0 0; }
 #nvda-game-plan .gp-section-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 9px; color: var(--gp-muted); border: 1px solid var(--gp-line); border-radius: 8px; font-weight: 700; font-size: .875rem; text-decoration: none; }
 #nvda-game-plan .gp-section-links a:hover { color: var(--ink); background: var(--beta-subtle, #f4f8fb); }
-#nvda-game-plan :is(a, button, input, select, [tabindex="0"]):focus-visible { outline: 2px solid var(--gp-violet); outline-offset: 2px; }
+:is(#nvda-game-plan, #nvda-strategies) :is(a, button, input, select, textarea, [tabindex="0"]):focus-visible { outline: 2px solid var(--gp-violet); outline-offset: 2px; }
 #nvda-game-plan :is(#gp-roll-settings, #gp-roll-compare-title, #nvda-rollover-decisions, #gp-methodology) { scroll-margin-top: 5.5rem; }
 .gp-journey { display: grid; gap: 14px; margin-top: 16px; }
 .gp-journey { grid-template-columns: minmax(225px, .36fr) minmax(0, 1fr); align-items: start; }
@@ -280,11 +280,29 @@
 }
 
 /* Shared-capital strategy comparison */
-#nvda-strategies { margin: 0 0 16px; scroll-margin-top: 5rem; }
-#nvda-strategies h4 { margin: 18px 0 6px; }
+#nvda-strategies { margin-bottom: 1.5rem; }
+#nvda-strategies h2 {
+  font-family: var(--beta-display-font, Georgia, serif);
+  font-size: clamp(1.65rem, 3.1vw, 2.25rem);
+  letter-spacing: -.025em;
+}
+#nvda-strategies h3 { margin: 1.4rem 0 .45rem; font-size: 1.16rem; }
 #nvda-strategies p { margin: .4rem 0; }
+#nvda-strategies :is(.gp-meta, label, button) { font-size: .925rem; }
+#nvda-strategies :is(.gp-shortcuts button, .gp-roll-check, [data-strategy-all-decu]) { min-height: 44px; }
+#nvda-strategies [data-strategy-capital] { font-weight: 600; }
 #nvda-strategies [data-strategy-code] { font-family: ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
 #nvda-strategies textarea { display: block; width: 100%; margin: 4px 0 8px; resize: vertical; font: inherit; }
+.gp-strategy-overlays {
+  min-inline-size: 0;
+  margin: 1rem 0;
+  padding: .35rem .75rem .6rem;
+  border: 1px solid var(--gp-line);
+  border-radius: 10px;
+}
+.gp-strategy-overlays legend { padding-inline: .3rem; font-weight: 700; }
+.gp-strategy-overlay-options { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 1rem; }
+.gp-strategy-decu-basis { max-width: 17rem; margin-block: .5rem; }
 .gp-strategy-file { display: block; margin-block: 8px; }
 .gp-strategy-file input { display: block; max-width: 100%; margin-top: 4px; }
 .gp-strategy-assumptions { margin: 12px 0; padding: 8px 12px; background: var(--beta-subtle, #f4f8fb); border: 1px solid var(--gp-line); border-radius: 10px; }
@@ -292,29 +310,70 @@
 .gp-strategy-assumptions .gp-rollover-fields { margin-block: 10px; }
 .gp-strategy-tabs { margin-block: 8px; }
 #nvda-strategies .gp-strategy-tabs [aria-pressed="true"] { color: #fff; background: var(--beta-accent, #122b57); border-color: var(--beta-accent, #122b57); }
+.gp-strategy-table-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .7rem; }
+.gp-strategy-table-controls p { flex: 1 1 20rem; }
+.gp-strategy-table-controls select { width: auto; max-width: 100%; }
 #nvda-strategies .gp-strategy-table { position: relative; margin-block: 8px 12px; }
-#nvda-strategies .gp-strategy-table :is(th, td) { font-variant-numeric: tabular-nums; }
-#nvda-strategies .gp-strategy-table .gp-strategy-sticky { position: sticky; left: 0; z-index: 1; background: var(--strategy-fill, var(--beta-panel, #fff)); box-shadow: 1px 0 var(--gp-line); }
-#nvda-strategies .gp-strategy-table thead .gp-strategy-sticky { background: var(--beta-subtle, #f4f8fb); }
+#nvda-strategies .gp-strategy-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .925rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+#nvda-strategies .gp-strategy-table :is(th, td) {
+  padding: .65rem .75rem;
+  text-align: right;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--gp-line);
+}
+#nvda-strategies .gp-strategy-table th { color: var(--ink); font-weight: 680; font-size: .875rem; }
+#nvda-strategies .gp-strategy-table .gp-strategy-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  color: var(--ink);
+  text-align: left;
+  background: var(--strategy-fill, var(--beta-panel, #fff));
+  box-shadow: 1px 0 var(--gp-line);
+}
+#nvda-strategies .gp-strategy-table thead .gp-strategy-sticky { z-index: 3; background: var(--beta-subtle, #f4f8fb); }
+#nvda-strategies [data-strategy-checkpoint] td:last-child { text-align: left; min-width: 13rem; white-space: normal; }
 #nvda-strategies [data-strategy-tone] { background: var(--strategy-fill); border-left: 1px solid var(--strategy-line); }
 #nvda-strategies thead [data-strategy-tone] { border-top: 3px solid var(--strategy-line); }
 #nvda-strategies [data-strategy-tone="decu"] { --strategy-fill: #fbf4ec; --strategy-line: #cc9d6c; }
 #nvda-strategies [data-strategy-tone="call"] { --strategy-fill: #f6effb; --strategy-line: #b79bd2; }
 #nvda-strategies [data-strategy-tone="hold"] { --strategy-fill: #f1f3f6; --strategy-line: #aab4c0; }
+#nvda-strategies [data-strategy-tone="110"] { --strategy-fill: #f3f0fa; --strategy-line: #aa9bc4; }
 #nvda-strategies [data-strategy-tone="115"] { --strategy-fill: #eef4fc; --strategy-line: #91afd7; }
 #nvda-strategies [data-strategy-tone="120"] { --strategy-fill: #edf7fa; --strategy-line: #8fb9c9; }
+#nvda-strategies [data-strategy-tone="110-decu"] { --strategy-fill: #f9f4fa; --strategy-line: #c29cc8; }
+#nvda-strategies [data-strategy-tone="115-decu"] { --strategy-fill: #f2f2fd; --strategy-line: #a6a7d6; }
+#nvda-strategies [data-strategy-tone="120-decu"] { --strategy-fill: #edf7f5; --strategy-line: #8ebcb0; }
 #nvda-strategies [data-strategy-tone="stock"] { --strategy-fill: #ecf7ee; --strategy-line: #8eba99; }
 #nvda-strategies [data-strategy-tone="dca"] { --strategy-fill: #f1f7e9; --strategy-line: #a2b984; }
 #nvda-strategies [data-strategy-tone="put105"] { --strategy-fill: #fdf4f4; --strategy-line: #caa0a3; }
 #nvda-strategies [data-strategy-tone="put110"] { --strategy-fill: #fdf0f4; --strategy-line: #c697ae; }
 #nvda-strategies [data-strategy-tone="put120"] { --strategy-fill: #f8f1f7; --strategy-line: #b49ab5; }
-#nvda-strategies [data-strategy-timeline] :is(th, td) { min-width: 7.5rem; }
+#nvda-strategies [data-strategy-timeline] .gp-strategy-table { max-height: min(34rem, 70dvh); }
+#nvda-strategies [data-strategy-timeline] thead th { position: sticky; top: 0; z-index: 2; white-space: normal; }
+#nvda-strategies [data-strategy-timeline] :is(th, td) { min-width: 8rem; }
 #nvda-strategies [data-strategy-timeline] th:first-child { min-width: 6rem; }
-#nvda-strategies [data-strategy-timeline] small { display: block; font-size: .8125rem; }
+#nvda-strategies [data-strategy-timeline] small { display: block; font-size: .8125rem; font-weight: 500; }
+#nvda-strategies [data-strategy-timeline] td > div { font-weight: 700; }
+#nvda-strategies [data-strategy-timeline] .gp-rank { margin-inline-start: auto; text-align: right; font-weight: 700; }
+#nvda-strategies .gp-strategy-ranked-month > * { border-top: 2px solid var(--gp-line); }
 #nvda-strategies [data-strategy-timeline] small:not(.gp-rank) { color: var(--gp-muted); }
 .gp-strategy-checkpoint { margin: 12px 0; }
-.gp-strategy-checkpoint select { margin-left: .3rem; }
-.gp-strategy-analysis-card { border: 1px solid var(--gp-line); border-radius: 10px; margin: 10px 0; padding: 10px 14px; }
-.gp-strategy-analysis-card h5 { margin: 0; font-size: 1rem; }
+.gp-strategy-checkpoint label { max-width: 17rem; }
+#nvda-strategies [data-strategy-analysis] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: .7rem; }
+#nvda-strategies [data-strategy-analysis] > ul { grid-column: 1 / -1; }
+.gp-strategy-analysis-card { border: 1px solid var(--gp-line); border-radius: 10px; padding: .85rem 1rem; }
+.gp-strategy-analysis-card h4 { margin: 0 0 .45rem; font-size: 1rem; }
 #nvda-strategies ul { padding-left: 1.2rem; margin: .4rem 0; }
 #nvda-strategies li + li { margin-top: .35rem; }
+
+@media (max-width: 600px) {
+  #nvda-strategies .gp-strategy-table :is(th, td) { padding: .55rem .6rem; }
+  #nvda-strategies [data-strategy-timeline] :is(th, td) { min-width: 7rem; }
+  #nvda-strategies [data-strategy-timeline] th:first-child { min-width: 4.8rem; }
+}
