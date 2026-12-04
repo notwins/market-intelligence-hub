@@ -197,7 +197,7 @@
   ];
   const jumpGroups = new Map(moreLinks);
   const subsections = new Map([
-    ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
+    ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Daily publication status', 'automation-dashboard.html'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
     ['Tools', [['All tools & simulators', 'v4.html#tools'], pdfMerge]],
     [nvidiaGoldSection, nvidiaGoldLinks],
     ['News', newsLinks],
@@ -324,7 +324,7 @@
     "fred/data.html": "database",
     "desk.html": "home",
     "desk.html#daily": "sunrise",
-    "desk.html#daily-dashboards": "dashboard",
+    "desk.html#daily-dashboards": "dashboard", "automation-dashboard.html": "calendar",
     "desk.html#reading": "buildings",
     "desk.html#watchlist-end-day": "closebell",
     "desk.html#archive": "library",
