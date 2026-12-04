@@ -8,12 +8,13 @@
   <title>Alibaba Historical · Market Intel Shares</title>
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
   <link rel="stylesheet" href="nvda-history.css?v=20261201.scroll">
-  <link rel="stylesheet" href="baba-history.css?v=20261204.peers">
+  <link rel="stylesheet" href="baba-history.css?v=20261204.peer-lab">
   <link rel="stylesheet" href="legal-footer.css">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261202.baba"></script>
   <script defer src="nvda-history-charts.js?v=12"></script>
-  <script defer src="baba-history.js?v=20261204.peers"></script>
-  <script defer src="baba-pdf.js?v=20261204"></script>
+  <script defer src="baba-peer-comparison.js?v=20261204.peer-lab"></script>
+  <script defer src="baba-history.js?v=20261204.peer-lab"></script>
+  <script defer src="baba-pdf.js?v=20261204.linked-contents"></script>
 </head>
 <body class="nvda-history-page baba-history-page" data-market="shares" data-edition="archive">
 <a class="nv-skip" href="#main">Skip to analysis</a>
@@ -25,7 +26,7 @@
         <div class="nv-brand"><img src="assets/company-logos/BABA.webp" width="44" height="44" alt=""><span>NYSE BABA · HKEX 9988</span></div>
         <h1>Alibaba<br><em>in history.</em></h1>
         <p>At the 1 December close, BABA traded at 1.22× reported book. What do shareholders own at that price, and what needs to improve for the stock to re-rate?</p>
-        <div class="nv-hero-links"><a class="nv-primary" href="#book-value">See what’s in book value</a><a href="#price-simulator">Try a price scenario</a><button type="button" data-baba-pdf aria-haspopup="dialog">Download PDF</button><button type="button" id="baba-print">Print page</button></div>
+        <div class="nv-hero-links"><a class="nv-primary" href="#book-value">See what’s in book value</a><a href="#comparisons">Compare peers</a><button type="button" data-baba-pdf aria-haspopup="dialog" aria-controls="baba-pdf-dialog">Download PDF</button><button type="button" id="baba-print">Print page</button></div>
       </div>
       <figure class="baba-hero-figure">
         <figcaption><strong>Price against book value</strong><span>USD per BABA ADS · 1 Dec 2026 close</span></figcaption>
@@ -132,26 +133,65 @@
     </details>
   </div></section>
 
-  <section class="nv-section nv-shell" id="comparisons">
-    <div class="nv-section-head"><div><p class="nv-label">Peer comparison</p><h2>Where Alibaba stands</h2></div><p>Compare how the three businesses earned and generated cash in the same calendar quarter, or compare what investors paid for book value and earnings in the same BOS edition.</p></div>
-    <div class="nv-insights baba-peer-context">
-      <article><h3>Alibaba</h3><p>Commerce and cloud anchor the comparison. BABA and 9988 are two listings of the same issuer.</p></article>
-      <article><h3>Tencent</h3><p>China internet and cloud exposure, with a larger contribution from games and digital services.</p></article>
-      <article><h3>Amazon</h3><p>Another commerce-and-cloud model. AWS and first-party retail give it a different mix of margins and capital needs.</p></article>
+  <section class="nv-section nv-shell" id="comparisons" aria-labelledby="baba-peer-heading">
+    <div class="nv-section-head">
+      <div><p class="nv-label">Peer comparisons</p><h2 id="baba-peer-heading">Where Alibaba stands</h2></div>
+      <p>Compare Alibaba with China’s commerce platforms and global cloud providers. Rank quarterly filings, check cloud revenue, or see how the same BOS edition priced each company.</p>
+    </div>
+    <div class="baba-peer-spotlight">
+      <div>
+        <p class="nv-label">Bank of Singapore · 4 December 2026</p>
+        <h3><strong>1.1×</strong> forward book value</h3>
+        <p>Alibaba was second-lowest on forward P/B among these seven companies. JD.com was lower at 0.9×. BOS estimated forward ROE of 11% for Alibaba versus 15% for JD.com. The figures use 3 December closes.</p>
+      </div>
+      <button type="button" id="baba-peer-book-ranking" disabled>Open forward P/B ranking</button>
     </div>
     <div class="nv-panel baba-peer-panel">
-      <div class="baba-controls"><label>Compare<select id="baba-peer-mode"><option value="actual">Reported quarter</option><option value="bos">BOS market snapshot</option></select></label><label>Rank by<select id="baba-peer-metric"></select></label><label id="baba-peer-month-control" hidden>BOS edition<select id="baba-peer-month"></select></label></div>
-      <h3 id="baba-peer-title">Quarter ended 30 September 2026</h3><p class="nv-muted" id="baba-peer-basis" role="status"></p>
-      <div class="baba-table-wrap"><table class="baba-table" id="baba-peer-table"><thead></thead><tbody></tbody></table></div>
-      <div class="nv-chart" id="baba-peer-chart" hidden></div>
-      <p class="baba-fine" id="baba-peer-reading"></p>
-      <div class="baba-links">
-        <a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm">Alibaba results</a>
-        <a href="https://www.tencent.com/wp-content/uploads/2026/11/Tencent-Announces-2026-Third-Quarter-Results.pdf#page=5">Tencent results, pp. 1–5</a>
-        <a href="https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/">Amazon results</a>
-        <a href="bos-monthly.html">BOS equity archive</a>
+      <div class="baba-controls" id="baba-peer-controls">
+        <label>Compare<select id="baba-peer-mode" disabled><option value="actual">Reported quarters</option><option value="bos">BOS valuation</option><option value="cloud">Cloud businesses</option></select></label>
+        <label id="baba-peer-group-control">Peer set<select id="baba-peer-group" disabled><option value="all">All seven companies</option><option value="china">China platforms</option><option value="commerce">Commerce</option><option value="cloud">Global cloud</option></select></label>
+        <label id="baba-peer-quarter-control">Quarter ended<select id="baba-peer-quarter" disabled></select></label>
+        <label id="baba-peer-month-control" hidden>Edition<select id="baba-peer-month" disabled></select></label>
+        <label id="baba-peer-listing-control" hidden>Alibaba listing<select id="baba-peer-listing" disabled><option value="9988 HK">9988 ordinary</option><option value="BABA US">BABA ADS</option></select></label>
+        <label>Rank by<select id="baba-peer-metric" disabled></select></label>
+        <button type="button" id="baba-peer-reset" disabled>Reset</button>
       </div>
-      <button type="button" class="baba-pdf-inline" data-baba-pdf aria-haspopup="dialog">Download PDF</button>
+      <h3 id="baba-peer-title">Quarter ended 30 September 2026</h3>
+      <p class="nv-muted" id="baba-peer-basis" role="status">Loading filings and BOS data…</p>
+      <div class="baba-comparison-grid" id="baba-peer-visuals" hidden>
+        <figure class="baba-peer-ranking" aria-labelledby="baba-peer-rank-title">
+          <figcaption id="baba-peer-rank-title"></figcaption>
+          <ol id="baba-peer-rank" aria-label="Companies in rank order"></ol>
+        </figure>
+        <figure class="baba-peer-history" id="baba-peer-history" hidden aria-labelledby="baba-peer-trend-title">
+          <figcaption id="baba-peer-trend-title"></figcaption>
+          <div class="nv-chart" id="baba-peer-chart"></div>
+        </figure>
+      </div>
+      <div class="baba-table-wrap" tabindex="0" role="region" aria-label="Peer comparison table">
+        <table class="baba-table" id="baba-peer-table"><thead></thead><tbody></tbody></table>
+      </div>
+      <p class="baba-fine" id="baba-peer-reading"></p>
+      <div class="baba-links" id="baba-peer-sources"></div>
+      <details class="baba-peer-details">
+        <summary>Why these companies and how the figures line up</summary>
+        <div class="nv-insights">
+          <article><h3>China platforms</h3><p>JD.com is a retailer and logistics operator. PDD includes Pinduoduo and Temu. Tencent adds a China platform benchmark with games, payments and advertising.</p></article>
+          <article><h3>Global cloud</h3><p>Amazon combines commerce and AWS. Alphabet’s Google Cloud and Microsoft’s Azure show how Alibaba’s cloud business compares with other providers.</p></article>
+          <article><h3>Listings and units</h3><p>BOS rankings use one Alibaba listing at a time. One BABA ADS represents eight Alibaba ordinary shares. The company figures cover the same issuer. Tencent uses 0700 HK. JD and PDD are U.S. ADSs. Alphabet uses GOOGL Class A. Amazon and Microsoft use U.S. common shares.</p></article>
+        </div>
+        <p class="baba-fine">Reported financials are consolidated and use US GAAP, except Tencent’s IFRS figures. USD amounts for CNY reporters are calculated at the quarter-end Federal Reserve H.10 rate. Growth, margins and cash ratios use local-currency values. Tencent’s standalone quarterly operating cash flow is calculated from its filing cash flows for the relevant year-to-date periods. The September 2026 Tencent release cites CNY 2.6bn of operating cash. The cash-flow statements imply CNY 2.652bn, which the comparison uses. JD.com and PDD enter the valuation comparison in the 4 December daily edition.</p>
+      </details>
+      <div class="baba-peer-pair" id="baba-peer-pair" hidden>
+        <div class="baba-peer-pair-head">
+          <div><h3>Alibaba head-to-head</h3><p class="nv-muted" id="baba-peer-pair-period"></p></div>
+          <label>Compare with<select id="baba-peer-opponent" aria-label="Head-to-head peer"></select></label>
+        </div>
+        <div class="baba-table-wrap" tabindex="0" role="region" aria-label="Alibaba head-to-head table">
+          <table class="baba-table" id="baba-peer-pair-table"><thead></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <button type="button" class="baba-pdf-inline" data-baba-pdf aria-haspopup="dialog" aria-controls="baba-pdf-dialog">Download PDF</button>
     </div>
   </section>
 
@@ -165,7 +205,7 @@
   </section>
 
   <section class="nv-section nv-shell" id="related-research">
-    <div class="nv-section-head"><div><p class="nv-label">Dated equity research</p><h2>What BOS and Morningstar saw</h2></div><p>The 20 November BOS daily brief put Alibaba at <strong>1.1× forward book for BABA</strong> and <strong>1.0× for 9988</strong>, using the 19 November closes. The December snapshot uses the equity Alibaba actually reported. <span class="baba-fine">BOS Equity Coverage Universe, p. 23.</span></p></div>
+    <div class="nv-section-head"><div><p class="nv-label">Dated equity research</p><h2>What BOS and Morningstar saw</h2></div><p>BOS put both Alibaba listings at <strong>1.1× forward book</strong> in the 4 December edition, using the 3 December closes. In the 20 November edition, BABA was at 1.1× and 9988 at 1.0×. <a href="https://productgroup.bankofsingapore.com/equities_research/2026-12-04_equity_coverage_universe.pdf#page=23">BOS Equity Coverage Universe, p. 23</a></p></div>
     <div class="baba-pair">
       <article class="nv-panel"><h3>Bank of Singapore monthly archive</h3><p class="nv-muted">2 Nov 2026 edition · 30 Oct closing prices</p>
         <div class="baba-table-wrap"><table class="baba-table"><thead><tr><th scope="col">Listing</th><th scope="col">Close</th><th scope="col">Fwd P/B</th><th scope="col">Fwd P/E</th><th scope="col">Fwd ROE</th></tr></thead><tbody>
@@ -212,21 +252,23 @@
         <p>For September 2026 the cash flow view uses reported capital expenditures of CNY 50.477bn. The free-cash-flow reconciliation uses a narrower CNY 50.463bn of property and equipment purchases. <a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm">Quarterly results, cash-flow discussion and reconciliation</a></p>
         <p>The interim report also reconciles to IFRS parent equity of CNY 1,164.521bn. This analysis uses US GAAP parent equity of CNY 1,174.971bn throughout. The Morningstar annual XLS and quarterly CSV exports corroborate revenue and assets. Morningstar’s September 2026 “Total Equity” includes mezzanine equity, producing CNY 1,238.715bn versus CNY 1,231.072bn of consolidated equity in Alibaba’s filing. The reported P/B denominator deducts both mezzanine equity and noncontrolling interests. <a href="https://www.sec.gov/Archives/edgar/data/1577552/000110465926133074/tm2630976d1_ex99-1.pdf#page=78">Interim report, Note 20</a></p>
         <p>StockAnalysis and Yahoo Finance’s closing quote show BABA at US$88.55. ChartExchange records US$88.54 at 15:59:55 New York time. Using either observation gives 1.22× reported P/B to two decimals. Archived price history uses the Hub’s month-end close series for BABA and BOS’s dated observations for 9988. <a href="https://finance.yahoo.com/quote/BABA/">Yahoo Finance BABA</a> · <a href="https://chartexchange.com/symbol/nyse-baba/historical/">ChartExchange BABA</a></p>
-        <p>The BOS 2 November monthly edition supplies the peer table. The 20 November daily edition supplies the later forward P/B snapshots. Monthly BOS observations feed the event study. The Morningstar November research-folder copies repeat the two analyst reports distributed through BOS. Analyst fair values are provider estimates. Price scenarios and tangible book are calculations. Licensed source documents remain with their providers.</p>
+        <p>The BOS 4 December Equity Coverage Universe supplies the latest comparison, using 3 December quotes. The 2 November monthly edition and 20 November daily edition supply the earlier research snapshots. Monthly BOS observations feed the event study. The Morningstar November research-folder copies repeat the two analyst reports distributed through BOS. Analyst fair values are provider estimates. Price scenarios and tangible book are calculations. Licensed source documents remain with their providers.</p>
       </details>
     </div>
   </section>
-  <dialog id="baba-pdf-dialog" class="baba-pdf-dialog" aria-labelledby="baba-pdf-title">
+  <dialog id="baba-pdf-dialog" class="baba-pdf-dialog" aria-labelledby="baba-pdf-title" aria-describedby="baba-pdf-description">
     <form id="baba-pdf-form">
       <h2 id="baba-pdf-title">Choose PDF sections</h2>
-      <p>Charts, the selected filing, peer view and price scenario reflect your current selections.</p>
+      <p id="baba-pdf-description">A4 portrait with linked contents. The export uses your current chart, filing and comparison selections.</p>
       <fieldset><legend>Sections</legend>
         <label><input type="checkbox" name="section" value="book-value" checked> Book value and latest results</label>
         <label><input type="checkbox" name="section" value="financials" checked> Financial history and selected filing</label>
-        <label><input type="checkbox" name="section" value="comparisons" checked> Selected peer comparison</label>
+        <label><input type="checkbox" name="section" value="comparisons" checked> Selected peer ranking and chart</label>
+        <label><input type="checkbox" name="section" value="peer-pair" id="baba-pdf-pair"> Alibaba head-to-head</label>
         <label><input type="checkbox" name="section" value="market" checked> Price and valuation chart</label>
+        <label><input type="checkbox" name="section" value="credit"> Liquidity and capital allocation</label>
         <label><input type="checkbox" name="section" value="related-research" checked> BOS and Morningstar research</label>
-        <label><input type="checkbox" name="section" value="price-simulator" checked> Selected price scenario</label>
+        <label><input type="checkbox" name="section" value="price-simulator"> Selected price scenario</label>
       </fieldset>
       <p id="baba-pdf-status" role="status"></p>
       <div class="baba-pdf-actions"><button type="button" id="baba-pdf-cancel">Cancel</button><button type="submit">Download PDF</button></div>

@@ -1,0 +1,306 @@
+{
+  "quarters": [
+    {
+      "end": "2025-09-30",
+      "cnyPerUsd": 7.119
+    },
+    {
+      "end": "2025-12-31",
+      "cnyPerUsd": 6.9931
+    },
+    {
+      "end": "2026-03-31",
+      "cnyPerUsd": 6.898
+    },
+    {
+      "end": "2026-06-30",
+      "cnyPerUsd": 6.7851
+    },
+    {
+      "end": "2026-09-30",
+      "cnyPerUsd": 6.7045
+    }
+  ],
+  "fxSource": "https://www.federalreserve.gov/releases/h10/hist/dat00_ch.htm",
+  "supplemental": {
+    "700 HK": [
+      {
+        "fiscal": "Q3 2025",
+        "revenue": 192869,
+        "priorRevenue": 167193,
+        "operatingProfit": 63554,
+        "netProfit": 63133,
+        "operatingCash": 85312,
+        "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/1113/2025111300286.pdf#page=1",
+        "cashSources": [
+          "https://www.hkexnews.hk/listedco/listconews/sehk/2025/1113/2025111300286.pdf#page=24",
+          "https://static.www.tencent.com/uploads/2025/08/26/d1d2fb988f5e910e254b3abb41dadb0f.pdf#page=33"
+        ]
+      },
+      {
+        "fiscal": "Q4 2025",
+        "revenue": 194371,
+        "priorRevenue": 172446,
+        "operatingProfit": 60338,
+        "netProfit": 58260,
+        "operatingCash": 66475,
+        "url": "https://static.www.tencent.com/uploads/2026/03/18/f78591955e05a6db4e31e128bdaefefa.pdf#page=1",
+        "cashSources": [
+          "https://static.www.tencent.com/uploads/2026/04/09/62d786fcf3d3c8cb7e54791ee95439ac.pdf#page=139",
+          "https://www.hkexnews.hk/listedco/listconews/sehk/2025/1113/2025111300286.pdf#page=24"
+        ]
+      },
+      {
+        "fiscal": "Q1 2026",
+        "revenue": 196458,
+        "priorRevenue": 180022,
+        "operatingProfit": 67375,
+        "netProfit": 58093,
+        "operatingCash": 101351,
+        "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0513/2026051300334.pdf#page=1",
+        "cashSources": [
+          "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0513/2026051300334.pdf#page=22"
+        ]
+      },
+      {
+        "fiscal": "Q2 2026",
+        "revenue": 204785,
+        "priorRevenue": 184504,
+        "operatingProfit": 67276,
+        "netProfit": 56022,
+        "operatingCash": 52710,
+        "url": "https://www.tencent.com/wp-content/uploads/2026/08/E700_IR.pdf#page=4",
+        "cashSources": [
+          "https://www.tencent.com/wp-content/uploads/2026/08/E700_IR.pdf#page=34",
+          "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0513/2026051300334.pdf#page=22"
+        ]
+      },
+      {
+        "fiscal": "Q3 2026",
+        "revenue": 207336,
+        "priorRevenue": 192869,
+        "operatingProfit": 59147,
+        "netProfit": 63612,
+        "operatingCash": 2652,
+        "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1118/2026111800448.pdf#page=1",
+        "cashSources": [
+          "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1118/2026111800448.pdf#page=24",
+          "https://www.tencent.com/wp-content/uploads/2026/08/E700_IR.pdf#page=34"
+        ]
+      }
+    ],
+    "JD US": [
+      {
+        "fiscal": "Q3 2025",
+        "revenue": 299059,
+        "priorRevenue": 260387,
+        "operatingProfit": -1051,
+        "netProfit": 5276,
+        "operatingCash": -8035,
+        "url": "https://ir.jd.com/news-releases/news-release-details/jdcom-announces-third-quarter-2025-results"
+      },
+      {
+        "fiscal": "Q4 2025",
+        "revenue": 352284,
+        "priorRevenue": 346986,
+        "operatingProfit": -5849,
+        "netProfit": -2713,
+        "operatingCash": 20879,
+        "url": "https://ir.jd.com/news-releases/news-release-details/jdcom-announces-fourth-quarter-and-full-year-2025-results-and"
+      },
+      {
+        "fiscal": "Q1 2026",
+        "revenue": 315694,
+        "priorRevenue": 301082,
+        "operatingProfit": 3807,
+        "netProfit": 5102,
+        "operatingCash": 555,
+        "url": "https://ir.jd.com/node/12206"
+      },
+      {
+        "fiscal": "Q2 2026",
+        "revenue": 346401,
+        "priorRevenue": 356660,
+        "operatingProfit": 4547,
+        "netProfit": 7129,
+        "operatingCash": 37718,
+        "url": "https://ir.jd.com/news-releases/news-release-details/jdcom-announces-second-quarter-and-interim-2026-results"
+      },
+      {
+        "fiscal": "Q3 2026",
+        "revenue": 309593,
+        "priorRevenue": 299059,
+        "operatingProfit": 5154,
+        "netProfit": 6503,
+        "operatingCash": -18708,
+        "url": "https://ir.jd.com/news-releases/news-release-details/jdcom-announces-third-quarter-2026-results"
+      }
+    ],
+    "PDD US": [
+      {
+        "fiscal": "Q3 2025",
+        "revenue": 108276.5,
+        "priorRevenue": 99354.4,
+        "operatingProfit": 25025.9,
+        "netProfit": 29328.184,
+        "operatingCash": 45660.545,
+        "url": "https://investor.pddholdings.com/news-releases/news-release-details/pdd-holdings-announces-third-quarter-2025-unaudited-financial"
+      },
+      {
+        "fiscal": "Q4 2025",
+        "revenue": 123912.194,
+        "priorRevenue": 110610.106,
+        "operatingProfit": 27719.675,
+        "netProfit": 24540.999,
+        "operatingCash": 24119.546,
+        "url": "https://investor.pddholdings.com/news-releases/news-release-details/pdd-holdings-announces-fourth-quarter-2025-and-fiscal-year-2025/"
+      },
+      {
+        "fiscal": "Q1 2026",
+        "revenue": 106229,
+        "priorRevenue": 95672,
+        "operatingProfit": 19566,
+        "netProfit": 12547,
+        "operatingCash": 16445,
+        "url": "https://investor.pddholdings.com/news-releases/news-release-details/pdd-holdings-announces-first-quarter-2026-unaudited-financial"
+      },
+      {
+        "fiscal": "Q2 2026",
+        "revenue": 112358,
+        "priorRevenue": 103985,
+        "operatingProfit": 27764,
+        "netProfit": 27182,
+        "operatingCash": 25670,
+        "url": "https://investor.pddholdings.com/news-releases/news-release-details/pdd-holdings-announces-second-quarter-2026-unaudited-financial"
+      },
+      {
+        "fiscal": "Q3 2026",
+        "revenue": 108341,
+        "priorRevenue": 108277,
+        "operatingProfit": 31164,
+        "netProfit": 29541,
+        "operatingCash": 43019,
+        "url": "https://investor.pddholdings.com/news-releases/news-release-details/pdd-holdings-announces-third-quarter-2026-unaudited-financial"
+      }
+    ]
+  },
+  "dailyBOS": {
+    "issued": "2026-12-04",
+    "quote": "2026-12-03",
+    "url": "https://productgroup.bankofsingapore.com/equities_research/2026-12-04_equity_coverage_universe.pdf",
+    "metrics": [
+      "forward_pb",
+      "forward_pe",
+      "forward_roe_pct",
+      "dividend_yield_pct",
+      "page"
+    ],
+    "rows": {
+      "BABA US": [
+        1.1,
+        10.5,
+        11,
+        1.6,
+        23
+      ],
+      "9988 HK": [
+        1.1,
+        10.6,
+        11,
+        1.6,
+        23
+      ],
+      "700 HK": [
+        1.8,
+        10.2,
+        16,
+        1.7,
+        23
+      ],
+      "JD US": [
+        0.9,
+        6.1,
+        15,
+        4.5,
+        23
+      ],
+      "PDD US": [
+        1.3,
+        6.8,
+        21,
+        0,
+        23
+      ],
+      "AMZN US": [
+        3.7,
+        21.3,
+        18,
+        0,
+        4
+      ],
+      "GOOGL US": [
+        4,
+        18.4,
+        51,
+        0.3,
+        3
+      ],
+      "MSFT US": [
+        5.5,
+        21.4,
+        29,
+        0.9,
+        11
+      ]
+    }
+  },
+  "cloud": {
+    "end": "2026-09-30",
+    "rows": [
+      {
+        "ticker": "9988 HK",
+        "name": "AI Cloud & Compute",
+        "currency": "CNY",
+        "revenue": 60973,
+        "priorRevenue": 39914,
+        "profit": 8838,
+        "profitLabel": "Adj. EBITA",
+        "basis": "Includes T-Head and internal sales. External revenue grew 64%.",
+        "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/tm2630263d1_ex99-1.htm"
+      },
+      {
+        "ticker": "AMZN US",
+        "name": "Amazon Web Services",
+        "currency": "USD",
+        "revenue": 45984,
+        "priorRevenue": 33006,
+        "profit": 17773,
+        "profitLabel": "Operating income",
+        "basis": "AWS segment as reported.",
+        "url": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/"
+      },
+      {
+        "ticker": "GOOGL US",
+        "name": "Google Cloud",
+        "currency": "USD",
+        "revenue": 30709,
+        "priorRevenue": 15157,
+        "profit": 11121,
+        "profitLabel": "Operating income",
+        "basis": "Includes Google Workspace.",
+        "url": "https://s206.q4cdn.com/479360582/files/doc_news/2026/Oct/28/attachments/2026q3-alphabet-earnings-release.pdf#page=2"
+      },
+      {
+        "ticker": "MSFT US",
+        "name": "Microsoft Azure",
+        "currency": "USD",
+        "revenue": 33165,
+        "priorRevenue": 22384,
+        "profit": null,
+        "profitLabel": "",
+        "basis": "Azure revenue disclosed separately. Standalone operating profit unavailable.",
+        "url": "https://www.microsoft.com/en-us/Investor/earnings/FY-2027-Q1/press-release-webcast"
+      }
+    ]
+  }
+}
