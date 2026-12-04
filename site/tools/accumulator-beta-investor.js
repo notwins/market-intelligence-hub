@@ -3,7 +3,7 @@
   'use strict';
 
   function create(panel, {model, quotes, ui, enabled, element, makeTable, appendRow, money, sharePrice,
-    whole, percentage, ranked, noteIndices, putIndices}) {
+    whole, percentage, ranked, noteIndices, putIndices, analysisIcon}) {
     const get = part => panel.querySelector('[data-investor-' + part + ']');
     const routes = [105, 110, 115, 120];
     const routeFor = index => noteIndices.includes(index) ? noteIndices.indexOf(index) :
@@ -28,6 +28,7 @@
     function funding() {
       const {settings, comparison} = state;
       const {scenario, run} = state.stress;
+      let stressLoss = {pnl: 0}, cashGap;
       const rows = enabled().map(index => {
         const items = scenario.months.map(month => month.results[index]);
         const end = items.at(-1);
@@ -39,6 +40,10 @@
         const peakShares = Math.max(initial?.committed ?? 0, ...items.map(item => Math.max(item.committed ?? 0, item.committedDuring ?? 0)));
         const peakCash = Math.max(initial?.reserved ?? 0,
           ...items.map(item => item.reserved ?? (item.committedDuring ?? 0) * (put?.strike ?? 0)));
+        if (worst < stressLoss.pnl) stressLoss = {pnl: worst, month: trough, index};
+        if (end.fundingFailure && end.fundingFailure.day < (cashGap?.failure.day ?? Infinity)) {
+          cashGap = {failure: end.fundingFailure, index};
+        }
         return [ui[index].label, worst ? element('strong', money(worst) + ' · M' + trough, 'gp-loss') : money(0),
           percentage(worst / comparison.capital * 100), (cashAtLoss ? money(cashAtLoss.unencumbered ?? cashAtLoss.cash) : '—') +
           ' / ' + money(end.unencumbered ?? end.cash), money(peakCash),
@@ -49,36 +54,24 @@
         'Peak cash tied up', 'Shares still committed · peak / end', 'Shares held or due at end', 'First cash shortfall'],
       rows, 'Tested through month ' + settings.months +
         '. Cash-secured puts are blocked before sale if full collateral is unavailable. Open Accu reserves are valued at face value.');
-    }
-
-    function explanation() {
-      const {scenario, checkpoint, comparison, settings, active} = state;
-      const month = scenario.months[checkpoint];
-      const indices = enabled();
-      const marks = ranked(indices.map(index => month.results[index]));
-      const names = tag => indices.filter((_, i) => marks[i]?.label === tag).map(index =>
-        ui[index].label + ' ' + percentage(month.results[index].pnl / comparison.capital * 100));
-      const firstKos = noteIndices.map((index, i) => {
-        const result = month.results[index];
-        const first = result.firstKo;
-        return routes[i] + '% ' + (first ? 'KO in M' + Math.ceil(first.day / settings.interval) + ' at ' + sharePrice(Math.round(first.mark * 100))
-          : result.fundingFailure ? 'funding blocked' : 'no KO through M' + (checkpoint + 1));
-      });
-      const baseline = month.accus[0];
-      const lastLeg = baseline.legs.at(-1);
-      const bestNote = month.accus.map((item, i) => ({item, i})).filter(({item}) => item.legs.length)
-        .sort((a, b) => b.item.netGain - a.item.netGain)[0];
-      const noteComment = lastLeg ? 'The 105% route paid ' + money(baseline.cost) + ' for ' + whole.format(baseline.shares) +
-        ' shares bought or due. Its latest note opened at ' + sharePrice(Math.round(lastLeg.spot * 100)) +
-        ' with a ' + sharePrice(Math.round(lastLeg.terms.strike * 100)) + ' buy strike.' : 'The cash limit blocked the 105% opening note.';
-      get('explanation').replaceChildren(
-        element('h4', model.presets[active].name + ' · M' + (checkpoint + 1) + ' at ' + money(month.mark)),
-        element('p', (names('Best 1').length ? 'Leaders · ' + [...names('Best 1'), ...names('Best 2')].join(' / ') : 'Funded plays are tied.') +
-          (names('Worst 1').length ? '. Lowest · ' + [...names('Worst 1'), ...names('Worst 2')].join(' / ') + '.' : '')),
-        element('p', firstKos.join(' · '), 'gp-meta'),
-        element('p', noteComment + (bestNote ? ' Best funded standalone Accu · ' + routes[bestNote.i] + '% (' +
-          money(bestNote.item.netGain) + ').' : ''))
+      function metric(icon, title, value, detail, tone) {
+        const card = element('article', null, 'gp-stress-metric');
+        const heading = element('h4');
+        heading.append(analysisIcon(icon), element('span', title));
+        card.append(heading, element('strong', value, tone), element('small', detail));
+        return card;
+      }
+      const metrics = element('div', null, 'gp-stress-metrics');
+      metrics.append(
+        metric('radar', 'Largest modeled loss', money(stressLoss.pnl) + ' · ' + percentage(stressLoss.pnl / comparison.capital * 100),
+          stressLoss.index == null ? 'Across the enabled strategies' : ui[stressLoss.index].label + ' · M' + stressLoss.month, 'gp-loss'),
+        metric('capital', 'Starting cash per play', money(comparison.capital),
+          settings.capitalLimit == null ? 'Illustrative cash basis' : 'Your cash limit'),
+        metric('lock', 'First cash shortfall', cashGap ? money(cashGap.failure.required - cashGap.failure.available) : 'None on this path',
+          cashGap ? ui[cashGap.index].label + ' · M' + Math.ceil(cashGap.failure.day / settings.interval) : 'Across the enabled strategies',
+          cashGap ? 'gp-loss' : '')
       );
+      get('funding').prepend(metrics);
     }
 
     function ledger() {
@@ -262,7 +255,6 @@
       }
       state = {settings, comparison, active, checkpoint, scenario, stress:memo.stress, same:memo.same};
       funding();
-      explanation();
       ledger();
       samePaths();
       exits();

@@ -42,7 +42,7 @@
   let checkpoint;
   let currentSettings;
   const investor = window.AccumulatorInvestor.create(panel, {model, quotes, ui, enabled, element, makeTable, appendRow,
-    money, sharePrice, whole, percentage, ranked, noteIndices, putIndices});
+    money, sharePrice, whole, percentage, ranked, noteIndices, putIndices, analysisIcon});
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -235,74 +235,144 @@
     renderCheckpoint();
   }
 
-  function analysisItem(title, text) {
-    const li = element('li');
-    li.append(element('strong', title + ' '), text);
-    return li;
+  function analysisIcon(symbol) {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(namespace, 'svg');
+    icon.setAttribute('class', 'gp-analysis-icon');
+    icon.setAttribute('viewBox', '0 0 32 32');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('focusable', 'false');
+    const use = document.createElementNS(namespace, 'use');
+    use.setAttribute('href', '../assets/navigation-atlas.svg?v=2#' + symbol);
+    icon.append(use);
+    return icon;
+  }
+
+  function analysisRow(name, detail, value, secondary, tone) {
+    const row = element('li', null, 'gp-analysis-row');
+    const title = element('span', null, 'gp-analysis-row-name');
+    title.append(element('span', name));
+    if (detail) title.append(element('small', detail));
+    row.append(title);
+    if (value != null) {
+      const number = element('span', null, 'gp-analysis-figure');
+      number.append(element('strong', value, tone));
+      if (secondary) number.append(element('small', secondary));
+      row.append(number);
+    }
+    return row;
+  }
+
+  function analysisTile(icon, title, rows, tone = '') {
+    const tile = element('section', null, 'gp-analysis-tile');
+    if (tone) tile.dataset.analysisTone = tone;
+    const heading = element('h5');
+    heading.append(analysisIcon(icon), element('span', title));
+    const list = element('ul', null, 'gp-analysis-rows');
+    list.append(...rows);
+    tile.append(heading, list);
+    return tile;
   }
 
   function renderAnalysis() {
     const {capital, scenarios} = comparison;
     const included = enabled();
-    const resultLabel = (item, index) => ui[index].label + ' ' + percentage(item.pnl / capital * 100) + ' (' + money(item.pnl) + ')';
-    function analysisCard(scenario, index, through) {
-      const {mark, results} = scenario.months[through - 1];
+    const scenario = scenarios[active];
+    const total = scenario.months.length;
+    const checkpoints = [...new Set([checkpoint + 1, total])];
+    const cards = checkpoints.map(through => {
+      const {mark, results, accus} = scenario.months[through - 1];
       const ranks = ranked(included.map(i => results[i]));
-      const ordered = rank => {
-        const groups = [1, 2].map(n => included.filter((_, i) => ranks[i]?.label === rank + ' ' + n)
-          .map(i => resultLabel(results[i], i)).join(' / ')).filter(Boolean);
-        return groups.length ? groups.join(' · ') : 'All plays tie.';
+      function driver(i) {
+        const item = results[i];
+        if (ui[i].group === 'put') return item.assigned ? position(item, i) : 'Premium collected · no assignment';
+        if (i === 5) return 'Bought at ' + sharePrice(scenario.prices[0]);
+        if (i === 6) return item.shares ? 'Average paid ' + sharePrice((capital - item.cash) / item.shares) : 'No whole shares purchased';
+        const route = ui[i].decu ? ['105', '110', '115', '120'].indexOf(ui[i].decu) :
+          Math.max(0, noteIndices.indexOf(i));
+        const legs = accus[route].legs;
+        const last = legs.at(-1);
+        return last ? (legs.length > 1 ? 'Rolled to ' : 'Bought at ') + exact.format(last.terms.strike) : 'Opening note blocked';
+      }
+      const quote = (i, detail) => {
+        const item = results[i];
+        const tone = item.pnl < 0 ? 'gp-loss' : item.pnl > 0 ? 'gp-gain' : '';
+        return analysisRow(ui[i].label, detail, money(item.pnl), percentage(item.pnl / capital * 100), tone);
       };
-      const overlay = [0, 1, 2].filter(i => included.includes(i)).sort((a, b) => results[b].pnl - results[a].pnl);
-      const fundedAccus = noteIndices.filter(i => results[i].fundingFailure?.day !== 0);
-      const bestAccu = fundedAccus.reduce((best, i) => results[i].pnl > results[best].pnl ? i : best, fundedAccus[0]);
-      const shortPuts = putIndices.map(i => resultLabel(results[i], i) + ' · ' + position(results[i], i));
-      let risk = {drawdown: 0};
+      const rankRows = prefix => {
+        const items = [1, 2].flatMap(n => included.filter((_, position) => ranks[position]?.label === prefix + ' ' + n)
+          .map(i => quote(i, driver(i))));
+        return items.length ? items : [analysisRow('Funded plays are tied')];
+      };
+      const fundedNotes = noteIndices.filter(i => results[i].fundingFailure?.day !== 0);
+      const bestAccu = [...fundedNotes].sort((a, b) => results[b].pnl - results[a].pnl)[0];
+      const exits = [0, 1, 2].filter(i => included.includes(i)).sort((a, b) => results[b].pnl - results[a].pnl);
+      const failures = included.filter(i => results[i].fundingFailure)
+        .sort((a, b) => results[a].fundingFailure.day - results[b].fundingFailure.day);
+      let drawdown;
       for (const strategy of included) {
         let peak = capital;
-        scenario.months.slice(0, through).forEach(({results: positions}, month) => {
-          const equity = capital + positions[strategy].pnl;
-          const drawdown = (peak - equity) / peak * 100;
-          if (drawdown > risk.drawdown) risk = {drawdown, strategy, month};
+        scenario.months.slice(0, through).forEach((month, i) => {
+          const equity = capital + month.results[strategy].pnl;
+          const loss = peak - equity;
+          const percent = peak > 0 ? loss / peak * 100 : 0;
+          if (percent > (drawdown?.percent ?? 0)) drawdown = {strategy, loss, percent, month: i + 1};
           peak = Math.max(peak, equity);
         });
       }
-      const list = element('ul');
-      list.append(
-        analysisItem('Best two.', ordered('Best')),
-        analysisItem('Worst two.', ordered('Worst')),
-        analysisItem('Best standalone Accu.', bestAccu == null ? 'Opening notes exceed the cash limit.' : resultLabel(results[bestAccu], bestAccu) + '.'),
-        analysisItem('Opening Accu KOs.', noteIndices.map(i => ui[i].label + ' · ' + koStatus(results[i])).join(' / ') + '.'),
-        analysisItem('105% Accu exits.', overlay.map(i => resultLabel(results[i], i)).join(' · ') + '.'),
-        analysisItem('Short puts.', shortPuts.join(' / ') + '.'),
-        analysisItem('Drawdown.', risk.drawdown > 0
-          ? ui[risk.strategy].label + ' had the largest monthly peak-to-trough equity drop, ' + risk.drawdown.toFixed(2) + '% by M' + (risk.month + 1) + '.'
-          : 'No strategy had a modeled month-end drawdown. Intramonth losses can be larger.')
+
+      const title = element('header', null, 'gp-analysis-head');
+      const labels = element('div');
+      labels.append(element('h4', model.presets[active].name),
+        element('p', 'Month ' + through + ' · NVDA at ' + money(mark), 'gp-meta'));
+      title.append(analysisIcon('timeline'), labels);
+      const grid = element('div', null, 'gp-analysis-grid');
+      const gap = failures.length ? results[failures[0]].fundingFailure : null;
+      grid.append(
+        analysisTile('radar', 'Largest drawdown', [drawdown
+          ? analysisRow(ui[drawdown.strategy].label, 'Peak to trough · M' + drawdown.month, money(-drawdown.loss),
+            percentage(-drawdown.percent), 'gp-loss')
+          : analysisRow('No month-end drawdown', 'Intramonth moves can be larger.')], 'risk'),
+        analysisTile('capital', 'Cash and funding', [
+          analysisRow('Starting cash per play', null, money(capital)),
+          gap ? analysisRow(ui[failures[0]].label, 'First gap · M' + Math.ceil(gap.day / currentSettings.interval) +
+            ' · ' + gap.kind, money(gap.required - gap.available), 'cash short', 'gp-loss') :
+            analysisRow('No modeled cash shortfall', 'Through this checkpoint')
+        ]),
+        analysisTile('movers', 'Best two', rankRows('Best'), 'gain'),
+        analysisTile('review', 'Worst two', rankRows('Worst'), 'risk'),
+        analysisTile('ladder', 'Accumulator knock-outs', [
+          bestAccu == null ? analysisRow('Opening notes exceed the cash limit') : quote(bestAccu, 'Best standalone Accu'),
+          ...noteIndices.map(i => {
+            const item = results[i];
+            if (!item.firstKo) return analysisRow(ui[i].label, koStatus(item));
+            const {day, mark: fixing} = item.firstKo;
+            return analysisRow(ui[i].label, 'Barrier ' + exact.format(item.openingKo),
+              exact.format(fixing), 'KO in M' + Math.ceil(day / currentSettings.interval));
+          })
+        ]),
+        analysisTile('compare', '105% Accu exits', exits.map(i => quote(i))),
+        analysisTile('coupon', 'Short puts', putIndices.map(i => {
+          const item = results[i];
+          const detail = item.assigned || item.fundingFailure ? position(item, i) : 'Premium collected · no assignment';
+          return quote(i, detail);
+        }))
       );
       const decus = included.filter(i => ui[i].decu);
-      if (decus.length) list.append(analysisItem('Decu activity.', decus.map(i =>
-        ui[i].decu + '% · ' + decuStatus(results[i])).join(' / ') + '.'));
+      if (decus.length) grid.append(analysisTile('flow', 'Decu activity', decus.map(i =>
+        analysisRow(ui[i].decu + '% KO', decuStatus(results[i])))));
       const card = element('article', null, 'gp-strategy-analysis-card');
-      card.append(element('h4', model.presets[index].name + ' · M' + through + ' at ' + money(mark)), list);
+      card.append(title, grid);
       return card;
-    }
-    const cards = scenarios.flatMap((scenario, index) => {
-      const months = scenario.months.length, milestone = model.presets[index].milestone;
-      return (milestone && milestone < months ? [milestone, months] : [months])
-        .map(through => analysisCard(scenario, index, through));
     });
-    const risks = element('ul');
-    risks.append(
-      analysisItem('Downside.', 'Shares and DCA remain exposed to NVDA losses. Assigned puts can lose nearly the strike less premium per share. An open Accu can keep buying at its strike as NVDA falls and adds issuer and unwind risk.'),
-      analysisItem('Upside and reinvestment.', 'Short puts can miss a rally. Covered calls can cap a large block at once, while scheduled Decu sales reduce shares over time and can end on a downside KO. Rolling adds concentration and requires funding at the next fixing.')
-    );
-    get('analysis').replaceChildren(...cards, risks);
+    get('analysis').replaceChildren(...cards);
   }
 
   function showScenario() {
     [...get('tabs').children].forEach((button, index) => button.setAttribute('aria-pressed', String(index === active)));
     renderTimeline();
     investor.render(currentSettings, comparison, active, checkpoint);
+    renderAnalysis();
   }
 
   function updateDecuSelection() {
@@ -310,7 +380,6 @@
     get('all-decu').setAttribute('aria-pressed', String(all));
     if (get('results').hidden) return;
     showScenario();
-    renderAnalysis();
   }
 
   function render() {
@@ -339,7 +408,6 @@
       get('error').hidden = true;
       renderPremiums();
       showScenario();
-      renderAnalysis();
     } catch (error) {
       get('error').textContent = error.message;
       get('error').hidden = false;
@@ -391,6 +459,7 @@
     checkpoint = Number(get('month').value);
     renderCheckpoint();
     investor.render(currentSettings, comparison, active, checkpoint);
+    renderAnalysis();
   });
   get('all-decu').addEventListener('click', () => {
     const checked = decuOptions.some(input => !input.checked);
