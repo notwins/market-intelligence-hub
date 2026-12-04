@@ -142,3 +142,11 @@ body.msft-history-page {
 .ms-report-actions button[type="submit"] { background: #14396c; color: white; }
 #ms-report-status { min-height: 1.25em; padding-top: .45rem; }
 @media print { #ms-report-dialog { display: none !important; } }
+
+.ms-comparison [hidden] { display: none !important; }
+.ms-bos-snapshot { margin-bottom: 1rem; }
+.ms-bos-snapshot h3 { margin-top: 0; }
+.ms-bos-snapshot .nv-kpis { margin: .7rem 0; grid-template-columns: repeat(auto-fit, minmax(8.6rem, 1fr)); }
+.ms-bos-snapshot .nv-kpis dd { font-size: clamp(1.2rem, 2vw, 1.65rem); }
+.ms-pdf-presets { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.ms-pdf-presets button { padding: .35rem .65rem; border: 1px solid #9ab5d7; border-radius: 7px; color: #14396c; background: white; cursor: pointer; font: inherit; }

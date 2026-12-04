@@ -33,6 +33,8 @@
     let y = 0;
     let topic = "";
     const pages = [];
+    const starts = [];
+    let coverContentsY;
     pdf.setProperties({title: "Microsoft History", subject: "Financial statements, market history and BOS research"});
 
     function page(label) {
@@ -71,21 +73,21 @@
       }
     }
 
-    function chart(id) {
+    function chart(id, height = 64) {
       const node = find("#" + id);
-      const snapshot = NvidiaCharts.printChart(node, {width: 780, height: 275});
+      const snapshot = NvidiaCharts.printChart(node, {width: 780, height: Math.round(780 * height / width)});
       if (!snapshot) {
         paragraphs("Chart unavailable for this selection.");
         return;
       }
-      space(77);
-      pdf.addImage(snapshot.image.src, "PNG", left, y, width, 64);
-      y += 68;
+      space(height + 13);
+      pdf.addImage(snapshot.image.src, "PNG", left, y, width, height);
+      y += height + 4;
       const labels = [...node.querySelectorAll(".nv-chart-values > *")].map(element => clean(element.textContent));
       paragraphs(labels.join("  /  ") || snapshot.series.map(series => series.label).join("  /  "), {size: 9});
     }
 
-    function table(selector, {limit = Infinity, omitLast = false, first = 2} = {}) {
+    function table(selector, {limit = Infinity, omitLast = false, first = 2, compact = false} = {}) {
       const node = find(selector);
       if (!node?.tHead || !node.tBodies[0]?.rows.length) {
         paragraphs("Table unavailable for this selection.");
@@ -97,31 +99,35 @@
       const weights = headers.map((_, index) => index === 0 ? first : 1);
       const unit = width / weights.reduce((sum, weight) => sum + weight, 0);
       const widths = weights.map(weight => unit * weight);
+      const textSize = columns >= 7 ? 8 : compact ? 8.5 : 9;
+      const lineHeight = textSize * 25.4 / 72 * 1.32;
+      const padding = compact ? 2.3 : 3;
+      const rowHeight = lines => Math.max(...lines.map(item => item.length)) * lineHeight + padding;
       const linesFor = (cells, bold) => {
-        pdf.setFont("helvetica", bold ? "bold" : "normal").setFontSize(columns >= 7 ? 8 : 9);
+        pdf.setFont("helvetica", bold ? "bold" : "normal").setFontSize(textSize);
         return cells.map((cell, index) => pdf.splitTextToSize(clean(cell.textContent), widths[index] - 4));
       };
       function render(cells, lines, header, index = 0) {
-        const height = Math.max(...lines.map(item => item.length)) * 3.8 + 3;
+        const height = rowHeight(lines);
         pdf.setFillColor(header ? "#e0eaf9" : index % 2 ? "#f0f5fc" : "#ffffff").rect(left, y, width, height, "F");
-        pdf.setFont("helvetica", header ? "bold" : "normal").setFontSize(columns >= 7 ? 8 : 9);
+        pdf.setFont("helvetica", header ? "bold" : "normal").setFontSize(textSize);
         let x = left;
         lines.forEach((lines, cell) => {
           const url = cells[cell].querySelector("a")?.href;
           pdf.setTextColor(url?.startsWith("https://") ? "#245eb6" : "#253b57");
-          pdf.text(lines, x + 2, y + 4.3, {lineHeightFactor: 1.35});
+          pdf.text(lines, x + 2, y + (compact ? 3.7 : 4.3), {lineHeightFactor: 1.32});
           if (url?.startsWith("https://")) pdf.link(x, y, widths[cell], height, {url});
           x += widths[cell];
         });
         y += height;
       }
       const headline = linesFor(headers, true);
-      space(headline.length * 4 + 19);
+      space(rowHeight(headline) + 12);
       render(headers, headline, true);
       [...node.tBodies[0].rows].slice(0, limit).forEach((row, index) => {
         const fields = cells(row);
         const lines = linesFor(fields, false);
-        if (y + Math.max(...lines.map(item => item.length)) * 4 + 4 > 278) {
+        if (y + rowHeight(lines) > 278) {
           page(topic + " (continued)");
           render(headers, headline, true);
         }
@@ -151,6 +157,7 @@
           y += height + 5;
           paragraphs("Cloud infrastructure illustration", {size: 9});
         }
+        coverContentsY = y;
       }],
       financials: ["Financial history", () => {
         paragraphs([chosen("#ms-fin-frequency"), chosen("#ms-fin-type"), chosen("#ms-fin-period")].join("  /  "), {bold: true});
@@ -160,12 +167,19 @@
         table("#ms-fin-table table", {first: 3});
       }],
       peers: ["Peer comparison", () => {
-        paragraphs([chosen("#ms-peer-metric"), chosen("#ms-peer-year")].join("  /  "), {bold: true});
-        chart("ms-peer-chart");
-        table("#ms-peer-table table");
-        paragraphs("Statement comparison - " + chosen("#ms-comparison-type"), {bold: true});
+        paragraphs([chosen("#ms-peer-group"), chosen("#ms-peer-metric"), chosen("#ms-peer-year")].join("  /  "), {bold: true});
+        paragraphs(content("#ms-peer-status"), {size: 9});
+        chart("ms-peer-chart", 50);
+        table("#ms-peer-table table", {compact: true});
+        paragraphs("Statement comparison - " + [chosen("#ms-comparison-type"), chosen("#ms-comparison-view")].join(" / "), {bold: true});
         paragraphs(content("#ms-comparison-status"));
-        table("#ms-comparison-table table", {first: 1.2});
+        table("#ms-comparison-table table", {first: 1.2, compact: true});
+      }],
+      "peer-filing": ["Peer filing detail", () => {
+        paragraphs(chosen("#ms-detail-issuer") + " / " + chosen("#ms-comparison-type"), {bold: true});
+        paragraphs(content("#ms-detail-source"));
+        links("#ms-detail-source a");
+        table("#ms-detail-table table", {first: 3, compact: true});
       }],
       market: ["Market history", () => {
         paragraphs(content("#ms-market-status"));
@@ -176,6 +190,8 @@
       }],
       "bos-research": ["BOS coverage and Morningstar research", () => {
         paragraphs(content("#ms-bos-latest"));
+        const valuation = [...document.querySelectorAll("#ms-bos-kpis > div")].slice(3);
+        paragraphs(valuation.map(metric => [...metric.children].map(element => clean(element.textContent)).join(" ")).join("  /  "));
         paragraphs("Most recent 12 monthly observations. Forward P/E is reconstructed from quoted price and implied forward EPS.");
         table("#ms-bos-table table", {limit: 12, first: 1});
         paragraphs(content("#ms-research-date"), {bold: true});
@@ -210,7 +226,23 @@
       const [label, render] = sections[id];
       topic = label;
       page(topic);
+      starts.push({label, pageNumber: pages.length});
       render();
+    }
+    const entries = starts.slice(1);
+    if (starts[0]?.label === "Company overview" && entries.length && coverContentsY + 8 + Math.ceil(entries.length / 2) * 5 < 278) {
+      pdf.setPage(1);
+      pdf.setFont("helvetica", "bold").setFontSize(11).setTextColor("#132945");
+      pdf.text("Report contents", left, coverContentsY + 2);
+      pdf.setFont("helvetica", "normal").setFontSize(9).setTextColor("#245eb6");
+      const columnWidth = width / 2;
+      entries.forEach(({label, pageNumber}, i) => {
+        const x = left + (i % 2) * columnWidth;
+        const row = coverContentsY + 9 + Math.floor(i / 2) * 5;
+        pdf.text(label, x, row);
+        pdf.text(String(pageNumber), x + columnWidth - 5, row, {align: "right"});
+        pdf.link(x, row - 3.8, columnWidth - 3, 4.7, {pageNumber});
+      });
     }
     pages.forEach((_, index) => {
       pdf.setPage(index + 1).setDrawColor("#d7e4f6").line(left, 284, paper - left, 284);
@@ -225,6 +257,19 @@
     status.textContent = "";
     dialog.showModal();
   });
+  const presets = {
+    brief: ["overview", "financials", "market", "bos-research", "sources"],
+    compare: ["overview", "peers", "peer-filing", "credit", "sources"]
+  };
+  for (const button of form.querySelectorAll("[data-ms-preset]")) {
+    button.addEventListener("click", () => {
+      const choice = presets[button.dataset.msPreset];
+      for (const section of form.querySelectorAll('input[name="section"]')) {
+        section.checked = !choice || choice.includes(section.value);
+      }
+      status.textContent = "";
+    });
+  }
   find("#ms-report-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => opener.focus());
   form.addEventListener("submit", async event => {

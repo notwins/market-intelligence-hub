@@ -17,14 +17,19 @@
   const billion = value => Number.isFinite(value) ? value / 1e9 : null;
   const missing = value => value ?? "—";
   const date = value => value ? NvidiaCharts.date(value) : "—";
-  const palette = ["#245eb6", "#8653ad", "#167c87", "#a45a23", "#5b6eaa"];
+  const palette = ["#245eb6", "#8653ad", "#167c87", "#a45a23", "#5b6eaa", "#b64071", "#536e36"];
   const issuers = {
     msft: ["Microsoft", "MSFT · Common", "Azure and enterprise software"],
     amzn: ["Amazon", "AMZN · Common", "AWS competes in cloud infrastructure"],
     googl: ["Alphabet", "GOOGL · Class A", "Google Cloud competes in cloud and AI"],
     meta: ["Meta", "META · Class A", "AI infrastructure spending at comparable scale"],
-    orcl: ["Oracle", "ORCL · Common", "OCI competes in cloud infrastructure"]
+    orcl: ["Oracle", "ORCL · Common", "OCI competes in cloud infrastructure"],
+    aapl: ["Apple", "AAPL · Common", "Device and services benchmark"],
+    nvda: ["NVIDIA", "NVDA · Common", "AI accelerator supplier and infrastructure benchmark"]
   };
+  const peerGroups = {core: ["msft", "amzn", "googl", "meta", "orcl"], extended: Object.keys(issuers)};
+  const rateMetrics = new Set(["margin", "netmargin", "leverage"]);
+  const selectedPeers = () => peerGroups[byId("ms-peer-group").value];
   const juneEarnings = {
     url: "https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast",
     eps: {"2026-06-30": 4.81, "2025-06-30": 3.65}
@@ -55,12 +60,14 @@
     eps: ["Diluted EPS", "income", /^(earnings per share [–—-] diluted|diluted earnings per share|diluted eps)$/i],
     assets: ["Total assets", "balance", /^total assets$/i],
     liabilities: ["Total liabilities", "balance", /^total liabilities$/i],
-    equity: ["Stockholders’ equity", "balance", /^total (?:stockholders. )?equity$/i],
+    equity: ["Stockholders’ equity", "balance", /^total (?:(?:stock|share)holders. )?equity$/i],
     liquidity: ["Cash and short-term investments", "balance", /^total cash, cash equivalents, and short-term investments$/i],
     cash: ["Operating cash flow", "cash", /^(operating cash flow|net cash (from|provided by) (operating activities|operations))$/i],
     capex: ["Cash capex", "cash", /^(capital expenditures|additions to property and equipment|purchases of property and equipment)$/i],
     fcf: ["Free cash flow", "cash", null],
-    margin: ["Operating margin", "income", null]
+    margin: ["Operating margin", "income", null],
+    netmargin: ["Net margin", "income", null],
+    leverage: ["Liabilities / assets", "balance", null]
   };
   const companyData = new Map();
   let archive = null;
@@ -98,8 +105,13 @@
       const capex = metric(period, "capex");
       return operating === null || capex === null ? null : operating - capex;
     }
-    if (key === "margin") {
-      const share = ratio(metric(period, "operating"), metric(period, "revenue"));
+    if (rateMetrics.has(key)) {
+      const [numerator, denominator] = {
+        margin: ["operating", "revenue"],
+        netmargin: ["net", "revenue"],
+        leverage: ["liabilities", "assets"]
+      }[key];
+      const share = ratio(metric(period, numerator), metric(period, denominator));
       return share === null ? null : share * 100;
     }
     const match = period?.rows.find(row => metrics[key][2].test(row[1].trim()));
@@ -107,6 +119,9 @@
       const current = period?.rows.find(row => /^total current liabilities$/i.test(row[1]))?.[2];
       const nonCurrent = period?.rows.find(row => /^total non-current liabilities$/i.test(row[1]))?.[2];
       if (Number.isFinite(current) && Number.isFinite(nonCurrent)) return current + nonCurrent;
+      const equity = period?.rows.find(row => /^total equity$/i.test(row[1]))?.[2];
+      const assets = metric(period, "assets");
+      if (Number.isFinite(assets) && Number.isFinite(equity) && assets >= equity) return assets - equity;
     }
     if (match && Number.isFinite(match[2])) return key === "capex" ? Math.abs(match[2]) : match[2];
     if (key === "eps" && period?.label?.startsWith("Q4")) return juneEarnings.eps[period.end] ?? null;
@@ -241,6 +256,16 @@
     byId("ms-bos-latest").textContent = latest
       ? `${date(latest.reportDate)} coverage · ${latest.rating || "Unrated"} · ${money(latest.reference)} reference · price ${money(latest.price)} dated ${date(latest.priceDate)}.`
       : "Bank of Singapore monthly observations are temporarily unavailable.";
+    byId("ms-bos-snapshot-date").textContent = latest
+      ? `Report ${date(latest.reportDate)} · USD listing · quoted price ${date(latest.priceDate)}`
+      : "Bank of Singapore monthly observations are temporarily unavailable.";
+    const referenceRatio = latest ? ratio(latest.reference, latest.price) : null;
+    const fields = latest ? [
+      ["Research rating", latest.rating || "Unrated"], ["Quoted price", money(latest.price)],
+      ["Reference value", money(latest.reference)], ["Gap to reference", referenceRatio === null ? "—" : pct((referenceRatio - 1) * 100)],
+      ["Implied forward EPS", money(latest.eps)], ["Implied forward P/E", multiple(ratio(latest.price, latest.eps))]
+    ] : [];
+    byId("ms-bos-kpis").innerHTML = fields.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join("");
     byId("ms-bos-table").innerHTML = table("Dated Bank of Singapore observations",
       ["Archive month", "Report date", "Price date", "Price", "Reference", "Rating", "Forward EPS", "Forward P/E"],
       (archive ?? []).slice().reverse().map(row => [
@@ -277,22 +302,24 @@
     const [label, group] = metrics[key];
     const reference = companyData.get("msft")?.annual[group] ?? [];
     const years = reference.slice(0, 5).map(period => period.label.match(/\d{4}/)?.[0]).reverse();
-    const selection = Object.entries(issuers).map(([symbol, [name, listing]], index) => ({
-      name, listing, color: palette[index],
-      periods: years.map(year => companyData.get(symbol)?.annual[group].find(period => period.label.endsWith(year)))
-    }));
+    const selection = selectedPeers().map(symbol => {
+      const [name, listing] = issuers[symbol];
+      const records = companyData.get(symbol)?.annual?.[group] ?? [];
+      return {name, listing, color: palette[Object.keys(issuers).indexOf(symbol)],
+        periods: years.map(year => records.find(period => period.label.endsWith(year)))};
+    });
     const select = byId("ms-peer-year");
     const previous = years.indexOf(select.value);
     select.replaceChildren(...years.slice().reverse().map(year => new Option("FY" + year, year)));
     select.disabled = !years.length;
     const latestShared = years.findLastIndex((_, i) => selection.every(item => item.periods[i]));
     const active = previous >= 0 ? previous : latestShared >= 0 ? latestShared : years.length - 1;
-    const convert = key === "margin" ? value => value : billion;
-    const formatter = key === "margin" ? pct : billions;
+    const convert = rateMetrics.has(key) ? value => value : billion;
+    const formatter = rateMetrics.has(key) ? pct : billions;
     const title = label + " by fiscal year";
     byId("ms-peer-title").textContent = title;
     byId("ms-peer-status").textContent = years.length
-      ? `${companyData.size} of ${Object.keys(issuers).length} issuers loaded · compare the exact period ends below`
+      ? `${selectedPeers().filter(symbol => companyData.has(symbol)).length} of ${selection.length} issuers loaded · compare the exact period ends below${key === "leverage" ? ". Liabilities may be derived from assets less reported total equity." : ""}`
       : "Peer filings are temporarily unavailable.";
     plot("ms-peer-chart", {
       title, dates: years.map(year => year + "-06-30"), selectionLabels: years.map(year => "FY" + year),
@@ -300,7 +327,7 @@
       format: formatter, active,
       onSelect: index => {
         select.value = years[index];
-        compareStatements();
+        if (byId("ms-comparison-period").value === "annual") compareStatements();
         const rows = selection.map(item => ({
           ...item, period: item.periods[index], value: convert(metric(item.periods[index], key))
         })).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
@@ -309,32 +336,91 @@
             [name, listing, date(period?.end), formatter(value), filingLink(period?.url, period?.form ?? "—")]));
       }
     });
+    compareStatements();
+  }
+
+  function priorPeriod(records, period) {
+    const label = period?.label?.trim();
+    if (!label || !/\d{4}$/.test(label)) return null;
+    const priorLabel = label.replace(/\d{4}$/, year => String(Number(year) - 1));
+    return records.find(row => row.label.trim() === priorLabel) ?? null;
+  }
+
+  function comparisonValue(period, prior, key, change) {
+    const now = metric(period, key);
+    if (!change) return rateMetrics.has(key) ? pct(now) : billions(billion(now));
+    const previous = metric(prior, key);
+    if (rateMetrics.has(key)) return Number.isFinite(now) && Number.isFinite(previous)
+      ? format(now - previous, now > previous ? "+" : "", " pp") : "—";
+    const growth = ratio(now, previous);
+    return growth === null ? "—" : format((growth - 1) * 100, growth > 1 ? "+" : "", "%");
+  }
+
+  function updatePeerOptions() {
+    const company = byId("ms-detail-issuer");
+    const active = company.value || "msft";
+    company.replaceChildren(...selectedPeers().map(symbol => new Option(issuers[symbol][0], symbol)));
+    company.value = selectedPeers().includes(active) ? active : "msft";
   }
 
   function compareStatements() {
     const frequency = byId("ms-comparison-period").value;
+    const quarterly = frequency === "quarterly";
     const group = byId("ms-comparison-type").value;
+    const change = byId("ms-comparison-view").value === "change";
     const year = byId("ms-peer-year").value;
-    const cutoff = companyData.get("msft")?.quarterly.income[0]?.end;
+    const quarters = companyData.get("msft")?.quarterly?.income?.slice(0, 12) ?? [];
+    const quarter = byId("ms-comparison-quarter");
+    const previousQuarter = quarter.value;
+    if (quarter.options.length !== quarters.length) {
+      quarter.replaceChildren(...quarters.map(period => new Option("Through " + date(period.end), period.end)));
+      if (quarters.some(period => period.end === previousQuarter)) quarter.value = previousQuarter;
+    }
+    const cutoff = quarter.value;
+    const start = cutoff ? offsetMonth(cutoff, -2) + "-01" : null;
+    byId("ms-comparison-quarter-label").hidden = !quarterly;
+    quarter.disabled = !quarterly || !quarters.length;
     const keys = {
       income: ["revenue", "operating", "margin", "net"],
-      balance: ["assets", "liabilities", "equity"],
+      balance: ["assets", "liabilities", "equity", "leverage"],
       cash: ["cash", "capex", "fcf"]
     }[group];
-    const basis = group === "cash" ? " USD billions. Free cash flow is operating cash flow less cash capex." : group === "balance" ? " USD billions. Where needed, total liabilities sum the reported current and non-current totals." : " USD billions, except operating margin. Net income follows the filing basis shown for each issuer.";
-    byId("ms-comparison-status").textContent = (frequency === "quarterly"
-      ? (cutoff ? `Latest available quarter through ${date(cutoff)}. Fiscal period ends can differ.` : "Loading quarterly filings…")
-      : (year ? `FY${year} from the ranking above. Fiscal period ends can differ.` : "Loading annual filings…")) + basis;
-    const rows = Object.entries(issuers).map(([symbol, [name, listing]]) => {
-      const periods = companyData.get(symbol)?.[frequency]?.[group] ?? [];
-      const period = periods.find(item => frequency === "annual" ? year && item.label.endsWith(year) : cutoff && item.end <= cutoff);
-      return [name, listing, date(period?.end), ...keys.map(key => {
-        const value = metric(period, key);
-        return key === "margin" ? pct(value) : billions(billion(value));
-      }), filingLink(period?.url, period?.form ?? "—")];
+    const basis = {
+      income: "Operating margin uses each issuer’s reported revenue. Net income follows the linked filing basis.",
+      balance: "Liabilities / assets compares consolidated balances. Total liabilities may sum filed liability subtotals or equal assets less reported total equity.",
+      cash: "Free cash flow is operating cash flow less cash capex."
+    }[group];
+    const subtitle = quarterly ? (cutoff ? `Period ends from ${date(start)} through ${date(cutoff)}.` : "Loading quarterly filings…")
+      : (year ? `FY${year} from the ranking above. Fiscal period ends can differ.` : "Loading annual filings…");
+    byId("ms-comparison-status").textContent = subtitle + (change
+      ? " Year-over-year changes match each issuer’s fiscal period. Ratios change in percentage points. Growth is blank when the prior value is zero or negative."
+      : " Monetary figures in USD billions.") + " " + basis;
+    const selection = selectedPeers().map(symbol => {
+      const records = companyData.get(symbol)?.[frequency]?.[group] ?? [];
+      const period = records.find(item => quarterly ? start && item.end >= start && item.end <= cutoff : year && item.label.endsWith(year));
+      return {symbol, period, prior: priorPeriod(records, period)};
+    });
+    const rows = selection.map(({symbol, period, prior}) => {
+      const [name, listing] = issuers[symbol];
+      return [name, listing, date(period?.end), ...(change ? [date(prior?.end)] : []),
+        ...keys.map(key => comparisonValue(period, prior, key, change)), filingLink(period?.url, period?.form ?? "—")];
     });
     byId("ms-comparison-table").innerHTML = table("Peer statement comparison",
-      ["Issuer", "Listing", "Period end", ...keys.map(key => metrics[key][0]), "Filing"], rows);
+      ["Issuer", "Listing", "Period end", ...(change ? ["Prior end"] : []), ...keys.map(key => metrics[key][0]), "Filing"], rows);
+
+    const active = selection.find(row => row.symbol === byId("ms-detail-issuer").value);
+    const period = active?.period;
+    byId("ms-detail-source").innerHTML = period ? [
+      escape(issuers[active.symbol][0]),
+      escape("Period ended " + date(period.end)),
+      period.filed && escape("Filed " + date(period.filed)),
+      filingLink(period.url, period.form || "Source filing"),
+      escape(period.basis),
+      change && active.prior && filingLink(active.prior.url, "Prior filing " + date(active.prior.end))
+    ].filter(Boolean).join(" · ") : "No filing for this issuer in the selected reporting window.";
+    const figures = period ? statementRows(period) : [];
+    byId("ms-detail-table").innerHTML = table("Selected filing figures",
+      figures[0]?.length === 4 ? ["Filing line", "Group", "Amount", "Unit"] : ["Filing line", "Amount", "Unit"], figures);
   }
 
   function credit() {
@@ -543,7 +629,15 @@
     byId("ms-market-chart").querySelector("canvas")?.focus();
   });
   byId("ms-peer-metric").addEventListener("change", peers);
-  for (const id of ["ms-comparison-period", "ms-comparison-type"]) byId(id).addEventListener("change", compareStatements);
+  byId("ms-peer-group").addEventListener("change", () => { updatePeerOptions(); peers(); });
+  updatePeerOptions();
+  for (const id of ["ms-comparison-period", "ms-comparison-type", "ms-comparison-quarter", "ms-comparison-view", "ms-detail-issuer"]) {
+    byId(id).addEventListener("change", compareStatements);
+  }
+  byId("ms-bos-history-link").addEventListener("click", () => {
+    byId("ms-market-metric").value = "reference";
+    market();
+  });
   compareStatements();
   byId("ms-peer-year").addEventListener("change", event => {
     const select = event.currentTarget;
