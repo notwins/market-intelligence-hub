@@ -7,6 +7,8 @@
   const stages = ['Announced', 'Priced', 'Issued', 'Reopening priced', 'Reopening issued', 'Withdrawn'];
   const storageKey = 'mih:poems-bond-issues:1';
   const csvHeader = 'row_id,region,issuer,bond_name,currency,isin,coupon_pct,maturity,call_date,minimum_amount,ask_price_per_100,ask_yield_pct,poems_listed_sgt,source_as_of,source_url';
+  const pastedHeader = 'Bond Name\tCurrency\tMinimum Purchase Amount\tCoupon Rate\tMaturity Date\tCall Date\tAsk Price\tAsk Yield';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const issuerDate = new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', day: 'numeric', month: 'short', year: 'numeric' });
   const textCompare = new Intl.Collator('en-SG', { sensitivity: 'base', numeric: true });
   const isoDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
@@ -127,6 +129,53 @@
     return rows.sort((a, b) => b.date.localeCompare(a.date) || textCompare.compare(a.issuer, b.issuer));
   }
 
+  function archiveKey(row) {
+    const identity = [row.issuer, row.name].map(value => value.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim());
+    return JSON.stringify([...identity, row.currency, row.coupon_pct === '' ? '' : Number(row.coupon_pct), row.maturity]);
+  }
+
+  function pastedDate(value) {
+    if (!value || value === '-' || value === 'Perpetual') return value === 'Perpetual' ? value : '';
+    const parts = /^(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/.exec(value);
+    if (!parts) return null;
+    const [, day, month, year] = parts;
+    const date = year + '-' + String(months.indexOf(month) + 1).padStart(2, '0') + '-' + day.padStart(2, '0');
+    return isoDate(date) ? date : null;
+  }
+
+  function pastedRows(text) {
+    const lines = text.split(/\r?\n/).filter(line => line.trim());
+    const invalid = 'Choose a POEMS CSV or a tab-separated copy of the POEMS bond table.';
+    if (lines.shift()?.trim() !== pastedHeader || !lines.length || lines.length % 2) throw Error(invalid);
+    const rows = [];
+    for (let i = 0; i < lines.length; i += 2) {
+      const name = lines[i].trim();
+      const fields = lines[i + 1].split('\t').map(value => value.trim());
+      if (fields.length === 9 && fields[8] === '') fields.pop();
+      const [issuer, ccy, amount, coupon, mat, call, price, yieldPct] = fields;
+      const rowError = 'Check the eight fields for ' + name + ' in the pasted table.';
+      if (name.includes('\t') || fields.length !== 8 || !issuer) throw Error(rowError);
+      const currency = ccy.toUpperCase();
+      const maturity = pastedDate(mat), call_date = pastedDate(call);
+      const minimum = amount.replaceAll(',', ''), coupon_pct = coupon.replace(/%$/, '');
+      const ask_price = /^no quote$/i.test(price) ? 'No quote' : price;
+      const ask_yield = /^no quote$/i.test(yieldPct) ? 'No quote' : yieldPct.replace(/%$/, '');
+      if (!/^[A-Z]{3}$/.test(currency) || maturity === null || call_date === null || call_date === 'Perpetual' ||
+          !/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(amount) || !decimal(minimum) || !decimal(coupon_pct) ||
+          ![ask_price, ask_yield].every(value => value === 'No quote' || value === '' || decimal(value))) throw Error(rowError);
+      const row = { region: 'Unverified', name, issuer, currency, minimum, coupon_pct, maturity, call_date,
+        ask_price, ask_yield, sources: ['Imported text'], text: name + '\n' + fields.join('\t') };
+      row.id = 'pasted:' + archiveKey(row);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function combineArchive(csv, pasted) {
+    const csvKeys = new Set(csv.map(archiveKey));
+    return [...csv, ...pasted.filter(row => !csvKeys.has(archiveKey(row)))];
+  }
+
   function mountRegister() {
     const get = id => document.getElementById('ipo-' + id);
     const views = [...document.querySelectorAll('[data-ipo-view]')];
@@ -135,6 +184,7 @@
     const sourceStatus = get('source-status'), fileStatus = get('file-status');
     const state = { view: 'public', region: '', public: [], poems: [], checks: null };
     const densityKey = 'mih:bond-ipo:size';
+    let savedCsv = '', csvRows = [], imported = new Map();
 
     function remember(key, value) {
       try {
@@ -156,13 +206,14 @@
     const money = new Intl.NumberFormat('en-SG', { maximumFractionDigits: 10 });
     const column = (key, label, kind) => ({ key, label, kind });
     function columns(archive) {
-      return [column('name', 'Bond'), column('issuer', 'Issuer'), column('region', 'Region'),
+      return [column('name', 'Bond'), column('issuer', 'Issuer'),
         column('currency', 'Currency'), column('coupon_pct', 'Coupon', 'percent'),
         column('maturity', 'Maturity', 'date'),
-        ...(archive ? [column('call_date', 'Call date', 'date'), column('minimum', 'Minimum amount†', 'quantity'),
-          column('ask_price', 'Ask price / 100', 'number'), column('ask_yield', 'Ask yield', 'percent')]
+        ...(archive ? [column('call_date', 'Call date', 'date'), column('minimum', 'Minimum†', 'quantity'),
+          column('ask_price', 'Ask price', 'number'), column('ask_yield', 'Ask yield', 'percent')]
           : [column('stage', 'Status'), column('issue_date', 'Issue / settlement', 'date')]),
-        column('date', archive ? 'POEMS listing' : 'Evidence date', 'date'), column('sources', 'Source')];
+        column('date', archive ? 'POEMS listing' : 'Evidence date', 'date'),
+        column('region', 'Region'), column('sources', 'Source')];
     }
     function cell(col, row) {
       const value = row[col.key];
@@ -170,15 +221,17 @@
         const heading = element('th', row.name);
         heading.scope = 'row';
         heading.dataset.tcValue = row.name;
+        heading.dataset.ipoColumn = col.key;
         if (isinOk(row.isin)) heading.append(element('span', row.isin, 'ipo-detail'));
         if (row.note) heading.append(element('span', row.note, 'ipo-detail'));
         return heading;
       }
       const td = element('td');
+      td.dataset.ipoColumn = col.key;
       if (col.key === 'sources') {
         const label = row.sources.join(' / ');
         td.dataset.tcValue = label;
-        td.append(link(label, row.source_url));
+        td.append(row.source_url ? link(label, row.source_url) : label);
         if (row.as_of) {
           const snapshot = element('span', 'Data as of ', 'ipo-detail');
           snapshot.append(time(row.as_of));
@@ -189,14 +242,16 @@
         label.dataset.region = value;
         td.append(label);
       } else if (col.kind === 'date') {
-        td.dataset.tcValue = isoDate(value) ? value : '—';
-        td.append(isoDate(value) ? time(value) : value === 'Perpetual' ? value : '—');
+        const date = isoDate(value);
+        td.dataset.tcValue = date || value === 'Perpetual' ? value : '—';
+        td.append(date ? time(value) : value === 'Perpetual' ? element('span', value, 'ipo-perpetual') : '—');
       } else if (col.kind) {
         td.className = 'ipo-number';
         if (col.kind === 'quantity') td.dataset.tcValue = value || '—';
         td.textContent = decimal(value)
           ? col.kind === 'quantity' ? money.format(Number(value)) : value + (col.kind === 'percent' ? '%' : '')
-          : '—';
+          : value === 'No quote' ? value : '—';
+        td.classList.toggle('ipo-missing', !decimal(value));
       } else {
         td.textContent = value || '—';
       }
@@ -219,6 +274,8 @@
         const th = element('th', col.label);
         th.scope = 'col';
         th.dataset.tcKey = col.key;
+        th.dataset.ipoColumn = col.key;
+        if (col.key === 'ask_price') th.title = 'Ask price per 100 of face value';
         if (col.kind === 'quantity') th.dataset.tableKind = 'mixed';
         if (col.kind === 'percent') th.dataset.tableUnit = '%';
         header.append(th);
@@ -246,14 +303,20 @@
       const scroll = element('div', null, 'ipo-scroll');
       scroll.tabIndex = 0;
       scroll.setAttribute('role', 'region');
-      scroll.setAttribute('aria-label', (archive ? 'POEMS archive' : 'Latest issues') + ' table, scroll horizontally');
+      scroll.setAttribute('aria-label', (archive ? 'POEMS archive' : 'Latest issues') + ' table, scroll for more');
       scroll.append(table);
       grid.replaceChildren(scroll);
     }
 
     function render() {
       const archive = state.view === 'poems', source = state[state.view];
-      const stage = get('stage').value, currency = get('currency').value;
+      const stage = get('stage').value, currencyField = get('currency');
+      const currencies = archive ? [...new Set(source.map(row => row.currency))].sort(textCompare.compare) : ['SGD', 'USD'];
+      const currency = currencies.includes(currencyField.value) ? currencyField.value : '';
+      if ([...currencyField.options].slice(1).map(option => option.value).join() !== currencies.join()) {
+        currencyField.replaceChildren(new Option('All currencies', ''), ...currencies.map(code => new Option(code)));
+        currencyField.value = currency;
+      }
       const query = get('search').value.trim().toLowerCase();
       const rows = source.filter(row => (!state.region || row.region === state.region) &&
         (!currency || row.currency === currency) && (archive || !stage || row.stage === stage) &&
@@ -267,18 +330,20 @@
       get('filters').hidden = !source.length;
       forget.hidden = !state.poems.length;
       if (archive) {
-        const date = state.poems.map(row => row.as_of).sort().at(-1);
-        sourceStatus.textContent = date
-          ? 'POEMS archive · latest source date ' + issuerDate.format(new Date(date)) + ' SGT · stored in this browser'
-          : 'Open the downloaded POEMS CSV to load the recent-issues archive in this browser.';
+        const date = csvRows.map(row => row.as_of).sort().at(-1);
+        const status = [];
+        if (date) status.push('CSV data as of ' + issuerDate.format(new Date(date)) + ' SGT');
+        if (source.some(row => row.text)) status.push('Pasted quotes have no source date');
+        sourceStatus.textContent = status.length ? status.join(' · ') :
+          'Add a POEMS CSV or pasted text file to open the archive in this browser.';
       } else if (state.checks) {
         sourceStatus.textContent = state.checks.map(({ lane, feed }) => lanes[lane] +
           (feed ? ' update saved ' + issuerDate.format(new Date(feed.checked_at)) + ' SGT' : ' feed unavailable')).join(' · ');
       } else {
         sourceStatus.textContent = 'Loading the latest saved issues…';
       }
-      get('count').textContent = rows.length ? rows.length + ' of ' + source.length + ' records match' +
-        (archive ? ' · † Minimum amount in the bond currency.' : '.') : 'No records match these filters.';
+      get('count').textContent = rows.length ? rows.length + ' of ' + source.length + ' issues' +
+        (archive ? ' · † Minimum purchase in the bond currency.' : '') : 'No issues match these filters.';
       buildTable(rows, archive);
       if (!source.length && !archive && state.checks) {
         grid.append(element('p', 'No verified issue records are available in the saved feeds.'));
@@ -325,23 +390,42 @@
     });
     upload.addEventListener('click', () => file.click());
     file.addEventListener('change', async () => {
-      const selected = file.files[0];
-      if (!selected) return;
+      const selected = [...file.files];
+      if (!selected.length || upload.disabled) return;
+      upload.disabled = forget.disabled = true;
       try {
-        if (selected.size > 3_000_000) throw Error('Choose a POEMS CSV smaller than 3 MB.');
-        const csv = await selected.text();
-        state.poems = parseArchive(csv);
-        const persisted = remember(storageKey, csv);
+        if (selected.reduce((total, item) => total + item.size, 0) > 3_000_000) throw Error('Choose POEMS files under 3 MB total.');
+        const texts = await Promise.all(selected.map(item => item.text()));
+        let nextCsv = '', nextCsvRows = csvRows;
+        const nextImported = new Map(imported);
+        for (const text of texts) {
+          if (text.trimStart().startsWith(csvHeader)) {
+            if (nextCsv) throw Error('Choose one POEMS CSV at a time.');
+            nextCsvRows = parseArchive(text);
+            nextCsv = text;
+          } else {
+            for (const row of pastedRows(text)) nextImported.set(row.id, row);
+          }
+        }
+        const nextRows = combineArchive(nextCsvRows, [...nextImported.values()]);
+        if (nextRows.length > 10000 || nextImported.size > 10000) throw Error('The POEMS archive can hold up to 10,000 rows.');
+        savedCsv = nextCsv || savedCsv;
+        csvRows = nextCsvRows;
+        imported = nextImported;
+        state.poems = nextRows;
+        const text = imported.size ? pastedHeader + '\n' + [...imported.values()].map(row => row.text).join('\n') : '';
+        const persisted = remember(storageKey, JSON.stringify({ csv: savedCsv, text }));
         state.view = 'poems';
         state.region = '';
         get('currency').value = '';
         get('search').value = '';
-        fileMessage(persisted ? 'POEMS archive opened and saved in this browser.' : 'POEMS archive opened for this visit.');
+        fileMessage(persisted ? 'POEMS archive saved in this browser.' : 'POEMS archive opened for this visit.');
         render();
       } catch (error) {
         fileMessage(error.message);
       } finally {
         file.value = '';
+        upload.disabled = forget.disabled = false;
       }
     });
     forget.addEventListener('click', () => {
@@ -349,19 +433,28 @@
         fileMessage('Browser storage could not be cleared.');
         return;
       }
+      savedCsv = '';
+      csvRows = [];
+      imported.clear();
       state.poems = [];
       state.region = '';
       fileMessage('Saved POEMS archive removed from this browser.');
       upload.focus();
       render();
     });
-    const csv = saved(storageKey);
-    if (csv) {
+    const archive = saved(storageKey);
+    if (archive) {
       try {
-        state.poems = parseArchive(csv);
+        const { csv, text } = archive.startsWith('{') ? JSON.parse(archive) : { csv: archive };
+        const previousCsv = csv ? parseArchive(csv) : [];
+        const previousPasted = text ? pastedRows(text) : [];
+        savedCsv = csv || '';
+        csvRows = previousCsv;
+        imported = new Map(previousPasted.map(row => [row.id, row]));
+        state.poems = combineArchive(csvRows, [...imported.values()]);
         state.view = 'poems';
       } catch {
-        fileMessage('Open the POEMS CSV again to replace the unreadable saved copy.');
+        fileMessage('Add the POEMS files again to replace the unreadable saved copy.');
       }
     }
     render();

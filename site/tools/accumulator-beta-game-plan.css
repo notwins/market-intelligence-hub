@@ -278,3 +278,43 @@
   .gp-timeline :is(.gp-month-break th, td:nth-of-type(n + 2)) { grid-column: 1 / -1; }
   .gp-timeline td:nth-of-type(2) { font-weight: 700; }
 }
+
+/* Shared-capital strategy comparison */
+#nvda-strategies { margin: 0 0 16px; scroll-margin-top: 5rem; }
+#nvda-strategies h4 { margin: 18px 0 6px; }
+#nvda-strategies p { margin: .4rem 0; }
+#nvda-strategies [data-strategy-code] { font-family: ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
+#nvda-strategies textarea { display: block; width: 100%; margin: 4px 0 8px; resize: vertical; font: inherit; }
+.gp-strategy-file { display: block; margin-block: 8px; }
+.gp-strategy-file input { display: block; max-width: 100%; margin-top: 4px; }
+.gp-strategy-assumptions { margin: 12px 0; padding: 8px 12px; background: var(--beta-subtle, #f4f8fb); border: 1px solid var(--gp-line); border-radius: 10px; }
+.gp-strategy-assumptions summary { cursor: pointer; font-weight: 750; }
+.gp-strategy-assumptions .gp-rollover-fields { margin-block: 10px; }
+.gp-strategy-tabs { margin-block: 8px; }
+#nvda-strategies .gp-strategy-tabs [aria-pressed="true"] { color: #fff; background: var(--beta-accent, #122b57); border-color: var(--beta-accent, #122b57); }
+#nvda-strategies .gp-strategy-table { position: relative; margin-block: 8px 12px; }
+#nvda-strategies .gp-strategy-table :is(th, td) { font-variant-numeric: tabular-nums; }
+#nvda-strategies .gp-strategy-table .gp-strategy-sticky { position: sticky; left: 0; z-index: 1; background: var(--strategy-fill, var(--beta-panel, #fff)); box-shadow: 1px 0 var(--gp-line); }
+#nvda-strategies .gp-strategy-table thead .gp-strategy-sticky { background: var(--beta-subtle, #f4f8fb); }
+#nvda-strategies [data-strategy-tone] { background: var(--strategy-fill); border-left: 1px solid var(--strategy-line); }
+#nvda-strategies thead [data-strategy-tone] { border-top: 3px solid var(--strategy-line); }
+#nvda-strategies [data-strategy-tone="decu"] { --strategy-fill: #fbf4ec; --strategy-line: #cc9d6c; }
+#nvda-strategies [data-strategy-tone="call"] { --strategy-fill: #f6effb; --strategy-line: #b79bd2; }
+#nvda-strategies [data-strategy-tone="hold"] { --strategy-fill: #f1f3f6; --strategy-line: #aab4c0; }
+#nvda-strategies [data-strategy-tone="115"] { --strategy-fill: #eef4fc; --strategy-line: #91afd7; }
+#nvda-strategies [data-strategy-tone="120"] { --strategy-fill: #edf7fa; --strategy-line: #8fb9c9; }
+#nvda-strategies [data-strategy-tone="stock"] { --strategy-fill: #ecf7ee; --strategy-line: #8eba99; }
+#nvda-strategies [data-strategy-tone="dca"] { --strategy-fill: #f1f7e9; --strategy-line: #a2b984; }
+#nvda-strategies [data-strategy-tone="put105"] { --strategy-fill: #fdf4f4; --strategy-line: #caa0a3; }
+#nvda-strategies [data-strategy-tone="put110"] { --strategy-fill: #fdf0f4; --strategy-line: #c697ae; }
+#nvda-strategies [data-strategy-tone="put120"] { --strategy-fill: #f8f1f7; --strategy-line: #b49ab5; }
+#nvda-strategies [data-strategy-timeline] :is(th, td) { min-width: 7.5rem; }
+#nvda-strategies [data-strategy-timeline] th:first-child { min-width: 6rem; }
+#nvda-strategies [data-strategy-timeline] small { display: block; font-size: .8125rem; }
+#nvda-strategies [data-strategy-timeline] small:not(.gp-rank) { color: var(--gp-muted); }
+.gp-strategy-checkpoint { margin: 12px 0; }
+.gp-strategy-checkpoint select { margin-left: .3rem; }
+.gp-strategy-analysis-card { border: 1px solid var(--gp-line); border-radius: 10px; margin: 10px 0; padding: 10px 14px; }
+.gp-strategy-analysis-card h5 { margin: 0; font-size: 1rem; }
+#nvda-strategies ul { padding-left: 1.2rem; margin: .4rem 0; }
+#nvda-strategies li + li { margin-top: .35rem; }

@@ -96,18 +96,33 @@
     let shares = 0;
     let settled = 0;
     let cost = 0;
-    let cash = 0;
-    let injected = 0;
+    const {capitalLimit, stopDay = Infinity, cashBuyDays = []} = options;
+    let cash = capitalLimit ?? 0;
+    let injected = cash;
     let awaitingCash = 0;
     let reserved = 0;
     let kos = 0;
+    let cashShares = 0;
+    let cashShareCost = 0;
+    let nextCashBuy = 0;
+    function buyAvailableThrough(lastDay) {
+      while (cashBuyDays[nextCashBuy] <= lastDay) {
+        const price = cents(path[cashBuyDays[nextCashBuy++]]);
+        if (price <= 0) continue;
+        const units = Math.floor(cash / price);
+        cash -= units * price;
+        cashShares += units;
+        cashShareCost += units * price;
+      }
+    }
     const legs = [];
     for (const [index, quote] of quotes.entries()) {
-      if (!quote) break;
+      if (!quote || day >= stopDay) break;
       const spot = path[day];
       const terms = model.terms(quote, spot, budget);
       const payment = cents(terms.payment);
       const funding = Math.max(cents(budget), payment);
+      if (capitalLimit != null && funding > cash) break;
       const topUp = Math.max(0, funding - cash);
       const freeBefore = cash;
       cash += topUp - payment;
@@ -123,6 +138,8 @@
       const spent = cents(exit?.spent ?? 0);
       const release = cents(exit?.refunded ?? 0);
       const inTransit = status === 'KO' && pending[index];
+      const endDay = day + (result?.koDay || observations.length);
+      buyAvailableThrough(endDay - 1);
       shares += acquired;
       cost += spent;
       reserved = status === 'Open' ? payment - spent : 0;
@@ -138,15 +155,18 @@
         cash += release;
         settled += acquired;
       }
+      buyAvailableThrough(endDay);
       legs.push({
         quote, spot, entryDay: status === 'KO' ? day - result.koDay : day,
         terms, payment, funding, freeBefore, topUp, status,
-        endDay: status === 'KO' ? day : day + observations.length, mark: exit?.price ?? spot,
+        endDay, mark: exit?.price ?? spot,
         acquired, spent, release, inTransit, shares, settled, cash, awaitingCash,
         eligibleShares: Math.max(0, settled - unavailableShares)
       });
       if (status !== 'KO') break;
     }
+
+    buyAvailableThrough(path.length - 1);
 
     const third = legs[2];
     const fourth = legs[3];
@@ -160,10 +180,10 @@
     const remainingValue = remainingShares * cents(mark);
     const saleProceeds = decu?.proceeds ?? 0;
     const holdDifference = decu?.holdDifference ?? 0;
-    const netGain = remainingValue + saleProceeds - cost;
+    const netGain = remainingValue + saleProceeds - cost + cashShares * cents(mark) - cashShareCost;
     return {legs, shares, settled, kos, cost, cash, injected, awaitingCash, reserved, mark, value,
       gain: value - cost, decu, decuIssue, remainingShares, remainingSettled: settled - sold, remainingValue, saleProceeds,
-      holdDifference, netGain, returnOnFunding: injected ? 100 * netGain / injected : null};
+      holdDifference, cashShares, cashShareCost, netGain, returnOnFunding: injected ? 100 * netGain / injected : null};
   }
 
   function decumulatorGate(lastKo) {
