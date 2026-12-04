@@ -7,9 +7,9 @@
     // The preserved blog HTML already loads this script. Give it the shared bar without rewriting the page.
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = new URL('Primary Navigation - Type CSS - 16-Nov-16.06.css?v=20261203.companylogos', sharedBase);
+    css.href = new URL('Primary Navigation - Type CSS - 16-Nov-16.06.css?v=20261204.options', sharedBase);
     const js = document.createElement('script');
-    js.src = new URL('Primary Navigation - Type JS - 16-Nov-16.06.js?v=20261203.companylogos', sharedBase);
+    js.src = new URL('Primary Navigation - Type JS - 16-Nov-16.06.js?v=20261204.options', sharedBase);
     document.head.append(css, js);
   }
   // Reuse this existing loader on current research landings without rewriting
@@ -24,7 +24,6 @@
     "https://portfolio-simulation-winst.winstonnggw.chatgpt.site/v6.6/#heat",
     "https://bond-loan-simulator-winston.winstonnggw.chatgpt.site/",
     "https://bond-cashflow-studio-winst.winstonnggw.chatgpt.site/",
-    "https://winston-options-lab.winstonnggw.chatgpt.site/",
     "https://clubs.winstonnggw.chatgpt.site/"
 ]);
   const blueprintURL = new URL('blueprint.html', mapURL);

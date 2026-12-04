@@ -107,6 +107,10 @@
   const gldAccumulatorBeta = ['GLD ETF Accumulator Beta 2', 'tools/gld-accumulator-beta.html', {src:'tools/gld-accumulator-beta-icon.svg'}];
   const gldAccumulatorBeta3 = ['GLD ETF Accumulator Beta 3', 'tools/gld-accumulator-beta3.html', {src:'tools/gld-accumulator-beta3-icon.svg'}];
   const xauCoupon = ['XAU fixed coupon note', 'tools/xau-fcn.html'];
+  const optionsTools = [
+    ['Options Lab', 'tools/options-lab/'],
+    ['Theta Surface', 'tools/theta-surface/']
+  ];
   const pdfMerge = ['PDF Merge', 'tools/pdf-merge/'];
   const nvidiaGoldSection = 'NVIDIA & Gold';
   const nvidiaGoldRoute = 'v4.html#nvidia-gold';
@@ -174,7 +178,7 @@
       treasury, ['SI pricing', 'v4.html#history/si'], ['SI BETA 2', 'si-beta2.html'],
       ['Security master', 'v4.html#master/explore'], ['Saved securities', 'saved-securities.html']
     ], 'green', 'shares'],
-    ['Tools', [pdfMerge, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
+    ['Tools', [...optionsTools, pdfMerge, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
     [nvidiaGoldSection, [[nvidiaGoldSection, nvidiaGoldRoute], ...nvidiaGoldLinks], 'green', 'gold'],
     ['Historical charts', [
       ['Cross-market history', 'cross-market-history.html'], ['Cross-Market History Beta 2', 'cross-market-history-beta2.html'],
@@ -198,7 +202,7 @@
   const jumpGroups = new Map(moreLinks);
   const subsections = new Map([
     ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Daily publication status', 'automation-dashboard.html'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
-    ['Tools', [['All tools & simulators', 'v4.html#tools'], pdfMerge]],
+    ['Tools', [['All tools & simulators', 'v4.html#tools'], ...optionsTools, pdfMerge]],
     [nvidiaGoldSection, nvidiaGoldLinks],
     ['News', newsLinks],
     ['Shares', [
@@ -313,7 +317,8 @@
     "https://portfolio-simulation-winst.winstonnggw.chatgpt.site/v6.6/#heat": "matrix",
     "https://bond-loan-simulator-winston.winstonnggw.chatgpt.site/": "calc",
     "https://bond-cashflow-studio-winst.winstonnggw.chatgpt.site/": "cashflow",
-    "https://winston-options-lab.winstonnggw.chatgpt.site/": "strategy",
+    "tools/options-lab/": "strategy",
+    "tools/theta-surface/": "cube",
     "https://clubs.winstonnggw.chatgpt.site/": "layers",
 
     "fred/": "fred",
