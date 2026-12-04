@@ -105,6 +105,7 @@
     let cashShares = 0;
     let cashShareCost = 0;
     let nextCashBuy = 0;
+    let fundingFailure;
     function buyAvailableThrough(lastDay) {
       while (cashBuyDays[nextCashBuy] <= lastDay) {
         const price = cents(path[cashBuyDays[nextCashBuy++]]);
@@ -122,7 +123,10 @@
       const terms = model.terms(quote, spot, budget);
       const payment = cents(terms.payment);
       const funding = Math.max(cents(budget), payment);
-      if (capitalLimit != null && funding > cash) break;
+      if (capitalLimit != null && funding > cash) {
+        fundingFailure = {day, required: funding, available: cash, kind: index ? 'Rollover' : 'Opening note'};
+        break;
+      }
       const topUp = Math.max(0, funding - cash);
       const freeBefore = cash;
       cash += topUp - payment;
@@ -181,9 +185,13 @@
     const saleProceeds = decu?.proceeds ?? 0;
     const holdDifference = decu?.holdDifference ?? 0;
     const netGain = remainingValue + saleProceeds - cost + cashShares * cents(mark) - cashShareCost;
+    const open = legs.at(-1);
+    const committed = open?.status === 'Open' ? (open.terms.dailyShares ? open.terms.dailyShares * open.terms.days :
+      open.terms.maximum * open.quote.months) - open.acquired : 0;
     return {legs, shares, settled, kos, cost, cash, injected, awaitingCash, reserved, mark, value,
       gain: value - cost, decu, decuIssue, remainingShares, remainingSettled: settled - sold, remainingValue, saleProceeds,
-      holdDifference, cashShares, cashShareCost, netGain, returnOnFunding: injected ? 100 * netGain / injected : null};
+      holdDifference, cashShares, cashShareCost, netGain, committed, fundingFailure,
+      returnOnFunding: injected ? 100 * netGain / injected : null};
   }
 
   function decumulatorGate(lastKo) {

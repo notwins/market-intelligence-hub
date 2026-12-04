@@ -138,15 +138,24 @@
 
   function shortPut(scenario, settings, capital, putStrike, callStrike) {
     const {interval} = settings;
-    const fixedContracts = Math.floor(capital / (putStrike * contract));
+    const assignmentPerContract = putStrike * contract;
+    const fixedContracts = settings.putContracts ?? Math.floor(capital / assignmentPerContract);
+    const assignmentCash = fixedContracts * assignmentPerContract;
     let cash = capital, shares = 0, assigned = 0, called = 0, putPremium = 0, callPremium = 0, firstAssignment = 0;
+    let fundingFailure;
     return scenario.prices.slice(1).map((price, index) => {
       const type = assigned ? 'C' : 'P';
+      let committedDuring = 0;
       if (index * interval < scenario.stopDay) {
         const strike = type === 'P' ? putStrike : callStrike;
-        const contracts = type === 'P' ? Math.min(fixedContracts, Math.floor(cash / (strike * contract)))
-          : Math.floor((assigned - called) / contract);
+        const canFundPut = fixedContracts > 0 && cash >= assignmentCash;
+        if (type === 'P' && !canFundPut && !fundingFailure) {
+          fundingFailure = {day: index * interval, required: assignmentCash || assignmentPerContract,
+            available: cash, kind: 'Put collateral'};
+        }
+        const contracts = type === 'P' ? (canFundPut ? fixedContracts : 0) : Math.floor((assigned - called) / contract);
         const units = contracts * contract;
+        if (type === 'P') committedDuring = units;
         const credit = option(type, scenario.prices[index] / 100, strike / 100, interval, settings).credit * units;
         cash += credit;
         if (type === 'P') {
@@ -171,8 +180,11 @@
         shares += units;
         cash -= units * price;
       }
+      const nextReserved = !assigned && index + 2 < scenario.prices.length && (index + 1) * interval < scenario.stopDay && cash >= assignmentCash ?
+        assignmentCash : 0;
       return {pnl: cash + shares * price - capital, cash, shares, assigned, called,
-        firstAssignment, putPremium, callPremium};
+        firstAssignment, putPremium, callPremium, fundingFailure, committedDuring,
+        committed: nextReserved ? fixedContracts * contract : 0, unencumbered: cash - nextReserved};
     });
   }
 
@@ -216,7 +228,7 @@
     }
     const scenarios = codes.map(code => makeScenario(code, settings));
     const plans = [base, lower, mid, high].map(quote => Array(settings.months + 1).fill(quote));
-    const capital = Math.max(...scenarios.flatMap(scenario => plans.map(plan =>
+    const capital = settings.capitalLimit ?? Math.max(...scenarios.flatMap(scenario => plans.map(plan =>
       rollover.evaluate(scenario.path, plan, settings.budget, [], 0, {stopDay: scenario.stopDay}).injected)));
     const decu = settings.decu;
     const opening = settings.spot;
@@ -227,26 +239,26 @@
       const strike = settings.putBasis === 'ko' ? ko : buyStrike;
       const {gross, credit, volatility, intrinsic: floor} = option('P', opening, strike / 100, settings.interval, settings);
       return {name: quote.ko + '% KO', buyStrike, ko, strike, gross, credit, volatility, floor,
-        contracts: Math.floor(capital / (strike * contract)),
+        contracts: settings.putContracts ?? Math.floor(capital / (strike * contract)),
         bidProxy: settings.chain ? interpolate(settings.chain.P, strike / 100, 'bid', false) : null};
     });
     function replay(scenario) {
       const outright = stock(scenario, settings, capital, false);
       const dca = stock(scenario, settings, capital, true);
       const putPaths = puts.map(put => shortPut(scenario, settings, capital, put.strike, put.ko));
-      const months = scenario.prices.slice(1).map((mark, index) => {
-        const day = (index + 1) * settings.interval;
+      function positions(day) {
         const path = scenario.path.slice(0, day + 1);
         const limits = {capitalLimit: capital, stopDay: scenario.stopDay, cashBuyDays: scenario.cashBuyDays};
         const notes = plans.map(plan => rollover.evaluate(path, plan, settings.budget, [], settings.unavailable, limits));
         const coverages = notes.map(test => overlayEntry(test, scenario.stopDay));
-        const reference = settings.spot + 3 * settings.rise;
+        const reference = settings.decuReference ?? settings.spot + 3 * settings.rise;
         const decuTerms = coverages.map(({entry}) => entry && settings.decuStrikeMode === 'entry'
           ? {...decu, strike: cents(decu.strike * entry.spot / reference) / 100} : decu);
         const holdings = notes.map(test => {
           const first = test.legs.find(leg => leg.status === 'KO');
           return {pnl: test.netGain, shares: test.shares + test.cashShares,
             cash: test.cash, reserved: test.reserved, notes: test.legs.length, kos: test.kos,
+            committed: test.committed, fundingFailure: test.fundingFailure,
             openingKo: test.legs[0]?.terms.ko,
             firstKo: first && {day: first.endDay, mark: first.mark}};
         });
@@ -261,16 +273,44 @@
         const [uneventful, hold110, hold115, hold120] = holdings;
         const covered = {...uneventful, pnl: uneventful.pnl + call.pnl, call,
           shares: uneventful.shares - call.sold, cash: uneventful.cash + call.premium + call.proceeds};
-        return {mark, move: scenario.code[index], results: [paired[0], covered, uneventful,
-          hold115, hold120, outright[index], dca[index], ...putPaths.map(positions => positions[index]),
-          hold110, ...paired.slice(1)]};
+        return {accus: notes, accuResults: [paired[0], covered, uneventful, hold115, hold120], hold110, paired};
+      }
+      const openingNotes = positions(0);
+      const months = scenario.prices.slice(1).map((mark, index) => {
+        const {accus, accuResults, hold110, paired} = positions((index + 1) * settings.interval);
+        return {mark, move: scenario.code[index], accus, results: [...accuResults,
+          outright[index], dca[index], ...putPaths.map(put => put[index]), hold110, ...paired.slice(1)]};
       });
-      return {...scenario, months};
+      return {...scenario, months, openingAccus: openingNotes.accus};
     }
     return {capital, puts, decu, scenarios: scenarios.map(replay)};
   }
 
-  const api = {compare, parseChain, makeScenario, option, presets};
+  function exits(scenario, settings, day, shares, horizon, strike) {
+    const spot = scenario.path[day];
+    const terminal = cents(scenario.path[horizon]);
+    const gate = rollover.decumulatorGate({mark: spot, eligibleShares: shares});
+    const entry = {entryDay: day, spot};
+    const terms = {...settings.decu, strike};
+    const holdValue = shares * terminal;
+    const call = coveredCall({entry, gate}, scenario, horizon, {...settings, decu: terms});
+    const overlay = gate.eligible && day < scenario.stopDay ?
+      rollover.evaluateDecumulator(scenario.path.slice(0, horizon + 1), entry, gate, terms) : {};
+    const choices = [
+      {name:'Hold', shares, premium:0, proceeds:0, liability:0, comment:'Shares stay invested.'},
+      {name:'Covered call', shares:shares - call.sold, premium:call.premium, proceeds:call.proceeds,
+        liability:call.liability, comment:call.covered ? call.covered + ' shares covered in whole contracts.' : 'No contract written.'},
+      {name:'Decu', shares:shares - (overlay.decu?.sold ?? 0), premium:0, proceeds:overlay.decu?.proceeds ?? 0,
+        liability:0, comment:overlay.decu ? overlay.decu.status : overlay.decuIssue ||
+          (day >= scenario.stopDay ? 'New contracts stopped by D.' : 'Eligible shares are below the $160,000 minimum.')}
+    ];
+    return choices.map(choice => {
+      const wealth = choice.shares * terminal + choice.premium + choice.proceeds - choice.liability;
+      return {...choice, wealth, delta:wealth - holdValue};
+    });
+  }
+
+  const api = {compare, parseChain, makeScenario, option, exits, presets};
   root.AccumulatorStrategyModel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);

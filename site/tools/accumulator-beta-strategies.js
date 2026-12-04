@@ -40,6 +40,9 @@
   let chain;
   let comparison;
   let checkpoint;
+  let currentSettings;
+  const investor = window.AccumulatorInvestor.create(panel, {model, quotes, ui, enabled, element, makeTable, appendRow,
+    money, sharePrice, whole, percentage, ranked, noteIndices, putIndices});
 
   function element(tag, text, className) {
     const node = document.createElement(tag);
@@ -60,6 +63,7 @@
   function readSettings() {
     const min = number(field('decu-minimum')), tenor = number(field('decu-months'));
     if (min > tenor) throw Error('The Decu guarantee cannot exceed its tenor.');
+    const cash = get('cap-limit'), contracts = get('put-contracts');
     return {
       spot: number(field('spot')), rise: number(field('rise')), interval: number(field('interval')),
       months: number(field('months')), budget: number(field('budget')), daily: field('path').value === 'daily',
@@ -67,7 +71,9 @@
       decuStrikeMode: get('decu-basis').value,
       unavailable: number(settingsPanel.querySelector('[data-roll-unavailable]')),
       haircut: number(get('haircut')) / 100, iv: (chain ? get('iv').valueAsNumber : number(get('iv'))) / 100,
-      putBasis: get('basis').value, chain
+      putBasis: get('basis').value, chain,
+      capitalLimit: cash.value === '' && !cash.validity.badInput ? undefined : Math.round(number(cash) * 100),
+      putContracts: contracts.value === '' && !contracts.validity.badInput ? undefined : number(contracts)
     };
   }
 
@@ -101,10 +107,13 @@
   }
 
   function ranked(results) {
-    const values = [...new Set(results.map(result => result.pnl))].sort((a, b) => b - a);
+    const tradable = result => result.fundingFailure?.day !== 0;
+    const values = [...new Set(results.filter(tradable).map(result => result.pnl))].sort((a, b) => b - a);
     const top = values.slice(0, Math.min(2, Math.ceil(values.length / 2)));
     const bottom = values.length === 1 ? [] : values.slice(-Math.min(2, Math.floor(values.length / 2))).reverse();
-    return results.map(({pnl}) => {
+    return results.map(result => {
+      if (!tradable(result)) return {label: 'Unfunded', className: 'gp-tie'};
+      const {pnl} = result;
       const best = top.indexOf(pnl), worst = bottom.indexOf(pnl);
       if (values.length === 1) return {label: 'Tie', className: 'gp-tie'};
       if (best >= 0) return {label: best === 0 ? 'Best 1' : 'Best 2', className: 'gp-best'};
@@ -124,10 +133,12 @@
     if (chain) headings.push('Snapshot bid / share');
     const {wrap, body} = makeTable('First modeled short put premium and collateral in USD', headings);
     for (const put of puts) {
+      const collateral = put.strike * 100 * put.contracts;
+      const upfront = collateral > comparison.capital ? 'Blocked by cash limit' : money(put.credit * 100 * put.contracts);
       const cells = [sharePrice(put.buyStrike), sharePrice(put.ko), sharePrice(put.strike),
         (put.volatility * 100).toFixed(1) + '%', sharePrice(put.gross), sharePrice(put.credit),
-        money(put.credit * 100), whole.format(put.contracts), money(put.credit * 100 * put.contracts),
-        money(put.strike * 100 * put.contracts), sharePrice(put.strike - put.credit)];
+        money(put.credit * 100), whole.format(put.contracts), upfront,
+        money(collateral), sharePrice(put.strike - put.credit)];
       if (chain) cells.push(put.bidProxy == null ? '—' : exact.format(put.bidProxy));
       appendRow(body, put.name, cells);
     }
@@ -153,6 +164,10 @@
   }
 
   function position(item, index) {
+    if (item.fundingFailure) {
+      const {day, kind, required, available} = item.fundingFailure;
+      return kind + ' blocked in M' + Math.ceil(day / field('interval').valueAsNumber) + ' · ' + money(required - available) + ' short';
+    }
     if (item.assigned) {
       return whole.format(item.assigned) + ' assigned in M' + item.firstAssignment +
         (item.called ? ' · ' + whole.format(item.called) + ' called away' : ' · ' + money(item.callPremium) + ' in calls');
@@ -239,7 +254,8 @@
         return groups.length ? groups.join(' · ') : 'All plays tie.';
       };
       const overlay = [0, 1, 2].filter(i => included.includes(i)).sort((a, b) => results[b].pnl - results[a].pnl);
-      const bestAccu = noteIndices.reduce((best, i) => results[i].pnl > results[best].pnl ? i : best);
+      const fundedAccus = noteIndices.filter(i => results[i].fundingFailure?.day !== 0);
+      const bestAccu = fundedAccus.reduce((best, i) => results[i].pnl > results[best].pnl ? i : best, fundedAccus[0]);
       const shortPuts = putIndices.map(i => resultLabel(results[i], i) + ' · ' + position(results[i], i));
       let risk = {drawdown: 0};
       for (const strategy of included) {
@@ -255,7 +271,7 @@
       list.append(
         analysisItem('Best two.', ordered('Best')),
         analysisItem('Worst two.', ordered('Worst')),
-        analysisItem('Best standalone Accu.', resultLabel(results[bestAccu], bestAccu) + '.'),
+        analysisItem('Best standalone Accu.', bestAccu == null ? 'Opening notes exceed the cash limit.' : resultLabel(results[bestAccu], bestAccu) + '.'),
         analysisItem('Opening Accu KOs.', noteIndices.map(i => ui[i].label + ' · ' + koStatus(results[i])).join(' / ') + '.'),
         analysisItem('105% Accu exits.', overlay.map(i => resultLabel(results[i], i)).join(' · ') + '.'),
         analysisItem('Short puts.', shortPuts.join(' / ') + '.'),
@@ -286,6 +302,7 @@
   function showScenario() {
     [...get('tabs').children].forEach((button, index) => button.setAttribute('aria-pressed', String(index === active)));
     renderTimeline();
+    investor.render(currentSettings, comparison, active, checkpoint);
   }
 
   function updateDecuSelection() {
@@ -310,8 +327,10 @@
         }
       }
       comparison = model.compare(fields.map(input => input.value), settings, quotes);
+      currentSettings = settings;
       get('capital').textContent = money(comparison.capital) + ' starting cash per play · NVDA starts at ' +
-        money(Math.round(settings.spot * 100)) + ' · ' + settings.months + ' months. The cash amount covers the largest tested rollover funding requirement.';
+        money(Math.round(settings.spot * 100)) + ' · ' + settings.months + ' months. ' +
+        (settings.capitalLimit == null ? 'Illustrative capital covers the largest tested rollover requirement.' : 'This is your hard cash limit.');
       get('source').textContent = chain
         ? 'Pasted calls and puts loaded for ' + chain.expiry + '. This page keeps the chain in memory for the session.'
         : 'Using the flat IV setting. Paste your chain to price by relative strike and see the snapshot bids.';
@@ -325,6 +344,7 @@
       get('error').textContent = error.message;
       get('error').hidden = false;
       get('results').hidden = true;
+      investor.clear();
     }
   }
 
@@ -370,6 +390,7 @@
   get('month').addEventListener('change', () => {
     checkpoint = Number(get('month').value);
     renderCheckpoint();
+    investor.render(currentSettings, comparison, active, checkpoint);
   });
   get('all-decu').addEventListener('click', () => {
     const checked = decuOptions.some(input => !input.checked);
@@ -377,9 +398,16 @@
     updateDecuSelection();
   });
   get('view').addEventListener('change', renderTimeline);
+  const fundingInputs = [get('cap-limit'), get('put-contracts')];
+  let fundingTimer;
+  for (const input of fundingInputs) input.addEventListener('input', () => {
+    clearTimeout(fundingTimer);
+    fundingTimer = setTimeout(render, 120);
+  });
   panel.addEventListener('change', event => {
+    if (event.target.closest('[data-investor-manual]') || [...event.target.attributes].some(a => a.name.startsWith('data-investor-'))) return;
     if (decuOptions.includes(event.target)) updateDecuSelection();
-    else if (![get('month'), get('file'), get('view')].includes(event.target)) render();
+    else if (![get('month'), get('file'), get('view'), ...fundingInputs].includes(event.target)) render();
   });
   settingsPanel.addEventListener('change', render);
   settingsPanel.closest('#nvda-game-plan').addEventListener('nvda-rollover-scenario', render);
