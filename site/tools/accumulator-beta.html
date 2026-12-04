@@ -136,13 +136,13 @@
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
-<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=11">
+<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=12">
 <script src="accumulator-beta-rollover-model.js?v=5" defer></script>
 <script src="accumulator-beta-strategies-model.js?v=3" defer></script>
-<script src="accumulator-beta-investor.js?v=1" defer></script>
+<script src="accumulator-beta-investor.js?v=2" defer></script>
 <script src="accumulator-beta-price-trace.js?v=1" defer></script>
 <script src="accumulator-beta-rollover.js?v=6" defer></script>
-<script src="accumulator-beta-strategies.js?v=3" defer></script>
+<script src="accumulator-beta-strategies.js?v=4" defer></script>
 <script src="accumulator-beta-game-plan.js?v=9" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
@@ -697,22 +697,22 @@
   </details>
   <p class="gp-roll-error" data-strategy-error role="alert" hidden></p>
   <div data-strategy-results>
-    <h3>Why did the selected path win or lose?</h3>
+    <h3 id="gp-selected-scenario">Why did the selected path win or lose?</h3>
     <div class="gp-shortcuts gp-strategy-tabs" data-strategy-tabs role="group" aria-label="Select scenario"></div>
     <label class="gp-investor-control">Selected checkpoint <select data-strategy-month aria-label="Select checkpoint for strategy details"></select></label>
-    <div data-investor-explanation aria-live="polite"></div>
-    <details class="gp-investor-section" open>
+    <div data-strategy-analysis aria-live="polite"></div>
+    <details class="gp-investor-section">
       <summary>Accumulator trade ledger</summary>
       <label class="gp-investor-control">Accumulator route
         <select data-investor-route><option value="all">All four routes</option><option value="0">105% KO</option><option value="1">110% KO</option><option value="2">115% KO</option><option value="3">120% KO</option></select>
       </label>
       <div data-investor-ledger></div>
     </details>
-    <details class="gp-investor-section" open>
+    <details class="gp-investor-section">
       <summary>Same end price, different paths</summary>
       <div data-investor-paths></div>
     </details>
-    <details class="gp-investor-section" open>
+    <details class="gp-investor-section">
       <summary>Hold shares, sell calls or use a Decu</summary>
       <div class="gp-rollover-fields">
         <label>Price path<select data-investor-exit-path><option value="selected">Selected scenario</option><option value="stress">Funding stress</option></select></label>
@@ -725,7 +725,7 @@
       </div>
       <div data-investor-exits></div>
     </details>
-    <details class="gp-investor-section" open>
+    <details class="gp-investor-section">
       <summary>Do short puts still lead at lower premiums?</summary>
       <label class="gp-investor-control">Lower flat IV · %<input type="number" data-investor-low-iv min="1" max="300" step="0.1" value="35"></label>
       <div data-investor-volatility></div>
@@ -743,8 +743,6 @@
     <h3>First short put premiums</h3>
     <p class="gp-meta">Each contract covers 100 shares. Collateral covers the entire strike payment, with one fixed opening batch per route. Each route stops writing puts after assignment, then writes covered calls at its opening KO barrier until called away or stopped.</p>
     <div data-strategy-premiums></div>
-    <h3>Automated analysis</h3>
-    <div data-strategy-analysis></div>
     <details class="gp-strategy-assumptions">
       <summary>Funding, settlement and risks</summary>
       <ul>
