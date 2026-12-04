@@ -16,6 +16,11 @@
   const chosen = Array(maxNotes).fill(byId.has(baseId) ? baseId : '');
   const pending = Array(maxNotes - 1).fill(false);
   const stageName = index => index ? 'After KO ' + index : 'Open Accu 1';
+  const scenarios = [
+    {mode: 'pullback', name: 'Pullback', description: 'Falls by month 4, then stays flat.'},
+    {mode: 'sideways', name: 'Sideways', description: 'Stays flat after month 3.'},
+    {mode: 'rise', name: 'Rally', description: 'Keeps rising each month.'}
+  ];
   const fmt = window.AccumulatorFormat;
   const shares = value => fmt.shares(value);
   const usdCompact = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0});
@@ -160,27 +165,91 @@
     return tr;
   }
 
-  function compare() {
-    const benchmarks = [
-      {id: 'roll105', name: settings.decu ? '105% KO rolls + Decu' : '105% KO rolls', ids: Array(maxNotes).fill(baseId), decu: settings.decu},
-      {id: 'roll115', name: '115% KO from entry', ids: Array(maxNotes).fill(first115)},
-      {id: 'roll120', name: '120% KO from entry', ids: Array(maxNotes).fill(first120)}
+  function benchmarkStrategies() {
+    return [
+      {id: 'roll105', label: settings.decu ? '105% + Decu' : '105%', name: settings.decu ? '105% KO rolls + Decu' : '105% KO rolls', ids: Array(maxNotes).fill(baseId), decu: settings.decu},
+      {id: 'roll115', label: '115%', name: '115% KO from entry', ids: Array(maxNotes).fill(first115)},
+      {id: 'roll120', label: '120%', name: '120% KO from entry', ids: Array(maxNotes).fill(first120)}
     ];
+  }
+
+  function compareCheckpoint(prices, month, strategies) {
+    const day = month * settings.interval;
+    const market = prices.slice(0, day + 1);
+    const entries = strategies.map(({id, name, ids, pending, decu}) => ({id, name,
+      test: ids.some(id => id && !byId.has(id)) ? null :
+        M.evaluate(market, ids.map(id => byId.get(id)), settings.budget, pending, settings.unavailable, {decu})}));
+    const pnl = entries.flatMap(({test}) => test ? [test.netGain] : []);
+    return {month, day, mark: market.at(-1), entries, best: Math.max(...pnl), worst: Math.min(...pnl)};
+  }
+
+  function scenarioCard({mode, name, description}) {
+    const card = element('article');
+    card.className = 'gp-card gp-scenario-card';
+    card.dataset.planTone = mode;
+    const header = element('header');
+    const summary = element('div');
+    const text = element('p', description);
+    text.className = 'gp-meta';
+    summary.append(element('h4', name), text);
+    const open = element('button', 'Rollover details');
+    open.type = 'button';
+    open.dataset.rollOpenCase = mode;
+    open.setAttribute('aria-label', 'View rollover details for ' + name);
+    header.append(summary, open);
+    const content = element('div');
+    card.append(header, content);
+    return {card, open, content};
+  }
+
+  function renderScenario({mode, name, prices, error}, benchmarks) {
+    const {open, content} = scenarioViews.get(mode);
+    open.disabled = !prices;
+    if (!prices) {
+      const message = element('p', error);
+      message.className = 'gp-roll-error';
+      content.replaceChildren(message);
+      return;
+    }
+
+    const table = element('table');
+    table.setAttribute('aria-label', name + ' monthly NVDA closes and gross P&L by KO strategy in USD');
+    const head = table.createTHead().insertRow();
+    for (const label of ['Month / close', ...benchmarks.map(item => item.label)]) {
+      const cell = element('th', label);
+      cell.scope = 'col';
+      head.append(cell);
+    }
+    const body = table.createTBody();
+    for (let month = 1; month <= settings.months; month++) {
+      const {day, mark, entries, best, worst} = compareCheckpoint(prices, month, benchmarks);
+      const line = row('Month ' + month, entries.map(({test}) => test ? grossPnl(test) : '—'));
+      const close = valueButton('NVDA close', mark, 'price', 'The ' + name.toLowerCase() + ' scenario close on trading day ' + day + '.');
+      line.cells[0].append(close);
+      entries.forEach(({test}, index) => {
+        if (!test) return;
+        const cell = line.cells[index + 1];
+        applyPnlTone(cell, test.netGain);
+        if (month === settings.months) cell.append(rankingBadge(test, best, worst));
+      });
+      body.append(line);
+    }
+    const wrap = element('div');
+    wrap.className = 'gp-table-wrap';
+    wrap.append(table);
+    content.replaceChildren(wrap);
+  }
+
+  function compare(benchmarks) {
     const baseline = chosen.every(id => id === baseId) && pending.every(value => !value);
     if (!baseline) benchmarks.unshift({id: 'custom', name: 'Your rollover choices', ids: chosen, pending, decu: settings.decu});
     const rows = [];
     comparisons = [];
     for (let month = 3; month <= settings.months; month++) {
-      const day = month * settings.interval;
-      const market = path.slice(0, day + 1);
-      const entries = benchmarks.map(item => ({id: item.id, name: item.name, test: item.ids.some(id => id && !byId.has(id)) ? null :
-        M.evaluate(market, item.ids.map(id => byId.get(id)), settings.budget, item.pending, settings.unavailable, {decu: item.decu})}));
-      const pnl = entries.flatMap(item => item.test ? [item.test.netGain] : []);
-      const mark = market.at(-1);
+      const checkpoint = compareCheckpoint(path, month, benchmarks);
+      const {day, mark, entries, best, worst} = checkpoint;
       const divider = checkpointRow(month, day, mark);
-      const best = Math.max(...pnl);
-      const worst = Math.min(...pnl);
-      comparisons.push({month, day, mark, entries, best, worst});
+      comparisons.push(checkpoint);
       rows.push(divider, ...entries.map(item => {
         const line = comparisonRow(item, best, worst);
         line.dataset.gpComparisonMonth = month;
@@ -435,28 +504,47 @@
     const error = get('error');
     try {
       const mode = field('mode').value;
-      get('pullback-field').hidden = mode !== 'pullback';
+      const pullback = field('pullback');
       get('decu-fields').hidden = !get('pair').checked;
       const inputs = [...planner.querySelectorAll('[data-roll-input][type="number"]')];
-      const invalid = inputs.find(input => !input.closest('[hidden]') && !input.validity.valid);
-      if (invalid) throw Error('Check ' + invalid.closest('label').firstChild.textContent.toLowerCase() + '. ' + invalid.validationMessage);
+      const invalid = inputs.find(input => input !== pullback && !input.closest('[hidden]') && !input.validity.valid);
+      if (invalid) {
+        for (const scenario of scenarios) renderScenario({...scenario, error: 'Check the shared assumptions below.'});
+        throw Error('Check ' + invalid.closest('label').firstChild.textContent.toLowerCase() + '. ' + invalid.validationMessage);
+      }
       const decu = get('pair').checked ? {strike: field('decu-strike').valueAsNumber, ko: field('decu-ko').valueAsNumber,
         minimum: field('decu-minimum').valueAsNumber, months: field('decu-months').valueAsNumber} : undefined;
       const unavailable = get('unavailable').validity.valid ? get('unavailable').valueAsNumber : 0;
       settings = {interval: field('interval').valueAsNumber, budget: field('budget').valueAsNumber,
         months: field('months').valueAsNumber, decu, unavailable};
-      path = M.makePath(field('spot').valueAsNumber, field('rise').valueAsNumber, settings.interval, field('path').value === 'daily',
-        {mode, months: settings.months, pullback: mode === 'pullback' ? field('pullback').valueAsNumber : undefined});
+      const benchmarks = benchmarkStrategies();
+      const markets = scenarios.map(scenario => {
+        try {
+          if (scenario.mode === 'pullback' && !pullback.validity.valid) throw Error('Check the pullback close. ' + pullback.validationMessage);
+          const prices = M.makePath(field('spot').valueAsNumber, field('rise').valueAsNumber, settings.interval,
+            field('path').value === 'daily', {mode: scenario.mode, months: settings.months, pullback: pullback.valueAsNumber});
+          return {...scenario, prices};
+        } catch (exception) {
+          return {...scenario, error: exception.message};
+        }
+      });
+      for (const scenario of markets) renderScenario(scenario, benchmarks);
+      const active = markets.find(scenario => scenario.mode === mode);
+      if (active.error) throw Error(active.error);
+      path = active.prices;
       result = M.evaluate(path, chosen.map(id => byId.get(id)), settings.budget, pending, unavailable, {decu});
       const last = settings.months > 4 ? ' · Month ' + settings.months + ' close ' + price(path.at(-1)) : '';
       get('path').textContent = 'Price checkpoints · ' +
         [0, 1, 2, 3, 4].map(index => price(path[index * settings.interval])).join(' → ') + last + '.';
       get('ledger').replaceChildren(...result.legs.map(ledgerRow));
       renderDecision();
-      compare();
+      get('current-path').textContent = active.name + ' scenario';
+      get('current-path').dataset.planTone = active.mode;
+      compare(benchmarks);
       error.hidden = true;
       get('results').hidden = false;
     } catch (exception) {
+      get('path').textContent = '';
       error.textContent = exception.message;
       error.hidden = false;
       get('results').hidden = true;
@@ -482,6 +570,20 @@
     if (!link) return;
     snapshotMonth = Number(link.dataset.rollMonth);
     renderSnapshot();
+  });
+  const scenarioViews = new Map(scenarios.map(scenario => [scenario.mode, scenarioCard(scenario)]));
+  const scenarioList = get('scenario-list');
+  scenarioList.append(...[...scenarioViews.values()].map(({card}) => card));
+  scenarioList.addEventListener('click', event => {
+    const open = event.target.closest('[data-roll-open-case]');
+    if (!open) return;
+    field('mode').value = open.dataset.rollOpenCase;
+    render();
+    if (!get('results').hidden) {
+      const heading = document.getElementById('gp-roll-compare-title');
+      heading.focus({preventScroll: true});
+      heading.scrollIntoView({block: 'start'});
+    }
   });
   get('next').addEventListener('click', () => navigate(selected + 1));
   get('shortcuts').addEventListener('click', event => {

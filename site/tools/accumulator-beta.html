@@ -136,9 +136,9 @@
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
-<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=5">
+<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=6">
 <script src="accumulator-beta-rollover-model.js?v=2" defer></script>
-<script src="accumulator-beta-rollover.js?v=4" defer></script>
+<script src="accumulator-beta-rollover.js?v=5" defer></script>
 <script src="accumulator-beta-game-plan.js?v=7" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
@@ -442,25 +442,32 @@
 </section>
 <section class="panel" id="nvda-game-plan" aria-labelledby="nvda-game-plan-title">
   <h2 id="nvda-game-plan-title"><span class="gp-asset">NVDA</span> Accumulator Game Plan</h2>
-  <p class="gp-intro">Choose a new JPM SN at each knock-out (KO). See how many NVDA shares you receive, how much cash comes back, and how much more cash the next trade needs.</p>
+  <p class="gp-intro">Compare three NVDA price paths, then choose a new JPM note at each knock-out (KO) to see how many shares you receive and how much cash the next trade needs.</p>
   <nav class="gp-section-links" aria-label="Game Plan sections">
     <a href="#gp-roll-compare-title">Compare strategies</a>
-    <a href="#nvda-rollover">Change inputs</a>
+    <a href="#gp-roll-settings">Adjust assumptions</a>
     <a href="#nvda-game-plan-branches">Explore the tree</a>
     <a href="#gp-methodology">Terms</a>
   </nav>
 
   <section class="gp-rollover" id="nvda-rollover" aria-labelledby="gp-rollover-title">
-    <div class="gp-card gp-rollover-settings">
-      <h3 id="gp-rollover-title">NVDA rollover decisions</h3>
-      <p class="gp-meta">Illustrative starting spot and close path. The JPM grid supplies strike percentages. Each rollover reapplies its selected terms to the new entry spot.</p>
+    <section id="gp-three-scenarios" aria-labelledby="gp-rollover-title">
+      <div class="gp-scenario-heading">
+        <div><h3 id="gp-rollover-title">Three NVDA scenarios</h3><p class="gp-meta">Illustrative monthly NVDA close and gross P&amp;L by KO strategy, in USD.</p></div>
+        <label class="gp-roll-check"><input type="checkbox" data-roll-precision><span>Show cash cents</span></label>
+      </div>
+      <div class="gp-scenario-grid" data-roll-scenario-list></div>
+    </section>
+    <div class="gp-card gp-rollover-settings" id="gp-roll-settings">
+      <h3>Adjust the Game Plan</h3>
+      <p class="gp-meta">The assumptions update all three scenarios. Select a path for the detailed comparison and rollover decisions.</p>
       <div class="gp-rollover-fields">
         <label>Starting NVDA spot · USD<input type="number" data-roll-input="spot" min="1" max="10000" step="0.01" value="150" required></label>
         <label>Rise per checkpoint · USD<input type="number" data-roll-input="rise" min="1" max="10000" step="0.01" value="10" required></label>
         <label>Trading days per move<input type="number" data-roll-input="interval" min="1" max="63" step="1" value="21" required></label>
         <label>Funding target per note · USD<input type="number" data-roll-input="budget" min="300000" max="100000000" step="0.01" value="300000" required></label>
-        <label>Market scenario<select data-roll-input="mode"><option value="pullback">Pullback at month 4</option><option value="rise">Continue rising</option><option value="sideways">Go sideways after month 3</option></select></label>
-        <label data-roll-pullback-field>Pullback close · USD<input type="number" data-roll-input="pullback" min="0.01" max="10000" step="0.01" value="170" required></label>
+        <label>Path for detailed view<select data-roll-input="mode"><option value="pullback">Pullback at month 4</option><option value="rise">Continue rising</option><option value="sideways">Go sideways after month 3</option></select></label>
+        <label>Pullback close · USD<input type="number" data-roll-input="pullback" min="0.01" max="10000" step="0.01" value="170" required></label>
         <label>Close path<select data-roll-input="path"><option value="step">Checkpoint moves</option><option value="daily">Gradual daily moves</option></select></label>
         <label>Simulate through month<input type="number" data-roll-input="months" min="4" max="14" step="1" value="14" required></label>
       </div>
@@ -481,11 +488,11 @@
 
     <div data-roll-results>
       <section class="gp-card gp-roll-compare" aria-labelledby="gp-roll-compare-title">
-        <h4 id="gp-roll-compare-title">105%, 115% and 120% KO rollovers</h4>
+        <h4 id="gp-roll-compare-title" tabindex="-1">105%, 115% and 120% KO rollovers</h4>
+        <p class="gp-scenario-current" data-roll-current-path></p>
         <p class="gp-meta">Every strategy uses the same NVDA path. The benchmark notes restart at the new spot after a KO.</p>
         <div class="gp-compare-controls">
           <div class="gp-month-links" role="group" aria-label="Comparison month" data-roll-month-links></div>
-          <label class="gp-roll-check"><input type="checkbox" data-roll-precision><span>Show cash cents</span></label>
         </div>
         <div data-roll-snapshot aria-live="polite"></div>
         <aside class="gp-decu-impact" data-roll-decu-summary>

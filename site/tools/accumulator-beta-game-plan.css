@@ -15,7 +15,7 @@
 #nvda-game-plan .gp-section-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 9px; color: var(--gp-muted); border: 1px solid var(--gp-line); border-radius: 8px; font-weight: 700; font-size: .875rem; text-decoration: none; }
 #nvda-game-plan .gp-section-links a:hover { color: var(--ink); background: var(--beta-subtle, #f4f8fb); }
 #nvda-game-plan :is(a, button, input, select, [tabindex="0"]):focus-visible { outline: 2px solid var(--gp-violet); outline-offset: 2px; }
-#nvda-game-plan :is(#gp-roll-compare-title, #nvda-rollover-decisions, #gp-methodology) { scroll-margin-top: 5.5rem; }
+#nvda-game-plan :is(#gp-roll-settings, #gp-roll-compare-title, #nvda-rollover-decisions, #gp-methodology) { scroll-margin-top: 5.5rem; }
 .gp-journey { display: grid; gap: 14px; margin-top: 16px; }
 .gp-journey { grid-template-columns: minmax(225px, .36fr) minmax(0, 1fr); align-items: start; }
 .gp-card {
@@ -105,6 +105,23 @@
 
 .gp-rollover { scroll-margin-top: 5rem; margin-top: 16px; }
 .gp-rollover h4 { margin: 0; font-size: 1.05rem; }
+.gp-scenario-heading, .gp-scenario-card > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.gp-scenario-heading { margin-bottom: 10px; }
+.gp-scenario-heading :is(h3, p) { margin: 0; }
+.gp-scenario-heading .gp-roll-check { font-size: .875rem; }
+.gp-scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr)); gap: 10px; align-items: start; }
+.gp-scenario-card { border-top: 3px solid var(--gp-tone); }
+.gp-scenario-card h4 { color: var(--gp-tone); }
+.gp-scenario-card header p { margin: 2px 0 0; }
+#nvda-game-plan [data-roll-open-case] { min-height: 44px; padding: 5px 8px; color: var(--gp-tone); background: var(--gp-tone-pale); border-color: var(--gp-tone); font-size: .875rem; }
+#nvda-game-plan .gp-scenario-card table { width: 100%; table-layout: fixed; }
+#nvda-game-plan .gp-scenario-card :is(th, td) { padding: 5px 4px; white-space: normal; overflow-wrap: anywhere; }
+#nvda-game-plan .gp-scenario-card th:first-child { width: 28%; }
+#nvda-game-plan .gp-scenario-card tbody th button { display: block; color: var(--gp-muted); }
+#nvda-game-plan .gp-scenario-card tbody tr:last-child { background: var(--gp-tone-pale); }
+.gp-scenario-card tbody tr:last-child > * { border-top: 2px solid var(--gp-tone); }
+.gp-scenario-current { color: var(--gp-tone, var(--gp-muted)); font-weight: 720; }
+#gp-roll-settings { margin-top: 16px; }
 .gp-rollover-fields {
   display: grid;
   gap: 9px 12px;
