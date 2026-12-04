@@ -243,15 +243,16 @@
         td.append(label);
       } else if (col.kind === 'date') {
         const date = isoDate(value);
-        td.dataset.tcValue = date || value === 'Perpetual' ? value : '—';
+        td.dataset.tcValue = date ? value : '—';
         td.append(date ? time(value) : value === 'Perpetual' ? element('span', value, 'ipo-perpetual') : '—');
       } else if (col.kind) {
+        const numeric = decimal(value);
         td.className = 'ipo-number';
-        if (col.kind === 'quantity') td.dataset.tcValue = value || '—';
-        td.textContent = decimal(value)
+        if (!numeric || col.kind === 'quantity') td.dataset.tcValue = numeric ? value : '—';
+        td.textContent = numeric
           ? col.kind === 'quantity' ? money.format(Number(value)) : value + (col.kind === 'percent' ? '%' : '')
           : value === 'No quote' ? value : '—';
-        td.classList.toggle('ipo-missing', !decimal(value));
+        td.classList.toggle('ipo-missing', !numeric);
       } else {
         td.textContent = value || '—';
       }
