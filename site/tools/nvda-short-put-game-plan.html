@@ -70,10 +70,11 @@
 .roll-ending-notes{font-size:.9rem;color:#4a5c67}.roll-ending-notes h3{color:#132b53;margin:0}.roll-ending-notes a{color:#4338ca}
 
 </style><style>
-.put-plan-embedded body { margin:0; padding:0; background:transparent; }
+html.put-plan-embedded body { margin:0; padding:0 !important; background:transparent; }
 .put-plan-embedded body > main { display:flow-root; width:100%; max-width:none; margin:0; padding:0; }
-.put-plan-embedded main > header, .put-plan-embedded body > .hub-primary,
-.put-plan-embedded body > .mih-legal-footer { display:none; }
+.put-plan-embedded main > header { display:none; }
+html.put-plan-embedded body > nav.hub-primary,
+html.put-plan-embedded body > footer.mih-legal-footer { display:none !important; }
 </style>
 <script>
 if (window.self !== window.top && new URLSearchParams(location.search).get('embed') === '1') {
