@@ -1,11 +1,12 @@
 .bond-ipo-page {
-  background: #fefdfb;
-  color: #222d31;
+  background: #f5f8fc;
+  color: #162b42;
 }
 .ipo-main {
   width: min(100% - 36px, 1360px);
   min-width: 0;
   margin-inline: auto;
+  padding-top: 0;
 }
 .ipo-hero {
   display: flex;
@@ -13,7 +14,7 @@
   align-items: end;
   justify-content: space-between;
   gap: 16px 36px;
-  padding: clamp(24px, 5vw, 56px) 0 24px;
+  padding: clamp(24px, 3vw, 36px) 0 20px;
 }
 .ipo-hero h1 {
   font-size: clamp(2.05rem, 4.3vw, 3.45rem);
@@ -36,15 +37,16 @@
 .ipo-panel-head {
   justify-content: space-between;
   align-items: end;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #d8e9ee;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e0e8ef;
 }
-.ipo-panel h2 { margin-bottom: .55rem; }
+.ipo-panel h2 { margin-bottom: .65rem; }
 .ipo-panel {
   background: #fff;
-  border: 1px solid #d8e9ee;
-  border-radius: 14px;
+  border: 1px solid #dbe5ee;
+  border-radius: 16px;
   padding: clamp(14px, 2.5vw, 24px);
+  box-shadow: 0 8px 30px #162b420a;
 }
 .ipo-buttons button, .ipo-fields input, .ipo-fields select {
   min-height: 44px;
@@ -56,13 +58,31 @@
   font: inherit;
 }
 .ipo-buttons button { cursor: pointer; }
+.ipo-buttons button:disabled { cursor: wait; opacity: .65; }
 .ipo-buttons button[aria-pressed="true"] {
   color: #164659;
   background: #ebf4f6;
   border-color: #007190;
   font-weight: 650;
 }
-.ipo-buttons button:focus-visible, .ipo-fields :focus-visible, .ipo-main a:focus-visible {
+.ipo-views {
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #edf2f7;
+}
+.ipo-views button { background: transparent; border-color: transparent; }
+.ipo-views button[aria-pressed="true"] {
+  color: #fff;
+  background: #163552;
+  border-color: #163552;
+}
+#ipo-import {
+  color: #244e6b;
+  border-color: #a6bdce;
+  font-weight: 650;
+}
+.ipo-buttons button:focus-visible, .ipo-fields :focus-visible, .ipo-main a:focus-visible, .ipo-scroll:focus-visible {
   outline: 2px solid #007190;
   outline-offset: 3px;
 }
@@ -79,36 +99,83 @@
 }
 .ipo-fields label[hidden] { display: none; }
 .ipo-fields input, .ipo-fields select { max-width: 100%; }
+#ipo-count { margin-bottom: .55rem; }
 .ipo-scroll {
   max-width: 100%;
+  max-height: 68vh;
   overflow: auto;
-  border: 1px solid #d8e9ee;
-  border-radius: 8px;
+  border: 1px solid #cbd9e5;
+  border-radius: 9px;
+  scrollbar-color: #8ea7bb #edf3f8;
 }
 .ipo-grid-table {
   border-collapse: separate;
   border-spacing: 0;
+  table-layout: fixed;
   width: 100%;
-  min-width: 780px;
+  min-width: 86rem;
   font-size: .925rem;
 }
+#ipo-poems-table { min-width: 100rem; }
+.ipo-grid-table thead [data-ipo-column="name"] { width: 14.75rem; }
+.ipo-grid-table thead [data-ipo-column="issuer"] { width: 10.75rem; }
+.ipo-grid-table thead [data-ipo-column="currency"],
+.ipo-grid-table thead [data-ipo-column="coupon_pct"] { width: 6.25rem; }
+.ipo-grid-table thead [data-ipo-column="maturity"],
+.ipo-grid-table thead [data-ipo-column="call_date"] { width: 7.25rem; }
+.ipo-grid-table thead [data-ipo-column="minimum"],
+.ipo-grid-table thead [data-ipo-column="ask_yield"] { width: 6.75rem; }
+.ipo-grid-table thead [data-ipo-column="stage"],
+.ipo-grid-table thead [data-ipo-column="region"],
+.ipo-grid-table thead [data-ipo-column="ask_price"] { width: 8rem; }
+.ipo-grid-table thead [data-ipo-column="date"] { width: 8.5rem; }
+.ipo-grid-table thead [data-ipo-column="issue_date"] { width: 10.5rem; }
 .ipo-grid-table th, .ipo-grid-table td {
-  padding: .7em .65em;
-  border-bottom: 1px solid #d8e9ee;
+  padding: .65em .8em;
+  border-bottom: 1px solid #e2e9f1;
   text-align: start;
-  vertical-align: top;
+  vertical-align: middle;
 }
-.ipo-grid-table thead th {
-  background: #ebf4f6;
+.ipo-grid-table thead th[data-ipo-column] {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #163552;
+  color: #fff;
+  font-weight: 650;
   white-space: nowrap;
 }
-.ipo-grid-table td { font-variant-numeric: tabular-nums; }
-.ipo-grid-table [data-table-static] th {
-  background: #f4f5f1;
-  color: #45535a;
+.ipo-grid-table tbody tr:nth-child(even) > * { background: #f5f8fc; }
+.ipo-grid-table tbody tr:not([data-table-static], [data-tc-group-heading]):hover > * { background: #edf4fb; }
+.ipo-grid-table tbody [data-table-static] th {
+  background: #e8eff6;
+  color: #284860;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.ipo-grid-table th[scope="row"] {
+  color: #183752;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-weight: 650;
 }
-.ipo-grid-table th[scope="row"] { min-width: 190px; }
+@media screen and (min-width: 800px) {
+  .ipo-grid-table :is(thead th, tbody th)[data-ipo-column="name"]:first-child {
+    position: sticky;
+    left: 0;
+    box-shadow: 1px 0 #cbd9e5;
+  }
+  .ipo-grid-table tbody th[data-ipo-column="name"]:first-child { z-index: 1; }
+  .ipo-grid-table tbody tr:nth-child(odd):not(:hover) > th[data-ipo-column="name"]:first-child { background: #fff; }
+  .ipo-grid-table thead th[data-ipo-column="name"]:first-child { z-index: 3; }
+}
+.ipo-grid-table td[data-ipo-column="issuer"] { overflow-wrap: anywhere; }
+.ipo-grid-table td[data-ipo-column="currency"] { font-weight: 650; }
+.ipo-grid-table td[data-ipo-column="ask_yield"]:not(.ipo-missing) { color: #0b6155; font-weight: 700; }
+.ipo-grid-table td[data-ipo-column="region"] { white-space: nowrap; }
+.ipo-grid-table .ipo-number { text-align: end; font-variant-numeric: tabular-nums; }
+.ipo-grid-table .ipo-missing { color: #536579; font-size: .85em; }
+.ipo-perpetual { color: #4a436f; font-weight: 600; }
 .ipo-grid-table[data-tc-sized] th[scope="row"] { min-width: 0; overflow-wrap: anywhere; }
 .ipo-grid-table .ipo-detail {
   display: block;
@@ -157,4 +224,8 @@
   .ipo-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ipo-fields label:first-child { grid-column: 1 / -1; }
   .ipo-fields :is(input, select) { width: 100%; }
+}
+@media print {
+  .ipo-scroll { max-height: none; overflow: visible; }
+  .ipo-grid-table thead th[data-ipo-column] { position: static; background: #e8eff6; color: #162b42; }
 }
