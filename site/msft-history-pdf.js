@@ -138,6 +138,19 @@
           paragraphs([...card.children].map(element => clean(element.textContent)).join("  /  "), {bold: true});
         }
         links("#overview .nv-hero-foot a:first-child");
+        const cover = find("#overview .nv-hero-image img");
+        if (cover?.complete && cover.naturalWidth && cover.naturalHeight) {
+          const canvas = document.createElement("canvas");
+          canvas.width = 1000;
+          canvas.height = Math.round(canvas.width * cover.naturalHeight / cover.naturalWidth);
+          canvas.getContext("2d").drawImage(cover, 0, 0, canvas.width, canvas.height);
+          const height = Math.min(106, width * canvas.height / canvas.width);
+          const imageWidth = height * canvas.width / canvas.height;
+          space(height + 8);
+          pdf.addImage(canvas.toDataURL("image/jpeg", .85), "JPEG", left, y, imageWidth, height);
+          y += height + 5;
+          paragraphs("Cloud infrastructure illustration", {size: 9});
+        }
       }],
       financials: ["Financial history", () => {
         paragraphs([chosen("#ms-fin-frequency"), chosen("#ms-fin-type"), chosen("#ms-fin-period")].join("  /  "), {bold: true});
