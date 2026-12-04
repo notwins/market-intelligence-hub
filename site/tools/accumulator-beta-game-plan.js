@@ -391,7 +391,7 @@
     revealSelection(code);
     if (focus) {
       get('title').focus({preventScroll: true});
-      get('title').scrollIntoView({block: 'start'});
+      get('title').closest('.gp-detail').scrollIntoView({block: 'start'});
     }
   }
 

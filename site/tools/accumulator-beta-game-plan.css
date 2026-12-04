@@ -336,6 +336,7 @@
 .gp-branch-layout, #nvda-rollover-decisions { grid-template-columns: minmax(0, 1.6fr) minmax(225px, .85fr); }
 .gp-branch-position { display: flex; gap: .5rem 1rem; align-items: center; flex-wrap: wrap; justify-content: space-between; }
 .gp-branch-position .gp-path { margin: 0; }
+.gp-branch-layout .gp-detail { scroll-margin-top: 5rem; }
 #nvda-game-plan .gp-branch-back { min-height: 44px; }
 #nvda-game-plan .gp-roll-ledger.gp-decision-details { padding-block: .1rem; }
 .gp-roll-ledger[open] > .gp-table-wrap { margin-bottom: .8rem; }
