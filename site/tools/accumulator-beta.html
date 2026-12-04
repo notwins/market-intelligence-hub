@@ -136,9 +136,11 @@
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
-<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=6">
-<script src="accumulator-beta-rollover-model.js?v=2" defer></script>
+<link rel="stylesheet" href="accumulator-beta-game-plan.css?v=7">
+<script src="accumulator-beta-rollover-model.js?v=3" defer></script>
+<script src="accumulator-beta-strategies-model.js?v=1" defer></script>
 <script src="accumulator-beta-rollover.js?v=5" defer></script>
+<script src="accumulator-beta-strategies.js?v=1" defer></script>
 <script src="accumulator-beta-game-plan.js?v=7" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
@@ -444,11 +446,71 @@
   <h2 id="nvda-game-plan-title"><span class="gp-asset">NVDA</span> Accumulator Game Plan</h2>
   <p class="gp-intro">Compare three NVDA price paths, then choose a new JPM note at each knock-out (KO) to see how many shares you receive and how much cash the next trade needs.</p>
   <nav class="gp-section-links" aria-label="Game Plan sections">
+    <a href="#nvda-strategies">Shares, puts and Decu</a>
     <a href="#gp-roll-compare-title">Compare strategies</a>
     <a href="#gp-roll-settings">Adjust assumptions</a>
     <a href="#nvda-game-plan-branches">Explore the tree</a>
     <a href="#gp-methodology">Terms</a>
   </nav>
+
+  <section class="gp-card gp-strategies" id="nvda-strategies" aria-labelledby="gp-strategies-title">
+    <div class="gp-scenario-heading">
+      <div>
+        <h3 id="gp-strategies-title">Compare NVDA strategies on the same cash</h3>
+        <p class="gp-meta" data-strategy-capital></p>
+      </div>
+      <label class="gp-roll-check"><input type="checkbox" data-strategy-cents> <span>Show cents</span></label>
+    </div>
+    <div class="gp-rollover-fields">
+      <label>Steady rally<input type="text" data-strategy-code maxlength="14" value="AAAAAAAAAAAAAA" spellcheck="false" autocapitalize="characters"></label>
+      <label>Rally with pauses<input type="text" data-strategy-code maxlength="14" value="AAAAABAAAB" spellcheck="false" autocapitalize="characters"></label>
+      <label>Rally with pullbacks<input type="text" data-strategy-code maxlength="14" value="AAAABCAAABC" spellcheck="false" autocapitalize="characters"></label>
+    </div>
+    <p class="gp-meta" data-strategy-legend></p>
+    <details class="gp-strategy-assumptions">
+      <summary>Option pricing and assumptions</summary>
+      <div class="gp-rollover-fields">
+        <label>Short put strike<select data-strategy-basis><option value="strike">JPM buy strike</option><option value="ko">JPM KO barrier</option></select></label>
+        <label>Premium haircut on time value · %<input type="number" data-strategy-haircut min="0" max="100" step="1" value="25" required></label>
+        <label>Flat implied volatility · %<input type="number" data-strategy-iv min="1" max="300" step="0.1" value="55" required></label>
+      </div>
+      <label for="nvda-strategy-chain">NVDA options chain for this browser session</label>
+      <textarea id="nvda-strategy-chain" data-strategy-chain rows="3" placeholder="Paste the tab-separated Calls and Puts table"></textarea>
+      <div class="gp-shortcuts">
+        <button type="button" data-strategy-load>Use pasted chain</button>
+        <button type="button" data-strategy-clear>Use flat IV</button>
+      </div>
+      <label class="gp-strategy-file">Or open a local options-chain text file <input type="file" accept=".txt,.tsv,text/plain,text/tab-separated-values" data-strategy-file></label>
+      <p class="gp-meta" data-strategy-source aria-live="polite"></p>
+      <p class="gp-meta">The model uses one option cycle per price checkpoint, a 4% interest rate and the selected IV. A pasted chain supplies IV by relative strike, held constant as a surface across future cycles. The haircut reduces time value and retains intrinsic value. The bid proxy interpolates the pasted expiry and appears for reference. Exact modeled strikes can fall between listed strikes.</p>
+    </details>
+    <p class="gp-roll-error" data-strategy-error role="alert" hidden></p>
+    <div data-strategy-results>
+      <h4>First short put premiums</h4>
+      <p class="gp-meta">Each contract covers 100 shares. Collateral covers the entire strike payment, with one fixed opening batch per route. Each route stops writing puts after assignment, then writes covered calls at its opening KO barrier until called away or stopped.</p>
+      <div data-strategy-premiums></div>
+      <h4>Monthly comparison</h4>
+      <div class="gp-shortcuts gp-strategy-tabs" data-strategy-tabs role="group" aria-label="Select scenario"></div>
+      <p class="gp-meta">Each column shows gross P&amp;L and return on the same starting cash. Scroll across the table for all ten plays.</p>
+      <div data-strategy-timeline></div>
+      <div class="gp-strategy-checkpoint">
+        <label>Checkpoint details <select data-strategy-month aria-label="Select checkpoint for strategy details"></select></label>
+        <div data-strategy-checkpoint></div>
+      </div>
+      <h4>Automated analysis</h4>
+      <div data-strategy-analysis></div>
+      <details class="gp-strategy-assumptions">
+        <summary>Funding, settlement and risks</summary>
+        <ul>
+          <li>Starting cash is the highest modeled cumulative funding needed by any of the three rollover benchmarks across the entered paths, before E purchases. It is deposited at the start for every play. Accus can reopen after a final-checkpoint KO. Each new note requires the full per-note funding target or its rounded subscription payment, whichever is higher. A trade is skipped when that amount is unavailable.</li>
+          <li>Outright buys whole shares at entry. DCA uses equal cash allotments at each month-end, carries rounding balances, and spends available cash on the last installment. E can bring spending forward. Proceeds from the matched Decu and call overlays stay in cash outside Accu funding and E purchases.</li>
+          <li>The Decu and covered call use the same 105% Accu route and sell strike, starting after the third KO when the eligible settled inventory meets the Decu threshold and the fourth note opens. The Decu sells scheduled shares until its downside KO or maturity, subject to the guarantee. The call uses whole 100-share lots and can sell the covered block at one expiry. Excess shares stay invested.</li>
+          <li>Options settle at the modeled close. The model assumes full assignment below the put strike or above the call strike at expiry. Real American-style options can be assigned early or in part. An open matched call is marked to its modeled close cost. Callable-note balances are carried at face value and future note obligations have no separate market value in this comparison.</li>
+          <li>Fees, spreads on projected executions, cash interest, dividends, FX, taxes and early-unwind costs are excluded. The shared cash amount is fitted to these paths. A different path can change the cash requirement and rankings.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
 
   <section class="gp-rollover" id="nvda-rollover" aria-labelledby="gp-rollover-title">
     <section id="gp-three-scenarios" aria-labelledby="gp-rollover-title">

@@ -125,3 +125,50 @@ assert.equal(extendedRolls.legs[13].quote, single120);
 assert.equal(extendedRolls.legs[13].entryDay, 273);
 
 console.log('PASS rollover cash reconciliation, quote changes, 14 decisions, pullback path, repeated higher KOs and covered Decu');
+
+const Strategies = require('../site/tools/accumulator-beta-strategies-model.js');
+const quotes = new Map([...M.defaultQuoteIds, 'sn-12-110-2'].map(id => [id, quoteFor(id)]));
+const settings = {spot: 150, rise: 10, interval: 21, months: 14, budget: 300000,
+  haircut: 0.25, iv: 0.55, decu: {...M.defaultDecu}, unavailable: 0};
+const codes = Strategies.presets.map(preset => preset.code.toLowerCase());
+const strategyRun = Strategies.compare(codes, settings, quotes);
+assert.deepEqual(strategyRun.scenarios.map(item => item.prices.at(-1)), [29000, 23000, 20000]);
+assert.deepEqual(strategyRun.scenarios[2].prices.slice(4, 12), [19000, 19000, 18000, 19000, 20000, 21000, 21000, 20000]);
+assert(strategyRun.capital > 30000000);
+const pricesAndReturns = strategyRun.scenarios.flatMap(scenario => scenario.months);
+for (const {mark, results} of pricesAndReturns) {
+  for (const item of results) {
+    assert(item.cash >= 0 && item.shares >= 0);
+    assert.equal(item.pnl,
+      item.cash + item.shares * mark + (item.reserved ?? 0) - (item.call?.liability ?? 0) - strategyRun.capital);
+  }
+  assert(results.slice(7).every(item => item.assigned === 0));
+}
+assert.equal(strategyRun.scenarios[0].months.at(-1).results[0].decu.sold, 930);
+assert.equal(strategyRun.scenarios[0].months.at(-1).results[1].call.sold, 900);
+const stressed = Strategies.compare(['ccaaaaaaaadd', ...codes.slice(1)], settings, quotes);
+assert.deepEqual(stressed.scenarios[0].months[1].results.slice(7).map(put => put.firstAssignment), [1, 2, 2]);
+assert(stressed.scenarios[0].months.at(-1).results.slice(7).every((put, i) =>
+  put.putPremium === stressed.scenarios[0].months[1].results[i + 7].putPremium && put.callPremium > 0));
+const actions = Strategies.compare(['AADEAAAAAA', ...codes.slice(1)], settings, quotes);
+const [d, e] = actions.scenarios[0].months.slice(2, 4);
+assert.equal(d.mark, e.mark);
+assert.equal(d.results[2].notes, e.results[2].notes);
+assert(e.results[2].shares > d.results[2].shares);
+assert.equal(e.results[7].putPremium, d.results[7].putPremium);
+assert(e.results[7].shares > d.results[7].shares);
+
+const optionCases = Strategies.compare(codes, {...settings, putBasis: 'ko', haircut: 1}, quotes);
+for (const put of optionCases.puts) {
+  assert.equal(put.strike, put.ko);
+  assert.equal(put.credit, put.strike - 15000, 'The haircut never removes intrinsic value');
+}
+const chain = Strategies.parseChain(
+  ['C', 'P'].flatMap(side => [145, 150, 155].map(strike => [
+    'NVDA270108' + side + String(strike * 1000).padStart(8, '0'), '03/12/2026 3:59 pm', strike, 10, 9, 11,
+    0, '0%', 1, 2, '50%'
+  ].join('\t'))).join('\n'));
+assert.equal(chain.expiry, '2027-01-08');
+assert.equal(Strategies.option('C', 150, 150, 21, {...settings, chain}).volatility, 0.5);
+assert.throws(() => Strategies.parseChain('malformed'), /NVDA call and put rows/);
+console.log('PASS shared funding, A–E paths, holdings, option haircut, collateral and assignment, Decu and call reconciliation');
