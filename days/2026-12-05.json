@@ -309,6 +309,114 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/47555020428",
       "scheduled_sgt": "18:00"
+    },
+    "2350": {
+      "checked_at_sgt": "2026-12-06T06:29:15+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-05T03:42:33+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-12-04",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "3 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-06T06:13:28.917391+08:00",
+          "state": "unknown"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-04",
+          "quotes": 6,
+          "state": "passed",
+          "verified_on_sgt": "2026-12-05"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "bond-credit-full-2026-12-05",
+          "state": "passed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-05",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "us-earnings-full-2026-12-05",
+          "state": "passed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-05T07:59:47+08:00",
+          "id": "bond-credit-full-2026-12-05",
+          "recorded_sgt": "2026-12-05T09:17:13+08:00",
+          "title": "Bonds & Credit · Global Markets & Credit Research · 5 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-05/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-05T08:02:39+08:00",
+          "id": "us-earnings-full-2026-12-05",
+          "recorded_sgt": "2026-12-05T09:17:15+08:00",
+          "title": "US Earnings · Disclosure risk, AI financing & a payroll shock · 5 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-12-05/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-05T08:01:04+08:00",
+          "id": "central-banks-policy-full-2026-12-05",
+          "recorded_sgt": "2026-12-05T09:17:17+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 5 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-05/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-05T10:45:00+08:00",
+          "id": "standalone-global-government-bond-stress-2026-12-05",
+          "recorded_sgt": "2026-12-05T10:45:13+08:00",
+          "title": "Why Long-Term Government Bonds Are Under Pressure",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-global-government-bond-stress-2026-12-05/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-05T22:00:07+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-01-2026-12-05",
+          "recorded_sgt": "2026-12-05T22:01:39+08:00",
+          "title": "NVDA Strategy Comparison · Pass 01 · Whole contracts and the cash hurdle",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-01-2026-12-05/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-05T22:59:32+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-02-2026-12-05",
+          "recorded_sgt": "2026-12-05T23:01:31+08:00",
+          "title": "NVDA Strategy Comparison · Pass 02 · Same finish, early or late knock-out",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-02-2026-12-05/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/47577136570",
+      "scheduled_sgt": "23:50"
     }
   },
   "day": "2026-12-05",
