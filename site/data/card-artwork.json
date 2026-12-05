@@ -1,16 +1,16 @@
 {
   "briefings": {
-    "2026-12-01": {
-      "bonds": "geometry-kandinskys-composition-8",
-      "earnings": "geometry-el-lissitzkys-proun-s-k-study",
-      "economy": "geometry-paul-klees-red-balloon",
-      "news": "markets-world-trade-atlas-plate"
+    "2026-12-03": {
+      "bonds": "geometry-el-lissitzkys-proun-s-k-study",
+      "earnings": "geometry-kandinskys-white-point",
+      "economy": "geometry-kandinskys-composition-8",
+      "news": "markets-playfairs-imports-and-exports-chart"
     },
-    "2026-12-02": {
+    "2026-12-04": {
       "bonds": "markets-playfairs-national-debt-of-england",
-      "earnings": "geometry-four-unit-exhibition-wpa-poster",
-      "economy": "markets-united-states-manufacturing-statistics",
-      "news": "geometry-kandinskys-composition-8"
+      "earnings": "geometry-el-lissitzkys-proun-93",
+      "economy": "markets-andrewss-united-states-railroad-map",
+      "news": "geometry-paul-klees-red-balloon"
     }
   },
   "news": {
@@ -333,36 +333,38 @@
     "R-20261203-SRI-LANKA-IMF-FUNDING": "geometry-paul-klees-red-balloon"
   },
   "reports": {
-    "bond-credit-full-2026-11-26": "geometry-paul-klees-red-balloon",
-    "bond-credit-full-2026-11-27": "geometry-kandinskys-composition-8",
-    "bond-credit-full-2026-11-28": "markets-playfairs-england-and-france-revenue-chart",
-    "bond-credit-full-2026-11-29": "geometry-el-lissitzkys-proun-s-k-study",
-    "bond-credit-full-2026-11-30": "geometry-kandinskys-composition-8",
+    "bond-credit-full-2026-11-26": "markets-playfairs-england-and-france-revenue-chart",
+    "bond-credit-full-2026-11-27": "geometry-el-lissitzkys-proun-s-k-study",
+    "bond-credit-full-2026-11-28": "geometry-kandinskys-composition-8",
+    "bond-credit-full-2026-11-29": "geometry-paul-klees-red-balloon",
+    "bond-credit-full-2026-11-30": "geometry-el-lissitzkys-proun-s-k-study",
     "bond-credit-full-2026-12-01": "markets-playfairs-national-debt-of-england",
-    "bond-credit-full-2026-12-02": "geometry-paul-klees-red-balloon",
-    "bond-credit-full-2026-12-03": "markets-playfairs-england-and-france-revenue-chart",
-    "central-banks-policy-full-2026-11-27": "geometry-el-lissitzkys-proun-s-k-study",
+    "bond-credit-full-2026-12-02": "markets-playfairs-england-and-france-revenue-chart",
+    "bond-credit-full-2026-12-03": "geometry-kandinskys-composition-8",
+    "bond-credit-full-2026-12-04": "geometry-el-lissitzkys-proun-s-k-study",
+    "central-banks-policy-full-2026-11-27": "geometry-paul-klees-red-balloon",
     "central-banks-policy-full-2026-11-27-r2": "markets-playfairs-national-debt-of-england",
-    "central-banks-policy-full-2026-11-28": "geometry-paul-klees-red-balloon",
+    "central-banks-policy-full-2026-11-28": "markets-playfairs-england-and-france-revenue-chart",
     "central-banks-policy-full-2026-11-29": "markets-playfairs-national-debt-of-england",
-    "central-banks-policy-full-2026-11-30": "markets-playfairs-england-and-france-revenue-chart",
-    "central-banks-policy-full-2026-12-01": "geometry-kandinskys-composition-8",
-    "central-banks-policy-full-2026-12-02": "geometry-el-lissitzkys-proun-s-k-study",
-    "central-banks-policy-full-2026-12-03": "geometry-kandinskys-composition-8",
+    "central-banks-policy-full-2026-11-30": "geometry-kandinskys-composition-8",
+    "central-banks-policy-full-2026-12-01": "geometry-el-lissitzkys-proun-s-k-study",
+    "central-banks-policy-full-2026-12-02": "geometry-paul-klees-red-balloon",
+    "central-banks-policy-full-2026-12-03": "geometry-el-lissitzkys-proun-s-k-study",
+    "central-banks-policy-full-2026-12-04": "geometry-kandinskys-composition-8",
     "nvda-peer-group-02-custom-ai-silicon-2026-11-30": "computing-apollo-core-rope-memory",
-    "standalone-berkshire-buffett-succession-2026-12-02": "geometry-el-lissitzkys-first-kestner-portfolio",
+    "standalone-berkshire-buffett-succession-2026-12-02": "geometry-el-lissitzkys-proun-5a",
     "standalone-beta2-share-events-2026-11-15": "geometry-el-lissitzkys-proun-93",
     "standalone-beta2-share-events-2026-11-15-r2": "geometry-hilma-af-klints-old-age",
-    "standalone-beta2-share-events-2026-11-15-r3": "geometry-el-lissitzkys-first-kestner-portfolio",
+    "standalone-beta2-share-events-2026-11-15-r3": "geometry-el-lissitzkys-proun-5a",
     "standalone-beta2-share-events-2026-11-15-r4": "geometry-delaunays-first-disc",
-    "standalone-bonds-credit-30-day-2026-11-30": "geometry-paul-klees-red-balloon",
+    "standalone-bonds-credit-30-day-2026-11-30": "markets-playfairs-england-and-france-revenue-chart",
     "standalone-company-filings-2026-12-02": "computing-apollo-core-rope-memory",
-    "standalone-credit-stress-my-calls-2026-11-30": "geometry-el-lissitzkys-proun-s-k-study",
+    "standalone-credit-stress-my-calls-2026-11-30": "geometry-paul-klees-red-balloon",
     "standalone-daily-market-prices-and-updates-2026-12-02": "markets-andrewss-united-states-railroad-map",
-    "standalone-fred-sigma-breaches-2026-11-18": "markets-playfairs-england-and-france-revenue-chart",
-    "standalone-hdb-bond-prospectus-2026-12-01": "markets-playfairs-england-and-france-revenue-chart",
+    "standalone-fred-sigma-breaches-2026-11-18": "geometry-kandinskys-composition-8",
+    "standalone-hdb-bond-prospectus-2026-12-01": "geometry-kandinskys-composition-8",
     "standalone-hdb-bond-prospectus-2026-12-02": "markets-playfairs-national-debt-of-england",
-    "standalone-leveraged-etf-etn-recovery-gap-2026-11-24": "geometry-kandinskys-white-point",
+    "standalone-leveraged-etf-etn-recovery-gap-2026-11-24": "geometry-malevichs-monumental-suprematist-ornament",
     "standalone-nvda-accumulator-in-plain-english-2026-12-03": "computing-babbage-analytical-engine-model",
     "standalone-nvda-accumulator-in-plain-english-2026-12-03-r2": "computing-noyce-integrated-circuit-patent-diagram",
     "standalone-nvda-accumulator-in-plain-english-2026-12-03-r3": "computing-open-integrated-circuit-package",
@@ -401,32 +403,33 @@
     "standalone-ram-memory-shortage-2026-12-02": "computing-power-transistor-interior",
     "standalone-spx-floor-cap-v2-2026-12-03": "markets-playfairs-national-debt-of-england",
     "standalone-wang-fuk-court-fire-2026-12-02": "geometry-hilma-af-klints-old-age",
-    "standalone-watchlist-end-day-2026-11-20": "geometry-malevichs-monumental-suprematist-ornament",
-    "standalone-why-hold-usd-2026-12-03": "geometry-paul-klees-red-balloon",
-    "standalone-why-hold-usd-2026-12-03-r2": "geometry-el-lissitzkys-proun-s-k-study",
+    "standalone-watchlist-end-day-2026-11-20": "geometry-el-lissitzkys-first-kestner-portfolio",
+    "standalone-why-hold-usd-2026-12-03": "markets-playfairs-england-and-france-revenue-chart",
+    "standalone-why-hold-usd-2026-12-03-r2": "geometry-paul-klees-red-balloon",
     "us-earnings-full-2026-11-26": "geometry-malevichs-suprematist-composition",
-    "us-earnings-full-2026-11-27": "geometry-hilma-af-klints-youth",
-    "us-earnings-full-2026-11-28": "geometry-hilma-af-klints-the-ten-largest-no-6",
-    "us-earnings-full-2026-11-29": "geometry-four-unit-exhibition-wpa-poster",
+    "us-earnings-full-2026-11-27": "geometry-kandinskys-white-point",
+    "us-earnings-full-2026-11-28": "geometry-hilma-af-klints-youth",
+    "us-earnings-full-2026-11-29": "geometry-hilma-af-klints-the-ten-largest-no-6",
     "us-earnings-full-2026-11-30": "engineering-tesla-power-transmission-patent",
-    "us-earnings-full-2026-12-01": "geometry-el-lissitzkys-proun-5a",
+    "us-earnings-full-2026-12-01": "geometry-four-unit-exhibition-wpa-poster",
     "us-earnings-full-2026-12-02": "geometry-el-lissitzkys-proun-93",
-    "us-earnings-full-2026-12-03": "computing-semiconductor-lead-patent"
+    "us-earnings-full-2026-12-03": "computing-semiconductor-lead-patent",
+    "us-earnings-full-2026-12-04": "geometry-el-lissitzkys-first-kestner-portfolio"
   },
   "schema_version": 1,
   "topics": {
     "briefings": {
-      "2026-12-01": {
+      "2026-12-03": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
         "news": "trade"
       },
-      "2026-12-02": {
+      "2026-12-04": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
-        "news": "rates"
+        "news": "markets"
       }
     },
     "news": {
@@ -757,6 +760,7 @@
       "bond-credit-full-2026-12-01": "rates",
       "bond-credit-full-2026-12-02": "rates",
       "bond-credit-full-2026-12-03": "rates",
+      "bond-credit-full-2026-12-04": "rates",
       "central-banks-policy-full-2026-11-27": "rates",
       "central-banks-policy-full-2026-11-27-r2": "rates",
       "central-banks-policy-full-2026-11-28": "rates",
@@ -765,6 +769,7 @@
       "central-banks-policy-full-2026-12-01": "rates",
       "central-banks-policy-full-2026-12-02": "rates",
       "central-banks-policy-full-2026-12-03": "rates",
+      "central-banks-policy-full-2026-12-04": "rates",
       "nvda-peer-group-02-custom-ai-silicon-2026-11-30": "computing",
       "standalone-berkshire-buffett-succession-2026-12-02": "markets",
       "standalone-beta2-share-events-2026-11-15": "markets",
@@ -827,7 +832,8 @@
       "us-earnings-full-2026-11-30": "industry",
       "us-earnings-full-2026-12-01": "markets",
       "us-earnings-full-2026-12-02": "markets",
-      "us-earnings-full-2026-12-03": "computing"
+      "us-earnings-full-2026-12-03": "computing",
+      "us-earnings-full-2026-12-04": "markets"
     }
   }
 }
