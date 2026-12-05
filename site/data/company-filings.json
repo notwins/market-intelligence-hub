@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "checked": "2026-12-02",
+ "checked": "2026-12-05",
  "companies": [
   {
    "issuer": "06082",
@@ -55,6 +55,15 @@
       "accession": "",
       "filing_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/0423/2026042300394.pdf"
      }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Quarterly Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-30",
+      "accession": "",
+      "filing_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1030/2026103000544.pdf"
+     }
     ]
    }
   },
@@ -78,6 +87,15 @@
       "filing_date": "",
       "accession": "",
       "filing_url": "https://big5.icbc-ltd.com/en/page/1220435982957096960.html"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Quarterly Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-30",
+      "accession": "",
+      "filing_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1030/2026103001302_c.pdf"
      }
     ]
    }
@@ -103,6 +121,15 @@
       "accession": "",
       "filing_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0429/2026042900928.pdf"
      }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Quarterly Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-30",
+      "accession": "",
+      "filing_url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1030/2026103000736.pdf"
+     }
     ]
    }
   },
@@ -125,6 +152,15 @@
       "filing_date": "2026-04-17",
       "accession": "",
       "filing_url": "https://static.cninfo.com.cn/finalpage/2026-04-17/1225114733.PDF"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Quarterly Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-31",
+      "accession": "",
+      "filing_url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649896.PDF"
      }
     ]
    }
@@ -180,6 +216,15 @@
       "filing_date": "2026-04-09",
       "accession": "",
       "filing_url": "https://www.tencent.net.cn/investors/financial-reports/"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Financial Results",
+      "period_end": "2026-09-30",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://www.tencent.com/wp-content/uploads/2026/11/E700_3Qresults.pdf"
      }
     ]
    }
@@ -292,6 +337,15 @@
       "filing_date": "",
       "accession": "",
       "filing_url": "https://ccb.com/eng/attachDir/2026/04/2026042717182397306.pdf"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Quarterly Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-30",
+      "accession": "",
+      "filing_url": "https://www.hkexnews.hk/listedco/listconews/sehk/2026/1030/2026103000754.pdf"
      }
     ]
    }
@@ -1042,6 +1096,15 @@
       "accession": "",
       "filing_url": "https://investor.cict.com.sg/misc/ar2025/"
      }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Business Update",
+      "period_end": "2026-09-30",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://links.sgx.com/FileOpen/CICT_3Q%202026%20Business%20Updates.ashx?App=Announcement&FileID=909664"
+     }
     ]
    }
   },
@@ -1251,6 +1314,15 @@
       "filing_date": "",
       "accession": "",
       "filing_url": "https://www.dbs.com/annualreports/2025/downloads.html"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Trading Update",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-05",
+      "accession": "",
+      "filing_url": "https://www.dbs.com/newsroom/20261105_Financial_results"
      }
     ]
    }
@@ -1671,6 +1743,15 @@
       "accession": "",
       "filing_url": "https://annualreport.inditex.com/anrpxxvui/en/download-centre"
      }
+    ],
+    "Quarterly": [
+     {
+      "form": "Interim Nine Months Results",
+      "period_end": "2026-10-31",
+      "filing_date": "2026-12-02",
+      "accession": "",
+      "filing_url": "https://www.inditex.com/itxcomweb/cu/en/press/news-detail/dffef46d-36a5-47d7-8058-f505302d3088/interim-nine-months-2026-results"
+     }
     ]
    }
   },
@@ -1775,6 +1856,15 @@
       "filing_date": "",
       "accession": "",
       "filing_url": "https://www.keppel.com/investor-relations/"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Business Update",
+      "period_end": "2026-09-30",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://links.sgx.com/FileOpen/MREL_Keppel%20Ltd.%203Q%202026%20Business%20Update_Media%20Release.ashx?App=Announcement&FileID=909665"
      }
     ]
    }
@@ -1953,11 +2043,11 @@
    "filings": {
     "Quarterly": [
      {
-      "form": "Universal Registration Document",
-      "period_end": "2025-12-31",
-      "filing_date": "2026-04-01",
+      "form": "Nine-Month Revenue Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-12",
       "accession": "",
-      "filing_url": "https://urd.lvmh.com/en/2025"
+      "filing_url": "https://www.lvmh.com/en/publications/continued-growth-in-the-third-quarter-of-2026"
      }
     ]
    }
@@ -2205,6 +2295,15 @@
       "accession": "",
       "filing_url": "https://www.nestle.com/investors/annual-report"
      }
+    ],
+    "Quarterly": [
+     {
+      "form": "Nine-Month Sales Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-22",
+      "accession": "",
+      "filing_url": "https://www.nestle.com/media/pressreleases/allpressreleases/nine-month-sales-2026"
+     }
     ]
    }
   },
@@ -2320,11 +2419,11 @@
    "filings": {
     "Quarterly": [
      {
-      "form": "Universal Registration Document",
-      "period_end": "2025-12-31",
-      "filing_date": "",
+      "form": "Nine-Month Sales Report",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-22",
       "accession": "",
-      "filing_url": "https://www.loreal-finance.com/eng/2025-universal-registration-document/en/"
+      "filing_url": "https://www.loreal-finance.com/eng/press-release/sales-30-september-2026"
      }
     ]
    }
@@ -2611,10 +2710,10 @@
     "Annual": [
      {
       "form": "40-F",
-      "period_end": "2025-10-31",
-      "filing_date": "2025-12-03",
-      "accession": "0001193125-25-305927",
-      "filing_url": "https://www.sec.gov/Archives/edgar/data/1000275/000119312525305927/0001193125-25-305927-index.htm"
+      "period_end": "2026-10-31",
+      "filing_date": "2026-12-03",
+      "accession": "0001193125-26-485878",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/1000275/000119312526485878/0001193125-26-485878-index.htm"
      }
     ],
     "13F": [
@@ -2758,6 +2857,15 @@
       "accession": "",
       "filing_url": "https://www.singaporeair.com/en_UK/au/about-us/information-for-investors/annual-report/"
      }
+    ],
+    "Quarterly": [
+     {
+      "form": "Half-Year Financial Results",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-11",
+      "accession": "",
+      "filing_url": "https://www.singaporeair.com/en_UK/sg/about-us/information-for-investors/financial-results-and-briefings/"
+     }
     ]
    }
   },
@@ -2776,10 +2884,10 @@
     "Annual": [
      {
       "form": "Annual Report",
-      "period_end": "2025-09-30",
+      "period_end": "2026-09-30",
       "filing_date": "",
       "accession": "",
-      "filing_url": "https://www.siemens.com/en-gb/company/investor-relations/annual-reports/"
+      "filing_url": "https://www.siemens.com/en-gb/company/investor-relations/financial-results/"
      }
     ]
    }
@@ -2980,6 +3088,15 @@
       "accession": "",
       "filing_url": "https://www.singtel.com/about-us/investor-relations/annual-report-fy2026"
      }
+    ],
+    "Quarterly": [
+     {
+      "form": "Half-Year Condensed Financial Statements",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-13",
+      "accession": "",
+      "filing_url": "https://links.sgx.com/1.0.0/corporate-announcements/1D8EOJF2E7S58W81/"
+     }
     ]
    }
   },
@@ -3021,10 +3138,10 @@
     "Annual": [
      {
       "form": "40-F",
-      "period_end": "2025-10-31",
-      "filing_date": "2025-12-04",
-      "accession": "0001562762-25-000289",
-      "filing_url": "https://www.sec.gov/Archives/edgar/data/947263/000156276225000289/0001562762-25-000289-index.htm"
+      "period_end": "2026-10-31",
+      "filing_date": "2026-12-03",
+      "accession": "0000947263-26-000100",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/947263/000094726326000100/0000947263-26-000100-index.htm"
      }
     ],
     "13F": [
@@ -3250,6 +3367,15 @@
       "accession": "",
       "filing_url": "https://links.sgx.com/1.0.0/corporate-announcements/CJ5LTSEV6VGWLF37/"
      }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Performance Highlights",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-11-04",
+      "accession": "",
+      "filing_url": "https://www.uobgroup.com/investor-relations/financial/"
+     }
     ]
    }
   },
@@ -3387,6 +3513,15 @@
       "accession": "",
       "filing_url": "https://www.wilmar-international.com/annualreport2025/"
      }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Executive Financial Summary",
+      "period_end": "2026-09-30",
+      "filing_date": "2026-10-28",
+      "accession": "",
+      "filing_url": "https://links.sgx.com/FileOpen/WIL%203Q2026%20Executive%20Financial%20Summary_28.10.2026.ashx?App=Announcement&FileID=909522"
+     }
     ]
    }
   },
@@ -3482,6 +3617,15 @@
       "filing_date": "",
       "accession": "",
       "filing_url": "https://links.sgx.com/FileOpen/YZJ%20Shipbuilding%20-%20Annual%20Report%20FY2025.ashx?App=Announcement&FileID=882837"
+     }
+    ],
+    "Quarterly": [
+     {
+      "form": "Q3 Results Presentation",
+      "period_end": "2026-09-30",
+      "filing_date": "",
+      "accession": "",
+      "filing_url": "https://links.sgx.com/1.0.0/corporate-announcements/VTTR51O599IGTU1H/"
      }
     ]
    }
