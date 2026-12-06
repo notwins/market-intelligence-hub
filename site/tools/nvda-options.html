@@ -90,6 +90,8 @@ select {padding-right:26px}
 .accumulator-panel input {max-width:180px}
 .accumulator-panel .put-roll-inputs {grid-template-columns:repeat(auto-fit,minmax(155px,1fr));max-width:640px}
 .accumulator-panel .strategy-inputs {grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));max-width:none}
+.roll-cap {display:flex;gap:7px;align-items:baseline;margin:9px 0;font-size:.88rem;font-weight:650;color:var(--slate)}
+.roll-cap input {flex:none;margin:0;accent-color:var(--violet)}
 .report-head {flex-wrap:wrap}
 .saved-panel {margin-top:14px}
 .saved-panel .section-head,.saved-toolbar,.saved-setups li {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 14px}
@@ -105,6 +107,12 @@ select {padding-right:26px}
 .saved-panel [disabled] {cursor:default;opacity:.55}
 #settings-status:empty {display:none}
 .path-panel>.section-head {align-items:flex-start;flex-wrap:wrap}
+.path-tools {display:flex;gap:9px 15px;align-items:end;justify-content:space-between;flex-wrap:wrap;padding:11px;margin-bottom:11px;border:1px solid #ded6f6;border-radius:11px;background:#faf8ff}
+.path-tools .path-inputs {display:flex;align-items:end;flex-wrap:wrap;margin:0;gap:8px}
+.path-inputs label {flex:1 1 138px}
+.path-inputs input {max-width:190px;font-variant-numeric:tabular-nums}
+.path-tools button {min-height:42px}
+.path-tools>.sub {width:100%;margin:0}
 .axis-key {font-size:.8rem;color:var(--slate);white-space:nowrap}
 .price-chart {padding:9px 9px 7px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(180deg,#f8fafc,#fff 30%)}
 #chart {display:block;width:100%;height:clamp(270px,36vw,410px);touch-action:pan-y;cursor:crosshair}
@@ -136,6 +144,16 @@ figcaption {margin:3px 4px 2px;font-size:.83rem}
 .path-prices-table th:first-child {position:sticky;left:0;text-align:left;background:#f4f7fa;color:var(--path-color,var(--slate))}
 .path-prices-table tr.active-path th {background:var(--path-tint)}
 .path-prices-table tr.active-path td {background:#f8fafc}
+.path-stats {margin-top:14px;padding-top:11px;border-top:1px solid var(--line)}
+.path-stats h3 {font-size:1.03rem}
+.daily-move-controls {display:flex;justify-content:space-between;align-items:end;gap:8px;flex-wrap:wrap;margin-top:7px}
+.daily-move-controls label {display:grid;gap:3px;min-width:118px;font-size:.8rem;font-weight:700;color:var(--slate)}
+.daily-move-scroll {max-height:310px}
+.daily-move-scroll thead th {position:sticky;top:0;z-index:1}
+.daily-move-scroll thead th:first-child {z-index:2}
+.daily-move-scroll .daily-ko th,.daily-move-scroll .daily-ko td {background:#f5f0ff}
+.daily-move-scroll .daily-ko td:last-child {color:#5b21b6;font-weight:750;text-align:left}
+.daily-move-scroll td:last-child,.daily-move-scroll th:last-child {text-align:left}
 .winner {background:linear-gradient(155deg,#fff 5%,var(--violet-light));border-color:#cfc2ea;display:flex;flex-direction:column;justify-content:center}
 .winner h2 {font-size:.92rem;letter-spacing:0;color:var(--slate)}
 .winner-name {display:block;color:var(--violet);font-size:clamp(1.4rem,3vw,2.12rem);letter-spacing:-.05em;line-height:1.11;margin-top:9px;overflow-wrap:anywhere}
@@ -180,6 +198,7 @@ summary {font-weight:750;color:var(--slate)}
 .ledger-switch {display:flex;flex-wrap:wrap;gap:7px}
 .ledger-switch button[aria-pressed=true] {background:var(--violet-light);color:var(--violet);border-color:#a78bfa}
 .ledger-data {width:100%;border:1px solid var(--line);border-radius:9px;border-spacing:0;font-size:.84rem;font-variant-numeric:tabular-nums}
+.ledger-data .acc-ko-event {background:#f5f0ff}
 .ledger-data th,.ledger-data td {padding:9px 10px;border-bottom:1px solid #e6eaf0;text-align:left;vertical-align:top}
 .ledger-data thead th {color:var(--slate);background:#edf2f8;white-space:nowrap}
 .ledger-data thead th:first-child {border-top-left-radius:8px}
@@ -298,7 +317,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    <article class="rule option"><h3>Plain put ladders · 90% or 95%</h3><p>Open 12 monthly cash-secured puts. Keep released cash and assigned shares.</p></article>
    <article class="rule option"><h3>Complex put 1 · Fixed roll</h3><p>Start with the 90% ladder. If an expiry is unassigned and spot is below US$180, roll that sleeve for 1 month at 90% of current spot.</p></article>
    <article class="rule option"><h3>Complex put 2 · Custom roll</h3><p>Start with the 90% ladder. Each unassigned expiry uses the selected rollover tenor, strike and spot ceiling. The last expiry is M12.</p></article>
-   <article class="rule acc-strategy"><h3>Accumulators · 110% or 120% KO</h3><p>Plain stops after the first ticket. Rollover variants reuse available cash after KO, subject to the selected price ceiling.</p></article>
+   <article class="rule acc-strategy"><h3>Accumulators · 110% or 120% KO</h3><p>Daily closes test KO. Rolling variants settle any guaranteed delivery balance and start a new ticket at the same close by default. Plain uses one ticket.</p></article>
    <article class="rule acc-strategy"><h3>Accumulator Complex 1</h3><p>Add one selected decumulator to the rollover accumulator when holdings reach US$160,000 and spot clears the configured trigger.</p></article>
    <article class="rule dec-strategy"><h3>Decumulators · Strike / KO · GM / tenor</h3><p>110% / 90% · 3 / 12M<br>105% / 90% · 3 / 9M<br>110% / 90% · 1 / 9M</p></article>
    <article class="rule cash"><h3>Free cash · 4% p.a.</h3><p>Available cash earns the assumed SOFR carry. Reserved put collateral and funded principal are excluded.</p></article>
@@ -382,9 +401,10 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    <label>120% KO · guaranteed months<input id="acc-gm-120" type="number" min="0" max="12" step="1" value="3"></label>
    <label>Entry strike (% of entry spot)<input id="acc-strike" type="number" min="1" max="300" step="1" value="90"></label>
    <label>Roll strike (% of new spot)<input id="acc-roll-strike" type="number" min="1" max="300" step="1" value="90"></label>
-   <label>Roll if NVDA is below (US$)<input id="acc-roll-below" type="number" min="1" max="20000" step="1" value="180"></label>
+   <label>Optional ceiling (US$)<input id="acc-roll-below" type="number" min="1" max="20000" step="1" value="180" disabled></label>
   </div>
-  <p class="sub">After KO, allocated and available cash are reconciled before sizing a fresh ticket. Plain variants keep their shares and released cash.</p>
+  <label class="roll-cap"><input type="checkbox" id="acc-use-roll-cap"> Require NVDA to be below the ceiling before opening a replacement ticket</label>
+  <p class="sub">An early KO brings the ticket up to 2/12 of its shares for 110% KO or 3/12 for 120% KO at the default guarantee settings. A rolling variant then opens at the same close if enough cash is available and the optional ceiling is met.</p>
  </section>
 
  <section class="panel accumulator-panel" aria-labelledby="acc-complex-title">
@@ -409,8 +429,20 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 
  <section class="panel path-panel" aria-labelledby="all-paths-title">
   <div class="section-head">
-   <div><h2 id="all-paths-title">Monthly NVDA price paths</h2><p class="sub">Select a path, then drag a monthly point or edit its price below. The strategy results update as you edit.</p></div>
+   <div><h2 id="all-paths-title">Daily NVDA price paths</h2><p class="sub">Choose a path and edit its monthly closes. The simulated daily closes drive daily knock-outs and strategy outcomes.</p></div>
    <span class="axis-key">US$50 major · US$10 minor</span>
+  </div>
+  <div class="path-tools">
+   <div class="inputs path-inputs">
+    <label>Annualized path volatility (%)<input id="path-vol" type="number" min="0" max="200" step="1" value="50"></label>
+    <label>Simulation seed<input id="path-seed" type="number" min="1" max="4294967295" step="1" value="42"></label>
+    <button type="button" class="outline" id="new-path-seed">New draw</button>
+   </div>
+   <div class="ledger-switch" role="group" aria-label="Price chart resolution">
+    <button type="button" class="outline" id="chart-daily" aria-pressed="true">Daily moves</button>
+    <button type="button" class="outline" id="chart-monthly" aria-pressed="false">Monthly closes</button>
+   </div>
+   <p class="sub">Path volatility changes the moves between monthly closes. Reuse the same seed and inputs to reproduce a path. Option and mark IV is separate.</p>
   </div>
   <figure class="price-chart">
    <canvas id="chart" role="img" aria-label="Eight simulated NVDA price paths" aria-describedby="path-note"></canvas>
@@ -428,6 +460,29 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   </div>
   <div class="path-key-title" id="path-observation">Prices at the selected month</div>
   <div class="path-key" id="path-key" role="group" aria-label="Choose the price path that drives the strategy results"></div>
+  <section class="path-stats" aria-labelledby="daily-stats-title">
+   <h3 id="daily-stats-title">Simulated daily volatility and moves</h3>
+   <p class="sub" id="daily-stats-note">Realized volatility is the sample standard deviation of simulated daily log returns, annualized over 252 trading days. Zero-price transitions are excluded from log returns.</p>
+   <div class="path-prices-scroll" tabindex="0" role="region" aria-label="Scrollable volatility and movement statistics by path">
+    <table class="path-prices-table" aria-describedby="daily-stats-note">
+     <thead><tr><th scope="col">Path</th><th scope="col">Realized vol.</th><th scope="col">Low</th><th scope="col">High</th><th scope="col">Best day</th><th scope="col">Worst day</th><th scope="col">Log returns</th></tr></thead>
+     <tbody id="daily-stats-rows"></tbody>
+    </table>
+   </div>
+  </section>
+  <details class="path-prices" id="daily-moves" open>
+   <summary>Daily closes and moves</summary>
+   <div class="daily-move-controls">
+    <p class="sub" id="daily-move-note"></p>
+    <label>View<select id="daily-move-month" aria-controls="daily-move-rows"></select></label>
+   </div>
+   <div class="path-prices-scroll daily-move-scroll" tabindex="0" role="region" aria-label="Scrollable daily closes, returns and knock-outs">
+    <table class="path-prices-table" aria-describedby="daily-move-note">
+     <thead><tr><th scope="col">Trading day</th><th scope="col">NVDA close</th><th scope="col">Move (US$)</th><th scope="col">Move (%)</th><th scope="col">Accumulator KO</th></tr></thead>
+     <tbody id="daily-move-rows"></tbody>
+    </table>
+   </div>
+  </details>
   <details class="path-prices">
    <summary>Exact monthly prices for all paths</summary>
    <div class="path-prices-scroll" tabindex="0" role="region" aria-label="Scrollable table of NVDA monthly prices">
@@ -483,16 +538,16 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    <div class="inputs">
     <label>Entry spot (US$)<input id="spot" type="number" min="1" max="10000" step="1" value="150"></label>
     <label>Starting capital (US$)<input id="capital" type="number" min="100" max="1000000000" step="1" value="300000"></label>
-    <label>Model volatility (%)<input id="vol" type="number" min="5" max="200" step=".5" value="50"></label>
+    <label>Option and mark IV (%)<input id="vol" type="number" min="5" max="200" step=".5" value="50"></label>
     <label class="check"><input type="checkbox" id="roll" checked> Enable cash rollover for rolling accumulators after KO</label>
    </div>
    <p><strong>Wealth includes outstanding commitments.</strong> Ending wealth is free cash plus reserved cash or funded principal, shares at the ending price, and the signed model value of open positions. That mark deducts funded principal already counted. Open positions after the comparison date, including rolled tickets, are marked rather than assumed to settle.</p>
    <p><strong>Calls use four-month tenors.</strong> Plain writes only at entry. Fresh entry and eligible rebuy purchases use available cash to buy whole 100-share lots and open a call immediately. Otherwise the rewrite requires spot strictly above the share purchase cost, before premiums. Settlement is at expiry. A close exactly at strike expires unassigned. At month 12 the model settles positions due that day and ends new call writes. Listed American-style options can be assigned earlier. <a href="https://www.theocc.com/clearance-and-settlement/clearing/equity-options-product-specifications">OCC equity option specifications</a></p>
    <p><strong>Available cash compounds at an assumed 4% annual rate.</strong> Accrual uses 252 model trading days and includes cash waiting for a new trade. The 2% and 5% reference rows use simple prorated interest. The 4% rate is a fixed simulation input. <a href="https://www.newyorkfed.org/markets/reference-rates/sofr">New York Fed SOFR reference</a></p>
-   <p><strong>Rolling accumulators use the selected strict price ceiling after KO.</strong> The model retains prior shares and rolls all available cash, including carry, at the first eligible close before month 12. Each new ticket uses the selected rollover strike percentage of its opening spot. Open rolls can extend beyond the comparison date.</p>
+   <p><strong>Rolling accumulators open at the same close as KO by default.</strong> The model keeps prior shares, settles the delivery balance and uses released and available cash for one new ticket at the current spot. If an optional ceiling is enabled, a close at or above it delays the roll. Each ticket uses its own strike and KO. Open tickets can extend beyond the comparison date.</p>
    <p><strong>Structures use 21 trading days per month.</strong> Accumulator KO settlement recognizes the greater of guaranteed or accrued pro-rata shares, less shares already delivered. Unused funded principal releases on KO. A decumulator KO sells only the outstanding guaranteed shares and retains prior sale proceeds. The standalone decumulator checks for a later daily close above the original entry spot. Complex 1 checks the holdings and spot gates again after any overlay ends. New tickets use the reopening spot and are opened before M12. Actual dealer terms determine KO, guarantees and cash release timing.</p>
    <p><strong>Put ladders use separate one-twelfth cash sleeves.</strong> Expiries are settled before fresh puts are opened. Rolls are capped at the previous contract count and the sleeve cash limit. Assigned shares are held. At M12 the model settles any remaining puts.</p>
-   <p><strong>The chart shows whole-dollar monthly closes.</strong> Intermediate edits apply to the selected path. Entry and the ending close are shared across all paths. The daily model interpolates between monthly closes and carries over the preset’s intramonth moves, including a day-one gap where specified. Settlement uses unrounded contract terms. The put ladders open against independent one-twelfth sleeves and expire one per month. Illustrative pricing uses a 4% risk-free rate, Black–Scholes calls, American binomial puts and barrier-aware binomial marks for structures. Dividends, fees, taxes, financing and bid–ask spreads are excluded.</p>
+   <p><strong>Monthly closes anchor the simulated daily paths.</strong> Intermediate edits apply to the selected path. Entry and the ending close are shared across all paths. A seeded model adds daily fluctuations between the anchors and keeps the preset’s intramonth pattern. The simulation uses unrounded closes for KO and settlement. Illustrative pricing uses a 4% risk-free rate, Black–Scholes calls, American binomial puts and barrier-aware binomial marks for structures. Dividends, fees, taxes, financing and bid–ask spreads are excluded.</p>
   </details>
  </section>
  <footer>Model basis · NVDA Dashboard 2 strategy rules · 6 Dec 2026 SGT<br>Colour &amp; Tagging Standard V1.2 Merged</footer>
@@ -526,8 +581,8 @@ const specs=[
 ];
 const defaults=()=>({
  capital:300000,spot:150,iv:50,markIV:50,renewalIV:ROLLOVER_IV,rate:4,cashRate:4,collRate:0,callTerm:4,lots:'listed',
- lag:0,minTicket:0,rollEnabled:true,monitor:'daily',
- accStrike:90,accRollStrike:90,accGM110:2,accGM120:3,accTerm:12,accKO120:120,accKO110:110,accRollBelow:180,
+ lag:0,minTicket:0,rollEnabled:true,monitor:'daily',pathVol:50,pathSeed:42,
+ accStrike:90,accRollStrike:90,accGM110:2,accGM120:3,accTerm:12,accKO120:120,accKO110:110,accRollBelow:180,accUseRollCap:false,
  callRebuyAt:150,callFastBelow:180,decOverlayAbove:160,decOverlayPreset:'dec110',
  putRollTerm:2,putRollStrike:90,putRollBelow:180,
  call110:110,call115:115,call120:120,put90:90,put95:95,bids:{}
@@ -566,7 +621,35 @@ function sliderPath(start,end,months,shape){
  }
  return path;
 }
-function monthlyPath(start,end,months,shape,edits={}){
+function normalGenerator(seed,shape){
+ // A separate reproducible stream for each path shape.
+ let state=seed>>>0;
+ for(const c of shape)state=Math.imul(state^c.charCodeAt(0),16777619)>>>0;
+ function uniform(){
+  state=(state+0x6D2B79F5)>>>0;
+  let t=Math.imul(state^(state>>>15),state|1);
+  t^=t+Math.imul(t^(t>>>7),t|61);
+  return ((t^(t>>>14))>>>0)/4294967296;
+ }
+ return ()=>Math.sqrt(-2*Math.log(1-uniform()))*Math.cos(2*Math.PI*uniform());
+}
+function bridgeDailyPrices(path,anchors,volatility,seed,shape){
+ const normal=normalGenerator(seed,shape),walk=[0];
+ const scale=volatility/(100*Math.sqrt(Y));
+ for(let day=1;day<path.length;day++)walk.push(walk[day-1]+normal());
+ // Detrend the Gaussian walk between fixed observation points, then add its
+ // log shocks to the deterministic shape. Every supplied close stays exact.
+ for(let i=1;i<anchors.length;i++){
+  const first=anchors[i-1],last=anchors[i];
+  const span=last-first,change=walk[last]-walk[first];
+  for(let d=first+1;d<last;d++){
+   const bridge=walk[d]-walk[first]-change*(d-first)/span;
+   path[d]*=Math.exp(scale*bridge);
+  }
+ }
+ return path;
+}
+function monthlyPath(start,end,months,shape,edits={},volatility=0,seed=42){
  const baseline=sliderPath(start,end,months,shape);
  const closes=Array.from({length:months+1},(_,month)=>{
   if(month===0)return start;
@@ -583,7 +666,32 @@ function monthlyPath(start,end,months,shape,edits={}){
   }
   path.push(closes[month]);
  }
- return path;
+ if(!Number.isFinite(volatility)||volatility<=0)return path;
+ const anchors=new Set(pathAnchors(start,end,months,shape).map(([d])=>d));
+ for(let month=1;month<months;month++)anchors.add(month*D);
+ return bridgeDailyPrices(path,[...anchors].sort((a,b)=>a-b),volatility,seed,shape);
+}
+function dailyMove(path,day){
+ if(day<=0||day>=path.length)return {change:null,percent:null};
+ const prior=path[day-1],current=path[day];
+ return {change:current-prior,percent:prior>0?(current/prior-1)*100:null};
+}
+function dailyMoveStats(path){
+ let up=null,down=null,count=0,mean=0,sumSquares=0;
+ for(let day=1;day<path.length;day++){
+  const {percent}=dailyMove(path,day);
+  if(percent===null)continue;
+  up=up===null?percent:Math.max(up,percent);
+  down=down===null?percent:Math.min(down,percent);
+  if(path[day]===0)continue; // A log return requires two positive prices.
+  const logReturn=Math.log(path[day]/path[day-1]);
+  const delta=logReturn-mean;
+  count++;
+  mean+=delta/count;
+  sumSquares+=delta*(logReturn-mean);
+ }
+ const realizedVol=count>1?100*Math.sqrt(Math.max(0,sumSquares)*Y/(count-1)):null;
+ return {realizedVol,up,down,low:path.length?Math.min(...path):null,high:path.length?Math.max(...path):null,count};
 }
 function cdf(x){
  const t=1/(1+.2316419*Math.abs(x)),pdf=.3989422804014327*Math.exp(-x*x/2);
@@ -703,6 +811,7 @@ function run(spec,path,p,includeMonthly=false){
    return false;
   }
   const term=p.accTerm,gm=p['accGM'+n],k=path[d]*(again?p.accRollStrike:p.accStrike)/100;
+  if(!(k>0))return false;
   const q=Math.floor((budget+EPS)/(term*k));
   if(!q){
    if(!again)say(d,'Budget buys fewer than one share per monthly fixing. Cash held.');
@@ -711,7 +820,7 @@ function run(spec,path,p,includeMonthly=false){
   const locked=q*term*k;free-=locked;reserve=locked;
   ticket={acc:true,q,term,k,gm,bar:path[d]*p['accKO'+n]/100,start:d,paid:0,markIV:again?rollIV:p.markIV};
   if(again)rolls++;
-  const openingSpot=amt(path[d])+(again&&Math.round(path[d])===p.accRollBelow?' (unrounded close below '+amt(p.accRollBelow)+')':'');
+  const openingSpot=amt(path[d])+(again&&p.accUseRollCap&&Math.round(path[d])===p.accRollBelow?' (unrounded close below '+amt(p.accRollBelow)+')':'');
   say(d,(again?'Roll':'Open')+' '+amt(budget)+' budget at '+openingSpot+'. Buy '+units(q)+' shares/month at '+amt(k)+'; KO '+amt(ticket.bar)+'. Guaranteed months: '+gm+'. Funded '+amt(locked)+(again?' · '+rollIV+'% mark IV':'')+'.');
   return true;
  }
@@ -752,7 +861,7 @@ function run(spec,path,p,includeMonthly=false){
   buy(q,spot);free-=q*spot;
   say(d,'M'+m+' DCA · Buy '+units(q)+' shares at '+amt(spot)+' from the '+amt(putSleeve)+' monthly budget.');
  }
- function belowRollThreshold(s){return s>0&&s<p.accRollBelow-EPS;}
+ function eligibleAccSpot(s){return s>0&&(!p.accUseRollCap||s<p.accRollBelow-EPS);}
  function openOption(d,typ,k,T,q,key,sleeve=null){
   if(q<=0)return;
   const quote=p.bids[key],has=quote!==undefined&&quote!==null&&d===0;
@@ -866,19 +975,22 @@ function run(spec,path,p,includeMonthly=false){
     const closed=hit||age===t.term*D;
     if(closed)ticket=null;
     if(hit&&firstKO===null)firstKO=d;
-    if(q||hit)say(d,(hit?'KO · ':'')+'Buy '+units(q)+' shares at '+amt(t.k)+'. Cumulative on this ticket '+units(total)+'.');
+    const guarantee=hit?' The '+t.gm+'/'+t.term+' guarantee covers '+units(t.gm*t.q)+' shares in total, including prior deliveries.':'';
+    if(q||hit)say(d,(hit?'KO · ':'')+'Buy '+units(q)+' shares at '+amt(t.k)+'. Cumulative on this ticket '+units(total)+'.'+guarantee);
     if(closed){
       const refund=Math.max(0,reserve);free+=refund;reserve=0;
       if(hit&&!spec.plain&&p.rollEnabled&&d<Y&&free>EPS){
-       pending={d:d+p.lag,below:p.accRollBelow,shortOfFunding:false};
-       const when=belowRollThreshold(path[d])&&p.lag===0?'Check rollover at this close.':'Hold free cash and check daily for a close below '+amt(p.accRollBelow)+'.';
+       pending={d:d+p.lag,below:p.accUseRollCap?p.accRollBelow:null,shortOfFunding:false};
+       const when=eligibleAccSpot(path[d])&&p.lag===0?'Check same-day rollover using this close.':
+        p.accUseRollCap?'Hold free cash and check daily for a close below '+amt(p.accRollBelow)+'.':'Check rollover at the next eligible close.';
        say(d,'Funded principal released '+amt(refund)+'. Available cash '+amt(free)+'. '+when+' Prior shares retained.');
       }else if(refund>EPS)say(d,'Funded principal released '+amt(refund)+'. Cash remains in the sleeve.');
     }
    }
   }
   const decClosed=settleDec(d);
-  if(pending&&d<Y&&d>=pending.d&&belowRollThreshold(path[d])){
+  // Process settlement before rebooking. The opening close cannot also knock out the new ticket.
+  if(pending&&d<Y&&d>=pending.d&&eligibleAccSpot(path[d])){
    if(startAcc(d,free,true))pending=null;
    else if(!pending.shortOfFunding){
     pending.shortOfFunding=true;
@@ -930,6 +1042,7 @@ const field=(id,fallback)=>{
 };
 const priceInput=$('price'),slider=$('price-slider'),curvePrice=$('curve-price'),curveMonth=$('curve-month');
 const putRollFields={putRollTerm:'put-roll-term',putRollStrike:'put-roll-strike',putRollBelow:'put-roll-below'};
+const dailyPathFields={pathVol:'path-vol',pathSeed:'path-seed'};
 const strategyFields={
  accStrike:'acc-strike',accRollStrike:'acc-roll-strike',accRollBelow:'acc-roll-below',
  call110:'call-strike-110',call115:'call-strike-115',call120:'call-strike-120',
@@ -948,8 +1061,8 @@ const pathStyles={
 const pathKeys=Object.keys(pathShapes),chart=$('chart'),keyButtons={};
 const curveEdits=Object.fromEntries(pathKeys.map(key=>[key,{}]));
 const chartGutter={left:53,right:15};
-let price=180,focusStrategy=null,results=[],activePath=[],chartPaths={},observedMonth=null,state=null,cash=null,scheduled=false;
-let selectedMonth=1,chartScale=null,drag=null,ledgerMode='monthly';
+let price=180,focusStrategy=null,results=[],activePath=[],chartPaths={},observedDay=null,state=null,cash=null,scheduled=false;
+let selectedMonth=1,chartScale=null,drag=null,ledgerMode='monthly',chartView='daily';
 for(let m=1;m<=MONTHS;m++)$('horizon').add(new Option('Month '+m,m,false,m===MONTHS));
 for(const [key,{label}] of Object.entries(pathShapes)){
  $('shape').add(new Option(label,key));
@@ -1024,16 +1137,20 @@ function drawChart(){
  chart.width=Math.round(width*ratio);chart.height=Math.round(height*ratio);
  const ctx=chart.getContext('2d');
  ctx.scale(ratio,ratio);
+ const daily=chartView==='daily';
  const monthly=Object.fromEntries(pathKeys.map(key=>[key,Array.from({length:months+1},(_,m)=>chartPaths[key][m*D])]));
- const prices=Object.values(monthly).flat(),low=Math.min(...prices),high=Math.max(...prices);
+ const seriesByPath=daily?chartPaths:monthly;
+ const prices=Object.values(seriesByPath).flat(),low=Math.min(...prices),high=Math.max(...prices);
  const pad=Math.max(10,(high-low)*.075);
  const min=drag?.min??Math.max(0,Math.floor((low-pad)/10)*10);
  const max=drag?.max??Math.ceil((high+pad)/10)*10;
  const left=chartGutter.left+(max>=10000?10:0),right=width-chartGutter.right,top=26,bottom=height-48;
  const x=m=>left+(right-left)*m/months;
  const y=value=>bottom-(value-min)/(max-min)*(bottom-top);
- const inspect=observedMonth??selectedMonth;
+ const selectedDay=selectedMonth*D,inspect=observedDay??selectedDay;
  chartScale={min,max,left,right,top,bottom};
+ chart.setAttribute('aria-label','Eight simulated NVDA paths at '+(daily?'daily closes':'monthly closes')+
+  ', from '+usd(state.p.spot)+' to '+usd(price)+' by month '+months+'. Selected path: '+pathShapes[shape].label+'.');
  ctx.lineWidth=1;ctx.font='12px system-ui';
  ctx.fillStyle='#475569';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('USD per share',left,4);
  ctx.save();
@@ -1062,30 +1179,45 @@ function drawChart(){
  ctx.textBaseline='top';ctx.textAlign='center';
  for(let m=0;m<=months;m++)ctx.fillText((width<470?'':'M')+m,x(m),bottom+9);
  ctx.fillText('Month', (left+right)/2, bottom+28);
- if(inspect!==selectedMonth){
+ if(inspect!==selectedDay){
   ctx.strokeStyle='#7b8796';ctx.setLineDash([3,4]);
-  ctx.beginPath();ctx.moveTo(x(inspect),top);ctx.lineTo(x(inspect),bottom);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x(inspect/D),top);ctx.lineTo(x(inspect/D),bottom);ctx.stroke();
  }
  ctx.save();ctx.beginPath();ctx.rect(left-5,top-5,right-left+10,bottom-top+10);ctx.clip();
  for(const key of pathKeys.filter(key=>key!==shape).concat(shape)){
-  const active=key===shape,{color,dash}=pathStyles[key],series=monthly[key];
-  ctx.strokeStyle=color;ctx.lineWidth=active?3:1.5;ctx.setLineDash(dash);
+  const active=key===shape,{color,dash}=pathStyles[key],series=seriesByPath[key];
+  ctx.globalAlpha=daily && !active ? .64 : 1;
+  ctx.strokeStyle=color;ctx.lineWidth=active?2.7:1.3;ctx.setLineDash(dash);
   ctx.beginPath();
-  series.forEach((level,m)=>m?ctx.lineTo(x(m),y(level)):ctx.moveTo(x(m),y(level)));
+  series.forEach((level,i)=>{
+   const position=daily?i/D:i;
+   if(i)ctx.lineTo(x(position),y(level));
+   else ctx.moveTo(x(position),y(level));
+  });
   ctx.stroke();
+  ctx.globalAlpha=1;
   ctx.setLineDash([]);
   if(active){
-   series.forEach((level,m)=>{
+   monthly[key].forEach((level,m)=>{
     const chosen=m===selectedMonth;
     ctx.beginPath();ctx.arc(x(m),y(level),chosen?5:3.2,0,2*Math.PI);
     ctx.fillStyle=chosen?color:'#fff';ctx.fill();ctx.lineWidth=1.6;ctx.stroke();
    });
   }
-  ctx.beginPath();ctx.arc(x(inspect),y(series[inspect]),active?3.5:2.5,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
-  keyButtons[key].value.textContent=usd(series[inspect]);
+  const value=chartPaths[key][inspect];
+  ctx.beginPath();ctx.arc(x(inspect/D),y(value),active?3.5:2.5,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
+  keyButtons[key].value.textContent=usd(value);
+ }
+ if(daily){
+  for(const {d,s} of accumulatorObservations().events){
+   const dx=x(d/D),dy=y(s);
+   ctx.beginPath();ctx.moveTo(dx,dy-5.5);ctx.lineTo(dx+5.5,dy);ctx.lineTo(dx,dy+5.5);ctx.lineTo(dx-5.5,dy);ctx.closePath();
+   ctx.fillStyle='#5b21b6';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  }
  }
  ctx.restore();
- $('path-observation').textContent=(inspect===0?'Entry':'Month '+inspect+' close')+' · USD per share';
+ $('path-observation').textContent=(inspect===0?'Entry':inspect%D===0?'Month '+inspect/D+' close':
+  'Trading day '+inspect+' · M'+Math.ceil(inspect/D))+' · USD per share';
 }
 function renderCurveEditor(){
  const {months,shape}=state;
@@ -1115,6 +1247,57 @@ function renderPathPrices(){
   const values=Array.from({length:months+1},(_,m)=>'<td>'+usd(chartPaths[key][m*D])+'</td>');
   return '<tr'+(key===shape?' class="active-path"':'')+'>'+header+values.join('')+'</tr>';
  }).join('');
+}
+const statRound=value=>Number.isFinite(value)?precise.format(value)+'%':'—';
+const moveRound=value=>Number.isFinite(value)?pct(value):'—';
+function dailyStatsCells(key){
+ const {realizedVol,up,down,low,high,count}=dailyMoveStats(chartPaths[key]);
+ return [statRound(realizedVol),usd(low),usd(high),moveRound(up),moveRound(down),amount.format(count)];
+}
+function renderDailyStats(){
+ $('daily-stats-rows').innerHTML=pathKeys.map(key=>{
+  const style=pathStyles[key];
+  const header='<th scope="row" style="--path-color:'+style.color+';--path-tint:'+style.tint+'">'+pathShapes[key].label+'</th>';
+  return '<tr'+(key===state.shape?' class="active-path"':'')+'>'+header+
+   dailyStatsCells(key).map((value,i)=>'<td'+(i===3?' class="gain"':i===4?' class="loss"':'')+'>'+value+'</td>').join('')+'</tr>';
+ }).join('');
+}
+function accumulatorObservations(){
+ const selected=selectedStrategy();
+ const reference=selected?.spec.type==='acc'?selected:results.find(r=>r.spec.id==='acc120');
+ return {name:reference?.spec.name??'',events:reference?.events.filter(e=>e.product==='acc'&&e.x.startsWith('KO · Buy'))??[]};
+}
+function dailyCloseRows(first,last,koByDay){
+ return Array.from({length:last-first+1},(_,index)=>{
+  const day=first+index,{change,percent}=dailyMove(activePath,day);
+  const ko=koByDay.get(day);
+  return {
+   label:day===0?'Entry':'Day '+day+' · M'+Math.ceil(day/D)+(day%D===0?' close':''),
+   close:usd(activePath[day]),change:change===null?'—':pnl(change),return:moveRound(percent),direction:incomeClass(percent??0),
+   ko:ko?'KO · '+(ko.shareChange>0?'+'+amount.format(ko.shareChange)+' shares':'0 shares'):'—'
+  };
+ });
+}
+function renderDailyMoves(){
+ const select=$('daily-move-month'),{months,shape}=state;
+ if(select.options.length!==months+1){
+  const value=select.value;
+  select.replaceChildren(new Option('All months','all'),...Array.from({length:months},(_,i)=>new Option('Month '+(i+1),i+1)));
+  select.value=value==='all'||Number(value)>=1&&Number(value)<=months?value:'1';
+ }
+ const month=select.value==='all'?0:Number(select.value);
+ const {name,events}=accumulatorObservations(),koByDay=new Map(events.map(e=>[e.d,e]));
+ const first=month>1?(month-1)*D+1:0,last=(month||months)*D;
+ $('daily-move-note').textContent=pathShapes[shape].label+' · KO markers follow '+name+
+  '. Moves use unrounded simulated closes.';
+ if(!$('daily-moves').open)return;
+ $('daily-move-rows').innerHTML=dailyCloseRows(first,last,koByDay).map(row=>
+  '<tr'+(row.ko==='—'?'':' class="daily-ko"')+'><th scope="row">'+row.label+'</th><td>'+row.close+'</td>'+
+  '<td class="'+row.direction+'">'+row.change+'</td><td class="'+row.direction+'">'+row.return+'</td><td>'+row.ko+'</td></tr>').join('');
+}
+function renderChartControls(){
+ $('chart-daily').setAttribute('aria-pressed',chartView==='daily');
+ $('chart-monthly').setAttribute('aria-pressed',chartView==='monthly');
 }
 function describeWinner(result){
  const {spec,snapshot}=result;
@@ -1209,7 +1392,8 @@ function describeRunning(spec,s){
    amount.format(s.committedShares)+' shares left'+(s.rolls?' · '+precise.format(t.markIV)+'% mark IV':'')];
  }
  if(s.decWait)return ['Holding shares after KO','Reopen on a daily close above '+usd(state.p.spot)];
- if(s.pending)return ['Holding cash for rollover','Daily close below '+usd(s.pending.below)+(s.pending.shortOfFunding?' · minimum funding required':'')];
+ if(s.pending)return ['Holding cash for rollover',(s.pending.below===null?'Next eligible close':'Daily close below '+usd(s.pending.below))+
+  (s.pending.shortOfFunding?' · minimum funding required':'')];
  if(s.nextOption){
   const o=s.nextOption;
   if(o.typ==='put')return [s.open+' '+(s.open===1?'put':'puts')+' open','Next M'+o.exp/D+' · Strike '+usd(o.k)+
@@ -1262,7 +1446,8 @@ function ledgerRow(spec,row){
  const delta=sign(row.shareChange)+amount.format(Math.abs(row.shareChange));
  const movement=row.bought&&row.sold?'<small>+'+amount.format(row.bought)+' bought</small><small>−'+amount.format(row.sold)+' delivered</small>':'';
  const average=row.averageCost===null?'—':usd(row.averageCost);
- return '<tr><th scope="row">'+label+'<small>NVDA '+usd(row.spot)+'</small></th>'+
+ const knockOut=row.product==='acc'&&row.remarks.startsWith('KO · Buy');
+ return '<tr'+(knockOut?' class="acc-ko-event"':'')+'><th scope="row">'+label+'<small>NVDA '+usd(row.spot)+'</small></th>'+
   '<td><span class="event-tag '+badge+'">'+product+'</span></td>'+
   '<td class="numeric" data-label="Shares added"><strong class="'+incomeClass(row.shareChange)+'">'+delta+'</strong>'+movement+'</td>'+
   '<td class="numeric" data-label="Share holdings"><strong>'+shares+' shares</strong><small>Avg cost '+average+'</small><small>Value '+usd(row.equity)+'</small></td>'+
@@ -1306,6 +1491,8 @@ function renderMonthlyLedger(){
  $('strategy-ledger-table').innerHTML=monthly?ledgerTable(monthlyRows(r)):
   r.events.length?ledgerTable(eventRows(r)):'<p class="ledger-note">No trade events for this strategy.</p>';
  if($('wide-ledger').open)renderWideLedger();
+ renderDailyMoves();
+ drawChart();
 }
 function update(){
  const p=defaults(),months=Number($('horizon').value),shape=$('shape').value;
@@ -1313,7 +1500,7 @@ function update(){
  if(document.activeElement!==$('spot'))$('spot').value=p.spot;
  p.iv=p.markIV=field('vol',p.iv);
  p.renewalIV=field('renewal-vol',p.renewalIV);
- for(const [key,id] of Object.entries({...putRollFields,...strategyFields})){
+ for(const [key,id] of Object.entries({...putRollFields,...strategyFields,...dailyPathFields})){
   p[key]=Math.round(field(id,p[key]));
   if(document.activeElement!==$(id))$(id).value=p[key];
  }
@@ -1324,12 +1511,14 @@ function update(){
   if(document.activeElement!==$(id))$(id).value=p[key];
  }
  p.rollEnabled=$('roll').checked;
+ p.accUseRollCap=$('acc-use-roll-cap').checked;
+ $('acc-roll-below').disabled=!p.accUseRollCap;
  state={p,months,shape};
  adjustPresets(p.spot);
  syncPrice(document.activeElement!==priceInput);
  $('hero-capital').textContent=usd(p.capital);
- chartPaths=Object.fromEntries(pathKeys.map(key=>[key,monthlyPath(p.spot,price,months,key,curveEdits[key])]));
- if(observedMonth!==null)observedMonth=Math.min(observedMonth,months);
+ chartPaths=Object.fromEntries(pathKeys.map(key=>[key,monthlyPath(p.spot,price,months,key,curveEdits[key],p.pathVol,p.pathSeed)]));
+ observedDay=null;
  selectedMonth=Math.min(selectedMonth,months);
  const path=chartPaths[shape];
  activePath=path;
@@ -1343,11 +1532,12 @@ function update(){
  for(const key of pathKeys)keyButtons[key].button.setAttribute('aria-pressed',key===shape);
  const note=$('path-note');
  note.style.setProperty('--active-path',pathStyles[shape].color);
- note.innerHTML='<strong>Selected · '+pathShapes[shape].label+'</strong>. Ends at '+point(price,p.spot)+' in month '+months+'.';
- chart.setAttribute('aria-label','Eight simulated NVDA paths, with every monthly close shown, from '+usd(p.spot)+' to '+usd(price)+' at month '+months+'. Selected path: '+pathShapes[shape].label+'.');
+ note.innerHTML='<strong>Selected · '+pathShapes[shape].label+'</strong>. Ends at '+point(price,p.spot)+' in month '+months+
+  '. Purple diamonds mark accumulator KOs in daily view.';
  renderCurveEditor();
- drawChart();
+ renderChartControls();
  renderPathPrices();
+ renderDailyStats();
  renderWinner();
  renderRanking();
  renderPosition();
@@ -1380,10 +1570,23 @@ $('price-presets').addEventListener('click',e=>{
  price=Number(button.dataset.price);
  queueUpdate();
 });
-for(const id of ['shape','horizon','spot','capital','vol','renewal-vol','acc-gm-110','acc-gm-120','roll','dec-overlay-preset',
- ...Object.values(putRollFields),...Object.values(strategyFields)]){
+for(const id of ['shape','horizon','spot','capital','vol','renewal-vol','acc-gm-110','acc-gm-120','roll','acc-use-roll-cap','dec-overlay-preset',
+ ...Object.values(putRollFields),...Object.values(strategyFields),...Object.values(dailyPathFields)]){
  $(id).addEventListener('change',queueUpdate);
 }
+$('new-path-seed').addEventListener('click',()=>{
+ const seed=$('path-seed');
+ seed.value=Math.round(field('path-seed',state.p.pathSeed))%Number(seed.max)+1;
+ queueUpdate();
+});
+for(const view of ['daily','monthly']){
+ $('chart-'+view).addEventListener('click',()=>{
+  observedDay=null;chartView=view;
+  renderChartControls();drawChart();
+ });
+}
+$('daily-move-month').addEventListener('change',renderDailyMoves);
+$('daily-moves').addEventListener('toggle',renderDailyMoves);
 $('ranking').addEventListener('click',e=>{
  const button=e.target.closest('button[data-id]');
  if(!button)return;
@@ -1439,6 +1642,8 @@ function saveReport(){
  const rows=results.map(({spec,snapshot:s})=>[spec.name,usd(s.nav),pnl(s.pnl),pct(s.pnl/p.capital*100),usd(s.interest)]);
  const lead=results[0];
  const overlay=decumulatorTerms.find(t=>t.id===p.decOverlayPreset);
+ const {name:koName,events:koEvents}=accumulatorObservations(),koByDay=new Map(koEvents.map(e=>[e.d,e]));
+ const rollRule=!p.rollEnabled?'off':p.accUseRollCap?'below '+usd(p.accRollBelow):'on the KO close';
  const blocks=results.map(r=>{
   const eventTable=r.events.length?'<details><summary>Trade events ('+r.events.length+')</summary>'+ledgerTable(eventRows(r))+'</details>':'';
   return '<section><h2>'+r.spec.name+'</h2>'+ledgerTable(monthlyRows(r))+eventTable+'</section>';
@@ -1447,7 +1652,7 @@ function saveReport(){
   '<style>body{margin:24px auto;max-width:1080px;padding:0 16px;font:14px/1.45 system-ui;color:#17243a}table{border-collapse:collapse;width:100%;margin:8px 0 14px}td,th{text-align:left;padding:6px;border:1px solid #dce2eb;vertical-align:top}thead{background:#f1f5f9}section{overflow:auto}summary{cursor:pointer}h1,h2{margin-bottom:4px}p{margin:5px 0 10px}section{margin:20px 0}.ledger-data small{display:block;color:#475569}.ledger-data .numeric{text-align:right;white-space:nowrap}.event-tag{font-weight:750}.event-tag.acc{color:#6d28d9}.event-tag.dec{color:#0e7490}.event-tag.option{color:#86198f}.gain{color:#166534}.loss{color:#b91c1c}@page{size:A4 landscape;margin:12mm}@media print{body{margin:0;padding:0}tr{break-inside:avoid}h2{break-after:avoid}}</style></head><body>'+
   '<h1>NVDA scenario report</h1><p>'+pathShapes[shape].label+' · '+months+' months · '+displayDate.format(dateAtMonth(ledgerStart,0))+
   ' · '+usd(p.spot)+' to '+usd(activePath.at(-1))+' per share</p><p>Capital '+usd(p.capital)+' · Entry IV '+p.iv+
-  '% · Rollover IV '+p.renewalIV+'% · Free cash carry 4% p.a. · Reserved carry 0% · Accumulator rollover '+(p.rollEnabled?'below '+usd(p.accRollBelow):'off')+
+  '% · Rollover IV '+p.renewalIV+'% · Free cash carry 4% p.a. · Reserved carry 0% · Accumulator rollover '+rollRule+
   '</p><p>Accumulator entry strike '+p.accStrike+'% · Roll strike '+p.accRollStrike+'% of new spot · 110% KO: '+guaranteed(p.accGM110)+' · 120% KO: '+guaranteed(p.accGM120)+
   '</p><p>Complex 1 opens a '+overlay.strike+'% / '+overlay.ko+'% decumulator, '+overlay.gm+'/'+overlay.term+' months, with at least '+
   usd(DECUMULATOR_MIN_HOLDINGS)+' of shares and NVDA above '+usd(p.decOverlayAbove)+
@@ -1455,6 +1660,13 @@ function saveReport(){
   ' · Fast rebuy below '+usd(p.callFastBelow)+
   '</p><p><strong>Complex put 2:</strong> '+p.putRollTerm+'M rolls at '+p.putRollStrike+'% of new spot, below '+usd(p.putRollBelow)+
   ', expiry no later than M12.</p><p><strong>Highest ending wealth:</strong> '+lead.spec.name+' · '+usd(lead.snapshot.nav)+' ('+pnl(lead.snapshot.pnl)+').</p>'+
+  '<section><h2>Simulated daily moves</h2><p>Annualized path volatility '+p.pathVol+'% · Seed '+p.pathSeed+
+  ' · Realized volatilities use daily log returns annualized over 252 trading days.</p>'+
+  reportTable(['Path','Realized vol.','Low','High','Best day','Worst day','Log returns'],
+   pathKeys.map(key=>[pathShapes[key].label,...dailyStatsCells(key)]))+
+  '<details><summary>All daily closes · '+pathShapes[shape].label+'</summary><p>KO events for '+escapeHtml(koName)+'.</p>'+
+  reportTable(['Trading day','NVDA close','Move (US$)','Move (%)','Accumulator KO'],
+   dailyCloseRows(0,activePath.length-1,koByDay).map(row=>[row.label,row.close,row.change,row.return,row.ko]))+'</details></section>'+
   '<section><h2>Strategy ranking</h2>'+reportTable(['Strategy','Ending wealth','P&L','Return','Cash carry'],rows)+'</section>'+
   '<section><h2>Strategy rules</h2>'+$('renewal-title').parentElement.querySelector('p').outerHTML+
   document.querySelector('.legend-grid').innerHTML+document.querySelector('.legend-note').outerHTML+'</section>'+
@@ -1469,7 +1681,7 @@ $('path-key').addEventListener('click',e=>{
  queueUpdate();
 });
 function selectCurveMonth(month){
- selectedMonth=month;observedMonth=null;
+ selectedMonth=month;observedDay=null;
  renderCurveEditor();drawChart();
 }
 function setCurvePrice(value){
@@ -1489,14 +1701,15 @@ $('curve-reset').addEventListener('click',()=>{
  curveEdits[state.shape]={};
  queueUpdate();
 });
-function chartMonth(e){
+function chartDay(e){
  const {left,right}=chartScale,bounds=chart.getBoundingClientRect();
  const offset=(e.clientX-bounds.left-left)/(right-left);
- return Math.max(0,Math.min(state.months,Math.round(state.months*offset)));
+ const steps=state.months*(chartView==='daily'?D:1);
+ return Math.max(0,Math.min(steps,Math.round(steps*offset)))*(chartView==='daily'?1:D);
 }
 chart.addEventListener('pointerdown',e=>{
  if(e.pointerType!=='mouse'||e.button!==0)return;
- const month=chartMonth(e),bounds=chart.getBoundingClientRect();
+ const month=Math.round(chartDay(e)/D),bounds=chart.getBoundingClientRect();
  const {min,max,left,right,top,bottom}=chartScale;
  const px=bounds.left+left+(right-left)*month/state.months;
  const py=bounds.top+bottom-(activePath[month*D]-min)/(max-min)*(bottom-top);
@@ -1514,30 +1727,34 @@ chart.addEventListener('pointermove',e=>{
   return;
  }
  if(e.pointerType==='mouse'){
-  const month=chartMonth(e);
-  if(month!==observedMonth){observedMonth=month;drawChart();}
+  const day=chartDay(e);
+  if(day!==observedDay){observedDay=day;drawChart();}
  }
 });
 function finishChartPointer(e){
  if(drag&&drag.pointer===e.pointerId){
   drag=null;delete chart.dataset.dragging;drawChart();
- }else if(e.type==='pointerup')selectCurveMonth(chartMonth(e));
+ }else if(e.type==='pointerup'){
+  const day=chartDay(e);
+  if(chartView==='monthly'||day%D===0)selectCurveMonth(day/D);
+  else{observedDay=day;drawChart();}
+ }
 }
 chart.addEventListener('pointerup',finishChartPointer);
 chart.addEventListener('pointercancel',finishChartPointer);
-chart.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!drag){observedMonth=null;drawChart();}});
+chart.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!drag){observedDay=null;drawChart();}});
 new ResizeObserver(drawChart).observe(chart);
 update();</script>
 <script>"use strict";
 const savedSettingsKey='market-intel.nvda-options.settings.v1';
 const backupFormat='market-intel.nvda-options.settings';
-const settingsVersion=3;
+const settingsVersion=4;
 const settingsDate=new Intl.DateTimeFormat('en-GB',{
  timeZone:'Asia/Singapore',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'
 });
 const settingInputs={
  spot:'spot',capital:'capital',iv:'vol',renewalIV:'renewal-vol',
- gm110:'acc-gm-110',gm120:'acc-gm-120',...putRollFields,...strategyFields
+ gm110:'acc-gm-110',gm120:'acc-gm-120',...putRollFields,...strategyFields,...dailyPathFields
 };
 const validNumber=(value,min,max,whole=false)=>Number.isFinite(value)&&
  value>=min&&value<=max&&(!whole||Number.isInteger(value));
@@ -1549,8 +1766,8 @@ function captureSettings(){
  return {
   price,months,shape,spot:p.spot,capital:p.capital,iv:p.iv,renewalIV:p.renewalIV,
   gm110:p.accGM110,gm120:p.accGM120,roll:p.rollEnabled,
-  ...Object.fromEntries(Object.keys({...putRollFields,...strategyFields}).map(key=>[key,p[key]])),
-  decOverlayPreset:p.decOverlayPreset,
+  ...Object.fromEntries(Object.keys({...putRollFields,...strategyFields,...dailyPathFields}).map(key=>[key,p[key]])),
+  decOverlayPreset:p.decOverlayPreset,accUseRollCap:p.accUseRollCap,chartView,
   ledgerStart,focusStrategy,ledgerMode,selectedMonth,wide:$('wide-ledger').open,
   edits:Object.fromEntries(pathKeys.map(key=>[key,{...curveEdits[key]}]))
  };
@@ -1570,6 +1787,7 @@ function validSettings(s){
  const date=new Date(s.ledgerStart);
  return s.ledgerStart>=start.min&&s.ledgerStart<=start.max&&Number.isFinite(date.getTime())&&
   date.toISOString().slice(0,10)===s.ledgerStart&&typeof s.roll==='boolean'&&typeof s.wide==='boolean'&&
+  typeof s.accUseRollCap==='boolean'&&['daily','monthly'].includes(s.chartView)&&
   ['monthly','events'].includes(s.ledgerMode)&&decumulatorTerms.some(t=>t.id===s.decOverlayPreset)&&
   (s.focusStrategy===null||specs.some(spec=>spec.id===s.focusStrategy));
 }
@@ -1578,11 +1796,13 @@ function restoreSettings(s){
  $('horizon').value=s.months;
  $('shape').value=s.shape;
  $('roll').checked=s.roll;
+ $('acc-use-roll-cap').checked=s.accUseRollCap;
  $('dec-overlay-preset').value=s.decOverlayPreset;
  $('ledger-start').value=ledgerStart=s.ledgerStart;
  price=s.price;
+ chartView=s.chartView;
  selectedMonth=s.selectedMonth;
- observedMonth=null;
+ observedDay=null;
  focusStrategy=s.focusStrategy;
  ledgerMode=s.ledgerMode;
  $('wide-ledger').open=s.wide;
@@ -1592,7 +1812,7 @@ function restoreSettings(s){
 function parseSettingsBackup(raw){
  if(raw===null)return [];
  const backup=JSON.parse(raw);
- if(!isRecord(backup)||backup.format!==backupFormat||![1,2,settingsVersion].includes(backup.version)||
+ if(!isRecord(backup)||backup.format!==backupFormat||![1,2,3,settingsVersion].includes(backup.version)||
     !Array.isArray(backup.saves))throw new Error('Unsupported backup format');
  const p=defaults();
  const ids=new Set();
@@ -1605,10 +1825,14 @@ function parseSettingsBackup(raw){
    putRollTerm:p.putRollTerm,putRollStrike:p.putRollStrike,putRollBelow:p.putRollBelow,
    focusStrategy:['dec115','dec120'].includes(s.focusStrategy)?null:s.focusStrategy
   }:s;
-  const normalized=backup.version<3?{
+  const withStrategyFields=backup.version<3?{
    ...legacy,decOverlayPreset:p.decOverlayPreset,
    ...Object.fromEntries(Object.keys(strategyFields).map(key=>[key,p[key]]))
   }:legacy;
+  // Older saves used the smooth daily interpolation and mandatory rollover ceiling.
+  const normalized=backup.version<4?{
+   ...withStrategyFields,pathVol:0,pathSeed:p.pathSeed,accUseRollCap:true,chartView:'monthly'
+  }:withStrategyFields;
   if(!validSettings(normalized))throw new Error('Invalid saved settings');
   ids.add(entry.id);
   return {...entry,settings:normalized};
@@ -1636,6 +1860,7 @@ function drawSaves(saves){
   const title=document.createElement('strong'),summary=document.createElement('small');
   title.textContent=saveName(entry);
   summary.textContent='M'+entry.settings.months+' · '+pathShapes[entry.settings.shape].label+
+   ' · '+precise.format(entry.settings.pathVol)+'% path vol · seed '+entry.settings.pathSeed+
    ' · '+settingsDate.format(entry.savedAt)+' SGT';
   text.append(title,summary);
   const actions=document.createElement('div');
@@ -1770,16 +1995,15 @@ function pdfBullets(doc,title,items,left,top){
 }
 function pdfChart(doc,paths,months){
  const labels=pdfHasMonths(months);
- const prices=Object.fromEntries(pathKeys.map(key=>[key,labels.map(month=>paths[key][month*D])]));
- const values=Object.values(prices).flat();
+ const values=Object.values(paths).flat();
  const low=Math.min(...values),high=Math.max(...values),pad=Math.max(5,(high-low)*.07);
  const tick=Math.max(10,Math.ceil((high-low+2*pad)/70)*10);
  const min=Math.max(0,Math.floor((low-pad)/tick)*tick),max=Math.ceil((high+pad)/tick)*tick;
  const left=29,right=282,top=116,bottom=174;
  const x=m=>left+(right-left)*m/months;
  const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
- pdfText(doc,'Monthly NVDA price paths',11,109,{size:11.5,bold:true});
- pdfText(doc,'USD per share',286,109,{size:8,color:pdfTheme.muted,align:'right'});
+ pdfText(doc,'Simulated daily NVDA price paths',11,109,{size:11.5,bold:true});
+ pdfText(doc,'USD per share  |  M0-M'+months+' mark monthly closes',286,109,{size:8,color:pdfTheme.muted,align:'right'});
  for(const m of labels){
   pdfLine(doc,x(m),top,x(m),bottom,'#e9edf3');
   pdfText(doc,'M'+m,x(m),180,{size:7.5,color:pdfTheme.muted,align:'center'});
@@ -1790,7 +2014,7 @@ function pdfChart(doc,paths,months){
  }
  pathKeys.forEach((key,i)=>{
   const {color,dash}=pathStyles[key];
-  const sequence=prices[key].map((v,m)=>[x(m),y(v)]);
+  const sequence=paths[key].map((v,d)=>[x(d/D),y(v)]);
   const shifts=sequence.slice(1).map(([a,b],m)=>[a-sequence[m][0],b-sequence[m][1]]);
   doc.setDrawColor(color);
   doc.setLineWidth(.48);
@@ -1824,13 +2048,13 @@ function pdfSummary(doc,p,months,paths,dates){
   'Starting capital: $'+pdfMoney(p.capital)+'. NVDA: '+pdfPrice(p.spot)+' at entry, '+pdfPrice(finish)+' at finish.',
   'Entry and model IV: '+pdfPercent(p.iv)+'. Roll pricing and marks: '+pdfPercent(p.renewalIV)+'.',
   'Risk-free rate: '+pdfPercent(p.rate)+'. Free cash carry: '+pdfPercent(p.cashRate)+'. Reserved carry: 0%.',
-  'Guaranteed buys: '+p.accGM110+'M at 110% KO, '+p.accGM120+'M at 120% KO.',
-  'Accumulator rolls: '+(p.rollEnabled?p.accRollStrike+'% of new spot, on a close below '+pdfPrice(p.accRollBelow)+'.':'disabled.'),
+  'Daily KO settlement: '+p.accGM110+'/'+p.accTerm+' minimum at 110% KO, '+p.accGM120+'/'+p.accTerm+' at 120% KO, less prior deliveries.',
+  'Accumulator rolls: '+(p.rollEnabled?p.accRollStrike+'% of new spot '+(p.accUseRollCap?'when below '+pdfPrice(p.accRollBelow):'at the KO-day close')+'.':'disabled.'),
   'Accu Complex 1: '+pdfPrice(DECUMULATOR_MIN_HOLDINGS)+' holdings minimum, spot above '+pdfPrice(p.decOverlayAbove)+'.',
   'Selected overlay: '+overlay.strike+'% strike, '+overlay.ko+'% KO, '+overlay.gm+' / '+overlay.term+'M. One open overlay at a time.',
-  '21 trading days per model month. Accumulator principal releases at KO.',
-  'Put rolls use the original sleeve. New put expiries are capped at M12.',
-  'Hypothetical quotes and marks. Zero modeled dividends, fees and spread.',
+  'Path volatility input: '+pdfPercent(p.pathVol)+' annualized. Seed '+p.pathSeed+'. Monthly closes stay fixed.',
+  'Realized vol uses daily log returns annualized over 252 trading days.',
+  'Put rolls use the original sleeve and expire by M12. Hypothetical quotes and marks.',
   'Display: whole dollars, >$10k to nearest $100, >$100k to nearest $1k.'
  ],151,44);
  pdfLine(doc,11,99,286,99);
@@ -1846,6 +2070,12 @@ function pdfScenario(doc,key,path,p,months,page,dates){
  pdfHeader(doc,'MONTHLY STRATEGY COMPARISON  /  PATH '+(page-1)+' OF '+pathKeys.length,
   pathShapes[key].label,'Highest ending wealth: '+pdfStrategy(lead.spec.name)+'  |  $'+pdfMoney(lead.snapshot.nav)+
   '  |  '+pdfPercent(lead.snapshot.pnl/p.capital*100,true)+' return',color);
+ const stats=dailyMoveStats(path);
+ const measure=(value,signed=false)=>value===null?'unavailable':pdfPercent(value,signed);
+ pdfText(doc,'Realized vol: '+measure(stats.realizedVol)+' annualized  |  Daily range: '+pdfPrice(stats.low)+'-'+pdfPrice(stats.high)+
+  '  |  Best day: '+measure(stats.up,true)+'  |  Worst day: '+measure(stats.down,true),11,40,{
+   size:8.2,color:pdfTheme.muted
+  });
  const left=11,right=286,first=52,ending=23,returns=14;
  const col=(right-left-first-ending-returns)/(months+1);
  const close=right-ending-returns;
