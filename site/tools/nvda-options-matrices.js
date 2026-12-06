@@ -41,6 +41,10 @@
     #pricing-matrices .pm-premium{display:flex;flex-direction:column;align-items:flex-end;gap:0;min-height:29px;min-width:48px;width:100%;padding:2px 1px;border:1px solid transparent;background:transparent;font-size:.80rem;line-height:1.15;border-radius:5px}
     #pricing-matrices .pm-model{color:#5e36a2}
     #pricing-matrices .pm-quote{color:#164d44}
+    #pricing-matrices .pm-premium.pm-picked{background:#f2e7ff;border-color:#8b5fcf;box-shadow:inset 0 0 0 1px #8b5fcf}
+    #pricing-matrices .pm-check{font-size:.64rem;color:#5b21b6;padding-left:3px}
+    #pricing-matrices .pm-capture{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin:10px 0}
+    #pricing-matrices .pm-capture input{width:min(245px,65vw);min-height:35px;padding:4px 8px;border:1px solid #cfc9db;border-radius:7px}
     #pricing-matrices .pm-premium:hover{border-color:#b39ad9;background:#f3ebff}
     #pricing-matrices .pm-premium:focus-visible{outline-offset:0}
     #pricing-matrices .pm-kind{font-size:.62rem;font-weight:750;color:var(--muted);margin-left:3px}
@@ -68,6 +72,8 @@
   let prices = new Map();
   let lastRender = '';
   let activeTable = '';
+  let picking = false;
+  let renderedView = null;
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, char =>
@@ -166,8 +172,11 @@
     const delta = options.delta ? formatChange(option.delta) : null;
     const color = option.delta > .004999 ? 'pm-positive' : option.delta < -.004999 ? 'pm-negative' : '';
     return '<td class="' + edge.trim() + '"><button type="button" class="pm-premium ' + (useQuote ? 'pm-quote' : 'pm-model') +
-      '" data-pm-price="' + item + '" title="' + escapeHtml(verb) + '" aria-label="' + escapeHtml(verb) +
-      '"><span>' + escapeHtml(label) + (options.markKinds ? '<sup class="pm-kind" aria-hidden="true">' + (useQuote ? 'Q' : 'T') + '</sup>' : '') + '</span>' + (delta ? '<small class="' + color + '">' + escapeHtml(delta) + '</small>' : '') + '</button></td>';
+      '" data-pm-price="' + item + '" data-pm-caption="' + escapeHtml(verb.slice(5)) +
+      '" title="' + escapeHtml(verb) + '" aria-label="' + escapeHtml(verb) +
+      '"><span>' + escapeHtml(label) + (options.markKinds ? '<sup class="pm-kind" aria-hidden="true">' + (useQuote ? 'Q' : 'T') + '</sup>' : '') +
+      '<sup class="pm-check" aria-hidden="true" hidden>✓</sup></span>' +
+      (delta ? '<small class="pm-difference ' + color + '">' + escapeHtml(delta) + '</small>' : '') + '</button></td>';
   }
 
   function priceTable(title, expiries, rows, sides, options) {
@@ -217,6 +226,12 @@
         <label for="pm-quick-spot">Quick spot (USD)<input id="pm-quick-spot" type="number" min="1" max="10000" step=".01" inputmode="decimal"></label>
         <button type="button" id="pm-quick-reset" class="small-button">Use scenario spot</button>
       </div>
+      <div class="pm-capture">
+        <button type="button" id="pm-pick-mode" class="small-button" aria-pressed="false">Mark contracts</button>
+        <label for="pm-table-remarks">Table remarks<input id="pm-table-remarks" type="text" maxlength="500" placeholder="Optional notes for the PDF"></label>
+        <button type="button" id="pm-save-table" class="small-button">Save this table</button>
+        <a class="small-button" href="#saved-tables">Saved tables &amp; PDF</a>
+      </div>
       <p class="pm-legend" id="pm-key"></p>
       <div id="pm-tables"></div>
       <p class="pm-status" id="pm-save-status" aria-live="polite"></p>`;
@@ -250,6 +265,23 @@
       quickSpot = null;
       render();
     });
+    get('pm-pick-mode').addEventListener('click', () => {
+      picking = !picking;
+      refreshPicks();
+      get('pm-save-status').textContent = picking
+        ? 'Select a premium to mark or unmark its contract for the table and PDF.'
+        : 'Select a premium to save it to the individual options report.';
+    });
+    get('pm-save-table').addEventListener('click', () => {
+      const snapshot = capture();
+      if (!snapshot) return;
+      const saved = api.saveTable?.(snapshot);
+      if (saved) {
+        get('pm-table-remarks').value = '';
+        get('pm-save-status').textContent = 'Saved ' + saved.title + ' with ' +
+          snapshot.picks.length + ' marked ' + (snapshot.picks.length === 1 ? 'contract.' : 'contracts.');
+      }
+    });
     element.addEventListener('click', event => {
       const modeButton = event.target.closest('[data-pm-view]');
       if (modeButton) {
@@ -259,6 +291,13 @@
       const priceButton = event.target.closest('[data-pm-price]');
       const record = priceButton && prices.get(priceButton.dataset.pmPrice);
       if (!record) return;
+      if (picking) {
+        const marked = api.pick?.(record);
+        refreshPicks();
+        get('pm-save-status').textContent = (marked ? 'Marked ' : 'Unmarked ') +
+          priceButton.dataset.pmCaption + '.';
+        return;
+      }
       const result = api.save(record);
       if (result === false) return;
       get('pm-save-status').textContent = 'Saved ' + (record.side === 'P' ? 'put' : 'call') + ' · ' +
@@ -329,7 +368,7 @@
       ? '<span class="pm-data-key pm-quote">Q · Quote midpoint</span><span class="pm-data-key pm-model">T · Theoretical premium</span> ' +
         'Quote prices stay at the imported snapshot. '
       : '<span class="pm-data-key pm-model">' + (options.markKinds ? 'T · ' : '') + 'Theoretical premium</span> ') +
-      'USD per share. Click a price to save it. ' +
+      'USD per share. Click a price to save an individual option. Use Mark contracts to include picks in a saved table. ' +
       'Strike prices are rounded to whole dollars. Premiums display in whole dollars from $10, tenths below $10, $0.05 increments below $1, and cents below $0.20.' + (basis ? ' ' + escapeHtml(basis) : '');
     const tables = Array.from(tableRoot.querySelectorAll('.pm-wrap'));
     for (const [index, table] of tables.entries()) {
@@ -343,7 +382,69 @@
       }
     }
     activeTable = view;
+    renderedView = {
+      view, title: options.viewName, referenceSpot: view === 'quick' ? chosenQuick : reference,
+      scenario: pricingScenario ?? { ...scenario, spot: marketSpot, days: 0, iv: 0, mode: 'shift' },
+      basis, quoteDate: state.quoteDate, expiries
+    };
+    refreshPicks();
   }
 
-  window.NvdaMatrices = { mount, render, show };
+  function refreshPicks() {
+    if (!element) return;
+    get('pm-pick-mode').setAttribute('aria-pressed', String(picking));
+    for (const button of element.querySelectorAll('[data-pm-price]')) {
+      const selected = api.isPicked?.(prices.get(button.dataset.pmPrice));
+      const caption = button.dataset.pmCaption;
+      button.classList.toggle('pm-picked', Boolean(selected));
+      button.querySelector('.pm-check').hidden = !selected;
+      const label = (picking ? selected ? 'Unmark ' : 'Mark ' : 'Save ') + caption;
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      if (picking) button.setAttribute('aria-pressed', String(Boolean(selected)));
+      else button.removeAttribute('aria-pressed');
+    }
+  }
+
+  function capture() {
+    if (!renderedView) return null;
+    const {expiries, ...state} = renderedView;
+    const groups = side => expiries.map((term, index) => ({
+      header: (side === 'P' ? 'Put ' : 'Call ') + term.month + 'M · ' + (term.date ?? '—'),
+      index
+    }));
+    const puts = groups('P');
+    const calls = groups('C');
+    const picked = new Map();
+    const snapshots = Array.from(element.querySelectorAll('.pm-block'), block => {
+      const table = block.querySelector('.pm-grid');
+      const paired = table.parentElement.classList.contains('pm-paired');
+      const strikeColumn = paired ? expiries.length : 0;
+      const title = block.querySelector('h3').textContent;
+      const headers = paired
+        ? [...puts.toReversed().map(x=>x.header), 'Strike (USD)', ...calls.map(x=>x.header)]
+        : ['Strike (USD)', ...(title.startsWith('Puts') ? puts : calls).map(x=>x.header)];
+      const rows = Array.from(table.tBodies[0].rows, row => Array.from(row.cells, cell => {
+        const button = cell.querySelector('[data-pm-price]');
+        const premium = button ? prices.get(button.dataset.pmPrice) : null;
+        const selected = premium ? Boolean(api.isPicked?.(premium)) : false;
+        if (selected) {
+          const key = JSON.stringify([premium.uid,premium.spot,premium.days,premium.price,premium.valueMode,premium.effectiveIV]);
+          picked.set(key,premium);
+        }
+        const parts = cell.tagName === 'TH' ? [cell.firstChild.textContent, cell.querySelector('span')?.textContent] :
+          button ? [button.querySelector('span').firstChild.textContent, button.querySelector('.pm-kind')?.textContent,
+            button.querySelector('.pm-difference')?.textContent] : [cell.textContent];
+        return {text: parts.filter(Boolean).join(' '), selected};
+      }));
+      const columnGroups = paired ? [
+        {label:'Puts · M1 to M12', columns: puts.map(x=>strikeColumn - x.index - 1)},
+        {label:'Calls · M1 to M12', columns: calls.map(x=>strikeColumn + x.index + 1)}
+      ] : undefined;
+      return {title, headers, rows, strikeColumn, groups: columnGroups};
+    });
+    return {...state, remarks: get('pm-table-remarks').value, tables: snapshots, picks: Array.from(picked.values())};
+  }
+
+  window.NvdaMatrices = { mount, render, show, refreshPicks, capture };
 })();

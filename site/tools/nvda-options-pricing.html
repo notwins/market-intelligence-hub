@@ -11,7 +11,7 @@
 @media(max-width:870px){.hero{align-items:start;flex-direction:column}.workspace{grid-template-columns:1fr;gap:0}.drivers{grid-template-columns:repeat(3,1fr)}.driver{display:block}.driver strong{margin-top:5px}}
 @media(max-width:620px){main{padding:12px 10px 25px}.hero,.panel{padding:14px}.hero{gap:13px}.hero-meta{gap:14px}.hero-meta strong{font-size:1.38rem}.controls{grid-template-columns:1fr;gap:6px}.control{padding:7px 9px}.control input[type=range]{margin:0}.control input[type=number]{height:30px;min-height:30px}.kpis{gap:5px}.kpi{padding:7px}.kpi span{font-size:.69rem}.kpi strong{font-size:1.09rem}.drivers{gap:5px}.driver{padding:7px}.driver b{font-size:.77rem}.driver small{font-size:.69rem}.chart-frame canvas{height:222px}.scroll td,.scroll th{padding:6px 8px}.mobile-table-note{display:inline}}
 .source-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.source-actions a{display:inline-block;text-decoration:none;background:white;border:1px solid var(--line);border-radius:8px}.rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 4px}.rule-grid div{background:#fbfaff;border:1px solid var(--line);border-radius:10px;padding:11px 12px}.rule-grid dt{font-size:.9rem;font-weight:750}.rule-grid dd{margin:4px 0 0;color:var(--muted);font-size:.82rem}.data-intro{margin:7px 0;color:var(--muted);font-size:.87rem}.source-panel{scroll-margin-top:16px}.embedded main{padding:0 0 12px}html.hub-primary-ready body.embedded{padding-bottom:0}.embedded>.bottom-nav.hub-primary,.embedded>.mih-legal-footer{display:none!important}.embedded .hero{padding:14px 18px;border-radius:12px}.embedded .hero h1{font-size:clamp(1.45rem,3vw,2.2rem);margin:5px 0}.embedded .hero-meta strong{font-size:clamp(1.13rem,2vw,1.5rem)}
-html{scroll-behavior:auto}#pricing-matrices,#saved-options,#scenario-controls{scroll-margin-block-start:12px}
+html{scroll-behavior:auto}#pricing-matrices,#saved-options,#scenario-controls,#saved-tables,#rollover-lab{scroll-margin-block-start:12px}
 .contract-actions{margin-top:10px;display:flex;gap:7px;flex-wrap:wrap}.contract-actions button:disabled{opacity:.55;cursor:default}
 .chain-premium{border:0;padding:2px 3px;background:transparent;font-weight:700}.chain-premium.model{color:var(--violet)}
 .chain-premium:not(:disabled):hover{text-decoration:underline}.chain-premium:disabled{cursor:default}
@@ -24,7 +24,7 @@ html{scroll-behavior:auto}#pricing-matrices,#saved-options,#scenario-controls{sc
   <div class="hero-meta"><div><span id="hero-spot-label">Assumed NVDA spot</span><strong id="hero-spot">US$150.00</strong></div><div><span>Standard contracts</span><strong id="coverage">312 · 12 expiries</strong></div></div>
 </header>
 <section class="panel" aria-labelledby="pricing-rules">
-  <div class="heading"><h2 id="pricing-rules">Pricing rules</h2><div class="source-actions"><a class="small-button" href="#pricing-matrices">Option tables ↓</a><a class="small-button" href="#saved-options">Saved options &amp; heatmap ↓</a><a class="small-button" href="#chain-data">Load a Cboe CSV ↓</a></div></div>
+  <div class="heading"><h2 id="pricing-rules">Pricing rules</h2><div class="source-actions"><a class="small-button" href="#pricing-matrices">Option tables ↓</a><a class="small-button" href="#rollover-lab">Rollover comparison ↓</a><a class="small-button" href="#saved-tables">Saved tables &amp; PDF ↓</a><a class="small-button" href="#saved-options">Saved options &amp; heatmap ↓</a><a class="small-button" href="#chain-data">Load a Cboe CSV ↓</a></div></div>
   <dl class="rule-grid">
     <div><dt>American exercise</dt><dd>96-step binomial tree with early exercise, a smoothed final step and calendar days ÷ 365.</dd></div>
     <div><dt>Baseline implied volatility</dt><dd>The example uses an assumed term and strike curve. Imported contracts use fitted midpoint IV, then quoted Cboe IV. One flat IV can be entered for all contracts.</dd></div>
@@ -44,6 +44,8 @@ html{scroll-behavior:auto}#pricing-matrices,#saved-options,#scenario-controls{sc
 </section>
 
 <section class="panel" id="pricing-matrices"></section>
+<div id="rollover-lab"></div>
+<div id="saved-tables"></div>
 
 <div class="workspace">
 <section class="panel" aria-labelledby="contract-title">
@@ -117,6 +119,9 @@ html{scroll-behavior:auto}#pricing-matrices,#saved-options,#scenario-controls{sc
 </section>
 <footer>NVDA uses AI Violet from Colour &amp; Tagging Standard V1.2 Merged.</footer>
 </main>
+<script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
+<script src="nvda-options-table-archive.js"></script>
+<script src="nvda-options-rollover.js"></script>
 <script src="nvda-options-matrices.js"></script>
 <script src="nvda-options-saved.js"></script>
 <script>
@@ -467,6 +472,7 @@ function render() {
   renderChain(row, s);
   window.NvdaMatrices?.render();
   window.NvdaSaved?.render();
+  window.NvdaRollLadder?.render();
 }
 
 function renderContract(row, s) {
@@ -859,11 +865,11 @@ $('export').addEventListener('click', () => {
 });
 if (window.self !== window.top) document.body.classList.add('embedded');
 // The grids and replay use the same pricing function as the detailed chain.
-function monthlyColumns() {
-  const dates = Array.from(byExpiry.keys()).filter(date => dayNumber(date) > snapshotDay);
+function monthlyColumns(valuationDay = snapshotDay) {
+  const dates = Array.from(byExpiry.keys()).filter(date => dayNumber(date) > valuationDay);
   return Array.from({length: 12}, (_, index) => {
     const month = index + 1;
-    const target = monthTarget(month);
+    const target = calendarMonthTarget(valuationDay, month);
     const date = dates.reduce((best, candidate) => {
       if (!best) return candidate;
       const a = Math.abs(dayNumber(candidate) - target);
@@ -930,7 +936,7 @@ function gridCell({expiry, strike, side, scenario = null, allowSynthetic = false
     : row ? 'Cboe delayed snapshot' : 'Theoretical strike · Cboe IV surface';
   return {
     uid: row?.symbol ?? 'THEO:' + expiry + ':' + strike + ':' + side,
-    side, strike, expiry, market: row?.mid ?? null, model, baseline,
+    side, strike, expiry, market: row?.mid ?? null, bid: row?.bid ?? null, ask: row?.ask ?? null, model, baseline,
     delta: differences(model, baseline), spot: settings.spot, days: settings.days,
     effectiveIV: selectedIV, baselineIV, rate: settings.rate, dividend: settings.dividend, basis, ivBasis,
     quoteDate: snapshot.date, quoteSpot: snapshot.spot,
@@ -972,14 +978,38 @@ function initGridModules() {
     price: ({spot, strike, days, iv, rate, dividend, side}) =>
       days < 0 || (days > 0 && !Number.isFinite(iv)) ? null : american(spot,strike,days,iv,rate,dividend,side)
   });
-  window.NvdaMatrices?.mount($('pricing-matrices'), {
-    ...shared,
-    read: () => ({
-      scenario: readScenario(), baselineSpot: referenceSpot, marketSpot: snapshot.spot, expiries: gridExpiries,
+  const archive = window.NvdaTableArchive;
+  const read = () => {
+    const scenario = readScenario();
+    return {
+      scenario, referenceSpot, baselineSpot: referenceSpot, marketSpot: snapshot.spot,
+      expiries: gridExpiries, rollExpiries: scenario ? monthlyColumns(snapshotDay + scenario.days) : [],
+      quoteDate: snapshot.date, valuationDate: scenario ? dateISO(snapshotDay + scenario.days) : null,
       dataMode: snapshot.mode, revision: gridRevision,
       basis: snapshot.mode === 'example' ? 'Illustrative model' : 'Cboe delayed snapshot · ' + toDayDate(snapshotDay)
-    }),
-    setReferenceSpot, cell: gridCell, save: saveGridOption
+    };
+  };
+  const tableActions = {
+    saveTable: capture => archive?.save(capture) ?? false,
+    pick: option => archive?.togglePick(option),
+    isPicked: option => Boolean(archive?.isPicked(option)),
+    picks: () => archive?.picks() ?? []
+  };
+  archive?.mount($('saved-tables'), {
+    ...shared,
+    capture: () => window.NvdaMatrices?.capture(),
+    onPickChange: () => {
+      window.NvdaMatrices?.refreshPicks();
+      window.NvdaRollLadder?.refreshPicks?.();
+    }
+  });
+  window.NvdaMatrices?.mount($('pricing-matrices'), {
+    ...shared, ...tableActions, read, setReferenceSpot, cell: gridCell, save: saveGridOption
+  });
+  window.NvdaRollLadder?.mount($('rollover-lab'), {
+    ...shared, ...tableActions, read, cell: gridCell,
+    strikes: ({ expiry, side }) => (byExpiry.get(expiry) ?? [])
+      .filter(row => row.side === side).map(row => row.strike)
   });
 }
 
