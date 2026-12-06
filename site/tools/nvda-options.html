@@ -119,6 +119,11 @@ select {padding-right:26px}
 .saved-panel .section-head,.saved-toolbar,.saved-setups li {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 14px}
 .report-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .primary-action {background:var(--violet);border-color:var(--violet);color:#fff}
+.full-strategy-export {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px 15px;margin:12px 0;padding:12px;border:1px solid #d8c9f0;border-radius:10px;background:#f8f5ff}
+.full-strategy-export h3 {font-size:.97rem;color:var(--violet)}
+.full-strategy-export .sub {margin:2px 0}
+.full-strategy-export button {min-height:42px}
+#full-report-status:not(:empty) {width:100%;color:var(--slate)}
 .saved-toolbar {padding-top:11px;border-top:1px solid var(--line);font-size:.875rem;color:var(--slate)}
 .saved-setups {list-style:none;padding:0;margin:0}
 .saved-setups li {background:#f8fafc;border:1px solid var(--line);border-radius:9px;margin-top:7px;padding:8px 10px}
@@ -424,6 +429,15 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
     <button type="button" class="outline" id="download-pdf">Download PDF</button>
    </div>
   </div>
+  <section class="full-strategy-export" aria-labelledby="full-report-title">
+   <div>
+    <h3 id="full-report-title">Full strategy report</h3>
+    <p class="sub">Generated from this simulator's current rules, inputs and daily paths.</p>
+    <p class="sub">US$150, $175, $200, $125, $100 and $250 rally control · <strong id="full-report-date"></strong></p>
+   </div>
+   <button type="button" class="outline primary-action" id="download-full-strategy-pdf" aria-describedby="full-report-date">Download full strategy PDF</button>
+   <p class="sub" id="full-report-status" role="status"></p>
+  </section>
   <div class="saved-toolbar">
    <strong id="saved-count">0 saved</strong>
    <div class="report-actions">
@@ -2355,5 +2369,6 @@ $('download-pdf').addEventListener('click',()=>{
   settingsStatus('Could not generate the PDF. Try again after reloading.');
  }
 });</script>
+<script src="nvda-full-strategy-report.js?v=20261206" defer></script>
 </body>
 </html>
