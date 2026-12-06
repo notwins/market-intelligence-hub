@@ -160,16 +160,27 @@
       result?.exceptions?.map(row => row.symbol + " " + row.state.replaceAll("_", " ")).join(" · ")].filter(Boolean);
   }
 
-  function archivedMarketRows(checks) {
+  function archivedMarketRows(day, checks) {
     return Object.entries(archivedFeeds).flatMap(([key, [label, link]]) => {
-      const latest = checks.findLast(check => Object.hasOwn(labels, check.feeds?.[key]?.state));
+      const available = checks.filter(check => {
+        if (!Object.hasOwn(labels, check.feeds?.[key]?.state)) return false;
+        if (key !== "price_quality") return true;
+        const snapshotDay = stamp(check.feeds.prices?.refreshed_sgt).day;
+        return !snapshotDay || snapshotDay === day;
+      });
+      const latest = available.at(-1);
       if (!latest) return [];
       // A late snapshot can lack same-day evidence. Keep the last known outcome for that day.
-      const check = checks.findLast(entry => ["passed", "failed"].includes(entry.feeds?.[key]?.state)) || latest;
+      const check = available.findLast(entry => ["passed", "failed"].includes(entry.feeds[key].state)) || latest;
       const result = check.feeds[key];
       const when = stamp(check.checked_at_sgt);
-      return [{ kind: key === "price_quality" ? "priceQuality" : key, time: when.time, label, state: result.state, link: links[link],
-        detail: [`Saved check observed ${when.day} at ${when.time} SGT.`, ...feedFacts(result)].join(" · ") }];
+      const observed = result.attempted_sgt || result.refreshed_sgt ||
+        (key === "price_quality" ? check.feeds.prices?.refreshed_sgt : result.verified_on_sgt);
+      const facts = feedFacts(result);
+      const summary = !result.observation_date && !result.refreshed_sgt && !result.exceptions?.length ?
+        result.detail : facts.slice(1).join(" · ");
+      return [{ kind: key === "price_quality" ? "priceQuality" : key, time: when.time, observed, label, state: result.state, link: links[link],
+        summary, detail: [`Saved check observed ${when.day} at ${when.time} SGT`, ...facts].join(" · ") }];
     });
   }
 
@@ -275,14 +286,14 @@
     const prices = evidence.prices;
     const priceStamp = stamp(prices?.generated_at);
     const fresh = priceStamp.day === day;
-    live.push({ kind: "prices", time: fresh ? priceStamp.time : "08:30", label: "Share-price refresh", placeholder: !fresh,
+    live.push({ kind: "prices", time: fresh ? priceStamp.time : "08:30", label: "Share-price refresh", placeholder: !fresh && !prices?.integrityError, observed: prices?.generated_at,
       state: fresh ? "passed" : prices?.integrityError ? "failed" : timeState(day, "08:30", clock), link: links.prices,
       detail: fresh ? `Manifest hash matched. ${Object.keys(prices.quotes).length} instruments in the published close snapshot.` :
         prices?.integrityError ? "The published file did not match its manifest." :
           priceStamp.day ? `Latest verified refresh was ${shortFormatter.format(new Date(priceStamp.day))} at ${priceStamp.time} SGT.` : "Share-price readback unavailable." });
     if (prices?.quotes) {
       const exceptions = Object.entries(prices.quotes).filter(([, quote]) => Object.hasOwn(quoteIssues, quote.status));
-      live.push({ kind: "priceQuality", time: fresh ? priceStamp.time : "08:30", label: "Share-price data checks", placeholder: !fresh,
+      live.push({ kind: "priceQuality", time: fresh ? priceStamp.time : "08:30", label: "Share-price data checks", placeholder: !fresh, observed: prices.generated_at,
         state: exceptions.length ? "failed" : fresh ? "passed" : "unknown", link: links.prices,
         detail: exceptions.length ? exceptions.map(([symbol, quote]) =>
           `${symbol.toUpperCase()} ${quoteIssues[quote.status]}`).join(" · ") : "No flagged quotes in the latest verified snapshot." });
@@ -296,14 +307,14 @@
     const masStamp = stamp(mas?.last_attempt);
     const checkedToday = masStamp.day === day;
     const observation = mas?.latest_observation_date;
-    live.push({ kind: "mas", time: checkedToday ? masStamp.time : "19:00", label: "MAS SGS refresh", placeholder: !checkedToday,
+    live.push({ kind: "mas", time: checkedToday ? masStamp.time : "19:00", label: "MAS SGS refresh", placeholder: !checkedToday, observed: mas?.last_attempt,
       state: checkedToday ? mas.status === "ok" ? "passed" : "failed" : timeState(day, "19:00", clock), link: links.mas,
       detail: observation ? `Latest observation ${shortFormatter.format(new Date(observation))}. ${
         checkedToday ? mas.status === "ok" ? "The source check completed." : "The latest source check reported an issue." :
           "A successful check for this date has not been confirmed."}` : "No published MAS readback available." });
     const wsj = evidence.wsj;
     const wsjFresh = wsj?.verified_on_sgt === day && wsj.quotes?.length > 0;
-    live.push({ kind: "wsj", time: "07:00", label: "WSJ Treasury check", state: wsjFresh ? "passed" : timeState(day, "07:00", clock),
+    live.push({ kind: "wsj", time: "07:00", label: "WSJ Treasury check", observed: wsj?.verified_on_sgt, state: wsjFresh ? "passed" : timeState(day, "07:00", clock),
       link: links.wsj, detail: wsj?.as_of ? `Latest snapshot ${shortFormatter.format(new Date(wsj.as_of))} · ${wsj.quotes?.length || 0} quotes.${
         wsjFresh ? "" : " Today’s check has no public confirmation."}` : "WSJ snapshot readback unavailable." });
     return [...live, ...past];
@@ -412,7 +423,9 @@
   const refresh = get("refresh");
   const status = get("data-status");
   const historyRange = get("history-range");
+  const historyView = get("history-view");
   const flagList = get("flag-list");
+  const flagFilter = get("flag-filter");
   const flagDialog = get("flag-detail");
   let clock = stamp(Date.now());
   let selectedDay = clock.day;
@@ -420,6 +433,8 @@
   let evidence;
   let flagOpener;
   let flagFocusTarget;
+  let dailyFlags;
+  let historyRequest = 0;
   const archiveCache = new Map();
 
   function element(tag, text, className) {
@@ -511,8 +526,12 @@
   }
 
   function drawFlags(snapshot, recorded = []) {
-    const rows = timelineRows([...auditRows(snapshot.day, clock, evidence), ...snapshot.reports,
+    dailyFlags = { snapshot, recorded };
+    const all = timelineRows([...auditRows(snapshot.day, clock, evidence), ...snapshot.reports,
       ...marketRows(snapshot.day, clock, evidence)], recorded);
+    const rows = all.filter(row => flagFilter.value === "all" || row.state === flagFilter.value);
+    get("flag-count").textContent = rows.length ? `${rows.length} of ${all.length} flags` : "No flags match this status.";
+    get("timeline-columns").hidden = !rows.length;
     const focusedKey = flagList.contains(document.activeElement) && document.activeElement.dataset.flagKey;
     const times = new Map();
     for (const row of rows) {
@@ -628,25 +647,91 @@
     }));
   }
 
-  function drawHistory(history) {
-    get("history-body").replaceChildren(...history.map(day => {
-      const row = element("tr");
-      const heading = element("th");
-      heading.scope = "row";
-      const button = element("button", dateFormatter.format(new Date(day.day)), "date-link");
-      button.type = "button";
-      if (day.day === selectedDay) button.setAttribute("aria-current", "date");
-      button.addEventListener("click", () => setDay(day.day));
-      heading.append(button);
-      row.append(heading);
-      for (const report of day.reports) {
-        const cell = element("td");
-        cell.append(element("span", labels[report.state], report.state));
-        row.append(cell);
-      }
-      row.append(element("td", `${day.passed} / 3`), element("td", day.unknown || day.scheduled ? "—" : String(day.failed)));
-      return row;
+  function historyRow(day, target) {
+    const row = element("tr");
+    const heading = element("th");
+    heading.scope = "row";
+    const button = element("button", dateFormatter.format(new Date(day)), "date-link");
+    button.type = "button";
+    if (day === selectedDay) button.setAttribute("aria-current", "date");
+    button.addEventListener("click", () => {
+      if (day !== selectedDay) setDay(day);
+      const section = get(target);
+      section.focus({ preventScroll: true });
+      section.scrollIntoView({ block: "start" });
+    });
+    heading.append(button);
+    row.append(heading);
+    return row;
+  }
+
+  function historyCell(result, detail, link) {
+    const cell = element("td");
+    const state = result?.state || "unknown";
+    const status = link ? anchor(labels[state], link) : element("span", labels[state]);
+    status.className = `history-flag ${state}`;
+    cell.append(status);
+    if (detail) cell.append(element("small", detail, "history-detail"));
+    return cell;
+  }
+
+  function feedHistoryRow(day, checks) {
+    const saved = archivedMarketRows(day, checks);
+    const current = marketRows(day, clock, evidence).filter(result => !result.window && !result.placeholder);
+    const kinds = ["prices", "priceQuality", "mas", "wsj"];
+    const matches = kinds.map(kind => {
+      const audit = saved.find(result => result.kind === kind);
+      const live = current.findLast(result => result.kind === kind);
+      const liveResult = day === clock.day && live && live.state !== "unknown" && live.state !== "scheduled";
+      const savedResult = audit && audit.state !== "unknown";
+      if (liveResult && (!savedResult || Date.parse(live.observed) > Date.parse(audit.observed))) return live;
+      return audit || live;
+    });
+    const row = historyRow(day, "archive-title");
+    row.append(...matches.map(result => historyCell(result, result?.summary || result?.detail || "No saved result")));
+    return { row, matches };
+  }
+
+  async function drawHistory(history) {
+    const request = ++historyRequest;
+    const feeds = historyView.value === "feeds";
+    const columns = ["Reporting day", ...(feeds ? Object.values(archivedFeeds).map(([label]) => label) :
+      [...channels.map(channel => channel.label), "Live / target", "Gap"])];
+    const caption = get("history-caption");
+    const note = get("history-status");
+    const body = get("history-body");
+    get("history-columns").replaceChildren(...columns.map(label => {
+      const heading = element("th", label);
+      heading.scope = "col";
+      return heading;
     }));
+    if (!feeds) {
+      caption.textContent = "Daily delivery against the three-report target. Choose a date to see its published posts.";
+      note.textContent = "";
+      body.replaceChildren(...history.map(day => {
+        const row = historyRow(day.day, "published-title");
+        row.append(...day.reports.map(report => historyCell(report, "", report.state === "passed" ? report.link : null)));
+        row.append(element("td", `${day.passed} / 3`), element("td", day.unknown || day.scheduled ? "—" : String(day.failed)));
+        return row;
+      }));
+      return;
+    }
+    const days = datesThrough(selectedDay).slice(0, Number(historyRange.value));
+    caption.textContent = `Days ending ${shortFormatter.format(new Date(selectedDay))} SGT. Choose a date above to see earlier feeds.`;
+    note.textContent = "Reading saved feed checks…";
+    body.replaceChildren();
+    const results = await Promise.allSettled(days.map(archiveFor));
+    if (request !== historyRequest) return;
+    const unavailable = results.filter(result => result.status === "rejected").length;
+    const rows = days.map((day, index) => feedHistoryRow(day, checksFrom(results[index].value)));
+    const outcomes = rows.flatMap(({ matches }) => matches);
+    const count = state => outcomes.filter(result => (result?.state || "unknown") === state).length;
+    note.textContent = [
+      `${count("passed")} passed`, `${count("failed")} failed`, `${count("unknown")} unverified`,
+      count("scheduled") && `${count("scheduled")} scheduled`,
+      unavailable && `${unavailable} archive ${unavailable === 1 ? "day" : "days"} unavailable`
+    ].filter(Boolean).join(" · ");
+    body.replaceChildren(...rows.map(({ row }) => row));
   }
 
   function archiveFor(day) {
@@ -655,10 +740,18 @@
         .then(response => {
           if (response.status === 404) return null;
           if (!response.ok) throw new Error("Archive unavailable");
-          return response.json();
+          return response.json().then(archive => {
+            if (archive.schema_version !== 1 || archive.day !== day) throw new Error("Unexpected archive day");
+            return archive;
+          });
         }));
     }
     return archiveCache.get(day);
+  }
+
+  function checksFrom(archive) {
+    return Object.values(archive?.checks || {}).filter(check => stamp(check.checked_at_sgt).day)
+      .sort((a, b) => a.checked_at_sgt.localeCompare(b.checked_at_sgt));
   }
 
   function postRows(day, archive, checks) {
@@ -746,14 +839,12 @@
     try {
       const archive = await archiveFor(day);
       if (selectedDay !== day || evidence !== source) return;
-      if (archive && (archive.schema_version !== 1 || archive.day !== day)) throw new Error("Unexpected day");
-      const checks = Object.values(archive?.checks || {}).filter(check => stamp(check.checked_at_sgt).day)
-        .sort((a, b) => a.checked_at_sgt.localeCompare(b.checked_at_sgt));
+      const checks = checksFrom(archive);
       drawSavedChecks(checks);
       drawPosts(day, archive, checks);
       const recorded = recordedMarketRows(day, checks);
       const currentKinds = new Set([...recorded, ...marketRows(day, clock, evidence)].map(row => row.kind));
-      if (day !== clock.day) recorded.push(...archivedMarketRows(checks).filter(row => !currentKinds.has(row.kind)));
+      if (day !== clock.day) recorded.push(...archivedMarketRows(day, checks).filter(row => !currentKinds.has(row.kind)));
       if (recorded.length) drawFlags(snapshot, recorded);
     } catch {
       if (selectedDay === day && evidence === source) get("archive-status").textContent = "Saved checks could not be reached. Use Refresh to try again.";
@@ -779,6 +870,10 @@
     drawCalendar();
     drawArchive(selected);
     drawTrend(history);
+    renderHistory(history);
+  }
+
+  function renderHistory(history = datesThrough(clock.day).map(reportDay)) {
     const range = historyRange.value === "all" ? history : history.slice(0, Number(historyRange.value));
     drawLanes(range);
     drawHistory(range);
@@ -789,6 +884,7 @@
     refresh.disabled = true;
     status.textContent = "Checking public evidence…";
     archiveCache.clear();
+    historyRequest++;
     const lastDay = clock.day;
     clock = stamp(Date.now());
     if (selectedDay === lastDay && lastDay !== clock.day) {
@@ -800,6 +896,8 @@
       render();
       dayInput.disabled = false;
       historyRange.disabled = false;
+      historyView.disabled = false;
+      flagFilter.disabled = false;
       const checked = stamp(Date.now());
       status.textContent = `Checked ${checked.time} SGT${evidence.failures ? " · Some sources unavailable" : ""}`;
     } catch {
@@ -821,9 +919,16 @@
       drawCalendar();
     });
   }
-  historyRange.addEventListener("change", render);
+  flagFilter.addEventListener("change", () => drawFlags(dailyFlags.snapshot, dailyFlags.recorded));
+  historyRange.addEventListener("change", () => renderHistory());
+  historyView.addEventListener("change", () => {
+    const feeds = historyView.value === "feeds";
+    if (feeds && historyRange.value === "all") historyRange.value = "14";
+    historyRange.querySelector('[value="all"]').disabled = feeds;
+    renderHistory();
+  });
   refresh.addEventListener("click", refreshDashboard);
-  for (const control of [dayInput, historyRange, get("previous-day"), get("next-day")]) control.disabled = true;
+  for (const control of [dayInput, historyRange, historyView, flagFilter, get("previous-day"), get("next-day")]) control.disabled = true;
   refreshDashboard();
   setInterval(() => { if (!document.hidden) refreshDashboard(); }, 300000);
 })();
