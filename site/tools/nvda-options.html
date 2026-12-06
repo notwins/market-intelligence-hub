@@ -336,7 +336,10 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  <section class="legend" aria-labelledby="legend-title">
   <div class="section-head">
    <h2 id="legend-title">Strategy &amp; rules legend</h2>
-   <a class="outline" href="#option-pricing">Option pricing table</a>
+   <div class="report-actions">
+    <a class="outline primary-action" href="#full-report-title">Full strategy PDF</a>
+    <a class="outline" href="#option-pricing">Option pricing table</a>
+   </div>
   </div>
   <div class="legend-grid">
    <article class="rule cash"><h3>Cash benchmarks</h3><p>The adjustable cash-only benchmark uses the global cash rate. The 2% and 5% benchmarks are fixed.</p></article>
@@ -510,18 +513,19 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 
  <section class="panel path-panel" aria-labelledby="all-paths-title">
   <div class="section-head">
-   <div><h2 id="all-paths-title">Daily NVDA price paths</h2><p class="sub">Choose a path and edit its monthly closes. The simulated daily closes drive daily knock-outs and strategy outcomes.</p></div>
+   <div><h2 id="all-paths-title">NVDA price paths</h2><p class="sub">Choose a path and edit its monthly closes.</p></div>
    <span class="axis-key">US$50 major · US$10 minor</span>
   </div>
   <div class="path-tools">
+   <div class="ledger-switch" role="group" aria-label="Price chart view" aria-describedby="chart-view-note">
+    <button type="button" class="outline" id="chart-monthly" aria-pressed="true">Straight monthly lines</button>
+    <button type="button" class="outline" id="chart-daily" aria-pressed="false">Random daily moves</button>
+   </div>
+   <p class="sub" id="chart-view-note">Straight lines connect the month-end prices. Strategy outcomes use simulated daily closes in both views.</p>
    <div class="inputs path-inputs">
     <label>Annualized path volatility (%)<input id="path-vol" type="number" min="0" max="200" step="1" value="50"></label>
     <label>Simulation seed<input id="path-seed" type="number" min="1" max="4294967295" step="1" value="42"></label>
     <button type="button" class="outline" id="new-path-seed">New draw</button>
-   </div>
-   <div class="ledger-switch" role="group" aria-label="Price chart resolution">
-    <button type="button" class="outline" id="chart-daily" aria-pressed="true">Daily moves</button>
-    <button type="button" class="outline" id="chart-monthly" aria-pressed="false">Monthly closes</button>
    </div>
    <p class="sub">Path volatility changes the moves between monthly closes. Reuse the same seed and inputs to reproduce a path. Option and mark IV is separate.</p>
   </div>
@@ -1210,7 +1214,7 @@ const pathKeys=Object.keys(pathShapes),chart=$('chart'),keyButtons={};
 const curveEdits=Object.fromEntries(pathKeys.map(key=>[key,{}]));
 const chartGutter={left:53,right:15};
 let price=180,focusStrategy=null,results=[],activePath=[],chartPaths={},observedDay=null,state=null,cash=null,scheduled=false;
-let selectedMonth=1,chartScale=null,drag=null,ledgerMode='monthly',chartView='daily';
+let selectedMonth=1,chartScale=null,drag=null,ledgerMode='monthly',chartView='monthly';
 for(let m=1;m<=MONTHS;m++)$('horizon').add(new Option('Month '+m,m,false,m===MONTHS));
 for(const [key,{label}] of Object.entries(pathShapes)){
  $('shape').add(new Option(label,key));
@@ -1465,8 +1469,11 @@ function renderDailyMoves(){
   '<td class="'+row.direction+'">'+row.change+'</td><td class="'+row.direction+'">'+row.return+'</td><td>'+row.ko+'</td></tr>').join('');
 }
 function renderChartControls(){
- $('chart-daily').setAttribute('aria-pressed',chartView==='daily');
- $('chart-monthly').setAttribute('aria-pressed',chartView==='monthly');
+ const daily=chartView==='daily';
+ $('chart-daily').setAttribute('aria-pressed',daily);
+ $('chart-monthly').setAttribute('aria-pressed',!daily);
+ $('chart-view-note').textContent=(daily?'Diamonds mark knock-outs for the displayed structure.':
+  'Straight lines connect the month-end prices.')+' Strategy outcomes use simulated daily closes in both views.';
 }
 function describeWinner(result){
  const {spec,snapshot}=result;
@@ -1722,8 +1729,7 @@ function update(){
  for(const key of pathKeys)keyButtons[key].button.setAttribute('aria-pressed',key===shape);
  const note=$('path-note');
  note.style.setProperty('--active-path',pathStyles[shape].color);
- note.innerHTML='<strong>Selected · '+pathShapes[shape].label+'</strong>. Ends at '+point(price,p.spot)+' in month '+months+
-  '. Diamonds mark daily KOs for the displayed structure.';
+ note.innerHTML='<strong>Selected · '+pathShapes[shape].label+'</strong>. Ends at '+point(price,p.spot)+' in month '+months+'.';
  renderCurveEditor();
  renderChartControls();
  renderRollOverride();
@@ -2215,14 +2221,16 @@ function pdfBullets(doc,title,items,left,top){
 }
 function pdfChart(doc,paths,months){
  const labels=pdfHasMonths(months);
- const values=Object.values(paths).flat();
+ const daily=chartView==='daily';
+ const series=daily?paths:Object.fromEntries(pathKeys.map(key=>[key,paths[key].filter((_,day)=>day%D===0)]));
+ const values=Object.values(series).flat();
  const low=Math.min(...values),high=Math.max(...values),pad=Math.max(5,(high-low)*.07);
  const tick=Math.max(10,Math.ceil((high-low+2*pad)/70)*10);
  const min=Math.max(0,Math.floor((low-pad)/tick)*tick),max=Math.ceil((high+pad)/tick)*tick;
  const left=29,right=282,top=116,bottom=174;
  const x=m=>left+(right-left)*m/months;
  const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
- pdfText(doc,'Simulated daily NVDA price paths',11,109,{size:11.5,bold:true});
+ pdfText(doc,daily?'Simulated daily NVDA price paths':'NVDA price paths · straight monthly lines',11,109,{size:11.5,bold:true});
  pdfText(doc,'USD per share  |  M0-M'+months+' mark monthly closes',286,109,{size:8,color:pdfTheme.muted,align:'right'});
  for(const m of labels){
   pdfLine(doc,x(m),top,x(m),bottom,'#e9edf3');
@@ -2234,7 +2242,7 @@ function pdfChart(doc,paths,months){
  }
  pathKeys.forEach((key,i)=>{
   const {color,dash}=pathStyles[key];
-  const sequence=paths[key].map((v,d)=>[x(d/D),y(v)]);
+  const sequence=series[key].map((v,i)=>[x(daily?i/D:i),y(v)]);
   const shifts=sequence.slice(1).map(([a,b],m)=>[a-sequence[m][0],b-sequence[m][1]]);
   doc.setDrawColor(color);
   doc.setLineWidth(.48);
