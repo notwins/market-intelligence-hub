@@ -104,6 +104,7 @@
   ]);
   const siPrivateLink = ['SI Private', 'https://si-private.winstonnggw.chatgpt.site/'];
   const accumulatorBeta = ['NVDA Accumulator Beta 2', 'tools/accumulator-beta.html', {src:'tools/accumulator-beta-icon.svg'}];
+  const nvdaOptions = ['NVDA OPTIONS', 'tools/nvda-options.html'];
   const gldAccumulatorBeta = ['GLD ETF Accumulator Beta 2', 'tools/gld-accumulator-beta.html', {src:'tools/gld-accumulator-beta-icon.svg'}];
   const gldAccumulatorBeta3 = ['GLD ETF Accumulator Beta 3', 'tools/gld-accumulator-beta3.html', {src:'tools/gld-accumulator-beta3-icon.svg'}];
   const xauCoupon = ['XAU fixed coupon note', 'tools/xau-fcn.html'];
@@ -115,6 +116,7 @@
   const nvidiaGoldSection = 'NVIDIA & Gold';
   const nvidiaGoldRoute = 'v4.html#nvidia-gold';
   const nvidiaGoldShortcuts = [
+    nvdaOptions,
     accumulatorBeta,
     ['NVDA History', nvidiaHistory[1]],
     ['MSFT History', microsoftHistory[1]],
