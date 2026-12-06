@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="NVDA Options strategy dashboard. Compare 28 strategies across eight editable price paths, save browser setups and download a PDF comparison.">
+<meta name="description" content="NVDA Options strategy dashboard. Compare 28 strategies across eight editable price paths, reprice listed options and download a PDF comparison.">
 <title>NVDA OPTIONS | Dashboard 3 · Market Intel</title>
 <style>:root {
   color-scheme: light;
@@ -43,7 +43,12 @@ h1 {font-size:clamp(2.15rem,5vw,3.8rem);letter-spacing:-.058em;line-height:1.05}
 .hero-meta span {color:#cbd5e1;font-size:.875rem}
 .hero-meta strong {font-size:1.45rem;letter-spacing:-.04em;color:#ddd6fe;font-variant-numeric:tabular-nums}
 .legend {margin:21px 0 19px}
-.legend h2 {margin-bottom:9px}
+.legend .section-head {flex-wrap:wrap;margin-bottom:9px}
+#option-pricing {margin-top:14px;min-width:0;scroll-margin-top:14px}
+#option-pricing .section-head {align-items:flex-start;flex-wrap:wrap}
+#option-pricing .outline {display:inline-flex;align-items:center;text-decoration:none}
+#option-pricing-frame {display:block;width:100%;height:1200px;border:0}
+@media(max-width:620px) {#option-pricing-frame {height:2160px}}
 .legend-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rule {padding:11px 12px 11px 13px;border:1px solid var(--line);border-left:3px solid var(--tone);border-radius:10px;background:var(--white)}
 .rule h3 {font-size:.91rem;line-height:1.25;color:var(--tone);margin-bottom:4px}
@@ -307,7 +312,10 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 </header>
 <main class="shell">
  <section class="legend" aria-labelledby="legend-title">
-  <h2 id="legend-title">Strategy &amp; rules legend</h2>
+  <div class="section-head">
+   <h2 id="legend-title">Strategy &amp; rules legend</h2>
+   <a class="outline" href="#option-pricing">Option pricing table</a>
+  </div>
   <div class="legend-grid">
    <article class="rule cash"><h3>Cash benchmarks · 2%, 4% and 5%</h3><p>The 4% cash-only benchmark uses the same modeled carry as available cash. The 2% and 5% rows are rate sensitivities.</p></article>
    <article class="rule stock"><h3>Buy &amp; hold</h3><p>Buy whole shares at entry and hold them.</p></article>
@@ -550,9 +558,33 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    <p><strong>Monthly closes anchor the simulated daily paths.</strong> Intermediate edits apply to the selected path. Entry and the ending close are shared across all paths. A seeded model adds daily fluctuations between the anchors and keeps the preset’s intramonth pattern. The simulation uses unrounded closes for KO and settlement. Illustrative pricing uses a 4% risk-free rate, Black–Scholes calls, American binomial puts and barrier-aware binomial marks for structures. Dividends, fees, taxes, financing and bid–ask spreads are excluded.</p>
   </details>
  </section>
+ <section class="panel" id="option-pricing" aria-labelledby="option-pricing-title">
+  <div class="section-head">
+   <div><h2 id="option-pricing-title">Option pricing table</h2><p class="sub">Reprice NVDA calls and puts as time, the share price and implied volatility change.</p></div>
+   <a class="outline" href="nvda-options-pricing.html">Open pricing calculator</a>
+  </div>
+  <iframe id="option-pricing-frame" title="NVDA option pricing calculator and rules" src="nvda-options-pricing.html" loading="lazy"></iframe>
+ </section>
  <footer>Model basis · NVDA Dashboard 2 strategy rules · 6 Dec 2026 SGT<br>Colour &amp; Tagging Standard V1.2 Merged</footer>
 </main>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
+<script>
+(() => {
+ const frame = document.getElementById('option-pricing-frame');
+ let observer;
+ function fitPricingFrame() {
+  const body = frame.contentDocument?.body;
+  if (!body || !body.querySelector('main')) return;
+  observer?.disconnect();
+  const fit = () => { frame.style.height = Math.ceil(body.getBoundingClientRect().height + 2) + 'px'; };
+  observer = new ResizeObserver(fit);
+  observer.observe(body);
+  fit();
+ }
+ frame.addEventListener('load', fitPricingFrame);
+ if (frame.contentDocument?.readyState === 'complete') fitPricingFrame();
+})();
+</script>
 <script>"use strict";
 const D=21, MONTHS=12, Y=D*MONTHS, EPS=1e-9;
 const ROLLOVER_IV=40;

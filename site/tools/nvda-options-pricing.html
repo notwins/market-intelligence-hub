@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NVDA Options Pricing | Market Intel</title>
+<style>
+:root{color-scheme:light;--ink:#171527;--muted:#59566d;--line:#e6e2ed;--paper:#fff;--wash:#f5f3f8;--violet:#6d28d9;--tint:#f2ebff;--jade:#047857;--red:#b91c1c;--shadow:0 12px 40px #24133b0a}
+*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.48 system-ui,-apple-system,'Segoe UI',sans-serif}a{color:var(--violet);text-underline-offset:3px}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:.48rem .72rem;font-weight:650}button:hover,button[aria-pressed=true]{background:var(--tint);border-color:#bd9ded;color:var(--violet)}:focus-visible{outline:3px solid var(--violet);outline-offset:3px}h1,h2,h3,p{margin:0}h2{font-size:clamp(1.18rem,3vw,1.45rem);letter-spacing:-.025em}main{max-width:1240px;margin:auto;padding:28px 24px 44px}.hero{padding:26px 29px;background:#0b1220;color:white;border-radius:18px;display:flex;justify-content:space-between;align-items:end;gap:22px;box-shadow:var(--shadow)}.ticker{display:inline-block;background:#302050;color:#ddd6fe;font-size:.8rem;font-weight:800;letter-spacing:.12em;padding:4px 10px;border-radius:6px}.hero h1{font-size:clamp(2.08rem,5vw,3.6rem);line-height:1.05;letter-spacing:-.065em;margin:10px 0}.hero p{color:#ded9e8}.hero-meta{display:grid;grid-template-columns:auto auto;gap:18px;text-align:left;flex-shrink:0}.hero-meta span{display:block;color:#ded9e8;font-size:.78rem}.hero-meta strong{display:block;font-size:1.66rem;line-height:1.2;color:#ddd6fe;font-variant-numeric:tabular-nums}.panel{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:19px 22px;box-shadow:var(--shadow)}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.quiet,small{color:var(--muted)}.controls,.kpis,.drivers{display:grid;gap:10px}.controls{grid-template-columns:repeat(3,1fr)}.control,.kpi,.driver{min-width:0;background:#fbfaff;border:1px solid var(--line);border-radius:10px;padding:11px 12px}.control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}.control label{font-weight:750}.control input[type=number]{width:104px;text-align:right}.control input[type=range]{width:100%;grid-column:1/-1;margin:4px 0;accent-color:var(--violet)}.control small{grid-column:1/-1;min-height:1.2em;font-size:.76rem}.numeric{position:relative;display:flex;align-items:center;gap:5px}.numeric span{font-size:.72rem;color:var(--muted);font-weight:650}.presets,.tabs,.row,.filters{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.presets{margin-top:11px}.presets button,.tabs button,.small-button{font-size:.81rem;padding:.35rem .6rem}.filters{gap:10px}.filters label,.import label{display:grid;gap:3px;font-size:.75rem;font-weight:750;color:var(--muted)}input[type=number],input[type=date],select{min-height:35px;padding:3px 7px;border:1px solid #cfc9db;border-radius:7px;background:white;font-variant-numeric:tabular-nums}select{max-width:100%}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 287px;gap:14px;align-items:start}.workspace .panel{min-width:0}.kpis{grid-template-columns:repeat(3,1fr);margin:12px 0}.kpi span,.driver span{display:block;color:var(--muted);font-size:.78rem}.kpi strong,.driver strong{display:block;font-size:clamp(1.12rem,2.8vw,1.68rem);line-height:1.25;font-variant-numeric:tabular-nums}.kpi.projection{background:var(--tint);border-color:#dccaf8}.kpi.projection strong{color:var(--violet)}.positive{color:var(--jade)}.negative{color:var(--red)}.contract-note{font-size:.82rem;margin-top:9px}.chart-frame{position:relative;margin-top:6px}.chart-frame canvas{display:block;width:100%;height:252px;touch-action:pan-y}.tip{position:absolute;pointer-events:none;z-index:1;left:0;top:0;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 9px;box-shadow:var(--shadow);font-size:.77rem;max-width:190px}.legend{display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:.76rem}.legend b{display:inline-block;width:16px;border-bottom:3px solid var(--violet);vertical-align:middle;margin-right:4px}.legend .base{border-bottom:2px dashed #625e73}.legend .point{width:8px;height:8px;border:0;border-radius:50%;background:var(--violet)}.chart-copy{font-size:.78rem;color:var(--muted);margin-top:7px}.drivers{margin:12px 0}.driver{display:flex;justify-content:space-between;gap:8px;align-items:center}.driver strong{font-size:1.14rem;white-space:nowrap}.driver b{font-size:.88rem}.driver small{display:block;font-size:.75rem}.scroll{overflow:auto;max-height:515px;border:1px solid var(--line);border-radius:9px}.scroll table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.85rem}.scroll th,.scroll td{text-align:right;padding:7px 10px;border-bottom:1px solid #eeeaf4}.scroll th{background:#f5f1fd;position:sticky;top:0;z-index:1;font-size:.73rem;color:#50446c}.scroll th:first-child,.scroll td:first-child{text-align:left;position:sticky;left:0;background:#fff}.scroll th:first-child{z-index:2;background:#f5f1fd}.scroll tr.active td{background:#f3ebff}.scroll td b{color:var(--violet)}.select-contract{border:0;padding:1px 3px;color:var(--violet);background:transparent;white-space:nowrap}.section-note{margin:8px 0;color:var(--muted);font-size:.8rem}.import{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}.import label:first-child{max-width:100%}.import input[type=file]{min-width:0;max-width:100%}summary{font-weight:750;cursor:pointer}details p{margin-top:8px;color:var(--muted);font-size:.83rem}.status{color:#50446c;font-size:.8rem}.status:empty{display:none}.range-note{margin-top:2px}.mobile-table-note{display:none}.mode-note{font-size:.8rem;color:var(--muted);margin-top:10px}footer{margin-top:16px;font-size:.74rem;color:var(--muted)}
+@media(max-width:870px){.hero{align-items:start;flex-direction:column}.workspace{grid-template-columns:1fr;gap:0}.drivers{grid-template-columns:repeat(3,1fr)}.driver{display:block}.driver strong{margin-top:5px}}
+@media(max-width:620px){main{padding:12px 10px 25px}.hero,.panel{padding:14px}.hero{gap:13px}.hero-meta{gap:14px}.hero-meta strong{font-size:1.38rem}.controls{grid-template-columns:1fr;gap:6px}.control{padding:7px 9px}.control input[type=range]{margin:0}.control input[type=number]{height:30px;min-height:30px}.kpis{gap:5px}.kpi{padding:7px}.kpi span{font-size:.69rem}.kpi strong{font-size:1.09rem}.drivers{gap:5px}.driver{padding:7px}.driver b{font-size:.77rem}.driver small{font-size:.69rem}.chart-frame canvas{height:222px}.scroll td,.scroll th{padding:6px 8px}.mobile-table-note{display:inline}}
+.source-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.source-actions a{display:inline-block;text-decoration:none;background:white;border:1px solid var(--line);border-radius:8px}.rule-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0 4px}.rule-grid div{background:#fbfaff;border:1px solid var(--line);border-radius:10px;padding:11px 12px}.rule-grid dt{font-size:.9rem;font-weight:750}.rule-grid dd{margin:4px 0 0;color:var(--muted);font-size:.82rem}.data-intro{margin:7px 0;color:var(--muted);font-size:.87rem}.source-panel{scroll-margin-top:16px}.embedded main{padding:0 0 12px}html.hub-primary-ready body.embedded{padding-bottom:0}.embedded>.bottom-nav.hub-primary,.embedded>.mih-legal-footer{display:none!important}.embedded .hero{padding:14px 18px;border-radius:12px}.embedded .hero h1{font-size:clamp(1.45rem,3vw,2.2rem);margin:5px 0}.embedded .hero-meta strong{font-size:clamp(1.13rem,2vw,1.5rem)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div><span class="ticker">NASDAQ · NVDA</span><h1>Options Pricing</h1><p>Reprice the call and put chain as time, NVDA and volatility move.</p><p id="hero-date" style="font-size:.77rem;margin-top:6px">Illustrative chain · hypothetical 4 Jan 2027 baseline</p></div>
+  <div class="hero-meta"><div><span id="hero-spot-label">Assumed NVDA spot</span><strong id="hero-spot">US$150.00</strong></div><div><span>Standard contracts</span><strong id="coverage">312 · 12 expiries</strong></div></div>
+</header>
+<section class="panel" aria-labelledby="pricing-rules">
+  <div class="heading"><h2 id="pricing-rules">Pricing rules</h2><div class="source-actions"><a class="small-button" href="#chain-title">Option pricing table ↓</a><a class="small-button" href="#chain-data">Load a Cboe CSV ↓</a></div></div>
+  <dl class="rule-grid">
+    <div><dt>American exercise</dt><dd>96-step binomial tree with early exercise, a smoothed final step and calendar days ÷ 365.</dd></div>
+    <div><dt>Baseline implied volatility</dt><dd>The example uses an assumed term and strike curve. Imported contracts use fitted midpoint IV, then quoted Cboe IV. One flat IV can be entered for all contracts.</dd></div>
+    <div><dt>Expiry and contract size</dt><dd>Use intrinsic value on the US expiry date. The model shows expired after that date. One standard contract covers 100 shares.</dd></div>
+    <div><dt>Carry assumptions</dt><dd>Default annual USD rate of 4% and dividend yield of 0.72%, both editable below.</dd></div>
+  </dl>
+</section>
+<section class="panel" aria-labelledby="scenario-title">
+  <div class="heading"><h2 id="scenario-title">Set the scenario</h2><button id="reset" class="small-button">Reset scenario</button></div>
+  <div class="controls">
+    <div class="control"><label for="elapsed">Elapsed time</label><div class="numeric"><input id="elapsed" type="number" min="0" max="3650" step="1" value="0"><span>days</span></div><input id="elapsed-range" aria-label="Elapsed days slider" type="range" min="0" max="777" step="1" value="0"><small id="scenario-date"></small></div>
+    <div class="control"><label for="spot">NVDA share price</label><div class="numeric"><span>USD</span><input id="spot" type="number" min=".01" max="10000" step=".01" value="150"></div><input id="spot-range" aria-label="NVDA share price slider" type="range" min="50" max="250" step=".01" value="150"><small id="spot-change"></small></div>
+    <div class="control"><label for="iv">Implied volatility</label><div class="numeric"><input id="iv" type="number" min="-400" max="400" step=".1" value="0"><span id="iv-units">pp</span></div><input id="iv-range" aria-label="Implied volatility slider" type="range" min="-40" max="40" step=".1" value="0"><small id="iv-note">Shift each contract’s baseline IV by percentage points.</small></div>
+  </div>
+  <div class="presets" aria-label="Time shortcuts"><button data-days="0">Day 0</button><button data-days="10">+10 days</button><button data-days="20">+20 days</button><button data-months="1">+1 month</button><button data-months="2">+2 months</button><button data-months="3">+3 months</button></div>
+  <p id="input-error" class="status" role="status"></p>
+</section>
+
+<div class="workspace">
+<section class="panel" aria-labelledby="contract-title">
+  <div class="heading"><h2 id="contract-title">Selected contract</h2><div id="contract-filters" class="filters">
+    <label>US expiry<select id="expiry" aria-label="US expiry"></select></label>
+    <label>Strike (USD)<select id="strike" aria-label="Strike in US dollars"></select></label>
+    <label>Option<select id="side" aria-label="Option type"><option value="P">Put</option><option value="C">Call</option></select></label>
+  </div></div>
+  <div class="kpis">
+    <div class="kpi"><span id="market-kpi-label">Baseline price / share</span><strong id="bid-ask">—</strong><small id="mid-note"></small></div>
+    <div class="kpi projection"><span>Scenario price / share</span><strong id="scenario-price">—</strong><small id="per-contract"></small></div>
+    <div class="kpi"><span>Change vs baseline model</span><strong id="scenario-delta">—</strong><small id="delta-note"></small></div>
+  </div>
+  <div class="tabs" aria-label="Chart driver"><button data-chart="time" aria-pressed="true">Over time</button><button data-chart="spot" aria-pressed="false">By share price</button><button data-chart="iv" aria-pressed="false">By IV</button></div>
+  <div class="chart-frame" id="chart-frame"><canvas id="plot" role="img" aria-label="Modelled premium by elapsed time"></canvas><div class="tip" id="tip" hidden></div></div>
+  <div class="legend"><span><b></b>Scenario inputs</span><span><b class="base"></b>Baseline inputs</span><span><b class="point"></b>Current selection</span></div>
+  <p class="chart-copy" id="chart-copy"></p>
+  <p class="contract-note" id="contract-note"></p>
+</section>
+
+<section class="panel" aria-labelledby="driver-title">
+  <h2 id="driver-title">What moves the premium</h2>
+  <p class="section-note"><strong>Each row changes one input</strong> from the selected dataset baseline.</p>
+  <div class="drivers" id="driver-list"></div>
+  <p class="mode-note" id="short-note"></p>
+</section>
+</div>
+
+<section class="panel" aria-labelledby="chain-title">
+  <div class="heading"><h2 id="chain-title">Repriced option chain</h2><div class="tabs" aria-label="Chain view">
+    <button data-view="expiry" aria-pressed="true">By expiry</button><button data-view="strike" aria-pressed="false">Across expiries</button>
+  </div></div>
+  <div class="heading"><p class="section-note" id="chain-context"></p><button id="export" class="small-button">Export this view</button></div>
+  <div class="scroll" id="chain-scroll" tabindex="0" role="region" aria-label="Repriced NVDA option chain table">
+    <table><thead><tr id="chain-head"></tr></thead><tbody id="chain-body"></tbody></table>
+  </div>
+  <p class="section-note"><strong>Premiums in USD per share.</strong> Select a strike or expiry in the table to chart that contract. <span class="mobile-table-note">Swipe across for more columns.</span></p>
+</section>
+
+<section class="panel">
+<details>
+  <summary>Model assumptions and source notes</summary>
+  <p id="source-note"></p>
+  <p><strong>American-style binomial model.</strong> The model uses a 96-step tree with a smoothed terminal step, calendar days divided by 365, and continuous carry. A two-sided quote midpoint is used to fit each contract’s baseline IV when possible. The quoted Cboe IV is the fallback. If both are unavailable, only flat IV mode can value the contract. Bid/ask spreads and quote timing can affect implied volatility.</p>
+  <p><strong>Expiry handling.</strong> On the US expiry date the model shows intrinsic value at your scenario spot. After expiry there is no premium. For an earlier expiry’s hypothetical payoff, set elapsed time to that expiry and enter the price at expiry. Short-option mark changes use model prices and exclude spreads, fees and realised assignment cash flows.</p>
+  <div class="import">
+    <label>USD rate assumption (%)<input id="rate" type="number" min="0" max="25" step=".01" value="4"></label>
+    <label>Annual dividend yield (%)<input id="yield" type="number" min="0" max="25" step=".01" value=".72"></label>
+    <label>IV mode<select id="iv-mode"><option value="shift">Parallel shift (pp)</option><option value="flat">One flat IV (%)</option></select></label>
+  </div>
+</details>
+</section>
+<section class="panel source-panel" id="chain-data" aria-labelledby="data-title">
+  <div class="heading"><h2 id="data-title">Load your option chain</h2></div>
+  <p class="data-intro"><strong>Import a Cboe NVDA CSV in this browser.</strong> Download it using Cboe’s <em>Download CSV</em> button, then enter the file’s US quote date and matching regular-session stock close. The file is read locally in your browser.</p>
+  <div class="import">
+    <label>All-strikes Cboe CSV<input id="csv" type="file" accept=".csv,text/csv"></label>
+    <label>US quote date<input id="quote-date" type="date"></label>
+    <label>Matching regular-close spot (USD)<input id="quote-spot" type="number" min=".01" max="10000" step=".01" placeholder="e.g. 150.00"></label>
+    <button id="import-btn" class="small-button">Load chain</button><button id="restore-btn" class="small-button" hidden>Reset to example chain</button>
+  </div>
+  <p class="status" id="import-status" role="status"></p>
+  <p class="data-intro"><a href="https://www.cboe.com/data/quotes/NVDA/options" target="_blank" rel="noopener noreferrer">Cboe NVDA options ↗</a> · <a href="https://www.theocc.com/clearance-and-settlement/clearing/equity-options-product-specifications" target="_blank" rel="noopener noreferrer">OCC standard equity options ↗</a></p>
+</section>
+<footer>NVDA uses AI Violet from Colour &amp; Tagging Standard V1.2 Merged.</footer>
+</main>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const dayMs = 86400000;
+const nfmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const pfmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ifmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+const dfmt = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const shortDate = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const $usd = v => Number.isFinite(v) ? '$' + pfmt.format(v) : '—';
+const strikeUSD = v => '$' + nfmt.format(v);
+const percent = v => Number.isFinite(v) ? nfmt.format(v) + '%' : '—';
+const change = v => Number.isFinite(v) ? (v > 0.00001 ? '+' : v < -0.00001 ? '−' : '') + $usd(Math.abs(v)) : '—';
+const dayNumber = iso => Date.parse(iso + 'T00:00:00Z') / dayMs;
+const toDayDate = n => dfmt.format(n * dayMs);
+const dateISO = n => new Date(n * dayMs).toISOString().slice(0, 10);
+const set = (id, value) => { $(id).textContent = value; };
+const bound = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+const example = {
+  date: '2027-01-04',
+  spot: 150,
+  mode: 'example',
+  rows: []
+};
+
+function exampleRows() {
+  const days = [11, 32, 60, 88, 116, 151, 179, 207, 242, 270, 298, 333];
+  const strikes = Array.from({length: 13}, (_, index) => 90 + index * 10);
+  return days.flatMap(offset => {
+    const expiry = dateISO(dayNumber(example.date) + offset).slice(2).replaceAll('-', '');
+    return strikes.flatMap(strike => {
+      const moneyness = Math.log(strike / example.spot);
+      const iv = .46 + .11 * Math.exp(-offset / 110) - .14 * moneyness + .21 * moneyness ** 2;
+      const strikeCode = String(strike * 1000).padStart(8, '0');
+      return ['C', 'P'].map(side => ['NVDA' + expiry + side + strikeCode, null, null, null, null, null, null, iv]);
+    });
+  });
+}
+
+example.rows = exampleRows();
+const sideNames = { P: 'Put', C: 'Call' };
+const differences = (a, b) => a === null || b === null ? null : a - b;
+const colorDelta = v => v > 0.00001 ? 'positive' : v < -0.00001 ? 'negative' : '';
+const normalCdf = z => {
+  const x = Math.abs(z);
+  const t = 1 / (1 + .2316419 * x);
+  const polynomial = t * (.319381530 + t * (-.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  const tail = Math.exp(-.5 * x * x) * .3989422804014327 * polynomial;
+  return z < 0 ? tail : 1 - tail;
+};
+
+function american(spot, strike, days, iv, rate, dividend, side) {
+  const sign = side === 'C' ? 1 : -1;
+  const intrinsic = Math.max(0, sign * (spot - strike));
+  if (days <= 0) return intrinsic;
+
+  const steps = 96;
+  const dt = days / (365 * steps);
+  const move = iv * Math.sqrt(dt);
+  const drift = (rate - dividend) * dt;
+  const up = Math.exp(move);
+  let down = 1 / up;
+  const growth = Math.exp(drift);
+  let upProbability = (growth - down) / (up - down);
+  if (!(upProbability >= 0 && upProbability <= 1)) {
+    down *= growth / Math.cosh(move);
+    upProbability = .5;
+  }
+  const ratio = Math.exp(2 * move);
+  const discount = Math.exp(-rate * dt);
+  const discountedUp = discount * upProbability;
+  const discountedDown = discount * (1 - upProbability);
+  const discountedStrike = strike * discount;
+  const yieldDiscount = Math.exp(-dividend * dt);
+  const halfVariance = .5 * move * move;
+  const grid = new Float64Array(steps);
+  let bottomSpot = spot * Math.pow(down, steps - 1);
+  if (move < 1e-8) {
+    let best = intrinsic;
+    for (let i = 1; i <= steps; i++) {
+      const t = dt * i;
+      const payoff = sign * (spot * Math.exp(-dividend * t) - strike * Math.exp(-rate * t));
+      best = Math.max(best, payoff);
+    }
+    return best;
+  }
+  let nodeSpot = bottomSpot;
+  for (let j = 0; j < steps; j++) {
+    const d1 = (Math.log(nodeSpot / strike) + drift + halfVariance) / move;
+    const d2 = d1 - move;
+    const hold = sign * (nodeSpot * yieldDiscount * normalCdf(sign * d1) - discountedStrike * normalCdf(sign * d2));
+    grid[j] = Math.max(0, sign * (nodeSpot - strike), hold);
+    nodeSpot *= ratio;
+  }
+  for (let i = steps - 2; i >= 0; i--) {
+    bottomSpot /= down;
+    nodeSpot = bottomSpot;
+    for (let j = 0; j <= i; j++) {
+      const hold = discountedDown * grid[j] + discountedUp * grid[j + 1];
+      grid[j] = Math.max(sign * (nodeSpot - strike), hold);
+      nodeSpot *= ratio;
+    }
+  }
+  return Math.max(intrinsic, Math.min(side === 'C' ? spot : strike, grid[0]));
+}
+
+function parseSymbol(symbol) {
+  const match = /^NVDA(\d{6})([CP])(\d{8})$/.exec(symbol);
+  if (!match) return null;
+  const digits = match[1];
+  const date = '20' + digits.slice(0, 2) + '-' + digits.slice(2, 4) + '-' + digits.slice(4);
+  const expiry = dayNumber(date);
+  if (!Number.isFinite(expiry) || dateISO(expiry) !== date) return null;
+  return { date, expiry, side: match[2], strike: +match[3] / 1000 };
+}
+
+let chain, snapshot, snapshotDay, byExpiry, byStrike;
+let view = 'expiry';
+let chartMode = 'time';
+let lastChainGroup = null;
+let chartState = null;
+let fitCache = new Map();
+let currentRate = null;
+let currentYield = null;
+let frame = 0;
+
+function newChain(source) {
+  const date = dayNumber(source.date);
+  const unique = new Map();
+  for (const [symbol, bid, ask, last, sourceIV, volume, oi, demoIV] of source.rows) {
+    const terms = parseSymbol(symbol);
+    if (!terms || terms.expiry < date || terms.strike <= 0) continue;
+    const mid = bid > 0 && ask >= bid ? (bid + ask) / 2 : null;
+    unique.set(symbol, { ...terms, symbol, bid, ask, last, sourceIV, volume, oi, mid, demoIV });
+  }
+  if (!unique.size) throw Error('No standard NVDA contracts on or after the supplied quote date.');
+  chain = Array.from(unique.values()).sort((a, b) => a.expiry - b.expiry || a.strike - b.strike || a.side.localeCompare(b.side));
+  snapshot = source;
+  snapshotDay = date;
+  fitCache.clear();
+  lastChainGroup = null;
+  byExpiry = new Map();
+  byStrike = new Map();
+  for (const row of chain) {
+    if (!byExpiry.has(row.date)) byExpiry.set(row.date, []);
+    if (!byStrike.has(row.strike)) byStrike.set(row.strike, []);
+    byExpiry.get(row.date).push(row);
+    byStrike.get(row.strike).push(row);
+  }
+  const dates = Array.from(byExpiry.keys());
+  const target = monthTarget(1);
+  const best = dates.find(d => dayNumber(d) >= target) ?? dates.at(-1);
+  $('expiry').replaceChildren(...dates.map(d => new Option(toDayDate(dayNumber(d)), d)));
+  $('expiry').value = best;
+  $('side').value = 'P';
+  updateStrikes(source.spot);
+  const simulated = source.mode === 'example';
+  set('hero-spot', 'US' + $usd(source.spot));
+  set('hero-spot-label', simulated ? 'Assumed NVDA spot' : 'Imported NVDA spot');
+  set('hero-date', simulated ? 'Illustrative chain · hypothetical ' + toDayDate(snapshotDay) + ' baseline' :
+    'Imported Cboe delayed chain · US quote date ' + toDayDate(snapshotDay));
+  set('coverage', ifmt.format(chain.length) + ' · ' + dates.length + ' expiries');
+  $('restore-btn').hidden = simulated;
+  set('source-note', simulated ?
+    'The illustrative chain uses an assumed US$150 spot and a hypothetical 4 Jan 2027 baseline. Assumed IV is 46% + 11% × exp(−days ÷ 110) − 14% × ln(strike ÷ spot) + 21% × ln(strike ÷ spot)². Sample expiry dates, strikes and premiums are illustrative.' :
+    'Imported Cboe delayed chain. The US quote date and stock baseline were supplied at import. The simulator uses standard NVDA contracts.');
+  resetScenario();
+}
+
+function monthTarget(months) {
+  const dt = new Date(snapshotDay * dayMs);
+  const oldDay = dt.getUTCDate();
+  dt.setUTCDate(1);
+  dt.setUTCMonth(dt.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
+  dt.setUTCDate(Math.min(oldDay, lastDay));
+  return dt.getTime() / dayMs;
+}
+
+function updateStrikes(preferred = +$('strike').value || 140) {
+  const available = [...new Set(byExpiry.get($('expiry').value).map(row => row.strike))];
+  $('strike').replaceChildren(...available.map(k => new Option(nfmt.format(k), k)));
+  $('strike').value = available.reduce((best, k) => Math.abs(k - preferred) < Math.abs(best - preferred) ? k : best);
+  refreshSides();
+}
+
+function refreshSides() {
+  const contracts = byExpiry.get($('expiry').value).filter(r => r.strike === +$('strike').value);
+  for (const option of $('side').options) option.disabled = !contracts.some(r => r.side === option.value);
+  if ($('side').selectedOptions[0].disabled) $('side').value = contracts[0].side;
+}
+
+function fitIV(row, rate, dividend) {
+  if (Number.isFinite(row.demoIV)) return { vol: row.demoIV, reason: 'Assumed example IV' };
+  if (fitCache.has(row.symbol)) return fitCache.get(row.symbol);
+  let vol = null;
+  let reason = 'Unavailable';
+  const days = row.expiry - snapshotDay;
+  if (days > 0) {
+    if (row.mid !== null) {
+      const evalAt = iv => american(snapshot.spot, row.strike, days, iv, rate, dividend, row.side);
+      let low = .00001;
+      let high = 1;
+      const minimum = evalAt(low);
+      while (high < 10 && evalAt(high) < row.mid) high = Math.min(high * 2, 10);
+      if (row.mid > minimum + .0001 && evalAt(high) >= row.mid) {
+        for (let i = 0; i < 24; i++) {
+          const mid = (low + high) / 2;
+          if (evalAt(mid) < row.mid) low = mid;
+          else high = mid;
+        }
+        vol = (low + high) / 2;
+        reason = 'Fitted to midpoint';
+      }
+    }
+    if (vol === null && row.sourceIV > 0) {
+      vol = row.sourceIV;
+      reason = 'Cboe IV fallback';
+    }
+  }
+  const record = { vol, reason };
+  fitCache.set(row.symbol, record);
+  return record;
+}
+
+function readScenario() {
+  const values = ['elapsed', 'spot', 'iv', 'rate', 'yield'].map(id => $(id).valueAsNumber);
+  if (values.some((v, i) => !Number.isFinite(v) || v < +$(['elapsed','spot','iv','rate','yield'][i]).min ||
+     v > +$(['elapsed','spot','iv','rate','yield'][i]).max) || !Number.isInteger(values[0])) return null;
+  const [days, spot, iv, rate, dividend] = values;
+  return { days, spot, iv: iv / 100, rate: rate / 100, dividend: dividend / 100, mode: $('iv-mode').value };
+}
+
+function scenarioIV(model, s) {
+  if (s.mode === 'flat') return s.iv;
+  return model.vol === null ? null : Math.max(.00001, model.vol + s.iv);
+}
+
+function value(row, s, vol) {
+  const days = row.expiry - snapshotDay - s.days;
+  if (days < 0 || (days > 0 && vol === null)) return null;
+  return american(s.spot, row.strike, days, vol, s.rate, s.dividend, row.side);
+}
+
+function metrics(row, s) {
+  const model = fitIV(row, s.rate, s.dividend);
+  const base = { ...s, days: 0, spot: snapshot.spot };
+  const selectedIV = scenarioIV(model, s);
+  const baseline = model.reason === 'Fitted to midpoint' ? row.mid : value(row, base, model.vol);
+  const isBaseline = s.days === 0 && s.spot === snapshot.spot && selectedIV === model.vol;
+  const premium = isBaseline ? baseline : value(row, s, selectedIV);
+  const delta = differences(premium, baseline);
+  return { model, base, selectedIV, baseline, premium, delta, left: row.expiry - snapshotDay - s.days };
+}
+
+function queueRender() {
+  if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); });
+}
+
+function syncControl(id) {
+  const field = $(id);
+  const slider = $(id + '-range');
+  const n = field.valueAsNumber;
+  if (!Number.isFinite(n)) return;
+  const ranges = {
+    elapsed: [0, Math.max(90, chain.at(-1).expiry - snapshotDay)],
+    spot: [Math.max(.01, Math.floor(snapshot.spot * .36)), Math.max(250, Math.ceil(snapshot.spot * 1.8))],
+    iv: $('iv-mode').value === 'flat' ? [.1, 125] : [-40, 40]
+  };
+  const [lo, hi] = ranges[id];
+  slider.min = id === 'elapsed' ? lo : Math.min(lo, n);
+  slider.max = Math.max(hi, n);
+  slider.value = n;
+}
+
+function resetScenario() {
+  $('elapsed').value = 0;
+  $('spot').value = snapshot.spot;
+  $('iv-mode').value = 'shift';
+  $('iv').value = 0;
+  setIVMode();
+  ['elapsed','spot','iv'].forEach(syncControl);
+  queueRender();
+}
+
+function setIVMode() {
+  const flat = $('iv-mode').value === 'flat';
+  $('iv').min = flat ? '.1' : '-400';
+  set('iv-units', flat ? '%' : 'pp');
+  set('iv-note', flat ? 'Use one absolute IV for every contract.' : 'Shift each contract’s baseline IV by percentage points.');
+}
+
+function render() {
+  const s = readScenario();
+  if (!s) {
+    set('input-error', 'Enter valid inputs. Elapsed time must be a whole number. Results below show the last valid scenario.');
+    return;
+  }
+  set('input-error', '');
+  if (s.rate !== currentRate || s.dividend !== currentYield) {
+    fitCache.clear();
+    currentRate = s.rate;
+    currentYield = s.dividend;
+  }
+  const elapsed = snapshotDay + s.days;
+  set('scenario-date', toDayDate(elapsed) + ' · US market date');
+  const spotMove = (s.spot / snapshot.spot - 1) * 100;
+  set('spot-change', (spotMove > .00001 ? '+' : '') + percent(spotMove) + ' vs baseline');
+  document.querySelectorAll('[data-days],[data-months]').forEach(b => {
+    const d = b.hasAttribute('data-days') ? +b.dataset.days : monthTarget(+b.dataset.months) - snapshotDay;
+    b.setAttribute('aria-pressed', d === s.days);
+  });
+  const row = byExpiry.get($('expiry').value).find(r => r.strike === +$('strike').value && r.side === $('side').value);
+  renderContract(row, s);
+  renderChain(row, s);
+}
+
+function renderContract(row, s) {
+  const m = metrics(row, s);
+  const simulated = snapshot.mode === 'example';
+  set('market-kpi-label', simulated ? 'Baseline price / share' : 'Imported bid / ask');
+  set('bid-ask', simulated ? $usd(m.baseline) : $usd(row.bid) + ' / ' + $usd(row.ask));
+  set('mid-note', simulated ? 'Modelled using assumed IV' :
+    row.mid === null ? 'No usable two-sided midpoint' : 'Midpoint ' + $usd(row.mid));
+  set('scenario-price', m.left < 0 ? 'Expired' : $usd(m.premium));
+  set('per-contract', m.premium === null ? (m.left < 0 ? 'Past the US expiry date' : 'No fitted or quoted IV') :
+    'US' + $usd(100 * m.premium) + ' per contract');
+  set('scenario-delta', change(m.delta));
+  $('scenario-delta').className = colorDelta(m.delta);
+  const baseline = 'Model base ' + $usd(m.baseline);
+  const relative = m.baseline > 0 && m.delta !== null ? ' · ' + (m.delta > .00001 ? '+' : '') + percent(m.delta / m.baseline * 100) : '';
+  set('delta-note', baseline + relative);
+  const status = m.left < 0 ? 'Expired ' + -m.left + ' days before the scenario date' :
+    m.left === 0 ? 'On expiry · intrinsic value' : m.left + (m.left === 1 ? ' day remaining' : ' days remaining');
+  let ivInfo = 'IV ' + percent(m.model.vol === null ? null : m.model.vol * 100) + ' → ' + percent(m.selectedIV === null ? null : m.selectedIV * 100);
+  if (m.model.vol !== null) ivInfo += ' · ' + m.model.reason;
+  if (s.mode === 'shift' && m.model.vol !== null && m.model.vol + s.iv < .00001) ivInfo += ' · IV floored at 0.001%';
+  set('contract-note', strikeUSD(row.strike) + ' ' + sideNames[row.side].toLowerCase() + ' · ' + status + ' · ' + ivInfo);
+
+  const driverRows = [
+    ['Time', s.days + (s.days === 1 ? ' day later' : ' days later'), value(row, {...m.base, days:s.days}, m.model.vol)],
+    ['Share price', $usd(s.spot), value(row, {...m.base, spot:s.spot}, m.model.vol)],
+    ['IV', m.selectedIV === null ? 'Unavailable' : percent(m.selectedIV * 100), value(row, m.base, m.selectedIV)]
+  ];
+  $('driver-list').innerHTML = driverRows.map(([label, description, price]) => {
+    const raw = differences(price, m.baseline);
+    const d = raw !== null && Math.abs(raw) < .00001 ? 0 : raw;
+    return '<div class="driver"><div><b>' + label + '</b><small>' + description + '</small></div><strong class="' + colorDelta(d) + '">' + change(d) + '</strong></div>';
+  }).join('');
+  set('short-note', m.delta === null ? 'Each move is shown in USD per share. Effects can interact.' :
+    'Short ' + sideNames[row.side].toLowerCase() + ' model P&L vs baseline: ' + change(-m.delta * 100) + ' per contract before costs. The three isolated moves can interact.');
+  buildChart(row, s, m);
+}
+
+function rowsFor(row) {
+  return view === 'expiry' ? byExpiry.get(row.date) : byStrike.get(row.strike);
+}
+
+function renderChain(row, s) {
+  const rows = rowsFor(row);
+  const group = view === 'expiry' ? toDayDate(row.expiry) + ' US expiry' : strikeUSD(row.strike) + ' strike';
+  const simulated = snapshot.mode === 'example';
+  const basis = simulated ? 'Illustrative model' : 'Imported Cboe data';
+  set('chain-context', group + ' · ' + rows.length + ' contracts · ' + basis + ' · ' + toDayDate(snapshotDay));
+  const groups = new Map();
+  const sidesInOrder = row.side === 'P' ? ['P','C'] : ['C','P'];
+  const heads = [view === 'expiry' ? 'Strike' : 'US expiry',
+    ...sidesInOrder.flatMap(side => [simulated ? 'baseline model' : 'bid / ask','scenario IV','scenario model','Δ'].map(label => sideNames[side] + ' ' + label))];
+  $('chain-head').innerHTML = heads.map(t => '<th scope="col">' + t + '</th>').join('');
+  for (const r of rows) {
+    const key = view === 'expiry' ? r.strike : r.date;
+    if (!groups.has(key)) groups.set(key, {});
+    groups.get(key)[r.side] = r;
+  }
+  const cell = r => {
+    if (!r) return '<td>—</td>'.repeat(4);
+    const m = metrics(r,s);
+    const basis = simulated ? $usd(m.baseline) : $usd(r.bid) + ' / ' + $usd(r.ask);
+    return '<td>' + basis +
+      '</td><td>' + (m.left > 0 && m.selectedIV !== null ? percent(m.selectedIV * 100) : '—') +
+      '</td><td><b>' + (m.left < 0 ? 'Expired' : $usd(m.premium)) +
+      '</b></td><td class="' + colorDelta(m.delta) + '">' + change(m.delta) + '</td>';
+  };
+  $('chain-body').innerHTML = Array.from(groups, ([key, sides]) => {
+    const r = sides[row.side] ?? sides.P ?? sides.C;
+    const active = row.strike === r.strike && row.date === r.date;
+    const label = view === 'expiry' ? strikeUSD(r.strike) : toDayDate(r.expiry);
+    return '<tr' + (active ? ' class="active"' : '') + '><td><button class="select-contract" data-symbol="' +
+      r.symbol + '">' + label + '</button></td>' + sidesInOrder.map(side => cell(sides[side])).join('') + '</tr>';
+  }).join('');
+  const tableGroup = view + ':' + row.date + ':' + row.strike + ':' + row.side;
+  if (lastChainGroup !== tableGroup) {
+    const scroll = $('chain-scroll');
+    const active = $('chain-body').querySelector('.active');
+    if (active) scroll.scrollTop += active.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 3 * active.offsetHeight;
+    scroll.scrollLeft = 0;
+    lastChainGroup = tableGroup;
+  }
+}
+
+function buildChart(row, s, m) {
+  const maturity = row.expiry - snapshotDay;
+  let lo, hi, chosen, getSnapshot, getScenario, axis, guide;
+  if (chartMode === 'time') {
+    lo = 0;
+    hi = Math.max(1, maturity);
+    chosen = s.days;
+    getSnapshot = x => value(row, { ...m.base, days: x }, m.model.vol);
+    getScenario = x => value(row, { ...s, days: x }, m.selectedIV);
+    axis = 'Elapsed calendar days';
+    guide = 'Both lines run to US expiry. The scenario line holds your share price and IV fixed as time passes.';
+  } else if (chartMode === 'spot') {
+    lo = Math.max(.01, Math.floor(Math.min(s.spot, snapshot.spot, row.strike) * .74 / 5) * 5);
+    hi = Math.ceil(Math.max(s.spot, snapshot.spot, row.strike) * 1.25 / 5) * 5;
+    chosen = s.spot;
+    getSnapshot = x => value(row, { ...m.base, spot: x }, m.model.vol);
+    getScenario = x => value(row, { ...s, spot: x }, m.selectedIV);
+    axis = 'NVDA share price (USD)';
+    guide = 'The scenario line holds your elapsed time and IV fixed as the share price changes.';
+  } else {
+    const basePct = (m.model.vol ?? .5) * 100;
+    const scenarioPct = (m.selectedIV ?? .5) * 100;
+    lo = Math.max(.1, Math.floor((Math.min(basePct, scenarioPct) - 25) / 5) * 5);
+    hi = Math.ceil((Math.max(basePct, scenarioPct) + 25) / 5) * 5;
+    chosen = m.selectedIV === null ? null : m.selectedIV * 100;
+    getSnapshot = x => value(row, m.base, x / 100);
+    getScenario = x => value(row, s, x / 100);
+    axis = 'Implied volatility (%)';
+    guide = 'The scenario line holds your elapsed time and share price fixed as IV changes.';
+  }
+  const samples = Math.min(60, chartMode === 'time' ? hi : 60);
+  const xs = Array.from({ length: samples + 1 }, (_, i) => chartMode === 'time' ?
+    Math.round(lo + (hi - lo) * i / samples) : lo + (hi - lo) * i / samples);
+  if (chosen !== null && chosen >= lo && chosen <= hi) xs.push(chosen);
+  const points = Array.from(new Set(xs)).sort((a,b) => a - b).map(x => ({
+    x, base: getSnapshot(x), scenario: x === chosen && m.premium !== null ? m.premium : getScenario(x)
+  }));
+  chartState = { lo, hi, chosen, points, axis, premium: m.premium, mode: chartMode };
+  set('chart-copy', guide + (m.left < 0 ? ' This contract has expired at the selected date.' : '') +
+    (snapshot.mode === 'example' ? ' Illustrative model · ' : ' Imported Cboe snapshot · ') + toDayDate(snapshotDay) + '.');
+  $('plot').setAttribute('aria-label', axis + '. Scenario premium ' + $usd(m.premium) + ' per share.');
+  $('tip').hidden = true;
+  paintChart();
+}
+
+function niceStep(range, ticks) {
+  const raw = range / ticks;
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  return ([1, 2, 2.5, 5, 10].find(x => x * magnitude >= raw) ?? 10) * magnitude;
+}
+
+function paintChart(hover = null) {
+  if (!chartState) return;
+  const canvas = $('plot');
+  const rect = canvas.getBoundingClientRect();
+  const width = rect.width;
+  const height = rect.height;
+  if (width < 20 || height < 20) return;
+  const dpr = devicePixelRatio || 1;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const { lo, hi, chosen, points, axis, premium, mode } = chartState;
+  const peak = Math.max(.1, ...points.flatMap(p => [p.base ?? 0, p.scenario ?? 0]));
+  const tick = niceStep(peak * 1.08, 4);
+  const top = Math.ceil(peak * 1.08 / tick) * tick;
+  const left = Math.max(47, String(Math.floor(top)).length * 7 + 26);
+  const right = width - (mode === 'time' ? 20 : 27);
+  const floor = height - 42;
+  const ceiling = 21;
+  const xp = x => left + (x - lo) / (hi - lo) * (right - left);
+  const yp = y => floor - y / top * (floor - ceiling);
+  chartState.pixel = { left, right, xp, yp };
+  ctx.font = '11px system-ui';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#59566d';
+  ctx.fillText('Premium / share (USD)', left, 8);
+  ctx.lineWidth = 1;
+  for (let j = 0; j <= Math.round(top / tick); j++) {
+    const n = j * tick;
+    const y = yp(n);
+    ctx.strokeStyle = '#e6e2ed';
+    ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.fillStyle = '#59566d';
+    ctx.fillText('$' + nfmt.format(n), left - 5, y);
+  }
+  const slots = width < 480 ? 4 : 6;
+  const interval = mode === 'time' ? Math.max(1, Math.ceil(niceStep(hi - lo, slots))) : niceStep(hi - lo, slots);
+  const ticks = [lo];
+  for (let x = Math.ceil(lo / interval) * interval; x < hi; x += interval) {
+    if (x - lo >= (hi - lo) / (slots * 2) && hi - x >= (hi - lo) / (slots * 2)) ticks.push(x);
+  }
+  ticks.push(hi);
+  ctx.textAlign = 'center';
+  for (const x of ticks) {
+    const label = mode === 'spot' ? '$' + nfmt.format(x) : mode === 'iv' ? nfmt.format(x) + '%' : nfmt.format(x) + 'd';
+    const px = xp(x);
+    ctx.strokeStyle = '#e6e2ed';
+    ctx.beginPath(); ctx.moveTo(px, ceiling); ctx.lineTo(px, floor); ctx.stroke();
+    ctx.fillText(label, px, floor + 11);
+  }
+  ctx.fillText(axis, (left + right) / 2, height - 9);
+  for (const [key, color, dash, weight] of [
+    ['base', '#625e73', [5, 4], 1.7],
+    ['scenario', '#6d28d9', [], 2.6]
+  ]) {
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = weight;
+    ctx.setLineDash(dash);
+    let drawing = false;
+    for (const p of points) {
+      if (p[key] === null) { drawing = false; continue; }
+      if (drawing) ctx.lineTo(xp(p.x), yp(p[key]));
+      else ctx.moveTo(xp(p.x), yp(p[key]));
+      drawing = true;
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  if (chosen !== null && chosen >= lo && chosen <= hi && premium !== null) {
+    ctx.fillStyle = '#6d28d9'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(xp(chosen), yp(premium), 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  if (hover) {
+    ctx.strokeStyle = '#8f85a3'; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(xp(hover.x), ceiling); ctx.lineTo(xp(hover.x), floor); ctx.stroke();
+  }
+}
+
+$('plot').addEventListener('pointermove', event => {
+  if (!chartState?.pixel) return;
+  const width = event.currentTarget.getBoundingClientRect().width;
+  const mouseX = event.clientX - event.currentTarget.getBoundingClientRect().left;
+  const { pixel, points, mode } = chartState;
+  const p = points.reduce((best, item) => Math.abs(pixel.xp(item.x) - mouseX) < Math.abs(pixel.xp(best.x) - mouseX) ? item : best);
+  const title = mode === 'time' ? p.x + ' days · ' + shortDate.format((snapshotDay + p.x) * dayMs) :
+    mode === 'spot' ? $usd(p.x) + ' NVDA' : percent(p.x) + ' IV';
+  $('tip').innerHTML = '<strong>' + title + '</strong><br>Scenario ' + $usd(p.scenario) + '<br>Baseline inputs ' + $usd(p.base);
+  $('tip').style.left = bound(pixel.xp(p.x) + 9, 0, Math.max(0, width - 170)) + 'px';
+  $('tip').style.top = '25px';
+  $('tip').hidden = false;
+  paintChart(p);
+});
+$('plot').addEventListener('pointerleave', () => { $('tip').hidden = true; paintChart(); });
+new ResizeObserver(() => { $('tip').hidden = true; paintChart(); }).observe($('chart-frame'));
+
+for (const id of ['elapsed','spot','iv']) {
+  $(id).addEventListener('input', () => { syncControl(id); queueRender(); });
+  $(id + '-range').addEventListener('input', event => {
+    $(id).value = event.target.value;
+    queueRender();
+  });
+}
+for (const id of ['rate','yield','side']) $(id).addEventListener('input', queueRender);
+$('expiry').addEventListener('change', () => { updateStrikes(); queueRender(); });
+$('strike').addEventListener('change', () => { refreshSides(); queueRender(); });
+$('reset').addEventListener('click', resetScenario);
+$('iv-mode').addEventListener('change', () => {
+  const row = byExpiry.get($('expiry').value).find(r => r.side === $('side').value && r.strike === +$('strike').value);
+  const vol = fitIV(row, (+$('rate').value || 0) / 100, (+$('yield').value || 0) / 100).vol;
+  const previous = $('iv').valueAsNumber;
+  setIVMode();
+  const flat = $('iv-mode').value === 'flat';
+  const base = (vol ?? .5) * 100;
+  $('iv').value = flat ? bound(base + (previous || 0), .1, 400).toFixed(1) :
+    vol === null ? 0 : bound((previous || 0) - base, -400, 400).toFixed(1);
+  syncControl('iv');
+  queueRender();
+});
+document.querySelectorAll('[data-days],[data-months]').forEach(button => button.addEventListener('click', () => {
+  $('elapsed').value = button.hasAttribute('data-days') ? button.dataset.days : monthTarget(+button.dataset.months) - snapshotDay;
+  syncControl('elapsed'); queueRender();
+}));
+document.querySelectorAll('[data-chart]').forEach(button => button.addEventListener('click', () => {
+  chartMode = button.dataset.chart;
+  document.querySelectorAll('[data-chart]').forEach(b => b.setAttribute('aria-pressed', b === button));
+  queueRender();
+}));
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+  view = button.dataset.view;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b === button));
+  $('chain-scroll').scrollTop = 0;
+  queueRender();
+}));
+$('chain-body').addEventListener('click', event => {
+  const button = event.target.closest('[data-symbol]');
+  if (!button) return;
+  const row = parseSymbol(button.dataset.symbol);
+  $('expiry').value = row.date;
+  $('side').value = row.side;
+  updateStrikes(row.strike);
+  queueRender();
+});
+
+function csvRows(text) {
+  const rows = [];
+  let row = [], field = '', quote = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (quote && text[i + 1] === '"') { field += ch; i++; }
+      else quote = !quote;
+    } else if (!quote && ch === ',') {
+      row.push(field); field = '';
+    } else if (!quote && (ch === '\r' || ch === '\n')) {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = '';
+    } else field += ch;
+  }
+  if (quote) throw Error('The CSV contains an unfinished quoted field.');
+  if (row.length || field) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function parseCboe(text) {
+  const records = csvRows(text.replace(/^\uFEFF/, ''));
+  const index = records.findIndex(r => r[0] === 'Expiration Date' && r[1] === 'Calls' && r[12] === 'Puts' &&
+    r[4] === 'Bid' && r[7] === 'IV' && r[15] === 'Bid' && r[18] === 'IV');
+  if (index === -1) throw Error('Choose the CSV from Cboe’s Download CSV button.');
+  const number = input => {
+    const cell = (input ?? '').trim().replaceAll(',', '');
+    if (cell === '') return null;
+    const value = Number(cell);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  };
+  const data = [];
+  for (const row of records.slice(index + 1)) {
+    for (const i of [1,12]) {
+      const symbol = (row[i] ?? '').trim().replaceAll(' ', '');
+      if (!parseSymbol(symbol)) continue;
+      data.push([symbol, number(row[i+3]), number(row[i+4]), number(row[i+1]),
+        number(row[i+6]), number(row[i+5]), number(row[i+9])]);
+    }
+  }
+  return data;
+}
+
+$('import-btn').addEventListener('click', async () => {
+  const file = $('csv').files[0];
+  const date = $('quote-date').value;
+  const spot = $('quote-spot').valueAsNumber;
+  try {
+    if (!file) throw Error('Choose an NVDA Cboe CSV file.');
+    if (!Number.isFinite(dayNumber(date)) || !(spot >= .01 && spot <= 10000)) throw Error('Set the matching US quote date and regular-session stock close.');
+    if (file.size > 10000000) throw Error('Choose a CSV smaller than 10 MB.');
+    newChain({ date, spot, mode: 'imported_cboe_csv', rows: parseCboe(await file.text()) });
+    set('import-status', 'Loaded ' + ifmt.format(chain.length) + ' standard contracts.');
+  } catch (error) { set('import-status', error.message); }
+});
+$('restore-btn').addEventListener('click', () => {
+  newChain(example);
+  $('csv').value = '';
+  set('import-status', 'Restored the illustrative example chain.');
+});
+
+$('export').addEventListener('click', () => {
+  const s = readScenario();
+  if (!s) return;
+  const selected = byExpiry.get($('expiry').value).find(r => r.strike === +$('strike').value && r.side === $('side').value);
+  const header = [
+    'symbol','expiry_us','strike_usd','type','quote_date_us','spot_at_quote_usd','elapsed_days','scenario_date_us','scenario_spot_usd',
+    'data_mode','iv_mode','iv_shift_pp_or_flat_pct','rate_pct','dividend_yield_pct','bid_usd','ask_usd','last_usd','mid_usd','volume','open_interest',
+    'cboe_iv_pct','baseline_iv_pct','baseline_iv_basis','scenario_iv_pct','baseline_usd','scenario_usd','change_usd','scenario_usd_per_contract','status'
+  ];
+  const rounded = value => value === null ? '' : Number(value.toFixed(8));
+  const rows = rowsFor(selected).map(row => {
+    const m = metrics(row, s);
+    return [
+      row.symbol, row.date, row.strike, sideNames[row.side], snapshot.date, snapshot.spot, s.days, dateISO(snapshotDay+s.days), s.spot,
+      snapshot.mode, s.mode, rounded(s.iv*100), rounded(s.rate*100), rounded(s.dividend*100),
+      row.bid, row.ask, row.last, row.mid, row.volume, row.oi, row.sourceIV === null ? '' : rounded(row.sourceIV*100),
+      m.model.vol === null ? '' : rounded(m.model.vol*100), m.model.reason,
+      m.left <= 0 || m.selectedIV === null ? '' : rounded(m.selectedIV*100), rounded(m.baseline), rounded(m.premium), rounded(m.delta),
+      m.premium === null ? '' : rounded(m.premium*100),
+      m.left < 0 ? 'Expired' : m.left === 0 ? 'Intrinsic at expiry' : m.premium === null ? 'IV unavailable' : 'Theoretical'
+    ];
+  });
+  const blob = new Blob([[header, ...rows].map(row => row.join(',')).join('\r\n') + '\r\n'], { type:'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'NVDA-' + (snapshot.mode === 'example' ? 'example' : 'repriced') + '-' + (view === 'expiry' ? selected.date : selected.strike) + '.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+if (window.self !== window.top) document.body.classList.add('embedded');
+newChain(example);
+
+</script>
+</body>
+</html>
