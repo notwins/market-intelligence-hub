@@ -184,6 +184,191 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/47636710579",
       "scheduled_sgt": "10:00"
+    },
+    "1400": {
+      "checked_at_sgt": "2026-12-06T23:16:36+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-05T03:42:33+08:00",
+          "detail": "No same-day MAS check in the public status.",
+          "observation_date": "2026-12-04",
+          "state": "unknown"
+        },
+        "price_quality": {
+          "detail": "3 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-06T15:58:33.512707+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-04",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-12-05"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "bond-credit-full-2026-12-06",
+          "state": "passed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-06",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "us-earnings-full-2026-12-06",
+          "state": "passed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-06T00:07:22+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-03-2026-12-06",
+          "recorded_sgt": "2026-12-06T00:08:41+08:00",
+          "title": "NVDA Strategy Comparison · Pass 03 · Gap-down versus slow crash",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-03-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T01:02:20+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-04-2026-12-06",
+          "recorded_sgt": "2026-12-06T01:04:50+08:00",
+          "title": "NVDA Strategy Comparison · Pass 04 · Sideways and time decay",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-04-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T02:01:45+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-05-2026-12-06",
+          "recorded_sgt": "2026-12-06T02:02:18+08:00",
+          "title": "NVDA Strategy Comparison · Pass 05 · Sharp rally and re-entry",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-05-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T03:01:50+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-06-2026-12-06",
+          "recorded_sgt": "2026-12-06T03:02:23+08:00",
+          "title": "NVDA Strategy Comparison · Pass 06 · Down then back up",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-06-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T04:04:25+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-07-2026-12-06",
+          "recorded_sgt": "2026-12-06T04:04:52+08:00",
+          "title": "NVDA Strategy Comparison · Pass 07 · Strike and expiry grid",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-07-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T04:59:56+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-08-2026-12-06",
+          "recorded_sgt": "2026-12-06T05:00:31+08:00",
+          "title": "NVDA Strategy Comparison · Pass 08 · IV shock and execution",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-08-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T06:04:00+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-09-2026-12-06",
+          "recorded_sgt": "2026-12-06T06:04:25+08:00",
+          "title": "NVDA Strategy Comparison · Pass 09 · Hold, close or roll",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-09-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T07:04:13+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-10-2026-12-06",
+          "recorded_sgt": "2026-12-06T07:04:54+08:00",
+          "title": "NVDA Strategy Comparison · Pass 10 · Covered calls, decumulator and hold",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-10-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T07:58:15+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-11-2026-12-06",
+          "recorded_sgt": "2026-12-06T07:58:48+08:00",
+          "title": "NVDA Strategy Comparison · Pass 11 · Split-aware replay and price cone",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-11-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T09:03:12+08:00",
+          "id": "standalone-nvda-strategy-comparison-pass-12-2026-12-06",
+          "recorded_sgt": "2026-12-06T09:03:33+08:00",
+          "title": "NVDA Strategy Comparison · Pass 12 · Stress test and complete index",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-12-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T08:02:34+08:00",
+          "id": "bond-credit-full-2026-12-06",
+          "recorded_sgt": "2026-12-06T13:16:21+08:00",
+          "title": "Bonds & Credit · Global Markets & Credit Research · 6 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T08:05:11+08:00",
+          "id": "central-banks-policy-full-2026-12-06",
+          "recorded_sgt": "2026-12-06T13:16:23+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 6 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T08:03:03+08:00",
+          "id": "us-earnings-full-2026-12-06",
+          "recorded_sgt": "2026-12-06T13:16:48+08:00",
+          "title": "US Earnings · Correction, collateral & cybersecurity · 6 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T14:41:00+08:00",
+          "id": "standalone-warren-buffett-berkshire-alpha-2026-12-06",
+          "recorded_sgt": "2026-12-06T14:42:45+08:00",
+          "title": "Was Warren Buffett just lucky?",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-warren-buffett-berkshire-alpha-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T14:44:13+08:00",
+          "id": "standalone-nvidia-2026-annual-meeting-revisited-2026-12-06",
+          "recorded_sgt": "2026-12-06T14:44:13+08:00",
+          "title": "NVIDIA’s 2026 annual meeting, revisited",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvidia-2026-annual-meeting-revisited-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T16:40:55+08:00",
+          "id": "standalone-nvda-300k-strategy-dashboard-2026-12-06",
+          "recorded_sgt": "2026-12-06T16:41:02+08:00",
+          "title": "NVDA Strategy Comparison · US$300,000 Interactive Dashboard",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-300k-strategy-dashboard-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T16:57:37+08:00",
+          "id": "standalone-nvda-dashboard-3-2026-12-06",
+          "recorded_sgt": "2026-12-06T16:57:49+08:00",
+          "title": "NVDA Dashboard 3 · Interactive Strategy Comparison",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-dashboard-3-2026-12-06/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/47665881550",
+      "scheduled_sgt": "14:00"
     }
   },
   "day": "2026-12-06",
