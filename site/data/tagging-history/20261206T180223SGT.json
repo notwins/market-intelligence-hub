@@ -1,0 +1,768 @@
+{
+  "schema": 1,
+  "id": "20261206T180223SGT",
+  "checkedAt": "2026-12-06T18:02:23+08:00",
+  "sources": {
+    "hub": "214f281da2af2aab058befdfe5b5061d3f995584",
+    "content": "80eeed0a952d85fc3aa6e7594152d36edaf281c3"
+  },
+  "baseline": "20261206T055954SGT",
+  "rollbackCommit": null,
+  "comparison": "Previous sweep snapshot",
+  "checked": 487,
+  "sections": [
+    {
+      "section": "Research",
+      "subsection": "Independent reports",
+      "checked": 105,
+      "changed": 11,
+      "tags": 11,
+      "colour": 11,
+      "logos": 10
+    },
+    {
+      "section": "Research",
+      "subsection": "Market Understanding",
+      "checked": 2,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Research archive",
+      "checked": 60,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Calls",
+      "checked": 3,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "checked": 317,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    }
+  ],
+  "changes": [
+    {
+      "key": "content:bond-credit-full-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Bonds & Credit · Global Markets & Credit Research · 6 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.fixed_income_bonds",
+          "geo.global_cross_border",
+          "macro.corporate_earnings_metrics",
+          "macro.treasury_yields_rates",
+          "ticker.oracle_orcl"
+        ],
+        "colour": {
+          "tag": "asset.fixed_income_bonds",
+          "light": "#166534",
+          "dark": "#86EFAC",
+          "chips": {
+            "asset.fixed_income_bonds": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "geo.global_cross_border": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "macro.corporate_earnings_metrics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "ticker.oracle_orcl": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            }
+          }
+        },
+        "logos": [
+          "ORCL"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:central-banks-policy-full-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Central Banks, Rates, FX & US Administration · 6 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.foreign_exchange",
+          "geo.india",
+          "geo.united_states",
+          "institution.federal_reserve",
+          "macro.treasury_yields_rates",
+          "sector.financials_banking"
+        ],
+        "colour": {
+          "tag": "institution.federal_reserve",
+          "light": "#4338CA",
+          "dark": "#A5B4FC",
+          "chips": {
+            "asset.foreign_exchange": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "geo.india": {
+              "text": "#9A3412",
+              "background": "#FFF7ED",
+              "dark_text": "#FDBA74",
+              "dark_background": "#431407"
+            },
+            "institution.federal_reserve": {
+              "text": "#4338CA",
+              "background": "#EEF2FF",
+              "dark_text": "#A5B4FC",
+              "dark_background": "#1E1B4B"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "sector.financials_banking": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-300k-strategy-dashboard-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVDA Strategy Comparison · US$300,000 Interactive Dashboard",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-300k-strategy-dashboard-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.equities_shares",
+          "asset.options_derivatives",
+          "extra.018",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "extra.018": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-dashboard-3-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVDA Dashboard 3 · Interactive Strategy Comparison",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-dashboard-3-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.equities_shares",
+          "asset.options_derivatives",
+          "geo.united_states",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-strategy-comparison-pass-09-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVDA Strategy Comparison · Pass 09 · Hold, close or roll",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-09-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.options_derivatives",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-strategy-comparison-pass-10-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVDA Strategy Comparison · Pass 10 · Covered calls, decumulator and hold",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-10-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.equities_shares",
+          "asset.options_derivatives",
+          "extra.018",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "extra.018": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-strategy-comparison-pass-11-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVDA Strategy Comparison · Pass 11 · Split-aware replay and price cone",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-11-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.options_derivatives",
+          "event.buybacks_dividends",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "event.buybacks_dividends": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-strategy-comparison-pass-12-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVDA Strategy Comparison · Pass 12 · Stress test and complete index",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-strategy-comparison-pass-12-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.equities_shares",
+          "asset.options_derivatives",
+          "extra.018",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "asset.options_derivatives": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "extra.018": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-nvidia-2026-annual-meeting-revisited-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVIDIA’s 2026 annual meeting, revisited",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvidia-2026-annual-meeting-revisited-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.united_states",
+          "sector.artificial_intelligence",
+          "sector.cloud_data_centres",
+          "sector.semiconductors",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            },
+            "sector.artificial_intelligence": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "sector.cloud_data_centres": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "sector.semiconductors": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-warren-buffett-berkshire-alpha-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Was Warren Buffett just lucky?",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-warren-buffett-berkshire-alpha-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.equities_shares",
+          "asset.us_treasuries",
+          "person.entity.person.warren-buffett",
+          "sector.insurance",
+          "ticker.berkshire_hathaway_brk"
+        ],
+        "colour": {
+          "tag": "ticker.berkshire_hathaway_brk",
+          "light": "#1E40AF",
+          "dark": "#BFDBFE",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "asset.us_treasuries": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "sector.insurance": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "ticker.berkshire_hathaway_brk": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": [
+          "BRK-B",
+          "PERSON:WARREN-BUFFETT"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:us-earnings-full-2026-12-06",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "US Earnings · Correction, collateral & cybersecurity · 6 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/us-earnings-full-2026-12-06/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "geo.united_states",
+          "macro.corporate_earnings_metrics",
+          "macro.money_supply_liquidity",
+          "sector.semiconductors",
+          "sector.software_cybersecurity",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "macro.corporate_earnings_metrics",
+          "light": "#0369A1",
+          "dark": "#7DD3FC",
+          "chips": {
+            "macro.corporate_earnings_metrics": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            },
+            "macro.money_supply_liquidity": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "sector.semiconductors": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            },
+            "sector.software_cybersecurity": {
+              "text": "#86198F",
+              "background": "#FDF4FF",
+              "dark_text": "#F0ABFC",
+              "dark_background": "#4A044E"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    }
+  ]
+}
