@@ -6,8 +6,8 @@
   <meta name="description" content="Daily Market Intel publication flags, historical delivery performance and public market-data checks.">
   <title>Daily Automations | Market Intelligence Hub</title>
   <link rel="icon" href="favicon.ico" sizes="32x32">
-  <link rel="stylesheet" href="automation-dashboard.css?v=20261204.release-checklist">
-  <script src="automation-dashboard.js?v=20261204.release-checklist" defer></script>
+  <link rel="stylesheet" href="automation-dashboard.css?v=20261206.history">
+  <script src="automation-dashboard.js?v=20261206.history" defer></script>
 </head>
 <body>
   <a class="skip" href="#daily-flags">Skip to daily flags</a>
@@ -16,7 +16,9 @@
       <a class="wordmark" href="desk.html" aria-label="Market Intel Home">Market Intel</a>
       <a href="market-understanding/#automated-research">Research Explained</a>
       <a href="research-feed.html">Research feed</a>
-      <a href="#release-checklist">4:30 release checklist</a>
+      <a href="#published-title">Published posts</a>
+      <a href="#history-title">History</a>
+      <a href="#release-checklist">Release checklist</a>
     </nav>
     <header class="hero">
       <div>
@@ -43,35 +45,6 @@
       <div><span>Next publisher window</span><strong id="metric-next">—</strong><small id="next-note">Singapore time</small></div>
     </section>
 
-    <section class="panel release-checklist" id="release-checklist" aria-labelledby="release-checklist-title">
-      <header class="panel-title">
-        <div>
-          <h2 id="release-checklist-title" tabindex="-1">4:30 a.m. release checklist</h2>
-          <p>Daily release checks in Singapore time, starting <time datetime="2026-12-04">4 December 2026</time>. These checks are separate from the three daily reports.</p>
-        </div>
-      </header>
-      <div class="release-checklist-body">
-        <ol class="release-lanes release-times" aria-label="Daily release check times in Singapore">
-          <li><h3><time datetime="04:30+08:00">04:30 SGT</time> · Audit</h3><p>Check for outstanding work and start the next eligible batch.</p></li>
-          <li><h3><time datetime="05:30+08:00">05:30 SGT</time> · Progress recheck</h3><p>Verify a finished deployment before advancing to the next available batch.</p></li>
-          <li><h3><time datetime="06:30+08:00">06:30 SGT</time> · Progress recheck</h3><p>Recheck unfinished work. If the queue is clear, record it as all done.</p></li>
-        </ol>
-        <ul class="release-lanes" aria-label="Release checklist categories">
-          <li><h3>Publishes</h3><p>Check the report on its exact public URL and in the dated index. Resume an eligible release only if it is not already live.</p></li>
-          <li><h3>UI changes</h3><p>Open the live page at desktop and phone widths and exercise the changed control, chart or layout.</p></li>
-          <li><h3>New sections</h3><p>Find the new entry in the relevant menu or index, follow it, and test the section’s key interaction.</p></li>
-        </ul>
-        <p class="release-batch"><strong>Batch rule:</strong> Up to three eligible changes per batch, with one deployment per batch. More than one batch can run in a day. If a batch is still running, do not start a duplicate. If the queue is clear at a recheck, record it as all done. Mark an item verified live only after the matching Pages run succeeds, the exact public URL opens, and the relevant menu or index and interaction work.</p>
-        <dl class="release-states">
-          <div><dt>Scheduled</dt><dd>Planned, not evidence of a run.</dd></div>
-          <div><dt>Unverified</dt><dd>No matching public evidence of the check.</dd></div>
-          <div><dt>Verified live</dt><dd>The deployment and the live checks passed.</dd></div>
-          <div><dt>Held</dt><dd>A required check or approval is missing. The last verified release stays live.</dd></div>
-        </dl>
-        <p class="release-evidence"><a href="https://github.com/notwins/market-intelligence-hub/actions/workflows/publish.yml">Hub Pages runs</a><a href="https://github.com/notwins/market-intelligence-content/actions">Content site runs</a></p>
-      </div>
-    </section>
-
     <div class="daily-grid">
     <section class="panel day-panel" aria-labelledby="daily-flags">
       <header class="panel-title">
@@ -81,6 +54,14 @@
           <li class="scheduled">Scheduled</li><li class="unknown">Unverified</li>
         </ul>
       </header>
+      <div class="flag-controls">
+        <label for="flag-filter">Status
+          <select id="flag-filter"><option value="all">All flags</option><option value="failed">Failed / missed</option>
+            <option value="passed">Passed</option><option value="unknown">Unverified</option>
+            <option value="scheduled">Scheduled</option></select>
+        </label>
+        <p id="flag-count" role="status"></p>
+      </div>
       <div class="flag-timeline">
         <div class="timeline-columns" id="timeline-columns" aria-hidden="true"></div>
         <ol id="flag-list" class="timeline-times" aria-label="Daily flags in Singapore time"></ol>
@@ -140,26 +121,60 @@
     </div>
 
     <section class="panel" aria-labelledby="history-title">
-      <header class="panel-title history-heading"><div><h2 id="history-title">Historical delivery</h2>
-        <p>Daily results and gaps against the three-report target.</p></div>
-        <label for="history-range">Show
-          <select id="history-range"><option value="14">Last 14 days</option>
-            <option value="30">Last 30 days</option><option value="all">All tracked days</option></select>
-        </label>
+      <header class="panel-title history-heading">
+        <div><h2 id="history-title" tabindex="-1">Automation history</h2><p id="history-caption"></p></div>
+        <div class="history-controls">
+          <label for="history-view">Records
+            <select id="history-view"><option value="reports">Report delivery</option><option value="feeds">Daily feeds</option></select>
+          </label>
+          <label for="history-range">Period
+            <select id="history-range"><option value="14">14 days</option><option value="30">30 days</option>
+              <option value="all">All tracked days</option></select>
+          </label>
+        </div>
       </header>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Reporting day</th><th scope="col">Bonds &amp; Credit</th>
-            <th scope="col">Earnings / Companies</th><th scope="col">Central Banks</th>
-            <th scope="col">Live / target</th><th scope="col">Gap</th></tr></thead>
+      <p id="history-status" class="history-status" role="status"></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="history-title">
+        <table aria-describedby="history-caption">
+          <thead><tr id="history-columns"></tr></thead>
           <tbody id="history-body"></tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="panel release-checklist" id="release-checklist" aria-labelledby="release-checklist-title">
+      <header class="panel-title">
+        <div>
+          <h2 id="release-checklist-title" tabindex="-1">4:30 a.m. release checklist</h2>
+          <p>Daily release checks in Singapore time, starting <time datetime="2026-12-04">4 December 2026</time>. These checks are separate from the three daily reports.</p>
+        </div>
+      </header>
+      <div class="release-checklist-body">
+        <ol class="release-lanes release-times" aria-label="Daily release check times in Singapore">
+          <li><h3><time datetime="04:30+08:00">04:30 SGT</time> · Audit</h3><p>Check for outstanding work and start the next eligible batch.</p></li>
+          <li><h3><time datetime="05:30+08:00">05:30 SGT</time> · Progress recheck</h3><p>Verify a finished deployment before advancing to the next available batch.</p></li>
+          <li><h3><time datetime="06:30+08:00">06:30 SGT</time> · Progress recheck</h3><p>Recheck unfinished work. If the queue is clear, record it as all done.</p></li>
+        </ol>
+        <ul class="release-lanes" aria-label="Release checklist categories">
+          <li><h3>Publishes</h3><p>Check the report on its exact public URL and in the dated index. Resume an eligible release only if it is not already live.</p></li>
+          <li><h3>UI changes</h3><p>Open the live page at desktop and phone widths and exercise the changed control, chart or layout.</p></li>
+          <li><h3>New sections</h3><p>Find the new entry in the relevant menu or index, follow it, and test the section’s key interaction.</p></li>
+        </ul>
+        <p class="release-batch"><strong>Batch rule:</strong> Up to three eligible changes per batch, with one deployment per batch. More than one batch can run in a day. If a batch is still running, do not start a duplicate. If the queue is clear at a recheck, record it as all done. Mark an item verified live only after the matching Pages run succeeds, the exact public URL opens, and the relevant menu or index and interaction work.</p>
+        <dl class="release-states">
+          <div><dt>Scheduled</dt><dd>Planned, not evidence of a run.</dd></div>
+          <div><dt>Unverified</dt><dd>No matching public evidence of the check.</dd></div>
+          <div><dt>Verified live</dt><dd>The deployment and the live checks passed.</dd></div>
+          <div><dt>Held</dt><dd>A required check or approval is missing. The last verified release stays live.</dd></div>
+        </dl>
+        <p class="release-evidence"><a href="https://github.com/notwins/market-intelligence-hub/actions/workflows/publish.yml">Hub Pages runs</a><a href="https://github.com/notwins/market-intelligence-content/actions">Content site runs</a></p>
       </div>
     </section>
 
     <details class="method">
       <summary>Sources and status rules</summary>
       <p>A full report passes when its dated entry matches the public search index. Recent reports also have their published file checked. The history starts on 27 Nov 2026. A recovered report counts once toward its original reporting day. The 27 Nov timeline preserves the missed first window.</p>
+      <p>Feed history uses saved evidence for each reporting day, including a late check that ran after midnight. Feed checks can pass with an older market observation, whose date is shown when available.</p>
       <p>The 04:30 audit and 05:30 and 06:30 progress rechecks are separate from the publisher and the archived feed checks. Their flags stay unverified after the scheduled time unless a matching public check result is available.</p>
       <p>The publisher is scheduled for 09:00, 13:00 and 17:00 SGT. Archive checks are scheduled for 10:00, 14:00, 18:00 and 23:50 SGT. Each saved check shows when it actually ran. An unverified flag means public evidence was inconclusive. Share prices and yields show dated observations.</p>
       <ul>
