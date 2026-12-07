@@ -1,0 +1,434 @@
+'use strict';
+
+const parameterTypes = {cash:'Cash',stock:'Buy & hold',dca:'Monthly DCA',call:'Covered calls',put:'Cash-secured puts',acc:'Accumulators',dec:'Decumulators'};
+const parameterNumber = (label,min,max,step=1,optional=false) => ({label,min,max,step,optional});
+const parameterChoice = (label,choices) => ({label,choices});
+const parameterPrice = label => parameterNumber(label,1,20000,1,true);
+const parameterOnOff = label => parameterChoice(label,{on:'On',off:'Off'});
+const parameterMoney = label => parameterNumber(label,0,1000000000,1,true);
+const parameterPercent = label => parameterNumber(label,1,300,.1);
+const parameterMonth = label => parameterNumber(label,1,12);
+const parameterFields = {
+ rate:parameterNumber('Cash rate (% p.a.)',0,100,.1,true),
+ allocation:parameterNumber('Starting capital to invest (%)',0,100,.1),
+ buyAbove:parameterPrice('Skip buying above (US$)'),
+ sleevePct:parameterNumber('Monthly cash sleeve (%)',0,100,.01,true),
+ strike:parameterPercent('Entry strike (% of spot)'),
+ tenor:parameterMonth('Tenor (months)'),
+ mode:parameterChoice('Trading rule',{
+  plain:'Plain',monthly:'Monthly rebuy',fast:'Fast rebuy',roll:'Roll on eligibility',overlay:'Decumulator overlay',retrace:'Retracement roll'
+ }),
+ ceiling:parameterPrice('Rebuy / rollover price (US$)'),
+ rewriteAboveCost:parameterOnOff('Rewrite only above share cost'),
+ sleeves:parameterMonth('Monthly expiries'),
+ rollTenor:parameterMonth('Rollover tenor (months)'),
+ rollStrike:parameterPercent('Rollover strike (% of spot)'),
+ ko:parameterPercent('Knock-out (% of entry spot)'),
+ gm:parameterNumber('Guaranteed months',0,12),
+ minimum:parameterMoney('Minimum ticket (US$)'),
+ useCeiling:parameterChoice('Rollover ceiling',{on:'Apply',off:'Off'}),
+ retracePct:parameterNumber('Retracement from peak (%)',1,99,.1),
+ overlayAbove:parameterNumber('Overlay spot above (US$)',1,20000,1),
+ overlayMinimum:parameterMoney('Overlay holdings minimum (US$)'),
+ overlayPreset:parameterChoice('Overlay strategy',{
+  dec110:'Decu 110% / 90% · 3/12M',dec105:'Decu 105% / 90% · 3/9M',dec110short:'Decu 110% / 90% · 1/9M'
+ }),
+ reopen:parameterOnOff('Reopen after KO'),
+ reopenAbove:parameterPrice('Reopen above (US$)')
+};
+const parameterColumns = {
+ cash:['rate'],stock:['allocation'],dca:['buyAbove','sleevePct'],
+ call:['mode','strike','tenor','ceiling','rewriteAboveCost'],
+ put:['mode','strike','sleeves','rollTenor','rollStrike','ceiling'],
+ acc:['mode','strike','ko','gm','tenor','minimum','rollStrike','ceiling','useCeiling','retracePct','overlayAbove','overlayMinimum','overlayPreset'],
+ dec:['strike','ko','gm','tenor','minimum','reopen','reopenAbove']
+};
+const modesForType = {call:['plain','monthly','fast'],put:['plain','roll'],acc:['plain','roll','overlay','retrace']};
+
+const parameterGlobalFields = {
+ spot:{...parameterNumber('Entry spot (US$)',1,10000),id:'spot'},
+ capital:{...parameterNumber('Starting capital (US$)',100,1000000000,.01),id:'capital'},
+ globalRollBelow:{...parameterNumber('Global rollover price (US$)',1,20000),id:'global-roll-below'},
+ cashCarryRate:{...parameterNumber('Cash interest (% p.a.)',0,100,.1),id:'cash-carry-rate'},
+ cashCarryEnabled:{...parameterOnOff('Cash interest'),id:'cash-carry-enabled',toggle:true},
+ iv:{...parameterNumber('Entry and mark IV (%)',5,200,.5),id:'vol'},
+ renewalIV:{...parameterNumber('Rollover IV (%)',5,200,.5),id:'renewal-vol'},
+ rollEnabled:{...parameterOnOff('Accumulator rollovers'),id:'roll',toggle:true},
+ rate:parameterNumber('Pricing rate (%)',0,30,.1),
+ collRate:parameterNumber('Reserved put cash interest (%)',0,100,.1),
+ minTicket:parameterNumber('Structure ticket minimum (US$)',0,1000000000),
+ decOverlayMin:parameterNumber('Overlay holdings minimum (US$)',0,1000000000),
+ monitor:parameterChoice('KO observation',{daily:'Daily close',monthly:'Month-end close'}),
+ settlement:parameterChoice('Scheduled settlement',{1:'Monthly',2:'Every 2 months',3:'Every 3 months'}),
+ lag:parameterNumber('Accumulator wait after KO (trading days)',0,252)
+};
+const modelParameterKeys=Object.keys(parameterGlobalFields).filter(key=>!parameterGlobalFields[key].id);
+const maxCustomStrategies=12;
+
+function configuredStrategy(spec,p){
+ const mode=p.strategyEdits?.[spec.id]?.mode;
+ if(!mode)return spec;
+ if(spec.type==='call')return {...spec,plain:mode==='plain',fastRebuy:mode==='fast'};
+ if(spec.type==='put')return {...spec,rollPut:mode==='roll'?(spec.rollPut||'editable'):null};
+ return {...spec,plain:mode==='plain',decOverlay:mode==='overlay',retrace:mode==='retrace'};
+}
+function strategyMode(spec){
+ if(spec.type==='call')return spec.plain?'plain':spec.fastRebuy?'fast':'monthly';
+ if(spec.type==='put')return spec.rollPut?'roll':'plain';
+ if(spec.type==='acc')return spec.plain?'plain':spec.decOverlay?'overlay':spec.retrace?'retrace':'roll';
+ return null;
+}
+function baseStrategyTerms(spec,p){
+ const n=spec.n;
+ const priceGroup=rolloverGroup(spec);
+ const ceiling=p.rollOverrides?.[spec.id]??p[priceGroup]??p.globalRollBelow;
+ if(spec.type==='cash')return {rate:spec.rate===undefined?null:100*spec.rate};
+ if(spec.type==='stock')return {allocation:100};
+ if(spec.type==='dca')return {buyAbove:n,sleevePct:null};
+ if(spec.type==='call')return {mode:strategyMode(spec),strike:p['call'+n],tenor:p.callTerm,ceiling,
+  rewriteAboveCost:'on'};
+ if(spec.type==='put')return {mode:strategyMode(spec),strike:p['put'+n],sleeves:MONTHS,ceiling,
+  rollTenor:spec.rollPut==='fixed'?1:p.putRollTerm,rollStrike:spec.rollPut==='fixed'?90:p.putRollStrike};
+ if(spec.type==='dec')return {strike:spec.strike,ko:spec.ko,gm:spec.gm,tenor:spec.term,
+  minimum:p.minTicket,reopen:'on',reopenAbove:null};
+ return {mode:strategyMode(spec),strike:p.accStrike,ko:p['accKO'+n],gm:p['accGM'+n],
+  tenor:p.accTerm,minimum:p.minTicket,rollStrike:p.accRollStrike,ceiling,
+  useCeiling:p.accUseRollCap?'on':'off',retracePct:p.accRetracePct,overlayAbove:p.decOverlayAbove,
+  overlayMinimum:p.decOverlayMin,overlayPreset:p.decOverlayPreset};
+}
+function strategyTerms(spec,p){
+ const base=baseStrategyTerms(spec,p),edit=p.strategyEdits?.[spec.id];
+ const terms={...base,...edit};
+ if(terms.ceiling===null)terms.ceiling=base.ceiling;
+ if(terms.minimum===null)terms.minimum=base.minimum;
+ if(terms.overlayMinimum===null)terms.overlayMinimum=base.overlayMinimum;
+ if(terms.gm!==undefined)terms.gm=Math.min(terms.gm,terms.tenor);
+ return terms;
+}
+function availableParameter(spec,key){
+ if(!parameterColumns[spec.type].includes(key))return false;
+ if(spec.type==='call'&&['ceiling','rewriteAboveCost'].includes(key))return !spec.plain;
+ if(spec.type==='put'&&['rollStrike','rollTenor','ceiling'].includes(key))return Boolean(spec.rollPut);
+ if(spec.type!=='acc')return true;
+ if(key.startsWith('overlay'))return Boolean(spec.decOverlay);
+ if(key==='retracePct')return Boolean(spec.retrace);
+ if(key==='useCeiling')return !spec.plain&&!spec.retrace;
+ if(['rollStrike','ceiling'].includes(key))return !spec.plain;
+ return true;
+}
+function strategyParameterDescription(spec,p){
+ const t=strategyTerms(spec,p);
+ const gate=t.ceiling===undefined?'':'$'+t.ceiling.toLocaleString('en-US');
+ const ticket=t.strike+'% strike, '+t.ko+'% KO, '+t.gm+'/'+t.tenor+'M GM';
+ if(spec.type==='cash')return t.rate===null?'Global cash rate, '+p.cashRate+'% p.a., compounded.':t.rate+'% p.a. simple.';
+ if(spec.type==='stock')return 'Buy whole shares with '+t.allocation+'% of starting capital. Hold through the scenario.';
+ if(spec.type==='dca')return 'Buy whole shares monthly'+(t.buyAbove===null?' without a price cap':' at or below $'+t.buyAbove)+
+  '. Sleeve '+(t.sleevePct===null?'1/12 of starting capital':t.sleevePct+'% of starting capital')+'.';
+ if(spec.type==='call')return t.strike+'% strike, '+t.tenor+'M. '+(spec.plain?'One call at entry.':
+  'Rebuy '+(spec.fastRebuy?'below ':'at or below ')+gate+'. '+(t.rewriteAboveCost==='on'?'Rewrite above cost.':'Rewrite at any positive spot.'));
+ if(spec.type==='put')return t.strike+'% strike, '+t.sleeves+' monthly expiries. '+(!spec.rollPut?'No roll.':
+  'Roll unassigned below '+gate+' for '+t.rollTenor+'M at '+t.rollStrike+'%.');
+ if(spec.type==='dec')return ticket+'. Minimum $'+t.minimum.toLocaleString('en-US')+
+  (t.reopen==='on'?'. Reopen above $'+(t.reopenAbove??p.spot).toLocaleString('en-US')+'.':'. One ticket.');
+ const condition=spec.retrace?' and '+t.retracePct+'% below peak':'';
+ const roll=spec.plain||!p.rollEnabled?'One ticket.':
+  'Roll at '+t.rollStrike+'%'+(t.useCeiling==='on'||spec.retrace?' below '+gate:'')+condition+'.';
+ const overlay=spec.decOverlay?specs.find(item=>item.id===t.overlayPreset):null;
+ const overlayTerms=overlay?strategyTerms(overlay,p):null;
+ return ticket+'. Min $'+t.minimum.toLocaleString('en-US')+'. '+roll+(overlayTerms?
+  ' Overlay '+overlayTerms.strike+'/'+overlayTerms.ko+'% '+overlayTerms.gm+'/'+overlayTerms.tenor+'M above $'+
+  t.overlayAbove+', holdings $'+t.overlayMinimum.toLocaleString('en-US')+'.':'');
+}
+
+function validParameterValue(value,field,allowed=null){
+ if(field.optional&&value===null)return true;
+ if(field.choices)return typeof value==='string'&&Object.hasOwn(field.choices,value)&&(!allowed||allowed.includes(value));
+ return typeof value==='number'&&Number.isFinite(value)&&value>=field.min&&value<=field.max&&
+  (field.step!==1||Number.isInteger(value));
+}
+function validCustomStrategies(list){
+ return Array.isArray(list)&&list.length<=maxCustomStrategies&&new Set(list.map(item=>item?.id)).size===list.length&&
+  list.every(item=>item&&typeof item.id==='string'&&/^custom-[a-z0-9-]{1,64}$/.test(item.id)&&
+   typeof item.name==='string'&&item.name.trim()===item.name&&item.name.length>=1&&item.name.length<=64&&
+   !/[\u0000-\u001f\u007f]/.test(item.name)&&builtInSpecs.some(spec=>spec.id===item.template));
+}
+function parameterRecord(value){
+ return value!==null&&typeof value==='object'&&!Array.isArray(value);
+}
+function validParameterSettings(globals,edits,custom){
+ if(!parameterRecord(globals)||!parameterRecord(edits)||!validCustomStrategies(custom))return false;
+ const types=new Map(builtInSpecs.map(spec=>[spec.id,spec.type]));
+ for(const item of custom)types.set(item.id,builtInSpecs.find(spec=>spec.id===item.template).type);
+ return Object.entries(globals).every(([key,value])=>modelParameterKeys.includes(key)&&validParameterValue(value,parameterGlobalFields[key]))&&
+  Object.entries(edits).every(([id,values])=>types.has(id)&&parameterRecord(values)&&Object.entries(values).every(([key,value])=>
+   parameterColumns[types.get(id)].includes(key)&&validParameterValue(value,parameterFields[key],
+    key==='mode'?modesForType[types.get(id)]:null)));
+}
+function replaceStrategyList(p){
+ const custom=customStrategies.map(item=>({
+  ...builtInSpecs.find(spec=>spec.id===item.template),id:item.id,name:item.name,custom:true
+ }));
+ specs.splice(0,specs.length,...[...builtInSpecs,...custom].map(spec=>configuredStrategy(spec,p)));
+}
+
+function mountParameterEditor(){
+ const dialog=$('parameters-dialog'),form=$('parameters-form'),table=$('parameter-table');
+ const globals=$('parameter-global'),filters=$('parameter-filters'),customForm=$('custom-strategy-form');
+ const status=$('parameter-status'),addToggle=$('toggle-add-strategy');
+ let draft=null,view='all',base=null;
+
+ function control(field,value,label,choices=null){
+  let input;
+  if(field.choices){
+   input=document.createElement('select');
+   for(const [key,name] of Object.entries(field.choices)){
+    if(!choices||choices.includes(key))input.add(new Option(name,key));
+   }
+   input.value=field.toggle?(value?'on':'off'):value;
+  }else{
+   input=document.createElement('input');
+   input.type='number';
+   input.min=field.min;input.max=field.max;input.step=field.step;
+   input.required=!field.optional;
+   input.value=value??'';
+  }
+  input.setAttribute('aria-label',label);
+  return input;
+ }
+ function valueOf(input,field){
+  if(field.toggle)return input.value==='on';
+  if(field.choices)return input.value;
+  return input.value===''?null:input.valueAsNumber;
+ }
+ function draftTerms(){
+  const p={...base,...draft.model,...draft.bound,strategyEdits:draft.edits};
+  p.cashRate=p.cashCarryEnabled?p.cashCarryRate:0;
+  return p;
+ }
+ function draftRows(){
+  const p=draftTerms();
+  const added=draft.custom.map(item=>({
+   ...builtInSpecs.find(spec=>spec.id===item.template),id:item.id,name:item.name,custom:true
+  }));
+  return [...builtInSpecs,...added].map(spec=>configuredStrategy(spec,p));
+ }
+ function makeButton(label,action){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='outline';
+  button.textContent=label;
+  button.addEventListener('click',action);
+  return button;
+ }
+ function selectFamily(type){
+  if(!form.reportValidity())return;
+  view=type;
+  renderRows();
+ }
+ function renderGlobals(){
+  const p=draftTerms();
+  globals.replaceChildren();
+  for(const [key,field] of Object.entries(parameterGlobalFields)){
+   const label=document.createElement('label');
+   label.textContent=field.label;
+   const input=control(field,p[key],field.label);
+   input.dataset.global=key;
+   input.addEventListener('change',()=>{
+    if(!input.checkValidity())return;
+    const value=valueOf(input,field);
+    if(field.id)draft.bound[key]=value;
+    else if(value===defaults()[key])delete draft.model[key];
+    else draft.model[key]=value;
+    if(['globalRollBelow','spot','minTicket','decOverlayMin'].includes(key))renderRows();
+   });
+   label.append(input);
+   globals.append(label);
+  }
+ }
+ function renderRows(){
+  const p=draftTerms(),rows=draftRows();
+  filters.replaceChildren();
+  const options=[['all','All '+rows.length],...Object.entries(parameterTypes)];
+  for(const [key,name] of options){
+   const button=makeButton(name,()=>selectFamily(key));
+   button.setAttribute('aria-pressed',String(view===key));
+   filters.append(button);
+  }
+  const shown=view==='all'?rows:rows.filter(spec=>spec.type===view);
+  const ordered=['mode','strike','ko','gm','tenor',...Object.keys(parameterFields)];
+  const columns=[...new Set(ordered)].filter(key=>shown.some(spec=>parameterColumns[spec.type].includes(key)));
+  const thead=document.createElement('thead'),head=thead.insertRow();
+  for(const label of ['Strategy name',...columns.map(key=>parameterFields[key].label)]){
+   const cell=document.createElement('th');
+   cell.scope='col';cell.textContent=label;head.append(cell);
+  }
+  const body=document.createElement('tbody');
+  for(const spec of shown){
+   const terms=strategyTerms(spec,p),edit=draft.edits[spec.id]??{},name=strategyName(spec,p);
+   const row=body.insertRow();
+   row.className=family[spec.type];
+   row.dataset.strategy=spec.id;
+   const nameCell=document.createElement('th');
+   nameCell.scope='row';
+   const kind=document.createElement('small');
+   kind.textContent=parameterTypes[spec.type]+(spec.custom?' · Custom':'');
+   if(spec.custom){
+    const nameControl=document.createElement('input');
+    nameControl.type='text';nameControl.maxLength=64;nameControl.required=true;nameControl.value=name;
+    nameControl.setAttribute('aria-label','Name for '+name);
+    nameControl.addEventListener('change',()=>{
+     const next=nameControl.value.trim();
+     nameControl.value=next;
+     if(next)draft.custom.find(item=>item.id===spec.id).name=next;
+    });
+    nameCell.append(nameControl);
+   }else{
+    const title=document.createElement('strong');
+    title.textContent=name;nameCell.append(title);
+   }
+   nameCell.append(kind);
+   const actions=document.createElement('span');
+   actions.className='parameter-row-actions';
+   if(Object.hasOwn(draft.edits,spec.id)){
+    const reset=makeButton('Reset',()=>{
+     delete draft.edits[spec.id];
+     renderRows();
+     table.querySelector('[data-strategy="'+spec.id+'"] input, [data-strategy="'+spec.id+'"] select')?.focus();
+    });
+    reset.setAttribute('aria-label','Reset parameters for '+name);
+    actions.append(reset);
+   }
+   if(spec.custom){
+    const remove=makeButton('Remove',()=>{
+     draft.custom=draft.custom.filter(item=>item.id!==spec.id);
+     delete draft.edits[spec.id];
+     renderRows();
+     addToggle.focus();
+    });
+    remove.setAttribute('aria-label','Remove '+name);
+    actions.append(remove);
+   }
+   nameCell.append(actions);
+   row.append(nameCell);
+   for(const key of columns){
+    const cell=row.insertCell();
+    const field=key==='gm'?{...parameterFields.gm,max:terms.tenor}:parameterFields[key];
+    if(!availableParameter(spec,key)){
+     cell.textContent='–';
+     continue;
+    }
+    const inherits=['ceiling','minimum','overlayMinimum'].includes(key);
+    const explicit=key==='gm'?terms.gm:Object.hasOwn(edit,key)?edit[key]:inherits?null:terms[key];
+    const input=control(field,explicit,name+' · '+field.label,key==='mode'?modesForType[spec.type]:null);
+    if(field.optional){
+     if(inherits)input.placeholder='Inherit '+amount.format(terms[key]);
+     else if(key==='buyAbove')input.placeholder='No cap';
+     else if(key==='sleevePct')input.placeholder='1/12 of capital';
+     else if(key==='rate')input.placeholder='Global';
+     else if(key==='reopenAbove')input.placeholder='Entry spot';
+    }
+    input.dataset.parameter=key;
+    input.addEventListener('change',()=>{
+     if(!input.checkValidity())return;
+     const value=valueOf(input,field);
+     const changes=draft.edits[spec.id]??={};
+     if(inherits&&value===null)delete changes[key];
+     else changes[key]=value;
+     if(!Object.keys(changes).length)delete draft.edits[spec.id];
+     if(!actions.querySelector('[aria-label^="Reset"]')){
+      const reset=makeButton('Reset',()=>{delete draft.edits[spec.id];renderRows();});
+      reset.setAttribute('aria-label','Reset parameters for '+name);
+      actions.prepend(reset);
+     }
+     if(key==='mode'||key==='tenor'){
+      renderRows();
+      table.querySelector('[data-strategy="'+spec.id+'"] [data-parameter="'+key+'"]')?.focus();
+     }
+    });
+    cell.append(input);
+   }
+  }
+  table.replaceChildren(thead,body);
+ }
+ $('open-parameters').addEventListener('click',()=>{
+  if(scheduled)update();
+  base={...state.p,rollOverrides:{}};
+  const edits=structuredClone(strategyEdits);
+  for(const [id,ceiling] of Object.entries(rollOverrides)){
+   if(edits[id]?.ceiling==null)(edits[id]??={}).ceiling=ceiling;
+  }
+  draft={model:structuredClone(modelParameters),bound:{},edits,custom:structuredClone(customStrategies)};
+  view='all';
+  status.textContent='';
+  customForm.hidden=true;
+  addToggle.setAttribute('aria-expanded','false');
+  $('custom-strategy-name').value='';
+  const template=$('custom-strategy-template');
+  template.replaceChildren(...builtInSpecs.map(spec=>new Option(strategyName(configuredStrategy(spec,base),base),spec.id)));
+  template.value='accPlain120';
+  renderGlobals();
+  renderRows();
+  dialog.showModal();
+  $('close-parameters').focus();
+ });
+ function close(){
+  dialog.close();
+ }
+ $('close-parameters').addEventListener('click',close);
+ $('cancel-parameters').addEventListener('click',close);
+ dialog.addEventListener('close',()=>{
+  draft=null;
+  $('open-parameters').focus();
+ });
+ addToggle.addEventListener('click',()=>{
+  customForm.hidden=!customForm.hidden;
+  addToggle.setAttribute('aria-expanded',String(!customForm.hidden));
+  if(!customForm.hidden)$('custom-strategy-name').focus();
+ });
+ $('add-strategy').addEventListener('click',()=>{
+  if(!form.reportValidity())return;
+  const nameInput=$('custom-strategy-name'),name=nameInput.value.trim();
+  if(!name){status.textContent='Enter a name for the custom strategy.';nameInput.focus();return;}
+  if(draft.custom.length>=maxCustomStrategies){
+   status.textContent='Remove a custom strategy before adding more than '+maxCustomStrategies+'.';
+   return;
+  }
+  const template=$('custom-strategy-template').value,id='custom-'+crypto.randomUUID();
+  const item={id,name,template};
+  if(!validCustomStrategies([...draft.custom,item])){
+   status.textContent='Use a strategy name of 1–64 characters.';return;
+  }
+  draft.custom.push(item);
+  const templateEdits=draft.edits[template];
+  if(templateEdits)draft.edits[id]={...templateEdits};
+  view=builtInSpecs.find(spec=>spec.id===template).type;
+  renderRows();
+  status.textContent=name+' added. Edit its row, then apply.';
+  nameInput.value='';
+  const row=table.querySelector('[data-strategy="'+id+'"]');
+  row.scrollIntoView({block:'nearest'});
+  row.querySelector('[data-parameter]')?.focus({preventScroll:true});
+ });
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  document.activeElement?.blur();
+  if(!form.reportValidity())return;
+  if(!validParameterSettings(draft.model,draft.edits,draft.custom)){
+   status.textContent='Check the entries and custom strategy names before applying.';
+   return;
+  }
+  for(const [key,value] of Object.entries(draft.bound)){
+   const field=parameterGlobalFields[key],input=$(field.id);
+   if(field.toggle)input.checked=value;
+   else input.value=value;
+  }
+  rollOverrides=Object.create(null);
+  modelParameters=draft.model;
+  strategyEdits=draft.edits;
+  customStrategies=draft.custom;
+  replaceStrategyList({strategyEdits});
+  syncStrategyColumns();
+  update();
+  close();
+ });
+}

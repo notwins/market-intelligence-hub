@@ -186,45 +186,15 @@ function fullOverall(doc,report){
  fullFooter(doc,report,'Overall ranking / Primary grid and rally control');
 }
 function fullRuleDescription(row,p){
- const spec=row.spec??{},type=row.type;
- if(type==='cash'){
-  if(spec.rate===undefined)return p.cashRate?'Cash-only control. '+p.cashRate+'% p.a. assumption, accrued every modeled trading day.':
-   'Cash-only control. Available cash interest is off.';
-  return 'Cash-only control. Fixed '+(100*spec.rate)+'% p.a. simple interest for the modeled holding period.';
- }
- if(type==='stock')return 'Stock control. Buy whole shares at '+pdfPrice(p.spot)+' and hold through the scenario.';
- if(type==='dca')return 'Allocate one monthly sleeve to whole shares. Skip above '+pdfPrice(spec.n)+' and retain that allocation in cash.';
- if(type==='call'){
-  if(spec.plain)return 'Write one '+p.callTerm+'-month covered call at entry. Keep the resulting shares or cash after expiry.';
-  return p.callTerm+'-month calls. After assignment, '+(spec.fastRebuy?'re-enter at assignment or a later monthly close below ':
-   'check later monthly closes for a re-entry at or below ')+pdfPrice(effectiveRolloverLevel(spec,p))+'.';
- }
- if(type==='put'){
-  if(!spec.rollPut)return 'One cash-secured tranche per month of expiry. Retain released cash or assigned shares.';
-  const term=spec.rollPut==='fixed'?1:p.putRollTerm,strike=spec.rollPut==='fixed'?90:p.putRollStrike;
-  return 'After unassigned expiry, roll below '+pdfPrice(effectiveRolloverLevel(spec,p))+' at '+strike+
-   '% of spot. '+term+'-month term, capped at M12.';
- }
- if(type==='acc'){
-  const base=p['accGM'+spec.n]+'/'+p.accTerm+' guaranteed, '+p.accStrike+'% entry strike. ';
-  if(spec.plain)return base+'One ticket. Keep released cash and acquired shares.';
-  if(!p.rollEnabled)return base+'Accumulator rollover is off.'+(spec.decOverlay?' Qualifying decumulator overlays may still open.':'');
-  if(spec.retrace)return base+'Roll at '+p.accRollStrike+'% of spot below '+pdfPrice(effectiveRolloverLevel(spec,p))+
-   ' and '+p.accRetracePct+'% or more below the peak, after KO.';
-  const rule=(p.accUseRollCap?'Roll below '+pdfPrice(effectiveRolloverLevel(spec,p)):'Roll on the KO close')+
-   ' at '+p.accRollStrike+'% of spot.';
-  return base+rule+(spec.decOverlay?' Add a decumulator overlay when eligible.':'');
- }
- if(type==='dec')return 'Start with stock. Deliver shares monthly for sale cash. Reopen on a later close above '+pdfPrice(p.spot)+' when eligible.';
- return 'Uses the active dashboard rules and recorded settings.';
+ return strategyParameterDescription(row.spec,p);
 }
 function fullCodeKey(doc,report){
  const C=fullSummaryColors,{codes,p}=report;
  pdfHeader(doc,'STRATEGY REFERENCE','Strategy code key',
   'Use the same codes in the scorecards, rankings and monthly ledgers.');
  pdfText(doc,'Current report settings',11,44,{size:11.1,bold:true});
- const min=typeof MIN_STRUCTURE_NOTIONAL==='number'?MIN_STRUCTURE_NOTIONAL:p.minTicket;
- const rule='Structure minimum '+pdfPrice(min)+' at strike. Daily KO and monthly settlements. Rolling calls renew above share cost.';
+ const rule='Global ticket minimum '+pdfPrice(p.minTicket)+' at strike. '+p.monitor+
+  ' KO observation. Scheduled settlement every '+p.settlement+' month(s).';
  pdfText(doc,rule,11,50,{size:8.15,color:pdfTheme.muted,width:275});
  fullRect(doc,11,56,275,6,C.navy,1);
  for(const [text,x] of [['CODE',14],['STRATEGY',27],['RULE USED IN THIS REPORT',116]]){
