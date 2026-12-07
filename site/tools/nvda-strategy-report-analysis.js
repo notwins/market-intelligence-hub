@@ -147,7 +147,7 @@ async function reportSensitivity(report,primary,progress,accSheet,decSheet){
   {id:'fee',label:'Sample fees',deduction:fees},
   {id:'delay',label:'KO wait 2 days',options:{reentryDelay:2},applies:reportIsStructure}
  ];
- const base=primary.map(path=>path.runs.filter(row=>row.rank===1).map(row=>row.code).sort().join(','));
+ const base=primary.map(path=>path.runs.filter(row=>row.rank===1).map(row=>row.id).sort().join(','));
  for(const scenario of scenarios){
   if(scenario.available===false)continue;
   progress('Checking '+scenario.label.toLowerCase()+' across the same paths.');
@@ -161,14 +161,14 @@ async function reportSensitivity(report,primary,progress,accSheet,decSheet){
     if(scenario.applies?.(row))result=run(row.spec,path.prices,scenario.params??p,false,true,scenario.options).snapshot.pnl;
     if(scenario.deduction)result-=scenario.deduction(row);
     totals[row.id].push(result);
-    return {code:row.code,pnl:result};
-   }).sort((a,b)=>b.pnl-a.pnl||a.code.localeCompare(b.code,'en',{numeric:true}));
+    return {id:row.id,pnl:result};
+   }).sort((a,b)=>b.pnl-a.pnl);
    const split=values.findIndex((row,i)=>i>0&&values[i-1].pnl-row.pnl>=reportTolerance);
-   const winnerSet=values.slice(0,split===-1?undefined:split).map(row=>row.code);
+   const winnerSet=values.slice(0,split===-1?undefined:split).map(row=>row.id);
    if(winnerSet.sort().join(',')!==base[index])changed++;
   }
   scenario.averages=Object.fromEntries(Object.entries(totals).map(([id,values])=>[id,reportMean(values)]));
-  scenario.lead=report.codes.slice().sort((a,b)=>scenario.averages[b.id]-scenario.averages[a.id]||a.code.localeCompare(b.code,'en',{numeric:true}))[0];
+  scenario.lead=report.codes.slice().sort((a,b)=>scenario.averages[b.id]-scenario.averages[a.id]||a.order-b.order)[0];
   scenario.pathChanges=changed;
  }
  return {scenarios,quoted,accDate:accSheet?.asOf,decDate:decSheet?.date};
@@ -197,8 +197,8 @@ function reportGridRow(doc,record,index,widths,cells,y,h){
  const tint=fullFamily(record);
  fullRect(doc,11,y,275,h,index%2?fullSummaryColors.stripe:fullSummaryColors.white);
  if(tint.accent)fullRect(doc,11,y,.75,h,tint.accent);
- pdfText(doc,record.code+'  '+fullLabel(record),13,y+h*.68,{size:8.15,
-  bold:true,color:tint.accent??pdfTheme.ink,width:widths[0]-4});
+ pdfText(doc,record.code,13,y+h*.41,{size:7.8,bold:true,color:tint.accent??pdfTheme.ink,width:widths[0]-4});
+ pdfText(doc,fullLabel(record),13,y+h*.83,{size:7.3,width:widths[0]-4});
  let x=11+widths[0];
  cells.forEach((cell,i)=>{
   const width=widths[i+1];
@@ -239,11 +239,13 @@ function fullReportPathMatrix(doc,report,page){
 function fullReportBenchmarks(doc,report,page){
  pdfHeader(doc,'MATCHED PATHS  /  '+page.part,page.title,
   'Median strategy P&L minus benchmark P&L | Strict wins on the same '+report.analysis.pathCount+' primary paths');
- const call=report.codes.find(row=>row.id==='callPlain110');
- pdfText(doc,'Matched hold keeps the strategy’s opening shares and cash. '+call.code+' covered call is run with the same opening shares and cash as DECU.',11,42,{size:8.25,width:275});
- pdfText(doc,'Acquisition references use the configured S16 put and S05 DCA strategies from cash. Positive edge means the strategy beat that reference.',11,48,{size:8.25,width:275});
+ const {code:callCode}=report.codes.find(row=>row.id==='callPlain110');
+ const {code:putCode}=report.codes.find(row=>row.id==='put90');
+ const {code:dcaCode}=report.codes.find(row=>row.id==='dca180');
+ pdfText(doc,'Matched hold keeps the strategy’s opening shares and cash. '+callCode+' covered call is run with the same opening shares and cash as DECU.',11,42,{size:8.25,width:275});
+ pdfText(doc,'Acquisition references use '+putCode+' and '+dcaCode+' from cash. Positive edge means the strategy beat that reference.',11,48,{size:8.25,width:275});
  const widths=[65,39,39,39,39,18,18,18];
- reportGridHead(doc,['Strategy','Matched hold','S16 put','S05 DCA',call.code+' covered call','Opened','Both legs','Cash / min.'],widths,53);
+ reportGridHead(doc,['Strategy','Matched hold',putCode,dcaCode,callCode,'Opened','Both legs','Cash / min.'],widths,53);
  const edge=e=>e?{main:fullSignedMoney(e.median),detail:e.wins+'/'+e.count+' wins',color:pdfGainColor(e.median)}:{main:'-'};
  page.rows.forEach((record,i)=>{
   const {hold,put,dca,call:matched,opened,both,unfundedCash}=report.analysis.comparison.get(record.id);

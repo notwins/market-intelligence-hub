@@ -65,35 +65,43 @@
   }
 
   function strategyCell(id, context, suffix = '') {
-    const label = el('span', context.label(id)+suffix);
+    const label = el('span', context.name(id)+suffix);
+    const code = context.code(id);
+    if (code) label.append(' ', el('small', code, 'strategy-code'));
     const type = context.type(id);
     if (['acc','dec','pair'].includes(type)) label.dataset.family = family[type];
     return label;
   }
 
-  function strategyLabel(spec) {
-    const row = directory.get(spec.id) ?? spec;
-    return row.id === dcaControl.id ? row.name : strategyName(row, state.p);
+  function strategyIdentity(spec, p) {
+    if (spec.id === dcaControl.id) return {name:spec.name, code:''};
+    return {name:strategyName(spec, p), code:strategyCode(spec, p)};
+  }
+
+  function strategyLabel({name, code}) {
+    return code ? name+' · '+code : name;
   }
 
   function refresh() {
     if (!state) return;
     const {p, months} = state;
     directory = new Map([[dcaControl.id, dcaControl], ...specs.map(spec => [spec.id, spec])]);
-    const labels = [...directory].map(([id, spec]) => [id, strategyLabel(spec)]);
+    const labels = [...directory].map(([id, spec]) => ({id, ...strategyIdentity(spec, p)}));
     const signature = JSON.stringify(labels);
     if (signature !== listSignature) {
       const previousBenchmark = benchmark.value || dcaControl.id;
       const previousCustom = new Map([...get('strategies').querySelectorAll('input')].map(input => [input.value, input.checked]));
-      benchmark.replaceChildren(...labels.map(([id, name]) => new Option(name, id)));
+      benchmark.replaceChildren(...labels.map(label => new Option(strategyLabel(label), label.id)));
       benchmark.value = directory.has(previousBenchmark) ? previousBenchmark : dcaControl.id;
-      get('strategies').replaceChildren(...labels.map(([id, name]) => {
+      get('strategies').replaceChildren(...labels.map(({id, name, code}) => {
         const label = el('label');
         const input = el('input');
         input.type = 'checkbox';
         input.value = id;
         input.checked = previousCustom.get(id) ?? ['accPlain110','accPlain120','hold','c4'].includes(id);
-        label.append(input, document.createTextNode(name));
+        const title = el('span', name);
+        if (code) title.append(' ', el('small', code, 'strategy-code'));
+        label.append(input, title);
         return label;
       }));
       listSignature = signature;
@@ -292,8 +300,10 @@
         const row = choose(cell.summary.filter(item => context.isCandidate(item.id)), context.budget);
         if (!row) return '—';
         const result = el('div', '', 'mc-grid-cell');
+        const name = el('strong');
+        name.append(strategyCell(row.id, context));
         result.append(
-          el('strong', context.label(row.id)),
+          name,
           mark(row.medianBenchmarkDifference),
           el('span', percentage(row.outperformanceRate)+' wins · tail '+money(row.expectedShortfallPnl)),
           el('span', signal(row, context.budget))
@@ -430,13 +440,16 @@
       if (scheduled) update();
       refresh();
       const input = settingsForRun();
-      const labels = new Map(input.configured.map(spec => [spec.id, strategyLabel(spec)]));
+      const identities = new Map(input.configured.map(spec => [spec.id, strategyIdentity(spec, input.parameters)]));
+      const identity = id => identities.get(id) ?? {name:id};
       const candidates = new Set(input.configured.filter(accumulator).map(spec => spec.id));
       const lossLimit = get('loss-budget').valueAsNumber;
       const context = {
         ids:input.selectedIds, benchmarkId:input.benchmarkId,
         capital:input.parameters.capital, type:id => directory.get(id)?.type,
-        label:id => labels.get(id) ?? id, isCandidate:id => id !== input.benchmarkId && candidates.has(id),
+        name:id => identity(id).name, code:id => identity(id).code,
+        label:id => strategyLabel(identity(id)),
+        isCandidate:id => id !== input.benchmarkId && candidates.has(id),
         budget:Number.isFinite(lossLimit) ? lossLimit*input.parameters.capital/100 : null
       };
       const job = new Worker('nvda-monte-carlo-worker.js?v=20261208');

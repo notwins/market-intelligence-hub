@@ -569,6 +569,9 @@ function mountParameterEditor(){
     type:spec.type,setting:strategyParameterDescription(spec,draftTerms())});
    const kind=document.createElement('small');
    kind.textContent=parameterTypes[spec.type]+(spec.custom?' · Custom':'');
+   const code=document.createElement('small');
+   code.className='strategy-code';
+   code.textContent=strategyCode(spec,p,terms);
    if(spec.custom){
     const nameControl=document.createElement('input');
     nameControl.type='text';nameControl.maxLength=64;nameControl.required=true;nameControl.value=name;
@@ -582,7 +585,7 @@ function mountParameterEditor(){
    }else{
     nameCell.append(helpButton('row:'+spec.type,'How this strategy works',name,nameContext));
    }
-   nameCell.append(kind);
+   nameCell.append(code,kind);
    if(spec.type==='pair'&&Object.keys(edit).some(key=>Object.hasOwn(legacyPairFields,key))){
     const note=document.createElement('small');
     note.textContent='Saved triggers kept. Leg terms use the selected presets.';
@@ -690,7 +693,10 @@ function mountParameterEditor(){
      if(['mode','tenor','accPreset','decPreset'].includes(key)||snEdited){
       renderRows();
       table.querySelector('[data-strategy="'+spec.id+'"] [data-parameter="'+key+'"]')?.focus();
-     }else if(impactKey)renderImpact();
+     }else{
+      code.textContent=strategyCode(spec,draftTerms());
+      if(impactKey)renderImpact();
+     }
     });
     const help=helpButton(key,field.label,'?',()=>({
      name,type:spec.type,setting:rowSetting(input,key,field,spec)
@@ -720,7 +726,10 @@ function mountParameterEditor(){
   addToggle.setAttribute('aria-expanded','false');
   $('custom-strategy-name').value='';
   const template=$('custom-strategy-template');
-  template.replaceChildren(...builtInSpecs.map(spec=>new Option(strategyName(configuredStrategy(spec,base),base),spec.id)));
+  template.replaceChildren(...builtInSpecs.map(spec=>{
+   const preset=configuredStrategy(spec,base);
+   return new Option(strategyName(preset,base)+' · '+strategyCode(preset,base),spec.id);
+  }));
   template.value='accPlain120';
   renderGlobals();
   renderRows();

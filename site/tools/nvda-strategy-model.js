@@ -28,6 +28,47 @@ const specs=[
  ...pairedPresets
 ];
 const builtInSpecs=specs.slice();
+// Public S-numbers follow the report's preset order, independent of display order.
+const strategyNumbers=new Map([
+ ['c2',1],['c4',2],['c5',3],['hold',4],['dca180',5],['dca200',6],
+ ['callPlain110',7],['callPlain115',8],['callPlain120',9],
+ ['call110',10],['call115',11],['call120',12],
+ ['callFast110',13],['callFast115',14],['callFast120',15],
+ ['put90',16],['put95',17],['putComplex1',18],['putComplex2',19],
+ ['acc120',20],['acc110',21],['accPlain120',22],['accPlain110',23],
+ ['accComplex120',24],['accComplex110',25],['accRetrace120',26],['accRetrace110',27],
+ ['dec110',28],['dec105',29],['dec110short',30],
+ ['pair-buy-first',31],['pair-sell-first',32],['pair-range',33],['pair-core',34],['pair-overlay',35],
+ ['pair-retrace',36],['pair-earnings',37],['pair-offset',38],['pair-volatility',39],['pair-quarter',40]
+]);
+const pairCodeSuffixes=new Map([
+ ['pair-buy-first','AD-Rally'],['pair-sell-first','DA-Reload'],['pair-core','AD-Core'],
+ ['pair-overlay','AD-Ovl'],['pair-retrace','ADA-Dip'],['pair-earnings','AD-Earn'],
+ ['pair-volatility','AD-RV'],['pair-quarter','AD-Qtr']
+]);
+const accumulatorCodeModes={plain:'',roll:'-Roll',overlay:'-Ovl',retrace:'-Dip'};
+
+function strategyCode(spec,p,t=strategyTerms(spec,p)){
+ const number=strategyNumbers.get(spec.id);
+ if(number===undefined&&!spec.custom)return '';
+ const customId=spec.custom?spec.id.slice('custom-'.length):'';
+ const uuid=/^([a-f0-9]{8})(?:-[a-f0-9]{4}){3}-[a-f0-9]{8}([a-f0-9]{4})$/.exec(customId);
+ const prefix=number===undefined?'U'+(uuid?uuid[1]+uuid[2]:customId).toUpperCase():'S'+String(number).padStart(2,'0');
+ const strike=t.optionQuote?'$'+t.optionQuote.strike:t.strike;
+ let suffix;
+ switch(spec.type){
+  case 'cash':suffix='Cash-'+(t.rate??p.cashRate);break;
+  case 'stock':suffix='BH';break;
+  case 'dca':suffix='DCA'+(t.buyAbove===null?'':'-'+t.buyAbove);break;
+  case 'call':suffix='CC-'+strike+(t.mode==='plain'?'':t.mode==='fast'?'-Fast':'-Roll');break;
+  case 'put':suffix='SP-'+strike+(t.mode==='plain'?'':'-R'+t.rollTenor);break;
+  case 'acc':suffix='Accu-'+t.ko+accumulatorCodeModes[t.mode];break;
+  case 'dec':suffix='DC-'+t.strike+'-'+t.tenor+'M';break;
+  case 'pair':suffix=pairCodeSuffixes.get(spec.template??spec.id)??'AD-'+t.pairRatio+'x1';break;
+ }
+ return prefix+'-'+suffix;
+}
+
 const defaults=()=>({
  capital:300000,spot:150,tradeClose:null,iv:50,markIV:50,renewalIV:ROLLOVER_IV,rate:4,cashRate:4,cashCarryRate:4,collRate:0,callTerm:4,lots:'listed',
  lag:0,minTicket:MIN_STRUCTURE_NOTIONAL,decOverlayMin:DECUMULATOR_MIN_HOLDINGS,rollEnabled:true,monitor:'daily',settlement:'1',pathVol:50,pathSeed:42,

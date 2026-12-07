@@ -213,6 +213,8 @@ dd {margin:0;font-weight:750;font-variant-numeric:tabular-nums}
 .row-strategy {display:flex;align-items:baseline;gap:7px;text-align:left;padding:0;border:0;background:transparent;font-weight:750;min-height:26px;max-width:100%;white-space:normal;color:var(--tone)}
 .row-strategy:hover,.row-strategy[aria-pressed=true] {text-decoration:underline;text-underline-offset:3px}
 .rank-index {color:var(--muted);min-width:2ch;font-weight:550;font-size:.84rem}
+.strategy-code {display:block;color:var(--tone,var(--slate));font-size:.77rem;font-weight:700;letter-spacing:.01em;overflow-wrap:anywhere}
+.winner .strategy-code {margin-top:4px}
 .bar {position:relative;height:4px;margin:1px 0 2px 25px;background:#e5e7ef;border-radius:3px}
 .bar::before {content:'';position:absolute;height:7px;top:-1.5px;left:50%;width:1px;background:#94a3b8}
 .bar i {position:absolute;height:4px;left:var(--left);width:var(--length);background:currentColor;border-radius:3px}
@@ -638,6 +640,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   <section class="panel winner" aria-labelledby="winner-title" aria-live="polite" aria-atomic="true">
    <h2 id="winner-title">Highest ending wealth</h2>
    <strong class="winner-name" id="winner-name"></strong>
+   <span class="strategy-code" id="winner-codes"></span>
    <div class="winner-nav" id="winner-nav"></div>
    <div class="winner-pnl" id="winner-pnl"></div>
    <dl class="winner-breakdown">
@@ -924,10 +927,10 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 })();
 </script>
 <script src="nvda-paired-strategies.js?v=20261208-pdf-money"></script>
-<script src="nvda-strategy-model.js?v=20261208-report"></script>
+<script src="nvda-strategy-model.js?v=20261208-codes"></script>
 <script src="nvda-parameter-help.js?v=20261207-accu-list"></script>
-<script src="nvda-strategy-parameters.js?v=20261208-pdf-money"></script>
-<script src="nvda-strategy-summary.js?v=20261207-accu-list"></script>
+<script src="nvda-strategy-parameters.js?v=20261208-codes-money"></script>
+<script src="nvda-strategy-summary.js?v=20261208-codes"></script>
 <script src="nvda-strategy-quotes.js?v=20261207"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
 <script src="nvda-strategy-sn.js?v=20261207"></script>
@@ -1260,6 +1263,7 @@ function renderWinner(){
  const s=first.snapshot;
  $('winner-title').textContent=tied.length>1?'Joint highest ending wealth':'Highest ending wealth';
  $('winner-name').textContent=tied.length>1?tied.map(r=>r.spec.name).join(' / '):first.spec.name;
+ $('winner-codes').textContent=tied.map(r=>r.spec.code).join(' / ');
  $('winner-nav').textContent=usd(s.nav);
  $('winner-pnl').textContent=pnl(s.pnl)+' P&L · '+pct(100*s.pnl/state.p.capital);
  $('winner-pnl').className='winner-pnl '+incomeClass(s.pnl);
@@ -1279,7 +1283,7 @@ function renderRanking(){
   const left=s.pnl>=0?50:50-width;
   const tone=incomeClass(s.pnl);
   return '<tr class="'+family[spec.type]+(rank===1?' is-winner':'')+'"><td>'+
-   '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+'" aria-controls="position" aria-pressed="false"><span class="rank-index" aria-label="Rank '+rank+'">'+rank+'</span><span>'+escapeHtml(spec.name)+'</span></button>'+
+   '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+'" aria-controls="position" aria-pressed="false"><span class="rank-index" aria-label="Rank '+rank+'">'+rank+'</span><span>'+escapeHtml(spec.name)+'<span class="strategy-code">'+escapeHtml(spec.code)+'</span></span></button>'+
    (s.pairShortfall!=null?'<small class="sub">Held cash · pair funding short by '+usd(s.pairShortfall)+'</small>':
     s.pairTenorMismatch?'<small class="sub">Held cash · preset tenors differ</small>':'')+
    '<div class="bar '+tone+'" aria-hidden="true"><i style="--left:'+left+'%;--length:'+width+'%"></i></div></td>'+
@@ -1291,7 +1295,7 @@ function selectedStrategy(){return results.find(r=>r.spec.id===focusStrategy)??r
 function renderPosition(){
  const r=selectedStrategy();
  const s=r.snapshot,t=strategyTerms(r.spec,state.p);
- $('detail-meta').textContent=r.spec.name+' · Month '+state.months;
+ $('detail-meta').textContent=r.spec.name+' · '+r.spec.code+' · Month '+state.months;
  $('follow-winner').hidden=focusStrategy===null;
  for(const b of $('ranking').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===r.spec.id);
  const cells=[
@@ -1512,10 +1516,13 @@ function update(){
  const path=chartPaths[shape];
  activePath=path;
  results=specs.map(spec=>{
-  const name=strategyName(spec,p);
-  for(const select of [$('ledger-strategy'),$('ledger-jump')])select.querySelector('option[value="'+spec.id+'"]').textContent=name;
-  $('ledger-col-'+spec.id).textContent=name;
-  return {spec:{...spec,name},...run(spec,path,p,true)};
+  const name=strategyName(spec,p),code=strategyCode(spec,p);
+  for(const select of [$('ledger-strategy'),$('ledger-jump')])select.querySelector('option[value="'+spec.id+'"]').textContent=name+' · '+code;
+  const codeLabel=document.createElement('span');
+  codeLabel.className='strategy-code';
+  codeLabel.textContent=code;
+  $('ledger-col-'+spec.id).replaceChildren(name,codeLabel);
+  return {spec:{...spec,name,code},...run(spec,path,p,true)};
  }).sort((a,b)=>b.snapshot.nav-a.snapshot.nav);
  cash=results.find(r=>r.spec.id==='c4');
  for(const key of pathKeys)keyButtons[key].button.setAttribute('aria-pressed',key===shape);
@@ -1627,13 +1634,13 @@ function downloadFile(contents,type,name){
 function saveReport(){
  if(scheduled)update();
  const {p,months,shape}=state;
- const rows=results.map(({spec,snapshot:s})=>[spec.name,usd(s.nav),pnl(s.pnl),pct(s.pnl/p.capital*100),usd(s.interest)]);
+ const rows=results.map(({spec,snapshot:s})=>[spec.code,spec.name,usd(s.nav),pnl(s.pnl),pct(s.pnl/p.capital*100),usd(s.interest)]);
  const lead=results[0];
  const {name:koName,events:koEvents}=structureObservations(),koByDay=koDays(koEvents);
- const parameterRows=specs.map(spec=>[strategyName(spec,p),strategyParameterDescription(spec,p)]);
+ const parameterRows=specs.map(spec=>[strategyCode(spec,p),strategyName(spec,p),strategyParameterDescription(spec,p)]);
  const blocks=results.map(r=>{
   const eventTable=r.events.length?'<details><summary>Trade events ('+r.events.length+')</summary>'+ledgerTable(eventRows(r))+'</details>':'';
-  return '<section><h2>'+escapeHtml(r.spec.name)+'</h2>'+ledgerTable(monthlyRows(r))+eventTable+'</section>';
+  return '<section><h2>'+escapeHtml(r.spec.name+' · '+r.spec.code)+'</h2>'+ledgerTable(monthlyRows(r))+eventTable+'</section>';
  });
  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NVDA scenario report</title>'+
   '<style>body{margin:24px auto;max-width:1080px;padding:0 16px;font:14px/1.45 system-ui;color:#17243a}table{border-collapse:collapse;width:100%;margin:8px 0 14px}td,th{text-align:left;padding:6px;border:1px solid #dce2eb;vertical-align:top}thead{background:#f1f5f9}section{overflow:auto}summary{cursor:pointer}h1,h2{margin-bottom:4px}p{margin:5px 0 10px}section{margin:20px 0}.ledger-data small{display:block;color:#475569}.ledger-data .numeric{text-align:right;white-space:nowrap}.event-tag{font-weight:750}.event-tag.acc{color:#6d28d9}.event-tag.dec{color:#0e7490}.event-tag.option{color:#86198f}.gain{color:#166534}.loss{color:#b91c1c}@page{size:A4 landscape;margin:12mm}@media print{body{margin:0;padding:0}tr{break-inside:avoid}h2{break-after:avoid}}</style></head><body>'+
@@ -1642,7 +1649,7 @@ function saveReport(){
   '% · Rollover IV '+p.renewalIV+'% · Free cash carry '+p.cashRate+'% p.a. · Reserved put cash carry '+p.collRate+'% p.a.</p>'+
   '<p>Global rollover price '+usd(p.globalRollBelow)+' · Structure ticket minimum '+usd(p.minTicket)+' · '+p.monitor+
   ' KO observations · Scheduled settlement every '+p.settlement+' month(s).</p>'+
-  '<p><strong>Highest ending wealth:</strong> '+escapeHtml(lead.spec.name)+' · '+usd(lead.snapshot.nav)+' ('+pnl(lead.snapshot.pnl)+').</p>'+
+  '<p><strong>Highest ending wealth:</strong> '+escapeHtml(lead.spec.name+' · '+lead.spec.code)+' · '+usd(lead.snapshot.nav)+' ('+pnl(lead.snapshot.pnl)+').</p>'+
   '<section><h2>Simulated daily moves</h2><p>Annualized path volatility '+p.pathVol+'% · Seed '+p.pathSeed+
   ' · Realized volatilities use daily log returns annualized over 252 trading days.</p>'+
   reportTable(['Path','Realized vol.','Low','High','Best day','Worst day','Log returns'],
@@ -1650,8 +1657,8 @@ function saveReport(){
   '<details><summary>All daily closes · '+pathShapes[shape].label+'</summary><p>KO events for '+escapeHtml(koName)+'.</p>'+
   reportTable(['Trading day','NVDA close','Move (US$)','Move (%)','Daily KO'],
    dailyCloseRows(0,activePath.length-1,koByDay).map(row=>[row.label,row.close,row.change,row.return,row.ko]))+'</details></section>'+
-  '<section><h2>Strategy ranking</h2>'+reportTable(['Strategy','Ending wealth','P&L','Return','Cash carry'],rows)+'</section>'+
-  '<section><h2>Strategy parameters</h2>'+reportTable(['Strategy','Parameters used'],parameterRows)+'</section>'+
+  '<section><h2>Strategy ranking</h2>'+reportTable(['Code','Strategy','Ending wealth','P&L','Return','Cash carry'],rows)+'</section>'+
+  '<section><h2>Strategy parameters</h2>'+reportTable(['Code','Strategy','Parameters used'],parameterRows)+'</section>'+
   '<p>Hypothetical prices and premiums. P&L and return include open marks and reflect the original capital.</p>'+blocks.join('')+'</body></html>';
  downloadFile(html,'text/html;charset=utf-8','NVDA-Scenario-'+ledgerStart+'-M'+months+'.html');
 }
@@ -2100,24 +2107,26 @@ function pdfParameterTable(doc,p,dates,page){
  doc.addPage();
  pdfHeader(doc,'NVDA OPTIONS  /  PARAMETERS','Strategy parameters','Effective rules and values used for this comparison');
  const step=Math.min(4.7,143/specs.length);
- pdfText(doc,'Strategy name',12,44,{size:9,bold:true});
+ pdfText(doc,'Code',12,44,{size:9,bold:true});
+ pdfText(doc,'Strategy name',41,44,{size:9,bold:true});
  pdfText(doc,'Parameters used',83,44,{size:9,bold:true});
  specs.forEach((spec,i)=>{
   const y=49+step*i;
   if(i%2===0){doc.setFillColor(pdfTheme.light);doc.rect(11,y-step*.64,275,step,'F');}
-  pdfText(doc,pdfStrategy(strategyName(spec,p)),12,y,{size:8,width:68,bold:true});
+  pdfText(doc,strategyCode(spec,p),12,y,{size:8,width:27,bold:true});
+  pdfText(doc,pdfStrategy(strategyName(spec,p)),41,y,{size:8,width:39,bold:true});
   pdfText(doc,strategyParameterDescription(spec,p,pdfDollars),83,y,{size:8,width:202});
  });
  pdfFooter(doc,page,...dates);
 }
 function pdfScenario(doc,key,path,p,months,page,dates){
  doc.addPage();
- const runs=specs.map(spec=>({spec:{...spec,name:strategyName(spec,p)},...run(spec,path,p,true)}))
+ const runs=specs.map(spec=>({spec:{...spec,name:strategyName(spec,p),code:strategyCode(spec,p)},...run(spec,path,p,true)}))
   .sort((a,b)=>b.snapshot.nav-a.snapshot.nav);
  const lead=runs[0];
  const {color,tint}=pathStyles[key];
  pdfHeader(doc,'MONTHLY STRATEGY COMPARISON  /  PATH '+(page-1)+' OF '+pathKeys.length,
-  pathShapes[key].label,'Highest ending wealth: '+pdfStrategy(lead.spec.name)+'  |  '+pdfMoney(lead.snapshot.nav,false,'$')+
+  pathShapes[key].label,'Highest ending wealth: '+lead.spec.code+' · '+pdfStrategy(lead.spec.name)+'  |  '+pdfMoney(lead.snapshot.nav,false,'$')+
   '  |  '+pdfPercent(lead.snapshot.pnl/p.capital*100,true)+' return',color);
  const stats=dailyMoveStats(path);
  const measure=(value,signed=false)=>value===null?'unavailable':pdfPercent(value,signed);
@@ -2125,7 +2134,7 @@ function pdfScenario(doc,key,path,p,months,page,dates){
   '  |  Best day: '+measure(stats.up,true)+'  |  Worst day: '+measure(stats.down,true),11,40,{
    size:8.2,color:pdfTheme.muted
   });
- const left=11,right=286,first=52,ending=23,returns=14;
+ const left=11,right=286,first=72,codeWidth=28,ending=23,returns=14;
  const col=(right-left-first-ending-returns)/(months+1);
  const close=right-ending-returns;
  const y=62,rowHeight=Math.min(3.58,108/runs.length);
@@ -2139,7 +2148,9 @@ function pdfScenario(doc,key,path,p,months,page,dates){
   pdfText(doc,'M'+m,cx,48.2,{size:8.6,bold:true,align:'center',color});
   pdfText(doc,pdfPrice(path[m*D]),cx,55.1,{size:8.3,align:'center',width:col-2});
  }
- pdfText(doc,'Cumulative P&L by month (USD)',left,65,{size:8.7,bold:true});
+ pdfText(doc,'Code',left+2,65,{size:8.7,bold:true});
+ pdfText(doc,'Strategy',left+codeWidth+2,65,{size:8.7,bold:true});
+ pdfText(doc,'Cumulative P&L by month (USD)',left+first+3,65,{size:8.7,bold:true});
  pdfText(doc,'Ending wealth',close+ending/2,65,{size:8,align:'center',bold:true});
  pdfText(doc,'Return',right-returns/2,65,{size:8,align:'center',bold:true});
  pdfLine(doc,left,67.5,right,67.5,'#bac5d5',.28);
@@ -2153,8 +2164,9 @@ function pdfScenario(doc,key,path,p,months,page,dates){
   if(family){
    doc.setFillColor(family[1]);doc.rect(left,top,.7,rowHeight,'F');
   }
-  pdfText(doc,pdfStrategy(spec.name),left+2,textY,{
-   size:7.65,width:first-4,bold:i===0,color:family?.[1]??pdfTheme.ink
+  pdfText(doc,spec.code,left+2,textY,{size:7.65,width:codeWidth-3,bold:true,color:family?.[1]??pdfTheme.ink});
+  pdfText(doc,pdfStrategy(spec.name),left+codeWidth+2,textY,{
+   size:7.65,width:first-codeWidth-4,bold:i===0,color:family?.[1]??pdfTheme.ink
   });
   snapshots.forEach((s,m)=>pdfText(doc,pdfMoney(s.pnl,true),monthLeft(m)+col-1.5,textY,{
    size:7.65,align:'right',width:col-2.3,color:pdfGainColor(s.pnl),bold:m===months
@@ -2192,8 +2204,8 @@ $('download-pdf').addEventListener('click',()=>{
 });
 mountParameterEditor();
 mountStrategySummary();</script>
-<script src="nvda-strategy-report-analysis.js?v=20261208-pdf-money" defer></script>
-<script src="nvda-full-strategy-report.js?v=20261208-pdf-money" defer></script>
-<script src="nvda-monte-carlo-ui.js?v=20261208-cancel" defer></script>
+<script src="nvda-strategy-report-analysis.js?v=20261208-codes-money" defer></script>
+<script src="nvda-full-strategy-report.js?v=20261208-codes-money" defer></script>
+<script src="nvda-monte-carlo-ui.js?v=20261208-codes" defer></script>
 </body>
 </html>

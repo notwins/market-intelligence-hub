@@ -100,7 +100,7 @@ function summaryCards(rows,p){
  const items=[];
  function add(type,title,select,facts){
   const group=rows.filter(row=>row.spec.type===type&&select(row));
-  if(group.length)items.push({type,title,facts:facts(group),custom:group.filter(row=>row.spec.custom).map(row=>row.name)});
+  if(group.length)items.push({type,title,facts:facts(group),custom:group.filter(row=>row.spec.custom)});
  }
  const all=()=>true;
  const plain=row=>row.terms.mode==='plain';
@@ -158,7 +158,7 @@ function summaryCards(rows,p){
   ...summaryUnique(group.map(row=>summaryAccumulatorRoll(row,p))).map(rule=>summaryFact('Rollover',rule))
  ]);
  for(const row of rows.filter(item=>item.spec.type==='pair')){
-  items.push({type:'acc',title:row.name,custom:[],facts:[
+  items.push({type:'acc',title:row.name,code:row.code,custom:[],facts:[
    summaryFact('',pairedRule(row.spec,row.terms)),summaryFact('ACCU',pairedSummaryTerms(row.terms,true)),
    summaryFact('DECU',pairedSummaryTerms(row.terms,false))
   ]});
@@ -188,10 +188,16 @@ function buildSummaryCards(rows,p){
   }
   if(card.custom.length){
    const line=summaryElement('li');
-   line.append(summaryElement('strong','Custom · '),card.custom.join(' · '));
+   line.append(summaryElement('strong','Custom · '));
+   card.custom.forEach(({name,code},index)=>{
+    if(index)line.append(' · ');
+    line.append(name,' ',summaryElement('small',code,'strategy-code'));
+   });
    list.append(line);
   }
-  item.append(summaryElement('h3',card.title),list);
+  item.append(summaryElement('h3',card.title));
+  if(card.code)item.append(summaryElement('small',card.code,'strategy-code'));
+  item.append(list);
   return item;
  });
 }
@@ -217,6 +223,7 @@ function buildSummaryTables(rows,p){
    const row=body.insertRow();
    row.dataset.strategy=item.spec.id;
    const name=summaryElement('th',item.name);name.scope='row';
+   name.append(' ',summaryElement('small',item.code,'strategy-code'));
    if(item.spec.custom)name.append(summaryElement('small','Custom'));
    row.append(name);
    for(const [,read,style] of columns){
@@ -235,7 +242,10 @@ function buildSummaryTables(rows,p){
 const summaryViewKey='nvda-strategy-summary-view';
 let summaryView='cards',summarySignature='';
 function renderStrategySummary(p){
- const rows=specs.map(spec=>({spec,name:strategyName(spec,p),terms:strategyTerms(spec,p)}));
+ const rows=specs.map(spec=>{
+  const terms=strategyTerms(spec,p);
+  return {spec,name:strategyName(spec,p),code:strategyCode(spec,p,terms),terms};
+ });
  const signature=JSON.stringify([summaryView,rows,p.cashRate,p.spot,p.rollEnabled,p.lag,p.monitor,p.settlement]);
  if(signature===summarySignature)return;
  summarySignature=signature;
