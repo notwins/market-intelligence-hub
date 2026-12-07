@@ -1,0 +1,258 @@
+#monte-carlo {
+ margin-top:14px;
+ min-width:0;
+ scroll-margin-top:14px;
+}
+
+#monte-carlo [hidden] {
+ display:none !important;
+}
+
+#monte-carlo .mc-section-head {
+ align-items:flex-start;
+ flex-wrap:wrap;
+}
+
+#monte-carlo .mc-settings-link {
+ display:inline-flex;
+ align-items:center;
+ text-decoration:none;
+}
+
+#monte-carlo .mc-input-grid {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));
+ align-items:end;
+ gap:10px;
+}
+
+#monte-carlo .mc-input-grid label {
+ display:grid;
+ gap:4px;
+ min-width:0;
+ font-size:.875rem;
+ font-weight:650;
+ color:var(--slate);
+}
+
+#monte-carlo .mc-input-grid input {
+ width:100%;
+ min-width:0;
+ min-height:42px;
+ padding:7px 10px;
+ border:1px solid #b9c5d7;
+ border-radius:8px;
+ background:var(--white);
+ color:var(--ink);
+ font-size:1rem;
+ font-variant-numeric:tabular-nums;
+}
+
+#monte-carlo .mc-current {
+ margin-top:8px;
+ color:var(--slate);
+ font-size:.875rem;
+}
+
+#monte-carlo .mc-fieldset {
+ min-width:0;
+ margin:12px 0 0;
+ padding:11px 13px 12px;
+ border:1px solid var(--line);
+ border-radius:10px;
+ background:#f8fafc;
+}
+
+#monte-carlo .mc-fieldset legend {
+ padding:0 5px;
+ color:var(--slate);
+ font-size:.91rem;
+ font-weight:750;
+}
+
+#monte-carlo .mc-strategy-grid {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));
+ gap:6px 12px;
+ max-height:260px;
+ overflow:auto;
+}
+
+#monte-carlo :is(.mc-strategy-grid label,.mc-optional) {
+ display:flex;
+ align-items:flex-start;
+ gap:7px;
+ color:var(--tone,var(--slate));
+ font-size:.85rem;
+}
+
+#monte-carlo :is(.mc-strategy-grid input,.mc-optional input) {
+ margin:4px 0 0;
+ flex:none;
+ accent-color:var(--violet);
+}
+
+#monte-carlo .mc-optional {
+ margin-top:11px;
+ font-weight:700;
+}
+
+#monte-carlo .mc-shocks {
+ margin-top:11px;
+}
+
+#monte-carlo .mc-shocks summary {
+ width:fit-content;
+ font-size:.875rem;
+}
+
+#monte-carlo .mc-shocks .mc-input-grid {
+ margin-top:8px;
+}
+
+#monte-carlo .mc-actions {
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px 12px;
+ margin-top:12px;
+}
+
+#monte-carlo .mc-primary {
+ min-height:42px;
+ padding:7px 14px;
+ border:1px solid var(--violet);
+ border-radius:8px;
+ background:var(--violet);
+ color:var(--white);
+ font-weight:750;
+}
+
+#monte-carlo .mc-primary:hover:not(:disabled) {
+ filter:brightness(.92);
+}
+
+#monte-carlo button:disabled {
+ opacity:.55;
+ cursor:default;
+}
+
+#monte-carlo progress {
+ min-width:100px;
+ max-width:280px;
+ height:12px;
+ accent-color:var(--violet);
+}
+
+#monte-carlo #mc-status:not(:empty) {
+ margin-top:7px;
+}
+
+#monte-carlo .mc-output:not(:empty) {
+ min-width:0;
+ margin-top:16px;
+ padding-top:13px;
+ border-top:1px solid var(--line);
+}
+
+#monte-carlo .mc-output h3 {
+ font-size:1.03rem;
+}
+
+#monte-carlo .mc-output details {
+ margin-top:8px;
+}
+
+#monte-carlo .mc-table-wrap {
+ max-width:100%;
+ margin-top:8px;
+ overflow:auto;
+ border:1px solid var(--line);
+ border-radius:8px;
+}
+
+#monte-carlo .mc-output table {
+ width:100%;
+ border-spacing:0;
+ font-size:.85rem;
+ font-variant-numeric:tabular-nums;
+}
+
+#monte-carlo .mc-output th,
+#monte-carlo .mc-output td {
+ padding:7px 9px;
+ border-bottom:1px solid var(--line);
+ text-align:right;
+ white-space:nowrap;
+}
+
+#monte-carlo .mc-output :is(th,td):first-child {
+ max-width:28ch;
+ text-align:left;
+ white-space:normal;
+}
+
+#monte-carlo .mc-output thead th {
+ background:#edf2f8;
+ color:var(--slate);
+}
+
+#monte-carlo .mc-output tbody tr:last-child :is(th,td) {
+ border-bottom:0;
+}
+
+#monte-carlo .mc-output tbody tr.acc-strategy,
+#monte-carlo .mc-output tbody tr.dec-strategy,
+#monte-carlo .mc-output tbody tr.pair-strategy {
+ background:var(--family-bg);
+}
+
+#monte-carlo .mc-output tbody tr:is(.acc-strategy,.dec-strategy,.pair-strategy) :is(th,td):first-child {
+ box-shadow:inset 3px 0 var(--family-border);
+ color:var(--tone);
+}
+
+#monte-carlo .mc-positive {
+ color:var(--green);
+ font-weight:650;
+}
+
+#monte-carlo .mc-negative {
+ color:var(--red);
+ font-weight:650;
+}
+
+#monte-carlo .mc-grid-cell {
+ display:grid;
+ gap:3px;
+ width:max-content;
+ max-width:22ch;
+ margin-left:auto;
+ white-space:normal;
+}
+
+#monte-carlo .mc-scenario-end {
+ display:block;
+ font-weight:500;
+}
+
+#monte-carlo .mc-output figure {
+ min-width:0;
+ margin:8px 0 0;
+}
+
+#monte-carlo .mc-output canvas {
+ display:block;
+ width:100%;
+ max-width:100%;
+ height:clamp(180px, 24vw, 280px);
+}
+
+@media (max-width:560px) {
+ #monte-carlo .mc-fieldset {
+  padding-inline:9px;
+ }
+ #monte-carlo .mc-output :is(th,td) {
+  padding-inline:7px;
+ }
+}

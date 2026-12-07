@@ -5,8 +5,7 @@ const vm = require('node:vm');
 
 const tools = path.join(__dirname, '../site/tools');
 const read = name => fs.readFileSync(path.join(tools, name), 'utf8');
-const model = [...read('nvda-options.html').matchAll(/<script>([\s\S]*?)<\/script>/g)]
- .map(match => match[1]).find(source => source.includes('function run(spec,path,p'));
+const model = read('nvda-strategy-model.js');
 const sandbox = vm.createContext({assert});
 for (const source of [read('nvda-paired-strategies.js'), model, read('nvda-strategy-parameters.js')]) {
  vm.runInContext(source, sandbox);
