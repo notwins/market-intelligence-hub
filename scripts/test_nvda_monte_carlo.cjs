@@ -80,6 +80,12 @@ assert.equal(flatAccumulator.medianPnl, 33300);
 assert.equal(flatAccumulator.medianBenchmarkDifference, 33300);
 assert.equal(flatAccumulator.outperformanceRate, 1);
 assert.equal(flatAccumulator.fundingShortfallRate, 0);
+assert.deepEqual(flatAccumulator.calculation.median, {
+  lower: 1, upper: 2, lowValue: 33300, highValue: 33300, weight: 0.5
+});
+assert.equal(flatAccumulator.calculation.benchmarkWins, settings.paths);
+assert.equal(flatAccumulator.calculation.tail.tailWeight, 0.2);
+assert.equal(flatAccumulator.calculation.tail.value, 33300);
 assert.equal(summary(result.generated, 'hold').fundingShortfallRate, null);
 assert.equal(result.generated.regimes.find(regime => regime.id === 'range').count, settings.paths);
 assert.deepEqual(result.generated.examples[0].prices, flat(252));
@@ -90,6 +96,8 @@ assert.deepEqual(seeded, workerRun({ settings: variable }).generated);
 const example = seeded.examples[0];
 assert.deepEqual(example.prices, core.generatePath(variable, example.pathIndex));
 assert.notDeepEqual(example.prices, core.generatePath({ ...variable, seed: 43 }, example.pathIndex));
+assert.equal(example.features.maxDrawdown,
+  1 - example.prices[example.features.drawdownTroughDay] / example.prices[example.features.drawdownPeakDay]);
 
 const funded = workerRun({ parameters: { ...parameters, capital: 100000 }, scenarios });
 assert.equal(funded.scenarios[0].outcomes.accPlain110.fundingShortfall, true);
@@ -100,9 +108,13 @@ const shorter = workerRun({ generate: false, scenarios: [shorterScenario], sensi
 const shorterDirect = run(strategy('accPlain110'), shorterScenario.prices, parameters).snapshot;
 assert.equal(shorter.generated, null);
 assert.deepEqual(shorter.assumptions, []);
-assert.ok(shorterDirect.mark < 0);
-assert.equal(shorter.scenarios[0].outcomes.accPlain110.pnl, shorterDirect.pnl);
-assert.ok(shorter.scenarios[0].outcomes.accPlain110.pnl < shorterDirect.core - parameters.capital);
+assert.ok(shorterDirect.rawMark < 0);
+assert.ok(shorterDirect.entryAdjustment > 0);
+assert.equal(shorterDirect.mark, shorterDirect.rawMark + shorterDirect.entryAdjustment);
+const shorterOutcome = shorter.scenarios[0].outcomes.accPlain110;
+assert.equal(shorterOutcome.pnl, shorterDirect.pnl);
+assert.equal(shorterOutcome.valuation.nav, shorterDirect.nav);
+assert.equal(shorterOutcome.valuation.mark, shorterDirect.mark);
 
 const sensitivity = workerRun({ settings: variable, sensitivity: true });
 assert.equal(sensitivity.assumptions.length, 9);

@@ -135,7 +135,10 @@
     return prices => {
       let minimumPrice = spot;
       let maximumPrice = spot;
+      let peakDay = 0;
       let maxDrawdown = 0;
+      let drawdownPeakDay = 0;
+      let drawdownTroughDay = 0;
       let firstLowerDay = null;
       let firstUpperDay = null;
       let belowStrikeDays = 0;
@@ -144,8 +147,16 @@
       for (let day = 1; day < prices.length; day += 1) {
         const price = prices[day];
         minimumPrice = Math.min(minimumPrice, price);
-        maximumPrice = Math.max(maximumPrice, price);
-        maxDrawdown = Math.max(maxDrawdown, 1 - price / maximumPrice);
+        if (price > maximumPrice) {
+          maximumPrice = price;
+          peakDay = day;
+        }
+        const drawdown = 1 - price / maximumPrice;
+        if (drawdown > maxDrawdown) {
+          maxDrawdown = drawdown;
+          drawdownPeakDay = peakDay;
+          drawdownTroughDay = day;
+        }
         if (firstLowerDay === null && price <= lower) firstLowerDay = day;
         if (firstUpperDay === null && price >= upper) firstUpperDay = day;
         if (price >= lower && price <= upper) rangeCloseDays += 1;
@@ -164,6 +175,8 @@
         terminalPrice,
         terminalReturn: terminalPrice / spot - 1,
         maxDrawdown,
+        drawdownPeakDay,
+        drawdownTroughDay,
         firstLowerDay,
         firstUpperDay,
         rangeCloseDays,
@@ -269,11 +282,16 @@
     return total ? count / total : null;
   }
 
-  function percentile(sorted, fraction) {
+  function quantileInputs(sorted, fraction) {
     if (!sorted.length) return null;
     const index = (sorted.length - 1) * fraction;
     const lower = Math.floor(index);
-    return sorted[lower] + (sorted[Math.ceil(index)] - sorted[lower]) * (index - lower);
+    const upper = Math.ceil(index);
+    return {lower, upper, lowValue:sorted[lower], highValue:sorted[upper], weight:index-lower};
+  }
+
+  function quantileValue(inputs) {
+    return inputs && inputs.lowValue + (inputs.highValue-inputs.lowValue)*inputs.weight;
   }
 
   function averageWorstTail(sorted, fraction) {
@@ -283,7 +301,7 @@
     let total = 0;
     for (let i = 0; i < fullObservations; i += 1) total += sorted[i];
     total += sorted[fullObservations] * (tailWeight - fullObservations);
-    return total / tailWeight;
+    return {value:total/tailWeight, total, tailWeight, fullObservations, partialWeight:tailWeight-fullObservations};
   }
 
   function summarize(stats, pathCount) {
@@ -291,21 +309,24 @@
     const benchmarkDiffs = stats.benchmarkDiffs.sort((a, b) => a - b);
     const validCount = pnls.length;
     const pairedCount = benchmarkDiffs.length;
+    const median = quantileInputs(pnls, 0.5);
+    const edge = quantileInputs(benchmarkDiffs, 0.5);
+    const tail = averageWorstTail(pnls, 0.05);
     return {
       id: stats.id,
       pathCount,
       validCount,
       nonnegativeCount: stats.nonnegative,
       meanPnl: proportional(stats.pnlTotal, validCount),
-      medianPnl: percentile(pnls, 0.5),
-      p05Pnl: percentile(pnls, 0.05),
-      p95Pnl: percentile(pnls, 0.95),
-      expectedShortfallPnl: averageWorstTail(pnls, 0.05),
+      medianPnl: quantileValue(median),
+      p05Pnl: quantileValue(quantileInputs(pnls, 0.05)),
+      p95Pnl: quantileValue(quantileInputs(pnls, 0.95)),
+      expectedShortfallPnl: tail?.value ?? null,
       winRate: proportional(stats.wins, validCount),
       nonnegativeRate: proportional(stats.nonnegative, validCount),
       lossRate: proportional(validCount - stats.nonnegative, validCount),
       pairedCount,
-      medianBenchmarkDifference: percentile(benchmarkDiffs, 0.5),
+      medianBenchmarkDifference: quantileValue(edge),
       outperformanceRate: proportional(stats.benchmarkWins, pairedCount),
       benchmarkTieRate: proportional(stats.benchmarkTies, pairedCount),
       meanRank: proportional(stats.totalRank, validCount),
@@ -319,7 +340,11 @@
       knockoutObservedCount: stats.knockoutObserved,
       knockoutRate: proportional(stats.knockouts, stats.knockoutObserved),
       meanKnockoutDay: proportional(stats.knockoutTotalDay, stats.knockouts),
-      meanTerminalShares: proportional(stats.terminalShares, stats.sharesObserved)
+      meanTerminalShares: proportional(stats.terminalShares, stats.sharesObserved),
+      calculation: {
+        median, edge, tail, totalRank:stats.totalRank, benchmarkWins:stats.benchmarkWins,
+        fundingShortfalls:stats.fundingShortfalls, knockouts:stats.knockouts
+      }
     };
   }
 

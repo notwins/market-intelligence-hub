@@ -799,7 +799,7 @@ function mountParameterEditor(){
  }
  $('build-priced-call').addEventListener('click',()=>buildPricedOption('call'));
  $('build-priced-put').addEventListener('click',()=>buildPricedOption('put'));
- mountNvdaSnPricing({onSelect:({strike,ko,gm,tenor,asOf,tradingDays})=>{
+ mountNvdaSnPricing({getSpot:()=>state?.p.spot,onSelect:({strike,ko,gm,tenor,asOf,tradingDays})=>{
   const snQuote={asOf,tradingDays};
   if(!validSnReference(snQuote,'acc'))return;
   openParameters();

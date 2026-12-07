@@ -108,7 +108,7 @@
     const fee = config?.fee ?? (finite(field('fee')) ? field('fee') : 0);
     const estimatedNet = (sold - mark) * shareMultiplier - 2 * fee;
     const reached = mark <= threshold + 1e-9;
-    return { threshold, sold, target, mark, captured, estimatedNet, reached };
+    return { threshold, sold, target, mark, captured, estimatedNet, reached, fee };
   }
 
   function updateTarget(config) {
@@ -118,14 +118,25 @@
       note.textContent = 'Enter your sell premium to calculate the buyback target.';
       return;
     }
-    const trigger = 'Buyback target ' + perShare(leg.threshold) + ' per share.';
+    const { mathUSD, mathNumber } = api;
+    const trigger = 'Buyback target ' + mathButton(perShare(leg.threshold), 'Buyback target per share',
+      'Target price = sell premium × (1 − capture target)',
+      [mathUSD(leg.sold) + ' × (1 − ' + mathNumber(leg.target * 100) + '%) = ' + mathUSD(leg.threshold)]) + ' per share.';
     if (leg.mark === undefined) {
-      note.textContent = trigger + ' Enter the current buyback mark to compare.';
+      note.innerHTML = trigger + ' Enter the current buyback mark to compare.';
       return;
     }
-    note.textContent = trigger + ' Captured ' + api.formatPercent(leg.captured * 100) + ' gross. '
+    const captured = mathButton(api.formatPercent(leg.captured * 100), 'Gross premium captured',
+      'Captured (%) = (sell premium − buyback mark) ÷ sell premium × 100',
+      ['(' + mathUSD(leg.sold) + ' − ' + mathUSD(leg.mark) + ') ÷ ' + mathUSD(leg.sold) +
+        ' × 100 = ' + mathNumber(leg.captured * 100) + '%']);
+    const pnl = mathButton(usd(leg.estimatedNet), 'Estimated close P&L per contract',
+      'Net P&L = (sell premium − buyback mark) × 100 − 2 × fee per side',
+      ['(' + mathUSD(leg.sold) + ' − ' + mathUSD(leg.mark) + ') × 100 − 2 × ' + mathUSD(leg.fee) +
+        ' = ' + mathUSD(leg.estimatedNet)]);
+    note.innerHTML = trigger + ' Captured ' + captured + ' gross. '
       + (leg.reached ? 'Target reached at this mark.' : 'Mark is above target.')
-      + ' Estimated close P&L ' + usd(leg.estimatedNet) + ' per contract after entered fees.';
+      + ' Estimated close P&L ' + pnl + ' per contract after entered fees.';
   }
 
   function calculate(config) {
@@ -337,20 +348,56 @@
     get('assignment-heading').textContent = config.side === 'P' ? 'Net buy if assigned' : 'Gross sale + premium';
     get('rows').innerHTML = sorted.map(candidate => {
       const selected = api.isPicked?.(candidate.pick) ?? false;
+      const { mathUSD, mathNumber } = api;
+      const put = config.side === 'P';
+      const { left, strike, premium, width, buybackTarget, atTargetNet, exposure, count,
+        termReturn, annualized, assignment, breakEven } = candidate;
+      const spot = config.spot;
+      const fee = config.fee;
+      const strikeOrSpot = put ? strike : spot;
+      const basis = put ? strike : config.basisCost;
+      const premiumYield = mathButton(api.formatPercent(termReturn * 100), 'Gross premium yield over the term',
+        'Term yield (%) = premium per share × 100 shares ÷ value per lot × 100',
+        [mathUSD(premium) + ' × 100 ÷ ' + mathUSD(exposure) + ' × 100 = ' + mathNumber(termReturn * 100) + '%']);
+      const annualizedYield = mathButton(api.formatPercent(annualized * 100), 'Annualized gross premium yield',
+        'Annualized yield (%) = term yield (%) × 365 ÷ calendar days to expiry',
+        [mathNumber(termReturn * 100) + '% × 365 ÷ ' + left + ' = ' + mathNumber(annualized * 100) + '%'],
+        'Linear annualization before fees. This is a premium yield based on the selected inputs.');
       return '<tr data-roll-row="' + esc(candidate.id) + '"' + (candidate.id === activePoint ? ' class="roll-active"' : '') + '>' +
         '<td><button type="button" class="roll-pick" data-roll-pick="' + esc(candidate.id) + '" aria-pressed="' + selected + '"' +
         (api.pick ? '' : ' disabled') + '>' + (selected ? 'Picked' : 'Pick') + '</button></td>' +
-        '<td>' + esc(formattedDate(candidate.expiry)) + '<small>' + candidate.month + 'M target · ' + candidate.left + 'd</small></td>' +
-        '<td>' + esc(api.formatStrike(candidate.strike)) + '</td>' +
-        '<td>' + esc(api.formatPercent(candidate.width * 100)) + '</td>' +
-        '<td title="Unrounded price basis ' + esc(candidate.premium) + '">' + esc(api.formatPrice(candidate.premium)) + '</td>' +
-        '<td>' + esc(perShare(candidate.buybackTarget)) + '</td>' +
-        '<td>' + esc(usd(candidate.atTargetNet)) + '</td>' +
-        '<td>' + esc(api.formatPercent(candidate.annualized * 100)) + '<small>' + esc(api.formatPercent(candidate.termReturn * 100)) + ' over term</small></td>' +
-        '<td>' + esc(usd(candidate.exposure)) + '</td>' +
-        '<td>' + number.format(candidate.count) + '</td>' +
-        '<td>' + esc(perShare(candidate.assignment)) + '</td>' +
-        '<td>' + (candidate.breakEven === null ? '—' : esc(perShare(candidate.breakEven))) + '</td>' +
+        '<td>' + esc(formattedDate(candidate.expiry)) + '<small>' + candidate.month + 'M target · ' +
+        mathButton(left + 'd', 'Calendar days to expiry', 'Days = US expiry date − valuation date', [
+          candidate.expiry + ' − ' + (config.quoted ? config.state.quoteDate : config.state.valuationDate) + ' = ' + left + ' days'
+        ]) + '</small></td>' +
+        '<td>' + mathButton(api.formatStrike(strike), 'Listed strike', 'Strike = selected option contract strike',
+          [mathUSD(strike) + ' per share · US expiry ' + candidate.expiry]) + '</td>' +
+        '<td>' + mathButton(api.formatPercent(width * 100), 'Distance out of the money',
+          put ? 'OTM (%) = (spot − strike) ÷ spot × 100' : 'OTM (%) = (strike − spot) ÷ spot × 100',
+          ['(' + mathUSD(put ? spot : strike) + ' − ' + mathUSD(put ? strike : spot) + ') ÷ ' +
+            mathUSD(spot) + ' × 100 = ' + mathNumber(width * 100) + '%']) + '</td>' +
+        '<td>' + mathButton(api.formatPrice(premium), ...api.priceDetails(candidate.pick,config.quoted)) + '</td>' +
+        '<td>' + mathButton(perShare(buybackTarget), 'Buyback target per share', 'Target = sell premium × (1 − capture target)',
+          [mathUSD(premium) + ' × (1 − ' + mathNumber(config.target * 100) + '%) = ' + mathUSD(buybackTarget)]) + '</td>' +
+        '<td>' + mathButton(usd(atTargetNet), 'Net P&L at target per contract',
+          'P&L = sell premium × capture target × 100 shares − 2 × fee per side',
+          [mathUSD(premium) + ' × ' + mathNumber(config.target * 100) + '% × 100 − 2 × ' + mathUSD(fee) +
+            ' = ' + mathUSD(atTargetNet)]) + '</td>' +
+        '<td>' + annualizedYield + '<small>' + premiumYield + ' over term</small></td>' +
+        '<td>' + mathButton(usd(exposure), title + ' per lot',
+          (put ? 'Collateral = strike' : 'Share value = spot') + ' × 100 shares',
+          [mathUSD(strikeOrSpot) + ' × 100 = ' + mathUSD(exposure)]) + '</td>' +
+        '<td>' + mathButton(number.format(count), 'Maximum whole contracts',
+          put ? 'Contracts = floor(available cash ÷ collateral per lot)' : 'Contracts = floor(available shares ÷ 100)',
+          [put ? 'floor(' + mathUSD(config.cash) + ' ÷ ' + mathUSD(exposure) + ') = ' + count
+            : 'floor(' + number.format(config.shares) + ' ÷ 100) = ' + count]) + '</td>' +
+        '<td>' + mathButton(perShare(assignment), put ? 'Net purchase price if assigned' : 'Gross sale proceeds per share',
+          put ? 'Net purchase price = strike − premium' : 'Gross sale proceeds = strike + premium',
+          [mathUSD(strike) + (put ? ' − ' : ' + ') + mathUSD(premium) + ' = ' + mathUSD(assignment)],
+          'Before fees.') + '</td>' +
+        '<td>' + (breakEven === null ? '—' : mathButton(perShare(breakEven), 'Gross breakeven',
+          (put ? 'Breakeven = strike' : 'Breakeven = share cost') + ' − premium',
+          [mathUSD(basis) + ' − ' + mathUSD(premium) + ' = ' + mathUSD(breakEven)], 'Before fees.')) + '</td>' +
         '</tr>';
     }).join('');
   }

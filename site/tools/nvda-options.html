@@ -159,9 +159,10 @@ figcaption {margin:3px 4px 2px;font-size:.83rem}
 .month-editor p {width:100%;margin:0}
 .path-key-title {font-size:.85rem;color:var(--slate);font-weight:650;margin:11px 0 6px}
 .path-key {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.path-key button {display:grid;grid-template-columns:23px minmax(0,1fr);align-items:center;column-gap:8px;row-gap:1px;text-align:left;min-height:52px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;color:var(--path-color);background:#fff;font-size:.84rem;font-weight:650;line-height:1.25}
-.path-key button[aria-pressed=true] {background:var(--path-tint);border-color:var(--path-color);box-shadow:inset 0 0 0 1px var(--path-color)}
-.path-key button:hover {border-color:var(--path-color)}
+.path-key-item {display:grid;grid-template-columns:23px minmax(0,1fr);align-content:center;align-items:center;column-gap:8px;row-gap:1px;min-height:52px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;color:var(--path-color);background:#fff;font-size:.84rem;font-weight:650;line-height:1.25}
+.path-key-item.selected {background:var(--path-tint);border-color:var(--path-color);box-shadow:inset 0 0 0 1px var(--path-color)}
+.path-key-item:hover {border-color:var(--path-color)}
+.path-key-item button[data-shape] {grid-column:2;justify-self:start;text-align:left;padding:0;border:0;background:none;color:inherit;font:inherit}
 .path-key canvas {width:23px;height:12px;grid-row:1/3}
 .path-key strong {grid-column:2;color:var(--slate);font-size:.84rem;font-variant-numeric:tabular-nums}
 .path-prices {margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
@@ -211,7 +212,8 @@ dd {margin:0;font-weight:750;font-variant-numeric:tabular-nums}
 .rank-key span {background:var(--family-bg);color:var(--tone);border-left:3px solid var(--family-border);padding:2px 7px;border-radius:4px}
 .ranking tbody tr:last-child td {border-bottom:0}
 .row-strategy {display:flex;align-items:baseline;gap:7px;text-align:left;padding:0;border:0;background:transparent;font-weight:750;min-height:26px;max-width:100%;white-space:normal;color:var(--tone)}
-.row-strategy:hover,.row-strategy[aria-pressed=true] {text-decoration:underline;text-underline-offset:3px}
+.row-strategy:hover,.row-strategy[aria-pressed=true] {color:var(--ink)}
+.rank-action {display:flex;align-items:baseline;gap:7px}
 .rank-index {color:var(--muted);min-width:2ch;font-weight:550;font-size:.84rem}
 .strategy-code {display:block;color:var(--tone,var(--slate));font-size:.77rem;font-weight:700;letter-spacing:.01em;overflow-wrap:anywhere}
 .winner .strategy-code {margin-top:4px}
@@ -476,6 +478,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 </style>
 <link rel="stylesheet" href="nvda-strategy-sn.css?v=20261207">
 <link rel="stylesheet" href="nvda-monte-carlo.css?v=20261208">
+<link rel="stylesheet" href="nvda-figure-math.css?v=20261208-entry-math">
 </head>
 <body>
 <a class="skip" href="#simulate">Skip to the price slider</a>
@@ -867,7 +870,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    <button type="button" class="outline" id="show-monthly" aria-pressed="true">Monthly summary</button>
    <button type="button" class="outline" id="show-trades" aria-pressed="false">Trade events</button>
   </div>
-  <p class="ledger-note" id="ledger-description"><strong>Trade events distinguish daily KO from scheduled monthly settlement.</strong> Cash separates free and reserved balances. P&amp;L includes open position marks and any accrued cash interest.</p>
+  <p class="ledger-note" id="ledger-description"><strong>Trade events distinguish daily KO from scheduled monthly settlement.</strong> Cash separates free and reserved balances. P&amp;L includes accrued cash interest and open marks adjusted for each new structure’s entry valuation.</p>
   <div id="strategy-ledger-table"></div>
   <details class="wide-ledger" id="wide-ledger">
    <summary>Compare all strategies side by side</summary>
@@ -884,7 +887,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  <section class="panel assumptions">
   <details>
    <summary>Assumptions and adjustments</summary>
-   <p><strong>Wealth includes outstanding commitments.</strong> Ending wealth is free cash plus reserved cash or funded principal, shares at the ending price, and the signed model value of open positions. That mark deducts funded principal already counted. Open positions after the comparison date, including rolled tickets, are marked rather than assumed to settle.</p>
+   <p><strong>Wealth includes the adjusted value of open positions.</strong> It adds free cash, reserved cash, share value and the open mark. For each ACCU and DECU, the entry valuation adjustment offsets its raw mark at opening, falls with the fraction of shares settled and ends at knock-out or maturity. The calculation details show both figures.</p>
    <p><strong>Calls use the selected tenor.</strong> Plain writes only at entry. Fresh entry and eligible rebuy purchases use available cash to buy whole 100-share lots and open a call immediately. The default rewrite requires spot strictly above the share purchase cost, before premiums. Settlement is at expiry. A close exactly at strike expires unassigned. At month 12 the model settles positions due that day and ends new call writes. Listed American-style options can be assigned earlier. <a href="https://www.theocc.com/clearance-and-settlement/clearing/equity-options-product-specifications">OCC equity option specifications</a></p>
    <p><strong>Available cash compounds daily at the configured annual rate when enabled.</strong> The default assumption is 4% p.a. over 252 model trading days. Cash rows with an individual rate use simple prorated interest. <a href="https://www.newyorkfed.org/markets/reference-rates/sofr">New York Fed SOFR reference</a></p>
    <p><strong>The global rollover ceiling starts at US$180.</strong> Standard and Complex 1 accumulators can open on the KO close when below their applicable ceiling and the cash covers the ticket minimum. Complex 2 also requires a later close at or below its retracement level. Each ticket uses its own entry spot, strike and KO. Open tickets can extend beyond the comparison date.</p>
@@ -903,7 +906,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    </div>
   </div>
   <p class="sub strategy-quote-note">Use a dated imported quote for the opening premium, or price the trade with the model. A selected put uses one expiry. Later trades and position marks use the model.</p>
-  <iframe id="option-pricing-frame" title="NVDA option pricing calculator and rules" src="nvda-options-pricing.html?v=20261207-builder" loading="lazy"></iframe>
+  <iframe id="option-pricing-frame" title="NVDA option pricing calculator and rules" src="nvda-options-pricing.html?v=20261208-entry-math" loading="lazy"></iframe>
  </section>
  <section class="panel nvda-sn-pricing" id="nvda-sn-pricing" aria-labelledby="nvda-sn-pricing-title"></section>
  <footer>Model basis · NVDA Dashboard 2 strategy rules · 6 Dec 2026 SGT<br>Colour &amp; Tagging Standard V1.2 Merged</footer>
@@ -926,14 +929,15 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  if (frame.contentDocument?.readyState === 'complete') fitPricingFrame();
 })();
 </script>
-<script src="nvda-paired-strategies.js?v=20261208-pdf-money"></script>
-<script src="nvda-strategy-model.js?v=20261208-report-trim"></script>
+<script src="nvda-paired-strategies.js?v=20261208-entry-math"></script>
+<script src="nvda-strategy-model.js?v=20261208-entry-math"></script>
+<script src="nvda-figure-math.js?v=20261208-entry-math"></script>
 <script src="nvda-parameter-help.js?v=20261207-accu-list"></script>
-<script src="nvda-strategy-parameters.js?v=20261208-codes-money"></script>
-<script src="nvda-strategy-summary.js?v=20261208-codes"></script>
-<script src="nvda-strategy-quotes.js?v=20261207"></script>
+<script src="nvda-strategy-parameters.js?v=20261208-entry-math"></script>
+<script src="nvda-strategy-summary.js?v=20261208-entry-math"></script>
+<script src="nvda-strategy-quotes.js?v=20261208-entry-math"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
-<script src="nvda-strategy-sn.js?v=20261207"></script>
+<script src="nvda-strategy-sn.js?v=20261208-entry-math"></script>
 <script>"use strict";
 const $=id=>document.getElementById(id);
 const amount=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
@@ -977,17 +981,21 @@ const pathStyles={
 const pathKeys=Object.keys(pathShapes),chart=$('chart'),keyButtons={};
 const curveEdits=Object.fromEntries(pathKeys.map(key=>[key,{}]));
 const chartGutter={left:53,right:15};
-let price=180,focusStrategy=null,results=[],activePath=[],chartPaths={},observedDay=null,state=null,cash=null,scheduled=false;
+let price=180,focusStrategy=null,results=[],activePath=[],chartPaths={},basePaths={},unshockedPaths={},observedDay=null,state=null,cash=null,scheduled=false;
 let selectedMonth=1,chartScale=null,drag=null,ledgerMode='monthly',chartView='monthly';
 for(let m=1;m<=MONTHS;m++)$('horizon').add(new Option('Month '+m,m,false,m===MONTHS));
 for(const [key,{label}] of Object.entries(pathShapes)){
  $('shape').add(new Option(label,key));
+ const item=document.createElement('div');
+ item.className='path-key-item';
+ item.dataset.path=key;
+ item.style.setProperty('--path-color',pathStyles[key].color);
+ item.style.setProperty('--path-tint',pathStyles[key].tint);
  const button=document.createElement('button');
  button.type='button';
  button.dataset.shape=key;
  button.setAttribute('aria-pressed','false');
- button.style.setProperty('--path-color',pathStyles[key].color);
- button.style.setProperty('--path-tint',pathStyles[key].tint);
+ button.textContent=label;
  const swatch=document.createElement('canvas');
  swatch.width=46;swatch.height=24;
  swatch.setAttribute('aria-hidden','true');
@@ -997,12 +1005,10 @@ for(const [key,{label}] of Object.entries(pathShapes)){
  paint.lineWidth=2;
  paint.setLineDash(pathStyles[key].dash);
  paint.beginPath();paint.moveTo(0,6);paint.lineTo(23,6);paint.stroke();
- const name=document.createElement('span');
- name.textContent=label;
  const value=document.createElement('strong');
- button.append(swatch,name,value);
- $('path-key').append(button);
- keyButtons[key]={button,value};
+ item.append(swatch,button,value);
+ $('path-key').append(item);
+ keyButtons[key]={item,button,value};
 }
 const singaporeDate=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'});
 const displayDate=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',year:'numeric',month:'short',day:'2-digit'});
@@ -1044,8 +1050,10 @@ function adjustPresets(spot){
  const upper=Math.max(Math.ceil(spot*2),Math.ceil(price));
  slider.max=upper;
  priceInput.max=Math.max(upper,20000);
- $('entry-label').textContent=usd(spot)+' entry';
- $('max-price').textContent=usd(upper);
+ $('entry-label').innerHTML=mathButton(usd(spot)+' entry','Entry spot','Entry price from the scenario settings',['Entry spot = '+dashboardMoney(spot)]);
+ $('max-price').innerHTML=mathButton(usd(upper),'Price slider maximum','Greater of twice entry spot or the selected ending price, rounded up',[
+  '2 × entry spot = '+dashboardMoney(spot*2),'Selected ending price = '+dashboardMoney(price)
+ ]);
  const existing=$('price-presets').dataset.spot;
  if(existing===String(spot))return;
  $('price-presets').dataset.spot=spot;
@@ -1132,7 +1140,7 @@ function drawChart(){
   }
   const value=chartPaths[key][inspect];
   ctx.beginPath();ctx.arc(x(inspect/D),y(value),active?3.5:2.5,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
-  keyButtons[key].value.textContent=usd(value);
+  keyButtons[key].value.innerHTML=pathPriceMath(key,inspect);
  }
  if(daily){
   for(const {d,s,product} of structureObservations().events){
@@ -1163,6 +1171,34 @@ function renderCurveEditor(){
   selectedMonth===months?'The ending price applies to all paths.':
   pathShapes[shape].label+' · Month '+selectedMonth+(Object.hasOwn(curveEdits[shape],selectedMonth)?' · edited close':'');
 }
+const dashboardPrecision=new Intl.NumberFormat('en-US',{maximumFractionDigits:6});
+const dashboardMoney=value=>(value<0?'−':'')+'US$'+dashboardPrecision.format(Math.abs(value));
+const dashboardPercent=value=>dashboardPrecision.format(value)+'%';
+function pathPriceMath(key,day){
+ const current=chartPaths[key][day],display=usd(current);
+ const {p,months}=state,title=pathShapes[key].label+' · '+(day===0?'trade-day close':'day '+day+' close');
+ if(day===0)return mathButton(display,title,'Starting close = trade-day close if supplied, otherwise entry spot',[
+  'Entry spot = '+dashboardMoney(p.spot),'Starting close = '+dashboardMoney(current)
+ ]);
+ if(day===months*D)return mathButton(display,title,'Closing price is the scenario ending-price input',['Ending price = '+dashboardMoney(current)]);
+ if(day%D===0){
+  const month=day/D;
+  if(Object.hasOwn(curveEdits[key],month))return mathButton(display,title,'Closing price is the edited month-end input',[
+   'M'+month+' override = '+dashboardMoney(current)
+  ]);
+  return mathButton(display,title,'Month-end close = rounded price on the unedited path shape',[
+   'Unrounded shape price = '+dashboardMoney(basePaths[key][day]),
+   'Rounded close = '+dashboardMoney(current)
+  ]);
+ }
+ const unshocked=unshockedPaths[key][day],factor=unshocked===0?null:current/unshocked;
+ return mathButton(display,title,'Daily close = deterministic path price × seeded daily shock factor',[
+  'Deterministic path price after month-end adjustments = '+dashboardMoney(unshocked),
+  ...(factor===null?[]:['Daily shock factor = '+dashboardPrecision.format(factor)]),
+  'Path volatility = '+dashboardPercent(p.pathVol)+' · Seed = '+p.pathSeed,
+  'Simulated close = '+dashboardMoney(current)
+ ]);
+}
 function renderPathPrices(){
  const {months,shape}=state;
  const headings=Array.from({length:months+1},(_,m)=>'<th scope="col">'+(m?'M'+m:'Entry')+'</th>');
@@ -1170,23 +1206,43 @@ function renderPathPrices(){
  $('path-price-rows').innerHTML=pathKeys.map(key=>{
   const style=pathStyles[key];
   const header='<th scope="row" style="--path-color:'+style.color+';--path-tint:'+style.tint+'">'+pathShapes[key].label+'</th>';
-  const values=Array.from({length:months+1},(_,m)=>'<td>'+usd(chartPaths[key][m*D])+'</td>');
+  const values=Array.from({length:months+1},(_,m)=>'<td>'+pathPriceMath(key,m*D)+'</td>');
   return '<tr'+(key===shape?' class="active-path"':'')+'>'+header+values.join('')+'</tr>';
  }).join('');
 }
 const statRound=value=>Number.isFinite(value)?precise.format(value)+'%':'—';
 const moveRound=value=>Number.isFinite(value)?pct(value):'—';
-function dailyStatsCells(key){
- const {realizedVol,up,down,low,high,count}=dailyMoveStats(chartPaths[key]);
+function dailyStatsCells(key,stats=dailyMoveStats(chartPaths[key])){
+ const {realizedVol,up,down,low,high,count}=stats;
  return [statRound(realizedVol),usd(low),usd(high),moveRound(up),moveRound(down),amount.format(count)];
 }
 function renderDailyStats(){
  $('daily-stats-rows').innerHTML=pathKeys.map(key=>{
   const style=pathStyles[key];
   const header='<th scope="row" style="--path-color:'+style.color+';--path-tint:'+style.tint+'">'+pathShapes[key].label+'</th>';
+  const path=chartPaths[key],stats=dailyMoveStats(path);
+  const {realizedVol,up,down,low,high,count}=stats;
+  const statDetails=[
+   ['Realized volatility','Sample standard deviation of daily log returns × √252 × 100',realizedVol===null?[]:[
+    'Daily log-return standard deviation = '+dashboardPercent(realizedVol/Math.sqrt(Y)),
+    'Annualized volatility = '+dashboardPercent(realizedVol)+' across '+count+' valid log returns.'
+   ]],
+   ['Lowest close','Minimum of all simulated closes',['Day '+path.indexOf(low)+' = '+dashboardMoney(low)]],
+   ['Highest close','Maximum of all simulated closes',['Day '+path.indexOf(high)+' = '+dashboardMoney(high)]],
+   ['Best day','Maximum daily percentage change',up===null?[]:dailyExtremeSteps(path,up)],
+   ['Worst day','Minimum daily percentage change',down===null?[]:dailyExtremeSteps(path,down)],
+   ['Daily log returns','Count of transitions between two positive closes',[count+' valid transitions out of '+(path.length-1)+' trading days.']]
+  ];
   return '<tr'+(key===state.shape?' class="active-path"':'')+'>'+header+
-   dailyStatsCells(key).map((value,i)=>'<td'+(i===3?' class="gain"':i===4?' class="loss"':'')+'>'+value+'</td>').join('')+'</tr>';
+   dailyStatsCells(key,stats).map((value,i)=>'<td'+(i===3?' class="gain"':i===4?' class="loss"':'')+'>'+
+    (value==='—'?value:mathButton(value,...statDetails[i]))+'</td>').join('')+'</tr>';
  }).join('');
+}
+function dailyExtremeSteps(path,extreme){
+ const day=path.findIndex((_,day)=>dailyMove(path,day).percent===extreme);
+ return ['Day '+day+' prior close = '+dashboardMoney(path[day-1]),
+  'Current close = '+dashboardMoney(path[day]),
+  '(Current close ÷ prior close − 1) × 100 = '+dashboardPercent(extreme)];
 }
 function structureObservations(){
  const selected=selectedStrategy();
@@ -1226,9 +1282,20 @@ function renderDailyMoves(){
  $('daily-move-note').textContent=pathShapes[shape].label+' · KO markers follow '+name+
   '. Moves use unrounded simulated closes.';
  if(!$('daily-moves').open)return;
- $('daily-move-rows').innerHTML=dailyCloseRows(first,last,koByDay).map(row=>
-  '<tr'+(row.ko==='—'?'':' class="daily-ko"')+'><th scope="row">'+row.label+'</th><td>'+row.close+'</td>'+
-  '<td class="'+row.direction+'">'+row.change+'</td><td class="'+row.direction+'">'+row.return+'</td><td>'+row.ko+'</td></tr>').join('');
+ $('daily-move-rows').innerHTML=dailyCloseRows(first,last,koByDay).map((row,index)=>{
+  const day=first+index,{change,percent}=dailyMove(activePath,day);
+  const steps=day?['Prior close = '+dashboardMoney(activePath[day-1]),
+   'Current close = '+dashboardMoney(activePath[day])]:[];
+  const changeButton=change===null?row.change:mathButton(row.change,'Daily price change','Current close − prior close',[
+   ...steps,'Change = '+dashboardMoney(change)]);
+  const returnButton=percent===null?row.return:mathButton(row.return,'Daily return','(Current close ÷ prior close − 1) × 100',[
+   ...steps,'Return = '+dashboardPercent(percent)]);
+  const koButton=row.ko==='—'?row.ko:mathButton(row.ko,'Daily knock-out deliveries',
+   'New delivery = total shares due at knock-out − shares previously settled',
+   koByDay.get(day).map(event=>event.x));
+  return '<tr'+(row.ko==='—'?'':' class="daily-ko"')+'><th scope="row">'+row.label+'</th><td>'+pathPriceMath(shape,day)+'</td>'+
+   '<td class="'+row.direction+'">'+changeButton+'</td><td class="'+row.direction+'">'+returnButton+'</td><td>'+koButton+'</td></tr>';
+ }).join('');
 }
 function renderChartControls(){
  const daily=chartView==='daily';
@@ -1257,81 +1324,209 @@ function describeWinner(result){
  }
  return 'Ending wealth includes scheduled share trades and the value of any open commitments.';
 }
+function dashboardNav(s){
+ return mathButton(usd(s.nav),'Ending wealth','Free cash + reserved cash + value of shares + open position mark',[
+  'Free cash = '+dashboardMoney(s.free),
+  'Reserved cash = '+dashboardMoney(s.reserve),
+  'Share market value = '+dashboardMoney(s.equity),
+  'Open position mark = '+dashboardMoney(s.mark),
+  'Ending wealth = '+dashboardMoney(s.nav)
+ ],'Hypothetical portfolio value at the end of the selected path.');
+}
+function dashboardRunning(display,s,terms){
+ const open=[s.active,s.overlay].filter(Boolean);
+ if(open.length)return mathButton(display,'Open ticket workings','Funded or covered shares × strike = ticket notional',open.flatMap(t=>[
+  (t.acc?'ACCU':'DECU')+' · '+amount.format(t.q)+' shares per fix × '+t.term+' months × '+dashboardMoney(t.k)+' = '+dashboardMoney(t.notional),
+  'Shares remaining = '+amount.format(t.q*t.term)+' maximum − '+amount.format(t.paid)+' settled = '+amount.format(t.q*t.term-t.paid),
+  'Knock-out = '+dashboardMoney(t.bar)+' · Guaranteed shares = '+amount.format(t.gm*t.q)+' ('+t.gm+' months) · Mark IV = '+dashboardPercent(t.markIV)
+ ]));
+ if(s.nextOption){
+  const o=s.nextOption;
+  return mathButton(display,'Open option workings','Shares × strike = exercise notional',[
+   amount.format(o.q)+' shares × '+dashboardMoney(o.k)+' = '+dashboardMoney(o.q*o.k),
+   'Next expiry = model day '+o.exp+' · Entry IV = '+dashboardPercent(o.iv)+' · Opening premium per share = '+dashboardMoney(o.v)
+  ]);
+ }
+ if(s.pending)return mathButton(display,'Accumulator rollover requirements','Wait for the next eligible price and check ticket funding',[
+  ...(s.pending.below==null?[]:['Rollover price ceiling = '+dashboardMoney(s.pending.below)]),
+  ...(s.pending.retraceAt==null?[]:['Retracement price = '+dashboardMoney(s.pending.retraceAt)+' from peak '+dashboardMoney(s.pending.peak)]),
+  ...(s.pending.shortOfFunding?['Funded ticket = '+dashboardMoney(s.pending.notional)+' · Minimum = '+dashboardMoney(s.pending.minimum)]:[])
+ ]);
+ const blocked=s.structureBlock??s.overlayBlock;
+ if(blocked)return mathButton(display,'Ticket funding check','Compare the whole-share ticket notional to the configured minimum',[
+  'Ticket notional = '+dashboardMoney(blocked.notional),'Required minimum = '+dashboardMoney(blocked.minimum)
+ ]);
+ if(s.pairShortfall!=null)return mathButton(display,'Pair funding check','Required resources − available capital',[
+  'Pair funding shortfall = '+dashboardMoney(s.pairShortfall)
+ ]);
+ if(s.decWait)return mathButton(display,'Reopening price','Eligible daily close must exceed the reopening price',[
+  'Reopening price = '+dashboardMoney(terms.reopenAbove??state.p.spot)
+ ]);
+ return escapeHtml(display);
+}
+function dashboardStructureMark(s){
+ const raw=s.rawMark??s.mark,adjustment=s.entryAdjustment??0,legs=s.structureMarks??[];
+ const rawSteps=legs.map(leg=>leg.product.toUpperCase()+' = '+dashboardMoney(leg.rawMark)+
+  ' · '+dashboardPercent(leg.markIV)+' mark IV · Strike '+dashboardMoney(leg.strike)+
+  ' · KO '+dashboardMoney(leg.barrier));
+ if(s.optionMark)rawSteps.push('Open options = '+dashboardMoney(s.optionMark));
+ rawSteps.push('Raw theoretical mark = '+dashboardMoney(raw));
+ const adjustmentSteps=legs.map(leg=>leg.product.toUpperCase()+' entry reference = '+dashboardMoney(leg.openingMark)+
+  ' · '+amount.format(leg.remainingShares)+' of '+amount.format(leg.originalShares)+' shares remaining · Adjustment = '+
+  dashboardMoney(leg.entryAdjustment));
+ adjustmentSteps.push('Total entry valuation adjustment = '+dashboardMoney(adjustment));
+ return [
+  ['Open position mark',mathButton(pnl(s.mark),'Open position mark','Raw theoretical mark + entry valuation adjustment',[
+   'Raw theoretical mark = '+dashboardMoney(raw),
+   'Entry valuation adjustment = '+dashboardMoney(adjustment),
+   'Mark included in NAV = '+dashboardMoney(s.mark)
+  ])],
+  ...(legs.length?[
+   ['Raw theoretical mark',mathButton(pnl(raw),'Raw theoretical mark',
+    'Sum of present values of remaining contracts, net of funded cash already in NAV',rawSteps,
+    'Structured ticket values come from the simulated price tree using the stated IV, risk-free rate, knock-out and settlement rules.')],
+   ['Entry valuation adjustment',mathButton(pnl(adjustment),'Entry valuation adjustment',
+    'For each open ticket, apply the opposite of its initial model mark for the share of its commitment that remains',adjustmentSteps)]
+  ]:[])
+ ];
+}
 function renderWinner(){
  const first=results[0];
  const tied=results.filter(r=>Math.abs(r.snapshot.nav-first.snapshot.nav)<.005);
- const s=first.snapshot;
+ const s=first.snapshot,capital=state.p.capital,second=results[1];
  $('winner-title').textContent=tied.length>1?'Joint highest ending wealth':'Highest ending wealth';
  $('winner-name').textContent=tied.length>1?tied.map(r=>r.spec.name).join(' / '):first.spec.name;
  $('winner-codes').textContent=tied.map(r=>r.spec.code).join(' / ');
- $('winner-nav').textContent=usd(s.nav);
- $('winner-pnl').textContent=pnl(s.pnl)+' P&L · '+pct(100*s.pnl/state.p.capital);
+ $('winner-nav').innerHTML=dashboardNav(s);
+ $('winner-pnl').innerHTML=pnlMathButton(pnl(s.pnl),s,capital)+' P&L · '+pnlMathButton(pct(100*s.pnl/capital),s,capital,true);
  $('winner-pnl').className='winner-pnl '+incomeClass(s.pnl);
  $('runner-label').textContent='Lead over second place';
- $('lead').textContent=usd(s.nav-results[1].snapshot.nav);
+ $('lead').innerHTML=mathButton(usd(s.nav-second.snapshot.nav),'Lead over second place','Winner NAV − second-listed NAV',[
+  first.spec.name+' = '+dashboardMoney(s.nav),second.spec.name+' = '+dashboardMoney(second.snapshot.nav),
+  'Lead = '+dashboardMoney(s.nav-second.snapshot.nav)
+ ]);
  const cashRate=strategyTerms(cash.spec,state.p).rate??state.p.cashRate;
  $('cash-lead-label').textContent=cashRate?'Lead over '+precise.format(cashRate)+'% cash':'Lead over cash (interest off)';
- $('cash-lead').textContent=pnl(s.nav-cash.snapshot.nav);
+ $('cash-lead').innerHTML=mathButton(pnl(s.nav-cash.snapshot.nav),'Lead over cash','Winner NAV − cash benchmark NAV',[
+  'Winner NAV = '+dashboardMoney(s.nav),'Cash benchmark = '+dashboardMoney(cash.snapshot.nav),
+  'Lead = '+dashboardMoney(s.nav-cash.snapshot.nav)
+ ]);
  $('winner-note').textContent=tied.length>1?'These strategies finish within half a cent of one another.':describeWinner(first);
 }
 function renderRanking(){
  const most=Math.max(1,...results.map(r=>Math.abs(r.snapshot.pnl)));
+ const capital=state.p.capital;
  let rank=1;
  $('ranking').innerHTML=results.map(({spec,snapshot:s},i)=>{
   if(i&&Math.abs(s.nav-results[i-1].snapshot.nav)>=.005)rank=i+1;
   const width=Math.abs(s.pnl)/most*50;
   const left=s.pnl>=0?50:50-width;
   const tone=incomeClass(s.pnl);
-  return '<tr class="'+family[spec.type]+(rank===1?' is-winner':'')+'"><td>'+
-   '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+'" aria-controls="position" aria-pressed="false"><span class="rank-index" aria-label="Rank '+rank+'">'+rank+'</span><span>'+escapeHtml(spec.name)+'<span class="strategy-code">'+escapeHtml(spec.code)+'</span></span></button>'+
-   (s.pairShortfall!=null?'<small class="sub">Held cash · pair funding short by '+usd(s.pairShortfall)+'</small>':
+  const rankButton=mathButton(String(rank),'Strategy rank','Sort unrounded ending wealth from highest to lowest',[
+   spec.name+' ends at '+dashboardMoney(s.nav),
+   'Position in the sorted list = '+(i+1)+' of '+results.length+' · Displayed rank = '+rank,
+   'Nearby positions share a rank when successive ending NAVs are within half a cent.'
+  ]);
+  return '<tr class="'+family[spec.type]+(rank===1?' is-winner':'')+'"><td><div class="rank-action">'+
+   '<span class="rank-index">'+rankButton+'</span>'+
+   '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+'" aria-controls="position" aria-pressed="false"><span>'+escapeHtml(spec.name)+'<span class="strategy-code">'+escapeHtml(spec.code)+'</span></span></button></div>'+
+   (s.pairShortfall!=null?'<small class="sub">Held cash · pair funding short by '+
+    mathButton(usd(s.pairShortfall),'Pair funding shortfall','Required funding for both legs − available starting capital',[
+     'Required funding = '+dashboardMoney(capital+s.pairShortfall),'Available capital = '+dashboardMoney(capital),
+     'Shortfall = '+dashboardMoney(s.pairShortfall)
+    ])+'</small>':
     s.pairTenorMismatch?'<small class="sub">Held cash · preset tenors differ</small>':'')+
    '<div class="bar '+tone+'" aria-hidden="true"><i style="--left:'+left+'%;--length:'+width+'%"></i></div></td>'+
-   '<td class="'+tone+'">'+pnl(s.pnl)+'</td><td class="'+tone+'">'+pct(100*s.pnl/state.p.capital)+'</td>'+
-   '<td class="nav-col">'+usd(s.nav)+'</td></tr>';
+   '<td class="'+tone+'">'+pnlMathButton(pnl(s.pnl),s,capital)+'</td><td class="'+tone+'">'+pnlMathButton(pct(100*s.pnl/capital),s,capital,true)+'</td>'+
+   '<td class="nav-col">'+dashboardNav(s)+'</td></tr>';
  }).join('');
 }
 function selectedStrategy(){return results.find(r=>r.spec.id===focusStrategy)??results[0];}
 function renderPosition(){
  const r=selectedStrategy();
- const s=r.snapshot,t=strategyTerms(r.spec,state.p);
+ const s=r.snapshot,p=state.p,t=strategyTerms(r.spec,p),spot=activePath.at(-1);
+ const running=()=>dashboardRunning(describeRunning(r.spec,s).filter(Boolean).join(' · '),s,t);
+ const value=(display,title,formula,steps=[])=>mathButton(String(display),title,formula,steps);
+ const moneyValue=(number,title,formula,steps=[])=>value(usd(number),title,formula,[...steps,title+' = '+dashboardMoney(number)]);
+ const countValue=(number,title,formula)=>value(amount.format(number),title,formula,[title+' = '+amount.format(number)]);
+ const shareValue=moneyValue(s.equity,'Share market value','Settled shares × ending NVDA close',[
+  'Settled shares = '+amount.format(s.shares),'Ending NVDA close = '+dashboardMoney(spot)
+ ]);
  $('detail-meta').textContent=r.spec.name+' · '+r.spec.code+' · Month '+state.months;
  $('follow-winner').hidden=focusStrategy===null;
- for(const b of $('ranking').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===r.spec.id);
+ for(const b of $('ranking').querySelectorAll('button[data-id]'))b.setAttribute('aria-pressed',b.dataset.id===r.spec.id);
  const cells=[
-  ['Ending wealth',usd(s.nav)],
-  ...(t.optionQuote?[['Entry option',escapeHtml(optionQuoteContract(t.optionQuote))],
-   ['Entry premium basis',escapeHtml(optionQuoteLabel(t.optionQuote))],
-   ['Entry pricing source',escapeHtml(t.optionQuote.source+(t.optionQuote.referenceSpot?
-    ' · Reference spot '+optionQuoteMoney(t.optionQuote.referenceSpot):''))]]:[]),
-  ...(t.snQuote?[['SN terms source','Published '+t.snQuote.asOf+(t.snQuote.tradingDays?
-   ' · '+t.snQuote.tradingDays+' quoted trading days':'')]]:[]),
-  ['Free cash',usd(s.free)],
-  ['Reserved / funded',usd(s.reserve)],
-  ['Shares held',amount.format(s.shares)],
-  ['Share market value',usd(s.equity)],
-  ['Open position mark',pnl(s.mark)],
-  ['Premium received',usd(s.premium)],
-  ['Cash carry to date',usd(s.interest)],
-  ...(r.spec.type==='call'?[['Share cost per share',s.shares?usd(s.shareCost):'—'],
-   ['Calls written / assigned',s.callWrites+' / '+s.assigned],['Post-assignment rebuys',s.callRebuys],
-   ['Running',describeRunning(r.spec,s).filter(Boolean).join(' · ')]]:r.spec.type==='put'?
-   [['Put rolls',s.rolls],['Assignments',s.assigned],['Running',describeRunning(r.spec,s).filter(Boolean).join(' · ')]]:
-   [['First knock-out',s.firstKO===null?'—':s.firstKO===0?'Trade-day close':'Trading day '+s.firstKO]]),
-  ...(r.spec.type==='dec'?[['Strike / KO',t.strike+'% / '+t.ko+'%'],
-   ['Guarantee / tenor',t.gm+' / '+t.tenor+' months'],['Reopen threshold',t.reopen==='on'?'Above '+usd(t.reopenAbove??state.p.spot):'Off'],
-   ['Running',describeRunning(r.spec,s).filter(Boolean).join(' · ')]]:[]),
-  ...(r.spec.type==='acc'?[['Entry strike',t.strike+'% of entry spot'],['Guaranteed months',t.gm+' of '+t.tenor],
-   ['Accumulator rolls',s.rolls],['Running',describeRunning(r.spec,s).filter(Boolean).join(' · ')]]:[]),
+  ['Ending wealth',dashboardNav(s)],
+  ['P&L',pnlMathButton(pnl(s.pnl),s,p.capital)],
+  ['Return',pnlMathButton(pct(100*s.pnl/p.capital),s,p.capital,true)],
+  ...(t.optionQuote?[['Entry option',value(optionQuoteContract(t.optionQuote),'Entry option series','Selected strike, model tenor and listed expiry')],
+   ['Entry premium basis',value(optionQuoteLabel(t.optionQuote),'Entry premium basis','Selected premium per share or model value',[
+    t.optionQuote.basis==='theoretical'?'Model IV = '+dashboardPercent(p.iv):'Premium per share = '+dashboardMoney(t.optionQuote.premium)
+   ])],
+   ['Entry pricing source',value(t.optionQuote.source+(t.optionQuote.referenceSpot?
+    ' · Reference spot '+optionQuoteMoney(t.optionQuote.referenceSpot):''),'Entry pricing source','Source of the selected contract price')]]:[]),
+  ...(t.snQuote?[['SN terms source',value('Published '+t.snQuote.asOf+(t.snQuote.tradingDays?
+   ' · '+t.snQuote.tradingDays+' quoted trading days':''),'Structured quote reference','Published entry terms and quoted tenor')]]:[]),
+  ['Free cash',moneyValue(s.free,'Free cash','Ending cash balance − reserved cash',[
+   'Total cash = '+dashboardMoney(s.free+s.reserve),'Reserved cash = '+dashboardMoney(s.reserve)
+  ])],
+  ['Reserved / funded',moneyValue(s.reserve,'Reserved cash','Unsettled funded ACCU principal + cash reserved for open puts',[
+   ...(s.active?.acc?['ACCU funding = '+amount.format(s.committedShares)+' shares × '+dashboardMoney(s.active.k)+' per share']:[])
+  ])],
+  ['Shares held',countValue(s.shares,'Settled shares','Total shares purchased and received − total shares sold and delivered')],
+  ['Share market value',shareValue],
+  ...dashboardStructureMark(s),
+  ['Premium received',moneyValue(s.premium,'Premium received','Sum of option premiums per share × shares covered at each opening')],
+  ['Cash carry to date',moneyValue(s.interest,'Cash carry',r.spec.type==='cash'&&t.rate!==null?
+   'Starting capital × fixed simple annual rate × model months ÷ 12':'Accumulated interest on eligible daily cash balances',[
+   ...(r.spec.type==='cash'&&t.rate!==null?
+    [dashboardMoney(p.capital)+' × '+dashboardPercent(t.rate)+' × '+state.months+' ÷ 12']:
+    ['Available cash rate = '+dashboardPercent(p.cashRate)+' p.a.']),
+   ...(r.spec.type==='put'?['Reserved put cash rate = '+dashboardPercent(p.collRate)+' p.a.']:[])
+  ])],
+  ...(r.spec.type==='call'?[['Share cost per share',s.shares?moneyValue(s.shareCost,'Average share cost','Cost basis ÷ settled shares',[
+    'Remaining share cost basis = '+dashboardMoney(s.equity-s.unreal),'Settled shares = '+amount.format(s.shares)
+   ]):'—'],
+   ['Calls written / assigned',value(s.callWrites+' / '+s.assigned,'Calls written and assigned','Count call openings and exercised calls separately',[
+    'Calls written = '+s.callWrites,'Calls assigned = '+s.assigned
+   ])],['Post-assignment rebuys',countValue(s.callRebuys,'Post-assignment rebuys','Count stock purchases following covered call assignment')],
+   ['Running',running()]]:r.spec.type==='put'?
+   [['Put rolls',countValue(s.rolls,'Put rolls','Count replacement puts opened after unassigned expiry')],
+    ['Assignments',countValue(s.assigned,'Assignments','Count puts that settled in shares')],['Running',running()]]:
+   [['First knock-out',s.firstKO===null?'—':value(s.firstKO===0?'Trade-day close':'Trading day '+s.firstKO,
+    'First knock-out','Find the first eligible close that reaches the applicable knock-out barrier',[
+     'Day '+s.firstKO+' close = '+dashboardMoney(activePath[s.firstKO])
+    ])]]),
+  ...(r.spec.type==='dec'?[['Strike / KO',value(t.strike+'% / '+t.ko+'%','Decumulator strike and knock-out','Multiply each percentage by the ticket’s opening spot',[
+   'Initial strike = '+dashboardMoney(p.spot*t.strike/100),'Initial knock-out = '+dashboardMoney(p.spot*t.ko/100)
+  ])],
+   ['Guarantee / tenor',value(t.gm+' / '+t.tenor+' months','Guarantee and tenor','Ticket settings in months',[
+    t.gm+' guaranteed months out of '+t.tenor+' months'
+   ])],['Reopen threshold',t.reopen==='on'?value('Above '+usd(t.reopenAbove??p.spot),'Decumulator reopen threshold',
+    'Use the strategy’s reopening price, defaulting to entry spot',['Threshold = '+dashboardMoney(t.reopenAbove??p.spot)]):'Off'],
+   ['Running',running()]]:[]),
+  ...(r.spec.type==='acc'?[['Entry strike',value(t.strike+'% of entry spot','Accumulator strike','Entry spot × strike percentage',[
+   dashboardMoney(p.spot)+' × '+t.strike+'% = '+dashboardMoney(p.spot*t.strike/100)
+  ])],['Guaranteed months',value(t.gm+' of '+t.tenor,'Guaranteed months','Ticket guarantee and tenor in months',[
+   t.gm+' guaranteed months out of '+t.tenor+' months'
+  ])],
+   ['Accumulator rolls',countValue(s.rolls,'Accumulator rolls','Count replacement accumulator tickets opened')],['Running',running()]]:[]),
   ...(['acc','dec','pair'].includes(r.spec.type)?[
    ['KO observation',state.p.monitor==='daily'?'Daily close from trade day':'Month-end close'],
-   ['Scheduled settlement',state.p.settlement==='1'?'Monthly':'Every '+state.p.settlement+' months'],
-   [r.spec.type==='pair'?'ACCU ticket minimum':'Contract minimum',usd(t.minimum)]]:[]),
-  ...(r.spec.type==='pair'?[['Running',escapeHtml(describeRunning(r.spec,s).filter(Boolean).join(' · '))],
-   ['DECU ticket minimum',usd(t.decMinimum)],
-   ['ACCU shares bought',amount.format(s.purchased)],['DECU shares delivered',amount.format(s.delivered)],
-   ['Shares reserved for DECU',amount.format(s.decCommittedShares)]]:[]),
-  ...(r.spec.decOverlay?[['Decumulator tickets',s.decOpened],['Decumulator overlay',describeOverlay(r.spec,s)]]:[])
+   ['Scheduled settlement',value(p.settlement==='1'?'Monthly':'Every '+p.settlement+' months','Settlement interval',
+    'Configured months between scheduled settlements',['Each month has '+D+' trading days in the model.'])],
+   [r.spec.type==='pair'?'ACCU ticket minimum':'Contract minimum',moneyValue(t.minimum,'Contract minimum','Minimum funded notional from the strategy settings')]]:[]),
+  ...(r.spec.type==='pair'?[['Running',running()],
+   ['DECU ticket minimum',moneyValue(t.decMinimum,'DECU ticket minimum','Minimum sale notional from the strategy settings')],
+   ['ACCU shares bought',countValue(s.purchased,'ACCU shares bought','Sum of ACCU settlement deliveries')],
+   ['DECU shares delivered',countValue(s.delivered,'DECU shares delivered','Sum of DECU settlement deliveries')],
+   ['Shares reserved for DECU',countValue(s.decCommittedShares,'Shares reserved for DECU','Open ticket shares per fix × tenor − shares already delivered')]]:[]),
+  ...(r.spec.decOverlay?[['Decumulator tickets',countValue(s.decOpened,'Decumulator tickets','Count overlay tickets opened after the price and holdings tests')],
+   ['Decumulator overlay',s.overlay?dashboardRunning(describeOverlay(r.spec,s),{overlay:s.overlay},t):
+    value(describeOverlay(r.spec,s),'Decumulator overlay entry','Compare spot and share market value to the configured overlay thresholds',[
+     'Spot threshold = '+dashboardMoney(t.overlayAbove),'Holdings threshold = '+dashboardMoney(t.overlayMinimum),
+     'Ending spot = '+dashboardMoney(spot),'Ending holdings value = '+dashboardMoney(s.equity)
+    ])]]:[])
  ];
  $('position-data').innerHTML=cells.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
 }
@@ -1398,23 +1593,128 @@ function ledgerRunning(spec,s){
  if(!spec.decOverlay)return [title,detail];
  return [title,[detail,'Decumulator · '+describeOverlay(spec,s)].filter(Boolean).join(' · ')];
 }
+const ledgerExactShares=new Intl.NumberFormat('en-US',{maximumFractionDigits:8});
+function ledgerSpotButton(day){
+ return 'NVDA '+pathPriceMath(state.shape,day);
+}
+function ledgerCalendarButton(date,month){
+ return mathButton(displayDate.format(date),'Ledger date',
+  'Start date plus the selected number of calendar months, capped at the last day of the month',
+  ['Start date '+ledgerStart,'Calendar months elapsed '+month,'Ledger date '+displayDate.format(date)],
+  'The scenario uses '+D+' model trading sessions per month.');
+}
+function ledgerPositionButton(display,spec,row){
+ const steps=[];
+ for(const t of [row.active??row.ticket,row.overlay].filter(Boolean)){
+  const product=t.acc?'ACCU':'DECU';
+  const opened=t.start===0?state.p.spot:activePath[t.start];
+  const funded=t.q*t.term*t.k;
+  steps.push(product+' ticket opened on day '+t.start+' at '+figureMathMoney(opened,8),
+   'Strike '+figureMathMoney(opened,8)+' × '+precise.format(t.k/opened*100)+'% = '+figureMathMoney(t.k,8),
+   'Knock-out '+figureMathMoney(opened,8)+' × '+precise.format(t.bar/opened*100)+'% = '+figureMathMoney(t.bar,8),
+   'Trade notional '+amount.format(t.q)+' shares per month × '+t.term+' months × '+figureMathMoney(t.k,8)+' = '+figureMathMoney(funded,8),
+   'Shares left '+amount.format(t.q*t.term)+' contracted − '+amount.format(t.paid)+' settled = '+amount.format(t.q*t.term-t.paid),
+   'Guaranteed shares '+amount.format(t.q)+' per month × '+t.gm+' guaranteed months = '+amount.format(t.gm*t.q),
+   'Implied volatility used to mark this leg '+precise.format(t.markIV)+'%');
+ }
+ const nextOption=row.nextOption??row.options?.[0];
+ if(nextOption){
+  const o=nextOption;
+  steps.push('Next '+o.typ+' covers '+ledgerExactShares.format(o.q)+' shares at '+figureMathMoney(o.k,8),
+   'Trading day '+o.exp+' expiry · '+precise.format(o.iv)+'% entry implied volatility');
+ }
+ return mathButton(display,'Strategy and open positions',
+  steps.length?'Position size and terms of the open trades':'Trading and funding rules for this strategy',
+  steps.length?steps:[display],strategyParameterDescription(spec,state.p));
+}
+function ledgerCashButtons(row){
+ const previous=row.previous;
+ const openFree=previous?.free??state.p.capital,openReserve=previous?.reserve??0;
+ const before=openFree+openReserve,after=row.free+row.reserve;
+ const carry=(row.interest??0)-(previous?.interest??0);
+ const premium=(row.premium??0)-(previous?.premium??0);
+ const other=after-before-carry-premium;
+ const reserveChange=row.reserve-openReserve;
+ const active=row.active??row.ticket;
+ const reserveSteps=[figureMathMoney(openReserve)+' + ('+figureMathMoney(reserveChange)+') = '+figureMathMoney(row.reserve)];
+ if(active?.acc){
+  const owed=active.q*active.term-active.paid;
+  reserveSteps.push('Funded ACCU purchases '+amount.format(owed)+' remaining shares × '+figureMathMoney(active.k,8)+' = '+figureMathMoney(owed*active.k,8));
+ }
+ if(row.options){
+  const puts=row.options.filter(o=>o.typ==='put');
+  if(puts.length)reserveSteps.push('Secured put collateral is the sum of strike × contracted shares across '+puts.length+' open puts.');
+ }
+ const steps=['Opening cash '+figureMathMoney(before),
+  'Cash interest for this period '+figureMathMoney(carry),
+  'Option premiums received '+figureMathMoney(premium),
+  'Other cash flows including settlements '+figureMathMoney(other),
+  'Closing cash '+figureMathMoney(after)];
+ return {
+  total:mathButton(usd(after),'Total cash','Total cash = free cash + reserved cash',
+   [figureMathMoney(row.free)+' + '+figureMathMoney(row.reserve)+' = '+figureMathMoney(after),...steps]),
+  free:mathButton(usd(row.free),'Free cash',
+   'Closing free cash = opening free cash + change in total cash − change in cash reserved',
+   [figureMathMoney(openFree)+' + ('+figureMathMoney(after-before)+') − ('+figureMathMoney(reserveChange)+') = '+figureMathMoney(row.free),...steps]),
+  reserved:mathButton(usd(row.reserve),'Reserved cash',
+   'Closing reserve = opening reserve + net reserve movement',
+   reserveSteps,
+   'The reserve includes cash committed to funded purchases or secured puts and is released as the relevant trades settle or expire.')
+ };
+}
+function ledgerShareButton(display,title,row){
+ const shares=value=>ledgerExactShares.format(value);
+ const opening=row.shares-row.shareChange;
+ return mathButton(display,title,
+  'Closing shares = opening shares + shares bought − shares delivered',
+  [shares(opening)+' + '+shares(row.bought)+' − '+shares(row.sold)+' = '+shares(row.shares),
+   'Net change '+shares(row.bought)+' − '+shares(row.sold)+' = '+shares(row.shareChange)]);
+}
+function ledgerCashCarryButton(row,spec){
+ const p=state.p;
+ const fixed=spec.type==='cash'?strategyTerms(spec,p).rate:null;
+ const previous=row.previous?.interest??0;
+ const steps=[figureMathMoney(previous)+' + '+figureMathMoney(row.interest-previous)+' = '+figureMathMoney(row.interest)];
+ if(fixed!==null){
+  steps.push(figureMathMoney(p.capital)+' × '+precise.format(fixed)+'% × '+row.d+' ÷ '+Y+' = '+figureMathMoney(row.interest));
+  return mathButton(usd(row.interest),'Cash carry to date','Simple interest = starting capital × annual rate × elapsed trading sessions ÷ '+Y,steps);
+ }
+ steps.push('Free cash compounding rate '+precise.format(p.cashRate)+'% p.a.',
+  'Daily free cash rate = (1 + annual rate)^(1 ÷ '+Y+') − 1');
+ if(spec.type==='put')steps.push('Reserved put cash annual rate '+precise.format(p.collRate)+'%');
+ return mathButton(usd(row.interest),'Cash carry to date','Prior cash carry + interest accrued on daily balances during this period',steps);
+}
+function ledgerEventButton(event,previous,display){
+ const shares=value=>ledgerExactShares.format(value);
+ const priorCash=(previous?.free??state.p.capital)+(previous?.reserve??0);
+ const afterCash=event.free+event.reserve;
+ return mathButton(display,'Trade event',
+  'Book the event before reading the resulting share and cash balances',
+  [event.x,'Trading day '+event.d,
+   'Shares '+shares(event.shares-event.shareChange)+' + ('+shares(event.shareChange)+') = '+shares(event.shares),
+   'Cash '+figureMathMoney(priorCash)+' + ('+figureMathMoney(afterCash-priorCash)+') = '+figureMathMoney(afterCash)]);
+}
 function renderWideLedger(){
  const ordered=Object.fromEntries(results.map(r=>[r.spec.id,r]));
- const items=specs.map(spec=>ordered[spec.id]);
+ const items=specs.map(spec=>({spec,rows:monthlyLedgerData(ordered[spec.id])}));
  $('ledger-rows').innerHTML=Array.from({length:state.months+1},(_,m)=>{
+  const capital=state.p.capital;
   const date=dateAtMonth(ledgerStart,m);
   const rowLabel=m?'M'+m:'Entry';
   const dateCell='<th scope="row" class="ledger-date"><span>'+rowLabel+'</span><time datetime="'+date.toISOString().slice(0,10)+'">'+
-   displayDate.format(date)+'</time><span class="ledger-spot">NVDA '+usd(activePath[m*D])+'</span></th>';
-  return '<tr>'+dateCell+items.map(({spec,snapshots})=>{
-   const s=snapshots[m], [running,detail]=ledgerRunning(spec,s);
+   ledgerCalendarButton(date,m)+'</time><span class="ledger-spot">'+ledgerSpotButton(m*D)+'</span></th>';
+  return '<tr>'+dateCell+items.map(({spec,rows})=>{
+   const s=rows[m], [running,detail]=ledgerRunning(spec,s);
+   const cashNumbers=ledgerCashButtons(s);
    return '<td data-ledger-strategy="'+spec.id+'"><dl>'+
-    '<div><dt>Cash free</dt><dd>'+usd(s.free)+'</dd></div>'+
-    '<div><dt>Cash reserved</dt><dd>'+usd(s.reserve)+'</dd></div>'+
-    '<div><dt>Cash carry</dt><dd>'+usd(s.interest)+'</dd></div>'+
-    '<div><dt>Shares</dt><dd>'+amount.format(s.shares)+'</dd></div>'+
-    '<div class="ledger-running"><dt>Running</dt><dd>'+running+(detail?'<small>'+detail+'</small>':'')+'</dd></div>'+
-    '<div><dt>P&amp;L</dt><dd class="'+incomeClass(s.pnl)+'">'+pnl(s.pnl)+' · '+pct(s.pnl/state.p.capital*100)+'</dd></div>'+
+    '<div><dt>Cash free</dt><dd>'+cashNumbers.free+'</dd></div>'+
+    '<div><dt>Cash reserved</dt><dd>'+cashNumbers.reserved+'</dd></div>'+
+    '<div><dt>Cash carry</dt><dd>'+ledgerCashCarryButton(s,spec)+'</dd></div>'+
+    '<div><dt>Shares</dt><dd>'+ledgerShareButton(amount.format(s.shares),'Shares held',s)+'</dd></div>'+
+    '<div class="ledger-running"><dt>Running</dt><dd>'+ledgerPositionButton(running,spec,s)+
+     (detail?'<small>'+ledgerPositionButton(detail,spec,s)+'</small>':'')+'</dd></div>'+
+    '<div><dt>P&amp;L</dt><dd class="'+incomeClass(s.pnl)+'">'+pnlMathButton(pnl(s.pnl),s,capital)+' · '+
+     pnlMathButton(pct(s.pnl/capital*100),s,capital,true)+'</dd></div>'+
     '</dl></td>';
   }).join('')+'</tr>';
  }).join('');
@@ -1422,19 +1722,31 @@ function renderWideLedger(){
 const escapeHtml=value=>String(value).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const eventProduct={pair:['ACCU + DECU','acc'],acc:['ACCU','acc'],combined:['ACCU + DECU','acc'],dec:['DECU','dec'],call:['OPTION','option'],put:['OPTION','option'],
  stock:['SHARES',''],dca:['DCA',''],cash:['CASH','']};
-function ledgerRow(spec,row){
+function ledgerRow(spec,row,interactive){
  const [product,badge]=eventProduct[row.product??(spec.decOverlay||spec.type==='pair'?'combined':spec.type)];
- const label=row.label,shares=amount.format(row.shares);
- const delta=sign(row.shareChange)+amount.format(Math.abs(row.shareChange));
- const movement=row.bought&&row.sold?'<small>+'+amount.format(row.bought)+' bought</small><small>−'+amount.format(row.sold)+' delivered</small>':'';
- const average=row.averageCost===null?'—':usd(row.averageCost);
- const knockOut=row.product==='acc'&&row.remarks.startsWith('KO · Buy');
- return '<tr'+(knockOut?' class="acc-ko-event"':'')+'><th scope="row">'+label+'<small>NVDA '+usd(row.spot)+'</small></th>'+
+ const label=row.label,capital=state.p.capital;
+ const shareButton=(display,title)=>interactive?ledgerShareButton(display,title,row):display;
+ const shares=shareButton(amount.format(row.shares)+' shares','Shares held');
+ const delta=shareButton(sign(row.shareChange)+amount.format(Math.abs(row.shareChange)),'Shares added');
+ const movement=row.bought&&row.sold?'<small>'+shareButton('+'+amount.format(row.bought)+' bought','Shares bought')+
+  '</small><small>'+shareButton('−'+amount.format(row.sold)+' delivered','Shares delivered')+'</small>':'';
+ const average=row.averageCost===null?'—':interactive?mathButton(usd(row.averageCost),'Average cost per share',
+  'Average cost = remaining share cost basis ÷ shares held',
+  [figureMathMoney(row.basis??row.averageCost*row.shares,8)+' ÷ '+ledgerExactShares.format(row.shares)+' = '+figureMathMoney(row.averageCost,8)]):usd(row.averageCost);
+ const equity=interactive?mathButton(usd(row.equity),'Share market value','Share value = shares held × NVDA share price',
+  [ledgerExactShares.format(row.shares)+' × '+figureMathMoney(row.spot,8)+' = '+figureMathMoney(row.equity,8)]):usd(row.equity);
+ const cashNumbers=interactive?ledgerCashButtons(row):{total:usd(row.free+row.reserve),free:usd(row.free),reserved:usd(row.reserve)};
+ const profit=interactive?pnlMathButton(pnl(row.pnl),row,capital):pnl(row.pnl);
+ const rate=pct(row.pnl/capital*100);
+ const knockOut=row.product==='acc'&&row.x?.startsWith('KO · Buy');
+ const quote=interactive?ledgerSpotButton(row.d):'NVDA '+usd(row.spot);
+ return '<tr'+(knockOut?' class="acc-ko-event"':'')+'><th scope="row">'+label+'<small>'+quote+'</small></th>'+
   '<td><span class="event-tag '+badge+'">'+product+'</span></td>'+
   '<td class="numeric" data-label="Shares added"><strong class="'+incomeClass(row.shareChange)+'">'+delta+'</strong>'+movement+'</td>'+
-  '<td class="numeric" data-label="Share holdings"><strong>'+shares+' shares</strong><small>Avg cost '+average+'</small><small>Value '+usd(row.equity)+'</small></td>'+
-  '<td class="numeric" data-label="Cash"><strong>'+usd(row.free+row.reserve)+'</strong><small>Free '+usd(row.free)+'</small><small>Reserved '+usd(row.reserve)+'</small></td>'+
-  '<td class="numeric" data-label="P&amp;L"><strong class="pnl-style '+incomeClass(row.pnl)+'">'+pnl(row.pnl)+'</strong><small>'+pct(row.pnl/state.p.capital*100)+'</small></td>'+
+  '<td class="numeric" data-label="Share holdings"><strong>'+shares+'</strong><small>Avg cost '+average+'</small><small>Value '+equity+'</small></td>'+
+  '<td class="numeric" data-label="Cash"><strong>'+cashNumbers.total+'</strong><small>Free '+cashNumbers.free+'</small><small>Reserved '+cashNumbers.reserved+'</small></td>'+
+  '<td class="numeric" data-label="P&amp;L"><strong class="pnl-style '+incomeClass(row.pnl)+'">'+profit+'</strong><small>'+
+   (interactive?pnlMathButton(rate,row,capital,true):rate)+'</small></td>'+
   '<td class="ledger-remarks" data-label="Remarks">'+row.remarks+'</td></tr>';
 }
 function ledgerTable(rows){
@@ -1442,26 +1754,42 @@ function ledgerTable(rows){
   '<th scope="col" class="numeric">Share holdings</th><th scope="col" class="numeric">Cash</th><th scope="col" class="numeric">P&amp;L</th><th scope="col">Remarks</th>'+
   '</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
 }
-function monthlyRows({spec,snapshots,events}){
+function monthlyLedgerData({snapshots,events}){
  const byMonth=Array.from({length:snapshots.length},()=>[]);
- for(const event of events)byMonth[Math.ceil(event.d/D)].push(event);
- return snapshots.map((s,m)=>{
+ for(const [i,event] of events.entries())byMonth[Math.ceil(event.d/D)].push({event,previous:events[i-1]});
+ return snapshots.map((s,m)=>({
+  ...s,d:m*D,spot:activePath[m*D],previous:snapshots[m-1],during:byMonth[m],
+  averageCost:s.shares?s.shareCost:null,shareChange:s.shares-(snapshots[m-1]?.shares??0),
+  bought:byMonth[m].reduce((n,{event})=>n+Math.max(0,event.shareChange),0),
+  sold:byMonth[m].reduce((n,{event})=>n+Math.max(0,-event.shareChange),0)
+ }));
+}
+function monthlyRows(result,interactive=false){
+ const {spec}=result;
+ return monthlyLedgerData(result).map((row,m)=>{
   const date=dateAtMonth(ledgerStart,m);
-  const label=(m?'M'+m:'Entry')+'<small><time datetime="'+date.toISOString().slice(0,10)+'">'+displayDate.format(date)+'</time></small>';
-  const during=byMonth[m];
-  const [running,detail]=ledgerRunning(spec,s);
-  let remarks='<strong>'+escapeHtml(running)+'</strong>'+(detail?'<small>'+escapeHtml(detail)+'</small>':'');
-  if(during.length===1)remarks+='<small>'+escapeHtml(during[0].x)+'</small>';
-  else if(during.length)remarks+='<details class="event-remarks"><summary>'+during.length+' events this month</summary><ul>'+
-   during.map(e=>'<li>'+escapeHtml((e.d?'Day '+e.d:'Entry')+' · '+e.x)+'</li>').join('')+'</ul></details>';
-  return ledgerRow(spec,{...s,label,spot:activePath[m*D],averageCost:s.shares?s.shareCost:null,
-   shareChange:s.shares-(snapshots[m-1]?.shares??0),bought:during.reduce((n,e)=>n+Math.max(0,e.shareChange),0),
-   sold:during.reduce((n,e)=>n+Math.max(0,-e.shareChange),0),remarks});
+  const calendar=interactive?ledgerCalendarButton(date,m):displayDate.format(date);
+  const label=(m?'M'+m:'Entry')+'<small><time datetime="'+date.toISOString().slice(0,10)+'">'+calendar+'</time></small>';
+  const [running,detail]=ledgerRunning(spec,row);
+  const runningValue=value=>interactive?ledgerPositionButton(value,spec,row):escapeHtml(value);
+  const eventValue=({event,previous},showDay)=>{
+   const value=(showDay?(event.d?'Day '+event.d:'Entry')+' · ':'')+event.x;
+   return interactive?ledgerEventButton(event,previous,value):escapeHtml(value);
+  };
+  let remarks='<strong>'+runningValue(running)+'</strong>'+(detail?'<small>'+runningValue(detail)+'</small>':'');
+  if(row.during.length===1)remarks+='<small>'+eventValue(row.during[0],false)+'</small>';
+  else if(row.during.length)remarks+='<details class="event-remarks"><summary>'+row.during.length+' events this month</summary><ul>'+
+   row.during.map(item=>'<li>'+eventValue(item,true)+'</li>').join('')+'</ul></details>';
+  return ledgerRow(spec,{...row,label,remarks},interactive);
  });
 }
-function eventRows({spec,events}){
- return events.map(e=>ledgerRow(spec,{...e,...eventValuation(e,state.p),
-  label:e.d?'Day '+e.d+'<small>M'+Math.ceil(e.d/D)+'</small>':'Trade day',spot:e.s,remarks:escapeHtml(e.x)}));
+function eventRows({spec,events},interactive=false){
+ return events.map((e,i)=>{
+  const previous=events[i-1];
+  return ledgerRow(spec,{...e,...eventValuation(e,state.p),previous,bought:Math.max(0,e.shareChange),sold:Math.max(0,-e.shareChange),
+   label:e.d?'Day '+e.d+'<small>M'+Math.ceil(e.d/D)+'</small>':'Trade day',spot:e.s,
+   remarks:interactive?ledgerEventButton(e,previous,e.x):escapeHtml(e.x)},interactive);
+ });
 }
 function renderMonthlyLedger(){
  const r=selectedStrategy(),monthly=ledgerMode==='monthly';
@@ -1470,8 +1798,8 @@ function renderMonthlyLedger(){
  $('show-monthly').setAttribute('aria-pressed',monthly);
  $('show-trades').setAttribute('aria-pressed',!monthly);
  $('show-trades').textContent='Trade events ('+r.events.length+')';
- $('strategy-ledger-table').innerHTML=monthly?ledgerTable(monthlyRows(r)):
-  r.events.length?ledgerTable(eventRows(r)):'<p class="ledger-note">No trade events for this strategy.</p>';
+ $('strategy-ledger-table').innerHTML=monthly?ledgerTable(monthlyRows(r,true)):
+  r.events.length?ledgerTable(eventRows(r,true)):'<p class="ledger-note">No trade events for this strategy.</p>';
  if($('wide-ledger').open)renderWideLedger();
  renderDailyMoves();
  drawChart();
@@ -1506,10 +1834,19 @@ function update(){
  state={p,months,shape};
  adjustPresets(p.spot);
  syncPrice(document.activeElement!==priceInput);
- $('hero-capital').textContent=usd(p.capital);
- $('strategy-total').textContent=specs.length+' strategies · Active settings';
+ $('hero-capital').innerHTML=mathButton(usd(p.capital),'Starting capital','Capital input before trades are opened',[
+  'Available starting capital = '+dashboardMoney(p.capital)
+ ]);
+ $('strategy-total').innerHTML=mathButton(specs.length+' strategies','Strategy count','Count all active strategy rows',[
+  specs.length+' active strategies, including '+customStrategies.length+' custom rows.'
+ ])+' · Active settings';
  renderStrategySummary(p);
- chartPaths=Object.fromEntries(pathKeys.map(key=>[key,scenarioPath(p,price,months,key,curveEdits[key])]));
+ const pathStart=p.tradeClose??p.spot;
+ for(const key of pathKeys){
+  basePaths[key]=sliderPath(pathStart,price,months,key);
+  unshockedPaths[key]=monthlyPath(pathStart,price,months,key,curveEdits[key]);
+  chartPaths[key]=scenarioPath(p,price,months,key,curveEdits[key]);
+ }
  document.dispatchEvent(new Event('nvda:settings-updated'));
  observedDay=null;
  selectedMonth=Math.min(selectedMonth,months);
@@ -1525,10 +1862,17 @@ function update(){
   return {spec:{...spec,name,code},...run(spec,path,p,true)};
  }).sort((a,b)=>b.snapshot.nav-a.snapshot.nav);
  cash=results.find(r=>r.spec.id==='c4');
- for(const key of pathKeys)keyButtons[key].button.setAttribute('aria-pressed',key===shape);
+ for(const key of pathKeys){
+  keyButtons[key].button.setAttribute('aria-pressed',key===shape);
+  keyButtons[key].item.classList.toggle('selected',key===shape);
+ }
  const note=$('path-note');
  note.style.setProperty('--active-path',pathStyles[shape].color);
- note.innerHTML='<strong>Selected · '+pathShapes[shape].label+'</strong>. Ends at '+point(price,p.spot)+' in month '+months+'.';
+ const move=100*(price/p.spot-1);
+ note.innerHTML='<strong>Selected · '+pathShapes[shape].label+'</strong>. Ends at '+
+  mathButton(point(price,p.spot),'Scenario move from entry','(Ending price ÷ entry spot − 1) × 100',[
+   'Ending price = '+dashboardMoney(price),'Entry spot = '+dashboardMoney(p.spot),'Move = '+dashboardPercent(move)
+  ])+' in month '+months+'.';
  renderCurveEditor();
  renderChartControls();
  renderPathPrices();
@@ -1664,9 +2008,10 @@ function saveReport(){
 }
 $('save-report').addEventListener('click',saveReport);
 $('path-key').addEventListener('click',e=>{
- const button=e.target.closest('button[data-shape]');
- if(!button)return;
- $('shape').value=button.dataset.shape;
+ if(e.target.closest('button:not([data-shape])'))return;
+ const item=e.target.closest('[data-path]');
+ if(!item)return;
+ $('shape').value=item.dataset.path;
  queueUpdate();
 });
 function selectCurveMonth(month){
@@ -2177,7 +2522,7 @@ function pdfScenario(doc,key,path,p,months,page,dates){
   });
  });
  for(const x of [left+first,monthLeft(months),close,right-returns])pdfLine(doc,x,67.5,x,y+6+runs.length*rowHeight);
- pdfText(doc,'Sorted by unrounded ending wealth. P&L includes accrued cash carry and open model marks, including at entry.',left,181,{
+ pdfText(doc,'Sorted by unrounded ending wealth. P&L includes cash carry and marks adjusted for each structure’s entry valuation.',left,181,{
   size:8,color:pdfTheme.muted
  });
  pdfText(doc,'Amounts in USD. k = thousands. Display rounding can make distinct values appear equal.',left,187,{size:8,color:pdfTheme.muted});
@@ -2204,7 +2549,7 @@ $('download-pdf').addEventListener('click',()=>{
 });
 mountParameterEditor();
 mountStrategySummary();</script>
-<script src="nvda-full-strategy-report.js?v=20261208-report-trim" defer></script>
-<script src="nvda-monte-carlo-ui.js?v=20261208-codes" defer></script>
+<script src="nvda-full-strategy-report.js?v=20261208-entry-math" defer></script>
+<script src="nvda-monte-carlo-ui.js?v=20261208-entry-math" defer></script>
 </body>
 </html>

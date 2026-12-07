@@ -245,7 +245,14 @@
      ? window.option(context.type,context.spot,k,months/12,context.iv/100,context.rate/100):null;
     if(positive(k)&&strike.validity.valid)selection={type:context.type,strike:k,months,basis:'theoretical',premium:null,
      asOf:null,expiry:null,source:'Theoretical'};
-    get('model-price').textContent=Number.isFinite(model)?'Model premium '+moneyText(model)+' per share':'The premium will be calculated when you apply the strategy.';
+    const modelOutput=get('model-price');
+    if(Number.isFinite(model)){
+     modelOutput.innerHTML='Model premium '+mathButton(moneyText(model),'Theoretical option premium',
+      context.type==='put'?'American binomial put value at the chosen strike and expiry.':'Black–Scholes call value at the chosen strike and expiry.',
+      ['Spot '+moneyText(context.spot)+' · Strike '+moneyText(k)+' · Tenor '+months+' months',
+       'Implied volatility '+context.iv+'% · Pricing rate '+context.rate+'%',
+       'Model result '+figureMathMoney(model,4)+' per share.'])+' per share';
+    }else modelOutput.textContent='The premium will be calculated when you apply the strategy.';
     const iv=Number.isFinite(context.iv)?context.iv+'% IV':'dashboard IV';
     const rate=Number.isFinite(context.rate)?context.rate+'% pricing rate':'dashboard pricing rate';
     get('model-inputs').textContent='Scenario spot '+moneyText(context.spot)+' · '+iv+' · '+rate+'. The model reprices when these inputs change.';
@@ -260,8 +267,16 @@
     marketControls.hidden=!snapshots.length;
     contract.disabled=!contracts.length;
     basis.disabled=!row;
-    get('market-price').textContent=selection?basisNames[key]+' '+moneyText(selection.premium)+' per share · '+labelDate(selection.expiry)+' listed expiry'
-     :snapshots.length?'No '+months+'M '+kind+' quotes in this source.':'No eligible uploaded or saved '+kind+' quotes for '+labelDate(asOf)+'.';
+    const marketOutput=get('market-price');
+    if(selection){
+     marketOutput.innerHTML=basisNames[key]+' '+mathButton(moneyText(selection.premium),'Selected market premium',
+      'Use the '+basisNames[key].toLowerCase()+' premium per share from the selected quote.',
+      ['Quote date '+labelDate(snapshot.asOf)+' · Listed expiry '+labelDate(row.expiry),
+       'Quote spot '+moneyText(snapshot.spot)+' · Strike '+moneyText(row.strike),
+       'Selected premium '+figureMathMoney(selection.premium,4)+' per share.'])+
+      ' per share · '+labelDate(selection.expiry)+' listed expiry';
+    }else marketOutput.textContent=snapshots.length?'No '+months+'M '+kind+' quotes in this source.':
+     'No eligible uploaded or saved '+kind+' quotes for '+labelDate(asOf)+'.';
     const notes=selection?[
      'US quote date '+labelDate(snapshot.asOf)+' · source spot '+moneyText(snapshot.spot)+' · '+months+'M simulation bucket.',
      snapshot.asOf!==asOf?'Simulated entry '+labelDate(asOf)+'. The premium and month bucket come from the quote date.':'',

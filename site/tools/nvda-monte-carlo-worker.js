@@ -2,9 +2,9 @@
 
 importScripts(
   'nvda-paired-strategies.js?v=20261207-accu-list',
-  'nvda-strategy-model.js?v=20261208',
+  'nvda-strategy-model.js?v=20261208-entry-math',
   'nvda-strategy-parameters.js?v=20261207-accu-list',
-  'nvda-monte-carlo-core.js?v=20261208'
+  'nvda-monte-carlo-core.js?v=20261208-entry-math'
 );
 
 const isAccumulator = spec => spec.type === 'acc' || spec.type === 'pair';
@@ -12,14 +12,15 @@ const hasKnockout = spec => isAccumulator(spec) || spec.type === 'dec';
 const hasTicketFunding = spec => hasKnockout(spec) || spec.type === 'put' || spec.type === 'call';
 const comparisonTolerance = 0.005;
 
-function evaluatePath(prices, selected, parameters) {
+function evaluatePath(prices, selected, parameters, showCalculation = false) {
   return Object.fromEntries(selected.map(spec => {
     const end = run(spec, prices, parameters, false, true).snapshot;
     return [spec.id, {
       pnl: end.pnl,
       terminalShares: end.shares,
       fundingShortfall: hasTicketFunding(spec) ? end.fundingBlocked : undefined,
-      knockoutDay: hasKnockout(spec) ? end.firstKO : undefined
+      knockoutDay: hasKnockout(spec) ? end.firstKO : undefined,
+      ...(showCalculation && {valuation:end})
     }];
   }));
 }
@@ -69,7 +70,7 @@ self.onmessage = ({data}) => {
     };
     progress('Preparing paths');
     const scenarioResults = scenarios.map(({id, label, prices}) => {
-      const outcomes = evaluatePath(prices, selected, parameters);
+      const outcomes = evaluatePath(prices, selected, parameters, true);
       completed++;
       progress('Testing dashboard scenarios');
       return {id, label, endingPrice:prices.at(-1), outcomes};

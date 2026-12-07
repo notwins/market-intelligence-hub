@@ -158,7 +158,7 @@ function fullCover(doc,report){
  const notes=[
   'Primary paths receive equal weight for comparison. The rally control is separate. The paths carry no probability weights.',
   'Path ranks use unrounded ending wealth. Group ranks use mean P&L. Tied top and bottom ranks each receive credit.',
-  'P&L is measured against starting capital and includes modeled marks and available cash interest.',
+  'P&L includes available cash interest and open marks adjusted for each ACCU/DECU entry valuation.',
   'Path volatility '+p.pathVol+'% annualized, seed '+p.pathSeed+'. Entry IV '+p.iv+'%, rollover IV '+p.renewalIV+
    '%. Available cash '+(p.cashRate?p.cashRate+'% p.a.':'interest off.'),
   'Dollar amounts use k (thousands). NVDA prices are USD per share. Rounding applies to display only.'

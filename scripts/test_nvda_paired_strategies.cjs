@@ -17,6 +17,37 @@ const result = (id,prices,overrides={}) => run(find(id),prices,{...defaults(),ca
 const kos = report => report.events.filter(event=>event.x.startsWith('KO · '));
 assert.equal(pairedPresets.length,10);
 assert.equal(new Set(specs.map(spec=>spec.id)).size,40);
+const closeTo = (actual,expected) => assert.ok(Math.abs(actual-expected)<1e-8,actual+' != '+expected);
+for(const spec of specs){
+ const opened=result(spec.id,flat(150,0)).snapshot;
+ closeTo(opened.pnl,0);
+ closeTo(opened.mark,opened.rawMark+opened.entryAdjustment);
+ closeTo(opened.nav,opened.free+opened.reserve+opened.equity+opened.mark);
+}
+const accumulatorLedger=result('accPlain120',flat(150,252));
+assert.ok(accumulatorLedger.snapshots[0].rawMark<0);
+closeTo(accumulatorLedger.snapshots[1].entryAdjustment,accumulatorLedger.snapshots[0].entryAdjustment*11/12);
+assert.equal(accumulatorLedger.snapshots[1].reserve,274725);
+assert.equal(accumulatorLedger.snapshots[1].shares,185);
+assert.equal(accumulatorLedger.snapshot.entryAdjustment,0);
+assert.equal(accumulatorLedger.snapshot.shares,2220);
+assert.equal(accumulatorLedger.snapshot.free,300);
+assert.equal(accumulatorLedger.snapshot.pnl,33300);
+const decumulatorLedger=result('dec110',flat(150,252));
+assert.ok(decumulatorLedger.snapshots[0].rawMark<0);
+assert.equal(decumulatorLedger.snapshot.entryAdjustment,0);
+assert.equal(decumulatorLedger.snapshot.delivered,1992);
+assert.equal(decumulatorLedger.snapshot.stockProceeds,328680);
+assert.equal(decumulatorLedger.snapshot.pnl,29880);
+const positiveOpening=result('accPlain120',flat(150,0),{accKO120:250}).snapshot;
+assert.ok(positiveOpening.rawMark>0);
+closeTo(positiveOpening.mark,0);
+const laterRoll=result('acc110',[150,165]);
+assert.equal(laterRoll.snapshot.active.start,1);
+assert.ok(laterRoll.snapshot.rawMark<0);
+closeTo(laterRoll.snapshot.mark,0);
+assert.equal(laterRoll.snapshot.shares,370);
+assert.equal(laterRoll.snapshot.pnl,11100);
 
 const acc = result('accPlain120',flat(180));
 assert.equal(acc.snapshot.firstKO,0);
@@ -53,6 +84,8 @@ assert.equal(result('pair-offset',flat(150)).snapshot.pairShortfall,108240);
 const matched = result('pair-range',flat(150),{capital:400000});
 assert.equal(matched.snapshots[0].committedShares,1188);
 assert.equal(matched.snapshots[0].decCommittedShares,1188);
+assert.equal(matched.snapshots[0].structureMarks.length,2);
+for(const leg of matched.snapshots[0].structureMarks)closeTo(leg.rawMark+leg.entryAdjustment,0);
 assert.equal(matched.events.filter(event=>event.d===21&&event.x.startsWith('Monthly settlement')).length,2);
 const crash = result('pair-range',[150,125,...flat(150)],{capital:400000});
 assert.equal(crash.snapshot.firstKO,1);

@@ -39,30 +39,31 @@ function pairedTerms(spec,p){
   decMinimum:dec.minimum,...controls};
 }
 
-function pairedRuleLines(spec,t,total=optionQuoteMoney){
- const money=optionQuoteMoney;
+function pairedRuleLines(spec,t,total=optionQuoteMoney,format=display=>display){
+ const value=(key,suffix='')=>format(t[key]+suffix,key);
+ const money=key=>format(optionQuoteMoney(t[key]),key);
  switch(spec.template??spec.id){
-  case 'pair-buy-first':return ['ACCU at entry. After KO settlement,', 'DECU on a later close ≥ '+money(t.sellAbove)+'.'];
-  case 'pair-sell-first':return ['DECU at entry · '+t.allocation+'% in shares.',
-   'After settlement, ACCU on a later close ≤ '+money(t.buyBelow)+'.'];
+  case 'pair-buy-first':return ['ACCU at entry. After KO settlement,', 'DECU on a later close ≥ '+money('sellAbove')+'.'];
+  case 'pair-sell-first':return ['DECU at entry · '+value('allocation','%')+' in shares.',
+   'After settlement, ACCU on a later close ≤ '+money('buyBelow')+'.'];
   case 'pair-range':
-  case 'pair-offset':return ['Open both · '+t.pairRatio+':1 ACCU to DECU per fixing.',
+  case 'pair-offset':return ['Open both · '+value('pairRatio',':1')+' ACCU to DECU per fixing.',
    'Match tenors · fund both minimums · independent KOs.'];
-  case 'pair-core':return ['ACCU ≤ '+money(t.buyBelow)+' · cap '+t.maxShares+' shares incl. buys.',
-   'DECU ≥ '+money(t.sellAbove)+' · use settled shares above '+t.coreShares+'.'];
+  case 'pair-core':return ['ACCU ≤ '+money('buyBelow')+' · cap '+value('maxShares')+' shares incl. buys.',
+   'DECU ≥ '+money('sellAbove')+' · use settled shares above '+value('coreShares')+'.'];
   case 'pair-overlay':return ['ACCU at entry · one DECU during ACCU life.',
-   'Check at month-end · spot ≥ '+money(t.sellAbove)+' · holdings ≥ '+total(t.overlayMinimum)+'.'];
-  case 'pair-retrace':return ['ACCU at entry. After settlement, DECU ≥ '+money(t.sellAbove)+'.',
-   'After DECU settles, ACCU ≤ '+money(t.buyBelow)+'.',
-   'Require a '+t.retracePct+'% pullback from the peak since DECU entry.'];
-  case 'pair-earnings':return ['Start '+t.allocation+'% in shares · earnings day '+t.earningsDay+' then every 63.',
+   'Check at month-end · spot ≥ '+money('sellAbove')+' · holdings ≥ '+format(total(t.overlayMinimum),'overlayMinimum')+'.'];
+  case 'pair-retrace':return ['ACCU at entry. After settlement, DECU ≥ '+money('sellAbove')+'.',
+   'After DECU settles, ACCU ≤ '+money('buyBelow')+'.',
+   'Require a '+value('retracePct','%')+' pullback from the peak since DECU entry.'];
+  case 'pair-earnings':return ['Start '+value('allocation','%')+' in shares · earnings day '+value('earningsDay')+' then every '+format('63','earningsCycle')+'.',
    'Two eligible closes after earnings in the relevant range.',
-   'ACCU '+money(t.buyBandLow)+'–'+money(t.buyBelow)+' · DECU '+money(t.sellAbove)+'–'+money(t.sellBandHigh)+'.'];
-  case 'pair-volatility':return ['Start '+t.allocation+'% in shares · review weekly.',
-   'ACCU ≤ '+money(t.buyBelow)+' and realised vol ≤ '+t.buyVol+'%.',
-   'DECU ≥ '+money(t.sellAbove)+' and realised vol ≥ '+t.sellVol+'%.'];
-  case 'pair-quarter':return ['ACCU entry / M6 close ≤ '+money(t.buyBelow)+'.',
-   'DECU M3 / M9 close ≥ '+money(t.sellAbove)+'.',
+   'ACCU '+money('buyBandLow')+'–'+money('buyBelow')+' · DECU '+money('sellAbove')+'–'+money('sellBandHigh')+'.'];
+  case 'pair-volatility':return ['Start '+value('allocation','%')+' in shares · review weekly.',
+   'ACCU ≤ '+money('buyBelow')+' and realised vol ≤ '+value('buyVol','%')+'.',
+   'DECU ≥ '+money('sellAbove')+' and realised vol ≥ '+value('sellVol','%')+'.'];
+  case 'pair-quarter':return ['ACCU entry / '+format('M6','accReview')+' close ≤ '+money('buyBelow')+'.',
+   'DECU '+format('M3 / M9','decReview')+' close ≥ '+money('sellAbove')+'.',
    'Skip while either leg is open.'];
  }
 }

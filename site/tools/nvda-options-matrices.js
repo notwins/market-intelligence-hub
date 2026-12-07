@@ -91,11 +91,11 @@
   function dollarRows(spot) {
     const center = Math.max(1, Math.round(spot));
     const anchor = Math.round(spot / 10) * 10;
-    const rows = [{ strike: center, center: true, label: 'Reference' }];
+    const rows = [{ strike: center, center: true, label: 'Reference', spot }];
     for (let offset = -50; offset <= 50; offset += 10) {
       const strike = anchor + offset;
       if (!offset || strike <= 0 || strike === center) continue;
-      rows.push({ strike, center: false, label: (offset > 0 ? '+' : '−') + api.formatStrike(Math.abs(offset)) });
+      rows.push({ strike, center: false, label: (offset > 0 ? '+' : '−') + api.formatStrike(Math.abs(offset)), spot, anchor, offset });
     }
     return rows.sort((a,b) => a.strike - b.strike);
   }
@@ -104,8 +104,24 @@
     return [-25,-20,-15,-10,-5,0,5,10,15,20,25].map(move => ({
       strike: Math.max(1, Math.round(spot * (1 + move / 100))),
       center: move === 0,
-      label: move === 0 ? 'Reference' : (move > 0 ? '+' : '−') + api.formatPercent(Math.abs(move))
+      label: move === 0 ? 'Reference' : (move > 0 ? '+' : '−') + api.formatPercent(Math.abs(move)),
+      spot, move
     }));
+  }
+
+  function strikeButton(row) {
+    const label = api.formatStrike(row.strike);
+    if (row.move !== undefined) return mathButton(label, 'Percentage strike',
+      'Strike = max(1, round(reference spot × (1 + move ÷ 100)))',
+      ['Reference spot = ' + api.mathUSD(row.spot) + ' · move = ' + row.move + '%',
+        'Rounded strike = ' + api.mathUSD(row.strike)]);
+    if (row.center) return mathButton(label, 'Reference strike',
+      'Strike = max(1, round(reference spot to the nearest dollar))',
+      ['Reference spot = ' + api.mathUSD(row.spot) + ' → strike ' + api.mathUSD(row.strike)]);
+    return mathButton(label, 'Strike on the US$10 grid',
+      'Strike = round(reference spot ÷ 10) × 10 + grid offset',
+      ['Reference spot = ' + api.mathUSD(row.spot) + ' → grid anchor ' + api.mathUSD(row.anchor),
+        'Grid offset = ' + api.mathUSD(row.offset) + ' → strike ' + api.mathUSD(row.strike)]);
   }
 
   function formatChange(delta) {
@@ -125,8 +141,13 @@
 
   function expiryHead(term, side, edge) {
     const { full, short } = rangeLabel(term);
+    const month = term.month + 'M';
+    const caption = term.date ? mathButton(month, 'Listed expiry for the ' + month + ' target',
+      'Use the listed expiry closest to the target calendar month',
+      ['Selected US expiry = ' + term.date, 'Calendar days from the snapshot = ' + term.offsetDays],
+      'One listed expiry may serve more than one month when dates are sparse.') : escapeHtml(month);
     return '<th class="pm-' + (side === 'P' ? 'put' : 'call') + (edge ? ' pm-' + edge + '-edge' : '') +
-      '" scope="col" title="' + escapeHtml(full) + '">' + escapeHtml(term.month) + 'M' +
+      '" scope="col" title="' + escapeHtml(full) + '">' + caption +
       '<span class="pm-date">' + escapeHtml(short) + '</span></th>';
   }
 
@@ -166,13 +187,14 @@
     }
     const item = String(prices.size);
     prices.set(item, saved);
-    const verb = 'Save ' + (side === 'P' ? 'put' : 'call') + ' · ' + api.formatStrike(row.strike) +
+    const caption = (side === 'P' ? 'put' : 'call') + ' · ' + api.formatStrike(row.strike) +
       ' strike · ' + term.month + 'M · ' + rangeLabel(term).full + ' · ' +
       (useQuote ? 'snapshot midpoint ' : 'theoretical premium ') + label;
+    const verb = 'View calculation for ' + caption;
     const delta = options.delta ? formatChange(option.delta) : null;
     const color = option.delta > .004999 ? 'pm-positive' : option.delta < -.004999 ? 'pm-negative' : '';
     return '<td class="' + edge.trim() + '"><button type="button" class="pm-premium ' + (useQuote ? 'pm-quote' : 'pm-model') +
-      '" data-pm-price="' + item + '" data-pm-caption="' + escapeHtml(verb.slice(5)) +
+      '" data-pm-price="' + item + '" data-pm-caption="' + escapeHtml(caption) +
       '" title="' + escapeHtml(verb) + '" aria-label="' + escapeHtml(verb) +
       '"><span>' + escapeHtml(label) + (options.markKinds ? '<sup class="pm-kind" aria-hidden="true">' + (useQuote ? 'Q' : 'T') + '</sup>' : '') +
       '<sup class="pm-check" aria-hidden="true" hidden>✓</sup></span>' +
@@ -194,7 +216,7 @@
       : '<tr><th scope="col" class="pm-strike">Strike<br>USD</th>' +
         right.map(term => expiryHead(term, rightSide, null)).join('') + '</tr>';
     const body = rows.map(row => {
-      const strike = '<th class="pm-strike" scope="row">' + escapeHtml(api.formatStrike(row.strike)) +
+      const strike = '<th class="pm-strike" scope="row">' + strikeButton(row) +
         (row.label ? '<span>' + escapeHtml(row.label) + '</span>' : '') + '</th>';
       return '<tr' + (row.center ? ' class="pm-atm"' : '') + '>' +
         left.map(term => priceCell(term, row, 'P', split)).join('') + strike +
@@ -270,7 +292,7 @@
       refreshPicks();
       get('pm-save-status').textContent = picking
         ? 'Select a premium to mark or unmark its contract for the table and PDF.'
-        : 'Select a premium to save it to the individual options report.';
+        : 'Select a premium for its calculation and save it there.';
     });
     get('pm-save-table').addEventListener('click', () => {
       const snapshot = capture();
@@ -298,10 +320,16 @@
           priceButton.dataset.pmCaption + '.';
         return;
       }
-      const result = api.save(record);
-      if (result === false) return;
-      get('pm-save-status').textContent = 'Saved ' + (record.side === 'P' ? 'put' : 'call') + ' · ' +
-        api.formatStrike(record.strike) + ' strike · ' + record.month + 'M · ' + api.formatPrice(record.price) + '.';
+      const [title, formula, steps, note] = api.priceDetails(record,record.valueMode === 'quote');
+      if (view === 'scenario' && Number.isFinite(record.delta)) {
+        steps.push('Change vs baseline = ' + api.mathUSD(record.model) + ' − ' + api.mathUSD(record.baseline) +
+          ' = ' + api.mathUSD(record.delta) + ' per share');
+      }
+      showFigureMath(title,formula,steps,note,{ label: 'Save option', run: () => {
+        if (api.save(record) === false) return;
+        get('pm-save-status').textContent = 'Saved ' + (record.side === 'P' ? 'put' : 'call') + ' · ' +
+          api.formatStrike(record.strike) + ' strike · ' + record.month + 'M · ' + api.formatPrice(record.price) + '.';
+      } },priceButton);
     });
     render();
   }
@@ -368,7 +396,7 @@
       ? '<span class="pm-data-key pm-quote">Q · Quote midpoint</span><span class="pm-data-key pm-model">T · Theoretical premium</span> ' +
         'Quote prices stay at the imported snapshot. '
       : '<span class="pm-data-key pm-model">' + (options.markKinds ? 'T · ' : '') + 'Theoretical premium</span> ') +
-      'USD per share. Click a price to save an individual option. Use Mark contracts to include picks in a saved table. ' +
+      'USD per share. Click a price for its calculation and to save the option. Use Mark contracts to include picks in a saved table. ' +
       'Strike prices are rounded to whole dollars. Premiums display in whole dollars from $10, tenths below $10, $0.05 increments below $1, and cents below $0.20.' + (basis ? ' ' + escapeHtml(basis) : '');
     const tables = Array.from(tableRoot.querySelectorAll('.pm-wrap'));
     for (const [index, table] of tables.entries()) {
@@ -398,7 +426,7 @@
       const caption = button.dataset.pmCaption;
       button.classList.toggle('pm-picked', Boolean(selected));
       button.querySelector('.pm-check').hidden = !selected;
-      const label = (picking ? selected ? 'Unmark ' : 'Mark ' : 'Save ') + caption;
+      const label = (picking ? selected ? 'Unmark ' : 'Mark ' : 'View calculation for ') + caption;
       button.setAttribute('aria-label', label);
       button.title = label;
       if (picking) button.setAttribute('aria-pressed', String(Boolean(selected)));

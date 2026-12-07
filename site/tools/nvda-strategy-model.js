@@ -298,15 +298,40 @@ function structureMark(t,s,day,p){
  }
  return pv-reserve;
 }
-function openPositionMark(ticket,options,spot,day,p,overlay=null){
- let mark=structureMark(ticket,spot,day,p)+structureMark(overlay,spot,day,p);
- for(const o of options)mark-=o.q*option(o.typ,spot,o.k,(o.exp-day)/Y,o.markIV/100,p.rate/100);
+const openingStructureMarks=new Map();
+function structureOpeningMark(t,p){
+ const key=[t.acc,t.q,t.term,t.gm,t.k,t.bar,t.entrySpot,t.settlement,t.excludeKOday,t.start%D,t.markIV,p.rate,p.monitor].join('|');
+ if(openingStructureMarks.has(key))return openingStructureMarks.get(key);
+ const mark=structureMark({...t,paid:0},t.entrySpot,t.start,p);
+ if(openingStructureMarks.size>=1024)openingStructureMarks.delete(openingStructureMarks.keys().next().value);
+ openingStructureMarks.set(key,mark);
  return mark;
+}
+function positionValuation(ticket,options,spot,day,p,overlay=null){
+ let rawMark=0,entryAdjustment=0,optionMark=0;
+ const structureMarks=[];
+ for(const t of [ticket,overlay]){
+  if(!t)continue;
+  const originalShares=t.q*t.term,remainingShares=originalShares-t.paid;
+  if(day>=t.start+t.term*D||remainingShares<=0)continue;
+  const openingMark=structureOpeningMark(t,p);
+  const currentMark=day===t.start&&spot===t.entrySpot&&t.paid===0?openingMark:structureMark(t,spot,day,p);
+  // Release the opening valuation adjustment with contractual share settlements.
+  const adjustment=-openingMark*(remainingShares/originalShares);
+  rawMark+=currentMark;
+  entryAdjustment+=adjustment;
+  structureMarks.push({product:t.acc?'ACCU':'DECU',rawMark:currentMark,openingMark,entryAdjustment:adjustment,
+   remainingShares,originalShares,reserve:t.acc?remainingShares*t.k:0,strike:t.k,barrier:t.bar,markIV:t.markIV});
+ }
+ for(const o of options)optionMark-=o.q*option(o.typ,spot,o.k,(o.exp-day)/Y,o.markIV/100,p.rate/100);
+ rawMark+=optionMark;
+ return {rawMark,entryAdjustment,mark:rawMark+entryAdjustment,structureMarks,optionMark};
 }
 function eventValuation(event,p){
  const {ticket,overlay,options,s,d,shares,basis,free,reserve}=event;
- const equity=shares*s,mark=openPositionMark(ticket,options,s,d,p,overlay);
- return {equity,averageCost:shares?basis/shares:null,pnl:free+reserve+equity+mark-p.capital};
+ const equity=shares*s,valuation=positionValuation(ticket,options,s,d,p,overlay);
+ const nav=free+reserve+equity+valuation.mark;
+ return {...valuation,equity,nav,averageCost:shares?basis/shares:null,pnl:nav-p.capital};
 }
 function run(spec,path,p,includeMonthly=false,compact=false){
  const end=path.length-1;
@@ -337,7 +362,8 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   if(compact)return;
   const shareChange=shares-(events.at(-1)?.shares??0);
   const primary=kind==='dec'?decTicket:ticket;
-  events.push({d,s:path[d],x,product,shareChange,shares,basis,free,reserve,ticket:primary?{...primary}:null,
+  events.push({d,s:path[d],x,product,shareChange,shares,basis,free,reserve,interest,premium:received,realOpt:usedPremium,
+   ticket:primary?{...primary}:null,
    overlay:(spec.decOverlay||paired)&&decTicket?{...decTicket}:null,options:oc.slice()});
  }
  const amt=compact?()=>'' :x=>'$'+x.toLocaleString('en-US',{maximumFractionDigits:0});
@@ -369,7 +395,7 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   const locked=q*term*k;
   if(belowMinimum(d,'acc',locked,minAcc)||q<=0)return false;
   free-=locked;reserve=locked;
-  ticket={acc:true,q,term,k,gm,bar:ref*terms.ko/100,start:d,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional:locked,peak:path[d],markIV:again?rollIV:p.markIV};
+  ticket={acc:true,q,term,k,gm,bar:ref*terms.ko/100,start:d,entrySpot:ref,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional:locked,peak:path[d],markIV:again?rollIV:p.markIV};
   if(paired)pairState.accOpened++;
   else if(again)rolls++;
   const openingSpot=amt(ref)+(again&&accRollCeiling!==null&&Math.round(path[d])===accRollCeiling?' (unrounded close below '+amt(accRollCeiling)+')':'');
@@ -384,7 +410,7 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   if(again&&kind==='dec')rolls++;
   decOpened++;
   if(paired)pairState.peak=path[d];
-  decTicket={acc:false,q,term,gm:Math.min(gm,term),k,bar:s*ko/100,start:d,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional,markIV:again?rollIV:p.markIV};
+  decTicket={acc:false,q,term,gm:Math.min(gm,term),k,bar:s*ko/100,start:d,entrySpot:s,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional,markIV:again?rollIV:p.markIV};
   const context=compact?'':spec.decOverlay?'Open decumulator overlay. Holdings '+amt(shares*s)+'. ':again?'Reopen decumulator. ':'';
   say(d,context+'Cover '+units(q*term)+' shares for '+term+' months, '+units(q)+' shares/month at '+amt(k)+'; KO '+amt(decTicket.bar)+'. Guaranteed months: '+gm+'. Trade amount '+amt(notional)+(again?' · '+rollIV+'% mark IV':'')+'.','dec');
   return true;
@@ -597,17 +623,17 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   const s=path[d],m=d/D;
   if(kind==='cash'){
    const income=terms.rate===null?C*Math.expm1(Math.log1p(p.cashRate/100)*m/12):C*(terms.rate/100)*m/12;
-   snapshots.push({nav:C+income,pnl:income,free:C+income,shares:0,equity:0,reserve:0,mark:0,
+   snapshots.push({nav:C+income,pnl:income,free:C+income,shares:0,equity:0,basis:0,reserve:0,mark:0,rawMark:0,entryAdjustment:0,
     core:C+income,real:0,unreal:0,interest:income,premium:0,realOpt:0,open:0,nextOption:null,committedShares:0,
     rolls:0,assigned:0,purchased:0,delivered:0,stockProceeds:0,firstKO:null,pending:null,active:null,
     shareCost:0,callWait:null,callWrites:0,callRebuys:0});return;
   }
   const primary=kind==='dec'?decTicket:ticket;
   const overlay=spec.decOverlay||paired?decTicket:null;
-  const mark=openPositionMark(primary,oc,s,d,p,overlay);
-  const core=free+reserve+shares*s,nav=core+mark;
+  const valuation=positionValuation(primary,oc,s,d,p,overlay);
+  const core=free+reserve+shares*s,nav=core+valuation.mark;
   const nextOption=oc.reduce((next,o)=>next===null||o.exp<next.exp?o:next,null);
-  snapshots.push({nav,pnl:nav-C,free,shares,equity:shares*s,reserve,mark,core,real,unreal:shares*s-basis,
+  snapshots.push({nav,pnl:nav-C,free,shares,equity:shares*s,basis,reserve,...valuation,core,real,unreal:shares*s-basis,
    interest,premium:received,realOpt:usedPremium,open:oc.length,nextOption:nextOption?{...nextOption}:null,decWait,
    committedShares:primary?primary.q*primary.term-primary.paid:0,rolls,assigned:assignments,
    decOpened,overlay:overlay?{...overlay}:null,

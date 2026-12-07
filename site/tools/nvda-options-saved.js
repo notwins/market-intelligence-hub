@@ -63,7 +63,9 @@
       uid: normalizeText(raw.uid, 100), side: raw.side, strike: raw.strike, expiry, quoteDate,
       spot: raw.spot, days, effectiveIV: iv, rate, dividend, valueMode,
       market, model, baseline: numberOrNull(raw.baseline), delta: numberOrNull(raw.delta),
-      basis: normalizeText(raw.basis, 100), month: Number.isInteger(raw.month) ? raw.month : null,
+      bid: numberOrNull(raw.bid), ask: numberOrNull(raw.ask),
+      basis: normalizeText(raw.basis, 100), ivBasis: normalizeText(raw.ivBasis, 100),
+      atFittedMidpoint: raw.atFittedMidpoint === true, month: Number.isInteger(raw.month) ? raw.month : null,
       remarks: normalizeText(raw.remarks, 120)
     };
     const dte = cellDays(entry);
@@ -146,21 +148,28 @@
   function renderReport() {
     const tbody = get('nvda-saved-rows');
     const rows = document.createDocumentFragment();
-    get('nvda-saved-count').textContent = records.length + (records.length === 1 ? ' saved option' : ' saved options');
+    get('nvda-saved-count').innerHTML = mathButton(records.length + (records.length === 1 ? ' saved option' : ' saved options'),
+      'Saved options', 'Count the saved entries', ['Entries = ' + records.length]);
     get('nvda-saved-empty').hidden = records.length > 0;
     get('nvda-saved-table-wrap').hidden = records.length === 0;
     get('nvda-saved-export').disabled = records.length === 0;
     for (const entry of records) {
       const tr = element('tr');
       const label = tableCell(tr, titleFor(entry), { class: 'nvda-saved-name' });
+      const days = cellDays(entry);
+      const scenarioDate = isoDay(dayNumber(entry.quoteDate) + entry.days);
       tableCell(tr, dateText(dayNumber(entry.expiry)));
       tableCell(tr, dateText(dayNumber(entry.quoteDate) + entry.days));
-      tableCell(tr, cellDays(entry) + 'd');
-      tableCell(tr, entry.effectiveIV === null ? '—' : formatPercent(entry.effectiveIV * 100));
-      tableCell(tr, formatPrice(premiumOf(entry)));
-      tableCell(tr, entry.delta === null ? '—' : signedPremium(entry.delta), {
-        title: entry.baseline === null ? '' : 'Reference premium ' + formatPrice(entry.baseline)
-      });
+      tableCell(tr).innerHTML = mathButton(days + 'd', 'Calendar days to expiry', 'Days = US expiry date − scenario date',
+        [entry.expiry + ' − ' + scenarioDate + ' = ' + days + ' days']);
+      tableCell(tr).innerHTML = entry.effectiveIV === null ? '—' :
+        mathButton(formatPercent(entry.effectiveIV * 100), 'Recorded IV', 'Use the effective IV from the saved option',
+          ['IV = ' + api.mathNumber(entry.effectiveIV * 100) + '%'], entry.ivBasis);
+      tableCell(tr).innerHTML = mathButton(formatPrice(premiumOf(entry)),
+        ...api.priceDetails({ ...entry, daysToExpiry:days },entry.valueMode === 'quote'));
+      tableCell(tr).innerHTML = entry.delta === null ? '—' :
+        mathButton(signedPremium(entry.delta), 'Saved premium change', 'Change = recorded model premium − baseline model premium',
+          [api.mathUSD(entry.model) + ' − ' + api.mathUSD(entry.baseline) + ' = ' + api.mathUSD(entry.delta) + ' per share']);
       tableCell(tr, entry.valueMode === 'quote' ? 'Market mid' : 'Model', {title: entry.basis});
       const remarks = element('input', null, {
         type: 'text', maxlength: '120', value: entry.remarks, placeholder: 'Add remarks',
@@ -269,10 +278,20 @@
     }
     const { entry, spot, date, value, iv } = chosen;
     const savedReference = premiumOf(entry);
-    const move = savedReference === null ? '' : ' · Change ' + signedPremium(value - savedReference) + ' vs recorded premium';
+    const delta = savedReference === null ? null : value - savedReference;
+    const move = delta === null ? '' : ' · Change ' + mathButton(signedPremium(delta), 'Change vs saved premium',
+      'Change per share = model premium − saved premium',
+      [api.mathUSD(value) + ' − ' + api.mathUSD(savedReference) + ' = ' + api.mathUSD(delta)]) + ' vs recorded premium';
     panel.hidden = false;
-    get('nvda-heatmap-move').textContent = dateText(date) + ' · Spot ' + formatStrike(spot) + ' · IV '
-      + formatPercent(iv * 100) + ' · Premium ' + formatPrice(value) + move;
+    get('nvda-heatmap-move').innerHTML = dateText(date) + ' · Spot ' + formatStrike(spot) + ' · IV ' +
+      formatPercent(iv * 100) + ' · Premium ' + mathButton(formatPrice(value), ...heatmapPriceDetails(chosen)) + move;
+  }
+
+  function heatmapPriceDetails({ entry, spot, date, value, iv }) {
+    return api.priceDetails({
+      ...entry, spot, model:value, effectiveIV:iv, atFittedMidpoint:false, ivBasis:'Selected heatmap IV',
+      rate:entry.rate ?? .04, dividend:entry.dividend ?? .0072, daysToExpiry:dayNumber(entry.expiry) - date
+    });
   }
 
   function chooseHeatCell(button, cell) {
@@ -281,6 +300,7 @@
     chosen = cell;
     get('nvda-heatmap-save-status').textContent = '';
     renderSelected();
+    showFigureMath(...heatmapPriceDetails(cell), { label:'Save calculation', run:saveChosen }, button);
   }
 
   function renderGrid(entry, iv, low, high, units) {

@@ -16,6 +16,9 @@
   const decimal = new Intl.NumberFormat('en-SG', {maximumFractionDigits:1});
   const percentage = value => isMoney(value) ? decimal.format(100*value)+'%' : '—';
   const displayPrice = value => 'US$'+new Intl.NumberFormat('en-SG', {maximumFractionDigits:2}).format(value);
+  const detailNumber = new Intl.NumberFormat('en-SG', {maximumFractionDigits:6});
+  const detailMoney = value => (value < 0 ? '−' : '')+'US$'+detailNumber.format(Math.abs(value));
+  const count = value => value.toLocaleString('en-SG');
   let worker = null;
   let directory = new Map();
   let listSignature = '';
@@ -30,8 +33,74 @@
     return node;
   }
 
-  function mark(value) {
-    return el('span', signed(value), value >= 0.5 ? 'mc-positive' : value < -0.5 ? 'mc-negative' : '');
+  function figure(html, className = '') {
+    const node = el('span', '', className);
+    node.innerHTML = html;
+    return node;
+  }
+
+  function calculation(display, title, formula, steps, note, className) {
+    return figure(mathButton(display, title, formula, steps, note), className);
+  }
+
+  function moneyCalculation(value, title, formula, steps, note, display = signed(value)) {
+    if (!isMoney(value)) return '—';
+    return calculation(display, title, formula, [...steps, 'Result '+detailMoney(value)], note,
+      value >= 0.5 ? 'mc-positive' : value < -0.5 ? 'mc-negative' : '');
+  }
+
+  function rateCalculation(title, numerator, denominator, criterion) {
+    if (!denominator) return '—';
+    return calculation(percentage(numerator/denominator), title, 'Qualifying paths ÷ eligible paths × 100',
+      [count(numerator)+' ÷ '+count(denominator)+' × 100 = '+detailNumber.format(numerator/denominator*100)+'%'],
+      criterion);
+  }
+
+  function medianCalculation(value, title, samples, inputs, note) {
+    if (!inputs) return '—';
+    const {lower, upper, lowValue, highValue, weight} = inputs;
+    const positions = lower === upper ? 'Middle observation '+count(lower+1) : 'Middle observations '+count(lower+1)+' and '+count(upper+1);
+    return moneyCalculation(value, title, 'Median of observations sorted from lowest to highest',
+      [count(samples)+' observations', positions,
+        detailMoney(lowValue)+' + ('+detailMoney(highValue)+' − '+detailMoney(lowValue)+') × '+weight], note);
+  }
+
+  function metric(row, key) {
+    const audit = row.calculation;
+    switch (key) {
+      case 'rank':
+        if (!row.validCount) return '—';
+        return calculation(decimal.format(row.meanRank), 'Average P&L rank', 'Sum of path ranks ÷ eligible paths',
+          [count(audit.totalRank)+' ÷ '+count(row.validCount)+' = '+detailNumber.format(row.meanRank)],
+          'Each rank is one plus the number of strategies with P&L more than US$0.005 higher on that path.');
+      case 'median':
+        return medianCalculation(row.medianPnl, 'Median terminal P&L', row.validCount, audit.median,
+          'Terminal P&L is ending portfolio value less starting capital on each generated path.');
+      case 'edge':
+        return medianCalculation(row.medianBenchmarkDifference, 'Median edge over the benchmark', row.pairedCount, audit.edge,
+          'Each observation is strategy terminal P&L minus benchmark terminal P&L on the same path.');
+      case 'wins':
+        return rateCalculation('Beats benchmark', audit.benchmarkWins, row.pairedCount,
+          'A strict win requires strategy P&L to exceed the benchmark by more than US$0.005 on the same path.');
+      case 'tail': {
+        const tail = audit.tail;
+        if (!tail) return '—';
+        return moneyCalculation(row.expectedShortfallPnl, 'Average P&L in the worst 5%', 'Weighted P&L of lowest outcomes ÷ (eligible paths × 5%)',
+          [count(row.validCount)+' × 5% = '+detailNumber.format(tail.tailWeight)+' weighted paths',
+            count(tail.fullObservations)+' full paths + '+detailNumber.format(tail.partialWeight)+' of the next-lowest path',
+            detailMoney(tail.total)+' ÷ '+detailNumber.format(tail.tailWeight)],
+          'Lowest terminal P&Ls enter the average first. If the 5% cutoff falls between observations, the next outcome carries its fractional weight.');
+      }
+      case 'loss':
+        return rateCalculation('Loss probability', row.validCount-row.nonnegativeCount, row.validCount,
+          'A path qualifies when its ending portfolio value is below starting capital.');
+      case 'funding':
+        return rateCalculation('Funding blocked', audit.fundingShortfalls, row.fundingObservedCount,
+          'A path qualifies when at least one attempted trade is blocked by the ticket minimum or available lot size.');
+      case 'ko':
+        return rateCalculation('Primary knock-out', audit.knockouts, row.knockoutObservedCount,
+          'A path qualifies when the strategy records a first knock-out for its primary structure.');
+    }
   }
 
   function table(host, headings, rows, label) {
@@ -107,8 +176,19 @@
       listSignature = signature;
     }
     const current = get('current-settings');
-    const basis = p.tradeClose === null ? '' : ' · Trading-day close '+displayPrice(p.tradeClose);
-    current.textContent = displayPrice(p.spot)+' entry reference'+basis+' · '+usd(p.capital)+' capital · '+months+'M / '+(months*D)+' trading days · '+p.iv+'% option IV · '+p.cashRate+'% cash carry';
+    current.replaceChildren(calculation(displayPrice(p.spot), 'Entry reference', 'Dashboard entry-price input',
+      ['Reference for opening strikes and knock-outs '+detailMoney(p.spot)]), ' entry reference');
+    if (p.tradeClose !== null) current.append(' · Trading-day close ',
+      calculation(displayPrice(p.tradeClose), 'Trading-day close', 'Dashboard entry-close input',
+        ['First simulated path close '+detailMoney(p.tradeClose)]));
+    current.append(' · ', calculation(usd(p.capital), 'Starting capital', 'Dashboard starting-capital input',
+      ['Capital used for each strategy '+detailMoney(p.capital)]), ' capital · ',
+    calculation(months+'M / '+(months*D), 'Simulation horizon', 'Months × model trading days per month',
+      [months+' × '+D+' = '+(months*D)+' trading days']), ' trading days · ',
+    calculation(p.iv+'%', 'Option implied volatility', 'Dashboard entry implied-volatility input',
+      ['Annualised pricing volatility '+p.iv+'%']), ' option IV · ',
+    calculation(p.cashRate+'%', 'Cash carry', 'Annual available-cash carry input',
+      ['Annual rate '+p.cashRate+'%', 'Daily rate (1 + annual rate)^(1 ÷ 252) − 1']), ' cash carry');
     current.hidden = false;
     refreshMode();
     flagChanges();
@@ -216,20 +296,29 @@
     host.append(el('h3', 'All generated paths'));
     host.append(el('p', 'Ranked by average P&L rank across paths. “Worst 5%” is average P&L in the lowest 5% of outcomes. A funding block means at least one attempted trade fell below its ticket minimum or available lot sizing.', 'sub'));
     const settings = data.settings;
-    const assumptions = [
-      settings.paths.toLocaleString('en-SG')+' paths', settings.steps+' trading days',
-      percentage(settings.drift)+' expected annual price change', percentage(settings.volatility)+' annualised path volatility',
-      'seed '+settings.seed, usd(context.capital)+' starting capital'
-    ];
-    if (settings.jumpDays.length) assumptions.push(percentage(settings.jumpVolatility)+' shock volatility on days '+settings.jumpDays.join(', '));
-    host.append(el('p', assumptions.join(' · '), 'mc-current'));
+    const assumptions = el('p', '', 'mc-current');
+    assumptions.append(
+      calculation(count(settings.paths), 'Simulated paths', 'Number of daily paths generated in this run', [count(settings.paths)+' paths']), ' paths · ',
+      calculation(count(settings.steps), 'Trading days', 'Months × model trading days per month', [(settings.steps/D)+' × '+D]), ' trading days · ',
+      calculation(percentage(settings.drift), 'Expected annual price change', 'Path-generation return assumption', ['Annual simple return '+percentage(settings.drift)]),
+      ' expected annual price change · ',
+      calculation(percentage(settings.volatility), 'Annualised path volatility', 'Daily path volatility = annual volatility ÷ √trading days per year',
+        [percentage(settings.volatility)+' ÷ √'+settings.tradingDaysPerYear+' = '+detailNumber.format(settings.volatility/Math.sqrt(settings.tradingDaysPerYear)*100)+'%']),
+      ' annualised path volatility · seed ',
+      calculation(String(settings.seed), 'Simulation seed', 'Input used to reproduce the same random draws', ['Seed '+settings.seed]), ' · ',
+      calculation(usd(context.capital), 'Starting capital', 'Dashboard starting-capital input', [detailMoney(context.capital)]), ' starting capital');
+    if (settings.jumpDays.length) assumptions.append(' · ',
+      calculation(percentage(settings.jumpVolatility), 'Shock volatility', 'One-day volatility applied on the selected trading days',
+        ['Jump volatility '+percentage(settings.jumpVolatility), 'Trading days '+settings.jumpDays.join(', ')]),
+      ' shock volatility on days '+settings.jumpDays.join(', '));
+    host.append(assumptions);
     const rows = [...data.summary].sort((a,b) => a.meanRank-b.meanRank || sortEdge(a,b));
     table(host, ['Strategy','Avg rank','Median P&L','Median edge','Beats benchmark','Worst 5% P&L','Loss probability','Funding blocked','Primary KO'],
       rows.map(row => [
-        strategyCell(row.id, context, row.id === data.benchmarkId ? ' (benchmark)' : ''), decimal.format(row.meanRank),
-        mark(row.medianPnl), row.id === data.benchmarkId ? '—' : mark(row.medianBenchmarkDifference),
-        row.id === data.benchmarkId ? '—' : percentage(row.outperformanceRate),
-        mark(row.expectedShortfallPnl), percentage(row.lossRate), percentage(row.fundingShortfallRate), percentage(row.knockoutRate)
+        strategyCell(row.id, context, row.id === data.benchmarkId ? ' (benchmark)' : ''), metric(row, 'rank'),
+        metric(row, 'median'), row.id === data.benchmarkId ? '—' : metric(row, 'edge'),
+        row.id === data.benchmarkId ? '—' : metric(row, 'wins'),
+        metric(row, 'tail'), metric(row, 'loss'), metric(row, 'funding'), metric(row, 'ko')
       ]), 'Ranking across generated paths');
   }
 
@@ -256,10 +345,11 @@
         const groupRows = group.summary.filter(row => context.isCandidate(row.id));
         const row = selector.value === 'best' ? choose(groupRows, context.budget) : groupRows.find(item => item.id === selector.value);
         return [
-          name, group.count.toLocaleString('en-SG')+' · '+percentage(group.count/data.settings.paths),
-          row ? strategyCell(row.id, context) : '—', row ? mark(row.medianBenchmarkDifference) : '—',
-          row ? percentage(row.outperformanceRate) : '—', row ? mark(row.expectedShortfallPnl) : '—',
-          row ? percentage(row.fundingShortfallRate) : '—', row ? signal(row, context.budget) : 'No sampled paths'
+          name, calculation(count(group.count)+' · '+percentage(group.count/data.settings.paths), group.label+' path share',
+            'Paths in this group ÷ all generated paths × 100', [count(group.count)+' ÷ '+count(data.settings.paths)+' × 100'], group.description),
+          row ? strategyCell(row.id, context) : '—', row ? metric(row, 'edge') : '—',
+          row ? metric(row, 'wins') : '—', row ? metric(row, 'tail') : '—',
+          row ? metric(row, 'funding') : '—', row ? signal(row, context.budget) : 'No sampled paths'
         ];
       });
       table(output, ['Market path','Paths · share','Accumulator','Median edge','Beats benchmark','Worst 5% P&L','Funding blocked','Screen'], body, 'Accumulator results by completed market path');
@@ -279,10 +369,15 @@
     const all = data.summary.filter(row => context.isCandidate(row.id));
     if (!all.length) return;
     const row = choose(all, context.budget);
-    const budgetText = context.budget === null ? 'Set a tail loss budget to run the full screen.' : 'Tail loss budget '+money(context.budget)+'.';
     host.append(el('h3', signal(row, context.budget)+' · '+context.label(row.id)));
-    host.append(el('p', 'Against '+context.label(data.benchmarkId)+' across all generated paths, the median edge was '+signed(row.medianBenchmarkDifference)+', the win rate was '+percentage(row.outperformanceRate)+', and average worst-5% P&L was '+money(row.expectedShortfallPnl)+'. Funding blocks occurred on '+
-      percentage(row.fundingShortfallRate)+' of paths. '+budgetText));
+    const summary = el('p');
+    summary.append('Against '+context.label(data.benchmarkId)+' across all generated paths, the median edge was ', metric(row, 'edge'),
+      ', the win rate was ', metric(row, 'wins'), ', and average worst-5% P&L was ', metric(row, 'tail'),
+      '. Funding blocks occurred on ', metric(row, 'funding'), ' of paths. ');
+    if (context.budget === null) summary.append('Set a tail loss budget to run the full screen.');
+    else summary.append('Tail loss budget ', calculation(money(context.budget), 'Tail loss budget', 'Starting capital × loss-budget percentage',
+      [detailMoney(context.capital)+' × '+detailNumber.format(context.budgetPercent)+'% = '+detailMoney(context.budget)]), '.');
+    host.append(summary);
     host.append(el('p', 'The screen requires at least 100 paths, a positive median edge, at least 50% strict wins, zero modeled funding blocks, and a worst-5% average loss within the chosen budget.', 'sub'));
   }
 
@@ -294,7 +389,8 @@
     const returns = [...new Set(cells.map(cell => cell.drift))];
     const volatilities = [...new Set(cells.map(cell => cell.volatility))];
     const matrix = returns.map(drift => [
-      percentage(drift),
+      calculation(percentage(drift), 'Expected annual price change', 'Sensitivity grid tests the input and shifts of ±15 percentage points',
+        ['Annual price change for this row '+percentage(drift)], 'Values are capped to the allowed input range.'),
       ...volatilities.map(volatility => {
         const cell = cells.find(item => item.drift === drift && item.volatility === volatility);
         const row = choose(cell.summary.filter(item => context.isCandidate(item.id)), context.budget);
@@ -302,16 +398,16 @@
         const result = el('div', '', 'mc-grid-cell');
         const name = el('strong');
         name.append(strategyCell(row.id, context));
-        result.append(
-          name,
-          mark(row.medianBenchmarkDifference),
-          el('span', percentage(row.outperformanceRate)+' wins · tail '+money(row.expectedShortfallPnl)),
-          el('span', signal(row, context.budget))
-        );
+        const outcomes = el('span');
+        outcomes.append(metric(row, 'wins'), ' wins · tail ', metric(row, 'tail'));
+        result.append(name, metric(row, 'edge'), outcomes, el('span', signal(row, context.budget)));
         return result;
       })
     ]);
-    table(host, ['Expected return ↓ / path volatility →', ...volatilities.map(percentage)], matrix, 'Expected return and path volatility sensitivity');
+    const volatilityHeaders = volatilities.map(value => calculation(percentage(value), 'Annualised path volatility',
+      'Sensitivity grid tests the input and shifts of ±15 percentage points', ['Path volatility for this column '+percentage(value)],
+      'Values are capped to the allowed input range.'));
+    table(host, ['Expected return ↓ / path volatility →', ...volatilityHeaders], matrix, 'Expected return and path volatility sensitivity');
   }
 
   function renderScenarios(scenarios, context) {
@@ -320,23 +416,31 @@
     host.append(el('h3', 'Dashboard scenario replay'));
     host.append(el('p', 'These named paths use the current dashboard ending price, path seed and curve edits. The figures are terminal P&L in USD. Lower total rank is better. Named scenarios are excluded from generated probabilities.', 'sub'));
     const aggregate = context.ids.map(id => {
-      let ranks = 0;
       let totalPnl = 0;
-      for (const scenario of scenarios) {
+      const pathRanks = scenarios.map(scenario => {
         const {pnl} = scenario.outcomes[id];
-        ranks += 1+Object.values(scenario.outcomes).filter(item => item.pnl-pnl > 0.005).length;
         totalPnl += pnl;
-      }
-      return {id, ranks, totalPnl};
+        return 1+Object.values(scenario.outcomes).filter(item => item.pnl-pnl > 0.005).length;
+      });
+      return {id, pathRanks, ranks:pathRanks.reduce((sum, rank) => sum+rank, 0), totalPnl};
     }).sort((a,b) => a.ranks-b.ranks || b.totalPnl-a.totalPnl);
     const headers = scenarios.map(scenario => {
       const name = el('span', scenario.label);
-      name.append(el('span', displayPrice(scenario.endingPrice), 'mc-scenario-end'));
+      name.append(calculation(displayPrice(scenario.endingPrice), scenario.label+' ending price', 'Terminal monthly close of the named dashboard path',
+        ['Ending close '+detailMoney(scenario.endingPrice)], '', 'mc-scenario-end'));
       return name;
     });
-    table(host, ['Strategy', ...headers, 'Rank total'], aggregate.map(({id,ranks}) =>
-      [strategyCell(id, context, id === context.benchmarkId ? ' (benchmark)' : ''), ...scenarios.map(scenario => mark(scenario.outcomes[id].pnl)), ranks]
-    ), 'Named dashboard scenarios with ending prices');
+    table(host, ['Strategy', ...headers, 'Rank total'], aggregate.map(({id, ranks, pathRanks}) => [
+      strategyCell(id, context, id === context.benchmarkId ? ' (benchmark)' : ''),
+      ...scenarios.map(scenario => {
+        const {pnl, valuation} = scenario.outcomes[id];
+        return figure(pnlMathButton(signed(pnl), valuation, context.capital),
+          pnl >= 0.5 ? 'mc-positive' : pnl < -0.5 ? 'mc-negative' : '');
+      }),
+      calculation(String(ranks), 'Named path rank total', 'Sum of the ranks on each named path',
+        [...scenarios.map((scenario, index) => scenario.label+' · rank '+pathRanks[index]), pathRanks.join(' + ')+' = '+ranks],
+        'Each rank is one plus the number of strategies with a P&L more than US$0.005 higher on the same path.')
+    ]), 'Named dashboard scenarios with ending prices');
   }
 
   function plot(canvas, example, settings) {
@@ -398,10 +502,31 @@
       const example = data.examples.find(path => path.id === Number(select.value));
       if (!example || !chart.isConnected || !chart.clientWidth) return;
       const features = example.features;
-      const touches = features.barriers.map(barrier => displayPrice(barrier.barrier)+' touch '+(barrier.firstTouchDay === null ? '—' : 'day '+barrier.firstTouchDay));
-      caption.textContent = 'Final '+displayPrice(features.terminalPrice)+' · Low '+displayPrice(features.minPrice)+
-        ' · Drawdown '+percentage(features.maxDrawdown)+' · '+features.belowStrikeDays+' closes below '+displayPrice(data.settings.strike)+
-        (touches.length ? ' · '+touches.join(' · ') : '')+'. Dashed lines show the reference strike and KOs for the two plain presets.';
+      const endDay = example.prices.length-1;
+      const lowDay = example.prices.indexOf(features.minPrice);
+      const {drawdownPeakDay, drawdownTroughDay} = features;
+      const peak = example.prices[drawdownPeakDay], trough = example.prices[drawdownTroughDay];
+      caption.replaceChildren('Final ',
+        calculation(displayPrice(features.terminalPrice), 'Final path close', 'Price at the last model trading close',
+          ['Day '+endDay, 'Closing price '+detailMoney(features.terminalPrice)]), ' · Low ',
+        calculation(displayPrice(features.minPrice), 'Lowest path close', 'Minimum close from day 0 to the final trading day',
+          ['First low on day '+lowDay, 'Closing price '+detailMoney(features.minPrice)]), ' · Drawdown ',
+        calculation(percentage(features.maxDrawdown), 'Maximum share-price drawdown', 'Maximum of 1 − (close ÷ preceding running peak)',
+          ['Peak · day '+drawdownPeakDay+' · '+detailMoney(peak),
+            'Trough · day '+drawdownTroughDay+' · '+detailMoney(trough),
+            '(1 − '+detailMoney(trough)+' ÷ '+detailMoney(peak)+') × 100 = '+detailNumber.format(features.maxDrawdown*100)+'%'],
+          'The calculation checks every daily close on this example path.'), ' · ',
+        calculation(count(features.belowStrikeDays), 'Trading closes below strike', 'Count of daily closes strictly below the reference strike',
+          ['Trading days 1–'+endDay, 'Reference strike '+detailMoney(data.settings.strike), count(features.belowStrikeDays)+' qualifying closes']),
+        ' closes below ', calculation(displayPrice(data.settings.strike), 'Reference strike', 'Entry reference × configured 110%-KO accumulator strike percentage',
+          ['Reference strike '+detailMoney(data.settings.strike)]));
+      for (const {barrier, firstTouchDay} of features.barriers) {
+        const didTouch = firstTouchDay !== null;
+        caption.append(' · ', calculation(displayPrice(barrier)+' touch '+(didTouch ? 'day '+firstTouchDay : '—'), 'First reference knock-out touch',
+          'Earliest trading day with closing price at or above the reference barrier',
+          ['Barrier '+detailMoney(barrier), didTouch ? 'Day '+firstTouchDay+' closed at '+detailMoney(example.prices[firstTouchDay]) : 'No qualifying close on this path.']));
+      }
+      caption.append('. Dashed lines show the reference strike and KOs for the two plain presets.');
       chart.setAttribute('aria-label', 'NVDA daily closes in simulated path '+example.id+'. '+caption.textContent);
       plot(chart, example, data.settings);
     }
@@ -450,9 +575,10 @@
         name:id => identity(id).name, code:id => identity(id).code,
         label:id => strategyLabel(identity(id)),
         isCandidate:id => id !== input.benchmarkId && candidates.has(id),
-        budget:Number.isFinite(lossLimit) ? lossLimit*input.parameters.capital/100 : null
+        budget:Number.isFinite(lossLimit) ? lossLimit*input.parameters.capital/100 : null,
+        budgetPercent:lossLimit
       };
-      const job = new Worker('nvda-monte-carlo-worker.js?v=20261208');
+      const job = new Worker('nvda-monte-carlo-worker.js?v=20261208-entry-math');
       worker = job;
       submittedSignature = signatureOfSettings();
       progress.max = 1;

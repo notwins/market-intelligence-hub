@@ -27,7 +27,7 @@ function nvdaSnQuoteData(editions){
  return {asOf:quote.asOf,rows,guarantees:[...guarantees].sort((a,b)=>a-b)};
 }
 
-function mountNvdaSnPricing({onSelect}={}){
+function mountNvdaSnPricing({onSelect,getSpot}={}){
  const host=document.getElementById('nvda-sn-pricing');
  if(!host)return;
  const data=nvdaSnQuoteData(window.AccumulatorQuotes);
@@ -89,6 +89,13 @@ function mountNvdaSnPricing({onSelect}={}){
  const body=table.createTBody();
  const tenors=[...new Set(data.rows.map(row=>row.tenor))].sort((a,b)=>a-b);
  const buttons=new Map();
+ const source='Indicative issuer quote dated '+date.format(new Date(data.asOf+'T12:00:00Z'))+' SGT.';
+ function quoteLevel(label,percent){
+  const spot=getSpot?.();
+  return Number.isFinite(spot)?[source,
+   'Dashboard entry spot '+figureMathMoney(spot)+' × '+percentage.format(percent)+'% = '+figureMathMoney(spot*percent/100)+' '+label+'.']:
+   [source,percentage.format(percent)+'% of the initial fixing.'];
+ }
  function showTenor(tenor){
   for(const [value,button] of buttons)button.setAttribute('aria-pressed',String(value===tenor));
   body.replaceChildren();
@@ -98,8 +105,17 @@ function mountNvdaSnPricing({onSelect}={}){
    const term=make('th',row.tenor+'M');
    term.scope='row';
    item.append(term);
-   item.insertCell().textContent=row.tradingDays??'—';
-   item.insertCell().textContent=percentage.format(row.ko)+'%';
+   const daysCell=item.insertCell();
+   if(row.tradingDays===null)daysCell.textContent='—';
+   else daysCell.innerHTML=mathButton(String(row.tradingDays),'Quoted trading days','Trading-day count supplied in the issuer quote.',
+    [source,row.tenor+'-month tenor. Quoted trading days '+row.tradingDays+'.']);
+   const koCell=item.insertCell();
+   const ko=make('button',percentage.format(row.ko)+'%','figure-math-trigger');
+   ko.type='button';
+   ko.setAttribute('aria-haspopup','dialog');
+   ko.addEventListener('click',()=>showFigureMath('Quoted knock-out','Dollar knock-out = initial fixing × quoted knock-out percentage.',
+    quoteLevel('knock-out',row.ko),'The accumulator may stop at the applicable knock-out observation.',null,ko));
+   koCell.append(ko);
    for(const gm of data.guarantees){
     const cell=item.insertCell();
     const strike=row.strikes.get(gm);
@@ -109,17 +125,17 @@ function mountNvdaSnPricing({onSelect}={}){
      continue;
     }
     const label=percentage.format(strike)+'%';
-    if(typeof onSelect!=='function'){
-     cell.textContent=label;
-     continue;
-    }
     const select=make('button',label,'nvda-sn-strike');
     select.type='button';
-    select.setAttribute('aria-label','Use '+row.tenor+'M SN, '+percentage.format(row.ko)+'% knock-out, '+gm+
+    select.setAttribute('aria-haspopup','dialog');
+    select.setAttribute('aria-label','View '+row.tenor+'M SN, '+percentage.format(row.ko)+'% knock-out, '+gm+
      'M guarantee and '+label+' strike');
-    select.addEventListener('click',()=>onSelect({
+    const action=onSelect?{label:'Use quoted terms',run:()=>onSelect({
      asOf:data.asOf,strike,ko:row.ko,gm,tenor:row.tenor,tradingDays:row.tradingDays
-    }));
+    })}:null;
+    select.addEventListener('click',()=>showFigureMath('Quoted accumulator strike','Dollar strike = initial fixing × quoted strike percentage.',
+     [...quoteLevel('strike',strike),row.tenor+'-month tenor, '+gm+' guaranteed months and '+percentage.format(row.ko)+'% knock-out.'],
+     'The percentage comes from the indicative quote.',action,select));
     cell.append(select);
    }
   }
