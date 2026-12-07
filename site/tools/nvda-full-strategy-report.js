@@ -149,17 +149,11 @@ function fullCover(doc,report){
   });
   fullSummaryLink(doc,11,y,275,h,endpoint.summaryPage);
  });
- const shortcuts=[['Overall ranking',2],['Code key',3],...[
-  ['paths','Path map'],['benchmarks','Benchmarks'],['replay','KO replay'],
-  ['funding','Drawdown'],['stress','Sensitivity']
- ].map(([key,label])=>[label,report.analysisPages.find(page=>page.key===key).page])];
- const shortcutWidth=(275-3*(shortcuts.length-1))/shortcuts.length;
- shortcuts.forEach(([label,page],index)=>{
-  const x=11+index*(shortcutWidth+3);
-  fullRect(doc,x,142,shortcutWidth,8,C.navy,1.2);
-  pdfText(doc,label+' / '+String(page).padStart(2,'0'),x+3,147.2,{size:8.1,bold:true,color:C.white,width:shortcutWidth-6});
-  fullSummaryLink(doc,x,142,shortcutWidth,8,page);
- });
+ for(const [x,label,page] of [[11,'Overall ranking / 02',2],[72,'Strategy code key / 03',3]]){
+  fullRect(doc,x,142,56,8,C.navy,1.2);
+  pdfText(doc,label,x+3,147.2,{size:8.3,bold:true,color:C.white,width:50});
+  fullSummaryLink(doc,x,142,56,8,page);
+ }
  pdfText(doc,'Simulation and ranking',11,159,{size:10.8,bold:true,color:C.navy});
  const notes=[
   'Primary paths receive equal weight for comparison. The rally control is separate. The paths carry no probability weights.',
@@ -557,18 +551,19 @@ function fullRankedSummary(codes, paths) {
  }).sort((a,b) => b.avg-a.avg || a.order-b.order);
 }
 
-async function fullBuildReport(p, months, edits, date, progress, decSheet=null) {
- const codes = fullReportCodes(p), endpoints = [], analysisPages=fullAnalysisPlan(codes);
+async function fullBuildReport(p, months, edits, date, progress) {
+ const codes = fullReportCodes(p), endpoints = [];
+ const overviewPages = 3;
  const pagesPerEndpoint = 2 + pathKeys.length;
  for (const [i,price] of fullReportFinishes.entries()) {
   progress("Simulating ending price " + pdfPrice(price) + " (" + (i+1) + " of " + fullReportFinishes.length + ").");
   await new Promise(resolve => setTimeout(resolve,0));
-  const summaryPage = 4+analysisPages.length+i*pagesPerEndpoint;
+  const summaryPage = overviewPages+1+i*pagesPerEndpoint;
   const paths = pathKeys.map((key,j) => {
    const prices = scenarioPath(p,price,months,key,edits[key]);
    const runs = codes.map(record => {
-    const {snapshot,snapshots,audit} = run(record.spec,prices,p,true,false,{audit:true});
-    return {...record,snapshot,snapshots,audit,rank:1};
+    const {snapshot,snapshots} = run(record.spec,prices,p,true);
+    return {...record,snapshot,snapshots,rank:1};
    }).sort((a,b) => b.snapshot.nav-a.snapshot.nav || a.order-b.order);
    let rank = 1;
    runs.forEach((row,k) => {
@@ -580,10 +575,8 @@ async function fullBuildReport(p, months, edits, date, progress, decSheet=null) 
   endpoints.push({price,control:price===250,summaryPage,paths,ranked:fullRankedSummary(codes,paths)});
  }
  const primary = endpoints.filter(endpoint => !endpoint.control).flatMap(endpoint => endpoint.paths);
- const report={...date,p,months,codes,overall:fullRankedSummary(codes,primary),endpoints,analysisPages,
-  totalPages:3+analysisPages.length+endpoints.length*pagesPerEndpoint};
- report.analysis=await fullAnalyzeReport(report,progress,await decSheet);
- return report;
+ return {...date,p,months,codes,overall:fullRankedSummary(codes,primary),endpoints,
+  totalPages:overviewPages+endpoints.length*pagesPerEndpoint};
 }
 
 function fullOutline(doc, report) {
@@ -591,11 +584,6 @@ function fullOutline(doc, report) {
  doc.outline.add(null,"Report overview",{pageNumber:1});
  doc.outline.add(null,"Overall ranking",{pageNumber:2});
  doc.outline.add(null,"Strategy code key",{pageNumber:3});
- const sections=new Map();
- for(const page of report.analysisPages){
-  if(page.part===1)sections.set(page.key,doc.outline.add(null,page.title,{pageNumber:page.page}));
-  else doc.outline.add(sections.get(page.key),'Part '+page.part,{pageNumber:page.page});
- }
  for(const endpoint of report.endpoints){
   const title=pdfPrice(endpoint.price)+" finish"+(endpoint.control?" - rally control":"");
   const entry=doc.outline.add(null,title,{pageNumber:endpoint.summaryPage});
@@ -620,16 +608,12 @@ async function fullDownloadReport() {
  button.disabled = true;
  button.textContent = "Generating full PDF…";
  try {
-  const report = await fullBuildReport(parameters,months,edits,date,message => {status.textContent=message;},reportDecuSheet());
+  const report = await fullBuildReport(parameters,months,edits,date,message => {status.textContent=message;});
   const doc = new window.jspdf.jsPDF({format:"a4",orientation:"landscape",unit:"mm",compress:true,putOnlyUsedFonts:true});
   doc.setProperties({title:"NVDA Full Strategy Report - "+date.dateLabel,subject:"Simulated strategy comparisons",creator:"Market Intel NVDA Options"});
   fullCover(doc,report);
   doc.addPage(); fullOverall(doc,report);
   doc.addPage(); fullCodeKey(doc,report);
-  for(const page of report.analysisPages){
-   doc.addPage();
-   fullDrawAnalysisPage(doc,report,page);
-  }
   for (const endpoint of report.endpoints) {
    status.textContent="Composing PDF pages for "+pdfPrice(endpoint.price)+".";
    await new Promise(resolve => setTimeout(resolve,0));

@@ -308,7 +308,7 @@ function eventValuation(event,p){
  const equity=shares*s,mark=openPositionMark(ticket,options,s,d,p,overlay);
  return {equity,averageCost:shares?basis/shares:null,pnl:free+reserve+equity+mark-p.capital};
 }
-function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
+function run(spec,path,p,includeMonthly=false,compact=false){
  const end=path.length-1;
  const C=p.capital, S0=p.spot,kind=spec.type, n=spec.n;
  const terms=strategyTerms(spec,p),entryQuote=terms.optionQuote,paired=kind==='pair';
@@ -333,27 +333,7 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
  const freeDaily=Math.expm1(Math.log1p(p.cashRate/100)/Y);
  const reservedDaily=kind==='put'?Math.expm1(Math.log1p(p.collRate/100)/Y):0;
  const events=[],snapshots=[],legs=[];
- const audit=reportOptions?.audit?{
-  inventory:{shares:0,cash:C,price:S0},turnover:0,optionUnits:0,trades:[],
-  minFree:{value:C,day:0},maxReserved:{value:0,day:0},maxDelivery:{value:0,day:0},
-  drawdown:{value:0,rate:0,peakDay:0,day:0}
- }:null;
- let peakNav=C,peakDay=0,structuralReady=0;
- const reentryDelay=reportOptions?.reentryDelay??0;
- function compareFunding(d){
-  if(free<audit.minFree.value-EPS)audit.minFree={value:free,day:d};
-  if(reserve>audit.maxReserved.value+EPS)audit.maxReserved={value:reserve,day:d};
-  const delivery=(decTicket?decTicket.q*decTicket.term-decTicket.paid:0)+
-   (kind==='call'?oc.reduce((q,o)=>q+o.q,0):0);
-  if(delivery>audit.maxDelivery.value+EPS)audit.maxDelivery={value:delivery,day:d};
- }
- function compareNav(d,nav){
-  if(nav>peakNav){peakNav=nav;peakDay=d;}
-  const loss=peakNav-nav;
-  if(loss>audit.drawdown.value+EPS)audit.drawdown={value:loss,rate:loss/peakNav,peakDay,day:d};
- }
  function say(d,x,product=kind){
-  if(audit)compareFunding(d);
   if(compact)return;
   const shareChange=shares-(events.at(-1)?.shares??0);
   const primary=kind==='dec'?decTicket:ticket;
@@ -362,11 +342,10 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
  }
  const amt=compact?()=>'' :x=>'$'+x.toLocaleString('en-US',{maximumFractionDigits:0});
  const units=compact?()=>'' :x=>x.toLocaleString('en-US',{maximumFractionDigits:3});
- function buy(q,k){shares+=q;basis+=q*k;purchased+=q;if(audit)audit.turnover+=q*k;}
+ function buy(q,k){shares+=q;basis+=q*k;purchased+=q;}
  function sell(q,k){
   const cost=shares?basis*q/shares:0;real+=q*k-cost;basis-=cost;shares-=q;free+=q*k;
   delivered+=q;stockProceeds+=q*k;
-  if(audit)audit.turnover+=q*k;
   if(Math.abs(shares)<1e-8){shares=0;basis=0;}
  }
  function belowMinimum(d,product,notional,minimum){
@@ -383,7 +362,6 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   return true;
  }
  function startAcc(d,budget,again,maxShares=Infinity){
-  if(d<structuralReady)return false;
   const ref=d===0&&!again?S0:path[d];
   const {tenor:term,gm}=terms,k=ref*(again?terms.rollStrike:terms.strike)/100;
   if(k<=0)return false;
@@ -394,13 +372,11 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   ticket={acc:true,q,term,k,gm,bar:ref*terms.ko/100,start:d,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional:locked,peak:path[d],markIV:again?rollIV:p.markIV};
   if(paired)pairState.accOpened++;
   else if(again)rolls++;
-  if(audit)audit.trades.push({day:d,side:'ACCU',action:again?'Roll':'Open',quantity:q*term,strike:k,guaranteed:gm*q});
   const openingSpot=amt(ref)+(again&&accRollCeiling!==null&&Math.round(path[d])===accRollCeiling?' (unrounded close below '+amt(accRollCeiling)+')':'');
   say(d,(again?'Roll':'Open')+' '+amt(budget)+' budget at '+openingSpot+'. Buy '+units(q)+' shares/month at '+amt(k)+'; KO '+amt(ticket.bar)+'. Guaranteed months: '+gm+'. Funded '+amt(locked)+(again?' · '+rollIV+'% mark IV':'')+'.','acc');
   return true;
  }
  function startDec(d,maxShares=shares){
-  if(d<structuralReady)return false;
   const {tenor:term,gm,strike,ko}=decTerms,s=d===0?S0:path[d],q=Math.max(0,Math.floor(Math.min(shares,maxShares)/term));
   const k=s*strike/100,notional=q*term*k;
   if(belowMinimum(d,'dec',notional,decTerms.minimum)||q<=0||k<=0)return false;
@@ -409,7 +385,6 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   decOpened++;
   if(paired)pairState.peak=path[d];
   decTicket={acc:false,q,term,gm:Math.min(gm,term),k,bar:s*ko/100,start:d,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional,markIV:again?rollIV:p.markIV};
-  if(audit)audit.trades.push({day:d,side:'DECU',action:again?'Reopen':'Open',quantity:q*term,strike:k,guaranteed:decTicket.gm*q});
   const context=compact?'':spec.decOverlay?'Open decumulator overlay. Holdings '+amt(shares*s)+'. ':again?'Reopen decumulator. ':'';
   say(d,context+'Cover '+units(q*term)+' shares for '+term+' months, '+units(q)+' shares/month at '+amt(k)+'; KO '+amt(decTicket.bar)+'. Guaranteed months: '+gm+'. Trade amount '+amt(notional)+(again?' · '+rollIV+'% mark IV':'')+'.','dec');
   return true;
@@ -420,8 +395,6 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   if(!hit&&(age===0||!dueSettlement(t,age)))return false;
   const total=entitled(t,age,hit),q=total-t.paid;
   sell(q,t.k);t.paid=total;
-  if(audit)audit.trades.push({day:d,side:'DECU',action:hit?'KO':'Settle',quantity:q,strike:t.k,guaranteed:t.gm*t.q,cash:q*t.k});
-  if(hit)structuralReady=d+reentryDelay;
   const closed=hit||age===t.term*D;
   if(closed){decTicket=null;pairState.lastDecEnd=d;}
   if(hit){
@@ -443,9 +416,6 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
    t.paid=total;
    const closed=hit||age===t.term*D;
    if(closed){ticket=null;pairState.lastAccEnd=d;}
-   if(hit)structuralReady=d+reentryDelay;
-   if(audit)audit.trades.push({day:d,side:'ACCU',action:hit?'KO':'Settle',quantity:q,strike:t.k,
-    guaranteed:t.gm*t.q,cash:-q*t.k,released:closed?Math.max(0,reserve):0});
    if(hit&&paired)pairState.accKO=d;
    if(hit&&firstKO===null)firstKO=d;
    const detail=hit?' Daily accrued '+units(accruedShares(t,age))+', guaranteed '+units(t.gm*t.q)+
@@ -475,7 +445,7 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
    pending.retraceAt=pending.peak*(1-pending.retracePct/100);
   }
   // One rollover attempt per close. The new ticket observes that close too.
-  if(pending&&d<Y&&d>=Math.max(pending.d,structuralReady)&&eligibleAccSpot(path[d])){
+  if(pending&&d<Y&&d>=pending.d&&eligibleAccSpot(path[d])){
    if(startAcc(d,free,true)){pending=null;settleAcc(d);}
    else{
     fundingBlocked=true;
@@ -487,7 +457,6 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
  function seedShares(quantity){
   if(quantity<=0)return;
   shares+=quantity;basis+=quantity*S0;free-=quantity*S0;
-  if(audit){audit.turnover+=quantity*S0;audit.inventory={shares,cash:free,price:S0};}
   say(0,'Start with '+units(quantity)+' shares valued at '+amt(S0)+' each.','stock');
  }
  function openPair(d){
@@ -537,8 +506,7 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   if(q<=0)return;
   const quote=entry?entry.premium:p.bids[key],has=quote!==undefined&&quote!==null&&d===0;
   const iv=d===0?p.iv:rollIV,markIV=d===0?p.markIV:rollIV;
-  const v=(has?quote:option(typ,path[d],k,T/12,iv/100,p.rate/100))*(reportOptions?.premiumFactor??1);
-  if(audit)audit.optionUnits+=q/100;
+  const v=has?quote:option(typ,path[d],k,T/12,iv/100,p.rate/100);
   const leg={typ,k,q,exp:d+T*D,v,opened:d,iv,markIV,sleeve};
   if(entry)leg.entryQuote=entry;
   oc.push(leg);received+=v*q;free+=v*q;
@@ -578,16 +546,14 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   callWait=null;callWrites++;
  }
  function buyCovered(d,reentry){
-  const match=d===0?reportOptions?.openingInventory:null;
-  const s=match?.price??path[d],lot=p.lots==='listed'?100:1;
-  const q=match?.shares??(s>0?Math.floor((free+EPS)/(s*lot))*lot:0);
+  const s=path[d],lot=p.lots==='listed'?100:1;
+  const q=s>0?Math.floor((free+EPS)/(s*lot))*lot:0;
   if(!q){
    if(s>0)fundingBlocked=true;
    say(d,s<=0?'Keep cash. The modeled close must be positive to buy shares.':'Keep cash. Insufficient funds for one '+lot+'-share lot.');
    return false;
   }
   buy(q,s);free-=q*s;
-  if(audit&&d===0)audit.inventory={shares,cash:free,price:s};
   say(d,(reentry?'Rebuy ':'Buy ')+units(q)+' shares at '+amt(s)+'. Share cost reset to '+amt(s)+'.');
   if(reentry)callRebuys++;
   callWrite(d);
@@ -608,9 +574,7 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   }
  }
  if(['stock','dec'].includes(kind)){
-  const q=Math.floor((C*(terms.allocation??100)/100)/S0+EPS);buy(q,S0);free-=q*S0;
-  if(audit)audit.inventory={shares,cash:free,price:S0};
-  say(0,'Buy '+units(q)+' shares at '+amt(S0)+'.');
+  const q=Math.floor((C*(terms.allocation??100)/100)/S0+EPS);buy(q,S0);free-=q*S0;say(0,'Buy '+units(q)+' shares at '+amt(S0)+'.');
  }
  if(kind==='call'&&!buyCovered(0,false))callWait='size';
  if(kind==='put'){
@@ -633,7 +597,6 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   const s=path[d],m=d/D;
   if(kind==='cash'){
    const income=terms.rate===null?C*Math.expm1(Math.log1p(p.cashRate/100)*m/12):C*(terms.rate/100)*m/12;
-   if(audit)compareNav(d,C+income);
    snapshots.push({nav:C+income,pnl:income,free:C+income,shares:0,equity:0,reserve:0,mark:0,
     core:C+income,real:0,unreal:0,interest:income,premium:0,realOpt:0,open:0,nextOption:null,committedShares:0,
     rolls:0,assigned:0,purchased:0,delivered:0,stockProceeds:0,firstKO:null,pending:null,active:null,
@@ -643,7 +606,6 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   const overlay=spec.decOverlay||paired?decTicket:null;
   const mark=openPositionMark(primary,oc,s,d,p,overlay);
   const core=free+reserve+shares*s,nav=core+mark;
-  if(audit)compareNav(d,nav);
   const nextOption=oc.reduce((next,o)=>next===null||o.exp<next.exp?o:next,null);
   snapshots.push({nav,pnl:nav-C,free,shares,equity:shares*s,reserve,mark,core,real,unreal:shares*s-basis,
    interest,premium:received,realOpt:usedPremium,open:oc.length,nextOption:nextOption?{...nextOption}:null,decWait,
@@ -658,9 +620,8 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
  if(kind==='cash'){
   if(includeMonthly)for(let d=0;d<end;d+=D)record(d);
   record(end);
-  return {snapshot:snapshots.at(-1),snapshots,events,legs,pending,audit};
+  return {snapshot:snapshots.at(-1),snapshots,events,legs,pending};
  }
- if(audit)compareFunding(0);
  if(includeMonthly&&end>0)record(0);
  for(let d=1;d<=end;d++){
   const inc=Math.max(0,free)*freeDaily+reserve*reservedDaily;free+=inc;interest+=inc;
@@ -691,15 +652,8 @@ function run(spec,path,p,includeMonthly=false,compact=false,reportOptions=null){
   for(const old of unassignedPuts)renewPut(d,old);
   if(Math.abs(reserve)<EPS)reserve=0;
   if(kind==='call'&&!spec.plain&&d%D===0&&d<Y&&!oc.length)observeCovered(d,assignedToday);
-  if(audit){
-   compareFunding(d);
-   if(d<end&&d%D!==0&&events.at(-1)?.d===d){
-    const primary=kind==='dec'?decTicket:ticket,overlay=spec.decOverlay||paired?decTicket:null;
-    compareNav(d,free+reserve+shares*path[d]+openPositionMark(primary,oc,path[d],d,p,overlay));
-   }
-  }
   if(includeMonthly&&d%D===0&&d<end)record(d);
  }
  record(end);
- return {snapshot:snapshots.at(-1),snapshots,events,legs,pending,audit};
+ return {snapshot:snapshots.at(-1),snapshots,events,legs,pending};
 }
