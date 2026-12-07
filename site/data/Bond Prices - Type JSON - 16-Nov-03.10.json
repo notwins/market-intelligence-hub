@@ -840,20 +840,20 @@
       "observation_id": "7cba30a159c3003c5aaa5800"
     },
     "NZ13100V": {
-      "date": "2026-12-04",
-      "observed_at": "2026-12-04T07:39:29Z",
+      "date": "2026-12-07",
+      "observed_at": "2026-12-07T01:54:02Z",
       "time_precision": "second",
       "bid": 107.695,
-      "ask": 108.041,
+      "ask": 108.08,
       "yield_pct": 2.141,
-      "ask_yield_pct": 2.088,
+      "ask_yield_pct": 2.081169,
       "yield_basis": "Bid yield to maturity",
       "source": "Bondsupermart",
       "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/NZ13100V",
       "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/NZ13100V",
-      "source_sha256": "54fe04edff948688192773fe48823e71a409a34a09304eeff7df4a279d46d019",
-      "retrieved_at": "2026-12-04T11:31:03Z",
-      "observation_id": "e26d529019dc54a44a36d74a"
+      "source_sha256": "90bb7ef9cc2358d3f26c0dba0938cdb087d999a97386999eebbbc5a6e8c4a9d8",
+      "retrieved_at": "2026-12-07T04:10:30Z",
+      "observation_id": "9b807d5ff8b015e19a2bc83a"
     },
     "NX24100T": {
       "date": "2026-12-04",
@@ -7656,6 +7656,22 @@
         "source_sha256": "54fe04edff948688192773fe48823e71a409a34a09304eeff7df4a279d46d019",
         "retrieved_at": "2026-12-04T11:31:03Z",
         "observation_id": "e26d529019dc54a44a36d74a"
+      },
+      {
+        "date": "2026-12-07",
+        "observed_at": "2026-12-07T01:54:02Z",
+        "time_precision": "second",
+        "bid": 107.695,
+        "ask": 108.08,
+        "yield_pct": 2.141,
+        "ask_yield_pct": 2.081169,
+        "yield_basis": "Bid yield to maturity",
+        "source": "Bondsupermart",
+        "source_url": "https://www.bondsupermart.com/bsm/bond-factsheet/NZ13100V",
+        "data_url": "https://www.bondsupermart.com/main/ws/v4/bond-info/bond-factsheet/NZ13100V",
+        "source_sha256": "90bb7ef9cc2358d3f26c0dba0938cdb087d999a97386999eebbbc5a6e8c4a9d8",
+        "retrieved_at": "2026-12-07T04:10:30Z",
+        "observation_id": "9b807d5ff8b015e19a2bc83a"
       }
     ],
     "NX24100T": [
@@ -7887,176 +7903,176 @@
   },
   "checks": {
     "US91282CJJ18": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US91282CJZ59": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US91282CMM00": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810FT08": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810PT97": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810PU60": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810PX00": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810QC53": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810QE10": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810QN19": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810QQ40": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TC27": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "unavailable",
       "message": "Exact coupon/maturity match unavailable; no substitute bond used"
     },
     "US912810QW18": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TM09": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TW80": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TZ12": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RJ97": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RK60": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810UL07": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RM27": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RP57": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810RQ31": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810UV88": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SA79": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SD19": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SF66": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SL35": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810SZ21": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "US912810TL26": {
-      "checked_at": "2026-12-05T04:13:03Z",
+      "checked_at": "2026-12-07T04:10:30Z",
+      "status": "ok",
+      "result": "Source unchanged; actual quote date retained"
+    },
+    "US87973RAW07": {
+      "checked_at": "2026-12-07T04:10:30Z",
+      "status": "ok",
+      "result": "Source unchanged; actual quote date retained"
+    },
+    "AU000XCLWAP3": {
+      "checked_at": "2026-12-07T04:10:30Z",
+      "status": "ok",
+      "result": "Source unchanged; actual quote date retained"
+    },
+    "NC22300W": {
+      "checked_at": "2026-12-07T04:10:30Z",
+      "status": "ok",
+      "result": "Source unchanged; actual quote date retained"
+    },
+    "NZ13100V": {
+      "checked_at": "2026-12-07T04:10:30Z",
       "status": "ok",
       "result": "New source observation"
     },
-    "US87973RAW07": {
-      "checked_at": "2026-12-05T04:13:03Z",
-      "status": "unavailable",
-      "message": "Expecting value: line 1 column 1 (char 0)"
-    },
-    "AU000XCLWAP3": {
-      "checked_at": "2026-12-05T04:13:03Z",
-      "status": "unavailable",
-      "message": "Expecting value: line 1 column 1 (char 0)"
-    },
-    "NC22300W": {
-      "checked_at": "2026-12-05T04:13:03Z",
-      "status": "unavailable",
-      "message": "Expecting value: line 1 column 1 (char 0)"
-    },
-    "NZ13100V": {
-      "checked_at": "2026-12-05T04:13:03Z",
-      "status": "unavailable",
-      "message": "Expecting value: line 1 column 1 (char 0)"
-    },
     "NX24100T": {
-      "checked_at": "2026-12-05T04:13:03Z",
-      "status": "unavailable",
-      "message": "Expecting value: line 1 column 1 (char 0)"
+      "checked_at": "2026-12-07T04:10:30Z",
+      "status": "ok",
+      "result": "Source unchanged; actual quote date retained"
     }
   },
-  "checked_at": "2026-12-05T04:13:03Z",
+  "checked_at": "2026-12-07T04:10:30Z",
   "status": "partial"
 }
