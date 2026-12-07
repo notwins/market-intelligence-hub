@@ -207,6 +207,19 @@ const parameterHelp = {
    ['Early KO with a 3-month guarantee','If 300 shares are due in total and none have previously settled, the ticket spends US$40,500 and releases US$121,500.']
   ]
  },
+ accPreset:{
+  effect:'Chooses one of the two rolling accumulator rows as the source for the paired ACCU ticket.',
+  math:'The selected row supplies strike, KO, guaranteed months, tenor and ticket minimum.',
+  when:'The paired strategy determines when the ticket opens and how it transitions to the DECU.',
+  examples:[['120% KO preset','90% strike, 120% KO and 3 of 12 months guaranteed at default settings.'],
+   ['110% KO preset','90% strike, 110% KO and 2 of 12 months guaranteed at default settings.']]
+ },
+ decPreset:{
+  effect:'Chooses the standalone decumulator row that supplies the covered DECU ticket terms.',
+  math:'The selected row supplies strike, downside KO, guaranteed months, tenor and ticket minimum.',
+  when:'Matched fixing strategies use the 12-month DECU to match the default 12-month ACCU. The covered share requirement applies at opening.',
+  examples:[['110% / 90% · 1/9','110% sale strike, 90% downside KO and one of nine months guaranteed.']]
+ },
  'row:pair':{
   effect:'Runs accumulator and covered decumulator legs in the same cash-and-share portfolio.',
   math:'Reserve the maximum accumulator purchase cash and cover every decumulator delivery with settled shares. Each ticket has independent KO and settlement rules.',

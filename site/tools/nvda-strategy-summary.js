@@ -14,7 +14,7 @@ const summaryOptionStrike = row => row.terms.optionQuote?
 const summaryOptionSource = row => row.terms.optionQuote?optionQuoteLabel(row.terms.optionQuote):'Theoretical premium';
 const summaryPutEntry = row => row.terms.optionQuote?
  'One at '+row.terms.optionQuote.months+'M':row.terms.sleeves+' monthly expiries';
-const summaryVariant = row => ({
+const summaryVariant = row => row.spec.type==='pair'?row.terms.mode:({
  plain:'Plain',monthly:'Monthly rebuy',fast:'Fast rebuy',roll:'Rolling',overlay:'Decumulator overlay',retrace:'Retracement'
  })[row.terms.mode];
 
@@ -25,24 +25,39 @@ function summaryCallRebuy({terms:t}){
 function summaryPutRoll({terms:t}){
  return t.mode==='plain'?'None':summaryMonths(t.rollTenor)+' at '+summaryPercent(t.rollStrike)+' of spot. Spot below '+summaryPrice(t.ceiling)+'.';
 }
-function summaryAccumulatorRoll({terms:t},p){
- if(t.mode==='plain')return 'One ticket';
- if(!p.rollEnabled)return 'Rollover off';
- const cap=t.useCeiling==='on'||t.mode==='retrace'?' when spot is below '+summaryPrice(t.ceiling):'';
- const retrace=t.mode==='retrace'?' and '+summaryPercent(t.retracePct)+' below the peak':'';
- const wait=p.lag>0?'. Wait '+p.lag+' trading day'+(p.lag===1?'':'s'):t.mode==='retrace'?'. Check later closes':'';
- return 'After KO, strike at '+summaryPercent(t.rollStrike)+' of spot'+cap+retrace+wait+'.';
+function summaryAccumulatorRoll(row,p){
+ return [].concat(summaryAccumulatorRollLines(row,p)).join(' · ');
 }
 function summaryDecReopen({terms:t},p){
  return t.reopen==='on'?'Later daily close above '+summaryPrice(t.reopenAbove??p.spot):'Off';
 }
 function summaryOverlay(row,rows){
+ return [].concat(summaryDecLines(row,rows)).join(' · ');
+}
+function summaryAccumulatorRollLines(row,p){
  const {terms:t}=row;
+ if(t.mode==='plain')return 'One ticket';
+ if(!p.rollEnabled)return 'Rollover off';
+ const gate=t.useCeiling==='on'||t.mode==='retrace'?' · Spot < '+summaryPrice(t.ceiling):'';
+ const timing=t.mode==='retrace'?summaryPercent(t.retracePct)+' below peak · Later close':
+  p.lag===0?'Same close eligible':'Wait '+p.lag+' trading day'+(p.lag===1?'':'s');
+ const extra=t.mode==='retrace'&&p.lag>1?' · Wait '+p.lag+' trading days':'';
+ return ['After KO · '+summaryPercent(t.rollStrike)+' strike'+gate,timing+extra];
+}
+function summaryDecTerms(t){
+ return summaryPercent(t.strike)+' strike · '+summaryPercent(t.ko)+' KO · '+t.gm+'/'+t.tenor+'M GM';
+}
+function summaryDecLines(row,rows){
+ const {terms:t}=row;
+ if(row.spec.type==='pair'){
+  return [summaryDecTerms({strike:t.decStrike,ko:t.decKO,gm:t.decGM,tenor:t.decTenor}),
+   'Ticket ≥ '+summaryPrice(t.decMinimum)];
+ }
  if(t.mode!=='overlay')return summaryDash;
- const overlay=rows.find(item=>item.spec.id===t.overlayPreset)?.terms;
- const deal=overlay?summaryPercent(overlay.strike)+' strike / '+summaryPercent(overlay.ko)+' KO, '+overlay.gm+'/'+overlay.tenor+'M. ':'';
- return deal+'Spot above '+summaryPrice(t.overlayAbove)+'. Holdings ≥ '+summaryPrice(t.overlayMinimum)+
-  (overlay?' · Decu ticket ≥ '+summaryPrice(overlay.minimum):'')+'.';
+ const leg=rows.find(item=>item.spec.id===t.overlayPreset)?.terms;
+ if(!leg)return summaryDash;
+ return [summaryDecTerms(leg),'Spot > '+summaryPrice(t.overlayAbove),
+  'Holdings ≥ '+summaryPrice(t.overlayMinimum)+' · Ticket ≥ '+summaryPrice(leg.minimum)];
 }
 function summarySettlement(p){
  const scheduled=p.settlement==='1'?'Monthly settlement':'Settlement every '+p.settlement+' months';
@@ -63,19 +78,20 @@ const summaryTables = [
   ['Entry pricing',summaryOptionSource]]],
  ['put','Short puts',[['Entry strike',summaryOptionStrike],['Expiry schedule',summaryPutEntry],
   ['Roll after unassigned expiry',summaryPutRoll],['After assignment',()=> 'Hold the shares'],['Entry pricing',summaryOptionSource]]],
- ['acc','Accumulators',[['Trading rule',summaryVariant],summaryTerm('Entry strike','strike',summaryPercent),
-  summaryTerm('KO','ko',summaryPercent),['Guarantee / tenor',summaryGuarantee],summaryTerm('Ticket minimum','minimum',summaryPrice),
-  ['Rollover',summaryAccumulatorRoll],['Decumulator overlay',(row,p,rows)=>summaryOverlay(row,rows)],
-  ['SN pricing date',row=>row.terms.snQuote?.asOf??summaryDash]]],
- ['pair','ACCU + DECU',[
-  ['ACCU terms',row=>pairedSummaryTerms(row.terms,true)],['DECU terms',row=>pairedSummaryTerms(row.terms,false)],
-  ['Entry and exit rules',row=>pairedRule(row.spec,row.terms)]]],
- ['dec','Decumulators',[summaryTerm('Sale strike','strike',summaryPercent),summaryTerm('KO','ko',summaryPercent),
-  ['Guarantee / tenor',summaryGuarantee],summaryTerm('Ticket minimum','minimum',summaryPrice),['Reopen after KO',summaryDecReopen]]]
+ ['acc','Accumulators',[['Trading rule',summaryVariant,'compact'],
+  [...summaryTerm('Entry strike','strike',summaryPercent),'compact'],
+  [...summaryTerm('KO','ko',summaryPercent),'compact'],['Guarantee / tenor',summaryGuarantee,'compact'],
+  [...summaryTerm('Ticket minimum','minimum',summaryPrice),'compact'],
+  ['Rollover / sequence',(row,p)=>row.spec.type==='pair'?pairedRuleLines(row.spec,row.terms):summaryAccumulatorRollLines(row,p),'rule'],
+  ['DECU / overlay',(row,p,rows)=>summaryDecLines(row,rows),'rule'],
+  ['SN pricing date',row=>row.terms.snQuote?.asOf??summaryDash,'compact']]],
+ ['dec','Decumulators',[[...summaryTerm('Sale strike','strike',summaryPercent),'compact'],
+  [...summaryTerm('KO','ko',summaryPercent),'compact'],['Guarantee / tenor',summaryGuarantee,'compact'],
+  [...summaryTerm('Ticket minimum','minimum',summaryPrice),'compact'],['Reopen after KO',summaryDecReopen,'compact']]]
 ];
 
 function pairedSummaryTerms(t,acc){
- const term=acc||t.pairRatio?t.tenor:t.decTenor;
+ const term=acc?t.tenor:t.decTenor;
  return summaryPercent(acc?t.strike:t.decStrike)+' strike · '+summaryPercent(acc?t.ko:t.decKO)+' KO · '+
   (acc?t.gm:t.decGM)+'/'+summaryMonths(term)+' guaranteed · '+summaryPrice(acc?t.minimum:t.decMinimum)+' minimum';
 }
@@ -141,16 +157,16 @@ function summaryCards(rows,p){
   ...koTerms(group).map(term=>summaryFact('',term)),
   ...summaryUnique(group.map(row=>summaryAccumulatorRoll(row,p))).map(rule=>summaryFact('Rollover',rule))
  ]);
- add('dec','Decumulators',all,group=>[
-  ...summaryUnique(group.map(row=>summaryPercent(row.terms.strike)+' strike · '+summaryPercent(row.terms.ko)+' KO · '+row.terms.gm+'/'+row.terms.tenor+'M guaranteed')).map(rule=>summaryFact('',rule)),
-  summaryFact('Reopen',summaryList(group,row=>summaryDecReopen(row,p)))
- ]);
  for(const row of rows.filter(item=>item.spec.type==='pair')){
-  items.push({type:'pair',title:row.name,custom:[],facts:[
+  items.push({type:'acc',title:row.name,custom:[],facts:[
    summaryFact('',pairedRule(row.spec,row.terms)),summaryFact('ACCU',pairedSummaryTerms(row.terms,true)),
    summaryFact('DECU',pairedSummaryTerms(row.terms,false))
   ]});
  }
+ add('dec','Decumulators',all,group=>[
+  ...summaryUnique(group.map(row=>summaryPercent(row.terms.strike)+' strike · '+summaryPercent(row.terms.ko)+' KO · '+row.terms.gm+'/'+row.terms.tenor+'M guaranteed')).map(rule=>summaryFact('',rule)),
+  summaryFact('Reopen',summaryList(group,row=>summaryDecReopen(row,p)))
+ ]);
  return items;
 }
 
@@ -180,7 +196,10 @@ function buildSummaryCards(rows,p){
  });
 }
 function buildSummaryTables(rows,p){
- return summaryTables.map(([type,title,columns])=>{
+ return summaryTables.map(([type,title,fields])=>{
+  const group=rows.filter(row=>parameterFamily(row.spec.type)===type);
+  const columns=type==='acc'&&!group.some(row=>row.terms.snQuote)?
+   fields.filter(([label])=>label!=='SN pricing date'):fields;
   const section=summaryElement('section','','summary-family '+family[type]);
   const heading=summaryElement('h3',title);
   heading.id='summary-family-'+type;
@@ -189,17 +208,23 @@ function buildSummaryTables(rows,p){
   scroll.tabIndex=0;
   scroll.setAttribute('role','region');
   scroll.setAttribute('aria-label',title+' strategy table');
-  const table=summaryElement('table','','summary-table');
+  const table=summaryElement('table','','summary-table summary-table-'+type);
   const head=table.createTHead().insertRow(),body=table.createTBody();
-  for(const label of ['Strategy name',...columns.map(([label])=>label)]){
-   const cell=summaryElement('th',label);cell.scope='col';head.append(cell);
+  for(const [label,,style] of [['Strategy name'],...columns]){
+   const cell=summaryElement('th',label,style?'summary-cell-'+style:'');cell.scope='col';head.append(cell);
   }
-  for(const item of rows.filter(row=>row.spec.type===type)){
+  for(const item of group){
    const row=body.insertRow();
+   row.dataset.strategy=item.spec.id;
    const name=summaryElement('th',item.name);name.scope='row';
    if(item.spec.custom)name.append(summaryElement('small','Custom'));
    row.append(name);
-   for(const [,read] of columns)row.insertCell().textContent=read(item,p,rows);
+   for(const [,read,style] of columns){
+    const cell=row.insertCell(),value=read(item,p,rows);
+    if(style)cell.className='summary-cell-'+style;
+    if(Array.isArray(value))cell.append(...value.map(line=>summaryElement('span',line,'summary-rule-line')));
+    else cell.textContent=value;
+   }
   }
   scroll.append(table);
   section.append(heading,scroll);

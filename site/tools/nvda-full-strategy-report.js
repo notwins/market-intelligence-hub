@@ -208,8 +208,9 @@ function fullCodeKey(doc,report){
   if(family.accent)fullRect(doc,11,y,.9,h,family.accent);
   fullSummaryBadge(doc,row,14,y+.26,10,h-.52);
   pdfText(doc,fullLabel(row),27,base,{size:font,bold:true,color:family.accent??pdfTheme.ink,width:86});
-  const gap=report.endpoints[0]?.paths[0]?.runs.find(record=>record.id===row.id)?.snapshot.pairShortfall;
-  const rule=gap==null?fullRuleDescription(row,p):'Held cash. Opening pair exceeds available capital by '+pdfPrice(gap)+'.';
+  const snapshot=report.endpoints[0]?.paths[0]?.runs.find(record=>record.id===row.id)?.snapshot;
+  const rule=snapshot?.pairTenorMismatch?'Held cash. The matched pair needs equal preset tenors.':snapshot?.pairShortfall!=null?
+   'Held cash. Opening pair exceeds available capital by '+pdfPrice(snapshot.pairShortfall)+'.':fullRuleDescription(row,p);
   pdfText(doc,rule,116,base,{size:font,width:168});
  });
  fullSummarySwatches(doc,188.6);
@@ -442,7 +443,7 @@ function fullPathPage(doc,report,endpoint,path,ordinal){
    size:textSize,color,bold:true,align:'center',width:rankWidth-2
   });
   pdfText(doc,record.code,codeX+1.5,textY,{size:textSize,color,bold:true,width:codeWidth-2.7});
-  const name=record.name+(record.snapshot.pairShortfall!=null?' (held cash)':'');
+  const name=record.name+(record.snapshot.pairShortfall!=null||record.snapshot.pairTenorMismatch?' (held cash)':'');
   pdfText(doc,pdfStrategy(name),nameX+1.3,textY,{size:textSize,color,bold:first,width:nameWidth-2.7});
   for(let m=0;m<=months;m++){
    const value=record.snapshots[m].pnl;

@@ -50,7 +50,7 @@ assert.equal(scenario[0],180);
 assert.equal(scenario.at(-1),150);
 
 assert.equal(result('pair-range',flat(150)).snapshot.pairShortfall,38580);
-assert.equal(result('pair-offset',flat(150)).snapshot.pairShortfall,93120);
+assert.equal(result('pair-offset',flat(150)).snapshot.pairShortfall,108240);
 const matched = result('pair-range',flat(150),{capital:400000});
 assert.equal(matched.snapshots[0].committedShares,1188);
 assert.equal(matched.snapshots[0].decCommittedShares,1188);
@@ -58,7 +58,7 @@ assert.equal(matched.events.filter(event=>event.d===21&&event.x.startsWith('Mont
 const crash = result('pair-range',[150,125,...flat(150)],{capital:400000});
 assert.equal(crash.snapshot.firstKO,1);
 assert.equal(crash.snapshot.overlay,null);
-assert.equal(crash.snapshot.delivered,99);
+assert.equal(crash.snapshot.delivered,297);
 assert.ok(crash.snapshot.active);
 const pairEntry = result('pair-range',flat(180),{capital:400000});
 assert.equal(pairEntry.snapshot.firstKO,0);
@@ -66,8 +66,34 @@ assert.equal(pairEntry.snapshot.active,null);
 assert.ok(pairEntry.snapshot.overlay);
 assert.equal(kos(pairEntry)[0].product,'acc');
 
-const cycle = result('pair-quarter',[...flat(150,41),...flat(170,21)],{minTicket:0});
+const p = defaults();
+for(const spec of pairedPresets){
+ const t=strategyTerms(spec,p),acc=strategyTerms(find(t.accPreset),p),dec=strategyTerms(find(t.decPreset),p);
+ assert.ok(pairedAccPresets.includes(t.accPreset)&&pairedDecPresets.includes(t.decPreset));
+ assert.deepEqual([t.strike,t.ko,t.gm,t.tenor,t.minimum],[acc.strike,acc.ko,acc.gm,acc.tenor,acc.minimum]);
+ assert.deepEqual([t.decStrike,t.decKO,t.decGM,t.decTenor,t.decMinimum],[dec.strike,dec.ko,dec.gm,dec.tenor,dec.minimum]);
+}
+const oldPairEdits={tenor:3,decTenor:3,decStrike:125,buyBelow:148};
+assert.ok(validParameterSettings({}, {'pair-quarter':oldPairEdits}, []));
+const migrated=strategyTerms(find('pair-quarter'),{...p,strategyEdits:{'pair-quarter':{
+ ...oldPairEdits,accPreset:'acc110',decPreset:'dec105'}}});
+assert.deepEqual([migrated.ko,migrated.gm,migrated.tenor,migrated.decStrike,migrated.decTenor,migrated.buyBelow],
+ [110,2,12,105,9,148]);
+const unaffordableTenor = result('pair-range',flat(150),{capital:450000,strategyEdits:{acc120:{tenor:9}}});
+assert.equal(unaffordableTenor.snapshot.pairTenorMismatch,true);
+assert.equal(unaffordableTenor.snapshot.active,null);
+assert.equal(unaffordableTenor.snapshot.overlay,null);
+
+const openQuarter = result('pair-quarter',[...flat(150,42),...flat(170,20)],{minTicket:0});
+assert.equal(openQuarter.snapshot.active.term,12);
+assert.equal(openQuarter.snapshot.overlay,null);
+const quarterPrices=[...flat(150,41),180,...flat(170,20)];
+const cycle = result('pair-quarter',quarterPrices,{minTicket:0});
 assert.ok(cycle.events.some(event=>event.product==='dec'&&event.d===63));
+assert.equal(cycle.snapshot.overlay.term,9);
+const overlap = result('pair-overlay',[150,...flat(160,145)],{});
+assert.equal(overlap.snapshot.overlay.start,126);
+assert.equal(overlap.snapshot.overlay.term,9);
 const earnings = result('pair-earnings',flat(150,55));
 assert.equal(earnings.events.find(event=>event.product==='acc')?.d,45);
 const volatility = result('pair-volatility',flat(150,30));

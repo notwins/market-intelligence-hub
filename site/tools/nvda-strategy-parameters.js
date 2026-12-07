@@ -35,11 +35,12 @@ const parameterFields = {
  }),
  reopen:parameterOnOff('Reopen after KO'),
  reopenAbove:parameterPrice('Reopen above (US$)'),
- decStrike:parameterNumber('DECU sale strike (% of spot)',1,300,.01),
- decKO:parameterPercent('DECU downside KO (% of spot)'),
- decGM:parameterNumber('DECU guaranteed months',0,12),
- decTenor:parameterMonth('DECU tenor (months)'),
- decMinimum:parameterMoney('DECU ticket minimum (US$)'),
+ accPreset:parameterChoice('ACCU preset',{acc120:'Accumulator · 120% KO',acc110:'Accumulator · 110% KO'}),
+ decPreset:parameterChoice('DECU preset',{
+  dec110short:'Decumulator · 110%/90% · 1/9',
+  dec105:'Decumulator · 105%/90% · 3/9',
+  dec110:'Decumulator · 110%/90% · 3/12'
+ }),
  pairRatio:parameterNumber('ACCU shares per DECU share',1,10),
  coreShares:parameterNumber('Core shares to keep',0,10000000),
  maxShares:parameterNumber('Maximum NVDA shares',1,10000000),
@@ -57,8 +58,14 @@ const parameterColumns = {
  put:['mode','strike','sleeves','rollTenor','rollStrike','ceiling'],
  acc:['mode','strike','ko','gm','tenor','minimum','rollStrike','ceiling','useCeiling','retracePct','overlayAbove','overlayMinimum','overlayPreset'],
  dec:['strike','ko','gm','tenor','minimum','reopen','reopenAbove'],
- pair:['strike','ko','gm','tenor','minimum','decStrike','decKO','decGM','decTenor','decMinimum',...pairedControlKeys]
+ pair:['accPreset','decPreset',...pairedControlKeys]
 };
+// Preserve validation for older saves. Paired legs take their terms from the selected rows.
+const legacyPairFields = {
+ strike:'strike',ko:'ko',gm:'gm',tenor:'tenor',minimum:'minimum',
+ decStrike:'strike',decKO:'ko',decGM:'gm',decTenor:'tenor',decMinimum:'minimum'
+};
+const parameterFamily=type=>type==='pair'?'acc':type;
 const modesForType = {call:['plain','monthly','fast'],put:['plain','roll'],acc:['plain','roll','overlay','retrace']};
 
 const parameterGlobalFields = {
@@ -92,13 +99,13 @@ const parameterColumnGroups = [
  ['Structure terms',['ko','gm','minimum']],
  ['Rebuy and rollover',['ceiling','rewriteAboveCost','rollTenor','rollStrike','useCeiling','retracePct','reopen','reopenAbove']],
  ['Decumulator overlay',['overlayAbove','overlayMinimum','overlayPreset']],
- ['Paired DECU terms',['decStrike','decKO','decGM','decTenor','decMinimum']],
+ ['Paired presets',['accPreset','decPreset']],
  ['Paired entry rules',pairedControlKeys.filter(key=>!['allocation','overlayMinimum','retracePct'].includes(key))]
 ];
 const usesAccumulatorCeiling=(spec,terms)=>spec.retrace||terms.useCeiling==='on';
 const parameterImpacts = {
  spot:{
-  columns:['strike','ko','reopenAbove','decStrike','decKO'],
+  columns:['strike','ko','reopenAbove','accPreset','decPreset'],
   note:'Sets the dollar value of percentage-based strikes and KO barriers. A selected option contract has a fixed entry strike. A blank decumulator reopen price uses entry spot when reopening is On.',
   applies:(key,spec,t)=>{
    if(key==='strike')return !t.optionQuote;
@@ -132,9 +139,9 @@ const parameterImpacts = {
   applies:(key,spec,t)=>spec.type==='acc'&&!spec.plain&&(key!=='ceiling'||usesAccumulatorCeiling(spec,t))
  },
  minTicket:{
-  columns:['minimum','decMinimum'],
+  columns:['minimum','accPreset','decPreset'],
   note:'Sets the minimum ticket for accumulator and decumulator rows with a blank minimum. An overlay uses the minimum from its selected decumulator row.',
-  applies:(key,spec,t,p)=>p.strategyEdits[spec.id]?.[key]==null
+  applies:(key,spec,t,p)=>p.strategyEdits[spec.type==='pair'?t[key]:spec.id]?.minimum==null
  },
  decOverlayMin:{
   columns:['overlayMinimum'],
@@ -189,7 +196,6 @@ function baseStrategyTerms(spec,p){
  const ceiling=p.rollOverrides?.[spec.id]??p[priceGroup]??p.globalRollBelow;
  if(spec.type==='cash')return {rate:spec.rate===undefined?null:100*spec.rate};
  if(spec.type==='stock')return {allocation:100};
- if(spec.type==='pair')return pairedBaseTerms(spec,p);
  if(spec.type==='dca')return {buyAbove:n,sleevePct:null};
  if(spec.type==='call')return {mode:strategyMode(spec),strike:p['call'+n],tenor:p.callTerm,ceiling,
   rewriteAboveCost:'on'};
@@ -203,12 +209,11 @@ function baseStrategyTerms(spec,p){
   overlayMinimum:p.decOverlayMin,overlayPreset:p.decOverlayPreset};
 }
 function strategyTerms(spec,p){
+ if(spec.type==='pair')return pairedTerms(spec,p);
  const base=baseStrategyTerms(spec,p),edit=p.strategyEdits?.[spec.id];
  const terms={...base,...edit};
  if(terms.ceiling===null)terms.ceiling=base.ceiling;
  if(terms.minimum===null)terms.minimum=base.minimum;
- if(terms.decMinimum===null)terms.decMinimum=base.decMinimum;
- if(terms.decGM!==undefined)terms.decGM=Math.min(terms.decGM,terms.pairRatio?terms.tenor:terms.decTenor);
  if(terms.overlayMinimum===null)terms.overlayMinimum=base.overlayMinimum;
  if(terms.gm!==undefined)terms.gm=Math.min(terms.gm,terms.tenor);
  if(terms.optionQuote&&spec.type==='call'){
@@ -218,11 +223,7 @@ function strategyTerms(spec,p){
 }
 function availableParameter(spec,key){
  if(!parameterColumns[spec.type].includes(key))return false;
- if(spec.type==='pair'){
-  const preset=pairedPresets.find(item=>item.id===(spec.template??spec.id));
-  if(pairedControlKeys.includes(key))return Object.hasOwn(preset,key);
-  return key!=='decTenor'||!preset.pairRatio;
- }
+ if(spec.type==='pair'&&pairedControlKeys.includes(key))return Object.hasOwn(pairedPreset(spec),key);
  if(spec.type==='call'&&['ceiling','rewriteAboveCost'].includes(key))return !spec.plain;
  if(spec.type==='put'&&['rollStrike','rollTenor','ceiling'].includes(key))return Boolean(spec.rollPut);
  if(spec.type!=='acc')return true;
@@ -282,8 +283,13 @@ function validParameterSettings(globals,edits,custom){
  return Object.entries(globals).every(([key,value])=>modelParameterKeys.includes(key)&&validParameterValue(value,parameterGlobalFields[key]))&&
   Object.entries(edits).every(([id,values])=>types.has(id)&&parameterRecord(values)&&Object.entries(values).every(([key,value])=>
    key==='optionQuote'?validListedEntry(value,types.get(id)):key==='snQuote'?validSnReference(value,types.get(id)):
-   parameterColumns[types.get(id)].includes(key)&&validParameterValue(value,parameterFields[key],
-    key==='mode'?modesForType[types.get(id)]:null)));
+   validStrategyParameter(types.get(id),key,value)));
+}
+function validStrategyParameter(type,key,value){
+ const legacy=type==='pair'&&Object.hasOwn(legacyPairFields,key);
+ const field=parameterFields[legacy?legacyPairFields[key]:key];
+ return (legacy||parameterColumns[type].includes(key))&&validParameterValue(value,field,
+  key==='mode'?modesForType[type]:null);
 }
 function replaceStrategyList(p){
  const custom=customStrategies.map(item=>({
@@ -369,11 +375,15 @@ function mountParameterEditor(){
   if(input.value===''){
    if(key==='rate')value='Global rate · '+precise.format(p.cashRate)+'% p.a.';
    if(key==='reopenAbove')value='Entry spot · US$'+precise.format(p.spot);
-   if(['ceiling','minimum','decMinimum','overlayMinimum'].includes(key))value='Inherited · US$'+precise.format(t[key]);
+   if(['ceiling','minimum','overlayMinimum'].includes(key))value='Inherited · US$'+precise.format(t[key]);
   }
   if(key==='overlayPreset')value=strategyName(builtInSpecs.find(item=>item.id===t.overlayPreset),p);
   if(key==='strike'&&t.optionQuote)value+=' rollover strike · Entry strike fixed at '+optionQuoteMoney(t.optionQuote.strike);
-  else if(['strike','ko','decStrike','decKO'].includes(key))value+=' · US$'+precise.format(p.spot*t[key]/100)+' at entry';
+  else if(key==='strike'||key==='ko')value+=' · US$'+precise.format(p.spot*t[key]/100)+' at entry';
+  if(key==='accPreset'||key==='decPreset'){
+   const leg=strategyTerms(builtInSpecs.find(item=>item.id===t[key]),p);
+   value+=' · '+leg.strike+'% strike · '+leg.ko+'% KO · '+leg.gm+'/'+leg.tenor+'M · Min '+optionQuoteMoney(leg.minimum);
+  }
   if(key==='allocation')value+=' · US$'+precise.format(p.capital*t.allocation/100)+' entry budget';
   if(key==='sleevePct'){
    const budget=t.sleevePct===null?p.capital/MONTHS:p.capital*t.sleevePct/100;
@@ -384,7 +394,7 @@ function mountParameterEditor(){
  }
  function inactiveExplanation(spec,key){
   if(!parameterColumns[spec.type].includes(key))return 'There is no row setting for this field in '+parameterTypes[spec.type]+'.';
-  if(spec.type==='pair')return key==='decTenor'?'Both legs use the ACCU tenor to match fixing schedules.':'This paired strategy has no trigger for this field.';
+  if(spec.type==='pair')return 'This paired strategy has no trigger for this field.';
   if(key.startsWith('overlay'))return 'Available with the Decumulator overlay trading rule.';
   if(key==='retracePct')return 'Available with the Retracement roll trading rule.';
   if(key==='useCeiling'&&spec.retrace)return 'Retracement rolls always use the rollover ceiling.';
@@ -510,13 +520,13 @@ function mountParameterEditor(){
  function renderRows(){
   const p=draftTerms(),rows=draftRows(p);
   filters.replaceChildren();
-  const options=[['all','All '+rows.length],...Object.entries(parameterTypes)];
+  const options=[['all','All '+rows.length],...Object.entries(parameterTypes).filter(([type])=>type!=='pair')];
   for(const [key,name] of options){
    const button=makeButton(name,()=>selectFamily(key));
    button.setAttribute('aria-pressed',String(view===key));
    filters.append(button);
   }
-  const shown=view==='all'?rows:rows.filter(spec=>spec.type===view);
+  const shown=view==='all'?rows:rows.filter(spec=>parameterFamily(spec.type)===view);
   const visible=new Set(shown.flatMap(spec=>parameterColumns[spec.type]));
   const groups=parameterColumnGroups.map(([label,keys])=>[label,keys.filter(key=>visible.has(key))])
    .filter(([,keys])=>keys.length);
@@ -572,6 +582,11 @@ function mountParameterEditor(){
     nameCell.append(helpButton('row:'+spec.type,'How this strategy works',name,nameContext));
    }
    nameCell.append(kind);
+   if(spec.type==='pair'&&Object.keys(edit).some(key=>Object.hasOwn(legacyPairFields,key))){
+    const note=document.createElement('small');
+    note.textContent='Saved triggers kept. Leg terms use the selected presets.';
+    nameCell.append(note);
+   }
    const actions=document.createElement('span');
    actions.className='parameter-row-actions';
    if(terms.optionQuote||terms.snQuote){
@@ -618,9 +633,7 @@ function mountParameterEditor(){
    for(const key of columns){
     const cell=row.insertCell();
     cell.dataset.column=key;
-    const pairedLabel=spec.type==='pair'&&['strike','ko','gm','tenor','minimum'].includes(key)?'ACCU ':'';
-   const limits=key==='gm'?{max:terms.tenor}:key==='decGM'?{max:terms.pairRatio?terms.tenor:terms.decTenor}:{};
-   const field={...parameterFields[key],...limits,label:pairedLabel+parameterFields[key].label};
+    const field=key==='gm'?{...parameterFields.gm,max:terms.tenor}:parameterFields[key];
     if(!availableParameter(spec,key)){
      const dash=helpButton(key,field.label,'–',()=>({name,type:spec.type,unavailable:inactiveExplanation(spec,key)}));
      dash.setAttribute('aria-label','Explain '+field.label+' for '+name+' (inactive)');
@@ -641,10 +654,11 @@ function mountParameterEditor(){
      cell.append(withHelp(selected,help));
      continue;
     }
-    const inherits=['ceiling','minimum','decMinimum','overlayMinimum'].includes(key);
-    const explicit=['gm','decGM'].includes(key)?terms[key]:Object.hasOwn(edit,key)?edit[key]:inherits?null:terms[key];
+    const inherits=['ceiling','minimum','overlayMinimum'].includes(key);
+    const explicit=key==='gm'||key==='accPreset'||key==='decPreset'?terms[key]:Object.hasOwn(edit,key)?edit[key]:inherits?null:terms[key];
     const rolloverStrike=terms.optionQuote&&spec.type==='call'&&key==='strike';
-    const input=control(field,explicit,name+' · '+(rolloverStrike?'Rollover strike (% of spot)':field.label),key==='mode'?modesForType[spec.type]:null);
+    const choices=key==='mode'?modesForType[spec.type]:key==='decPreset'&&terms.pairRatio?['dec110']:null;
+    const input=control(field,explicit,name+' · '+(rolloverStrike?'Rollover strike (% of spot)':field.label),choices);
     if(rolloverStrike){
      const fixed=document.createElement('small');
      fixed.textContent='Entry '+optionQuoteMoney(terms.optionQuote.strike)+' · Edit rollover % below';
@@ -672,7 +686,7 @@ function mountParameterEditor(){
       reset.setAttribute('aria-label','Reset parameters for '+name);
       actions.prepend(reset);
      }
-     if(key==='mode'||key==='tenor'||key==='decTenor'||snEdited){
+     if(['mode','tenor','accPreset','decPreset'].includes(key)||snEdited){
       renderRows();
       table.querySelector('[data-strategy="'+spec.id+'"] [data-parameter="'+key+'"]')?.focus();
      }else if(impactKey)renderImpact();
@@ -730,7 +744,7 @@ function mountParameterEditor(){
   }
   draft.custom.push(item);
   if(edits)draft.edits[id]={...edits};
-  view=builtInSpecs.find(spec=>spec.id===template).type;
+  view=parameterFamily(builtInSpecs.find(spec=>spec.id===template).type);
   renderRows();
   status.textContent=name+' added. Review its terms, then apply.';
   focusStagedRow(id);

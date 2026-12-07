@@ -455,6 +455,17 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 .summary-table tbody th:first-child {background:var(--white)}
 .summary-table tbody tr:nth-child(even) th:first-child {background:#fafbfe}
 .summary-table th small {display:block;font-weight:600;color:var(--muted)}
+.summary-table .summary-cell-compact {min-width:0;padding-inline:9px;white-space:nowrap}
+.summary-table .summary-cell-rule {min-width:0;padding-inline:10px;vertical-align:middle}
+.summary-rule-line {display:block;white-space:nowrap}
+.summary-rule-line + .summary-rule-line {margin-top:2px}
+.summary-table-acc th:first-child {min-width:188px;width:204px}
+.summary-table-acc tbody th {text-wrap:balance}
+.summary-table-acc tbody :is(th,td) {padding-block:8px}
+@media(max-width:620px) {
+ .summary-table-acc th:first-child {min-width:148px;width:148px}
+ .summary-table-acc .summary-rule-line {font-size:.82rem}
+}
 @media(max-width:620px) {
  .summary-table th:first-child {width:155px;min-width:155px}
  .summary-family {padding:9px}
@@ -815,7 +826,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  if (frame.contentDocument?.readyState === 'complete') fitPricingFrame();
 })();
 </script>
-<script src="nvda-paired-strategies.js?v=20261207-pairs"></script>
+<script src="nvda-paired-strategies.js?v=20261207-accu-list"></script>
 <script>"use strict";
 const D=21, MONTHS=12, Y=D*MONTHS, EPS=1e-9;
 const ROLLOVER_IV=40;
@@ -1094,7 +1105,7 @@ function run(spec,path,p,includeMonthly=false){
  const dcaSleeve=terms.sleevePct==null?C/MONTHS:C*terms.sleevePct/100;
  const overlaySpec=spec.decOverlay?specs.find(item=>item.id===terms.overlayPreset):null;
  const decTerms=kind==='dec'?terms:paired?{strike:terms.decStrike,ko:terms.decKO,
-  tenor:terms.pairRatio?terms.tenor:terms.decTenor,gm:terms.decGM,minimum:terms.decMinimum}:
+  tenor:terms.decTenor,gm:terms.decGM,minimum:terms.decMinimum}:
   overlaySpec?strategyTerms(overlaySpec,p):null;
  const rolloverLevel=terms.ceiling;
  const accRollCeiling=terms.useCeiling==='on'||spec.retrace?rolloverLevel:null;
@@ -1105,7 +1116,7 @@ function run(spec,path,p,includeMonthly=false){
  let ticket=null,pending=null,oc=[],assignments=0,rolls=0,purchased=0,delivered=0,stockProceeds=0,firstKO=null;
  let decTicket=null,decOpened=0,decWait=false,callWait=null,callWrites=0,callRebuys=0;
  const blocked={acc:null,dec:null};
- const pairState={accOpened:0,lastAccEnd:-1,lastDecEnd:-1,accKO:null,peak:null,shortfall:null};
+ const pairState={accOpened:0,lastAccEnd:-1,lastDecEnd:-1,accKO:null,peak:null,shortfall:null,tenorMismatch:false};
  const freeDaily=Math.expm1(Math.log1p(p.cashRate/100)/Y);
  const reservedDaily=kind==='put'?Math.expm1(Math.log1p(p.collRate/100)/Y):0;
  const events=[],snapshots=[],legs=[];
@@ -1235,6 +1246,11 @@ function run(spec,path,p,includeMonthly=false){
  function openPair(d){
   const accStrike=S0*terms.strike/100,decStrike=S0*decTerms.strike/100;
   const term=terms.tenor,ratio=terms.pairRatio;
+  if(term!==decTerms.tenor){
+   pairState.tenorMismatch=true;
+   say(d,'Pair skipped · ACCU and DECU presets must have the same tenor.','combined');
+   return;
+  }
   const sellUnits=term*Math.max(1,Math.ceil((minAcc-EPS)/(term*ratio*accStrike)),
    Math.ceil((decTerms.minimum-EPS)/(term*decStrike)));
   const cashNeeded=sellUnits*ratio*accStrike,required=cashNeeded+sellUnits*S0;
@@ -1373,7 +1389,7 @@ function run(spec,path,p,includeMonthly=false){
    pending:pending?{...pending}:null,active:primary?{...primary}:null,
    structureBlock:kind==='dec'?blocked.dec:blocked.acc,overlayBlock:spec.decOverlay||paired?blocked.dec:null,
    decCommittedShares:overlay?overlay.q*overlay.term-overlay.paid:0,
-   pairShortfall:pairState.shortfall,accOpened:pairState.accOpened});
+   pairShortfall:pairState.shortfall,pairTenorMismatch:pairState.tenorMismatch,accOpened:pairState.accOpened});
  }
  if(kind==='cash'){
   if(includeMonthly)for(let d=0;d<end;d+=D)record(d);
@@ -1415,9 +1431,9 @@ function run(spec,path,p,includeMonthly=false){
  record(end);
  return {snapshot:snapshots.at(-1),snapshots,events,legs,pending};
 }</script>
-<script src="nvda-parameter-help.js?v=20261207-pairs"></script>
-<script src="nvda-strategy-parameters.js?v=20261207-pairs"></script>
-<script src="nvda-strategy-summary.js?v=20261207-pairs"></script>
+<script src="nvda-parameter-help.js?v=20261207-accu-list"></script>
+<script src="nvda-strategy-parameters.js?v=20261207-accu-list"></script>
+<script src="nvda-strategy-summary.js?v=20261207-accu-list"></script>
 <script src="nvda-strategy-quotes.js?v=20261207"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
 <script src="nvda-strategy-sn.js?v=20261207"></script>
@@ -1770,7 +1786,8 @@ function renderRanking(){
   const tone=incomeClass(s.pnl);
   return '<tr class="'+family[spec.type]+(rank===1?' is-winner':'')+'"><td>'+
    '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+'" aria-controls="position" aria-pressed="false"><span class="rank-index" aria-label="Rank '+rank+'">'+rank+'</span><span>'+escapeHtml(spec.name)+'</span></button>'+
-   (s.pairShortfall!=null?'<small class="sub">Held cash · pair funding short by '+usd(s.pairShortfall)+'</small>':'')+
+   (s.pairShortfall!=null?'<small class="sub">Held cash · pair funding short by '+usd(s.pairShortfall)+'</small>':
+    s.pairTenorMismatch?'<small class="sub">Held cash · preset tenors differ</small>':'')+
    '<div class="bar '+tone+'" aria-hidden="true"><i style="--left:'+left+'%;--length:'+width+'%"></i></div></td>'+
    '<td class="'+tone+'">'+pnl(s.pnl)+'</td><td class="'+tone+'">'+pct(100*s.pnl/state.p.capital)+'</td>'+
    '<td class="nav-col">'+usd(s.nav)+'</td></tr>';
@@ -1829,6 +1846,7 @@ function dateAtMonth(start,month){
 function describeRunning(spec,s){
  const terms=strategyTerms(spec,state.p);
  if(spec.type==='pair'){
+  if(s.pairTenorMismatch)return ['Pair skipped','ACCU and DECU preset tenors differ'];
   if(s.pairShortfall!==null)return ['Pair skipped','Starting resources short by '+usd(s.pairShortfall)];
   const commitments=[
    s.active?'ACCU '+amount.format(s.committedShares)+' shares at '+usd(s.active.k):'',
@@ -2640,6 +2658,6 @@ $('download-pdf').addEventListener('click',()=>{
 });
 mountParameterEditor();
 mountStrategySummary();</script>
-<script src="nvda-full-strategy-report.js?v=20261207-pairs" defer></script>
+<script src="nvda-full-strategy-report.js?v=20261207-accu-list" defer></script>
 </body>
 </html>
