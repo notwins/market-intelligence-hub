@@ -197,7 +197,10 @@
 
   function choose(rows, budget) {
     const ordered = [...rows].sort(sortEdge);
-    return ordered.find(row => signal(row, budget) === 'Passes screen') ?? ordered[0];
+    const funded = ordered.filter(row => row.fundingShortfallRate === 0);
+    return funded.find(row => signal(row, budget) === 'Passes screen') ??
+      funded[0] ??
+      ordered.sort((a,b) => a.fundingShortfallRate-b.fundingShortfallRate || sortEdge(a,b))[0];
   }
 
   function renderOverall(data, context) {
@@ -270,7 +273,8 @@
     const row = choose(all, context.budget);
     const budgetText = context.budget === null ? 'Set a tail loss budget to run the full screen.' : 'Tail loss budget '+money(context.budget)+'.';
     host.append(el('h3', signal(row, context.budget)+' · '+context.label(row.id)));
-    host.append(el('p', 'Against '+context.label(data.benchmarkId)+' across all generated paths, the median edge was '+signed(row.medianBenchmarkDifference)+', the win rate was '+percentage(row.outperformanceRate)+', and average worst-5% P&L was '+money(row.expectedShortfallPnl)+'. '+budgetText));
+    host.append(el('p', 'Against '+context.label(data.benchmarkId)+' across all generated paths, the median edge was '+signed(row.medianBenchmarkDifference)+', the win rate was '+percentage(row.outperformanceRate)+', and average worst-5% P&L was '+money(row.expectedShortfallPnl)+'. Funding blocks occurred on '+
+      percentage(row.fundingShortfallRate)+' of paths. '+budgetText));
     host.append(el('p', 'The screen requires at least 100 paths, a positive median edge, at least 50% strict wins, zero modeled funding blocks, and a worst-5% average loss within the chosen budget.', 'sub'));
   }
 
