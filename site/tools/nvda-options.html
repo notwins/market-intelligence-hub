@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="NVDA Options strategy dashboard. Compare 43 strategies across eight daily paths, test rollover rules and reprice listed options.">
+<meta name="description" content="NVDA Options strategy dashboard. Compare controls, core strategies and combinations across eight daily paths.">
 <title>NVDA OPTIONS | Dashboard 3 · Market Intel</title>
 <style>:root {
   color-scheme: light;
@@ -496,6 +496,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 <link rel="stylesheet" href="nvda-strategy-sn.css?v=20261207">
 <link rel="stylesheet" href="nvda-monte-carlo.css?v=20261208">
 <link rel="stylesheet" href="nvda-figure-math.css?v=20261208-entry-math">
+<link rel="stylesheet" href="nvda-strategy-groups.css?v=20261208-core">
 </head>
 <body>
 <a class="skip" href="#simulate">Skip to the price slider</a>
@@ -864,7 +865,13 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  </section>
 
  <section class="panel ranking-panel" aria-labelledby="rank-title">
-  <div class="section-head report-head"><div><h2 id="rank-title">Strategy ranking</h2><p class="sub" id="rank-caption">Ranked by ending wealth. Select a strategy for the position breakdown.</p></div><button type="button" class="outline" id="save-report">Save scenario report</button></div>
+  <div class="section-head report-head"><div><h2 id="rank-title">Strategy ranking</h2><p class="sub" id="rank-caption">Global ranks follow ending wealth. Select a strategy for the position breakdown.</p></div><button type="button" class="outline" id="save-report">Save scenario report</button></div>
+  <div class="ledger-switch ranking-filters" id="ranking-filters" role="group" aria-label="Filter strategy ranking">
+   <button type="button" class="outline" data-rank-group="all" aria-pressed="true" aria-controls="ranking">All</button>
+   <button type="button" class="outline" data-rank-group="control" aria-pressed="false" aria-controls="ranking">Controls</button>
+   <button type="button" class="outline" data-rank-group="core" aria-pressed="false" aria-controls="ranking">Core Strategies</button>
+   <button type="button" class="outline" data-rank-group="combination" aria-pressed="false" aria-controls="ranking">Combinations</button>
+  </div>
   <table class="ranking" aria-describedby="rank-caption">
    <thead><tr><th scope="col">Strategy</th><th scope="col">P&amp;L <span class="unit">· USD</span></th><th scope="col">Return</th><th class="nav-col" scope="col">Ending wealth</th></tr></thead>
    <tbody id="ranking"></tbody>
@@ -873,6 +880,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 
  <section class="panel detail" aria-labelledby="detail-title" id="position">
   <div class="section-head"><div><h2 id="detail-title">Position breakdown</h2><p class="sub" id="detail-meta"></p></div><button type="button" class="outline" id="follow-winner">Follow winner</button></div>
+  <div id="position-rules" hidden></div>
   <dl class="position-grid" id="position-data"></dl>
   <a class="ledger-link" href="#monthly-ledger">View monthly ledger and trade events</a>
  </section>
@@ -908,11 +916,12 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   <details>
    <summary>Assumptions and adjustments</summary>
    <p><strong>Wealth includes the adjusted value of open positions.</strong> It adds free cash, reserved cash, share value and the open mark. For each ACCU and DECU, the entry valuation adjustment offsets its raw mark at opening, falls with the fraction of shares settled and ends at knock-out or maturity. The calculation details show both figures.</p>
-   <p><strong>Calls use the selected tenor.</strong> Plain writes only at entry. Fresh entry and eligible rebuy purchases use available cash to buy whole 100-share lots and open a call immediately. The default rewrite requires spot strictly above the share purchase cost, before premiums. Settlement is at expiry. A close exactly at strike expires unassigned. At month 12 the model settles positions due that day and ends new call writes. Listed American-style options can be assigned earlier. <a href="https://www.theocc.com/clearance-and-settlement/clearing/equity-options-product-specifications">OCC equity option specifications</a></p>
+   <p><strong>Plain calls roll after an unassigned expiry.</strong> A replacement uses the selected tenor or the time remaining, whichever is shorter. Fresh entry and eligible rebuys use available cash to buy whole 100-share lots and open a call. Covered-call combinations can apply separate share-cost and re-entry gates. Settlement is at expiry. A close exactly at strike expires unassigned. Listed American-style options can be assigned earlier. <a href="https://www.theocc.com/clearance-and-settlement/clearing/equity-options-product-specifications">OCC equity option specifications</a></p>
    <p><strong>Available cash compounds daily at the configured annual rate when enabled.</strong> The default assumption is 4% p.a. over 252 model trading days. Cash rows with an individual rate use simple prorated interest. <a href="https://www.newyorkfed.org/markets/reference-rates/sofr">New York Fed SOFR reference</a></p>
    <p><strong>The global rollover ceiling starts at US$180.</strong> Standard and Complex 1 accumulators can open on the KO close when below their applicable ceiling and the cash covers the ticket minimum. Complex 2 also requires a later close at or below its retracement level. Each ticket uses its own entry spot, strike and KO. Open tickets can extend beyond the comparison date.</p>
    <p><strong>Daily KO checks the trade-day close for accumulators and decumulators. The model settles structures at the configured intervals, at maturity and when KO triggers.</strong> The KO amount is the greater of daily accrued whole shares and the guarantee, less prior deliveries. A reopening decumulator checks for a later close above its selected price. Complex 1 checks its holdings, spot and traded amount before reopening an overlay. New tickets open before month 12. Model terms are illustrative. Actual settlement follows the dealer’s terms.</p>
-   <p><strong>Put ladders divide the starting capital equally across the selected monthly expiries.</strong> Expiries are settled before fresh puts are opened. Rolls are capped at the previous contract count and the sleeve cash limit. Assigned shares are held. At M12 the model settles any remaining puts.</p>
+   <p><strong>Plain put ladders stop at each original expiry.</strong> Put ladders divide capital equally across their monthly expiries. Rolling ladders renew unassigned sleeves up to their configured tenor or time remaining, whichever is shorter. A single plain short put also rolls when unassigned. Rolls are capped at the previous contract count and available collateral. Assigned shares are held.</p>
+   <p><strong>The four high/low combinations use 10 daily closes by default, including the current close.</strong> Every condition joined by (&amp;) must pass. Gains are measured against average settled-share cost. If a sell-all triggers with a DECU open, the model cash-settles that DECU at its theoretical mark and then sells the settled shares.</p>
    <p><strong>Monthly closes anchor the simulated daily paths.</strong> Intermediate edits apply to the selected path. Entry and the ending close are shared across all paths. A seeded model adds daily fluctuations between the anchors and keeps the preset’s intramonth pattern. The simulation uses unrounded closes for KO and settlement. Illustrative pricing uses the selected risk-free rate, Black–Scholes calls, American binomial puts and barrier-aware binomial marks for structures. Dividends, fees, taxes, financing and bid–ask spreads are excluded.</p>
   </details>
  </section>
@@ -953,16 +962,16 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  if (frame.contentDocument?.readyState === 'complete') fitPricingFrame();
 })();
 </script>
-<script src="nvda-paired-strategies.js?v=20261208-trade-lookup"></script>
-<script src="nvda-strategy-model.js?v=20261208-accu115"></script>
+<script src="nvda-paired-strategies.js?v=20261208-core"></script>
+<script src="nvda-strategy-model.js?v=20261208-core"></script>
 <script src="nvda-figure-math.js?v=20261208-entry-math"></script>
-<script src="nvda-parameter-help.js?v=20261207-accu-list"></script>
-<script src="nvda-strategy-parameters.js?v=20261208-accu115"></script>
-<script src="nvda-strategy-summary.js?v=20261208-accu115"></script>
+<script src="nvda-parameter-help.js?v=20261208-core"></script>
+<script src="nvda-strategy-parameters.js?v=20261208-core"></script>
+<script src="nvda-strategy-summary.js?v=20261208-core"></script>
 <script src="nvda-strategy-quotes.js?v=20261208-entry-math"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
 <script src="nvda-strategy-sn.js?v=20261208-entry-math"></script>
-<script src="nvda-trade-lookup.js?v=20261208-trade-lookup"></script>
+<script src="nvda-trade-lookup.js?v=20261208-core"></script>
 <script>"use strict";
 const $=id=>document.getElementById(id);
 const amount=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
@@ -1335,7 +1344,8 @@ function renderChartControls(){
 function describeWinner(result){
  const {spec,snapshot}=result;
  if(spec.type==='cash')return 'The fixed cash return led on this path.';
- if(spec.type==='stock')return 'Holding the shares captured the full move from the entry price.';
+ if(spec.type==='stock')return spec.stockAction==='sell'?'Starting shares were sold and the proceeds remained in cash.':
+  'Holding the shares captured the full move from the entry price.';
  if(spec.type==='dca')return amount.format(snapshot.shares)+' shares purchased with the monthly budget. Cash interest is '+
   (state.p.cashRate?precise.format(state.p.cashRate)+'% p.a.':'off')+'.';
  if(spec.type==='call'){
@@ -1423,7 +1433,7 @@ function renderWinner(){
  const tied=results.filter(r=>Math.abs(r.snapshot.nav-first.snapshot.nav)<.005);
  const s=first.snapshot,capital=state.p.capital,second=results[1];
  $('winner-title').textContent=tied.length>1?'Joint highest ending wealth':'Highest ending wealth';
- $('winner-name').textContent=tied.length>1?tied.map(r=>r.spec.name).join(' / '):first.spec.name;
+ $('winner-name').innerHTML=(tied.length>1?tied:[first]).map(({spec})=>strategyNameHTML(spec,state.p,spec.name)).join(' / ');
  $('winner-codes').textContent=tied.map(r=>r.spec.code).join(' / ');
  $('winner-nav').innerHTML=dashboardNav(s);
  $('winner-pnl').innerHTML=pnlMathButton(pnl(s.pnl),s,capital)+' P&L · '+pnlMathButton(pct(100*s.pnl/capital),s,capital,true);
@@ -1441,11 +1451,14 @@ function renderWinner(){
  ]);
  $('winner-note').textContent=tied.length>1?'These strategies finish within half a cent of one another.':describeWinner(first);
 }
+let rankingGroup='all';
 function renderRanking(){
  const most=Math.max(1,...results.map(r=>Math.abs(r.snapshot.pnl)));
  const capital=state.p.capital;
+ const selected=selectedStrategy().spec.id;
  let rank=1;
- $('ranking').innerHTML=results.map(({spec,snapshot:s},i)=>{
+ const grouped=Object.fromEntries(Object.keys(strategyGroupLabels).map(group=>[group,[]]));
+ results.forEach(({spec,snapshot:s},i)=>{
   if(i&&Math.abs(s.nav-results[i-1].snapshot.nav)>=.005)rank=i+1;
   const width=Math.abs(s.pnl)/most*50;
   const left=s.pnl>=0?50:50-width;
@@ -1455,9 +1468,10 @@ function renderRanking(){
    'Position in the sorted list = '+(i+1)+' of '+results.length+' · Displayed rank = '+rank,
    'Nearby positions share a rank when successive ending NAVs are within half a cent.'
   ]);
-  return '<tr class="'+family[spec.type]+(rank===1?' is-winner':'')+'"><td><div class="rank-action">'+
+  const group=strategyGroup(spec);
+  grouped[group].push('<tr class="'+strategyRowClass(spec)+(rank===1?' is-winner':'')+'" data-ranking-strategy="'+spec.id+'"><td><div class="rank-action">'+
    '<span class="rank-index">'+rankButton+'</span>'+
-   '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+'" aria-controls="position" aria-pressed="false"><span>'+escapeHtml(spec.name)+'<span class="strategy-code">'+escapeHtml(spec.code)+'</span></span></button></div>'+
+   '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+'" aria-controls="position" aria-pressed="'+String(spec.id===selected)+'"><span>'+strategyNameHTML(spec,state.p,spec.name)+'<span class="strategy-code">'+escapeHtml(spec.code)+'</span></span></button></div>'+
    (s.pairShortfall!=null?'<small class="sub">Held cash · pair funding short by '+
     mathButton(usd(s.pairShortfall),'Pair funding shortfall','Required funding for both legs − available starting capital',[
      'Required funding = '+dashboardMoney(capital+s.pairShortfall),'Available capital = '+dashboardMoney(capital),
@@ -1466,8 +1480,16 @@ function renderRanking(){
     s.pairTenorMismatch?'<small class="sub">Held cash · preset tenors differ</small>':'')+
    '<div class="bar '+tone+'" aria-hidden="true"><i style="--left:'+left+'%;--length:'+width+'%"></i></div></td>'+
    '<td class="'+tone+'">'+pnlMathButton(pnl(s.pnl),s,capital)+'</td><td class="'+tone+'">'+pnlMathButton(pct(100*s.pnl/capital),s,capital,true)+'</td>'+
-   '<td class="nav-col">'+dashboardNav(s)+'</td></tr>';
+   '<td class="nav-col">'+dashboardNav(s)+'</td></tr>');
+ });
+ $('ranking').innerHTML=Object.entries(strategyGroupLabels).map(([group,label])=>{
+  if((rankingGroup!=='all'&&rankingGroup!==group)||!grouped[group].length)return '';
+  return '<tr class="ranking-group-heading strategy-group--'+group+'"><td colspan="4"><h3>'+label+'</h3></td></tr>'+
+   grouped[group].join('');
  }).join('');
+ for(const button of $('ranking-filters').querySelectorAll('[data-rank-group]')){
+  button.setAttribute('aria-pressed',String(button.dataset.rankGroup===rankingGroup));
+ }
 }
 function selectedStrategy(){return results.find(r=>r.spec.id===focusStrategy)??results[0];}
 function renderPosition(){
@@ -1477,10 +1499,19 @@ function renderPosition(){
  const value=(display,title,formula,steps=[])=>mathButton(String(display),title,formula,steps);
  const moneyValue=(number,title,formula,steps=[])=>value(usd(number),title,formula,[...steps,title+' = '+dashboardMoney(number)]);
  const countValue=(number,title,formula)=>value(amount.format(number),title,formula,[title+' = '+amount.format(number)]);
+ const marketSaleSteps=t.lookbackDays?r.events.flatMap((event,index)=>{
+  const previous=r.events[index-1];
+  const quantity=event.marketSold-(previous?.marketSold??0);
+  if(!(quantity>0))return [];
+  return [{day:event.d,quantity,closeout:event.closeoutCash-(previous?.closeoutCash??0)}];
+ }):[];
  const shareValue=moneyValue(s.equity,'Share market value','Settled shares × ending NVDA close',[
   'Settled shares = '+amount.format(s.shares),'Ending NVDA close = '+dashboardMoney(spot)
  ]);
- $('detail-meta').textContent=r.spec.name+' · '+r.spec.code+' · Month '+state.months;
+ $('detail-meta').innerHTML=strategyNameHTML(r.spec,p,r.spec.name)+' · '+escapeHtml(r.spec.code)+' · Month '+state.months;
+ const rules=strategyRuleLines(r.spec,p,t,true);
+ $('position-rules').hidden=!rules.length;
+ $('position-rules').replaceChildren(...(rules.length?[strategyRulesList(rules)]:[]));
  $('follow-winner').hidden=focusStrategy===null;
  for(const b of $('ranking').querySelectorAll('button[data-id]'))b.setAttribute('aria-pressed',b.dataset.id===r.spec.id);
  const cells=[
@@ -1549,6 +1580,12 @@ function renderPosition(){
    ['ACCU shares bought',countValue(s.purchased,'ACCU shares bought','Sum of ACCU settlement deliveries')],
    ['DECU shares delivered',countValue(s.delivered,'DECU shares delivered','Sum of DECU settlement deliveries')],
    ['Shares reserved for DECU',countValue(s.decCommittedShares,'Shares reserved for DECU','Open ticket shares per fix × tenor − shares already delivered')]]:[]),
+  ...(s.marketSold?[['Market shares sold',value(amount.format(s.marketSold),'Market shares sold',
+   'Sum of settled shares sold on full-exit signals, separate from contractual DECU deliveries',
+   marketSaleSteps.map(sale=>'Day '+sale.day+' · '+amount.format(sale.quantity)+' shares'))]]:[]),
+  ...(s.closeoutCash?[['DECU closeout cash',moneyValue(s.closeoutCash,'DECU closeout cash',
+   'Sum of raw modeled DECU values paid or received at synthetic closeout',
+   marketSaleSteps.filter(sale=>sale.closeout).map(sale=>'Day '+sale.day+' · '+dashboardMoney(sale.closeout)))]]:[]),
   ...(r.spec.decOverlay?[['Decumulator tickets',countValue(s.decOpened,'Decumulator tickets','Count overlay tickets opened after the price and holdings tests')],
    ['Decumulator overlay',s.overlay?dashboardRunning(describeOverlay(r.spec,s),{overlay:s.overlay},t):
     value(describeOverlay(r.spec,s),'Decumulator overlay entry','Compare spot and share market value to the configured overlay thresholds',[
@@ -1754,14 +1791,14 @@ const escapeHtml=value=>String(value).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt
 function renderStrategyCodeKey(p){
  $('strategy-code-list').replaceChildren(...specs.map(spec=>{
   const entry=document.createElement('li');
-  entry.className=family[spec.type];
+  entry.className=strategyRowClass(spec);
   const code=document.createElement('button');
   code.type='button';
   code.className='reference-code';
   code.dataset.lookupStrategy=code.textContent=strategyCode(spec,p);
   code.setAttribute('aria-label','Use '+code.textContent+' in trade lookup');
   const name=document.createElement('span');
-  name.textContent=strategyName(spec,p);
+  name.innerHTML=strategyNameHTML(spec,p);
   entry.append(code,name);
   return entry;
  }));
@@ -1921,7 +1958,9 @@ function update(){
   const codeLabel=document.createElement('span');
   codeLabel.className='strategy-code';
   codeLabel.textContent=code;
-  $('ledger-col-'+spec.id).replaceChildren(name,codeLabel);
+  const displayName=document.createElement('span');
+  displayName.innerHTML=strategyNameHTML(spec,p,name);
+  $('ledger-col-'+spec.id).replaceChildren(displayName,codeLabel);
   return {spec:{...spec,name,code},...run(spec,path,p,true)};
  }).sort((a,b)=>b.snapshot.nav-a.snapshot.nav);
  cash=results.find(r=>r.spec.id==='c4');
@@ -1989,6 +2028,12 @@ for(const view of ['daily','monthly']){
 }
 $('daily-move-month').addEventListener('change',renderDailyMoves);
 $('daily-moves').addEventListener('toggle',renderDailyMoves);
+$('ranking-filters').addEventListener('click',event=>{
+ const button=event.target.closest('[data-rank-group]');
+ if(!button)return;
+ rankingGroup=button.dataset.rankGroup;
+ renderRanking();
+});
 $('ranking').addEventListener('click',e=>{
  const button=e.target.closest('button[data-id]');
  if(!button)return;
@@ -2433,11 +2478,11 @@ function pdfHeader(doc,kicker,title,sub,accent=pdfTheme.purple){
  pdfText(doc,title,11,20,{size:22,color:'#ffffff',bold:true});
  pdfText(doc,sub,11,28,{size:8.8,color:'#e2e8f0',width:275});
 }
-function pdfFooter(doc,page,start,finish){
+function pdfFooter(doc,page,totalPages,start,finish){
  pdfLine(doc,11,195,286,195);
  pdfText(doc,'MARKET INTEL  /  NVDA OPTIONS',11,201,{size:7.2,bold:true,color:pdfTheme.muted});
  pdfText(doc,start+' to '+finish+'  |  Hypothetical simulation',148.5,201,{size:7.2,align:'center',color:pdfTheme.muted});
- pdfText(doc,page+' / '+(1+pathKeys.length),286,201,{size:7.2,align:'right',color:pdfTheme.muted});
+ pdfText(doc,page+' / '+totalPages,286,201,{size:7.2,align:'right',color:pdfTheme.muted});
 }
 function pdfBullets(doc,title,items,left,top){
  pdfText(doc,title,left,top,{size:10.5,bold:true,color:pdfTheme.purple});
@@ -2483,16 +2528,16 @@ function pdfChart(doc,paths,months){
   pdfText(doc,pathShapes[key].label,lx+6.4,188.4,{size:7.3,color,width:27});
  });
 }
-function pdfSummary(doc,p,months,paths,dates){
+function pdfSummary(doc,p,months,paths,dates,report){
  const finish=paths[pathKeys[0]].at(-1);
  pdfHeader(doc,'NVIDIA & GOLD  /  OPTIONS', 'NVDA strategy comparison',
   specs.length+' strategies  |  '+pathKeys.length+' price paths  |  '+months+' months  |  '+dates[0]+' to '+dates[1]);
  pdfBullets(doc,'Trading styles',[
-  'Cash controls use either an individual simple rate or the global cash setting.',
-  'Buy & hold buys whole shares before the first price move.',
-  'DCA uses each row’s sleeve size and price cap.',
-  'Covered calls use row-specific strikes, tenors and rebuy rules.',
-  'Put ladders divide cash across monthly expiries. Rolls are optional.',
+  'Cash uses a row-specific simple rate or the global cash setting.',
+  'Share controls buy, hold or sell the number of shares supported by starting capital.',
+  'DCA follows each row’s sleeve size and price cap.',
+  'Core covered calls renew after unassigned expiries within the simulation horizon.',
+  'Plain put ladders stop at expiry. Rolling ladders renew unassigned sleeves.',
   'Accumulators can use one ticket, roll, overlay or wait for a retracement.',
   'Decumulators sell covered shares on the selected settlement schedule.',
   'Daily KO includes the trade-day close. Settlement uses accrued or guaranteed shares less prior deliveries.'
@@ -2510,37 +2555,32 @@ function pdfSummary(doc,p,months,paths,dates){
  pdfText(doc,'Setup ID '+strategyReplaySettingsId(p,months,curveEdits),151,93,{
   size:8.3,bold:true,color:pdfTheme.muted
  });
+ pdfText(doc,'Strategy code key / '+report.codePages[0],286,93,{
+  size:8.3,bold:true,color:pdfTheme.purple,align:'right'
+ });
+ fullSummaryLink(doc,230,89,56,5.5,report.codePages[0]);
  pdfLine(doc,11,99,286,99);
  pdfChart(doc,paths,months);
- pdfFooter(doc,1,...dates);
+ pdfFooter(doc,1,report.totalPages,...dates);
 }
-function pdfParameterTable(doc,p,dates,page){
- doc.addPage();
- pdfHeader(doc,'NVDA OPTIONS  /  PARAMETERS','Strategy parameters','Effective rules and values used for this comparison');
- const step=Math.min(4.7,143/specs.length);
- pdfText(doc,'Code',12,44,{size:9,bold:true});
- pdfText(doc,'Strategy name',41,44,{size:9,bold:true});
- pdfText(doc,'Parameters used',83,44,{size:9,bold:true});
- specs.forEach((spec,i)=>{
-  const y=49+step*i;
-  if(i%2===0){doc.setFillColor(pdfTheme.light);doc.rect(11,y-step*.64,275,step,'F');}
-  pdfText(doc,strategyCode(spec,p),12,y,{size:8,width:27,bold:true});
-  pdfText(doc,pdfStrategy(strategyName(spec,p)),41,y,{size:8,width:39,bold:true});
-  pdfText(doc,strategyParameterDescription(spec,p,pdfDollars),83,y,{size:8,width:202});
- });
- pdfFooter(doc,page,...dates);
-}
-function pdfScenario(doc,key,path,p,months,page,dates){
- doc.addPage();
- const runs=specs.map(spec=>({spec:{...spec,name:strategyName(spec,p),code:strategyCode(spec,p)},...run(spec,path,p,true)}))
+function pdfScenario(doc,key,path,p,months,pages,sections,dates,report){
+ const runs=report.codes.map(record=>({...record,...run(record.spec,path,p,true)}))
   .sort((a,b)=>b.snapshot.nav-a.snapshot.nav);
+ const monthHeat=pdfMonthlyHeat(runs,months);
+ sections.forEach((section,i)=>{
+  doc.addPage();
+  pdfScenarioPage(doc,key,path,p,months,pages,i,section,dates,report,runs,monthHeat);
+ });
+}
+function pdfScenarioPage(doc,key,path,p,months,pages,index,section,dates,report,runs,monthHeat){
+ const page=pages[index];
  const lead=runs[0];
  const {color,tint}=pathStyles[key];
  const stats=dailyMoveStats(path);
  const pathCode=strategyPathCode(key,stats,path.at(-1));
- pdfHeader(doc,'PATH '+pathCode+'  /  '+(page-1)+' OF '+pathKeys.length,
-  pathShapes[key].label,'Highest ending wealth: '+lead.spec.code+' · '+pdfStrategy(lead.spec.name)+'  |  '+pdfMoney(lead.snapshot.nav,false,'$')+
-  '  |  '+pdfPercent(lead.snapshot.pnl/p.capital*100,true)+' return',color);
+ pdfHeader(doc,'PATH '+pathCode+'  /  '+(pathKeys.indexOf(key)+1)+' OF '+pathKeys.length,
+  pathShapes[key].label,'Highest ending wealth: '+lead.code+' · '+fullLabel(lead)+'  |  '+pdfMoney(lead.snapshot.nav,false,'$')+
+  '  |  '+pdfPercent(lead.snapshot.pnl/p.capital*100,true)+' return'+fullRowsLabel(section,runs.length),color);
  const measure=(value,signed=false)=>value===null?'unavailable':pdfPercent(value,signed);
  pdfText(doc,'Realized vol: '+measure(stats.realizedVol)+' annualized  |  Daily range: '+pdfPrice(stats.low)+'-'+pdfPrice(stats.high)+
   '  |  Best day: '+measure(stats.up,true)+'  |  Worst day: '+measure(stats.down,true),11,40,{
@@ -2549,7 +2589,8 @@ function pdfScenario(doc,key,path,p,months,page,dates){
  const left=11,right=286,first=83,codeWidth=33,ending=23,returns=14;
  const col=(right-left-first-ending-returns)/(months+1);
  const close=right-ending-returns;
- const y=62,rowHeight=Math.min(3.58,108/runs.length);
+ const y=62,rowHeight=Math.min(3.58,108/(section.end-section.start));
+ const font=Math.min(7.65,rowHeight*2.35);
  const monthLeft=m=>left+first+m*col;
  doc.setFillColor(tint);
  doc.rect(left,43,right-left,15,'F');
@@ -2566,41 +2607,44 @@ function pdfScenario(doc,key,path,p,months,page,dates){
  pdfText(doc,'Ending wealth',close+ending/2,65,{size:8,align:'center',bold:true});
  pdfText(doc,'Return',right-returns/2,65,{size:8,align:'center',bold:true});
  pdfLine(doc,left,67.5,right,67.5,'#bac5d5',.28);
- const monthHeat=pdfMonthlyHeat(runs,months);
- const strategyTones={acc:'#5b21b6',dec:'#155e75',pair:'#86198f',call:'#86198f',put:'#86198f',stock:'#6d28d9',dca:'#6d28d9'};
- runs.forEach(({spec,snapshot,snapshots},i)=>{
+ runs.slice(section.start,section.end).forEach((record,i)=>{
+  const {snapshot,snapshots,code,group}=record;
   const top=y+6+i*rowHeight,textY=top+rowHeight*.73;
-  if(i%2===0){
-   doc.setFillColor(pdfTheme.light);
-   doc.rect(left,top,right-left,rowHeight,'F');
-  }
-  const tone=strategyTones[spec.type]??pdfTheme.ink;
-  pdfText(doc,spec.code,left+2,textY,{size:7.65,width:codeWidth-3,bold:true,color:tone});
-  pdfText(doc,pdfStrategy(spec.name),left+codeWidth+2,textY,{
-   size:7.65,width:first-codeWidth-4,bold:i===0,color:tone
+  const stripe=i%2===0?pdfTheme.light:fullSummaryColors.white;
+  const {background,accent}=fullFamily(record),tone=accent??pdfTheme.ink;
+  fullRect(doc,left,top,first,rowHeight,background??stripe);
+  fullRect(doc,left+first,top,right-left-first,rowHeight,group==='control'?background:stripe);
+  const isWinner=i+section.start===0;
+  pdfText(doc,code,left+2,textY,{size:font,width:codeWidth-3,bold:true,color:tone});
+  const bold=isWinner||group==='core';
+  pdfText(doc,fullCompactLabel(doc,record,first-codeWidth-4,font,bold),left+codeWidth+2,textY,{
+   size:font,bold,color:tone
   });
   snapshots.forEach((s,m)=>{
-   const fill=monthHeat[m][i];
+   const fill=monthHeat[m][section.start+i];
    if(fill){
     doc.setFillColor(fill);
     doc.rect(monthLeft(m)+.22,top+.16,col-.44,rowHeight-.32,'F');
    }
    pdfText(doc,pdfMoney(s.pnl,true),monthLeft(m)+col-1.5,textY,{
-    size:7.65,align:'right',width:col-2.3,color:pdfTheme.ink,bold:m===months
+    size:font,align:'right',width:col-2.3,color:pdfTheme.ink,bold:m===months
    });
   });
-  pdfText(doc,pdfMoney(snapshot.nav),right-returns-2,textY,{size:8.05,align:'right',width:ending-3,bold:i===0});
+  pdfText(doc,pdfMoney(snapshot.nav),right-returns-2,textY,{size:font,align:'right',width:ending-3,bold:isWinner});
   pdfText(doc,pdfPercent(snapshot.pnl/p.capital*100,true),right-1.5,textY,{
-   size:8.05,align:'right',width:returns-3,color:pdfGainColor(snapshot.pnl),bold:i===0
+   size:font,align:'right',width:returns-3,color:pdfGainColor(snapshot.pnl),bold:isWinner
   });
  });
- for(const x of [left+first,monthLeft(months),close,right-returns])pdfLine(doc,x,67.5,x,y+6+runs.length*rowHeight);
+ for(const x of [left+first,monthLeft(months),close,right-returns])pdfLine(doc,x,67.5,x,y+6+(section.end-section.start)*rowHeight);
  pdfText(doc,'Sorted by unrounded ending wealth. P&L includes cash carry and marks adjusted for each structure’s entry valuation.',left,181,{
   size:8,color:pdfTheme.muted
  });
  pdfText(doc,'Amounts in USD. k = thousands. Display rounding can make distinct values appear equal.',left,187,{size:8,color:pdfTheme.muted});
- pdfText(doc,pdfMonthlyHeatNote,left,192,{size:7.4,color:pdfTheme.muted,width:275});
- pdfFooter(doc,page,...dates);
+ pdfText(doc,pdfMonthlyHeatNote,left,192,{size:7.4,color:pdfTheme.muted,width:205});
+ pdfText(doc,'Code key',right,192,{size:8,color:pdfTheme.purple,bold:true,align:'right'});
+ fullSummaryLink(doc,right-21,188.5,21,5.5,report.codePages[0]);
+ fullPageTabs(doc,pages,page,{y:187.3});
+ pdfFooter(doc,page,report.totalPages,...dates);
 }
 $('download-pdf').addEventListener('click',()=>{
  try{
@@ -2609,11 +2653,16 @@ $('download-pdf').addEventListener('click',()=>{
   const {p,months}=state;
   const dates=[0,months].map(m=>displayDate.format(dateAtMonth(ledgerStart,m)));
   const doc=new window.jspdf.jsPDF({format:'a4',orientation:'landscape',unit:'mm',compress:true,putOnlyUsedFonts:true});
+  const report={p,codes:fullReportCodes(p),...fullReportDate(new Date())};
+  const sections=fullTableSections(specs.length,fullLedgerCapacity),codeSections=fullCodeKeySections(doc,report);
+  let nextPage=2;
+  const pathPages=pathKeys.map(()=>sections.map(()=>nextPage++));
+  report.codePages=codeSections.map(()=>nextPage++);
+  report.totalPages=nextPage-1;
   doc.setProperties({title:'NVDA OPTIONS - Strategy comparison',subject:'Eight hypothetical price paths'});
-  pdfSummary(doc,p,months,chartPaths,dates);
-  pathKeys.forEach((key,i)=>pdfScenario(doc,key,chartPaths[key],p,months,i+2,dates));
-  if(customStrategies.length||Object.keys(strategyEdits).length||Object.keys(modelParameters).length||Object.keys(p.rollOverrides).length)
-   pdfParameterTable(doc,p,dates,pathKeys.length+2);
+  pdfSummary(doc,p,months,chartPaths,dates,report);
+  pathKeys.forEach((key,i)=>pdfScenario(doc,key,chartPaths[key],p,months,pathPages[i],sections,dates,report));
+  codeSections.forEach((section,i)=>{doc.addPage();fullCodeKey(doc,report,section,i);});
   doc.save('NVDA-Options-'+Math.round(price)+'-M'+months+'.pdf');
   settingsStatus('Downloaded PDF with the summary and all eight paths.');
  }catch(error){
@@ -2623,7 +2672,7 @@ $('download-pdf').addEventListener('click',()=>{
 });
 mountParameterEditor();
 mountStrategySummary();</script>
-<script src="nvda-full-strategy-report.js?v=20261208-trade-lookup" defer></script>
-<script src="nvda-monte-carlo-ui.js?v=20261208-accu115" defer></script>
+<script src="nvda-full-strategy-report.js?v=20261208-core" defer></script>
+<script src="nvda-monte-carlo-ui.js?v=20261208-core" defer></script>
 </body>
 </html>

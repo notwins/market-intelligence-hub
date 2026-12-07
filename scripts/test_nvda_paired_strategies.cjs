@@ -15,8 +15,9 @@ const find = id => specs.find(spec=>spec.id===id);
 const flat = (price,days=21) => Array(days+1).fill(price);
 const result = (id,prices,overrides={}) => run(find(id),prices,{...defaults(),cashRate:0,...overrides},true);
 const kos = report => report.events.filter(event=>event.x.startsWith('KO · '));
-assert.equal(pairedPresets.length,10);
-assert.equal(new Set(specs.map(spec=>spec.id)).size,43);
+assert.equal(pairedPresets.length,14);
+assert.equal(new Set(specs.map(spec=>spec.id)).size,specs.length);
+assert.equal(strategyNumbers.size,specs.length);
 const closeTo = (actual,expected) => assert.ok(Math.abs(actual-expected)<1e-8,actual+' != '+expected);
 for(const spec of specs){
  const opened=result(spec.id,flat(150,0)).snapshot;
@@ -24,6 +25,68 @@ for(const spec of specs){
  closeTo(opened.mark,opened.rawMark+opened.entryAdjustment);
  closeTo(opened.nav,opened.free+opened.reserve+opened.equity+opened.mark);
 }
+const accu105=result('accPlain105',[150,157.5]);
+assert.equal(accu105.snapshot.firstKO,1);
+assert.equal(accu105.snapshot.shares,196);
+assert.equal(strategyName(find('accPlain105'),defaults()),'ACCU 105ko 85s');
+
+const lowerCostPath=flat(150,7*D);
+lowerCostPath[4*D]=140;
+const coreCall=result('callPlain110',lowerCostPath,{globalRollBelow:100});
+assert.equal(coreCall.legs[0].exp,4*D);
+assert.equal(coreCall.snapshots[4].nextOption.exp,7*D);
+closeTo(coreCall.snapshots[4].nextOption.k,154);
+assert.equal(coreCall.snapshot.callWrites,2);
+assert.equal(coreCall.snapshot.assigned,0);
+const threeMonthCall=result('callCore3115',flat(150,5*D));
+assert.equal(threeMonthCall.legs[0].exp,3*D);
+assert.equal(threeMonthCall.snapshots[3].nextOption.exp,5*D);
+const assignedCallPath=flat(150,7*D);
+assignedCallPath[4*D]=180;
+const assignedCall=result('callPlain110',assignedCallPath).snapshot;
+assert.equal(assignedCall.assigned,1);
+assert.equal(assignedCall.callWrites,1);
+assert.equal(assignedCall.shares,0);
+
+for(const [plain,rolling,strike] of [['put90','putRollLadder90',135],['put85','putRollLadder85',127.5]]){
+ const stopped=result(plain,flat(150,Y));
+ assert.equal(stopped.legs.length,12);
+ assert.equal(stopped.snapshot.rolls,0);
+ const ladder=result(rolling,flat(150,Y),{globalRollBelow:100});
+ assert.deepEqual(ladder.legs.map(o=>o.exp),Array.from({length:12},(_,i)=>(i+1)*D));
+ assert.ok(ladder.legs.every(o=>o.k===strike));
+ assert.match(ladder.events.find(e=>e.d===D&&e.x.startsWith('Roll put sleeve 1.')).x,/4M to M5/);
+ assert.match(ladder.events.find(e=>e.d===10*D&&e.x.startsWith('Roll put sleeve 10.')).x,/2M to M12/);
+ assert.equal(ladder.snapshot.open,0);
+ assert.ok(ladder.snapshots.every(row=>row.free>=-EPS&&row.reserve>=-EPS));
+ const assignmentPath=flat(150,Y);
+ assignmentPath[D]=100;
+ const assignment=result(rolling,assignmentPath);
+ assert.equal(assignment.snapshots[1].assigned,1);
+ assert.equal(assignment.events.some(e=>e.d===D&&e.x.startsWith('Roll put sleeve 1.')),false);
+}
+const singlePut=result('putSingle85',flat(150,7*D),{globalRollBelow:100});
+assert.equal(singlePut.legs.length,1);
+assert.equal(singlePut.legs[0].k,127.5);
+assert.equal(singlePut.legs[0].exp,4*D);
+assert.equal(singlePut.snapshots[4].nextOption.exp,7*D);
+assert.equal(singlePut.snapshot.rolls,1);
+const assignedPutPath=flat(150,7*D);
+assignedPutPath[4*D]=100;
+const assignedPut=result('putSingle85',assignedPutPath).snapshot;
+assert.equal(assignedPut.assigned,1);
+assert.equal(assignedPut.rolls,0);
+const selectedSinglePut=result('put90',flat(150,5*D),{strategyEdits:{put90:{optionQuote:{
+ type:'put',strike:135,months:3,basis:'theoretical',premium:null
+}}}});
+assert.equal(selectedSinglePut.legs.length,1);
+assert.equal(selectedSinglePut.legs[0].exp,3*D);
+assert.equal(selectedSinglePut.snapshots[3].nextOption.exp,5*D);
+const sale=result('sellShares',[165,175]).snapshot;
+assert.equal(sale.shares,0);
+assert.equal(sale.stockProceeds,330000);
+assert.equal(sale.delivered,0);
+assert.equal(sale.pnl,30000);
 const newPresets=[
  ['accPlain115','plain','S41-Accu-115'],
  ['accComplex115','overlay','S42-Accu-115-Ovl'],
@@ -132,7 +195,8 @@ assert.equal(kos(pairEntry)[0].product,'acc');
 const p = defaults();
 for(const spec of pairedPresets){
  const t=strategyTerms(spec,p),acc=strategyTerms(find(t.accPreset),p),dec=strategyTerms(find(t.decPreset),p);
- assert.ok(pairedAccPresets.includes(t.accPreset)&&pairedDecPresets.includes(t.decPreset));
+ if(t.lookbackDays)assert.deepEqual([t.accPreset,t.decPreset],['accPlain115','dec105']);
+ else assert.ok(pairedAccPresets.includes(t.accPreset)&&pairedDecPresets.includes(t.decPreset));
  assert.deepEqual([t.strike,t.ko,t.gm,t.tenor,t.minimum],[acc.strike,acc.ko,acc.gm,acc.tenor,acc.minimum]);
  assert.deepEqual([t.decStrike,t.decKO,t.decGM,t.decTenor,t.decMinimum],[dec.strike,dec.ko,dec.gm,dec.tenor,dec.minimum]);
 }
@@ -161,6 +225,68 @@ const earnings = result('pair-earnings',flat(150,55));
 assert.equal(earnings.events.find(event=>event.product==='acc')?.d,45);
 const volatility = result('pair-volatility',flat(150,30));
 assert.equal(volatility.events.find(event=>event.product==='acc')?.d,20);
+
+const combinationIds=['pair-ko-170-180','pair-ko-160-185','pair-ko-175-175','pair-ko-165-175'];
+const combinationSettings=[[170,180,45,null],[160,185,55,null],[175,175,55,null],[165,175,30,200]];
+for(const [i,id] of combinationIds.entries()){
+ const spec=find(id),t=strategyTerms(spec,p);
+ assert.deepEqual([t.buyBelow,t.sellAbove,t.sellGain,t.exitAbove],combinationSettings[i]);
+ assert.deepEqual([t.strike,t.ko,t.gm,t.tenor,t.decStrike,t.decKO,t.decGM,t.decTenor,t.lookbackDays,t.decGain],
+  [85,115,1,12,105,90,3,9,10,10]);
+ assert.equal(strategyCode(spec,p),'S'+(53+i)+'-Accu115-Decu105');
+ assert.ok(strategyCodeAliases(spec,p).every(code=>!code.includes('undefined')));
+ const opening=result(id,[150]).snapshot;
+ assert.equal(opening.pnl,0);
+ assert.equal(opening.reserve,299880);
+ assert.equal(opening.active.k,127.5);
+ assert.equal(opening.active.bar,172.5);
+ assert.ok(pairedRule(spec,t).includes('(IF) ACCU Knocked Out (&) Later Eligible Close (&) Price Below'));
+ assert.ok(pairedRule(spec,t).includes('(THEN) Run DECU 105'));
+ assert.ok(pairedRule(spec,t).includes('(THEN) Sell All Shares'));
+}
+const rollId=combinationIds[0];
+assert.equal(result(rollId,[150,172.5,...Array(6).fill(171),149]).snapshot.accOpened,1);
+assert.equal(result(rollId,[150,172.5,...Array(7).fill(171),149]).snapshot.active.start,9);
+const atCap=[150,172.5,...Array(8).fill(177),170];
+assert.equal(result(rollId,atCap).snapshot.active,null);
+const underCap=[...atCap,169.99];
+const newComboRoll=result(rollId,underCap).snapshot;
+assert.equal(newComboRoll.active.start,11);
+assert.equal(newComboRoll.rolls,1);
+closeTo(newComboRoll.active.k,169.99*.85);
+assert.equal(result(rollId,underCap,{lag:11}).snapshot.active,null);
+assert.equal(result(rollId,underCap,{rollEnabled:false}).snapshot.active,null);
+
+const fullExitId=combinationIds[3];
+const simultaneousExit=result(fullExitId,[...flat(150,105),200.5]).snapshot;
+assert.ok(simultaneousExit.marketSold>0);
+assert.equal(simultaneousExit.decOpened,0);
+const toExactDecFloor=[...flat(150,105),175];
+assert.equal(result(fullExitId,toExactDecFloor).snapshot.overlay,null);
+const beforeExit=[...toExactDecFloor,174,175.5,195,200];
+const unsettled=result(fullExitId,beforeExit).snapshot;
+assert.equal(unsettled.overlay.start,108);
+assert.ok(unsettled.decCommittedShares>0);
+assert.equal(unsettled.marketSold,0);
+const modelCloseout=structureMark(unsettled.overlay,200.5,beforeExit.length,{...p,cashRate:0});
+const sold=result(fullExitId,[...beforeExit,200.5,201]);
+assert.equal(sold.snapshot.shares,0);
+assert.equal(sold.snapshot.overlay,null);
+assert.equal(sold.snapshot.delivered,0);
+assert.equal(sold.snapshot.marketSold,unsettled.shares);
+closeTo(sold.snapshot.closeoutCash,modelCloseout);
+closeTo(sold.snapshot.free,unsettled.free+unsettled.shares*200.5+modelCloseout);
+assert.equal(sold.events.filter(event=>event.x.includes('Sell Shares')).length,1);
+assert.match(sold.events.find(event=>event.x.includes('Sell Shares')).x,/Synthetic DECU closeout.*Net cash.*Sell Shares/);
+
+const adjustedExit={strategyEdits:{accPlain115:{ko:170},[fullExitId]:{exitAbove:null,sellAbove:300}}};
+const liveTicketExit=result(fullExitId,[...flat(150,105),175,175],adjustedExit);
+assert.equal(liveTicketExit.snapshot.shares,0);
+assert.equal(liveTicketExit.snapshot.marketSold,980);
+assert.equal(liveTicketExit.snapshot.active.start,0);
+assert.equal(liveTicketExit.snapshot.reserve,174930);
+assert.ok(liveTicketExit.events.every(event=>event.free>=0));
+
 for(const spec of pairedPresets){
  for(const key of Object.keys(pathShapes)){
   const p={...defaults(),capital:450000};

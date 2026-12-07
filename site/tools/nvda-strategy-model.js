@@ -3,32 +3,40 @@ const D=21, MONTHS=12, Y=D*MONTHS, EPS=1e-9;
 const ROLLOVER_IV=40;
 const DECUMULATOR_MIN_HOLDINGS=160000;
 const MIN_STRUCTURE_NOTIONAL=160000;
+const CORE_LADDER_ROLL_MONTHS=4;
 const accumulator115Terms={strike:85,ko:115,gm:1,tenor:12,rollStrike:85};
+const accumulator105Terms={...accumulator115Terms,ko:105};
 const decumulatorTerms=[
  {id:'dec110',strike:110,ko:90,gm:3,term:12},
  {id:'dec105',strike:105,ko:90,gm:3,term:9},
  {id:'dec110short',strike:110,ko:90,gm:1,term:9}
 ];
 const specs=[
- {id:'c2',type:'cash',name:'Cash · 2% p.a.',rate:.02},
- {id:'c4',type:'cash',name:'Cash · 4% SOFR assumption'},
- {id:'c5',type:'cash',name:'Cash · 5% p.a.',rate:.05},
- {id:'hold',type:'stock',name:'Buy & hold NVDA'},
- ...[180,200].map(n=>({id:'dca'+n,type:'dca',n,name:'DCA | Skip above $'+n})),
- ...[110,115,120].map(n=>({id:'callPlain'+n,type:'call',n,plain:true,name:'Plain covered call · '+n+'%'})),
+ {id:'c2',type:'cash',group:'control',name:'Cash · 2% p.a.',rate:.02},
+ {id:'c4',type:'cash',group:'control',name:'Cash · 4% SOFR assumption'},
+ {id:'c5',type:'cash',group:'control',name:'Cash · 5% p.a.',rate:.05},
+ {id:'hold',type:'stock',group:'control',name:'Buy Shares'},
+ {id:'sellShares',type:'stock',group:'control',stockAction:'sell',name:'Sell Shares'},
+ ...[180,200].map(n=>({id:'dca'+n,type:'dca',group:'control',n,name:'DCA | Skip above $'+n})),
+ ...[110,115,120].map(n=>({id:'callPlain'+n,type:'call',group:'core',n,plain:true,name:'Plain covered call · '+n+'%'})),
+ ...[110,115,120].map(n=>({id:'callCore3'+n,type:'call',group:'core',n,plain:true,callTenor:3})),
  ...[110,115,120].map(n=>({id:'call'+n,type:'call',n,name:'Covered call '+n+'% · Rebuy ≤$150'})),
  ...[110,115,120].map(n=>({id:'callFast'+n,type:'call',n,fastRebuy:true,name:'Covered call '+n+'% · Rebuy below $180'})),
- ...[90,95].map(n=>({id:'put'+n,type:'put',n,name:'Plain puts · '+n+'%'})),
+ ...[90,85].map(n=>({id:'put'+n,type:'put',group:'core',n})),
+ ...[90,85].map(n=>({id:'putRollLadder'+n,type:'put',group:'core',n,rollPut:'sleeve'})),
+ {id:'putSingle85',type:'put',group:'core',n:85,putTenor:4},
+ {id:'put95',type:'put',n:95,name:'Plain puts · 95%'},
  {id:'putComplex1',type:'put',n:90,rollPut:'fixed',name:'Complex put 1 · Fixed roll'},
  {id:'putComplex2',type:'put',n:90,rollPut:'editable',name:'Complex put 2 · Custom roll'},
  ...[120,110].map(n=>({id:'acc'+n,type:'acc',n,name:'Accumulator · '+n+'% KO'})),
- ...[120,110].map(n=>({id:'accPlain'+n,type:'acc',n,plain:true,name:'Plain accumulator · '+n+'% KO'})),
+ ...[120,110].map(n=>({id:'accPlain'+n,type:'acc',group:'core',n,plain:true,name:'Plain accumulator · '+n+'% KO'})),
+ {id:'accPlain105',type:'acc',group:'core',plain:true,accTerms:accumulator105Terms},
  {id:'accPlain115',type:'acc',plain:true,accTerms:accumulator115Terms},
  ...[120,110].map(n=>({id:'accComplex'+n,type:'acc',n,decOverlay:true,name:'Accumulator Complex 1 · '+n+'% KO'})),
  {id:'accComplex115',type:'acc',decOverlay:true,accTerms:accumulator115Terms},
  ...[120,110].map(n=>({id:'accRetrace'+n,type:'acc',n,retrace:true,name:'Accumulator Complex 2 · '+n+'% KO retracement'})),
  {id:'accRetrace115',type:'acc',retrace:true,accTerms:accumulator115Terms},
- ...decumulatorTerms.map(terms=>({...terms,type:'dec',name:'Decumulator · '+terms.strike+'%/'+terms.ko+'% · '+terms.gm+'/'+terms.term})),
+ ...decumulatorTerms.map(terms=>({...terms,type:'dec',group:'core',name:'Decumulator · '+terms.strike+'%/'+terms.ko+'% · '+terms.gm+'/'+terms.term})),
  ...pairedPresets
 ];
 const builtInSpecs=specs.slice();
@@ -44,7 +52,10 @@ const strategyNumbers=new Map([
  ['dec110',28],['dec105',29],['dec110short',30],
  ['pair-buy-first',31],['pair-sell-first',32],['pair-range',33],['pair-core',34],['pair-overlay',35],
  ['pair-retrace',36],['pair-earnings',37],['pair-offset',38],['pair-volatility',39],['pair-quarter',40],
- ['accPlain115',41],['accComplex115',42],['accRetrace115',43]
+ ['accPlain115',41],['accComplex115',42],['accRetrace115',43],
+ ['accPlain105',44],['callCore3110',45],['callCore3115',46],['callCore3120',47],
+ ['put85',48],['putRollLadder90',49],['putRollLadder85',50],['putSingle85',51],['sellShares',52],
+ ['pair-ko-170-180',53],['pair-ko-160-185',54],['pair-ko-175-175',55],['pair-ko-165-175',56]
 ]);
 const pairCodeSuffixes=new Map([
  ['pair-buy-first',['Accu-ThenDecu','AD-Rally']],
@@ -68,13 +79,14 @@ function strategyCode(spec,p,t=strategyTerms(spec,p)){
  let suffix;
  switch(spec.type){
   case 'cash':suffix='Cash-'+(t.rate??p.cashRate);break;
-  case 'stock':suffix='BH';break;
+  case 'stock':suffix=spec.stockAction==='sell'?'Sell-Shares':'BH';break;
   case 'dca':suffix='DCA'+(t.buyAbove===null?'':'-'+t.buyAbove);break;
-  case 'call':suffix='CC-'+strike+(t.mode==='plain'?'':t.mode==='fast'?'-Fast':'-Roll');break;
-  case 'put':suffix='SP-'+strike+(t.mode==='plain'?'':'-R'+t.rollTenor);break;
+  case 'call':suffix='CC-'+strike+(spec.callTenor?'-'+t.tenor+'M':'')+(t.mode==='plain'?'':t.mode==='fast'?'-Fast':'-Roll');break;
+  case 'put':suffix='SP-'+strike+(spec.putTenor?'-'+(t.optionQuote?.months??t.tenor)+'M':
+   spec.rollPut==='sleeve'?'-Ladder-R'+t.rollTenor:t.mode==='plain'?'':'-R'+t.rollTenor);break;
   case 'acc':suffix='Accu-'+t.ko+accumulatorCodeModes[t.mode];break;
   case 'dec':suffix='DC-'+t.strike+'-'+t.tenor+'M';break;
-  case 'pair':suffix=pairCodeSuffixes.get(spec.template??spec.id)?.[0]??'AccuDecu-'+t.pairRatio+'x1';break;
+  case 'pair':suffix=t.lookbackDays?'Accu'+t.ko+'-Decu'+t.decStrike:pairCodeSuffixes.get(spec.template??spec.id)?.[0]??'AccuDecu-'+t.pairRatio+'x1';break;
  }
  return prefix+'-'+suffix;
 }
@@ -88,7 +100,7 @@ function strategyCodeAliases(spec,p){
  if(spec.type==='pair'){
   const previous=pairCodeSuffixes.get(spec.template??spec.id)?.[1];
   if(previous)codes.add(prefix+'-'+previous);
-  else{
+  else if(pairedPreset(spec).pairRatio){
    codes.add(prefix+'-AD-'+strategyTerms(spec,p).pairRatio+'x1');
    codes.add(prefix+'-AD-'+pairedPreset(spec).pairRatio+'x1');
   }
@@ -103,13 +115,13 @@ const defaults=()=>({
  accStrike:90,accRollStrike:90,accGM110:2,accGM120:3,accTerm:12,accKO120:120,accKO110:110,accRollBelow:null,accUseRollCap:true,
  callRebuyAt:150,callFastBelow:null,decOverlayAbove:160,decOverlayPreset:'dec110',
  putRollTerm:2,putRollStrike:90,putRollBelow:null,putFixedBelow:null,
- call110:110,call115:115,call120:120,put90:90,put95:95,bids:{}
+ call110:110,call115:115,call120:120,put85:85,put90:90,put95:95,bids:{}
 });
 function rolloverGroup(spec){
  if(spec.plain)return null;
  if(spec.type==='call')return spec.fastRebuy?'callFastBelow':'callRebuyAt';
  if(spec.type==='acc')return spec.retrace?'accRetraceBelow':'accRollBelow';
- if(spec.rollPut)return spec.rollPut==='fixed'?'putFixedBelow':'putRollBelow';
+ if(spec.rollPut&&spec.rollPut!=='sleeve')return spec.rollPut==='fixed'?'putFixedBelow':'putRollBelow';
  return null;
 }
 function effectiveRolloverLevel(spec,p){
@@ -127,6 +139,18 @@ function strategyName(spec,p){
  }
  if(spec.type==='dca')return 'DCA | '+(t.buyAbove===null?'No price cap':'Skip above '+price(t.buyAbove));
  if(spec.type==='pair')return pairedStrategyName(spec,t,price);
+ if(spec.group==='core'){
+  if(spec.type==='acc'&&t.mode==='plain')return 'ACCU '+t.ko+'ko '+t.strike+'s';
+  if(spec.type==='dec')return 'DECU '+t.strike+(t.strike===105&&t.gm===3&&t.tenor===9?'':' '+t.gm+'/'+t.tenor);
+  const strike=t.optionQuote?price(t.optionQuote.strike):t.strike;
+  if(spec.type==='call'&&t.mode==='plain')return 'CC '+strike+' ('+t.tenor+'m)';
+  if(spec.type==='put'){
+   const single=t.optionQuote?.months??(spec.putTenor?t.tenor:null);
+   if(single)return 'SP '+strike+' ('+single+'m)';
+   if(spec.rollPut==='sleeve')return 'SP '+strike+' Ladder - Roll SP '+t.rollStrike+' (up to '+t.rollTenor+'m)';
+   if(!spec.rollPut)return 'SP '+strike+' Ladder';
+  }
+ }
  if(spec.type==='dec')return 'Decu '+t.tenor+'M '+t.strike+'% / '+t.ko+'% KO | '+
   (t.reopen==='on'?'Reopen above '+price(t.reopenAbove??p.spot):'No reopening');
  if(spec.type==='acc'){
@@ -142,9 +166,9 @@ function strategyName(spec,p){
  if(spec.type==='put'){
   const entry=t.optionQuote?t.optionQuote.months+'M '+strike:strike;
   return 'Short put '+entry+' | '+
-   (t.mode==='plain'?'No rollovers':'Roll '+t.rollTenor+'M below '+price(t.ceiling));
+   (t.mode==='plain'?(t.optionQuote?'Roll unassigned at expiry':'No rollovers'):'Roll '+t.rollTenor+'M below '+price(t.ceiling));
  }
- const follow=t.mode==='plain'?'No rollovers':t.mode==='fast'?
+ const follow=t.mode==='plain'?'Roll unassigned at expiry':t.mode==='fast'?
   'Rebuy below '+price(t.ceiling):'Month-end rebuy ≤'+price(t.ceiling);
  return 'CC '+t.tenor+'M '+strike+' | '+follow;
 }
@@ -369,7 +393,8 @@ function run(spec,path,p,includeMonthly=false,compact=false){
  const C=p.capital, S0=p.spot,kind=spec.type, n=spec.n;
  const terms=strategyTerms(spec,p),entryQuote=terms.optionQuote,paired=kind==='pair';
  const rollIV=p.renewalIV??ROLLOVER_IV;
- const sleeve=C/(kind==='put'&&entryQuote?1:(terms.sleeves??MONTHS));
+ const singlePutTerm=kind==='put'?(entryQuote?.months??(spec.putTenor?terms.tenor:null)):null;
+ const sleeve=C/(singlePutTerm?1:(terms.sleeves??MONTHS));
  const dcaSleeve=terms.sleevePct==null?C/MONTHS:C*terms.sleevePct/100;
  const overlaySpec=spec.decOverlay?specs.find(item=>item.id===terms.overlayPreset):null;
  const decTerms=kind==='dec'?terms:paired?{strike:terms.decStrike,ko:terms.decKO,
@@ -377,7 +402,10 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   overlaySpec?strategyTerms(overlaySpec,p):null;
  const rolloverLevel=terms.ceiling;
  const accRollCeiling=terms.useCeiling==='on'||spec.retrace?rolloverLevel:null;
- const putRoll=spec.rollPut?{term:terms.rollTenor,strike:terms.rollStrike,below:rolloverLevel}:null;
+ const cappedPutRoll=spec.rollPut==='sleeve'||Boolean(singlePutTerm&&!spec.rollPut);
+ const putRoll=spec.rollPut?{term:terms.rollTenor,strike:terms.rollStrike,below:spec.rollPut==='sleeve'?null:rolloverLevel}:
+  singlePutTerm?{term:singlePutTerm,strike:terms.strike,below:null}:null;
+ const optionMonthsRemaining=d=>Math.floor((Math.min(end,Y)-d)/D);
  const minAcc=terms.minimum;
  const decReopen=decTerms?.reopenAbove??S0;
  let free=C,shares=0,basis=0,reserve=0,real=0,interest=0,received=0,usedPremium=0;
@@ -385,7 +413,7 @@ function run(spec,path,p,includeMonthly=false,compact=false){
  let ticket=null,pending=null,oc=[],assignments=0,rolls=0,purchased=0,delivered=0,stockProceeds=0,firstKO=null;
  let decTicket=null,decOpened=0,decWait=false,callWait=null,callWrites=0,callRebuys=0;
  const blocked={acc:null,dec:null};
- const pairState={accOpened:0,lastAccEnd:-1,lastDecEnd:-1,accKO:null,peak:null,shortfall:null,tenorMismatch:false};
+ const pairState={accOpened:0,lastAccEnd:-1,lastDecEnd:-1,accKO:null,peak:null,shortfall:null,tenorMismatch:false,marketSold:0,closeoutCash:0};
  const freeDaily=Math.expm1(Math.log1p(p.cashRate/100)/Y);
  const reservedDaily=kind==='put'?Math.expm1(Math.log1p(p.collRate/100)/Y):0;
  const events=[],snapshots=[],legs=[];
@@ -394,16 +422,17 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   const shareChange=shares-(events.at(-1)?.shares??0);
   const primary=kind==='dec'?decTicket:ticket;
   events.push({d,s:path[d],x,product,shareChange,shares,basis,free,reserve,interest,premium:received,realOpt:usedPremium,
-   ticket:primary?{...primary}:null,
+   marketSold:pairState.marketSold,closeoutCash:pairState.closeoutCash,ticket:primary?{...primary}:null,
    overlay:(spec.decOverlay||paired)&&decTicket?{...decTicket}:null,options:oc.slice()});
  }
  const amt=compact?()=>'' :x=>'$'+x.toLocaleString('en-US',{maximumFractionDigits:0});
  const quote=compact?()=>'' :optionQuoteMoney;
  const units=compact?()=>'' :x=>x.toLocaleString('en-US',{maximumFractionDigits:3});
  function buy(q,k){shares+=q;basis+=q*k;purchased+=q;}
- function sell(q,k){
+ function sell(q,k,delivery=true){
   const cost=shares?basis*q/shares:0;real+=q*k-cost;basis-=cost;shares-=q;free+=q*k;
-  delivered+=q;stockProceeds+=q*k;
+  if(delivery)delivered+=q;
+  stockProceeds+=q*k;
   if(Math.abs(shares)<1e-8){shares=0;basis=0;}
  }
  function belowMinimum(d,product,notional,minimum){
@@ -427,9 +456,9 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   const locked=q*term*k;
   if(belowMinimum(d,'acc',locked,minAcc)||q<=0)return false;
   free-=locked;reserve=locked;
-  ticket={acc:true,q,term,k,gm,bar:ref*terms.ko/100,start:d,entrySpot:ref,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional:locked,peak:path[d],markIV:again?rollIV:p.markIV};
+  ticket={acc:true,q,term,k,gm,bar:ref*terms.ko/100,start:d,entrySpot:ref,excludeKOday:paired&&!terms.lookbackDays,paid:0,settlement:Number(p.settlement),notional:locked,peak:path[d],markIV:again?rollIV:p.markIV};
   if(paired)pairState.accOpened++;
-  else if(again)rolls++;
+  if(again)rolls++;
   const openingSpot=amt(ref)+(again&&accRollCeiling!==null&&Math.round(path[d])===accRollCeiling?' (unrounded close below '+amt(accRollCeiling)+')':'');
   say(d,(again?'Roll':'Open')+' '+amt(budget)+' budget at '+openingSpot+'. Buy '+units(q)+' shares/month at '+quote(k)+'; KO '+quote(ticket.bar)+'. Guaranteed months: '+gm+'. Funded '+amt(locked)+(again?' · '+rollIV+'% mark IV':'')+'.','acc');
   return true;
@@ -442,7 +471,7 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   if(again&&kind==='dec')rolls++;
   decOpened++;
   if(paired)pairState.peak=path[d];
-  decTicket={acc:false,q,term,gm:Math.min(gm,term),k,bar:s*ko/100,start:d,entrySpot:s,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional,markIV:again?rollIV:p.markIV};
+  decTicket={acc:false,q,term,gm:Math.min(gm,term),k,bar:s*ko/100,start:d,entrySpot:s,excludeKOday:paired&&!terms.lookbackDays,paid:0,settlement:Number(p.settlement),notional,markIV:again?rollIV:p.markIV};
   const context=compact?'':spec.decOverlay?'Open decumulator overlay. Holdings '+amt(shares*s)+'. ':again?'Reopen decumulator. ':'';
   say(d,context+'Cover '+units(q*term)+' shares for '+term+' months, '+units(q)+' shares/month at '+quote(k)+'; KO '+quote(decTicket.bar)+'. Guaranteed months: '+gm+'. Trade amount '+amt(notional)+(again?' · '+rollIV+'% mark IV':'')+'.','dec');
   return true;
@@ -538,13 +567,32 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   startAcc(d,cashNeeded,false,sellUnits*ratio);
   startDec(d,sellUnits);
  }
+ function sellPairedShares(d){
+  const spot=path[d],quantity=shares,proceeds=quantity*spot;
+  const closeout=decTicket?structureMark(decTicket,spot,d,p):0;
+  if(free+proceeds+closeout<-EPS){
+   fundingBlocked=true;
+   say(d,'Sell Shares skipped · Available cash and sale proceeds cannot fund the modeled DECU closeout.','stock');
+   return;
+  }
+  const note=decTicket?'Synthetic DECU closeout at raw model value · '+(closeout<0?'paid ':'received ')+quote(Math.abs(closeout))+
+   '. Settled with the share sale. Net cash '+quote(proceeds+closeout)+'. ':'';
+  if(decTicket){
+   free+=closeout;pairState.closeoutCash+=closeout;
+   decTicket=null;pairState.lastDecEnd=d;
+  }
+  sell(quantity,spot,false);pairState.marketSold+=quantity;
+  say(d,note+'Sell Shares · '+units(quantity)+' shares at '+quote(spot)+'. Gross proceeds '+quote(proceeds)+'.','stock');
+ }
  function reviewPair(d){
-  if(d>=Y)return;
+  if(d>=Y&&!terms.lookbackDays)return;
   if(pairState.peak!==null)pairState.peak=Math.max(pairState.peak,path[d]);
-  const order=pairedSignal(spec,terms,path,d,{...pairState,acc:ticket,dec:decTicket,decOpened,shares});
+  const order=pairedSignal(spec,terms,path,d,{...pairState,acc:ticket,dec:decTicket,decOpened,shares,basis,
+   rollEnabled:p.rollEnabled,rollLag:p.lag});
   if(order==='both'){openPair(d);settleAcc(d);settleDec(d);}
-  if(order==='acc'&&startAcc(d,free,false,terms.maxShares===undefined?Infinity:terms.maxShares-shares))settleAcc(d);
+  if(order==='acc'&&startAcc(d,free,Boolean(terms.lookbackDays&&d),terms.maxShares===undefined?Infinity:terms.maxShares-shares))settleAcc(d);
   if(order==='dec'&&startDec(d,shares-(terms.coreShares??0)))settleDec(d);
+  if(order==='sell')sellPairedShares(d);
  }
  function dcaBuy(d){
   const m=d/D,spot=path[d];
@@ -583,11 +631,12 @@ function run(spec,path,p,includeMonthly=false,compact=false){
  function renewPut(d,old){
   if(!putRoll||d>=Y)return;
   const s=path[d],m=d/D;
-  if(s>=putRoll.below){
+  if(putRoll.below!==null&&s>=putRoll.below){
    say(d,'Put sleeve '+old.sleeve+' keeps cash. M'+m+' spot must be below '+amt(putRoll.below)+' to roll.');
    return;
   }
-  const term=Math.min(putRoll.term,MONTHS-m),k=s*putRoll.strike/100;
+  const term=Math.min(putRoll.term,cappedPutRoll?optionMonthsRemaining(d):MONTHS-m),k=s*putRoll.strike/100;
+  if(term<=0)return;
   const q=Math.min(old.q,putSize(k,Math.min(sleeve,Math.max(0,free))));
   if(q<=0){
    fundingBlocked=true;
@@ -597,10 +646,10 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   rolls++;
   openOption(d,'put',k,term,q,'',old.sleeve);
  }
- function callWrite(d){
+ function callWrite(d,term=terms.tenor){
   const q=p.lots==='listed'?Math.floor((shares+EPS)/100)*100:shares;
   const entry=d===0?entryQuote:null;
-  openOption(d,'call',entry?.strike??path[d]*terms.strike/100,entry?.months??terms.tenor,q,'call'+n,null,entry);
+  openOption(d,'call',entry?.strike??path[d]*terms.strike/100,entry?.months??term,q,'call'+n,null,entry);
   callWait=null;callWrites++;
  }
  function buyCovered(d,reentry){
@@ -632,16 +681,27 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   }
  }
  if(['stock','dec'].includes(kind)){
-  const q=Math.floor((C*(terms.allocation??100)/100)/S0+EPS);buy(q,S0);free-=q*S0;say(0,'Buy '+units(q)+' shares at '+amt(S0)+'.');
+  const q=Math.floor((C*(terms.allocation??100)/100)/S0+EPS);
+  if(spec.stockAction==='sell'){
+   seedShares(q);
+   if(shares>0){
+    sell(shares,path[0],false);
+    say(0,'Sell all '+units(q)+' shares at the trade-day close of '+quote(path[0])+'.');
+   }
+  }else{
+   buy(q,S0);free-=q*S0;
+   say(0,'Buy '+units(q)+' shares at '+amt(S0)+'.');
+  }
  }
  if(kind==='call'&&!buyCovered(0,false))callWait='size';
  if(kind==='put'){
   const k=entryQuote?.strike??S0*terms.strike/100,q=putSize(k,sleeve);
   if(entryQuote)openOption(0,'put',k,entryQuote.months,q,'',1,entryQuote);
+  else if(singlePutTerm)openOption(0,'put',k,singlePutTerm,q,'put'+n+'_'+singlePutTerm,1);
   else for(let m=1;m<=terms.sleeves;m++)openOption(0,'put',k,m,q,'put'+n+'_'+m,m);
   if(!q){
    fundingBlocked=true;
-   say(0,(entryQuote?'Starting capital is':'Each sleeve is')+' smaller than one standard contract. All cash held.');
+   say(0,(singlePutTerm?'Starting capital is':'Each sleeve is')+' smaller than one standard contract. All cash held.');
   }
  }
  if(kind==='acc'){startAcc(0,C,false);settleAcc(0);reviewAccRollover(0);}
@@ -673,7 +733,8 @@ function run(spec,path,p,includeMonthly=false,compact=false){
    pending:pending?{...pending}:null,active:primary?{...primary}:null,
    structureBlock:kind==='dec'?blocked.dec:blocked.acc,overlayBlock:spec.decOverlay||paired?blocked.dec:null,
    decCommittedShares:overlay?overlay.q*overlay.term-overlay.paid:0,
-   pairShortfall:pairState.shortfall,pairTenorMismatch:pairState.tenorMismatch,accOpened:pairState.accOpened,fundingBlocked});
+   pairShortfall:pairState.shortfall,pairTenorMismatch:pairState.tenorMismatch,accOpened:pairState.accOpened,
+   marketSold:pairState.marketSold,closeoutCash:pairState.closeoutCash,fundingBlocked});
  }
  if(kind==='cash'){
   if(includeMonthly)for(let d=0;d<end;d+=D)record(d);
@@ -693,7 +754,7 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   if(paired)reviewPair(d);
   if(kind==='dca'&&d%D===0)dcaBuy(d);
   const expired=oc.filter(o=>o.exp===d);
-  let assignedToday=false;
+  let assignedToday=false,callExpiredUnassigned=false;
   const unassignedPuts=[];
   for(const o of expired){
    oc.splice(oc.indexOf(o),1);
@@ -705,10 +766,15 @@ function run(spec,path,p,includeMonthly=false,compact=false){
     else{free+=o.q*o.k;unassignedPuts.push(o);}
    }
    else if(exercised){sell(o.q,o.k);assignments++;assignedToday=true;callWait=spec.plain?null:'rebuy';}
+   else callExpiredUnassigned=true;
    say(d,(o.typ==='put'?'put sleeve '+o.sleeve:o.typ)+' expiry · '+(exercised?'assigned '+units(o.q)+' shares at '+amt(o.k):'expired without assignment')+'.');
   }
   for(const old of unassignedPuts)renewPut(d,old);
   if(Math.abs(reserve)<EPS)reserve=0;
+  if(kind==='call'&&spec.plain&&callExpiredUnassigned&&shares>0&&path[d]>0){
+   const term=Math.min(terms.tenor,optionMonthsRemaining(d));
+   if(term>0){rolls++;callWrite(d,term);}
+  }
   if(kind==='call'&&!spec.plain&&d%D===0&&d<Y&&!oc.length)observeCovered(d,assignedToday);
   if(includeMonthly&&d%D===0&&d<end)record(d);
  }

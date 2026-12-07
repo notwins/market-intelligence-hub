@@ -163,9 +163,9 @@ const parameterHelp = {
   ]
  },
  'row:stock':{
-  effect:'Buys whole NVDA shares upfront and holds them through the scenario.',
-  math:'Ending value = shares × ending NVDA price + available cash and its interest. P&L = ending value − starting capital.',
-  when:'The shares are bought at entry and revalued at each comparison date.',
+  effect:'Buy Shares holds whole NVDA shares through the scenario. Sell Shares starts with whole shares and sells them at the trade-day close.',
+  math:'Ending value = shares held × ending NVDA price + available cash and its interest. Sale proceeds = shares sold × trade-day close.',
+  when:'The controls start at entry. The model revalues remaining shares at each comparison date.',
   examples:[
    ['Shares rise','US$300,000 at US$150 buys 2,000 shares. At US$180 they are worth US$360,000, a US$60,000 gain.'],
    ['Shares fall','At US$120 those 2,000 shares are worth US$240,000, a US$60,000 loss.']
@@ -183,7 +183,7 @@ const parameterHelp = {
  'row:call':{
   effect:'Holds NVDA shares and earns premium by selling a call on them. An assigned call caps the sale price at the strike.',
   math:'Premium received = option premium per share × shares covered. At assignment, sale proceeds = strike × shares delivered.',
-  when:'Enters at the start. Assignment is modeled at expiry when the close is strictly above strike. Later writes and rebuys follow the selected rule.',
+  when:'Enters at the start. Assignment is modeled at expiry when the close is strictly above strike. Plain calls renew at unassigned expiry for up to their chosen tenor, limited to the months left. Rebuy modes follow their selected price and cost rules.',
   examples:[
    ['Assigned','100 shares with a US$165 strike deliver for US$16,500 if the expiry close is US$180. The opening premium is retained.'],
    ['Unassigned','At US$165 or below, the model keeps the shares and the premium.']
@@ -192,7 +192,7 @@ const parameterHelp = {
  'row:put':{
   effect:'Receives premium for agreeing to buy NVDA shares if the put is assigned and reserves the required cash.',
   math:'Reserved cash = strike × covered shares. Premium received = premium per share × covered shares.',
-  when:'The starting put ladder opens at entry. Assignment is modeled at expiry below strike. Only eligible unassigned expiries can roll.',
+  when:'Monthly ladders and single-expiry puts open at entry. Assignment is modeled at expiry below strike. Plain ladders keep released cash. Rolling ladders and single-expiry puts can renew each eligible unassigned expiry.',
   examples:[
    ['Assigned','One 100-share US$135 put reserves US$13,500. At a US$130 expiry close, it buys 100 shares for US$13,500.'],
    ['Unassigned','At US$135 or above, the model releases US$13,500 and keeps the opening premium.']
@@ -219,6 +219,29 @@ const parameterHelp = {
   math:'The selected row supplies strike, downside KO, guaranteed months, tenor and ticket minimum.',
   when:'Matched fixing strategies use the 12-month DECU to match the default 12-month ACCU. The covered share requirement applies at opening.',
   examples:[['110% / 90% · 1/9','110% sale strike, 90% downside KO and one of nine months guaranteed.']]
+ },
+ lookbackDays:{
+  effect:'Sets how many daily closes the combination uses to identify a high or low.',
+  math:'Include the current close in the lookback. A low equals the minimum close. A high equals the maximum close.',
+  when:'After a full window is available. Ten trading closes represent two model weeks.'
+ },
+ decGain:{
+  effect:'Requires the share price to be at least this percentage above the average cost of settled shares before opening a decumulator.',
+  math:'Required spot = average share cost × (1 + gain percentage ÷ 100).',
+  when:'All DECU price, lookback, coverage and minimum ticket conditions must also pass.',
+  examples:[['10% above cost','At US$150 average cost, spot must be at least US$165.']]
+ },
+ sellGain:{
+  effect:'Sets the gain over average share cost that triggers the sale of all settled shares.',
+  math:'Required spot = average share cost × (1 + gain percentage ÷ 100).',
+  when:'Shares must be held, and any configured minimum exit price must also be exceeded.',
+  examples:[['45% above cost','At US$130 average cost, the gain test passes from US$188.50.']]
+ },
+ exitAbove:{
+  effect:'Adds a minimum share price for the sell-all rule.',
+  math:'The close must be strictly above this price and meet the gain target.',
+  when:'Leave blank to apply the gain target by itself.',
+  examples:[['Above US$200','A US$200 close fails the price test. A US$200.01 close passes it.']]
  },
  'row:pair':{
   effect:'Runs accumulator and covered decumulator legs in the same cash-and-share portfolio.',
@@ -293,9 +316,9 @@ const parameterHelp = {
   ]
  },
  allocation:{
-  effect:'Sets the share of starting cash used to buy NVDA in a Buy & hold row. Any balance stays in available cash.',
+  effect:'Sets the share of capital used to size starting whole shares. Any balance stays in available cash.',
   math:'Whole shares = (starting capital × allocation ÷ 100) ÷ entry spot, rounded down. Cash remaining = starting capital − shares × entry spot.',
-  when:'At entry. This strategy holds the shares through the scenario.',
+  when:'At entry. Buy Shares holds the shares through the scenario. Sell Shares sells them at the trade-day close.',
   examples:[
    ['75% allocation','US$300,000 × 75% ÷ US$150 = 1,500 shares, with US$75,000 remaining.'],
    ['0% allocation','No shares are bought. The money stays in available cash.']
@@ -350,8 +373,8 @@ const parameterHelp = {
  },
  rollTenor:{
   effect:'Sets the requested length of a replacement cash-secured put.',
-  math:'Actual months = smaller of requested tenor and months remaining through M12.',
-  when:'At an unassigned expiry that passes the rollover price and funding tests. Assigned puts do not roll.',
+  math:'Actual months = smaller of requested tenor and months remaining. Core rolling ladders cap each renewal at four months.',
+  when:'At unassigned expiry if the strategy has enough cash and meets its applicable price rules.',
   examples:[
    ['M4 expiry','At a 2-month rollover tenor, the new put expires in M6.'],
    ['M11 expiry','The same 2-month setting is shortened to 1 month, ending in M12.']

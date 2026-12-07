@@ -1,9 +1,9 @@
 'use strict';
 
 importScripts(
-  'nvda-paired-strategies.js?v=20261208-trade-lookup',
-  'nvda-strategy-model.js?v=20261208-accu115',
-  'nvda-strategy-parameters.js?v=20261208-accu115',
+  'nvda-paired-strategies.js?v=20261208-core',
+  'nvda-strategy-model.js?v=20261208-core',
+  'nvda-strategy-parameters.js?v=20261208-core',
   'nvda-monte-carlo-core.js?v=20261208-entry-math'
 );
 

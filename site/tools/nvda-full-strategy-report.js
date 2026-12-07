@@ -5,7 +5,19 @@ const fullSummaryColors={
  gold:'#784801',sky:'#edf3fa',goldPale:'#f6e5ac',stripe:'#f3f6fa'
 };
 const fullCodeColumn=32;
+const fullTableCapacity=39;
+const fullLedgerCapacity=35;
+const fullRuleGroups={control:'Controls',core:'Core strategies',combination:'Combinations'};
+const fullActionTones={acc:'#5b21b6',dec:'#155e75',call:'#86198f',put:'#8a3e2a',stock:'#75520e'};
 const fullLabel=record=>pdfStrategy(record.name);
+function fullCompactLabel(doc,record,width,size,bold,detail=''){
+ const name=fullLabel(record),text=name+detail;
+ doc.setFont('helvetica',bold?'bold':'normal');
+ doc.setFontSize(size);
+ if(doc.getTextWidth(text)<=width)return text;
+ const room=width-doc.getTextWidth('…'+detail);
+ return doc.splitTextToSize(name,room)[0].replace(/\s*[·/|]\s*$/,'')+'…'+detail;
+}
 const fullSignedMoney=value=>pdfMoney(value,true,'$');
 const fullRoundedPct=(v,signed=false)=>v===null||!Number.isFinite(v)?'n/a':pdfPercent(v,signed);
 const pdfMonthlyHeatNote='Each month: teal marks up to 5 highest P&L, rose up to 5 lowest. Ties at the cutoff stay unshaded.';
@@ -50,6 +62,26 @@ function fullRect(doc,x,y,w,h,fill,radius=0){
 function fullSummaryLink(doc,x,y,w,h,page){
  if(Number.isInteger(page)&&typeof doc.link==='function')doc.link(x,y,w,h,{pageNumber:page});
 }
+function fullTableSections(count,capacity){
+ const pages=Math.ceil(count/capacity);
+ return Array.from({length:pages},(_,i)=>({
+  start:Math.floor(i*count/pages),end:Math.floor((i+1)*count/pages)
+ }));
+}
+function fullRowsLabel(section,count){
+ return section.end-section.start===count?'':'  |  Rows '+(section.start+1)+'–'+section.end+' of '+count;
+}
+function fullPageTabs(doc,pages,active,{left=164,right=286,y=189.6}={}){
+ if(pages.length<2)return;
+ const width=Math.min(31,(right-left)/pages.length);
+ pages.forEach((page,index)=>{
+  const x=right-(pages.length-index)*width;
+  const label='Part '+(index+1)+' / '+String(page).padStart(2,'0');
+  pdfText(doc,label,x+width-1.3,y,{size:7.35,color:page===active?pdfTheme.ink:pdfTheme.purple,
+   bold:true,align:'right',width:width-2});
+  if(page!==active)fullSummaryLink(doc,x,y-3.8,width,5.2,page);
+ });
+}
 function fullSummaryFamily(record){
  return fullFamily(record)??{};
 }
@@ -75,7 +107,7 @@ function fullSummaryRankedRow(doc,row,rank,x,y,h,widths,cells){
  x+=widths[0];
  fullSummaryBadge(doc,row,x+.2,y+.26,widths[1]-1.4,h-.52);
  x+=widths[1];
- pdfText(doc,fullLabel(row),x+1,baseline,{size:font,color:ink,bold:true,width:widths[2]-2});
+ pdfText(doc,fullCompactLabel(doc,row,widths[2]-2,font,true),x+1,baseline,{size:font,color:ink,bold:true});
  x+=widths[2];
  for(let i=0;i<cells.length;i++){
   const [value,color,bold]=cells[i],width=widths[i+3];
@@ -165,7 +197,8 @@ function fullCover(doc,report){
   });
   fullSummaryLink(doc,11,y,275,h,endpoint.summaryPage);
  });
- for(const [x,label,page] of [[11,'Overall ranking / 02',2],[72,'Strategy code key / 03',3]]){
+ for(const [x,name,page] of [[11,'Overall ranking',report.overallPages[0]],[72,'Strategy code key',report.codePages[0]]]){
+  const label=name+' / '+String(page).padStart(2,'0');
   fullRect(doc,x,142,56,8,C.navy,1.2);
   pdfText(doc,label,x+3,147.2,{size:8.3,bold:true,color:C.white,width:50});
   fullSummaryLink(doc,x,142,56,8,page);
@@ -185,7 +218,7 @@ function fullCover(doc,report){
  });
  fullFooter(doc,report,'Overview / Hypothetical scenario results');
 }
-function fullOverall(doc,report){
+function fullOverall(doc,report,section,index){
  const C=fullSummaryColors,{overall,endpoints}=report;
  const byEndpoint=endpoints.map(e=>new Map(e.ranked.map(row=>[row.code,row])));
  const primaryCount=endpoints.filter(e=>!e.control).reduce((n,e)=>n+e.paths.length,0);
@@ -194,7 +227,8 @@ function fullOverall(doc,report){
  const endWidth=(275-[...fixed,...tail].reduce((a,b)=>a+b,0))/endpoints.length;
  const widths=[...fixed,...endpoints.map(()=>endWidth),...tail];
  pdfHeader(doc,'CROSS-ENDPOINT COMPARISON','Overall strategy ranking',
-  'Ordered by mean P&L across '+primaryCount+' primary paths. Each ending-price column averages its own paths.');
+  'Ordered by mean P&L across '+primaryCount+' primary paths. Each ending-price column averages its own paths.'+
+  fullRowsLabel(section,overall.length));
  pdfText(doc,'Average and downside results across the primary grid',11,44,{size:11.1,bold:true});
  pdfText(doc,'First and last counts use primary paths only. Control results are displayed in their own ending-price column.',11,50,{
   size:8.2,color:pdfTheme.muted,width:275
@@ -205,24 +239,101 @@ function fullOverall(doc,report){
   fullSummaryLink(doc,x,56,endWidth,6,endpoint.summaryPage);
   x+=endWidth;
  }
- const h=Math.min(4.1,122/Math.max(1,overall.length));
- overall.forEach((row,i)=>{
+ const h=Math.min(4.1,122/(section.end-section.start));
+ overall.slice(section.start,section.end).forEach((row,i)=>{
   const pnlCells=[row.avg,...byEndpoint.map(map=>map.get(row.code)?.avg??0),row.low];
   const cells=pnlCells.map((v,j)=>[pdfMoney(v,true),pdfGainColor(v),j===0]);
   cells.push([row.wins,C.mint,true],[row.lasts,pdfTheme.muted,false]);
-  fullSummaryRankedRow(doc,row,i+1,11,62+i*h,h,widths,cells);
+  fullSummaryRankedRow(doc,row,section.start+i+1,11,62+i*h,h,widths,cells);
  });
- pdfText(doc,'USD / k = thousands',286,188.6,{size:7.5,color:pdfTheme.muted,align:'right'});
+ pdfText(doc,'USD / k = thousands',11,188.6,{size:7.5,color:pdfTheme.muted});
+ fullPageTabs(doc,report.overallPages,report.overallPages[index]);
  fullFooter(doc,report,'Overall ranking / Primary grid and rally control');
 }
-function fullRuleDescription(row,p){
- return strategyParameterDescription(row.spec,p,pdfDollars);
+const fullRuleLayout={codeX:14,nameX:49,ruleX:116,ruleWidth:167,nameWidth:64,size:7.7,top:62,bottom:184};
+function fullMeasuredLines(doc,text,width,size,face='helvetica',bold=false){
+ doc.setFont(face,bold?'bold':'normal');
+ doc.setFontSize(size);
+ return doc.splitTextToSize(pdfStrategy(text),width);
 }
-function fullCodeKey(doc,report){
- const C=fullSummaryColors,{codes,p}=report;
- const codeX=14,nameX=codeX+fullCodeColumn+3,ruleX=116;
+function fullCodeRuleLines(doc,line){
+ const {ruleWidth,size}=fullRuleLayout;
+ const clause=String(line).match(/^(.*?\(THEN\))\s+(.*)$/);
+ const plain=text=>fullMeasuredLines(doc,text,ruleWidth,size).map(text=>[{text,x:0}]);
+ if(!clause)return plain(line);
+ const [,condition,actions]=clause;
+ const number='\\$?[\\d,.]+';
+ const reference=new RegExp(
+  '(ACCU '+number+'ko '+number+'s)|(DECU '+number+'(?: \\d+\\/\\d+)?)'+
+  '|(CC '+number+'(?: \\(\\d+m\\))?)|(SP '+number+'(?: Ladder| \\(\\d+m\\))?)'+
+  '|((?:Buy|Sell(?: All)?) Shares)','gi');
+ const words=text=>pdfStrategy(text.trim()).split(/\s+/).filter(Boolean).map(text=>({text}));
+ const fragments=words(condition);
+ let last=0;
+ for(const match of actions.matchAll(reference)){
+  fragments.push(...words(actions.slice(last,match.index)),{
+   text:match[0],color:fullActionTones[['acc','dec','call','put','stock'][match.slice(1).findIndex(Boolean)]]
+  });
+  last=match.index+match[0].length;
+ }
+ fragments.push(...words(actions.slice(last)));
+ const lines=[[]];
+ let width=0;
+ doc.setFontSize(size);
+ for(const part of fragments){
+  doc.setFont(part.color?'courier':'helvetica',part.color?'bold':'normal');
+  const textWidth=doc.getTextWidth(part.text),space=doc.getTextWidth(' ');
+  if(width&&width+space+textWidth>ruleWidth){
+   lines.push([]);
+   width=0;
+  }
+  const x=width?width+space:0;
+  lines.at(-1).push({...part,x});
+  width=x+textWidth;
+ }
+ return lines;
+}
+function fullCodeKeySections(doc,report){
+ const {codes,p}=report;
+ const {nameWidth,top,bottom,size}=fullRuleLayout;
+ const pages=[[]];
+ const headPath=report.endpoints?.[0]?.paths[0];
+ let height=top;
+ for(const group of Object.keys(fullRuleGroups)){
+  const rows=codes.filter(row=>row.group===group);
+  for(const [i,row] of rows.entries()){
+   const name=fullMeasuredLines(doc,fullLabel(row),nameWidth,size,'helvetica',true);
+   const clauses=row.type==='pair'?pairedRuleLines(row.spec,strategyTerms(row.spec,p),pdfDollars):
+    row.group==='combination'?strategyRuleLines(row.spec,p,strategyTerms(row.spec,p)):[];
+   const rawRules=clauses.length?clauses:[strategyParameterDescription(row.spec,p,pdfDollars)];
+   const snapshot=headPath?.runs.find(record=>record.id===row.id)?.snapshot;
+   if(snapshot?.pairTenorMismatch)rawRules.push('Held cash. The matched pair needs equal preset tenors.');
+   else if(snapshot?.pairShortfall!=null)
+    rawRules.push('Held cash at entry. Opening pair exceeds available capital by '+pdfDollars(snapshot.pairShortfall)+'.');
+   const rules=rawRules.flatMap(line=>fullCodeRuleLines(doc,line));
+   const rowHeight=1.8+Math.max(name.length,rules.length)*3.2;
+   let addHeading=i===0;
+   if(height+rowHeight+(addHeading?5.35:0)>bottom){
+    pages.push([]);
+    height=top;
+    addHeading=true;
+   }
+   if(addHeading){
+    pages.at(-1).push({group,y:height,continued:i>0});
+    height+=5.35;
+   }
+   pages.at(-1).push({row,name,rules,y:height,h:rowHeight,stripe:i%2});
+   height+=rowHeight;
+  }
+ }
+ return pages;
+}
+function fullCodeKey(doc,report,section,index){
+ const C=fullSummaryColors,{p}=report;
+ const {codeX,nameX,ruleX,size}=fullRuleLayout;
  pdfHeader(doc,'STRATEGY REFERENCE','Strategy code key',
-  'Use the same codes in the scorecards, rankings and monthly ledgers.');
+  'Use the same codes in the scorecards, rankings and monthly ledgers.'+
+  (report.codePages.length>1?'  |  Part '+(index+1)+' of '+report.codePages.length:''));
  pdfText(doc,'Current report settings',11,44,{size:11.1,bold:true});
  const rule='Global ticket minimum '+pdfDollars(p.minTicket)+' at strike. '+(p.monitor==='daily'?'Daily KO from trade-day close':'Month-end KO')+
   '. Trade-day close '+pdfPrice(p.tradeClose??p.spot)+'. Settlement every '+p.settlement+' month(s).';
@@ -231,18 +342,34 @@ function fullCodeKey(doc,report){
  for(const [text,x] of [['CODE',codeX],['STRATEGY',nameX],['RULE USED IN THIS REPORT',ruleX]]){
   pdfText(doc,text,x,60,{size:7.65,color:C.white,bold:true});
  }
- const h=Math.min(4.03,121/Math.max(1,codes.length)),font=Math.min(8.2,h*2.02);
- codes.forEach((row,i)=>{
-  const y=62+i*h,base=y+h*.71,family=fullSummaryFamily(row);
-  fullRect(doc,11,y,275,h,family.background??(i%2?C.stripe:C.white));
+ for(const {group,continued,row,name,rules,y,h,stripe} of section){
+  if(group){
+   const tone=group==='control'?fullFamily({group}):{background:C.sky,accent:C.navy};
+   fullRect(doc,11,y,275,5.35,tone.background);
+   pdfText(doc,fullRuleGroups[group]+(continued?' / continued':''),14,y+3.65,
+    {size:8.55,bold:true,color:tone.accent});
+   continue;
+  }
+  const family=fullSummaryFamily(row);
+  const baseline=y+3.25;
+  fullRect(doc,11,y,275,h,family.background??(stripe?C.stripe:C.white));
   if(family.accent)fullRect(doc,11,y,.9,h,family.accent);
-  fullSummaryBadge(doc,row,codeX,y+.26,fullCodeColumn,h-.52);
-  pdfText(doc,fullLabel(row),nameX,base,{size:font,bold:true,color:family.accent??pdfTheme.ink,width:ruleX-nameX-3});
-  const snapshot=report.endpoints[0]?.paths[0]?.runs.find(record=>record.id===row.id)?.snapshot;
-  const rule=snapshot?.pairTenorMismatch?'Held cash. The matched pair needs equal preset tenors.':snapshot?.pairShortfall!=null?
-   'Held cash. Opening pair exceeds available capital by '+pdfDollars(snapshot.pairShortfall)+'.':fullRuleDescription(row,p);
-  pdfText(doc,rule,ruleX,base,{size:font,width:168});
- });
+  fullSummaryBadge(doc,row,codeX,y+.45,fullCodeColumn,Math.min(4.3,h-.7));
+  name.forEach((text,i)=>pdfText(doc,text,nameX,baseline+i*3.2,{size,bold:true,color:family.accent??pdfTheme.ink}));
+  rules.forEach((line,i)=>{
+   const rowY=baseline+i*3.2;
+   for(const {text,x,color} of line){
+    if(!color)pdfText(doc,text,ruleX+x,rowY,{size});
+    else{
+     doc.setFont('courier','bold');
+     doc.setFontSize(size);
+     doc.setTextColor(color);
+     doc.text(text,ruleX+x,rowY);
+    }
+   }
+  });
+ }
+ fullPageTabs(doc,report.codePages,report.codePages[index]);
  fullFooter(doc,report,'Strategy code key / Current dashboard rules');
 }
 
@@ -311,7 +438,7 @@ function fullEndpointScorecard(doc,report,endpoint){
   pdfText(doc,fullSignedMoney(row.avg),x+74,46.55,{size:8.85,bold:true,color:pdfGainColor(row.avg),align:'right',width:15});
  }
  if(hold){
-  pdfText(doc,'Buy & hold '+hold.code,170,46.7,{size:8.3,color:C.gold,bold:true,width:39});
+  pdfText(doc,fullLabel(hold)+' '+hold.code,170,46.7,{size:8.3,color:C.gold,bold:true,width:39});
   pdfText(doc,fullSignedMoney(hold.avg),225,46.55,{size:8.85,bold:true,color:pdfGainColor(hold.avg),align:'right',width:15});
  }
  pdfText(doc,'All strategy averages / '+(summaryPage+1),282,46.7,{
@@ -355,11 +482,11 @@ function fullEndpointScorecard(doc,report,endpoint){
  });
  fullFooter(doc,report,pdfPrice(price)+' finish / Path scorecard');
 }
-function fullEndpointRanking(doc,report,endpoint){
+function fullEndpointRanking(doc,report,endpoint,section,index){
  const C=fullSummaryColors,{price,ranked,paths,control}=endpoint;
  pdfHeader(doc,'ENDPOINT STRATEGY RANKING',pdfPrice(price)+' finish / Strategy averages',
   'All '+ranked.length+' strategies ranked by equal-weight mean P&L across '+paths.length+
-  ' paths to the same ending price.',control?C.gold:pdfTheme.purple);
+  ' paths to the same ending price.'+fullRowsLabel(section,ranked.length),control?C.gold:pdfTheme.purple);
  pdfText(doc,'Month-'+report.months+' P&L by path',11,44,{size:11.1,bold:true});
  pdfText(doc,'First and last count path finishes, including ties. Select a path heading to view its monthly ledger.',11,50,{
   size:8.15,color:pdfTheme.muted,width:275
@@ -373,18 +500,19 @@ function fullEndpointRanking(doc,report,endpoint){
   fullSummaryLink(doc,x,56,pathWidth,6,path.page);
   x+=pathWidth;
  }
- const h=Math.min(4.1,122/Math.max(1,ranked.length));
- ranked.forEach((row,i)=>{
+ const h=Math.min(4.1,122/(section.end-section.start));
+ ranked.slice(section.start,section.end).forEach((row,i)=>{
   const moneyCell=v=>[pdfMoney(v,true),pdfGainColor(v),false];
   const cells=[...([row.avg,row.low,row.high].map(moneyCell)),[row.wins,C.mint,true],
    [row.lasts,pdfTheme.muted,false],...row.values.map(moneyCell)];
   cells[0][2]=true;
-  fullSummaryRankedRow(doc,row,i+1,11,62+i*h,h,widths,cells);
+  fullSummaryRankedRow(doc,row,section.start+i+1,11,62+i*h,h,widths,cells);
  });
  pdfText(doc,'< Back to path scorecard',286,188.6,{
   size:7.5,color:pdfTheme.purple,bold:true,align:'right'
  });
  fullSummaryLink(doc,247,185.2,39,6,endpoint.summaryPage);
+ fullPageTabs(doc,endpoint.rankingPages,endpoint.rankingPages[index],{right:244,y:188.6});
  fullFooter(doc,report,pdfPrice(price)+' finish / Strategy averages and path results (USD)');
 }
 function fullPathRankCard(doc,x,y,width,label,runs){
@@ -401,7 +529,7 @@ function fullPathRankCard(doc,x,y,width,label,runs){
  pdfText(doc,amount,x+width-3,y+10,{size:9.1,color:pdfGainColor(leader.snapshot.pnl),bold:true,align:'right',width:30});
 }
 
-function fullPathPage(doc,report,endpoint,path,ordinal){
+function fullPathPage(doc,report,endpoint,path,ordinal,section,index,monthHeat){
  const {runs,prices,stats}=path, {months,p}=report;
  const left=11,right=286,bodyWidth=right-left;
  const pathNumber=String(ordinal).padStart(2,'0');
@@ -409,7 +537,7 @@ function fullPathPage(doc,report,endpoint,path,ordinal){
  const spot=pdfPrice(endpoint.price);
  const pathSuffix=endpoint.control?'  /  RALLY CONTROL':'';
  const pathColor=endpoint.control?'#92620c':pathStyles[path.key]?.color??pdfTheme.purple;
- const subtitle=months+'-month simulation  |  Strategy ranks use unrounded ending wealth';
+ const subtitle=months+'-month simulation  |  Strategy ranks use unrounded ending wealth'+fullRowsLabel(section,runs.length);
  pdfHeader(doc,'PATH '+path.code+'  |  '+pathNumber+' OF '+totalPaths+'  |  FINISH US'+spot+pathSuffix,path.label,subtitle,pathColor);
 
  const metrics=[
@@ -444,23 +572,22 @@ function fullPathPage(doc,report,endpoint,path,ordinal){
  }
 
  const top=84,bottomLimit=182;
- const rowHeight=Math.min(4.1,(bottomLimit-top)/runs.length);
+ const rowHeight=Math.min(4.1,(bottomLimit-top)/(section.end-section.start));
  const textSize=Math.min(8.0,rowHeight*2.27);
- const tableBottom=top+runs.length*rowHeight;
- const monthHeat=pdfMonthlyHeat(runs,months);
+ const tableBottom=top+(section.end-section.start)*rowHeight;
  pdfText(doc,'Rank',left+rankWidth/2,82,{size:7.3,bold:true,align:'center'});
  pdfText(doc,'Strategy code and name',codeX+1.5,82,{size:7.8,bold:true});
  pdfText(doc,'Monthly cumulative P&L (USD)',(monthsX+wealthX)/2,82,{size:8.3,bold:true,align:'center'});
  pdfText(doc,'Ending wealth',returnX-1.1,82,{size:7.8,bold:true,align:'right',width:wealthWidth-2});
  pdfText(doc,'Return',right-1.3,82,{size:7.8,bold:true,align:'right'});
 
- runs.forEach((record,index)=>{
-  const y=top+index*rowHeight,textY=y+.735*rowHeight;
+ runs.slice(section.start,section.end).forEach((record,i)=>{
+  const y=top+i*rowHeight,textY=y+.735*rowHeight;
   const {background,accent}=fullFamily(record),color=accent??pdfTheme.ink;
   const first=record.rank===runs[0].rank;
-  const stripe=index%2===0?pdfTheme.light:fullSummaryColors.white;
+  const stripe=i%2===0?pdfTheme.light:fullSummaryColors.white;
   fullRect(doc,left,y,monthsX-left,rowHeight,background??stripe);
-  fullRect(doc,monthsX,y,right-monthsX,rowHeight,stripe);
+  fullRect(doc,monthsX,y,right-monthsX,rowHeight,record.group==='control'?background:stripe);
   if(accent){
    doc.setFillColor(accent);
    doc.rect(left,y,.9,rowHeight,'F');
@@ -470,12 +597,14 @@ function fullPathPage(doc,report,endpoint,path,ordinal){
   });
   pdfText(doc,record.code,codeX+1.5,textY,{size:textSize,color,bold:true,width:codeWidth-2.7});
   const heldCash=record.snapshot.pairShortfall!=null||record.snapshot.pairTenorMismatch;
-  pdfText(doc,fullLabel(record)+(heldCash?' (held cash)':''),nameX+1.3,textY,{
-   size:textSize,color,bold:first,width:nameWidth-2.7
+  const bold=first||record.group==='core';
+  const label=fullCompactLabel(doc,record,nameWidth-2.7,textSize,bold,heldCash?' (held cash)':'');
+  pdfText(doc,label,nameX+1.3,textY,{
+   size:textSize,color,bold
   });
   for(let m=0;m<=months;m++){
    const value=record.snapshots[m].pnl;
-   const fill=monthHeat[m][index];
+   const fill=monthHeat[m][section.start+i];
    if(fill)fullRect(doc,monthsX+m*colWidth+.22,y+.16,colWidth-.44,rowHeight-.32,fill);
    pdfText(doc,pdfMoney(value,true),colRight(m),textY,{
     size:textSize,color:pdfTheme.ink,align:'right',bold:m===months,width:colWidth-2
@@ -496,12 +625,13 @@ function fullPathPage(doc,report,endpoint,path,ordinal){
 
  const notes='P&L vs original US'+pdfDollars(p.capital)+
   ' includes marked open positions and cash interest. USD, k = thousands.';
- pdfText(doc,notes,left,187.3,{size:7.65,color:pdfTheme.muted,width:bodyWidth-49});
+ pdfText(doc,notes,left,187.3,{size:7.65,color:pdfTheme.muted,width:bodyWidth-79});
  pdfText(doc,pdfMonthlyHeatNote,left,192.5,{size:7.65,color:pdfTheme.muted,width:bodyWidth-88});
  pdfText(doc,'Code key',right-44,192.5,{size:8,color:pdfTheme.purple,bold:true,align:'right'});
  pdfText(doc,'Endpoint scorecard',right,192.5,{size:8,color:pdfTheme.purple,bold:true,align:'right'});
- fullSummaryLink(doc,right-62,188.9,20,4.7,3);
+ fullSummaryLink(doc,right-62,188.9,20,4.7,report.codePages[0]);
  fullSummaryLink(doc,right-40,188.9,40,4.7,endpoint.summaryPage);
+ fullPageTabs(doc,path.pages,path.pages[index],{y:187.3});
  fullFooter(doc,report,path.code+'  /  '+report.replaySettingsId);
 }
 "use strict";
@@ -526,11 +656,12 @@ function fullReportDate(now) {
 }
 
 function fullFamily(record) {
- if (record.control) return {background:"#f6e5ac", accent:"#784801"};
- if (record.type === "acc") return {background:"#e7d7fa", accent:"#5b279a"};
- if (record.type === "dec") return {background:"#cfeeea", accent:"#075f66"};
- if (["call","put","pair"].includes(record.type)) return {background:"#fdf4ff", accent:"#86198f"};
- if (["dca","stock"].includes(record.type)) return {background:"#f5f3ff", accent:"#5b21b6"};
+ if(record.group==='control')return {background:'#fff2c7',accent:fullActionTones.stock};
+ if(record.type==='acc')return {background:'#eee5fa',accent:fullActionTones.acc};
+ if(record.type==='dec')return {background:'#e3f3f1',accent:fullActionTones.dec};
+ if(record.type==='call')return {background:'#f9eefb',accent:fullActionTones.call};
+ if(record.type==='put')return {background:'#faeee8',accent:fullActionTones.put};
+ if(record.type==='pair')return {background:'#f5f0fa',accent:'#594080'};
  return {background:null, accent:null};
 }
 
@@ -544,7 +675,7 @@ function fullFooter(doc, report, caption) {
 function fullReportCodes(p) {
  return specs.map((spec,order) => ({
   id:spec.id, code:strategyCode(spec,p), order, name:strategyName(spec,p), type:spec.type,
-  control:["c2","c4","c5","hold"].includes(spec.id), spec
+  group:strategyGroup(spec), spec
  }));
 }
 
@@ -562,13 +693,10 @@ function fullRankedSummary(codes, paths) {
 
 async function fullBuildReport(p, months, edits, date, progress) {
  const codes = fullReportCodes(p), endpoints = [];
- const overviewPages = 3;
- const pagesPerEndpoint = 2 + pathKeys.length;
  for (const [i,price] of fullReportFinishes.entries()) {
   progress("Simulating ending price " + pdfPrice(price) + " (" + (i+1) + " of " + fullReportFinishes.length + ").");
   await new Promise(resolve => setTimeout(resolve,0));
-  const summaryPage = overviewPages+1+i*pagesPerEndpoint;
-  const paths = pathKeys.map((key,j) => {
+  const paths = pathKeys.map(key => {
    const prices = scenarioPath(p,price,months,key,edits[key]);
    const runs = codes.map(record => {
     const {snapshot,snapshots} = run(record.spec,prices,p,true);
@@ -580,28 +708,51 @@ async function fullBuildReport(p, months, edits, date, progress) {
     row.rank=rank;
    });
    const stats=dailyMoveStats(prices);
-   return {key,code:strategyPathCode(key,stats,prices.at(-1)),label:pathShapes[key].label,
-    page:summaryPage+2+j,prices,stats,runs};
+   return {key,code:strategyPathCode(key,stats,prices.at(-1)),label:pathShapes[key].label,prices,stats,runs};
   });
-  endpoints.push({price,control:price===250,summaryPage,paths,ranked:fullRankedSummary(codes,paths)});
+  endpoints.push({price,control:price===250,paths,ranked:fullRankedSummary(codes,paths)});
  }
  const primary = endpoints.filter(endpoint => !endpoint.control).flatMap(endpoint => endpoint.paths);
  return {...date,p,months,codes,overall:fullRankedSummary(codes,primary),endpoints,
   replaySettingsId:strategyReplaySettingsId(p,months,edits),
-  pathCount:endpoints.reduce((count,endpoint)=>count+endpoint.paths.length,0),
-  totalPages:overviewPages+endpoints.length*pagesPerEndpoint};
+  pathCount:endpoints.reduce((count,endpoint)=>count+endpoint.paths.length,0)};
+}
+
+function fullPaginateReport(doc,report){
+ const rankings=fullTableSections(report.codes.length,fullTableCapacity);
+ const ledgers=fullTableSections(report.codes.length,fullLedgerCapacity);
+ const codeSections=fullCodeKeySections(doc,report);
+ let page=2;
+ const assign=sections=>sections.map(()=>page++);
+ report.overallPages=assign(rankings);
+ report.codePages=assign(codeSections);
+ for(const endpoint of report.endpoints){
+  endpoint.summaryPage=page++;
+  endpoint.rankingPages=assign(rankings);
+  for(const path of endpoint.paths){
+   path.pages=assign(ledgers);
+   path.page=path.pages[0];
+  }
+ }
+ report.totalPages=page-1;
+ return {rankings,ledgers,codeSections};
 }
 
 function fullOutline(doc, report) {
  if(!doc.outline?.add)return;
  doc.outline.add(null,"Report overview",{pageNumber:1});
- doc.outline.add(null,"Overall ranking",{pageNumber:2});
- doc.outline.add(null,"Strategy code key",{pageNumber:3});
+ const sections=(entry,title,pages)=>pages.forEach((page,i)=>doc.outline.add(entry,
+  title+(pages.length>1?' / Part '+(i+1):''),{pageNumber:page}));
+ sections(null,'Overall ranking',report.overallPages);
+ sections(null,'Strategy code key',report.codePages);
  for(const endpoint of report.endpoints){
   const title=pdfPrice(endpoint.price)+" finish"+(endpoint.control?" - rally control":"");
   const entry=doc.outline.add(null,title,{pageNumber:endpoint.summaryPage});
-  doc.outline.add(entry,"Strategy averages",{pageNumber:endpoint.summaryPage+1});
-  endpoint.paths.forEach(path => doc.outline.add(entry,path.code+" "+path.label,{pageNumber:path.page}));
+  sections(entry,'Strategy averages',endpoint.rankingPages);
+  endpoint.paths.forEach(path=>{
+   const bookmark=doc.outline.add(entry,path.code+' '+path.label,{pageNumber:path.page});
+   if(path.pages.length>1)sections(bookmark,'Strategy rows',path.pages);
+  });
  }
 }
 
@@ -623,17 +774,19 @@ async function fullDownloadReport() {
  try {
   const report = await fullBuildReport(parameters,months,edits,date,message => {status.textContent=message;});
   const doc = new window.jspdf.jsPDF({format:"a4",orientation:"landscape",unit:"mm",compress:true,putOnlyUsedFonts:true});
+  const {rankings,ledgers,codeSections}=fullPaginateReport(doc,report);
   doc.setProperties({title:"NVDA Full Strategy Report - "+date.dateLabel,subject:"Simulated strategy comparisons",creator:"Market Intel NVDA Options"});
   fullCover(doc,report);
-  doc.addPage(); fullOverall(doc,report);
-  doc.addPage(); fullCodeKey(doc,report);
+  rankings.forEach((section,i)=>{doc.addPage();fullOverall(doc,report,section,i);});
+  codeSections.forEach((section,i)=>{doc.addPage();fullCodeKey(doc,report,section,i);});
   for (const endpoint of report.endpoints) {
    status.textContent="Composing PDF pages for "+pdfPrice(endpoint.price)+".";
    await new Promise(resolve => setTimeout(resolve,0));
    doc.addPage(); fullEndpointScorecard(doc,report,endpoint);
-   doc.addPage(); fullEndpointRanking(doc,report,endpoint);
+   rankings.forEach((section,i)=>{doc.addPage();fullEndpointRanking(doc,report,endpoint,section,i);});
    endpoint.paths.forEach((path,i) => {
-    doc.addPage(); fullPathPage(doc,report,endpoint,path,i+1);
+    const monthHeat=pdfMonthlyHeat(path.runs,months);
+    ledgers.forEach((section,j)=>{doc.addPage();fullPathPage(doc,report,endpoint,path,i+1,section,j,monthHeat);});
    });
   }
   fullOutline(doc,report);

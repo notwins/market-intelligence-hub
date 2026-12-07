@@ -93,6 +93,8 @@ function mountTradeLookup(){
 
  function render(replay,p,path,prices,spec,code,setup) {
   const label = strategyName(spec,p);
+  const group = strategyGroup(spec);
+  const rules = group==='combination'?strategyRuleLines(spec,p,strategyTerms(spec,p),true):[];
   const stats = dailyMoveStats(prices);
   const {snapshot,snapshots,events} = replay;
   const end = prices.length-1;
@@ -115,12 +117,13 @@ function mountTradeLookup(){
     ...balanceCells(row,previous,p.capital)
    ];
   });
-  result.innerHTML = '<h3>'+escapeHtml(pathShapes[path.key].label)+' · '+escapeHtml(label)+'</h3>'+
-   '<p class="trade-lookup-meta"><strong>'+escapeHtml(path.code)+'</strong><strong class="strategy-code '+family[spec.type]+'">'+escapeHtml(code)+'</strong>'+
+  result.innerHTML = '<h3>'+escapeHtml(pathShapes[path.key].label)+' · '+strategyNameHTML(spec,p,label)+'</h3>'+
+   '<p class="trade-lookup-meta"><strong>'+escapeHtml(path.code)+'</strong><strong class="strategy-code '+strategyRowClass(spec)+'">'+escapeHtml(code)+'</strong>'+
+   '<span>'+escapeHtml(strategyGroupLabels[group])+'</span>'+
    '<span>Setup '+escapeHtml(setup)+'</span><span>'+((prices.length-1)/D)+' months</span>'+
    '<span>Realised volatility '+(Number.isFinite(stats.realizedVol)?stats.realizedVol.toFixed(2)+'%':'Unavailable')+'</span></p>'+
    '<p class="sub trade-lookup-meta">'+setupDetails.map(value=>'<span>'+escapeHtml(value)+'</span>').join('')+'</p>'+
-   '<p class="sub">'+escapeHtml(strategyParameterDescription(spec,p,money))+'</p>'+
+   (rules.length?strategyRulesList(rules).outerHTML:'<p class="sub">'+escapeHtml(strategyParameterDescription(spec,p,money))+'</p>')+
    '<p>Ending P&amp;L <strong class="'+incomeClass(snapshot.pnl)+'">'+pnlMathButton(money(snapshot.pnl),snapshot,p.capital)+'</strong> · '+
    pnlMathButton((snapshot.pnl/p.capital*100).toFixed(2)+'%',snapshot,p.capital,true)+'</p>'+
    '<div class="trade-lookup-actions"><a class="outline" href="#trade-monthly-results">Monthly P&amp;L</a>'+

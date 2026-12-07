@@ -12,12 +12,21 @@ const pairedPresets = [
  {id:'pair-earnings',name:'Wait until after earnings',mode:'Earnings filter',allocation:40,buyBandLow:145,buyBelow:155,sellAbove:165,sellBandHigh:180,earningsDay:42},
  {id:'pair-offset',name:'Accumulate with a partial sale offset',mode:'Parallel',pairRatio:2},
  {id:'pair-volatility',name:'Switch by realised volatility',mode:'Volatility filter',allocation:40,buyBelow:150,sellAbove:165,buyVol:40,sellVol:60},
- {id:'pair-quarter',name:'Alternate by quarter',mode:'Quarterly review',buyBelow:150,sellAbove:165}
+ {id:'pair-quarter',name:'Alternate by quarter',mode:'Quarterly review',buyBelow:150,sellAbove:165},
+ ...[
+  [170,180,45,null],
+  [160,185,55,null],
+  [175,175,55,null],
+  [165,175,30,200]
+ ].map(([buyBelow,sellAbove,sellGain,exitAbove])=>({
+  id:'pair-ko-'+buyBelow+'-'+sellAbove,mode:'KO, range and full exit',accPreset:'accPlain115',decPreset:'dec105',
+  buyBelow,sellAbove,decGain:10,sellGain,exitAbove,lookbackDays:10
+ }))
 ].map(preset=>({...preset,type:'pair'}));
 
 const pairedControlKeys = [
  'allocation','pairRatio','coreShares','maxShares','buyBandLow','buyBelow','sellAbove','sellBandHigh',
- 'overlayMinimum','retracePct','earningsDay','buyVol','sellVol'
+ 'overlayMinimum','retracePct','earningsDay','buyVol','sellVol','decGain','sellGain','exitAbove','lookbackDays'
 ];
 
 function pairedPreset(spec){
@@ -26,20 +35,23 @@ function pairedPreset(spec){
 
 function pairedTerms(spec,p){
  const preset=pairedPreset(spec),edit=p.strategyEdits?.[spec.id]??{};
- const accPreset=pairedAccPresets.includes(edit.accPreset)?edit.accPreset:'acc120';
+ const fixedLegs=Boolean(preset.lookbackDays);
+ const accPreset=fixedLegs?preset.accPreset:pairedAccPresets.includes(edit.accPreset)?edit.accPreset:'acc120';
  const decChoices=preset.pairRatio?['dec110']:pairedDecPresets;
- const decPreset=decChoices.includes(edit.decPreset)?edit.decPreset:preset.decPreset??decChoices[0];
+ const decPreset=!fixedLegs&&decChoices.includes(edit.decPreset)?edit.decPreset:preset.decPreset??decChoices[0];
  const acc=strategyTerms(builtInSpecs.find(item=>item.id===accPreset),p);
  const dec=strategyTerms(builtInSpecs.find(item=>item.id===decPreset),p);
  const controls=Object.fromEntries(pairedControlKeys.filter(key=>Object.hasOwn(preset,key))
-  .map(key=>[key,edit[key]??preset[key]]));
+  .map(key=>[key,key==='exitAbove'&&Object.hasOwn(edit,key)?edit[key]:edit[key]??preset[key]]));
  if(controls.overlayMinimum===null)controls.overlayMinimum=p.decOverlayMin;
- return {mode:preset.mode,accPreset,decPreset,strike:acc.strike,ko:acc.ko,gm:acc.gm,tenor:acc.tenor,
+ return {mode:preset.mode,accPreset,decPreset,strike:acc.strike,rollStrike:acc.strike,ko:acc.ko,gm:acc.gm,tenor:acc.tenor,
   minimum:acc.minimum,snQuote:acc.snQuote,decStrike:dec.strike,decKO:dec.ko,decGM:dec.gm,decTenor:dec.tenor,
   decMinimum:dec.minimum,...controls};
 }
 
 function pairedStrategyName(spec,t,price){
+ if(t.lookbackDays)return 'Roll KO ACCU below '+price(t.buyBelow)+' | DECU above '+price(t.sellAbove)+
+  ' | Sell at +'+t.sellGain+'%'+(t.exitAbove===null?'':' and above '+price(t.exitAbove));
  switch(spec.template??spec.id){
   case 'pair-buy-first':return 'Accu at entry | Decu ≥'+price(t.sellAbove)+' after KO settlement';
   case 'pair-sell-first':return 'Decu at entry | Accu ≤'+price(t.buyBelow)+' after settlement';
@@ -54,32 +66,67 @@ function pairedStrategyName(spec,t,price){
  }
 }
 
-function pairedRuleLines(spec,t,total=optionQuoteMoney,format=display=>display){
+function combinationRuleClauses(spec,t,format=display=>display){
+ if(spec.type!=='pair'||!t.lookbackDays)return null;
+ const lookback=t.lookbackDays===10?'2-Week':t.lookbackDays+'-Close';
+ const value=(key,suffix='')=>format(t[key]+suffix,key);
+ const price=key=>format(optionQuoteMoney(t[key]),key);
+ const accAction='Run ACCU '+t.ko+'ko '+t.strike+'s';
+ const decAction='Run DECU '+t.decStrike+
+  (t.decStrike===105&&t.decGM===3&&t.decTenor===9?'':' '+t.decGM+'/'+t.decTenor);
+ return [
+  {conditions:['At Entry'],action:accAction,type:'acc'},
+  {conditions:['ACCU Knocked Out','Later Eligible Close','Price Below '+price('buyBelow'),format(lookback+' Low','lookbackDays')],action:accAction,type:'acc'},
+  {conditions:['Price Above '+price('sellAbove'),format(lookback+' High','lookbackDays'),
+   'Spot at Least '+value('decGain','%')+' Above Cost','No Active DECU','Shares Cover the Ticket'],action:decAction,type:'dec'},
+  {conditions:['Shares Held',...(t.exitAbove===null?[]:['Price Above '+price('exitAbove')]),
+   'Spot at Least '+value('sellGain','%')+' Above Cost'],action:'Sell All Shares',type:'sell'}
+ ];
+}
+
+function pairedRuleLines(spec,t,total=optionQuoteMoney,format=display=>display,run=display=>display){
+ const combination=combinationRuleClauses(spec,t,format);
+ if(combination)return combination.map(({conditions,action,type})=>
+  '(IF) '+conditions.join(' (&) ')+' (THEN) '+(type==='sell'?run(action,type):'Run '+run(action.slice(4),type)));
  const value=(key,suffix='')=>format(t[key]+suffix,key);
  const money=key=>format(optionQuoteMoney(t[key]),key);
+ const clause=(conditions,action)=>'(IF) '+conditions.join(' (&) ')+' (THEN) '+action;
+ const acc='Run '+run('ACCU '+t.ko+'ko '+t.strike+'s','acc');
+ const dec='Run '+run('DECU '+t.decStrike+
+  (t.decStrike===105&&t.decGM===3&&t.decTenor===9?'':' '+t.decGM+'/'+t.decTenor),'dec');
+ const buy='Run '+run('Buy Shares','buy');
+ const funded='ticket is funded';
  switch(spec.template??spec.id){
-  case 'pair-buy-first':return ['ACCU at entry. After KO settlement,', 'DECU on a later close ≥ '+money('sellAbove')+'.'];
-  case 'pair-sell-first':return ['DECU at entry · '+value('allocation','%')+' in shares.',
-   'After settlement, ACCU on a later close ≤ '+money('buyBelow')+'.'];
+  case 'pair-buy-first':return [clause(['At entry',funded],acc),
+   clause(['ACCU knocked out and settled','later close ≥ '+money('sellAbove'),'no DECU opened yet','shares cover the ticket'],dec)];
+  case 'pair-sell-first':return [clause(['At entry'],buy+' with '+value('allocation','%')+' of capital, then '+dec),
+   clause(['DECU settled','later close ≤ '+money('buyBelow'),'no ACCU opened yet',funded],acc)];
   case 'pair-range':
-  case 'pair-offset':return ['Open both · '+value('pairRatio',':1')+' ACCU to DECU per fixing.',
-   'Match tenors · fund both minimums · independent KOs.'];
-  case 'pair-core':return ['ACCU ≤ '+money('buyBelow')+' · cap '+value('maxShares')+' shares incl. buys.',
-   'DECU ≥ '+money('sellAbove')+' · use settled shares above '+value('coreShares')+'.'];
-  case 'pair-overlay':return ['ACCU at entry · one DECU during ACCU life.',
-   'Check at month-end · spot ≥ '+money('sellAbove')+' · holdings ≥ '+format(total(t.overlayMinimum),'overlayMinimum')+'.'];
-  case 'pair-retrace':return ['ACCU at entry. After settlement, DECU ≥ '+money('sellAbove')+'.',
-   'After DECU settles, ACCU ≤ '+money('buyBelow')+'.',
-   'Require a '+value('retracePct','%')+' pullback from the peak since DECU entry.'];
-  case 'pair-earnings':return ['Start '+value('allocation','%')+' in shares · earnings day '+value('earningsDay')+' then every '+format('63','earningsCycle')+'.',
-   'Two eligible closes after earnings in the relevant range.',
-   'ACCU '+money('buyBandLow')+'–'+money('buyBelow')+' · DECU '+money('sellAbove')+'–'+money('sellBandHigh')+'.'];
-  case 'pair-volatility':return ['Start '+value('allocation','%')+' in shares · review weekly.',
-   'ACCU ≤ '+money('buyBelow')+' and realised vol ≤ '+value('buyVol','%')+'.',
-   'DECU ≥ '+money('sellAbove')+' and realised vol ≥ '+value('sellVol','%')+'.'];
-  case 'pair-quarter':return ['ACCU entry / '+format('M6','accReview')+' close ≤ '+money('buyBelow')+'.',
-   'DECU '+format('M3 / M9','decReview')+' close ≥ '+money('sellAbove')+'.',
-   'Skip while either leg is open.'];
+  case 'pair-offset':return [clause(['At entry','matching tenors','fund both ticket minimums'],buy+' to cover the DECU, then '+acc+' and '+dec+
+   ' at '+value('pairRatio',':1')+' shares per fixing. Each leg has its own KO.')];
+  case 'pair-core':return [clause(['At entry'],buy+' for '+value('coreShares')+' core shares, subject to capital'),
+   clause(['No ACCU open','close ≤ '+money('buyBelow'),'room under the '+value('maxShares')+'-share cap',funded],acc),
+   clause(['No DECU open','close ≥ '+money('sellAbove'),'eligible shares held above the '+value('coreShares')+'-share core'],dec)];
+  case 'pair-overlay':return [clause(['At entry',funded],acc),
+   clause(['ACCU is active','month-end close ≥ '+money('sellAbove'),'holdings value ≥ '+format(total(t.overlayMinimum),'overlayMinimum'),
+    'no earlier DECU opened'],dec)];
+  case 'pair-retrace':return [clause(['At entry',funded],acc),
+   clause(['ACCU settled','later close ≥ '+money('sellAbove'),'no earlier DECU opened','shares cover the ticket'],dec),
+   clause(['DECU settled','later close ≤ '+money('buyBelow'),'at least '+value('retracePct','%')+' below the peak since DECU entry',
+    'only the opening ACCU has been booked',funded],acc)];
+  case 'pair-earnings':{
+   const timing='Two eligible closes after earnings, first on day '+value('earningsDay')+' and every '+format('63','earningsCycle')+' trading days';
+   return [clause(['At entry'],buy+' with '+value('allocation','%')+' of capital'),
+    clause([timing,'no active ticket','both closes within '+money('buyBandLow')+'–'+money('buyBelow'),funded],acc),
+    clause([timing,'no active ticket','both closes within '+money('sellAbove')+'–'+money('sellBandHigh'),'shares cover the ticket'],dec)];
+  }
+  case 'pair-volatility':return [clause(['At entry'],buy+' with '+value('allocation','%')+' of capital'),
+   clause(['Weekly review with 20 daily returns','no active ticket','close ≤ '+money('buyBelow'),'realised vol ≤ '+value('buyVol','%'),funded],acc),
+   clause(['Weekly review with 20 daily returns','no active ticket','close ≥ '+money('sellAbove'),'realised vol ≥ '+value('sellVol','%'),
+    'shares cover the ticket'],dec)];
+  case 'pair-quarter':return [clause(['At entry','close ≤ '+money('buyBelow'),funded],acc),
+   clause([format('M6','accReview'),'no active ticket','close ≤ '+money('buyBelow'),funded],acc),
+   ...['M3','M9'].map(month=>clause([format(month,'decReview'),'no active ticket','close ≥ '+money('sellAbove'),'shares cover the ticket'],dec))];
  }
 }
 
@@ -96,6 +143,18 @@ function pairedVolatility(path,d){
 function pairedSignal(spec,t,path,d,s){
  const close=path[d],last=Math.max(s.lastAccEnd,s.lastDecEnd);
  const idle=!s.acc&&!s.dec&&d>last;
+ if(t.lookbackDays){
+  if(d===0)return 'acc';
+  const cost=s.shares>0?s.basis/s.shares:null;
+  if(cost!==null&&close+EPS>=cost*(1+t.sellGain/100)&&(t.exitAbove===null||close>t.exitAbove))return 'sell';
+  if(d>=Y||d+1<t.lookbackDays)return null;
+  const previous=path.slice(d-t.lookbackDays+1,d);
+  if(!s.acc&&s.rollEnabled&&s.accKO!==null&&s.accKO===s.lastAccEnd&&d>s.accKO&&d>=s.accKO+s.rollLag&&
+     close<t.buyBelow&&previous.every(price=>close<=price))return 'acc';
+  if(!s.dec&&d>s.lastDecEnd&&cost!==null&&close>t.sellAbove&&close+EPS>=cost*(1+t.decGain/100)&&
+     previous.every(price=>close>=price))return 'dec';
+  return null;
+ }
  switch(spec.template??spec.id){
   case 'pair-buy-first':
    if(d===0)return 'acc';

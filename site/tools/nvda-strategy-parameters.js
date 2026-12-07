@@ -45,17 +45,21 @@ const parameterFields = {
  coreShares:parameterNumber('Core shares to keep',0,10000000),
  maxShares:parameterNumber('Maximum NVDA shares',1,10000000),
  buyBandLow:parameterNumber('ACCU entry range floor (US$)',1,20000,.01),
- buyBelow:parameterNumber('ACCU entry at or below (US$)',1,20000,.01),
- sellAbove:parameterNumber('DECU entry at or above (US$)',1,20000,.01),
+ buyBelow:parameterNumber('ACCU price threshold (US$)',1,20000,.01),
+ sellAbove:parameterNumber('DECU price threshold (US$)',1,20000,.01),
  sellBandHigh:parameterNumber('DECU entry range ceiling (US$)',1,20000,.01),
  earningsDay:parameterNumber('First modeled earnings day',1,252),
  buyVol:parameterNumber('Maximum ACCU realised vol (%)',0,300,.1),
- sellVol:parameterNumber('Minimum DECU realised vol (%)',0,300,.1)
+ sellVol:parameterNumber('Minimum DECU realised vol (%)',0,300,.1),
+ lookbackDays:parameterNumber('High/low lookback (trading closes)',2,252),
+ decGain:parameterNumber('DECU premium to share cost (%)',0,1000,.1),
+ sellGain:parameterNumber('Sell-all gain above share cost (%)',0,1000,.1),
+ exitAbove:parameterNumber('Sell-all minimum price (US$)',1,20000,.01,true)
 };
 const parameterColumns = {
  cash:['rate'],stock:['allocation'],dca:['buyAbove','sleevePct'],
  call:['mode','strike','tenor','ceiling','rewriteAboveCost'],
- put:['mode','strike','sleeves','rollTenor','rollStrike','ceiling'],
+ put:['mode','strike','sleeves','tenor','rollTenor','rollStrike','ceiling'],
  acc:['mode','strike','ko','gm','tenor','minimum','rollStrike','ceiling','useCeiling','retracePct','overlayAbove','overlayMinimum','overlayPreset'],
  dec:['strike','ko','gm','tenor','minimum','reopen','reopenAbove'],
  pair:['accPreset','decPreset',...pairedControlKeys]
@@ -134,9 +138,10 @@ const parameterImpacts = {
    (spec.type!=='acc'||p.rollEnabled&&usesAccumulatorCeiling(spec,t))
  },
  rollEnabled:{
-  columns:['mode','ceiling','rollStrike','useCeiling','retracePct'],
-  note:'Controls whether non-Plain accumulators use their rollover rules after KO. Decumulator overlays follow their own opening rules.',
-  applies:(key,spec,t)=>spec.type==='acc'&&!spec.plain&&(key!=='ceiling'||usesAccumulatorCeiling(spec,t))
+  columns:['mode','ceiling','rollStrike','useCeiling','retracePct','buyBelow'],
+  note:'Controls accumulator re-entry after knock-out, including combinations with a high/low lookback.',
+  applies:(key,spec,t)=>spec.type==='acc'&&!spec.plain&&(key!=='ceiling'||usesAccumulatorCeiling(spec,t))||
+   spec.type==='pair'&&t.lookbackDays!==undefined&&key==='buyBelow'
  },
  minTicket:{
   columns:['minimum','accPreset','decPreset'],
@@ -197,10 +202,14 @@ function baseStrategyTerms(spec,p){
  if(spec.type==='cash')return {rate:spec.rate===undefined?null:100*spec.rate};
  if(spec.type==='stock')return {allocation:100};
  if(spec.type==='dca')return {buyAbove:n,sleevePct:null};
- if(spec.type==='call')return {mode:strategyMode(spec),strike:p['call'+n],tenor:p.callTerm,ceiling,
+ if(spec.type==='call')return {mode:strategyMode(spec),strike:p['call'+n],tenor:spec.callTenor??p.callTerm,ceiling,
   rewriteAboveCost:'on'};
- if(spec.type==='put')return {mode:strategyMode(spec),strike:p['put'+n],sleeves:MONTHS,ceiling,
-  rollTenor:spec.rollPut==='fixed'?1:p.putRollTerm,rollStrike:spec.rollPut==='fixed'?90:p.putRollStrike};
+ if(spec.type==='put'){
+  const ladderRoll=spec.rollPut==='sleeve';
+  return {mode:strategyMode(spec),strike:p['put'+n],sleeves:spec.putTenor?1:MONTHS,tenor:spec.putTenor,ceiling,
+   rollTenor:ladderRoll?CORE_LADDER_ROLL_MONTHS:spec.rollPut==='fixed'?1:p.putRollTerm,
+   rollStrike:ladderRoll?p['put'+n]:spec.rollPut==='fixed'?90:p.putRollStrike};
+ }
  if(spec.type==='dec')return {strike:spec.strike,ko:spec.ko,gm:spec.gm,tenor:spec.term,
   minimum:p.minTicket,reopen:'on',reopenAbove:null};
  return {mode:strategyMode(spec),strike:p.accStrike,ko:p['accKO'+n],gm:p['accGM'+n],
@@ -216,6 +225,7 @@ function strategyTerms(spec,p){
  if(terms.minimum===null)terms.minimum=base.minimum;
  if(terms.overlayMinimum===null)terms.overlayMinimum=base.overlayMinimum;
  if(terms.gm!==undefined)terms.gm=Math.min(terms.gm,terms.tenor);
+ if(spec.rollPut==='sleeve')terms.rollTenor=Math.min(CORE_LADDER_ROLL_MONTHS,terms.rollTenor);
  if(terms.optionQuote&&spec.type==='call'){
   terms.tenor=terms.optionQuote.months;
  }
@@ -225,7 +235,12 @@ function availableParameter(spec,key){
  if(!parameterColumns[spec.type].includes(key))return false;
  if(spec.type==='pair'&&pairedControlKeys.includes(key))return Object.hasOwn(pairedPreset(spec),key);
  if(spec.type==='call'&&['ceiling','rewriteAboveCost'].includes(key))return !spec.plain;
- if(spec.type==='put'&&['rollStrike','rollTenor','ceiling'].includes(key))return Boolean(spec.rollPut);
+ if(spec.type==='put'){
+  if(key==='tenor')return Boolean(spec.putTenor);
+  if(key==='sleeves')return !spec.putTenor;
+  if(key==='ceiling')return Boolean(spec.rollPut)&&spec.rollPut!=='sleeve';
+  if(key==='rollStrike'||key==='rollTenor')return Boolean(spec.rollPut);
+ }
  if(spec.type!=='acc')return true;
  if(key.startsWith('overlay'))return Boolean(spec.decOverlay);
  if(key==='retracePct')return Boolean(spec.retrace);
@@ -240,15 +255,24 @@ function strategyParameterDescription(spec,p,total){
  if(spec.type==='cash')return t.rate===null?'Global cash rate, '+p.cashRate+'% p.a., compounded.':t.rate+'% p.a. simple.';
  if(spec.type==='pair')return pairedRule(spec,t,total);
  const money=total??(value=>'$'+value.toLocaleString('en-US'));
- if(spec.type==='stock')return 'Buy whole shares with '+t.allocation+'% of starting capital. Hold through the scenario.';
+ if(spec.type==='stock')return spec.stockAction==='sell'?
+  'Start with whole shares sized at '+t.allocation+'% of capital. Sell at the trade-day close and retain cash.':
+  'Buy whole shares with '+t.allocation+'% of starting capital. Hold through the scenario.';
  if(spec.type==='dca')return 'Buy whole shares monthly'+(t.buyAbove===null?' without a price cap':' at or below $'+t.buyAbove)+
   '. Sleeve '+(t.sleevePct===null?'1/12 of starting capital':t.sleevePct+'% of starting capital')+'.';
  const entry=t.optionQuote?optionQuoteContract(t.optionQuote)+'. '+optionQuoteLabel(t.optionQuote)+'. ':null;
- if(spec.type==='call')return (entry??t.strike+'% strike, '+t.tenor+'M. ')+(spec.plain?'One call at entry.':
+ if(spec.type==='call')return (entry??t.strike+'% strike, '+t.tenor+'M. ')+(spec.plain?
+  'At unassigned expiry, sell the next call at '+t.strike+'% of spot for up to '+t.tenor+'M, capped to months left. Stop on assignment.':
   'Rebuy '+(spec.fastRebuy?'below ':'at or below ')+gate+'. '+(entry?'Later strikes '+t.strike+'% of spot. ':'')+
   (t.rewriteAboveCost==='on'?'Rewrite above cost.':'Rewrite at any positive spot.'));
- if(spec.type==='put')return (entry?entry+'Single expiry. ':t.strike+'% strike, '+t.sleeves+' monthly expiries. ')+(!spec.rollPut?'No roll.':
-  'Roll unassigned below '+gate+' for '+t.rollTenor+'M at '+t.rollStrike+'%.');
+ if(spec.type==='put'){
+  const single=t.optionQuote?.months??(spec.putTenor?t.tenor:null);
+  const opening=entry??t.strike+'% strike, '+(single?single+'M single expiry':t.sleeves+' monthly expiries')+'. ';
+  if(spec.rollPut==='sleeve')return opening+'Roll each unassigned expiry at '+t.rollStrike+'% of spot for up to '+t.rollTenor+'M, capped to months left.';
+  if(spec.rollPut)return opening+'Roll unassigned below '+gate+' for '+t.rollTenor+'M at '+t.rollStrike+'%.';
+  if(single)return opening+'Roll unassigned at '+t.strike+'% of spot for up to '+single+'M, capped to months left. Stop on assignment.';
+  return opening+'Leave each unassigned expiry in cash.';
+ }
  if(spec.type==='dec')return ticket+'. Minimum '+money(t.minimum)+
   (t.reopen==='on'?'. Reopen above $'+(t.reopenAbove??p.spot).toLocaleString('en-US')+'.':'. One ticket.');
  const condition=spec.retrace?' and '+t.retracePct+'% below peak':'';
@@ -637,7 +661,8 @@ function mountParameterEditor(){
    for(const key of columns){
     const cell=row.insertCell();
     cell.dataset.column=key;
-    const field=key==='gm'?{...parameterFields.gm,max:terms.tenor}:parameterFields[key];
+    const field=key==='gm'?{...parameterFields.gm,max:terms.tenor}:
+     key==='rollTenor'&&spec.rollPut==='sleeve'?{...parameterFields.rollTenor,max:CORE_LADDER_ROLL_MONTHS}:parameterFields[key];
     if(!availableParameter(spec,key)){
      const dash=helpButton(key,field.label,'–',()=>({name,type:spec.type,unavailable:inactiveExplanation(spec,key)}));
      dash.setAttribute('aria-label','Explain '+field.label+' for '+name+' (inactive)');
@@ -645,8 +670,18 @@ function mountParameterEditor(){
      cell.append(dash);
      continue;
     }
-    if(terms.optionQuote&&(key==='tenor'||(spec.type==='put'&&['strike','sleeves'].includes(key))||
-        (spec.type==='call'&&key==='strike'&&spec.plain))){
+    if(spec.type==='pair'&&terms.lookbackDays!==undefined&&['accPreset','decPreset'].includes(key)){
+     const leg=builtInSpecs.find(item=>item.id===terms[key]);
+     const selected=document.createElement('span');
+     selected.className='parameter-fixed-term';
+     selected.textContent=strategyCode(leg,p);
+     const fixedHelp=helpButton(key,field.label,'?',()=>({
+      name,type:spec.type,setting:'Combination action · '+strategyParameterDescription(leg,draftTerms())
+     }),name);
+     cell.append(withHelp(selected,fixedHelp));
+     continue;
+    }
+    if(terms.optionQuote&&(key==='tenor'||(spec.type==='put'&&['strike','sleeves'].includes(key)))){
      const selected=document.createElement('span');
      selected.className='parameter-fixed-term';
      selected.textContent=key==='strike'?optionQuoteMoney(terms.optionQuote.strike):
@@ -674,6 +709,7 @@ function mountParameterEditor(){
      else if(key==='sleevePct')input.placeholder='1/12 of capital';
      else if(key==='rate')input.placeholder='Global';
      else if(key==='reopenAbove')input.placeholder='Entry spot';
+     else if(key==='exitAbove')input.placeholder='Gain target only';
     }
     input.dataset.parameter=key;
     input.addEventListener('change',()=>{
@@ -762,7 +798,7 @@ function mountParameterEditor(){
  }
  function quoteContext(type,p,terms){
   const current=terms.optionQuote;
-  return {type,spot:p.spot,tenor:current?.months??(type==='call'?terms.tenor:3),
+  return {type,spot:p.spot,tenor:current?.months??terms.tenor??3,
    strike:current?.strike??p.spot*terms.strike/100,asOf:ledgerStart,iv:p.iv,rate:p.rate};
  }
  function quotedCallStrike(quote,p,old){

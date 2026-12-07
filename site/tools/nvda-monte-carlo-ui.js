@@ -241,7 +241,7 @@
     }) : [];
     const jumpVolatility = get('jump-volatility').valueAsNumber/100;
     if (jumpDays.length && !(jumpVolatility > 0)) throw new Error('Set a positive one-day shock volatility for the selected days.');
-    const plainAccumulators = ['accPlain110','accPlain115','accPlain120'].map(id => strategyTerms(directory.get(id), p));
+    const plainAccumulators = ['accPlain110','accPlain105','accPlain115','accPlain120'].map(id => strategyTerms(directory.get(id), p));
     const referenceStrikes = [...new Set(plainAccumulators.map(terms => p.spot*terms.strike/100))].sort((a,b) => a-b);
     const barriers = plainAccumulators.map(terms => p.spot*terms.ko/100);
     const input = {
@@ -583,7 +583,7 @@
         budget:Number.isFinite(lossLimit) ? lossLimit*input.parameters.capital/100 : null,
         budgetPercent:lossLimit
       };
-      const job = new Worker('nvda-monte-carlo-worker.js?v=20261208-accu115');
+      const job = new Worker('nvda-monte-carlo-worker.js?v=20261208-core');
       worker = job;
       submittedSignature = signatureOfSettings();
       progress.max = 1;
