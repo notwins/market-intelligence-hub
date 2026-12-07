@@ -62,6 +62,63 @@ const parameterGlobalFields = {
  settlement:parameterChoice('Scheduled settlement',{1:'Monthly',2:'Every 2 months',3:'Every 3 months'}),
  lag:parameterNumber('Accumulator wait after KO (trading days)',0,252)
 };
+const parameterGlobalGroups = [
+ ['Entry and sizing',['spot','capital']],
+ ['Cash interest',['cashCarryRate','cashCarryEnabled']],
+ ['Rebuy and rollover',['globalRollBelow','rollEnabled']],
+ ['Structure minimums',['minTicket','decOverlayMin']],
+ ['Simulation only',['iv','renewalIV','rate','collRate','monitor','settlement','lag']]
+];
+const parameterColumnGroups = [
+ ['Trade setup',['mode','strike','tenor']],
+ ['Cash and sizing',['rate','allocation','buyAbove','sleevePct','sleeves']],
+ ['Structure terms',['ko','gm','minimum']],
+ ['Rebuy and rollover',['ceiling','rewriteAboveCost','rollTenor','rollStrike','useCeiling','retracePct','reopen','reopenAbove']],
+ ['Decumulator overlay',['overlayAbove','overlayMinimum','overlayPreset']]
+];
+const usesAccumulatorCeiling=(spec,terms)=>spec.retrace||terms.useCeiling==='on';
+const parameterImpacts = {
+ spot:{
+  columns:['strike','ko','reopenAbove'],
+  note:'Changes the entry strike and KO in US dollars. The percentages stay fixed. A blank decumulator reopen price uses entry spot when reopening is On.',
+  applies:(key,spec,t)=>key!=='reopenAbove'||t.reopen==='on'&&t.reopenAbove===null
+ },
+ capital:{
+  columns:['allocation','sleevePct','sleeves'],
+  note:'Changes the entry budget, monthly DCA budget and cash per put expiry. The percentages and expiry counts stay fixed.'
+ },
+ cashCarryRate:{
+  columns:['rate'],
+  note:'Only cash rows with a blank rate inherit this setting. The rate applies while Cash interest is On.',
+  applies:(key,spec,t,p)=>t.rate===null&&p.cashCarryEnabled
+ },
+ cashCarryEnabled:{
+  columns:['rate'],
+  note:'Switches the rate on or off for cash rows with a blank rate. Explicit row rates are independent.',
+  applies:(key,spec,t)=>t.rate===null
+ },
+ globalRollBelow:{
+  columns:['ceiling'],
+  note:'Changes inherited prices where the strategy uses a ceiling and supplies no price of its own. Monthly covered calls have a separate US$150 default.',
+  applies:(key,spec,t,p)=>p.strategyEdits[spec.id]?.ceiling==null&&p[rolloverGroup(spec)]==null&&
+   (spec.type!=='acc'||p.rollEnabled&&usesAccumulatorCeiling(spec,t))
+ },
+ rollEnabled:{
+  columns:['mode','ceiling','rollStrike','useCeiling','retracePct'],
+  note:'Controls whether non-Plain accumulators use their rollover rules after KO. Decumulator overlays follow their own opening rules.',
+  applies:(key,spec,t)=>spec.type==='acc'&&!spec.plain&&(key!=='ceiling'||usesAccumulatorCeiling(spec,t))
+ },
+ minTicket:{
+  columns:['minimum'],
+  note:'Sets the minimum ticket for accumulator and decumulator rows with a blank minimum. An overlay uses the minimum from its selected decumulator row.',
+  applies:(key,spec,t,p)=>p.strategyEdits[spec.id]?.minimum==null
+ },
+ decOverlayMin:{
+  columns:['overlayMinimum'],
+  note:'Sets the minimum market value of shares needed to open a decumulator overlay where the overlay row leaves this field blank.',
+  applies:(key,spec,t,p)=>p.strategyEdits[spec.id]?.overlayMinimum==null
+ }
+};
 const modelParameterKeys=Object.keys(parameterGlobalFields).filter(key=>!parameterGlobalFields[key].id);
 const maxCustomStrategies=12;
 
@@ -175,8 +232,11 @@ function mountParameterEditor(){
  const dialog=$('parameters-dialog'),form=$('parameters-form'),table=$('parameter-table');
  const globals=$('parameter-global'),filters=$('parameter-filters'),customForm=$('custom-strategy-form');
  const status=$('parameter-status'),addToggle=$('toggle-add-strategy');
+ const impactBanner=$('parameter-impact'),impactTitle=$('parameter-impact-title');
+ const impactNote=$('parameter-impact-note'),impactColumns=$('parameter-impact-columns');
+ const tableScroll=table.parentElement;
  const showHelp=parameterHelpModal();
- let draft=null,view='all',base=null;
+ let draft=null,view='all',base=null,impactKey=null;
 
  function control(field,value,label,choices=null){
   let input;
@@ -206,8 +266,7 @@ function mountParameterEditor(){
   p.cashRate=p.cashCarryEnabled?p.cashCarryRate:0;
   return p;
  }
- function draftRows(){
-  const p=draftTerms();
+ function draftRows(p=draftTerms()){
   const added=draft.custom.map(item=>({
    ...builtInSpecs.find(spec=>spec.id===item.template),id:item.id,name:item.name,custom:true
   }));
@@ -255,6 +314,7 @@ function mountParameterEditor(){
    const budget=t.sleevePct===null?p.capital/MONTHS:p.capital*t.sleevePct/100;
    value+=' · US$'+precise.format(budget)+' monthly budget';
   }
+  if(key==='sleeves')value+=' · US$'+precise.format(p.capital/t.sleeves)+' per expiry';
   return 'Current setting · '+value;
  }
  function inactiveExplanation(spec,key){
@@ -269,10 +329,79 @@ function mountParameterEditor(){
   view=type;
   renderRows();
  }
+ function jumpToColumn(header){
+  const pinnedWidth=table.tHead.rows[0].cells[0].offsetWidth;
+  tableScroll.scrollLeft+=header.getBoundingClientRect().left-tableScroll.getBoundingClientRect().left-pinnedWidth-1;
+ }
+ function renderImpact(p=draftTerms(),rows=draftRows(p)){
+  const impact=parameterImpacts[impactKey],applied=new Set(),headers=[];
+  for(const button of globals.querySelectorAll('[data-global-impact]')){
+   button.setAttribute('aria-pressed',String(button.dataset.globalImpact===impactKey));
+  }
+  for(const cell of table.querySelectorAll('.is-parameter-impact'))cell.classList.remove('is-parameter-impact');
+  impactBanner.hidden=!impact;
+  if(!impact)return headers;
+  const byID=new Map(rows.map(spec=>[spec.id,spec]));
+  for(const row of table.tBodies[0].rows){
+   const spec=byID.get(row.dataset.strategy),terms=strategyTerms(spec,p);
+   for(const cell of row.cells){
+    const key=cell.dataset.column;
+    if(!impact.columns.includes(key)||!availableParameter(spec,key)||impact.applies?.(key,spec,terms,p)===false)continue;
+    cell.classList.add('is-parameter-impact');
+    applied.add(key);
+   }
+  }
+  for(const header of table.tHead.querySelectorAll('[data-column]')){
+   if(!applied.has(header.dataset.column))continue;
+   header.classList.add('is-parameter-impact');
+   headers.push(header);
+  }
+  impactTitle.textContent=parameterGlobalFields[impactKey].label;
+  impactNote.textContent=applied.size?impact.note:'No matching cells in this view. '+impact.note;
+  impactColumns.replaceChildren(...headers.map(header=>makeButton(
+   parameterFields[header.dataset.column].label,()=>jumpToColumn(header))));
+  return headers;
+ }
+ function showImpact(key){
+  impactKey=key;
+  const [first]=renderImpact();
+  if(first){
+   jumpToColumn(first);
+   tableScroll.scrollTop=0;
+  }
+  impactBanner.scrollIntoView({block:'start'});
+  impactBanner.focus({preventScroll:true});
+ }
+ $('clear-parameter-impact').addEventListener('click',()=>{
+  const previous=globals.querySelector('[data-global-impact][aria-pressed="true"]');
+  impactKey=null;
+  renderImpact();
+  previous?.focus();
+ });
  function renderGlobals(){
   const p=draftTerms();
   globals.replaceChildren();
-  for(const [key,field] of Object.entries(parameterGlobalFields)){
+  for(const [title,keys] of parameterGlobalGroups){
+   const group=document.createElement('fieldset'),legend=document.createElement('legend');
+   const controls=document.createElement('div');
+   group.className='parameter-global-group';
+   legend.textContent=title;
+   controls.className='parameter-global-grid';
+   group.append(legend);
+   if(!parameterImpacts[keys[0]]){
+    group.classList.add('parameter-global-simulation');
+    const note=document.createElement('p');
+    note.className='sub';
+    note.textContent='These settings affect pricing, cash flows or timing. They change no strategy columns.';
+    group.append(note);
+   }
+   for(const key of keys)controls.append(globalField(key,p));
+   group.append(controls);
+   globals.append(group);
+  }
+ }
+ function globalField(key,p){
+   const field=parameterGlobalFields[key],linked=Boolean(parameterImpacts[key]);
    const wrapper=document.createElement('div');
    wrapper.className='parameter-global-field';
    const input=control(field,p[key],field.label);
@@ -283,18 +412,36 @@ function mountParameterEditor(){
     if(field.id)draft.bound[key]=value;
     else if(value===defaults()[key])delete draft.model[key];
     else draft.model[key]=value;
-    if(['globalRollBelow','spot','minTicket','decOverlayMin'].includes(key))renderRows();
+    if(['globalRollBelow','spot','minTicket','decOverlayMin','cashCarryRate','cashCarryEnabled'].includes(key))renderRows();
+    else if(impactKey)renderImpact();
    });
-   const help=helpButton(key==='rate'?'global:rate':key,field.label,field.label,()=>({
-    name:'Global settings',setting:input.validity.valid?'Current setting · '+settingText(input,field):
-     'Enter a valid value to see the effective setting.'
-   }));
-   wrapper.append(help,input);
-   globals.append(wrapper);
-  }
+   const help=parameterHelpButton('Explain '+field.label,linked?'?':field.label,button=>{
+    if(!linked&&impactKey){
+     impactKey=null;
+     renderImpact();
+    }
+    showHelp(button,key==='rate'?'global:rate':key,field.label,{
+     name:linked?'Global settings':'Simulation only',
+     setting:input.validity.valid?'Current setting · '+settingText(input,field):
+      'Enter a valid value to see the effective setting.'
+    });
+   });
+   if(linked){
+    const label=makeButton(field.label,()=>showImpact(key));
+    label.className='parameter-impact-label';
+    label.dataset.globalImpact=key;
+    label.setAttribute('aria-pressed','false');
+    label.setAttribute('aria-controls','parameter-impact parameter-table');
+    const header=document.createElement('div');
+    header.className='parameter-global-label';
+    header.append(label,help);
+    wrapper.append(header);
+   }else wrapper.append(help);
+   wrapper.append(input);
+   return wrapper;
  }
  function renderRows(){
-  const p=draftTerms(),rows=draftRows();
+  const p=draftTerms(),rows=draftRows(p);
   filters.replaceChildren();
   const options=[['all','All '+rows.length],...Object.entries(parameterTypes)];
   for(const [key,name] of options){
@@ -303,13 +450,32 @@ function mountParameterEditor(){
    filters.append(button);
   }
   const shown=view==='all'?rows:rows.filter(spec=>spec.type===view);
-  const ordered=['mode','strike','ko','gm','tenor',...Object.keys(parameterFields)];
-  const columns=[...new Set(ordered)].filter(key=>shown.some(spec=>parameterColumns[spec.type].includes(key)));
-  const thead=document.createElement('thead'),head=thead.insertRow();
-  for(const key of ['name',...columns]){
-   const label=key==='name'?'Strategy name':parameterFields[key].label;
+  const visible=new Set(shown.flatMap(spec=>parameterColumns[spec.type]));
+  const groups=parameterColumnGroups.map(([label,keys])=>[label,keys.filter(key=>visible.has(key))])
+   .filter(([,keys])=>keys.length);
+  const columns=groups.flatMap(([,keys])=>keys);
+  const thead=document.createElement('thead'),groupHead=thead.insertRow(),head=thead.insertRow();
+  const strategyHead=document.createElement('th');
+  strategyHead.scope='col';
+  strategyHead.rowSpan=2;
+  strategyHead.className='parameter-strategy-head';
+  strategyHead.append(helpButton('name','Strategy name','Strategy name'));
+  groupHead.append(strategyHead);
+  const colgroups=[document.createElement('colgroup')];
+  for(const [label,keys] of groups){
+   const group=document.createElement('colgroup'),cell=document.createElement('th');
+   group.span=keys.length;
+   colgroups.push(group);
+   cell.scope='colgroup';
+   cell.colSpan=keys.length;
+   cell.textContent=label;
+   groupHead.append(cell);
+  }
+  for(const key of columns){
+   const label=parameterFields[key].label;
    const cell=document.createElement('th');
    cell.scope='col';
+   cell.dataset.column=key;
    cell.append(helpButton(key,label,label));
    head.append(cell);
   }
@@ -364,6 +530,7 @@ function mountParameterEditor(){
    row.append(nameCell);
    for(const key of columns){
     const cell=row.insertCell();
+    cell.dataset.column=key;
     const field=key==='gm'?{...parameterFields.gm,max:terms.tenor}:parameterFields[key];
     if(!availableParameter(spec,key)){
      const dash=helpButton(key,field.label,'–',()=>({name,type:spec.type,unavailable:inactiveExplanation(spec,key)}));
@@ -398,7 +565,7 @@ function mountParameterEditor(){
      if(key==='mode'||key==='tenor'){
       renderRows();
       table.querySelector('[data-strategy="'+spec.id+'"] [data-parameter="'+key+'"]')?.focus();
-     }
+     }else if(impactKey)renderImpact();
     });
     const help=helpButton(key,field.label,'?',()=>({
      name,type:spec.type,setting:rowSetting(input,key,field,spec)
@@ -406,7 +573,8 @@ function mountParameterEditor(){
     cell.append(withHelp(input,help));
    }
   }
-  table.replaceChildren(thead,body);
+  table.replaceChildren(...colgroups,thead,body);
+  renderImpact(p,rows);
  }
  for(const [id,key,label] of [['custom-name-help','name','Strategy name'],['custom-template-help','template','Start from']]){
   $(id).prepend(helpButton(key,label,label,()=>({name:'Add custom strategy'})));
@@ -420,6 +588,7 @@ function mountParameterEditor(){
   }
   draft={model:structuredClone(modelParameters),bound:{},edits,custom:structuredClone(customStrategies)};
   view='all';
+  impactKey=null;
   status.textContent='';
   customForm.hidden=true;
   addToggle.setAttribute('aria-expanded','false');
