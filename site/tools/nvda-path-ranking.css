@@ -239,3 +239,20 @@ main.shell .dashboard-detail-grid > .panel,
 main.shell .workspace > .panel {
  padding:clamp(12px,1.45vw,18px);
 }
+
+.path-monthly-unit {
+ color:var(--muted);
+ font-size:.78rem;
+ font-weight:600;
+ white-space:nowrap;
+}
+
+.path-detail-grid .path-monthly .path-prices-table :is(th,td) {
+ padding-inline:3px;
+}
+
+.path-detail-grid .path-monthly .path-prices-table th:first-child {
+ min-width:90px;
+ max-width:132px;
+ white-space:normal;
+}

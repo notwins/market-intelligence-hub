@@ -456,7 +456,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 <link rel="stylesheet" href="nvda-monte-carlo.css?v=20261208">
 <link rel="stylesheet" href="nvda-figure-math.css?v=20261208-entry-math">
 <link rel="stylesheet" href="nvda-strategy-groups.css?v=20261208-paths">
-<link rel="stylesheet" href="nvda-path-ranking.css?v=20261208">
+<link rel="stylesheet" href="nvda-path-ranking.css?v=20261208-compact">
 </head>
 <body>
 <a class="skip" href="#simulate">Skip to the price slider</a>
@@ -688,7 +688,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    <p class="sub" id="daily-stats-note">Realized volatility is the sample standard deviation of simulated daily log returns, annualized over 252 trading days. Zero-price transitions are excluded from log returns.</p>
   </section>
   <section class="path-monthly" aria-labelledby="path-monthly-title">
-   <h3 id="path-monthly-title">Exact monthly prices for all paths</h3>
+   <h3 id="path-monthly-title">Exact monthly prices for all paths <span class="path-monthly-unit">· US$ per share</span></h3>
    <div class="path-prices-scroll" tabindex="0" role="region" aria-label="Scrollable table of NVDA monthly prices">
     <table class="path-prices-table"><thead id="path-price-head"></thead><tbody id="path-price-rows"></tbody></table>
    </div>
@@ -1123,8 +1123,8 @@ function drawChart(){
 const dashboardPrecision=new Intl.NumberFormat('en-US',{maximumFractionDigits:6});
 const dashboardMoney=value=>(value<0?'−':'')+'US$'+dashboardPrecision.format(Math.abs(value));
 const dashboardPercent=value=>dashboardPrecision.format(value)+'%';
-function pathPriceMath(key,day){
- const current=chartPaths[key][day],display=usd(current);
+function pathPriceMath(key,day,display=usd(chartPaths[key][day])){
+ const current=chartPaths[key][day];
  const {p,months}=state,title=pathShapes[key].label+' · '+(day===0?'trade-day close':'day '+day+' close');
  if(day===0)return mathButton(display,title,'Starting close = trade-day close if supplied, otherwise entry spot',[
   'Entry spot = '+dashboardMoney(p.spot),'Starting close = '+dashboardMoney(current)
@@ -1155,7 +1155,7 @@ function renderPathPrices(){
  $('path-price-rows').innerHTML=pathKeys.map(key=>{
   const style=pathStyles[key];
   const header='<th scope="row" style="--path-color:'+style.color+';--path-tint:'+style.tint+'">'+pathShapes[key].label+'</th>';
-  const values=Array.from({length:months+1},(_,m)=>'<td>'+pathPriceMath(key,m*D)+'</td>');
+  const values=Array.from({length:months+1},(_,m)=>'<td>'+pathPriceMath(key,m*D,dashboardPrecision.format(chartPaths[key][m*D]))+'</td>');
   return '<tr'+(key===shape?' class="active-path"':'')+'>'+header+values.join('')+'</tr>';
  }).join('');
 }
