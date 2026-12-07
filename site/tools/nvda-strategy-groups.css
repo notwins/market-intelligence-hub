@@ -44,13 +44,6 @@
 }
 
 .ranking-filters {margin-bottom:9px}
-.ranking .ranking-group-heading h3 {margin:0;font-size:.9rem;color:var(--slate)}
-.ranking .ranking-group-heading td {padding-block:7px;background:#f1f5f9}
-.ranking .ranking-group-heading.strategy-group--control td {background:#f8e7a4}
-.ranking .ranking-group-heading.strategy-group--control h3 {color:var(--control-tone)}
-.ranking tr.strategy-control {background:var(--control-bg)}
-.ranking tr.strategy-control td:first-child {box-shadow:inset 3px 0 var(--control-line)}
-.ranking tr.strategy-control.is-winner {outline:1px solid var(--control-line);outline-offset:-1px}
 .code-key-list li.strategy-control {background:var(--control-bg)}
 
 @media(max-width:900px) {

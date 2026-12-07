@@ -147,24 +147,6 @@ select {padding-right:26px}
 #chart[data-dragging] {cursor:ns-resize}
 figcaption {margin:3px 4px 2px;font-size:.83rem}
 #path-note strong {color:var(--active-path)}
-.month-editor {display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:11px 0;padding:10px;border:1px solid var(--line);border-radius:9px;background:#f7f9fc}
-.month-editor label {display:grid;gap:4px;font-size:.84rem;color:var(--slate);font-weight:650}
-.month-editor input,.month-editor select {height:38px;min-height:38px;border:1px solid #b9c5d7;border-radius:8px;padding:6px 9px;background:white}
-.month-editor input {width:82px;font-variant-numeric:tabular-nums}
-.month-editor select {width:117px;font-size:.94rem}
-.month-editor .outline {min-height:38px}
-.month-editor .outline:disabled {opacity:.55;cursor:default}
-.month-nudges {display:flex;gap:5px}
-.month-nudges .outline {min-width:38px;padding-inline:6px}
-.month-editor p {width:100%;margin:0}
-.path-key-title {font-size:.85rem;color:var(--slate);font-weight:650;margin:11px 0 6px}
-.path-key {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.path-key-item {display:grid;grid-template-columns:23px minmax(0,1fr);align-content:center;align-items:center;column-gap:8px;row-gap:1px;min-height:52px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;color:var(--path-color);background:#fff;font-size:.84rem;font-weight:650;line-height:1.25}
-.path-key-item.selected {background:var(--path-tint);border-color:var(--path-color);box-shadow:inset 0 0 0 1px var(--path-color)}
-.path-key-item:hover {border-color:var(--path-color)}
-.path-key-item button[data-shape] {grid-column:2;justify-self:start;text-align:left;padding:0;border:0;background:none;color:inherit;font:inherit}
-.path-key canvas {width:23px;height:12px;grid-row:1/3}
-.path-key strong {grid-column:2;color:var(--slate);font-size:.84rem;font-variant-numeric:tabular-nums}
 .path-prices {margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
 .path-prices-scroll {max-width:100%;overflow:auto;margin-top:7px}
 .path-prices-table {width:100%;border-spacing:0;font-size:.83rem}
@@ -196,18 +178,7 @@ dd {margin:0;font-weight:750;font-variant-numeric:tabular-nums}
 .gain {color:var(--green)}
 .loss {color:var(--red)}
 .flat {color:var(--slate)}
-.ranking-panel,.detail,.assumptions {margin-top:14px}
-.ranking {width:100%;border-collapse:collapse;table-layout:auto;font-variant-numeric:tabular-nums}
-.ranking thead {background:#f1f5f9;color:var(--slate)}
-.ranking th,.ranking td {padding:9px 11px;text-align:right;white-space:nowrap;font-size:.91rem}
-.ranking th:first-child,.ranking td:first-child {text-align:left;white-space:normal}
-.ranking th:first-child {width:53%;border-radius:8px 0 0 8px}
-.ranking th:last-child {border-radius:0 8px 8px 0}
-.ranking td {border-bottom:1px solid #e6eaf0;font-weight:650}
-.ranking tr.is-winner {background:var(--violet-light)}
-.ranking tr.acc-strategy,.ranking tr.dec-strategy,.ranking tr.pair-strategy {background:var(--family-bg)}
-.ranking tr.acc-strategy td:first-child,.ranking tr.dec-strategy td:first-child,.ranking tr.pair-strategy td:first-child {box-shadow:inset 3px 0 var(--family-border)}
-.ranking tr.acc-strategy.is-winner,.ranking tr.dec-strategy.is-winner,.ranking tr.pair-strategy.is-winner {outline:1px solid var(--family-border);outline-offset:-1px}
+.detail,.assumptions {margin-top:14px}
 .code-key {margin-top:14px}
 .code-key-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 16px;margin:0;padding:0;list-style:none}
 .code-key-list li {padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
@@ -227,17 +198,10 @@ dd {margin:0;font-weight:750;font-variant-numeric:tabular-nums}
 .trade-lookup-table :is(td,th) {padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .trade-lookup-table .numeric {text-align:right;white-space:nowrap}
 .trade-lookup-table .figure-math-trigger {max-width:100%}
-.ranking tbody tr:last-child td {border-bottom:0}
 .row-strategy {display:flex;align-items:baseline;gap:7px;text-align:left;padding:0;border:0;background:transparent;font-weight:750;min-height:26px;max-width:100%;white-space:normal;color:var(--tone)}
 .row-strategy:hover,.row-strategy[aria-pressed=true] {color:var(--ink)}
-.rank-action {display:flex;align-items:baseline;gap:7px}
-.rank-index {color:var(--muted);min-width:2ch;font-weight:550;font-size:.84rem}
 .strategy-code {display:block;color:var(--tone,var(--slate));font-size:.77rem;font-weight:700;letter-spacing:.01em;overflow-wrap:anywhere}
 .winner .strategy-code {margin-top:4px}
-.bar {position:relative;height:4px;margin:1px 0 2px 25px;background:#e5e7ef;border-radius:3px}
-.bar::before {content:'';position:absolute;height:7px;top:-1.5px;left:50%;width:1px;background:#94a3b8}
-.bar i {position:absolute;height:4px;left:var(--left);width:var(--length);background:currentColor;border-radius:3px}
-.unit {font-size:.81em;color:var(--muted)}
 .position-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
 .position-grid div {background:#f1f5f9;border-radius:9px;padding:9px 10px}
 .position-grid dt {font-size:.84rem;color:var(--muted)}
@@ -302,7 +266,6 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 @media(max-width:850px) {
  .shell {width:calc(100% - 32px)}
  .legend-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
- .path-key {grid-template-columns:repeat(2,minmax(0,1fr))}
  .ledger-data,.ledger-data tbody {display:block}
  .ledger-data thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .ledger-data tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;border-bottom:1px solid var(--line)}
@@ -328,10 +291,6 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  .rule {padding:8px}
  .rule h3 {font-size:.85rem}
  .rule p {font-size:.83rem}
- .ranking th,.ranking td {padding:8px 5px;font-size:.84rem}
- .ranking th:first-child {width:auto}
- .nav-col,.unit {display:none}
- .ranking th:nth-child(3) {border-radius:0 8px 8px 0}
  .position-grid,.inputs {grid-template-columns:repeat(2,minmax(0,1fr))}
  .monthly-controls {width:100%}
  .monthly-controls label {flex:1 1 125px}
@@ -496,7 +455,8 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 <link rel="stylesheet" href="nvda-strategy-sn.css?v=20261207">
 <link rel="stylesheet" href="nvda-monte-carlo.css?v=20261208">
 <link rel="stylesheet" href="nvda-figure-math.css?v=20261208-entry-math">
-<link rel="stylesheet" href="nvda-strategy-groups.css?v=20261208-core">
+<link rel="stylesheet" href="nvda-strategy-groups.css?v=20261208-paths">
+<link rel="stylesheet" href="nvda-path-ranking.css?v=20261208">
 </head>
 <body>
 <a class="skip" href="#simulate">Skip to the price slider</a>
@@ -673,6 +633,120 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   </section>
  </div>
 
+ <section class="panel path-panel" aria-labelledby="all-paths-title">
+  <div class="section-head">
+   <div><h2 id="all-paths-title">NVDA price paths</h2><p class="sub">Select a path in the ranking or drag a month-end point to adjust it.</p></div>
+   <span class="axis-key">US$50 major · US$10 minor</span>
+  </div>
+  <div class="path-tools">
+   <div class="ledger-switch" role="group" aria-label="Price chart view" aria-describedby="chart-view-note">
+    <button type="button" class="outline" id="chart-monthly" aria-pressed="true">Straight monthly lines</button>
+    <button type="button" class="outline" id="chart-daily" aria-pressed="false">Random daily moves</button>
+   </div>
+   <p class="sub" id="chart-view-note">Straight lines connect the month-end prices. Strategy outcomes use simulated daily closes in both views.</p>
+   <div class="inputs path-inputs">
+    <label>Annualized path volatility (%)<input id="path-vol" type="number" min="0" max="200" step="1" value="50"></label>
+    <label>Simulation seed<input id="path-seed" type="number" min="1" max="4294967295" step="1" value="42"></label>
+    <button type="button" class="outline" id="new-path-seed">New draw</button>
+   </div>
+   <p class="sub">Path volatility changes the moves between monthly closes. Reuse the same seed and inputs to reproduce a path. Option and mark IV is separate.</p>
+  </div>
+  <figure class="price-chart">
+   <canvas id="chart" role="img" aria-label="Eight simulated NVDA price paths" aria-describedby="path-note"></canvas>
+   <figcaption id="path-note"></figcaption>
+  </figure>
+  <section id="path-ranking" aria-labelledby="rank-title">
+   <div class="section-head report-head">
+    <div><h3 id="rank-title">Strategy ranking</h3><p class="sub" id="rank-caption">Ending P&amp;L in US$ thousands. Sorted by selected path within each group. Darker shading shows larger gains or losses.</p></div>
+    <div class="report-actions">
+     <label class="path-ranking-toggle"><input id="ranking-shares" type="checkbox" aria-controls="ranking"> Show ending shares</label>
+     <button type="button" class="outline" id="save-report">Save scenario report</button>
+    </div>
+   </div>
+  <div class="ledger-switch ranking-filters" id="ranking-filters" role="group" aria-label="Filter strategy ranking">
+   <button type="button" class="outline" data-rank-group="all" aria-pressed="true" aria-controls="ranking">All</button>
+   <button type="button" class="outline" data-rank-group="control" aria-pressed="false" aria-controls="ranking">Controls</button>
+   <button type="button" class="outline" data-rank-group="core" aria-pressed="false" aria-controls="ranking">Core Strategies</button>
+   <button type="button" class="outline" data-rank-group="combination" aria-pressed="false" aria-controls="ranking">Combinations</button>
+  </div>
+   <div class="path-ranking-scroll" role="region" aria-label="Scrollable P&amp;L ranking across eight paths" tabindex="0">
+    <table class="path-ranking-table" aria-describedby="rank-caption">
+     <thead id="ranking-head"></thead>
+     <tbody id="ranking"></tbody>
+    </table>
+   </div>
+  </section>
+  <div class="path-detail-grid">
+  <section class="path-stats" aria-labelledby="daily-stats-title">
+   <h3 id="daily-stats-title">Simulated daily volatility and moves</h3>
+   <div class="path-prices-scroll" tabindex="0" role="region" aria-label="Scrollable volatility and movement statistics by path">
+    <table class="path-prices-table" aria-describedby="daily-stats-note">
+     <thead><tr><th scope="col">Path</th><th scope="col">Realized vol.</th><th scope="col">Low</th><th scope="col">High</th><th scope="col">Best day</th><th scope="col">Worst day</th><th scope="col">Log returns</th></tr></thead>
+     <tbody id="daily-stats-rows"></tbody>
+    </table>
+   </div>
+   <p class="sub" id="daily-stats-note">Realized volatility is the sample standard deviation of simulated daily log returns, annualized over 252 trading days. Zero-price transitions are excluded from log returns.</p>
+  </section>
+  <section class="path-monthly" aria-labelledby="path-monthly-title">
+   <h3 id="path-monthly-title">Exact monthly prices for all paths</h3>
+   <div class="path-prices-scroll" tabindex="0" role="region" aria-label="Scrollable table of NVDA monthly prices">
+    <table class="path-prices-table"><thead id="path-price-head"></thead><tbody id="path-price-rows"></tbody></table>
+   </div>
+  </section>
+  </div>
+  <details class="path-prices" id="daily-moves">
+   <summary>Daily closes and moves</summary>
+   <div class="daily-move-controls">
+    <p class="sub" id="daily-move-note"></p>
+    <label>View<select id="daily-move-month" aria-controls="daily-move-rows"></select></label>
+   </div>
+   <div class="path-prices-scroll daily-move-scroll" tabindex="0" role="region" aria-label="Scrollable daily closes, returns and knock-outs">
+    <table class="path-prices-table" aria-describedby="daily-move-note">
+     <thead><tr><th scope="col">Trading day</th><th scope="col">NVDA close</th><th scope="col">Move (US$)</th><th scope="col">Move (%)</th><th scope="col">Daily KO</th></tr></thead>
+     <tbody id="daily-move-rows"></tbody>
+    </table>
+   </div>
+  </details>
+ </section>
+
+ <div class="dashboard-detail-grid">
+ <section class="panel detail" aria-labelledby="detail-title" id="position">
+  <div class="section-head"><div><h2 id="detail-title">Position breakdown</h2><p class="sub" id="detail-meta"></p></div><button type="button" class="outline" id="follow-winner">Follow winner</button></div>
+  <div id="position-rules" hidden></div>
+  <dl class="position-grid" id="position-data"></dl>
+  <a class="ledger-link" href="#monthly-ledger">View monthly ledger and trade events</a>
+ </section>
+ <section class="panel trade-lookup" id="trade-lookup" aria-labelledby="trade-lookup-title"></section>
+ </div>
+
+ <section class="panel monthly-panel" id="monthly-ledger" aria-labelledby="monthly-title">
+  <div class="section-head">
+   <div><h2 id="monthly-title">Monthly strategy ledger</h2><p class="sub" id="monthly-horizon"></p></div>
+   <div class="monthly-controls">
+    <label>Start date (SGT)<input type="date" id="ledger-start" min="1900-01-01" max="9998-12-31"></label>
+    <label>Strategy<select id="ledger-strategy"></select></label>
+   </div>
+  </div>
+  <div class="ledger-switch" role="group" aria-label="Ledger view">
+   <button type="button" class="outline" id="show-monthly" aria-pressed="true">Monthly summary</button>
+   <button type="button" class="outline" id="show-trades" aria-pressed="false">Trade events</button>
+  </div>
+  <p class="ledger-note" id="ledger-description"><strong>Trade events distinguish daily KO from scheduled monthly settlement.</strong> Cash separates free and reserved balances. P&amp;L includes accrued cash interest and open marks adjusted for each new structure’s entry valuation.</p>
+  <div id="strategy-ledger-table"></div>
+  <details class="wide-ledger" id="wide-ledger">
+   <summary>Compare all strategies side by side</summary>
+   <p class="sub">Each month shades its five highest and five lowest P&amp;L values. Ties at a cutoff stay unshaded.</p>
+   <div class="monthly-controls wide-controls"><label>Jump to column<select id="ledger-jump"><option value="">Select strategy</option></select></label></div>
+   <div class="monthly-scroll" id="ledger-scroll" tabindex="0" role="region" aria-label="All-strategy monthly comparison">
+    <table class="monthly-table">
+     <thead><tr id="ledger-columns"><th scope="col">Date</th></tr></thead>
+     <tbody id="ledger-rows"></tbody>
+    </table>
+   </div>
+  </details>
+ </section>
+
+ <div class="dashboard-detail-grid">
  <section class="panel saved-panel" aria-labelledby="saved-title">
   <div class="section-head">
    <div><h2 id="saved-title">Saved page settings</h2><p class="sub">Restore a setup for debugging. Saved settings stay in this browser.</p></div>
@@ -701,8 +775,20 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   <ul id="saved-setups" class="saved-setups" aria-label="Saved page settings"></ul>
   <p class="sub" id="settings-status" role="status"></p>
  </section>
-
- <section class="panel trade-lookup" id="trade-lookup" aria-labelledby="trade-lookup-title"></section>
+ <section class="panel assumptions">
+  <details>
+   <summary>Assumptions and adjustments</summary>
+   <p><strong>Wealth includes the adjusted value of open positions.</strong> It adds free cash, reserved cash, share value and the open mark. For each ACCU and DECU, the entry valuation adjustment offsets its raw mark at opening, falls with the fraction of shares settled and ends at knock-out or maturity. The calculation details show both figures.</p>
+   <p><strong>Plain calls roll after an unassigned expiry.</strong> A replacement uses the selected tenor or the time remaining, whichever is shorter. Fresh entry and eligible rebuys use available cash to buy whole 100-share lots and open a call. Covered-call combinations can apply separate share-cost and re-entry gates. Settlement is at expiry. A close exactly at strike expires unassigned. Listed American-style options can be assigned earlier. <a href="https://www.theocc.com/clearance-and-settlement/clearing/equity-options-product-specifications">OCC equity option specifications</a></p>
+   <p><strong>Available cash compounds daily at the configured annual rate when enabled.</strong> The default assumption is 4% p.a. over 252 model trading days. Cash rows with an individual rate use simple prorated interest. <a href="https://www.newyorkfed.org/markets/reference-rates/sofr">New York Fed SOFR reference</a></p>
+   <p><strong>The global rollover ceiling starts at US$180.</strong> Standard and Complex 1 accumulators can open on the KO close when below their applicable ceiling and the cash covers the ticket minimum. Complex 2 also requires a later close at or below its retracement level. Each ticket uses its own entry spot, strike and KO. Open tickets can extend beyond the comparison date.</p>
+   <p><strong>Daily KO checks the trade-day close for accumulators and decumulators. The model settles structures at the configured intervals, at maturity and when KO triggers.</strong> The KO amount is the greater of daily accrued whole shares and the guarantee, less prior deliveries. A reopening decumulator checks for a later close above its selected price. Complex 1 checks its holdings, spot and traded amount before reopening an overlay. New tickets open before month 12. Model terms are illustrative. Actual settlement follows the dealer’s terms.</p>
+   <p><strong>Plain put ladders stop at each original expiry.</strong> Put ladders divide capital equally across their monthly expiries. Rolling ladders renew unassigned sleeves up to their configured tenor or time remaining, whichever is shorter. A single plain short put also rolls when unassigned. Rolls are capped at the previous contract count and available collateral. Assigned shares are held.</p>
+   <p><strong>The four high/low combinations use 10 daily closes by default, including the current close.</strong> Every condition joined by (&amp;) must pass. Gains are measured against average settled-share cost. If a sell-all triggers with a DECU open, the model cash-settles that DECU at its theoretical mark and then sells the settled shares.</p>
+   <p><strong>Monthly closes anchor the simulated daily paths.</strong> Intermediate edits apply to the selected path. Entry and the ending close are shared across all paths. A seeded model adds daily fluctuations between the anchors and keeps the preset’s intramonth pattern. The simulation uses unrounded closes for KO and settlement. Illustrative pricing uses the selected risk-free rate, Black–Scholes calls, American binomial puts and barrier-aware binomial marks for structures. Dividends, fees, taxes, financing and bid–ask spreads are excluded.</p>
+  </details>
+ </section>
+ </div>
 
  <section class="panel" id="monte-carlo" aria-labelledby="monte-carlo-title">
   <div class="section-head mc-section-head">
@@ -799,132 +885,6 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   </div>
  </section>
 
- <section class="panel path-panel" aria-labelledby="all-paths-title">
-  <div class="section-head">
-   <div><h2 id="all-paths-title">NVDA price paths</h2><p class="sub">Choose a path and edit its monthly closes.</p></div>
-   <span class="axis-key">US$50 major · US$10 minor</span>
-  </div>
-  <div class="path-tools">
-   <div class="ledger-switch" role="group" aria-label="Price chart view" aria-describedby="chart-view-note">
-    <button type="button" class="outline" id="chart-monthly" aria-pressed="true">Straight monthly lines</button>
-    <button type="button" class="outline" id="chart-daily" aria-pressed="false">Random daily moves</button>
-   </div>
-   <p class="sub" id="chart-view-note">Straight lines connect the month-end prices. Strategy outcomes use simulated daily closes in both views.</p>
-   <div class="inputs path-inputs">
-    <label>Annualized path volatility (%)<input id="path-vol" type="number" min="0" max="200" step="1" value="50"></label>
-    <label>Simulation seed<input id="path-seed" type="number" min="1" max="4294967295" step="1" value="42"></label>
-    <button type="button" class="outline" id="new-path-seed">New draw</button>
-   </div>
-   <p class="sub">Path volatility changes the moves between monthly closes. Reuse the same seed and inputs to reproduce a path. Option and mark IV is separate.</p>
-  </div>
-  <figure class="price-chart">
-   <canvas id="chart" role="img" aria-label="Eight simulated NVDA price paths" aria-describedby="path-note"></canvas>
-   <figcaption id="path-note"></figcaption>
-  </figure>
-  <div class="month-editor" id="month-editor">
-   <label>Month to edit<select id="curve-month"></select></label>
-   <label id="curve-label">Price (US$)<input type="number" id="curve-price" min="0" max="20000" step="1"></label>
-   <div class="month-nudges">
-    <button type="button" class="outline" id="curve-down" aria-label="Decrease selected monthly price by one US dollar">−$1</button>
-    <button type="button" class="outline" id="curve-up" aria-label="Increase selected monthly price by one US dollar">+$1</button>
-   </div>
-   <button type="button" class="outline" id="curve-reset">Reset this path</button>
-   <p id="curve-context" class="sub"></p>
-  </div>
-  <div class="path-key-title" id="path-observation">Prices at the selected month</div>
-  <div class="path-key" id="path-key" role="group" aria-label="Choose the price path that drives the strategy results"></div>
-  <section class="path-stats" aria-labelledby="daily-stats-title">
-   <h3 id="daily-stats-title">Simulated daily volatility and moves</h3>
-   <p class="sub" id="daily-stats-note">Realized volatility is the sample standard deviation of simulated daily log returns, annualized over 252 trading days. Zero-price transitions are excluded from log returns.</p>
-   <div class="path-prices-scroll" tabindex="0" role="region" aria-label="Scrollable volatility and movement statistics by path">
-    <table class="path-prices-table" aria-describedby="daily-stats-note">
-     <thead><tr><th scope="col">Path</th><th scope="col">Realized vol.</th><th scope="col">Low</th><th scope="col">High</th><th scope="col">Best day</th><th scope="col">Worst day</th><th scope="col">Log returns</th></tr></thead>
-     <tbody id="daily-stats-rows"></tbody>
-    </table>
-   </div>
-  </section>
-  <details class="path-prices" id="daily-moves" open>
-   <summary>Daily closes and moves</summary>
-   <div class="daily-move-controls">
-    <p class="sub" id="daily-move-note"></p>
-    <label>View<select id="daily-move-month" aria-controls="daily-move-rows"></select></label>
-   </div>
-   <div class="path-prices-scroll daily-move-scroll" tabindex="0" role="region" aria-label="Scrollable daily closes, returns and knock-outs">
-    <table class="path-prices-table" aria-describedby="daily-move-note">
-     <thead><tr><th scope="col">Trading day</th><th scope="col">NVDA close</th><th scope="col">Move (US$)</th><th scope="col">Move (%)</th><th scope="col">Daily KO</th></tr></thead>
-     <tbody id="daily-move-rows"></tbody>
-    </table>
-   </div>
-  </details>
-  <details class="path-prices">
-   <summary>Exact monthly prices for all paths</summary>
-   <div class="path-prices-scroll" tabindex="0" role="region" aria-label="Scrollable table of NVDA monthly prices">
-    <table class="path-prices-table"><thead id="path-price-head"></thead><tbody id="path-price-rows"></tbody></table>
-   </div>
-  </details>
- </section>
-
- <section class="panel ranking-panel" aria-labelledby="rank-title">
-  <div class="section-head report-head"><div><h2 id="rank-title">Strategy ranking</h2><p class="sub" id="rank-caption">Global ranks follow ending wealth. Select a strategy for the position breakdown.</p></div><button type="button" class="outline" id="save-report">Save scenario report</button></div>
-  <div class="ledger-switch ranking-filters" id="ranking-filters" role="group" aria-label="Filter strategy ranking">
-   <button type="button" class="outline" data-rank-group="all" aria-pressed="true" aria-controls="ranking">All</button>
-   <button type="button" class="outline" data-rank-group="control" aria-pressed="false" aria-controls="ranking">Controls</button>
-   <button type="button" class="outline" data-rank-group="core" aria-pressed="false" aria-controls="ranking">Core Strategies</button>
-   <button type="button" class="outline" data-rank-group="combination" aria-pressed="false" aria-controls="ranking">Combinations</button>
-  </div>
-  <table class="ranking" aria-describedby="rank-caption">
-   <thead><tr><th scope="col">Strategy</th><th scope="col">P&amp;L <span class="unit">· USD</span></th><th scope="col">Return</th><th class="nav-col" scope="col">Ending wealth</th></tr></thead>
-   <tbody id="ranking"></tbody>
-  </table>
- </section>
-
- <section class="panel detail" aria-labelledby="detail-title" id="position">
-  <div class="section-head"><div><h2 id="detail-title">Position breakdown</h2><p class="sub" id="detail-meta"></p></div><button type="button" class="outline" id="follow-winner">Follow winner</button></div>
-  <div id="position-rules" hidden></div>
-  <dl class="position-grid" id="position-data"></dl>
-  <a class="ledger-link" href="#monthly-ledger">View monthly ledger and trade events</a>
- </section>
-
- <section class="panel monthly-panel" id="monthly-ledger" aria-labelledby="monthly-title">
-  <div class="section-head">
-   <div><h2 id="monthly-title">Monthly strategy ledger</h2><p class="sub" id="monthly-horizon"></p></div>
-   <div class="monthly-controls">
-    <label>Start date (SGT)<input type="date" id="ledger-start" min="1900-01-01" max="9998-12-31"></label>
-    <label>Strategy<select id="ledger-strategy"></select></label>
-   </div>
-  </div>
-  <div class="ledger-switch" role="group" aria-label="Ledger view">
-   <button type="button" class="outline" id="show-monthly" aria-pressed="true">Monthly summary</button>
-   <button type="button" class="outline" id="show-trades" aria-pressed="false">Trade events</button>
-  </div>
-  <p class="ledger-note" id="ledger-description"><strong>Trade events distinguish daily KO from scheduled monthly settlement.</strong> Cash separates free and reserved balances. P&amp;L includes accrued cash interest and open marks adjusted for each new structure’s entry valuation.</p>
-  <div id="strategy-ledger-table"></div>
-  <details class="wide-ledger" id="wide-ledger">
-   <summary>Compare all strategies side by side</summary>
-   <p class="sub">Each month shades its five highest and five lowest P&amp;L values. Ties at a cutoff stay unshaded.</p>
-   <div class="monthly-controls wide-controls"><label>Jump to column<select id="ledger-jump"><option value="">Select strategy</option></select></label></div>
-   <div class="monthly-scroll" id="ledger-scroll" tabindex="0" role="region" aria-label="All-strategy monthly comparison">
-    <table class="monthly-table">
-     <thead><tr id="ledger-columns"><th scope="col">Date</th></tr></thead>
-     <tbody id="ledger-rows"></tbody>
-    </table>
-   </div>
-  </details>
- </section>
-
- <section class="panel assumptions">
-  <details>
-   <summary>Assumptions and adjustments</summary>
-   <p><strong>Wealth includes the adjusted value of open positions.</strong> It adds free cash, reserved cash, share value and the open mark. For each ACCU and DECU, the entry valuation adjustment offsets its raw mark at opening, falls with the fraction of shares settled and ends at knock-out or maturity. The calculation details show both figures.</p>
-   <p><strong>Plain calls roll after an unassigned expiry.</strong> A replacement uses the selected tenor or the time remaining, whichever is shorter. Fresh entry and eligible rebuys use available cash to buy whole 100-share lots and open a call. Covered-call combinations can apply separate share-cost and re-entry gates. Settlement is at expiry. A close exactly at strike expires unassigned. Listed American-style options can be assigned earlier. <a href="https://www.theocc.com/clearance-and-settlement/clearing/equity-options-product-specifications">OCC equity option specifications</a></p>
-   <p><strong>Available cash compounds daily at the configured annual rate when enabled.</strong> The default assumption is 4% p.a. over 252 model trading days. Cash rows with an individual rate use simple prorated interest. <a href="https://www.newyorkfed.org/markets/reference-rates/sofr">New York Fed SOFR reference</a></p>
-   <p><strong>The global rollover ceiling starts at US$180.</strong> Standard and Complex 1 accumulators can open on the KO close when below their applicable ceiling and the cash covers the ticket minimum. Complex 2 also requires a later close at or below its retracement level. Each ticket uses its own entry spot, strike and KO. Open tickets can extend beyond the comparison date.</p>
-   <p><strong>Daily KO checks the trade-day close for accumulators and decumulators. The model settles structures at the configured intervals, at maturity and when KO triggers.</strong> The KO amount is the greater of daily accrued whole shares and the guarantee, less prior deliveries. A reopening decumulator checks for a later close above its selected price. Complex 1 checks its holdings, spot and traded amount before reopening an overlay. New tickets open before month 12. Model terms are illustrative. Actual settlement follows the dealer’s terms.</p>
-   <p><strong>Plain put ladders stop at each original expiry.</strong> Put ladders divide capital equally across their monthly expiries. Rolling ladders renew unassigned sleeves up to their configured tenor or time remaining, whichever is shorter. A single plain short put also rolls when unassigned. Rolls are capped at the previous contract count and available collateral. Assigned shares are held.</p>
-   <p><strong>The four high/low combinations use 10 daily closes by default, including the current close.</strong> Every condition joined by (&amp;) must pass. Gains are measured against average settled-share cost. If a sell-all triggers with a DECU open, the model cash-settles that DECU at its theoretical mark and then sells the settled shares.</p>
-   <p><strong>Monthly closes anchor the simulated daily paths.</strong> Intermediate edits apply to the selected path. Entry and the ending close are shared across all paths. A seeded model adds daily fluctuations between the anchors and keeps the preset’s intramonth pattern. The simulation uses unrounded closes for KO and settlement. Illustrative pricing uses the selected risk-free rate, Black–Scholes calls, American binomial puts and barrier-aware binomial marks for structures. Dividends, fees, taxes, financing and bid–ask spreads are excluded.</p>
-  </details>
- </section>
  <section class="panel" id="option-pricing" aria-labelledby="option-pricing-title">
   <div class="section-head">
    <div><h2 id="option-pricing-title">Option pricing table</h2><p class="sub">Reprice NVDA calls and puts as time, the share price and implied volatility change.</p></div>
@@ -990,7 +950,7 @@ const field=(id,fallback)=>{
  const n=el.valueAsNumber;
  return Number.isFinite(n)?Math.min(Number(el.max),Math.max(Number(el.min),n)):fallback;
 };
-const priceInput=$('price'),slider=$('price-slider'),curvePrice=$('curve-price'),curveMonth=$('curve-month');
+const priceInput=$('price'),slider=$('price-slider');
 const putRollFields={putRollTerm:'put-roll-term',putRollStrike:'put-roll-strike',putRollBelow:'put-roll-below',putFixedBelow:'put-fixed-below'};
 const dailyPathFields={pathVol:'path-vol',pathSeed:'path-seed'};
 const strategyFields={
@@ -1013,38 +973,13 @@ const pathStyles={
  lateMove:{color:'#1D4ED8',tint:'#EFF6FF',dash:[2,4]},
  lateDrop:{color:'#9D174D',tint:'#FFF1F2',dash:[12,4,4,4]}
 };
-const pathKeys=Object.keys(pathShapes),chart=$('chart'),keyButtons={};
+const pathKeys=Object.keys(pathShapes),chart=$('chart');
 const curveEdits=Object.fromEntries(pathKeys.map(key=>[key,{}]));
 const chartGutter={left:53,right:15};
 let price=180,focusStrategy=null,results=[],activePath=[],chartPaths={},basePaths={},unshockedPaths={},observedDay=null,state=null,cash=null,scheduled=false;
 let selectedMonth=1,chartScale=null,drag=null,ledgerMode='monthly',chartView='monthly';
 for(let m=1;m<=MONTHS;m++)$('horizon').add(new Option('Month '+m,m,false,m===MONTHS));
-for(const [key,{label}] of Object.entries(pathShapes)){
- $('shape').add(new Option(label,key));
- const item=document.createElement('div');
- item.className='path-key-item';
- item.dataset.path=key;
- item.style.setProperty('--path-color',pathStyles[key].color);
- item.style.setProperty('--path-tint',pathStyles[key].tint);
- const button=document.createElement('button');
- button.type='button';
- button.dataset.shape=key;
- button.setAttribute('aria-pressed','false');
- button.textContent=label;
- const swatch=document.createElement('canvas');
- swatch.width=46;swatch.height=24;
- swatch.setAttribute('aria-hidden','true');
- const paint=swatch.getContext('2d');
- paint.scale(2,2);
- paint.strokeStyle=pathStyles[key].color;
- paint.lineWidth=2;
- paint.setLineDash(pathStyles[key].dash);
- paint.beginPath();paint.moveTo(0,6);paint.lineTo(23,6);paint.stroke();
- const value=document.createElement('strong');
- item.append(swatch,button,value);
- $('path-key').append(item);
- keyButtons[key]={item,button,value};
-}
+for(const [key,{label}] of Object.entries(pathShapes))$('shape').add(new Option(label,key));
 const singaporeDate=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'});
 const displayDate=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',year:'numeric',month:'short',day:'2-digit'});
 const today=Object.fromEntries(singaporeDate.formatToParts(new Date()).map(({type,value})=>[type,value]));
@@ -1175,7 +1110,6 @@ function drawChart(){
   }
   const value=chartPaths[key][inspect];
   ctx.beginPath();ctx.arc(x(inspect/D),y(value),active?3.5:2.5,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();
-  keyButtons[key].value.innerHTML=pathPriceMath(key,inspect);
  }
  if(daily){
   for(const {d,s,product} of structureObservations().events){
@@ -1185,26 +1119,6 @@ function drawChart(){
   }
  }
  ctx.restore();
- $('path-observation').textContent=(inspect===0?'Entry':inspect%D===0?'Month '+inspect/D+' close':
-  'Trading day '+inspect+' · M'+Math.ceil(inspect/D))+' · USD per share';
-}
-function renderCurveEditor(){
- const {months,shape}=state;
- if(curveMonth.options.length!==months+1){
-  curveMonth.replaceChildren(...Array.from({length:months+1},(_,m)=>
-   new Option(m===0?'M0 · entry':m===months?'M'+m+' · finish':'Month '+m,m)));
- }
- curveMonth.value=selectedMonth;
- curvePrice.min=selectedMonth===0?1:0;
- curvePrice.max=selectedMonth===0?10000:20000;
- const value=activePath[selectedMonth*D];
- if(document.activeElement!==curvePrice)curvePrice.value=value;
- $('curve-down').disabled=value<=Number(curvePrice.min);
- $('curve-up').disabled=value>=Number(curvePrice.max);
- $('curve-reset').disabled=!Object.keys(curveEdits[shape]).length;
- $('curve-context').textContent=selectedMonth===0?'Entry price applies to all paths.':
-  selectedMonth===months?'The ending price applies to all paths.':
-  pathShapes[shape].label+' · Month '+selectedMonth+(Object.hasOwn(curveEdits[shape],selectedMonth)?' · edited close':'');
 }
 const dashboardPrecision=new Intl.NumberFormat('en-US',{maximumFractionDigits:6});
 const dashboardMoney=value=>(value<0?'−':'')+'US$'+dashboardPrecision.format(Math.abs(value));
@@ -1451,42 +1365,72 @@ function renderWinner(){
  ]);
  $('winner-note').textContent=tied.length>1?'These strategies finish within half a cent of one another.':describeWinner(first);
 }
-let rankingGroup='all';
+let rankingGroup='all',rankingConfiguration='',rankingByPath=new Map();
+function updateRankingPaths(){
+ const {p,shape}=state;
+ const configuration=JSON.stringify([p,specs]);
+ if(rankingConfiguration!==configuration){
+  rankingByPath.clear();
+  rankingConfiguration=configuration;
+ }
+ for(const path of pathKeys){
+  const prices=chartPaths[path],signature=JSON.stringify(prices);
+  if(rankingByPath.get(path)?.signature===signature)continue;
+  const values=path===shape?results.map(({spec,snapshot})=>[spec.id,snapshot]):
+   specs.map(spec=>[spec.id,run(spec,prices,p,false,true).snapshot]);
+  rankingByPath.set(path,{signature,snapshots:new Map(values)});
+ }
+}
+function pathRankingThousands(value){
+ const thousands=Math.round(Math.abs(value)/1000);
+ return (thousands?(value<0?'−':'+'):'')+amount.format(thousands)+'K';
+}
 function renderRanking(){
- const most=Math.max(1,...results.map(r=>Math.abs(r.snapshot.pnl)));
- const capital=state.p.capital;
- const selected=selectedStrategy().spec.id;
- let rank=1;
- const grouped=Object.fromEntries(Object.keys(strategyGroupLabels).map(group=>[group,[]]));
- results.forEach(({spec,snapshot:s},i)=>{
-  if(i&&Math.abs(s.nav-results[i-1].snapshot.nav)>=.005)rank=i+1;
-  const width=Math.abs(s.pnl)/most*50;
-  const left=s.pnl>=0?50:50-width;
-  const tone=incomeClass(s.pnl);
-  const rankButton=mathButton(String(rank),'Strategy rank','Sort unrounded ending wealth from highest to lowest',[
-   spec.name+' ends at '+dashboardMoney(s.nav),
-   'Position in the sorted list = '+(i+1)+' of '+results.length+' · Displayed rank = '+rank,
-   'Nearby positions share a rank when successive ending NAVs are within half a cent.'
-  ]);
+ const {capital}=state.p,selected=selectedStrategy().spec.id;
+ $('path-ranking').classList.toggle('show-path-shares',$('ranking-shares').checked);
+ const strongest=Math.max(1,...Array.from(rankingByPath.values()).flatMap(({snapshots})=>
+  Array.from(snapshots.values(),s=>Math.abs(s.pnl))));
+ const attributes=path=>{
+  const style=pathStyles[path];
+  return ' style="--path-color:'+style.color+';--path-tint:'+style.tint+'"';
+ };
+ const head=$('ranking-head');
+ if(!head.firstChild)head.innerHTML='<tr><th scope="col">Strategy</th>'+pathKeys.map(path=>
+  '<th scope="col"'+attributes(path)+'><button type="button" class="path-ranking-heading" data-ranking-path="'+path+
+  '" aria-pressed="false">'+escapeHtml(pathShapes[path].label)+'</button></th>').join('')+'</tr>';
+ for(const button of head.querySelectorAll('[data-ranking-path]')){
+  const active=button.dataset.rankingPath===state.shape;
+  button.setAttribute('aria-pressed',String(active));
+  button.closest('th').classList.toggle('is-active-path',active);
+ }
+ const groups=Object.fromEntries(Object.keys(strategyGroupLabels).map(group=>[group,[]]));
+ for(const {spec} of results){
   const group=strategyGroup(spec);
-  grouped[group].push('<tr class="'+strategyRowClass(spec)+(rank===1?' is-winner':'')+'" data-ranking-strategy="'+spec.id+'"><td><div class="rank-action">'+
-   '<span class="rank-index">'+rankButton+'</span>'+
-   '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+'" aria-controls="position" aria-pressed="'+String(spec.id===selected)+'"><span>'+strategyNameHTML(spec,state.p,spec.name)+'<span class="strategy-code">'+escapeHtml(spec.code)+'</span></span></button></div>'+
-   (s.pairShortfall!=null?'<small class="sub">Held cash · pair funding short by '+
-    mathButton(usd(s.pairShortfall),'Pair funding shortfall','Required funding for both legs − available starting capital',[
-     'Required funding = '+dashboardMoney(capital+s.pairShortfall),'Available capital = '+dashboardMoney(capital),
-     'Shortfall = '+dashboardMoney(s.pairShortfall)
-    ])+'</small>':
-    s.pairTenorMismatch?'<small class="sub">Held cash · preset tenors differ</small>':'')+
-   '<div class="bar '+tone+'" aria-hidden="true"><i style="--left:'+left+'%;--length:'+width+'%"></i></div></td>'+
-   '<td class="'+tone+'">'+pnlMathButton(pnl(s.pnl),s,capital)+'</td><td class="'+tone+'">'+pnlMathButton(pct(100*s.pnl/capital),s,capital,true)+'</td>'+
-   '<td class="nav-col">'+dashboardNav(s)+'</td></tr>');
- });
- $('ranking').innerHTML=Object.entries(strategyGroupLabels).map(([group,label])=>{
-  if((rankingGroup!=='all'&&rankingGroup!==group)||!grouped[group].length)return '';
-  return '<tr class="ranking-group-heading strategy-group--'+group+'"><td colspan="4"><h3>'+label+'</h3></td></tr>'+
-   grouped[group].join('');
- }).join('');
+  if(rankingGroup!=='all'&&rankingGroup!==group)continue;
+  const resultCells=pathKeys.map(path=>{
+   const s=rankingByPath.get(path).snapshots.get(spec.id),tone=incomeClass(s.pnl);
+   const intensity=s.pnl===0?0:5+28*Math.abs(s.pnl)/strongest;
+   const mix='color-mix(in srgb,var(--'+(s.pnl<0?'red':'green')+') '+intensity.toFixed(2)+'%,var(--white))';
+   const pathName=escapeHtml(pathShapes[path].label);
+   const amountButton=pnlMathButton(pathRankingThousands(s.pnl),s,capital).replace(
+    'class="figure-math-trigger"','class="figure-math-trigger path-ranking-cell"');
+   const shares=mathButton(amount.format(s.shares)+' sh','Ending shares · '+pathName,
+    'Shares held at the end of this path',[
+     spec.name+' holds '+dashboardPrecision.format(s.shares)+' settled shares.'
+    ]);
+   return '<td class="'+tone+(path===state.shape?' is-active-path':'')+'" style="--pnl-heat:'+mix+
+    ';--path-color:'+pathStyles[path].color+'">'+amountButton+
+    '<span class="path-ranking-shares">'+shares+'</span></td>';
+  }).join('');
+  groups[group].push('<tr class="'+strategyRowClass(spec)+'" data-ranking-strategy="'+spec.id+'"><th scope="row">'+
+   '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+
+   '" aria-controls="position" aria-pressed="'+String(spec.id===selected)+'"><span>'+
+   strategyNameHTML(spec,state.p,spec.name)+'<span class="strategy-code">'+escapeHtml(spec.code)+'</span></span></button></th>'+
+   resultCells+'</tr>');
+ }
+ $('ranking').innerHTML=Object.entries(strategyGroupLabels).map(([group,label])=>groups[group].length?
+  '<tr class="ranking-group-heading strategy-group--'+group+'"><th colspan="'+(pathKeys.length+1)+'">'+
+  label+'</th></tr>'+groups[group].join(''):'').join('');
  for(const button of $('ranking-filters').querySelectorAll('[data-rank-group]')){
   button.setAttribute('aria-pressed',String(button.dataset.rankGroup===rankingGroup));
  }
@@ -1964,10 +1908,7 @@ function update(){
   return {spec:{...spec,name,code},...run(spec,path,p,true)};
  }).sort((a,b)=>b.snapshot.nav-a.snapshot.nav);
  cash=results.find(r=>r.spec.id==='c4');
- for(const key of pathKeys){
-  keyButtons[key].button.setAttribute('aria-pressed',key===shape);
-  keyButtons[key].item.classList.toggle('selected',key===shape);
- }
+ updateRankingPaths();
  const note=$('path-note');
  note.style.setProperty('--active-path',pathStyles[shape].color);
  const move=100*(price/p.spot-1);
@@ -1975,7 +1916,6 @@ function update(){
   mathButton(point(price,p.spot),'Scenario move from entry','(Ending price ÷ entry spot − 1) × 100',[
    'Ending price = '+dashboardMoney(price),'Entry spot = '+dashboardMoney(p.spot),'Move = '+dashboardPercent(move)
   ])+' in month '+months+'.';
- renderCurveEditor();
  renderChartControls();
  renderPathPrices();
  renderDailyStats();
@@ -2033,6 +1973,15 @@ $('ranking-filters').addEventListener('click',event=>{
  if(!button)return;
  rankingGroup=button.dataset.rankGroup;
  renderRanking();
+});
+$('ranking-head').addEventListener('click',event=>{
+ const button=event.target.closest('[data-ranking-path]');
+ if(!button||button.dataset.rankingPath===$('shape').value)return;
+ $('shape').value=button.dataset.rankingPath;
+ queueUpdate();
+});
+$('ranking-shares').addEventListener('change',event=>{
+ $('path-ranking').classList.toggle('show-path-shares',event.target.checked);
 });
 $('ranking').addEventListener('click',e=>{
  const button=e.target.closest('button[data-id]');
@@ -2115,34 +2064,18 @@ function saveReport(){
  downloadFile(html,'text/html;charset=utf-8','NVDA-Scenario-'+ledgerStart+'-M'+months+'.html');
 }
 $('save-report').addEventListener('click',saveReport);
-$('path-key').addEventListener('click',e=>{
- if(e.target.closest('button:not([data-shape])'))return;
- const item=e.target.closest('[data-path]');
- if(!item)return;
- $('shape').value=item.dataset.path;
- queueUpdate();
-});
 function selectCurveMonth(month){
  selectedMonth=month;observedDay=null;
- renderCurveEditor();drawChart();
+ drawChart();
 }
 function setCurvePrice(value){
- if(!Number.isFinite(value)){curvePrice.value=activePath[selectedMonth*D];return;}
- const next=Math.round(Math.max(Number(curvePrice.min),Math.min(Number(curvePrice.max),value)));
- curvePrice.value=next;
+ if(!Number.isFinite(value))return;
+ const next=Math.round(Math.max(selectedMonth===0?1:0,Math.min(selectedMonth===0?10000:20000,value)));
  if(selectedMonth===0)$('spot').value=next;
  else if(selectedMonth===state.months)price=next;
  else curveEdits[state.shape][selectedMonth]=next;
  queueUpdate();
 }
-curveMonth.addEventListener('change',e=>selectCurveMonth(Number(e.target.value)));
-curvePrice.addEventListener('change',e=>setCurvePrice(e.target.valueAsNumber));
-$('curve-down').addEventListener('click',()=>setCurvePrice(curvePrice.valueAsNumber-1));
-$('curve-up').addEventListener('click',()=>setCurvePrice(curvePrice.valueAsNumber+1));
-$('curve-reset').addEventListener('click',()=>{
- curveEdits[state.shape]={};
- queueUpdate();
-});
 function chartDay(e){
  const {left,right}=chartScale,bounds=chart.getBoundingClientRect();
  const offset=(e.clientX-bounds.left-left)/(right-left);

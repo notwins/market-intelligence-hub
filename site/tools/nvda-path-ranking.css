@@ -1,0 +1,241 @@
+.shell {
+ width:min(1680px,calc(100% - clamp(24px,4vw,48px)));
+}
+
+.path-detail-grid,
+.dashboard-detail-grid {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ margin-top:12px;
+ align-items:start;
+}
+
+.dashboard-detail-grid > .panel {
+ min-width:0;
+ margin-top:0;
+}
+
+.path-panel .path-detail-grid > :is(.path-stats,.path-monthly) {
+ min-width:0;
+ margin:0;
+ padding:10px 12px;
+ border:1px solid var(--line);
+ border-radius:10px;
+}
+
+.path-detail-grid .path-prices-scroll {
+ overscroll-behavior-inline:contain;
+}
+
+.path-detail-grid .path-prices-table :is(th,td) {
+ padding:5px 7px;
+}
+
+#path-ranking {
+ min-width:0;
+ margin-top:12px;
+ scroll-margin-top:12px;
+}
+
+#path-ranking h3 {
+ font-size:1.03rem;
+}
+
+.path-ranking-scroll {
+ max-width:100%;
+ max-height:min(65vh,620px);
+ margin-top:7px;
+ overflow:auto;
+ overscroll-behavior-inline:contain;
+ border:1px solid var(--line);
+ border-radius:10px;
+}
+
+.path-ranking-table {
+ width:100%;
+ border-spacing:0;
+ font-size:.85rem;
+ line-height:1.32;
+ font-variant-numeric:tabular-nums;
+}
+
+.path-ranking-table :is(th,td) {
+ padding:0;
+ border-right:1px solid var(--line);
+ border-bottom:1px solid var(--line);
+}
+
+.path-ranking-table tr > :last-child {
+ border-right:0;
+}
+
+.path-ranking-table tbody tr:last-child > * {
+ border-bottom:0;
+}
+
+.path-ranking-table thead th {
+ position:sticky;
+ top:0;
+ z-index:2;
+ height:1px;
+ min-width:106px;
+ background:#edf2f8;
+ color:var(--slate);
+}
+
+.path-ranking-table tr > :first-child {
+ position:sticky;
+ left:0;
+ z-index:1;
+ min-width:180px;
+ padding:6px 9px;
+ text-align:left;
+}
+
+.path-ranking-table thead tr > :first-child {
+ z-index:3;
+}
+
+.path-ranking-table tbody tr > :first-child {
+ width:218px;
+ max-width:218px;
+ background:var(--family-bg,#f8fafc);
+ color:var(--tone,var(--ink));
+ box-shadow:inset 3px 0 var(--family-border,transparent);
+ white-space:normal;
+ overflow-wrap:anywhere;
+}
+
+.path-ranking-table tbody td {
+ height:1px;
+ text-align:center;
+}
+
+.path-ranking-table :is(.path-ranking-heading,.path-ranking-cell) {
+ display:block;
+ width:100%;
+ height:100%;
+ min-height:40px;
+ padding:4px 6px;
+ border:0;
+ background:transparent;
+ font:inherit;
+ text-align:center;
+}
+
+.path-ranking-table .path-ranking-heading {
+ color:var(--path-color,var(--slate));
+ font-weight:750;
+ text-wrap:balance;
+}
+
+.path-ranking-table .path-ranking-cell,
+.path-ranking-table td {
+ background:var(--pnl-heat,var(--white));
+}
+
+.path-ranking-table .path-ranking-cell {
+ font-weight:750;
+ white-space:nowrap;
+}
+
+.path-ranking-shares {
+ display:block;
+ color:var(--slate);
+ font-size:.78rem;
+ font-weight:550;
+}
+
+.path-ranking-table thead .is-active-path,
+.path-ranking-table .path-ranking-heading[aria-pressed="true"] {
+ background:var(--path-tint,var(--violet-light));
+ box-shadow:inset 0 -3px var(--path-color,var(--violet));
+}
+
+.path-ranking-table :is(td.is-active-path > .path-ranking-cell,.path-ranking-cell.is-active-path) {
+ box-shadow:inset 0 -2px color-mix(in srgb,var(--path-color,var(--violet)) 35%,transparent);
+}
+
+.path-ranking-table :is(.path-ranking-heading,.path-ranking-cell):hover {
+ box-shadow:inset 0 0 0 1px var(--path-color,var(--violet));
+}
+
+.path-ranking-table :is(.path-ranking-heading,.path-ranking-cell):focus-visible {
+ outline-offset:-3px;
+}
+
+@media (max-width:1000px) {
+ .path-detail-grid {grid-template-columns:minmax(0,1fr)}
+}
+
+@media (max-width:960px) {
+ .dashboard-detail-grid {grid-template-columns:minmax(0,1fr)}
+}
+
+@media (max-width:660px) {
+ .path-ranking-table :is(tbody,thead) tr > :first-child {
+  width:136px;
+  min-width:136px;
+  max-width:136px;
+  padding-inline:7px;
+ }
+}
+
+.path-ranking-toggle {
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ color:var(--slate);
+ font-size:.85rem;
+ font-weight:650;
+}
+
+.path-ranking-toggle input {
+ accent-color:var(--violet);
+}
+
+.path-ranking-table tbody .ranking-group-heading > th {
+ position:static;
+ width:auto;
+ max-width:none;
+ padding:5px 9px;
+ background:#edf2f8;
+ color:var(--slate);
+ box-shadow:none;
+}
+
+.path-ranking-table tbody .strategy-group--control > th,
+.path-ranking-table tbody .strategy-control > th {
+ background:var(--control-bg);
+ color:var(--control-tone);
+ box-shadow:inset 3px 0 var(--control-line);
+}
+
+.path-ranking-table .path-ranking-cell {
+ border-radius:0;
+ min-height:36px;
+}
+
+.path-ranking-table .path-ranking-shares {
+ display:none;
+ padding:0 5px 3px;
+}
+
+.show-path-shares .path-ranking-shares {
+ display:block;
+}
+
+.path-detail-grid :is(.path-stats,.path-monthly) h3 {
+ font-size:1.03rem;
+}
+
+.dashboard-detail-grid .position-grid {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));
+}
+
+main.shell > .panel,
+main.shell .dashboard-detail-grid > .panel,
+main.shell .workspace > .panel {
+ padding:clamp(12px,1.45vw,18px);
+}
