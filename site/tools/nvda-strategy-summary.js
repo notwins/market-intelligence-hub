@@ -46,7 +46,7 @@ function summaryOverlay(row,rows){
 }
 function summarySettlement(p){
  const scheduled=p.settlement==='1'?'Monthly settlement':'Settlement every '+p.settlement+' months';
- return 'KO observed at '+(p.monitor==='daily'?'daily':'month-end')+' closes · '+scheduled;
+ return (p.monitor==='daily'?'Daily KO from the trade-day close':'KO at month-end closes')+' · '+scheduled;
 }
 
 const summaryTables = [
@@ -67,9 +67,18 @@ const summaryTables = [
   summaryTerm('KO','ko',summaryPercent),['Guarantee / tenor',summaryGuarantee],summaryTerm('Ticket minimum','minimum',summaryPrice),
   ['Rollover',summaryAccumulatorRoll],['Decumulator overlay',(row,p,rows)=>summaryOverlay(row,rows)],
   ['SN pricing date',row=>row.terms.snQuote?.asOf??summaryDash]]],
+ ['pair','ACCU + DECU',[
+  ['ACCU terms',row=>pairedSummaryTerms(row.terms,true)],['DECU terms',row=>pairedSummaryTerms(row.terms,false)],
+  ['Entry and exit rules',row=>pairedRule(row.spec,row.terms)]]],
  ['dec','Decumulators',[summaryTerm('Sale strike','strike',summaryPercent),summaryTerm('KO','ko',summaryPercent),
   ['Guarantee / tenor',summaryGuarantee],summaryTerm('Ticket minimum','minimum',summaryPrice),['Reopen after KO',summaryDecReopen]]]
 ];
+
+function pairedSummaryTerms(t,acc){
+ const term=acc||t.pairRatio?t.tenor:t.decTenor;
+ return summaryPercent(acc?t.strike:t.decStrike)+' strike · '+summaryPercent(acc?t.ko:t.decKO)+' KO · '+
+  (acc?t.gm:t.decGM)+'/'+summaryMonths(term)+' guaranteed · '+summaryPrice(acc?t.minimum:t.decMinimum)+' minimum';
+}
 
 function summaryCards(rows,p){
  const items=[];
@@ -136,6 +145,12 @@ function summaryCards(rows,p){
   ...summaryUnique(group.map(row=>summaryPercent(row.terms.strike)+' strike · '+summaryPercent(row.terms.ko)+' KO · '+row.terms.gm+'/'+row.terms.tenor+'M guaranteed')).map(rule=>summaryFact('',rule)),
   summaryFact('Reopen',summaryList(group,row=>summaryDecReopen(row,p)))
  ]);
+ for(const row of rows.filter(item=>item.spec.type==='pair')){
+  items.push({type:'pair',title:row.name,custom:[],facts:[
+   summaryFact('',pairedRule(row.spec,row.terms)),summaryFact('ACCU',pairedSummaryTerms(row.terms,true)),
+   summaryFact('DECU',pairedSummaryTerms(row.terms,false))
+  ]});
+ }
  return items;
 }
 

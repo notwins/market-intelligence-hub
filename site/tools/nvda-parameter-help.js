@@ -3,13 +3,22 @@
 // The examples use hypothetical prices and the simulator's own execution rules.
 const parameterHelp = {
  spot:{
-  effect:'Sets the NVDA price at the start of every scenario. It sizes entry share purchases and sets the first strike and knock-out (KO) levels.',
+  effect:'Sets the NVDA reference for entry purchases, strikes and knock-out (KO) levels. The separately editable trade-day close controls the first daily observation.',
   math:'Entry strike or KO = entry spot × selected percentage ÷ 100.',
   when:'At entry. A later trade uses its own opening price if its rule calls for a new strike or KO. Changing this global does not scale fixed US-dollar thresholds.',
   examples:[
    ['90% entry strike','US$150 × 90% = US$135.'],
    ['120% accumulator KO','US$150 × 120% = US$180.'],
    ['90% decumulator KO','US$150 × 90% = US$135.']
+  ]
+ },
+ tradeClose:{
+  effect:'Sets the first modeled close independently of the entry reference. A blank value uses the entry spot.',
+  math:'Daily observation starts on the trade-day close. Compare that close with the original KO barrier, using the entry reference to set the barrier.',
+  when:'For an opening or rollover ticket, the trade-day close may trigger KO immediately. Any guaranteed deliveries still apply.',
+  examples:[
+   ['ACCU at its upper KO','US$150 reference × 120% = US$180 KO. A trade-day close of US$180 triggers KO.'],
+   ['DECU at its lower KO','US$150 reference × 90% = US$135 KO. A trade-day close of US$135 triggers KO.']
   ]
  },
  capital:{
@@ -112,7 +121,7 @@ const parameterHelp = {
  monitor:{
   effect:'Controls how often the simulator checks the KO barrier for accumulators and decumulators.',
   math:'An observed close at or above the accumulator barrier triggers KO. A close at or below the decumulator barrier triggers KO.',
-  when:'Daily close checks every modeled trading close after entry. Month-end close checks scenario days 21, 42, 63 and so on. Scheduled settlements still use their own timetable.',
+  when:'Daily close checks every modeled trading close from the trade day, including the first trade-day close. Month-end close checks scenario days 21, 42, 63 and so on. Scheduled settlements still use their own timetable.',
   examples:[
    ['Exactly at KO','An accumulator closes at its US$180 KO barrier on day 9. Daily observation triggers KO.'],
    ['Touches then reverses','Day 9 closes at US$180, then day 21 closes at US$175. Month-end observation misses that US$180 touch.']
@@ -197,6 +206,11 @@ const parameterHelp = {
    ['Entry','100 shares/month × 12 × US$135 = US$162,000 committed.'],
    ['Early KO with a 3-month guarantee','If 300 shares are due in total and none have previously settled, the ticket spends US$40,500 and releases US$121,500.']
   ]
+ },
+ 'row:pair':{
+  effect:'Runs accumulator and covered decumulator legs in the same cash-and-share portfolio.',
+  math:'Reserve the maximum accumulator purchase cash and cover every decumulator delivery with settled shares. Each ticket has independent KO and settlement rules.',
+  when:'The row rule controls which leg can open and when. Later tickets use their own entry reference.'
  },
  'row:dec':{
   effect:'Sells shares already held at a fixed strike per ticket. A downside KO limits later deliveries, subject to the guarantee.',

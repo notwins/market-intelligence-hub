@@ -33,6 +33,7 @@ function fullSummarySwatches(doc,y){
  const classes=[
   [{type:'acc',control:false},'Accumulator'],
   [{type:'dec',control:false},'Decumulator'],
+  [{type:'pair',control:false},'ACCU + DECU'],
   [{type:'cash',control:true},'Benchmark controls']
  ];
  let x=11;
@@ -193,8 +194,8 @@ function fullCodeKey(doc,report){
  pdfHeader(doc,'STRATEGY REFERENCE','Strategy code key',
   'Use the same codes in the scorecards, rankings and monthly ledgers.');
  pdfText(doc,'Current report settings',11,44,{size:11.1,bold:true});
- const rule='Global ticket minimum '+pdfPrice(p.minTicket)+' at strike. '+p.monitor+
-  ' KO observation. Scheduled settlement every '+p.settlement+' month(s).';
+ const rule='Global ticket minimum '+pdfPrice(p.minTicket)+' at strike. '+(p.monitor==='daily'?'Daily KO from trade-day close':'Month-end KO')+
+  '. Trade-day close '+pdfPrice(p.tradeClose??p.spot)+'. Settlement every '+p.settlement+' month(s).';
  pdfText(doc,rule,11,50,{size:8.15,color:pdfTheme.muted,width:275});
  fullRect(doc,11,56,275,6,C.navy,1);
  for(const [text,x] of [['CODE',14],['STRATEGY',27],['RULE USED IN THIS REPORT',116]]){
@@ -207,7 +208,9 @@ function fullCodeKey(doc,report){
   if(family.accent)fullRect(doc,11,y,.9,h,family.accent);
   fullSummaryBadge(doc,row,14,y+.26,10,h-.52);
   pdfText(doc,fullLabel(row),27,base,{size:font,bold:true,color:family.accent??pdfTheme.ink,width:86});
-  pdfText(doc,fullRuleDescription(row,p),116,base,{size:font,width:168});
+  const gap=report.endpoints[0]?.paths[0]?.runs.find(record=>record.id===row.id)?.snapshot.pairShortfall;
+  const rule=gap==null?fullRuleDescription(row,p):'Held cash. Opening pair exceeds available capital by '+pdfPrice(gap)+'.';
+  pdfText(doc,rule,116,base,{size:font,width:168});
  });
  fullSummarySwatches(doc,188.6);
  fullFooter(doc,report,'Strategy code key / Current dashboard rules');
@@ -439,7 +442,8 @@ function fullPathPage(doc,report,endpoint,path,ordinal){
    size:textSize,color,bold:true,align:'center',width:rankWidth-2
   });
   pdfText(doc,record.code,codeX+1.5,textY,{size:textSize,color,bold:true,width:codeWidth-2.7});
-  pdfText(doc,pdfStrategy(record.name),nameX+1.3,textY,{size:textSize,color,bold:first,width:nameWidth-2.7});
+  const name=record.name+(record.snapshot.pairShortfall!=null?' (held cash)':'');
+  pdfText(doc,pdfStrategy(name),nameX+1.3,textY,{size:textSize,color,bold:first,width:nameWidth-2.7});
   for(let m=0;m<=months;m++){
    const value=record.snapshots[m].pnl;
    pdfText(doc,pdfMoney(value,true),colRight(m),textY,{
@@ -465,6 +469,7 @@ function fullPathPage(doc,report,endpoint,path,ordinal){
  const legend=[
   ['Accumulator',runs.find(record=>record.type==='acc')],
   ['Decumulator',runs.find(record=>record.type==='dec')],
+  ['ACCU + DECU',runs.find(record=>record.type==='pair')],
   ['Benchmark controls',runs.find(record=>record.control)]
  ];
  let legendX=left;
@@ -513,6 +518,7 @@ function fullFamily(record) {
  if (record.control) return {background:"#f6e5ac", accent:"#784801"};
  if (record.type === "acc") return {background:"#e7d7fa", accent:"#5b279a"};
  if (record.type === "dec") return {background:"#cfeeea", accent:"#075f66"};
+ if (record.type === "pair") return {background:"#fdf4ff", accent:"#86198f"};
  return {background:null, accent:null};
 }
 
@@ -551,7 +557,7 @@ async function fullBuildReport(p, months, edits, date, progress) {
   await new Promise(resolve => setTimeout(resolve,0));
   const summaryPage = 4+i*pagesPerEndpoint;
   const paths = pathKeys.map((key,j) => {
-   const prices = monthlyPath(p.spot,price,months,key,edits[key],p.pathVol,p.pathSeed);
+   const prices = scenarioPath(p,price,months,key,edits[key]);
    const runs = codes.map(record => {
     const {snapshot,snapshots} = run(record.spec,prices,p,true);
     return {...record,snapshot,snapshots,rank:1};

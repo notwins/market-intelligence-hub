@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="NVDA Options strategy dashboard. Compare 30 strategies across eight daily paths, test rollover rules and reprice listed options.">
+<meta name="description" content="NVDA Options strategy dashboard. Compare 40 strategies across eight daily paths, test rollover rules and reprice listed options.">
 <title>NVDA OPTIONS | Dashboard 3 · Market Intel</title>
 <style>:root {
   color-scheme: light;
@@ -58,6 +58,7 @@ h1 {font-size:clamp(2.15rem,5vw,3.8rem);letter-spacing:-.058em;line-height:1.05}
 .option {--tone:var(--magenta)}
 .acc-strategy {--tone:#5b21b6;--family-bg:#f5f0ff;--family-border:#8b5cf6}
 .dec-strategy {--tone:#155e75;--family-bg:#ebf8fc;--family-border:#2a92ab}
+.pair-strategy {--tone:#86198f;--family-bg:#fdf4ff;--family-border:#c879cb}
 .legend-note,.sub,figcaption {color:var(--muted);font-size:.875rem}
 .legend-note {margin-top:8px}
 .workspace {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;align-items:stretch;scroll-margin-top:10px}
@@ -198,14 +199,14 @@ dd {margin:0;font-weight:750;font-variant-numeric:tabular-nums}
 .ranking {width:100%;border-collapse:collapse;table-layout:auto;font-variant-numeric:tabular-nums}
 .ranking thead {background:#f1f5f9;color:var(--slate)}
 .ranking th,.ranking td {padding:9px 11px;text-align:right;white-space:nowrap;font-size:.91rem}
-.ranking th:first-child,.ranking td:first-child {text-align:left}
+.ranking th:first-child,.ranking td:first-child {text-align:left;white-space:normal}
 .ranking th:first-child {width:53%;border-radius:8px 0 0 8px}
 .ranking th:last-child {border-radius:0 8px 8px 0}
 .ranking td {border-bottom:1px solid #e6eaf0;font-weight:650}
 .ranking tr.is-winner {background:var(--violet-light)}
-.ranking tr.acc-strategy,.ranking tr.dec-strategy {background:var(--family-bg)}
-.ranking tr.acc-strategy td:first-child,.ranking tr.dec-strategy td:first-child {box-shadow:inset 3px 0 var(--family-border)}
-.ranking tr.acc-strategy.is-winner,.ranking tr.dec-strategy.is-winner {outline:1px solid var(--family-border);outline-offset:-1px}
+.ranking tr.acc-strategy,.ranking tr.dec-strategy,.ranking tr.pair-strategy {background:var(--family-bg)}
+.ranking tr.acc-strategy td:first-child,.ranking tr.dec-strategy td:first-child,.ranking tr.pair-strategy td:first-child {box-shadow:inset 3px 0 var(--family-border)}
+.ranking tr.acc-strategy.is-winner,.ranking tr.dec-strategy.is-winner,.ranking tr.pair-strategy.is-winner {outline:1px solid var(--family-border);outline-offset:-1px}
 .rank-key {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px;font-size:.79rem;font-weight:700}
 .rank-key span {background:var(--family-bg);color:var(--tone);border-left:3px solid var(--family-border);padding:2px 7px;border-radius:4px}
 .ranking tbody tr:last-child td {border-bottom:0}
@@ -372,6 +373,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 .parameter-table tbody th {background:#fff;box-shadow:1px 0 #dbe1eb}
 .parameter-table tbody .acc-strategy th {background:#f3edfa}
 .parameter-table tbody .dec-strategy th {background:#e8f4f1}
+.parameter-table tbody .pair-strategy th {background:var(--family-bg)}
 .parameter-table tbody th small {display:block;color:#46556b;font-weight:500}
 .parameter-table td {min-width:122px;background:inherit;color:#5d677b}
 .parameter-table :is(input,select) {min-height:36px;padding:5px 7px}
@@ -538,7 +540,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
       <article class="rule stock"><h3>Buy &amp; hold and DCA</h3><p>Buy &amp; hold buys whole shares upfront. DCA buys at each monthly close when it meets the price cap.</p></article>
       <article class="rule option"><h3>Covered calls</h3><p>Plain writes once. Monthly rebuy checks after assignment at the next monthly close. Fast rebuy can act on assignment day. Set strike, tenor and the share-cost rule per row.</p></article>
       <article class="rule option"><h3>Cash-secured puts</h3><p>Each expiry has its own cash sleeve. Eligible rolls occur after an unassigned expiry and are capped at month 12. Assigned shares are held.</p></article>
-      <article class="rule acc-strategy"><h3>Accumulator and decumulator settlement</h3><p>KO uses the selected observation frequency. Settlement at KO uses the greater of accrued whole shares and guaranteed shares, less deliveries already made. Open tickets also settle on their schedule and at maturity.</p></article>
+      <article class="rule acc-strategy"><h3>Accumulator and decumulator settlement</h3><p>Daily KO checks the trade-day close. Settlement at KO uses the greater of accrued whole shares and guaranteed shares, less deliveries already made. Open tickets also settle on their schedule and at maturity.</p></article>
       <article class="rule dec-strategy"><h3>Overlays and minimums</h3><p>A decumulator overlay uses shares already held and takes its terms from the selected decumulator row. It must meet its holdings, spot and ticket minimums.</p></article>
       <article class="rule acc-strategy"><h3>Retracement</h3><p>After KO, wait for a later eligible price below the ceiling and at least the selected percentage below the observed peak.</p></article>
      </div>
@@ -729,7 +731,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 
  <section class="panel ranking-panel" aria-labelledby="rank-title">
   <div class="section-head report-head"><div><h2 id="rank-title">Strategy ranking</h2><p class="sub" id="rank-caption">Ranked by ending wealth. Select a strategy for the position breakdown.</p></div><button type="button" class="outline" id="save-report">Save scenario report</button></div>
-  <p class="rank-key" aria-label="Highlighted strategy families"><span class="acc-strategy">Accumulator</span><span class="dec-strategy">Decumulator</span></p>
+  <p class="rank-key" aria-label="Highlighted strategy families"><span class="acc-strategy">Accumulator</span><span class="dec-strategy">Decumulator</span><span class="pair-strategy">ACCU + DECU</span></p>
   <table class="ranking" aria-describedby="rank-caption">
    <thead><tr><th scope="col">Strategy</th><th scope="col">P&amp;L <span class="unit">· USD</span></th><th scope="col">Return</th><th class="nav-col" scope="col">Ending wealth</th></tr></thead>
    <tbody id="ranking"></tbody>
@@ -775,7 +777,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    <p><strong>Calls use the selected tenor.</strong> Plain writes only at entry. Fresh entry and eligible rebuy purchases use available cash to buy whole 100-share lots and open a call immediately. The default rewrite requires spot strictly above the share purchase cost, before premiums. Settlement is at expiry. A close exactly at strike expires unassigned. At month 12 the model settles positions due that day and ends new call writes. Listed American-style options can be assigned earlier. <a href="https://www.theocc.com/clearance-and-settlement/clearing/equity-options-product-specifications">OCC equity option specifications</a></p>
    <p><strong>Available cash compounds daily at the configured annual rate when enabled.</strong> The default assumption is 4% p.a. over 252 model trading days. Cash rows with an individual rate use simple prorated interest. <a href="https://www.newyorkfed.org/markets/reference-rates/sofr">New York Fed SOFR reference</a></p>
    <p><strong>The global rollover ceiling starts at US$180.</strong> Standard and Complex 1 accumulators can open on the KO close when below their applicable ceiling and the cash covers the ticket minimum. Complex 2 also requires a later close at or below its retracement level. Each ticket uses its own entry spot, strike and KO. Open tickets can extend beyond the comparison date.</p>
-   <p><strong>Accumulators and decumulators settle at the configured intervals, at maturity, and when KO is triggered.</strong> The KO amount is the greater of daily accrued whole shares and the guarantee, less prior deliveries. A reopening decumulator checks for a later close above its selected price. Complex 1 checks its holdings, spot and traded amount before reopening an overlay. New tickets open before month 12. Model terms are illustrative. Actual settlement follows the dealer’s terms.</p>
+   <p><strong>Daily KO checks the trade-day close for accumulators and decumulators. The model settles structures at the configured intervals, at maturity and when KO triggers.</strong> The KO amount is the greater of daily accrued whole shares and the guarantee, less prior deliveries. A reopening decumulator checks for a later close above its selected price. Complex 1 checks its holdings, spot and traded amount before reopening an overlay. New tickets open before month 12. Model terms are illustrative. Actual settlement follows the dealer’s terms.</p>
    <p><strong>Put ladders divide the starting capital equally across the selected monthly expiries.</strong> Expiries are settled before fresh puts are opened. Rolls are capped at the previous contract count and the sleeve cash limit. Assigned shares are held. At M12 the model settles any remaining puts.</p>
    <p><strong>Monthly closes anchor the simulated daily paths.</strong> Intermediate edits apply to the selected path. Entry and the ending close are shared across all paths. A seeded model adds daily fluctuations between the anchors and keeps the preset’s intramonth pattern. The simulation uses unrounded closes for KO and settlement. Illustrative pricing uses the selected risk-free rate, Black–Scholes calls, American binomial puts and barrier-aware binomial marks for structures. Dividends, fees, taxes, financing and bid–ask spreads are excluded.</p>
   </details>
@@ -813,6 +815,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  if (frame.contentDocument?.readyState === 'complete') fitPricingFrame();
 })();
 </script>
+<script src="nvda-paired-strategies.js?v=20261207-pairs"></script>
 <script>"use strict";
 const D=21, MONTHS=12, Y=D*MONTHS, EPS=1e-9;
 const ROLLOVER_IV=40;
@@ -839,11 +842,12 @@ const specs=[
  ...[120,110].map(n=>({id:'accPlain'+n,type:'acc',n,plain:true,name:'Plain accumulator · '+n+'% KO'})),
  ...[120,110].map(n=>({id:'accComplex'+n,type:'acc',n,decOverlay:true,name:'Accumulator Complex 1 · '+n+'% KO'})),
  ...[120,110].map(n=>({id:'accRetrace'+n,type:'acc',n,retrace:true,name:'Accumulator Complex 2 · '+n+'% KO retracement'})),
- ...decumulatorTerms.map(terms=>({...terms,type:'dec',name:'Decumulator · '+terms.strike+'%/'+terms.ko+'% · '+terms.gm+'/'+terms.term}))
+ ...decumulatorTerms.map(terms=>({...terms,type:'dec',name:'Decumulator · '+terms.strike+'%/'+terms.ko+'% · '+terms.gm+'/'+terms.term})),
+ ...pairedPresets
 ];
 const builtInSpecs=specs.slice();
 const defaults=()=>({
- capital:300000,spot:150,iv:50,markIV:50,renewalIV:ROLLOVER_IV,rate:4,cashRate:4,cashCarryRate:4,collRate:0,callTerm:4,lots:'listed',
+ capital:300000,spot:150,tradeClose:null,iv:50,markIV:50,renewalIV:ROLLOVER_IV,rate:4,cashRate:4,cashCarryRate:4,collRate:0,callTerm:4,lots:'listed',
  lag:0,minTicket:MIN_STRUCTURE_NOTIONAL,decOverlayMin:DECUMULATOR_MIN_HOLDINGS,rollEnabled:true,monitor:'daily',settlement:'1',pathVol:50,pathSeed:42,
  globalRollBelow:180,rollOverrides:{},accRetracePct:10,accRetraceBelow:null,
  accStrike:90,accRollStrike:90,accGM110:2,accGM120:3,accTerm:12,accKO120:120,accKO110:110,accRollBelow:null,accUseRollCap:true,
@@ -967,6 +971,9 @@ function monthlyPath(start,end,months,shape,edits={},volatility=0,seed=42){
  for(let month=1;month<months;month++)anchors.add(month*D);
  return bridgeDailyPrices(path,[...anchors].sort((a,b)=>a-b),volatility,seed,shape);
 }
+function scenarioPath(p,finish,months,shape,edits){
+ return monthlyPath(p.tradeClose??p.spot,finish,months,shape,edits,p.pathVol,p.pathSeed);
+}
 function dailyMove(path,day){
  if(day<=0||day>=path.length)return {change:null,percent:null};
  const prior=path[day-1],current=path[day];
@@ -1023,12 +1030,12 @@ function option(type,s,k,T,vol,r){
  return Math.max(0,type==='put'?k*df*cdf(-d2)-s*cdf(-d1):s*cdf(d1)-k*df*cdf(d2));
 }
 function barrier(t,s){return t.acc?s>=t.bar*(1-1e-12):s<=t.bar*(1+1e-12);}
-function observation(day,p){return p.monitor==='daily'||day%D===0;}
+function observation(day,p,start){return p.monitor==='daily'||day>start&&day%D===0;}
 function entitled(t,age,hit){
  if(!hit)return Math.floor(age/D)*t.q;
  return Math.min(t.q*t.term,Math.max(t.paid??0,t.gm*t.q,accruedShares(t,age)));
 }
-function accruedShares(t,age){return Math.floor(age*t.q/D+EPS);}
+function accruedShares(t,age){return Math.floor(Math.max(0,age-(t.excludeKOday?1:0))*t.q/D+EPS);}
 function dueSettlement(t,age){
  return age===t.term*D||age%((t.settlement??1)*D)===0;
 }
@@ -1055,7 +1062,7 @@ function structureMark(t,s,day,p){
   df*=discount;let price=s*Math.pow(dn,j);
   for(let i=0;i<=j;i++,price*=u*u){
    const mass=next[i];if(mass===0)continue;
-   const hit=observation(day+j,p)&&barrier(t,price);
+   const hit=observation(day+j,p,t.start)&&barrier(t,price);
    if(hit||scheduled){
     const target=entitled(t,a,hit),units=target-prev;
     let payoff=t.acc?units*price:units*(t.k-price);
@@ -1081,12 +1088,14 @@ function eventValuation(event,p){
 function run(spec,path,p,includeMonthly=false){
  const end=path.length-1;
  const C=p.capital, S0=p.spot,kind=spec.type, n=spec.n;
- const terms=strategyTerms(spec,p),entryQuote=terms.optionQuote;
+ const terms=strategyTerms(spec,p),entryQuote=terms.optionQuote,paired=kind==='pair';
  const rollIV=p.renewalIV??ROLLOVER_IV;
  const sleeve=C/(kind==='put'&&entryQuote?1:(terms.sleeves??MONTHS));
  const dcaSleeve=terms.sleevePct==null?C/MONTHS:C*terms.sleevePct/100;
  const overlaySpec=spec.decOverlay?specs.find(item=>item.id===terms.overlayPreset):null;
- const decTerms=kind==='dec'?terms:overlaySpec?strategyTerms(overlaySpec,p):null;
+ const decTerms=kind==='dec'?terms:paired?{strike:terms.decStrike,ko:terms.decKO,
+  tenor:terms.pairRatio?terms.tenor:terms.decTenor,gm:terms.decGM,minimum:terms.decMinimum}:
+  overlaySpec?strategyTerms(overlaySpec,p):null;
  const rolloverLevel=terms.ceiling;
  const accRollCeiling=terms.useCeiling==='on'||spec.retrace?rolloverLevel:null;
  const putRoll=spec.rollPut?{term:terms.rollTenor,strike:terms.rollStrike,below:rolloverLevel}:null;
@@ -1096,6 +1105,7 @@ function run(spec,path,p,includeMonthly=false){
  let ticket=null,pending=null,oc=[],assignments=0,rolls=0,purchased=0,delivered=0,stockProceeds=0,firstKO=null;
  let decTicket=null,decOpened=0,decWait=false,callWait=null,callWrites=0,callRebuys=0;
  const blocked={acc:null,dec:null};
+ const pairState={accOpened:0,lastAccEnd:-1,lastDecEnd:-1,accKO:null,peak:null,shortfall:null};
  const freeDaily=Math.expm1(Math.log1p(p.cashRate/100)/Y);
  const reservedDaily=kind==='put'?Math.expm1(Math.log1p(p.collRate/100)/Y):0;
  const events=[],snapshots=[],legs=[];
@@ -1103,7 +1113,7 @@ function run(spec,path,p,includeMonthly=false){
   const shareChange=shares-(events.at(-1)?.shares??0);
   const primary=kind==='dec'?decTicket:ticket;
   events.push({d,s:path[d],x,product,shareChange,shares,basis,free,reserve,ticket:primary?{...primary}:null,
-   overlay:spec.decOverlay&&decTicket?{...decTicket}:null,options:oc.slice()});
+   overlay:(spec.decOverlay||paired)&&decTicket?{...decTicket}:null,options:oc.slice()});
  }
  const amt=x=>'$'+x.toLocaleString('en-US',{maximumFractionDigits:0});
  const units=x=>x.toLocaleString('en-US',{maximumFractionDigits:3});
@@ -1125,46 +1135,125 @@ function run(spec,path,p,includeMonthly=false){
   blocked[product]={product,notional,minimum};
   return true;
  }
- function startAcc(d,budget,again){
-  const {tenor:term,gm}=terms,k=path[d]*(again?terms.rollStrike:terms.strike)/100;
-  const q=k>0&&budget>0?Math.floor((budget+EPS)/(term*k)):0;
+ function startAcc(d,budget,again,maxShares=Infinity){
+  const ref=d===0&&!again?S0:path[d];
+  const {tenor:term,gm}=terms,k=ref*(again?terms.rollStrike:terms.strike)/100;
+  if(k<=0)return false;
+  const q=Math.max(0,Math.min(Math.floor(maxShares/term),Math.floor((budget+EPS)/(term*k))));
   const locked=q*term*k;
   if(belowMinimum(d,'acc',locked,minAcc)||q<=0)return false;
   free-=locked;reserve=locked;
-  ticket={acc:true,q,term,k,gm,bar:path[d]*terms.ko/100,start:d,paid:0,settlement:Number(p.settlement),notional:locked,peak:path[d],markIV:again?rollIV:p.markIV};
-  if(again)rolls++;
-  const openingSpot=amt(path[d])+(again&&accRollCeiling!==null&&Math.round(path[d])===accRollCeiling?' (unrounded close below '+amt(accRollCeiling)+')':'');
-  say(d,(again?'Roll':'Open')+' '+amt(budget)+' budget at '+openingSpot+'. Buy '+units(q)+' shares/month at '+amt(k)+'; KO '+amt(ticket.bar)+'. Guaranteed months: '+gm+'. Funded '+amt(locked)+(again?' · '+rollIV+'% mark IV':'')+'.');
+  ticket={acc:true,q,term,k,gm,bar:ref*terms.ko/100,start:d,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional:locked,peak:path[d],markIV:again?rollIV:p.markIV};
+  if(paired)pairState.accOpened++;
+  else if(again)rolls++;
+  const openingSpot=amt(ref)+(again&&accRollCeiling!==null&&Math.round(path[d])===accRollCeiling?' (unrounded close below '+amt(accRollCeiling)+')':'');
+  say(d,(again?'Roll':'Open')+' '+amt(budget)+' budget at '+openingSpot+'. Buy '+units(q)+' shares/month at '+amt(k)+'; KO '+amt(ticket.bar)+'. Guaranteed months: '+gm+'. Funded '+amt(locked)+(again?' · '+rollIV+'% mark IV':'')+'.','acc');
   return true;
  }
- function startDec(d){
-  const {tenor:term,gm,strike,ko}=decTerms,s=path[d],q=Math.floor(shares/term);
+ function startDec(d,maxShares=shares){
+  const {tenor:term,gm,strike,ko}=decTerms,s=d===0?S0:path[d],q=Math.max(0,Math.floor(Math.min(shares,maxShares)/term));
   const k=s*strike/100,notional=q*term*k;
   if(belowMinimum(d,'dec',notional,decTerms.minimum)||q<=0||k<=0)return false;
   const again=d>0;
   if(again&&kind==='dec')rolls++;
   decOpened++;
-  decTicket={acc:false,q,term,gm,k,bar:s*ko/100,start:d,paid:0,settlement:Number(p.settlement),notional,markIV:again?rollIV:p.markIV};
+  if(paired)pairState.peak=path[d];
+  decTicket={acc:false,q,term,gm:Math.min(gm,term),k,bar:s*ko/100,start:d,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional,markIV:again?rollIV:p.markIV};
   const context=spec.decOverlay?'Open decumulator overlay. Holdings '+amt(shares*s)+'. ':again?'Reopen decumulator. ':'';
   say(d,context+'Cover '+units(q*term)+' shares for '+term+' months, '+units(q)+' shares/month at '+amt(k)+'; KO '+amt(decTicket.bar)+'. Guaranteed months: '+gm+'. Trade amount '+amt(notional)+(again?' · '+rollIV+'% mark IV':'')+'.','dec');
   return true;
  }
  function settleDec(d){
-  if(!decTicket||d<=decTicket.start)return false;
-  const t=decTicket,age=d-t.start,hit=observation(d,p)&&barrier(t,path[d]);
-  if(!hit&&!dueSettlement(t,age))return false;
+  if(!decTicket)return false;
+  const t=decTicket,age=d-t.start,hit=observation(d,p,t.start)&&barrier(t,path[d]);
+  if(!hit&&(age===0||!dueSettlement(t,age)))return false;
   const total=entitled(t,age,hit),q=total-t.paid;
   sell(q,t.k);t.paid=total;
   const closed=hit||age===t.term*D;
-  if(closed)decTicket=null;
+  if(closed){decTicket=null;pairState.lastDecEnd=d;}
   if(hit){
-   if(kind==='dec'&&firstKO===null)firstKO=d;
+   if((kind==='dec'||paired)&&firstKO===null)firstKO=d;
    decWait=kind==='dec'&&terms.reopen==='on'&&d<Y&&shares>=t.term;
    say(d,'KO · Sell '+units(q)+' shares at '+amt(t.k)+' and receive '+amt(q*t.k)+'. Daily accrued '+units(accruedShares(t,age))+
     ', guaranteed '+units(t.gm*t.q)+', already delivered '+units(total-q)+'.'+
     (decWait?' Reopen on a later daily close above '+amt(decReopen)+'.':''),'dec');
   }else say(d,settlementLabel(t,age)+' · Sell '+units(q)+' shares at '+amt(t.k)+' and receive '+amt(q*t.k)+'. Cumulative on this ticket '+units(total)+'.','dec');
   return closed;
+ }
+ function settleAcc(d){
+  if(!ticket)return;
+  const t=ticket,age=d-t.start,hit=observation(d,p,t.start)&&barrier(t,path[d]);
+  if(spec.retrace)t.peak=Math.max(t.peak,path[d]);
+  if(hit||age>0&&dueSettlement(t,age)){
+   const total=entitled(t,age,hit),q=total-t.paid;
+   reserve-=q*t.k;buy(q,t.k);
+   t.paid=total;
+   const closed=hit||age===t.term*D;
+   if(closed){ticket=null;pairState.lastAccEnd=d;}
+   if(hit&&paired)pairState.accKO=d;
+   if(hit&&firstKO===null)firstKO=d;
+   const detail=hit?' Daily accrued '+units(accruedShares(t,age))+', guaranteed '+units(t.gm*t.q)+
+    ', already delivered '+units(total-q)+'.':'';
+   const action=hit?'KO · Buy ':settlementLabel(t,age)+' · Receive ';
+   if(q||hit)say(d,action+units(q)+' shares at '+amt(t.k)+'. Cumulative on this ticket '+units(total)+'.'+detail,'acc');
+   if(closed){
+     const refund=Math.max(0,reserve);free+=refund;reserve=0;
+     if(hit&&!paired&&!spec.plain&&p.rollEnabled&&d<Y&&free>EPS){
+      const retracePct=spec.retrace?terms.retracePct:null;
+      const peak=spec.retrace?t.peak:null;
+      pending={d:d+(spec.retrace?Math.max(1,p.lag):p.lag),koDay:d,below:accRollCeiling,
+       peak,retracePct,retraceAt:spec.retrace?peak*(1-retracePct/100):null,
+       shortOfFunding:false,notional:null,minimum:minAcc};
+      let when='Check rollover at the next eligible close.';
+      if(spec.retrace)when='Wait for a later daily close below '+amt(accRollCeiling)+' and at least '+retracePct+'% below the running high.';
+      else if(eligibleAccSpot(path[d])&&p.lag===0)when='Check same-day rollover using this close.';
+      else if(accRollCeiling!==null)when='Hold free cash and check daily for a close below '+amt(accRollCeiling)+'.';
+      say(d,'Funded principal released '+amt(refund)+'. Available cash '+amt(free)+'. '+when+' Prior shares retained.','acc');
+     }else if(refund>EPS)say(d,'Funded principal released '+amt(refund)+'. Cash remains in the sleeve.','acc');
+   }
+  }
+ }
+ function reviewAccRollover(d){
+  if(pending?.retraceAt!=null){
+   pending.peak=Math.max(pending.peak,path[d]);
+   pending.retraceAt=pending.peak*(1-pending.retracePct/100);
+  }
+  // One rollover attempt per close. The new ticket observes that close too.
+  if(pending&&d<Y&&d>=pending.d&&eligibleAccSpot(path[d])){
+   if(startAcc(d,free,true)){pending=null;settleAcc(d);}
+   else{
+    pending.shortOfFunding=true;
+    pending.notional=blocked.acc?.notional??0;
+   }
+  }
+ }
+ function seedShares(quantity){
+  if(quantity<=0)return;
+  shares+=quantity;basis+=quantity*S0;free-=quantity*S0;
+  say(0,'Start with '+units(quantity)+' shares valued at '+amt(S0)+' each.','stock');
+ }
+ function openPair(d){
+  const accStrike=S0*terms.strike/100,decStrike=S0*decTerms.strike/100;
+  const term=terms.tenor,ratio=terms.pairRatio;
+  const sellUnits=term*Math.max(1,Math.ceil((minAcc-EPS)/(term*ratio*accStrike)),
+   Math.ceil((decTerms.minimum-EPS)/(term*decStrike)));
+  const cashNeeded=sellUnits*ratio*accStrike,required=cashNeeded+sellUnits*S0;
+  if(required>free+EPS){
+   pairState.shortfall=required-free;
+   say(d,'Pair skipped · Needs '+amt(required)+' in cash and shares, '+amt(pairState.shortfall)+' above starting cash.','combined');
+   return;
+  }
+  seedShares(sellUnits);
+  startAcc(d,cashNeeded,false,sellUnits*ratio);
+  startDec(d,sellUnits);
+ }
+ function reviewPair(d){
+  if(d>=Y)return;
+  if(pairState.peak!==null)pairState.peak=Math.max(pairState.peak,path[d]);
+  const order=pairedSignal(spec,terms,path,d,{...pairState,acc:ticket,dec:decTicket,decOpened,shares});
+  if(order==='both'){openPair(d);settleAcc(d);settleDec(d);}
+  if(order==='acc'&&startAcc(d,free,false,terms.maxShares===undefined?Infinity:terms.maxShares-shares))settleAcc(d);
+  if(order==='dec'&&startDec(d,shares-(terms.coreShares??0)))settleDec(d);
  }
  function dcaBuy(d){
   const m=d/D,spot=path[d];
@@ -1255,8 +1344,13 @@ function run(spec,path,p,includeMonthly=false){
   else for(let m=1;m<=terms.sleeves;m++)openOption(0,'put',k,m,q,'put'+n+'_'+m,m);
   if(!q)say(0,(entryQuote?'Starting capital is':'Each sleeve is')+' smaller than one standard contract. All cash held.');
  }
- if(kind==='acc')startAcc(0,C,false);
- if(kind==='dec')startDec(0);
+ if(kind==='acc'){startAcc(0,C,false);settleAcc(0);reviewAccRollover(0);}
+ if(kind==='dec'){startDec(0);settleDec(0);}
+ if(paired){
+  const startingShares=terms.coreShares??Math.floor(C*(terms.allocation??0)/(100*S0)+EPS);
+  seedShares(Math.min(startingShares,Math.floor(C/S0+EPS)));
+  reviewPair(0);
+ }
  function record(d){
   const s=path[d],m=d/D;
   if(kind==='cash'){
@@ -1267,7 +1361,7 @@ function run(spec,path,p,includeMonthly=false){
     shareCost:0,callWait:null,callWrites:0,callRebuys:0});return;
   }
   const primary=kind==='dec'?decTicket:ticket;
-  const overlay=spec.decOverlay?decTicket:null;
+  const overlay=spec.decOverlay||paired?decTicket:null;
   const mark=openPositionMark(primary,oc,s,d,p,overlay);
   const core=free+reserve+shares*s,nav=core+mark;
   const nextOption=oc.reduce((next,o)=>next===null||o.exp<next.exp?o:next,null);
@@ -1277,7 +1371,9 @@ function run(spec,path,p,includeMonthly=false){
    decOpened,overlay:overlay?{...overlay}:null,
    purchased,delivered,stockProceeds,firstKO,shareCost:shares?basis/shares:0,callWait,callWrites,callRebuys,
    pending:pending?{...pending}:null,active:primary?{...primary}:null,
-   structureBlock:kind==='dec'?blocked.dec:blocked.acc,overlayBlock:spec.decOverlay?blocked.dec:null});
+   structureBlock:kind==='dec'?blocked.dec:blocked.acc,overlayBlock:spec.decOverlay||paired?blocked.dec:null,
+   decCommittedShares:overlay?overlay.q*overlay.term-overlay.paid:0,
+   pairShortfall:pairState.shortfall,accOpened:pairState.accOpened});
  }
  if(kind==='cash'){
   if(includeMonthly)for(let d=0;d<end;d+=D)record(d);
@@ -1289,52 +1385,12 @@ function run(spec,path,p,includeMonthly=false){
   const inc=Math.max(0,free)*freeDaily+reserve*reservedDaily;free+=inc;interest+=inc;
   if(d===Y)decWait=false;
   if(decWait&&d<Y&&path[d]>decReopen*(1+1e-12)&&startDec(d))decWait=false;
-  if(ticket&&d>ticket.start){
-   const t=ticket,age=d-t.start,hit=observation(d,p)&&barrier(t,path[d]);
-   if(spec.retrace)t.peak=Math.max(t.peak,path[d]);
-   if(hit||dueSettlement(t,age)){
-    const total=entitled(t,age,hit),q=total-t.paid;
-    reserve-=q*t.k;buy(q,t.k);
-    t.paid=total;
-    const closed=hit||age===t.term*D;
-    if(closed)ticket=null;
-    if(hit&&firstKO===null)firstKO=d;
-    const detail=hit?' Daily accrued '+units(accruedShares(t,age))+', guaranteed '+units(t.gm*t.q)+
-     ', already delivered '+units(total-q)+'.':'';
-    const action=hit?'KO · Buy ':settlementLabel(t,age)+' · Receive ';
-    if(q||hit)say(d,action+units(q)+' shares at '+amt(t.k)+'. Cumulative on this ticket '+units(total)+'.'+detail);
-    if(closed){
-      const refund=Math.max(0,reserve);free+=refund;reserve=0;
-      if(hit&&!spec.plain&&p.rollEnabled&&d<Y&&free>EPS){
-       const retracePct=spec.retrace?terms.retracePct:null;
-       const peak=spec.retrace?t.peak:null;
-       pending={d:d+(spec.retrace?Math.max(1,p.lag):p.lag),koDay:d,below:accRollCeiling,
-        peak,retracePct,retraceAt:spec.retrace?peak*(1-retracePct/100):null,
-        shortOfFunding:false,notional:null,minimum:minAcc};
-       let when='Check rollover at the next eligible close.';
-       if(spec.retrace)when='Wait for a later daily close below '+amt(accRollCeiling)+' and at least '+retracePct+'% below the running high.';
-       else if(eligibleAccSpot(path[d])&&p.lag===0)when='Check same-day rollover using this close.';
-       else if(accRollCeiling!==null)when='Hold free cash and check daily for a close below '+amt(accRollCeiling)+'.';
-       say(d,'Funded principal released '+amt(refund)+'. Available cash '+amt(free)+'. '+when+' Prior shares retained.');
-      }else if(refund>EPS)say(d,'Funded principal released '+amt(refund)+'. Cash remains in the sleeve.');
-    }
-   }
-  }
+  settleAcc(d);
   const decClosed=settleDec(d);
-  if(pending?.retraceAt!=null){
-   pending.peak=Math.max(pending.peak,path[d]);
-   pending.retraceAt=pending.peak*(1-pending.retracePct/100);
-  }
-  // Process settlement before rebooking. The opening close cannot also knock out the new ticket.
-  if(pending&&d<Y&&d>=pending.d&&eligibleAccSpot(path[d])){
-   if(startAcc(d,free,true))pending=null;
-   else{
-    pending.shortOfFunding=true;
-    pending.notional=blocked.acc?.notional??0;
-   }
-  }
+  reviewAccRollover(d);
   if(spec.decOverlay&&!decTicket&&!decClosed&&d<Y&&path[d]>terms.overlayAbove&&
-     shares*path[d]>=terms.overlayMinimum&&shares>=decTerms.tenor)startDec(d);
+     shares*path[d]>=terms.overlayMinimum&&shares>=decTerms.tenor&&startDec(d))settleDec(d);
+  if(paired)reviewPair(d);
   if(kind==='dca'&&d%D===0)dcaBuy(d);
   const expired=oc.filter(o=>o.exp===d);
   let assignedToday=false;
@@ -1359,9 +1415,9 @@ function run(spec,path,p,includeMonthly=false){
  record(end);
  return {snapshot:snapshots.at(-1),snapshots,events,legs,pending};
 }</script>
-<script src="nvda-parameter-help.js?v=20261207"></script>
-<script src="nvda-strategy-parameters.js?v=20261207-pricing-impact"></script>
-<script src="nvda-strategy-summary.js?v=20261207-pricing"></script>
+<script src="nvda-parameter-help.js?v=20261207-pairs"></script>
+<script src="nvda-strategy-parameters.js?v=20261207-pairs"></script>
+<script src="nvda-strategy-summary.js?v=20261207-pairs"></script>
 <script src="nvda-strategy-quotes.js?v=20261207"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
 <script src="nvda-strategy-sn.js?v=20261207"></script>
@@ -1375,7 +1431,7 @@ const pnl=n=>sign(n)+'$'+amount.format(Math.abs(n));
 const pct=n=>sign(n,2)+precise.format(Math.abs(n))+'%';
 const guaranteed=m=>m+' guaranteed '+(m===1?'month':'months');
 const incomeClass=n=>!sign(n)?'flat':n<0?'loss':'gain';
-const family={cash:'cash',stock:'stock',dca:'stock',call:'option',put:'option',acc:'acc-strategy',dec:'dec-strategy'};
+const family={cash:'cash',stock:'stock',dca:'stock',call:'option',put:'option',acc:'acc-strategy',dec:'dec-strategy',pair:'pair-strategy'};
 const point=(n,start)=>'$'+amount.format(n)+' ('+pct((n/start-1)*100)+' vs entry)';
 const field=(id,fallback)=>{
  const el=$(id);
@@ -1507,7 +1563,7 @@ function drawChart(){
  const selectedDay=selectedMonth*D,inspect=observedDay??selectedDay;
  chartScale={min,max,left,right,top,bottom};
  chart.setAttribute('aria-label','Eight simulated NVDA paths at '+(daily?'daily closes':'monthly closes')+
-  ', from '+usd(state.p.spot)+' to '+usd(price)+' by month '+months+'. Selected path: '+pathShapes[shape].label+'.');
+  ', from '+usd(activePath[0])+' to '+usd(price)+' by month '+months+'. Selected path: '+pathShapes[shape].label+'.');
  ctx.lineWidth=1;ctx.font='12px system-ui';
  ctx.fillStyle='#475569';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('USD per share',left,4);
  ctx.save();
@@ -1621,7 +1677,7 @@ function renderDailyStats(){
 }
 function structureObservations(){
  const selected=selectedStrategy();
- const reference=['acc','dec'].includes(selected?.spec.type)?selected:results.find(r=>r.spec.id==='acc120');
+ const reference=['acc','dec','pair'].includes(selected?.spec.type)?selected:results.find(r=>r.spec.id==='acc120');
  return {name:reference?.spec.name??'',events:reference?.events.filter(e=>['acc','dec'].includes(e.product)&&e.x.startsWith('KO · '))??[]};
 }
 function koDays(events){
@@ -1637,7 +1693,7 @@ function dailyCloseRows(first,last,koByDay){
   const day=first+index,{change,percent}=dailyMove(activePath,day);
   const kos=koByDay.get(day)??[];
   return {
-   label:day===0?'Entry':'Day '+day+' · M'+Math.ceil(day/D)+(day%D===0?' close':''),
+   label:day===0?'Trade-day close':'Day '+day+' · M'+Math.ceil(day/D)+(day%D===0?' close':''),
    close:usd(activePath[day]),change:change===null?'—':pnl(change),return:moveRound(percent),direction:incomeClass(percent??0),
    ko:kos.length?kos.map(e=>(kos.length>1?e.product.toUpperCase()+' ':'')+'KO · '+
     sign(e.shareChange)+amount.format(Math.abs(e.shareChange))+' shares').join(' · '):'—'
@@ -1680,10 +1736,11 @@ function describeWinner(result){
  }
  if(spec.type==='put')return (spec.rollPut?snapshot.rolls+' put '+(snapshot.rolls===1?'roll. ':'rolls. '):'')+
   'Premium received and assigned shares are included, with open puts marked at their remaining cost.';
+ if(spec.type==='pair')return describeRunning(spec,snapshot).filter(Boolean).join(' · ')+'. Includes settled shares, cash and the marks on both legs.';
  if(spec.decOverlay)return snapshot.decOpened+' '+(snapshot.decOpened===1?'decumulator ticket':'decumulator tickets')+' opened under the holding-value and spot rules.';
- if(snapshot.firstKO){
+ if(snapshot.firstKO!==null){
   const rolls=snapshot.rolls;
-  return 'First knock-out on trading day '+snapshot.firstKO+'. '+(rolls?'Includes '+rolls+(rolls===1?' rollover.':' rollovers.'):'Ending wealth includes the knock-out settlement.');
+  return 'First knock-out on '+(snapshot.firstKO===0?'the trade-day close':'trading day '+snapshot.firstKO)+'. '+(rolls?'Includes '+rolls+(rolls===1?' rollover.':' rollovers.'):'Ending wealth includes the knock-out settlement.');
  }
  return 'Ending wealth includes scheduled share trades and the value of any open commitments.';
 }
@@ -1713,6 +1770,7 @@ function renderRanking(){
   const tone=incomeClass(s.pnl);
   return '<tr class="'+family[spec.type]+(rank===1?' is-winner':'')+'"><td>'+
    '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+'" aria-controls="position" aria-pressed="false"><span class="rank-index" aria-label="Rank '+rank+'">'+rank+'</span><span>'+escapeHtml(spec.name)+'</span></button>'+
+   (s.pairShortfall!=null?'<small class="sub">Held cash · pair funding short by '+usd(s.pairShortfall)+'</small>':'')+
    '<div class="bar '+tone+'" aria-hidden="true"><i style="--left:'+left+'%;--length:'+width+'%"></i></div></td>'+
    '<td class="'+tone+'">'+pnl(s.pnl)+'</td><td class="'+tone+'">'+pct(100*s.pnl/state.p.capital)+'</td>'+
    '<td class="nav-col">'+usd(s.nav)+'</td></tr>';
@@ -1744,16 +1802,20 @@ function renderPosition(){
    ['Calls written / assigned',s.callWrites+' / '+s.assigned],['Post-assignment rebuys',s.callRebuys],
    ['Running',describeRunning(r.spec,s).filter(Boolean).join(' · ')]]:r.spec.type==='put'?
    [['Put rolls',s.rolls],['Assignments',s.assigned],['Running',describeRunning(r.spec,s).filter(Boolean).join(' · ')]]:
-   [['First knock-out',s.firstKO?'Trading day '+s.firstKO:'—']]),
+   [['First knock-out',s.firstKO===null?'—':s.firstKO===0?'Trade-day close':'Trading day '+s.firstKO]]),
   ...(r.spec.type==='dec'?[['Strike / KO',t.strike+'% / '+t.ko+'%'],
    ['Guarantee / tenor',t.gm+' / '+t.tenor+' months'],['Reopen threshold',t.reopen==='on'?'Above '+usd(t.reopenAbove??state.p.spot):'Off'],
    ['Running',describeRunning(r.spec,s).filter(Boolean).join(' · ')]]:[]),
   ...(r.spec.type==='acc'?[['Entry strike',t.strike+'% of entry spot'],['Guaranteed months',t.gm+' of '+t.tenor],
    ['Accumulator rolls',s.rolls],['Running',describeRunning(r.spec,s).filter(Boolean).join(' · ')]]:[]),
-  ...(['acc','dec'].includes(r.spec.type)?[
-   ['KO observation',state.p.monitor==='daily'?'Daily close':'Month-end close'],
+  ...(['acc','dec','pair'].includes(r.spec.type)?[
+   ['KO observation',state.p.monitor==='daily'?'Daily close from trade day':'Month-end close'],
    ['Scheduled settlement',state.p.settlement==='1'?'Monthly':'Every '+state.p.settlement+' months'],
-   ['Contract minimum',usd(t.minimum)]]:[]),
+   [r.spec.type==='pair'?'ACCU ticket minimum':'Contract minimum',usd(t.minimum)]]:[]),
+  ...(r.spec.type==='pair'?[['Running',escapeHtml(describeRunning(r.spec,s).filter(Boolean).join(' · '))],
+   ['DECU ticket minimum',usd(t.decMinimum)],
+   ['ACCU shares bought',amount.format(s.purchased)],['DECU shares delivered',amount.format(s.delivered)],
+   ['Shares reserved for DECU',amount.format(s.decCommittedShares)]]:[]),
   ...(r.spec.decOverlay?[['Decumulator tickets',s.decOpened],['Decumulator overlay',describeOverlay(r.spec,s)]]:[])
  ];
  $('position-data').innerHTML=cells.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');
@@ -1766,6 +1828,16 @@ function dateAtMonth(start,month){
 }
 function describeRunning(spec,s){
  const terms=strategyTerms(spec,state.p);
+ if(spec.type==='pair'){
+  if(s.pairShortfall!==null)return ['Pair skipped','Starting resources short by '+usd(s.pairShortfall)];
+  const commitments=[
+   s.active?'ACCU '+amount.format(s.committedShares)+' shares at '+usd(s.active.k):'',
+   s.overlay?'DECU '+amount.format(s.decCommittedShares)+' shares at '+usd(s.overlay.k):''
+  ].filter(Boolean);
+  const blocked=[s.structureBlock,s.overlayBlock].find(Boolean);
+  return [commitments.length?commitments.join(' · '):'Waiting for an eligible entry',
+   blocked?blocked.product.toUpperCase()+' ticket '+usd(blocked.notional)+' vs '+usd(blocked.minimum)+' minimum':''];
+ }
  if(spec.type==='cash')return [precise.format(terms.rate??state.p.cashRate)+'% p.a. cash',''];
  if(spec.type==='dca'){
   const budget=terms.sleevePct===null?state.p.capital/MONTHS:state.p.capital*terms.sleevePct/100;
@@ -1795,7 +1867,7 @@ function describeRunning(spec,s){
  if(spec.type==='call'&&s.callWait==='cost')return ['Call paused','Wait for a monthly close above '+usd(s.shareCost)];
  if(spec.type==='call'&&s.callWait==='rebuy')return ['Holding cash','Rebuy '+(spec.fastRebuy?'below ':'at or below ')+usd(callReentryPrice(spec,state.p))];
  if(spec.type==='call'&&s.callWait==='size')return ['Holding cash','Funding below a 100-share lot'];
- if(s.firstKO!==null)return ['No open ticket','First KO on day '+s.firstKO];
+ if(s.firstKO!==null)return ['No open ticket',s.firstKO===0?'KO on trade-day close':'First KO on day '+s.firstKO];
  return [s.shares?'Shares held':'Cash held',''];
 }
 function describeOverlay(spec,s){
@@ -1832,10 +1904,10 @@ function renderWideLedger(){
  }).join('');
 }
 const escapeHtml=value=>String(value).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const eventProduct={acc:['ACCU','acc'],combined:['ACCU + DECU','acc'],dec:['DECU','dec'],call:['OPTION','option'],put:['OPTION','option'],
+const eventProduct={pair:['ACCU + DECU','acc'],acc:['ACCU','acc'],combined:['ACCU + DECU','acc'],dec:['DECU','dec'],call:['OPTION','option'],put:['OPTION','option'],
  stock:['SHARES',''],dca:['DCA',''],cash:['CASH','']};
 function ledgerRow(spec,row){
- const [product,badge]=eventProduct[row.product??(spec.decOverlay?'combined':spec.type)];
+ const [product,badge]=eventProduct[row.product??(spec.decOverlay||spec.type==='pair'?'combined':spec.type)];
  const label=row.label,shares=amount.format(row.shares);
  const delta=sign(row.shareChange)+amount.format(Math.abs(row.shareChange));
  const movement=row.bought&&row.sold?'<small>+'+amount.format(row.bought)+' bought</small><small>−'+amount.format(row.sold)+' delivered</small>':'';
@@ -1873,7 +1945,7 @@ function monthlyRows({spec,snapshots,events}){
 }
 function eventRows({spec,events}){
  return events.map(e=>ledgerRow(spec,{...e,...eventValuation(e,state.p),
-  label:e.d?'Day '+e.d+'<small>M'+Math.ceil(e.d/D)+'</small>':'Entry',spot:e.s,remarks:escapeHtml(e.x)}));
+  label:e.d?'Day '+e.d+'<small>M'+Math.ceil(e.d/D)+'</small>':'Trade day',spot:e.s,remarks:escapeHtml(e.x)}));
 }
 function renderMonthlyLedger(){
  const r=selectedStrategy(),monthly=ledgerMode==='monthly';
@@ -1921,7 +1993,7 @@ function update(){
  $('hero-capital').textContent=usd(p.capital);
  $('strategy-total').textContent=specs.length+' strategies · Active settings';
  renderStrategySummary(p);
- chartPaths=Object.fromEntries(pathKeys.map(key=>[key,monthlyPath(p.spot,price,months,key,curveEdits[key],p.pathVol,p.pathSeed)]));
+ chartPaths=Object.fromEntries(pathKeys.map(key=>[key,scenarioPath(p,price,months,key,curveEdits[key])]));
  observedDay=null;
  selectedMonth=Math.min(selectedMonth,months);
  const path=chartPaths[shape];
@@ -2456,7 +2528,7 @@ function pdfSummary(doc,p,months,paths,dates){
   'Put ladders divide cash across monthly expiries. Rolls are optional.',
   'Accumulators can use one ticket, roll, overlay or wait for a retracement.',
   'Decumulators sell covered shares on the selected settlement schedule.',
-  'KO uses accrued or guaranteed shares, less deliveries already made.'
+  'Daily KO includes the trade-day close. Settlement uses accrued or guaranteed shares less prior deliveries.'
  ],11,44);
  pdfBullets(doc,'Simulation parameters',[
   'Capital '+pdfPrice(p.capital)+' | NVDA '+pdfPrice(p.spot)+' to '+pdfPrice(finish)+'.',
@@ -2568,6 +2640,6 @@ $('download-pdf').addEventListener('click',()=>{
 });
 mountParameterEditor();
 mountStrategySummary();</script>
-<script src="nvda-full-strategy-report.js?v=20261207" defer></script>
+<script src="nvda-full-strategy-report.js?v=20261207-pairs" defer></script>
 </body>
 </html>
