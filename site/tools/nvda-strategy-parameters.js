@@ -233,12 +233,13 @@ function availableParameter(spec,key){
  if(['rollStrike','ceiling'].includes(key))return !spec.plain;
  return true;
 }
-function strategyParameterDescription(spec,p){
+function strategyParameterDescription(spec,p,total){
  const t=strategyTerms(spec,p);
  const gate=t.ceiling===undefined?'':'$'+t.ceiling.toLocaleString('en-US');
  const ticket=t.strike+'% strike, '+t.ko+'% KO, '+t.gm+'/'+t.tenor+'M GM';
  if(spec.type==='cash')return t.rate===null?'Global cash rate, '+p.cashRate+'% p.a., compounded.':t.rate+'% p.a. simple.';
- if(spec.type==='pair')return pairedRule(spec,t);
+ if(spec.type==='pair')return pairedRule(spec,t,total);
+ const money=total??(value=>'$'+value.toLocaleString('en-US'));
  if(spec.type==='stock')return 'Buy whole shares with '+t.allocation+'% of starting capital. Hold through the scenario.';
  if(spec.type==='dca')return 'Buy whole shares monthly'+(t.buyAbove===null?' without a price cap':' at or below $'+t.buyAbove)+
   '. Sleeve '+(t.sleevePct===null?'1/12 of starting capital':t.sleevePct+'% of starting capital')+'.';
@@ -248,7 +249,7 @@ function strategyParameterDescription(spec,p){
   (t.rewriteAboveCost==='on'?'Rewrite above cost.':'Rewrite at any positive spot.'));
  if(spec.type==='put')return (entry?entry+'Single expiry. ':t.strike+'% strike, '+t.sleeves+' monthly expiries. ')+(!spec.rollPut?'No roll.':
   'Roll unassigned below '+gate+' for '+t.rollTenor+'M at '+t.rollStrike+'%.');
- if(spec.type==='dec')return ticket+'. Minimum $'+t.minimum.toLocaleString('en-US')+
+ if(spec.type==='dec')return ticket+'. Minimum '+money(t.minimum)+
   (t.reopen==='on'?'. Reopen above $'+(t.reopenAbove??p.spot).toLocaleString('en-US')+'.':'. One ticket.');
  const condition=spec.retrace?' and '+t.retracePct+'% below peak':'';
  const roll=spec.plain||!p.rollEnabled?'One ticket.':
@@ -256,9 +257,9 @@ function strategyParameterDescription(spec,p){
  const overlay=spec.decOverlay?specs.find(item=>item.id===t.overlayPreset):null;
  const overlayTerms=overlay?strategyTerms(overlay,p):null;
  const sn=t.snQuote?'SN '+t.snQuote.asOf+(t.snQuote.tradingDays?' / '+t.snQuote.tradingDays+' quoted trading days':'')+'. ':'';
- return ticket+'. '+sn+'Min $'+t.minimum.toLocaleString('en-US')+'. '+roll+(overlayTerms?
+ return ticket+'. '+sn+'Min '+money(t.minimum)+'. '+roll+(overlayTerms?
   ' Overlay '+overlayTerms.strike+'/'+overlayTerms.ko+'% '+overlayTerms.gm+'/'+overlayTerms.tenor+'M above $'+
-  t.overlayAbove+', holdings $'+t.overlayMinimum.toLocaleString('en-US')+'.':'');
+  t.overlayAbove+', holdings '+money(t.overlayMinimum)+'.':'');
 }
 
 function validParameterValue(value,field,allowed=null){

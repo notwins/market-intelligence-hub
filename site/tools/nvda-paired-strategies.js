@@ -39,7 +39,7 @@ function pairedTerms(spec,p){
   decMinimum:dec.minimum,...controls};
 }
 
-function pairedRuleLines(spec,t){
+function pairedRuleLines(spec,t,total=optionQuoteMoney){
  const money=optionQuoteMoney;
  switch(spec.template??spec.id){
   case 'pair-buy-first':return ['ACCU at entry. After KO settlement,', 'DECU on a later close ≥ '+money(t.sellAbove)+'.'];
@@ -51,7 +51,7 @@ function pairedRuleLines(spec,t){
   case 'pair-core':return ['ACCU ≤ '+money(t.buyBelow)+' · cap '+t.maxShares+' shares incl. buys.',
    'DECU ≥ '+money(t.sellAbove)+' · use settled shares above '+t.coreShares+'.'];
   case 'pair-overlay':return ['ACCU at entry · one DECU during ACCU life.',
-   'Check at month-end · spot ≥ '+money(t.sellAbove)+' · holdings ≥ '+money(t.overlayMinimum)+'.'];
+   'Check at month-end · spot ≥ '+money(t.sellAbove)+' · holdings ≥ '+total(t.overlayMinimum)+'.'];
   case 'pair-retrace':return ['ACCU at entry. After settlement, DECU ≥ '+money(t.sellAbove)+'.',
    'After DECU settles, ACCU ≤ '+money(t.buyBelow)+'.',
    'Require a '+t.retracePct+'% pullback from the peak since DECU entry.'];
@@ -67,8 +67,8 @@ function pairedRuleLines(spec,t){
  }
 }
 
-function pairedRule(spec,t){
- return pairedRuleLines(spec,t).join(' ');
+function pairedRule(spec,t,total){
+ return pairedRuleLines(spec,t,total).join(' ');
 }
 
 function pairedVolatility(path,d){

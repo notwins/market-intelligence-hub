@@ -213,7 +213,6 @@ function reportGridRow(doc,record,index,widths,cells,y,h){
 
 const reportDay=d=>d===0?'Entry':'D'+d;
 const reportPrice=n=>'$'+precise.format(n);
-const reportMoney=n=>(Math.abs(n)<.5?'':n<0?'-':'+')+'$'+amount.format(Math.abs(n));
 const reportHeat=n=>n>.005?'#e4f1e9':n<-.005?'#f5e7e6':'#edf1f7';
 
 function fullReportPathMatrix(doc,report,page){
@@ -302,8 +301,8 @@ function fullReportReplay(doc,report){
    fullRect(doc,left,eventY,chartWidth,7.2,i%2?fullSummaryColors.stripe:fullSummaryColors.white);
    const leading=reportDay(event.day)+'  '+event.side+' '+event.action+'  '+amount.format(event.quantity)+' sh @ '+reportPrice(event.strike);
    const detail=event.action==='KO'?
-    'Guaranteed '+amount.format(event.guaranteed)+' sh'+(event.released!==undefined?' | Cash released '+pdfPrice(event.released):''):
-    event.cash===undefined?'Guaranteed '+amount.format(event.guaranteed)+' sh':'Settlement '+reportMoney(event.cash);
+    'Guaranteed '+amount.format(event.guaranteed)+' sh'+(event.released!==undefined?' | Cash released '+pdfDollars(event.released):''):
+    event.cash===undefined?'Guaranteed '+amount.format(event.guaranteed)+' sh':'Settlement '+pdfDollars(event.cash,true);
    pdfText(doc,leading,left+2,eventY+2.7,{size:8,bold:true,width:chartWidth-4});
    pdfText(doc,detail,left+2,eventY+5.5,{size:7.5,color:pdfTheme.muted,width:chartWidth-4});
   });
@@ -313,9 +312,9 @@ function fullReportReplay(doc,report){
   values.forEach(([label,value],i)=>{
    fullRect(doc,left+i*tile,159,tile-.65,14,reportHeat(value),1);
    pdfText(doc,label,left+i*tile+tile/2,163.7,{size:7.2,bold:true,align:'center',width:tile-2.5});
-   pdfText(doc,reportMoney(value),left+i*tile+tile/2,169.1,{size:8.5,bold:true,align:'center',width:tile-2.5,color:pdfGainColor(value)});
+   pdfText(doc,pdfDollars(value,true),left+i*tile+tile/2,169.1,{size:8.5,bold:true,align:'center',width:tile-2.5,color:pdfGainColor(value)});
   });
-  pdfText(doc,amount.format(s.shares)+' shares at finish  |  '+pdfPrice(s.free)+' free cash  |  '+pdfPrice(s.reserve)+' reserved',
+  pdfText(doc,amount.format(s.shares)+' shares at finish  |  '+pdfDollars(s.free)+' free cash  |  '+pdfDollars(s.reserve)+' reserved',
     left,180,{size:8,color:pdfTheme.muted,width:chartWidth});
  });
  pdfText(doc,'Shared price scale. KO titles use the first recorded event. Share quantities on settlement rows are delivered that day in the model.',
@@ -340,9 +339,9 @@ function fullReportFunding(doc,report,page){
  page.rows.forEach((record,i)=>{
   const {drawdown,maxReserved,minFree,maxDelivery}=report.analysis.risk.get(record.id);
   const cells=[
-   {main:pdfPrice(drawdown.value)+' / '+precise.format(100*drawdown.rate)+'%',detail:reportRiskDetail(drawdown),color:drawdown.value?pdfTheme.red:pdfTheme.muted},
-   {main:pdfPrice(maxReserved.value),detail:maxReserved.value?reportRiskDetail(maxReserved):null},
-   {main:pdfPrice(minFree.value),detail:reportRiskDetail(minFree)},
+   {main:pdfDollars(drawdown.value)+' / '+precise.format(100*drawdown.rate)+'%',detail:reportRiskDetail(drawdown),color:drawdown.value?pdfTheme.red:pdfTheme.muted},
+   {main:pdfDollars(maxReserved.value),detail:maxReserved.value?reportRiskDetail(maxReserved):null},
+   {main:pdfDollars(minFree.value),detail:reportRiskDetail(minFree)},
    {main:amount.format(maxDelivery.value)+' sh',detail:maxDelivery.value?reportRiskDetail(maxDelivery):null}
   ];
   reportGridRow(doc,record,i,widths,cells,60+i*6.05,6.05);

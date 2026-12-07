@@ -923,10 +923,10 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  if (frame.contentDocument?.readyState === 'complete') fitPricingFrame();
 })();
 </script>
-<script src="nvda-paired-strategies.js?v=20261207-accu-list"></script>
+<script src="nvda-paired-strategies.js?v=20261208-pdf-money"></script>
 <script src="nvda-strategy-model.js?v=20261208-report"></script>
 <script src="nvda-parameter-help.js?v=20261207-accu-list"></script>
-<script src="nvda-strategy-parameters.js?v=20261207-accu-list"></script>
+<script src="nvda-strategy-parameters.js?v=20261208-pdf-money"></script>
 <script src="nvda-strategy-summary.js?v=20261207-accu-list"></script>
 <script src="nvda-strategy-quotes.js?v=20261207"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
@@ -1942,12 +1942,15 @@ window.addEventListener('storage',event=>{
 refreshSaves();</script>
 <script>"use strict";
 const pdfTheme={ink:'#17243a',muted:'#475569',line:'#dce2eb',light:'#f4f6fa',purple:'#5b21b6',green:'#166534',red:'#991b1b'};
-const pdfMoney=(value,signed=false)=>{
- const size=Math.abs(value);
- const step=size>100000?1000:size>10000?100:1;
- const rounded=Math.round(size/step);
- return (rounded===0?'':value<0?'-':signed?'+':'')+amount.format(rounded*(step===1000?1:step))+(step===1000?'k':'');
+const pdfThousands=new Intl.NumberFormat('en-US',{maximumFractionDigits:3});
+const pdfMoney=(value,signed=false,currency='',unit=null)=>{
+ const magnitude=Math.abs(value);
+ const step=unit??(magnitude>=100000?1000:magnitude>=10000?100:1);
+ const rounded=Math.round(magnitude/step)*step;
+ const sign=rounded===0?'':value<0?'-':signed?'+':'';
+ return sign+currency+pdfThousands.format(rounded/1000)+'k';
 };
+const pdfDollars=(value,signed=false)=>pdfMoney(value,signed,'$',1);
 const pdfPercent=(value,signed=false)=>(Math.round(Math.abs(value))===0?'':value<0?'-':signed?'+':'')+
  amount.format(Math.round(Math.abs(value)))+'%';
 const pdfPrice=value=>'$'+amount.format(Math.round(value));
@@ -1956,6 +1959,42 @@ const pdfGainColor=value=>Math.round(Math.abs(value))===0?pdfTheme.muted:value<0
 const pdfHasMonths=months=>Array.from({length:months+1},(_,month)=>month);
 
 function pdfText(doc,text,x,y,{size=9,color=pdfTheme.ink,bold=false,align='left',width=null}={}){
+ const amounts=text.matchAll(/(?<![\w.,])([+-]?(?:(?:US)?\$)?)(\d+(?:,\d{3})*(?:\.\d+)?)k\b/g);
+ const parts=[];
+ let end=0;
+ for(const match of amounts){
+  const [,prefix,number]=match;
+  const reduction=Number(number.replaceAll(',',''))<10?1:0;
+  if(match.index>end)parts.push({text:text.slice(end,match.index),bold,reduction:0});
+  if(prefix)parts.push({text:prefix,bold:false,reduction});
+  parts.push({text:number,bold:true,reduction},{text:'k',bold:false,reduction});
+  end=match.index+match[0].length;
+ }
+ if(parts.length){
+  if(end<text.length)parts.push({text:text.slice(end),bold,reduction:0});
+  doc.setTextColor(color);
+  let measured=0,widthPerPoint=0;
+  for(const part of parts){
+   doc.setFont('helvetica',part.bold?'bold':'normal');
+   doc.setFontSize(size-part.reduction);
+   part.widthPerPoint=doc.getTextWidth(part.text)/(size-part.reduction);
+   measured+=part.widthPerPoint*(size-part.reduction);
+   widthPerPoint+=part.widthPerPoint;
+  }
+  if(width!==null&&measured>width){
+   size-=(measured-width)/widthPerPoint;
+   measured=width;
+  }
+  let cursor=align==='right'?x-measured:align==='center'?x-measured/2:x;
+  for(const part of parts){
+   const fontSize=size-part.reduction;
+   doc.setFont('helvetica',part.bold?'bold':'normal');
+   doc.setFontSize(fontSize);
+   doc.text(part.text,cursor,y);
+   cursor+=part.widthPerPoint*fontSize;
+  }
+  return;
+ }
  doc.setFont('helvetica',bold?'bold':'normal');
  doc.setFontSize(size);
  doc.setTextColor(color);
@@ -2044,11 +2083,11 @@ function pdfSummary(doc,p,months,paths,dates){
   'Daily KO includes the trade-day close. Settlement uses accrued or guaranteed shares less prior deliveries.'
  ],11,44);
  pdfBullets(doc,'Simulation parameters',[
-  'Capital '+pdfPrice(p.capital)+' | NVDA '+pdfPrice(p.spot)+' to '+pdfPrice(finish)+'.',
+  'Capital '+pdfDollars(p.capital)+' | NVDA '+pdfPrice(p.spot)+' to '+pdfPrice(finish)+'.',
   'Entry IV '+pdfPercent(p.iv)+' | Rollover IV '+pdfPercent(p.renewalIV)+' | Pricing rate '+pdfPercent(p.rate)+'.',
   'Free cash carry '+pdfPercent(p.cashRate)+' | Reserved put carry '+pdfPercent(p.collRate)+'.',
   'Global rollover price '+pdfPrice(p.globalRollBelow)+'.',
-  'Global ticket minimum '+pdfPrice(p.minTicket)+' | Overlay minimum '+pdfPrice(p.decOverlayMin)+'.',
+  'Global ticket minimum '+pdfDollars(p.minTicket)+' | Overlay minimum '+pdfDollars(p.decOverlayMin)+'.',
   'KO observation '+p.monitor+' | Settlement every '+p.settlement+' month(s).',
   'Accumulator post-KO wait '+p.lag+' model trading days.',
   'Path volatility '+pdfPercent(p.pathVol)+' | Seed '+p.pathSeed+'.'
@@ -2067,7 +2106,7 @@ function pdfParameterTable(doc,p,dates,page){
   const y=49+step*i;
   if(i%2===0){doc.setFillColor(pdfTheme.light);doc.rect(11,y-step*.64,275,step,'F');}
   pdfText(doc,pdfStrategy(strategyName(spec,p)),12,y,{size:8,width:68,bold:true});
-  pdfText(doc,strategyParameterDescription(spec,p),83,y,{size:8,width:202});
+  pdfText(doc,strategyParameterDescription(spec,p,pdfDollars),83,y,{size:8,width:202});
  });
  pdfFooter(doc,page,...dates);
 }
@@ -2078,7 +2117,7 @@ function pdfScenario(doc,key,path,p,months,page,dates){
  const lead=runs[0];
  const {color,tint}=pathStyles[key];
  pdfHeader(doc,'MONTHLY STRATEGY COMPARISON  /  PATH '+(page-1)+' OF '+pathKeys.length,
-  pathShapes[key].label,'Highest ending wealth: '+pdfStrategy(lead.spec.name)+'  |  $'+pdfMoney(lead.snapshot.nav)+
+  pathShapes[key].label,'Highest ending wealth: '+pdfStrategy(lead.spec.name)+'  |  '+pdfMoney(lead.snapshot.nav,false,'$')+
   '  |  '+pdfPercent(lead.snapshot.pnl/p.capital*100,true)+' return',color);
  const stats=dailyMoveStats(path);
  const measure=(value,signed=false)=>value===null?'unavailable':pdfPercent(value,signed);
@@ -2153,8 +2192,8 @@ $('download-pdf').addEventListener('click',()=>{
 });
 mountParameterEditor();
 mountStrategySummary();</script>
-<script src="nvda-strategy-report-analysis.js?v=20261208-report" defer></script>
-<script src="nvda-full-strategy-report.js?v=20261208-report" defer></script>
+<script src="nvda-strategy-report-analysis.js?v=20261208-pdf-money" defer></script>
+<script src="nvda-full-strategy-report.js?v=20261208-pdf-money" defer></script>
 <script src="nvda-monte-carlo-ui.js?v=20261208-cancel" defer></script>
 </body>
 </html>

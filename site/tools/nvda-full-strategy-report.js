@@ -5,10 +5,7 @@ const fullSummaryColors={
  gold:'#784801',sky:'#edf3fa',goldPale:'#f6e5ac',stripe:'#f3f6fa'
 };
 const fullLabel=record=>pdfStrategy(record.name);
-const fullSignedMoney=v=>{
- const n=pdfMoney(v,true);
- return /^[+-]/.test(n)?n[0]+'$'+n.slice(1):'$'+n;
-};
+const fullSignedMoney=value=>pdfMoney(value,true,'$');
 const fullRoundedPct=(v,signed=false)=>v===null||!Number.isFinite(v)?'n/a':pdfPercent(v,signed);
 
 function fullRect(doc,x,y,w,h,fill,radius=0){
@@ -93,7 +90,7 @@ function fullCover(doc,report){
  }))).sort((a,b)=>a.run.snapshot.pnl-b.run.snapshot.pnl)[0];
  const control=endpoints.find(e=>e.control),controlLeader=control?.ranked[0];
  pdfHeader(doc,'SCENARIO STUDY  /  '+dateLabel,'NVDA full strategy report',
-  pdfPrice(p.spot)+' entry  |  '+pdfPrice(p.capital)+' starting capital  |  '+months+
+  pdfPrice(p.spot)+' entry  |  '+pdfDollars(p.capital)+' starting capital  |  '+months+
   ' months  |  '+codes.length+' strategies across '+pathCount+' simulated paths');
  const cards=[
   ['HIGHEST PRIMARY AVERAGE',leading.code+'  '+fullSignedMoney(leading.avg),fullLabel(leading),pdfTheme.purple],
@@ -157,7 +154,7 @@ function fullCover(doc,report){
   'P&L is measured against starting capital and includes modeled marks and available cash interest.',
   'Path volatility '+p.pathVol+'% annualized, seed '+p.pathSeed+'. Entry IV '+p.iv+'%, rollover IV '+p.renewalIV+
    '%. Available cash '+(p.cashRate?p.cashRate+'% p.a.':'interest off.'),
-  'Display amounts above $10,000 round to the nearest $100, and amounts above $100,000 to the nearest $1,000.'
+  'Dollar amounts use k (thousands). NVDA prices are USD per share. Rounding applies to display only.'
  ];
  notes.forEach((note,i)=>pdfText(doc,note,11,165+i*5.6,{size:8.25,width:275}));
  fullFooter(doc,report,'Overview / Hypothetical scenario results');
@@ -193,14 +190,14 @@ function fullOverall(doc,report){
  fullFooter(doc,report,'Overall ranking / Primary grid and rally control');
 }
 function fullRuleDescription(row,p){
- return strategyParameterDescription(row.spec,p);
+ return strategyParameterDescription(row.spec,p,pdfDollars);
 }
 function fullCodeKey(doc,report){
  const C=fullSummaryColors,{codes,p}=report;
  pdfHeader(doc,'STRATEGY REFERENCE','Strategy code key',
   'Use the same codes in the scorecards, rankings and monthly ledgers.');
  pdfText(doc,'Current report settings',11,44,{size:11.1,bold:true});
- const rule='Global ticket minimum '+pdfPrice(p.minTicket)+' at strike. '+(p.monitor==='daily'?'Daily KO from trade-day close':'Month-end KO')+
+ const rule='Global ticket minimum '+pdfDollars(p.minTicket)+' at strike. '+(p.monitor==='daily'?'Daily KO from trade-day close':'Month-end KO')+
   '. Trade-day close '+pdfPrice(p.tradeClose??p.spot)+'. Settlement every '+p.settlement+' month(s).';
  pdfText(doc,rule,11,50,{size:8.15,color:pdfTheme.muted,width:275});
  fullRect(doc,11,56,275,6,C.navy,1);
@@ -216,7 +213,7 @@ function fullCodeKey(doc,report){
   pdfText(doc,fullLabel(row),27,base,{size:font,bold:true,color:family.accent??pdfTheme.ink,width:86});
   const snapshot=report.endpoints[0]?.paths[0]?.runs.find(record=>record.id===row.id)?.snapshot;
   const rule=snapshot?.pairTenorMismatch?'Held cash. The matched pair needs equal preset tenors.':snapshot?.pairShortfall!=null?
-   'Held cash. Opening pair exceeds available capital by '+pdfPrice(snapshot.pairShortfall)+'.':fullRuleDescription(row,p);
+   'Held cash. Opening pair exceeds available capital by '+pdfDollars(snapshot.pairShortfall)+'.':fullRuleDescription(row,p);
   pdfText(doc,rule,116,base,{size:font,width:168});
  });
  fullSummarySwatches(doc,188.6);
@@ -363,11 +360,6 @@ function fullEndpointRanking(doc,report,endpoint){
  fullSummaryLink(doc,247,185.2,39,6,endpoint.summaryPage);
  fullFooter(doc,report,pdfPrice(price)+' finish / Strategy averages and path results (USD)');
 }
-function fullPathDollars(value,signed=false){
- const amount=pdfMoney(value,signed);
- return /^[+-]/.test(amount)?amount[0]+'$'+amount.slice(1):'$'+amount;
-}
-
 function fullPathRankCard(doc,x,y,width,label,runs){
  const leader=runs[0], {background,accent}=fullFamily(leader), color=accent??pdfTheme.ink;
  const codes=runs.map(run=>run.code).join(' / ');
@@ -377,7 +369,7 @@ function fullPathRankCard(doc,x,y,width,label,runs){
  doc.rect(x,y+1.4,1,10,'F');
  pdfText(doc,label+'  |  '+codes,x+3.4,y+4.6,{size:9.1,color,bold:true,width:width-7});
  const title=runs.length===1?pdfStrategy(leader.name):'Joint rank';
- const amount=fullPathDollars(leader.snapshot.pnl,true);
+ const amount=fullSignedMoney(leader.snapshot.pnl);
  pdfText(doc,title,x+3.4,y+10,{size:8.1,color:pdfTheme.muted,width:width-37});
  pdfText(doc,amount,x+width-3,y+10,{size:9.1,color:pdfGainColor(leader.snapshot.pnl),bold:true,align:'right',width:30});
 }
@@ -458,7 +450,7 @@ function fullPathPage(doc,report,endpoint,path,ordinal){
    });
   }
   const {nav,pnl}=record.snapshot,ret=pnl/p.capital*100;
-  pdfText(doc,fullPathDollars(nav),returnX-1.1,textY,{
+  pdfText(doc,pdfMoney(nav,false,'$'),returnX-1.1,textY,{
    size:textSize,color,bold:first,align:'right',width:wealthWidth-2.5
   });
   pdfText(doc,pdfPercent(ret,true),right-1.3,textY,{
@@ -470,7 +462,7 @@ function fullPathPage(doc,report,endpoint,path,ordinal){
   pdfLine(doc,divider,top,divider,tableBottom,'#cad4df',.16);
  }
 
- const notes='P&L vs original US'+pdfPrice(p.capital)+
+ const notes='P&L vs original US'+pdfDollars(p.capital)+
   ', including modeled open positions and accrued cash interest. Values are rounded. k = thousands.';
  pdfText(doc,notes,left,187.3,{size:7.65,color:pdfTheme.muted,width:bodyWidth});
  const legend=[
