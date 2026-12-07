@@ -123,6 +123,68 @@
       "posts": [],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/47891445218",
       "scheduled_sgt": "14:00"
+    },
+    "1800": {
+      "checked_at_sgt": "2026-12-08T07:38:43+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-07T03:10:52+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-12-04",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "3 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-07T16:46:04.073472+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-04",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-12-05"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/47946332563",
+      "scheduled_sgt": "18:00"
     }
   },
   "day": "2026-12-07",
