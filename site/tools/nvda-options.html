@@ -369,6 +369,34 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  .parameter-table tbody th {width:150px;min-width:150px;max-width:150px}
  .parameter-table-scroll {max-height:330px}
 }
+.strategy-summary {scroll-margin-top:14px}
+.summary-controls {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:10px 0}
+.summary-controls p {margin:0}
+.summary-cards .rule {padding:12px 14px}
+.summary-cards .rule h3 {font-size:1rem;margin:0 0 7px}
+.summary-cards ul {margin:0;padding-left:17px;color:var(--slate);font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
+.summary-cards li + li {margin-top:4px}
+.summary-cards li::marker,.summary-cards strong {color:var(--tone)}
+.summary-tables {display:grid;gap:10px}
+.summary-family {min-width:0;padding:12px;border:1px solid var(--line);border-left:3px solid var(--tone);border-radius:10px;background:var(--white)}
+.summary-family h3 {font-size:1rem;margin:0 0 7px;color:var(--tone)}
+.summary-table-scroll {overflow:auto;overscroll-behavior-inline:contain;border:1px solid var(--line);border-radius:7px}
+.summary-table {width:100%;border-collapse:separate;border-spacing:0;font-size:.875rem;line-height:1.38;font-variant-numeric:tabular-nums}
+.summary-table :is(th,td) {min-width:108px;padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.summary-table thead th {color:var(--slate);background:#f0f3f8}
+.summary-table tbody th {color:var(--tone);text-wrap:pretty;overflow-wrap:anywhere}
+.summary-table tbody td {color:var(--ink)}
+.summary-table tbody tr:nth-child(even) {background:#fafbfe}
+.summary-table tbody tr:last-child > * {border-bottom:0}
+.summary-table th:first-child {position:sticky;left:0;z-index:1;width:245px;min-width:163px;box-shadow:1px 0 var(--line)}
+.summary-table tbody th:first-child {background:var(--white)}
+.summary-table tbody tr:nth-child(even) th:first-child {background:#fafbfe}
+.summary-table th small {display:block;font-weight:600;color:var(--muted)}
+@media(max-width:620px) {
+ .summary-table th:first-child {width:155px;min-width:155px}
+ .summary-family {padding:9px}
+ .summary-controls {align-items:flex-start}
+}
 </style>
 </head>
 <body>
@@ -383,13 +411,23 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  </div>
 </header>
 <main class="shell">
- <section class="legend parameters-launch" aria-labelledby="legend-title">
-  <div><h2 id="legend-title">Strategy &amp; rules</h2><p class="sub" id="strategy-total">Compare the built-in strategies or add your own variation.</p></div>
-  <div class="report-actions">
-   <a class="outline" href="#full-report-title">Full strategy PDF</a>
-   <a class="outline" href="#option-pricing">Option pricing table</a>
-   <button class="outline primary-action" type="button" id="open-parameters" aria-haspopup="dialog">Parameters settings</button>
+ <section class="legend strategy-summary" id="strategy-summary" aria-labelledby="legend-title">
+  <div class="parameters-launch">
+   <div><h2 id="legend-title">Strategy summary</h2><p class="sub" id="strategy-total"></p></div>
+   <div class="report-actions">
+    <a class="outline" href="#full-report-title">Full strategy PDF</a>
+    <a class="outline" href="#option-pricing">Option pricing table</a>
+    <button class="outline primary-action" type="button" id="open-parameters" aria-haspopup="dialog">Parameters settings</button>
+   </div>
   </div>
+  <div class="summary-controls">
+   <p class="sub" id="strategy-summary-schedule"></p>
+   <div class="ledger-switch" role="group" aria-label="Strategy summary view">
+    <button class="outline" type="button" id="summary-cards" aria-pressed="true" aria-controls="strategy-summary-content">Cards</button>
+    <button class="outline" type="button" id="summary-tables" aria-pressed="false" aria-controls="strategy-summary-content">Tables</button>
+   </div>
+  </div>
+  <div id="strategy-summary-content"></div>
  </section>
  <dialog id="parameters-dialog" aria-labelledby="parameters-title">
   <form id="parameters-form" method="dialog">
@@ -1214,6 +1252,7 @@ function run(spec,path,p,includeMonthly=false){
  return {snapshot:snapshots.at(-1),snapshots,events,legs,pending};
 }</script>
 <script src="nvda-strategy-parameters.js?v=20261207"></script>
+<script src="nvda-strategy-summary.js?v=20261207-summary"></script>
 <script>"use strict";
 const $=id=>document.getElementById(id);
 const amount=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
@@ -1762,7 +1801,8 @@ function update(){
  adjustPresets(p.spot);
  syncPrice(document.activeElement!==priceInput);
  $('hero-capital').textContent=usd(p.capital);
- $('strategy-total').textContent=specs.length+' strategies in the comparison. Open the settings to edit the rules.';
+ $('strategy-total').textContent=specs.length+' strategies · Active settings';
+ renderStrategySummary(p);
  chartPaths=Object.fromEntries(pathKeys.map(key=>[key,monthlyPath(p.spot,price,months,key,curveEdits[key],p.pathVol,p.pathSeed)]));
  observedDay=null;
  selectedMonth=Math.min(selectedMonth,months);
@@ -2408,7 +2448,8 @@ $('download-pdf').addEventListener('click',()=>{
   settingsStatus('Could not generate the PDF. Try again after reloading.');
  }
 });
-mountParameterEditor();</script>
+mountParameterEditor();
+mountStrategySummary();</script>
 <script src="nvda-full-strategy-report.js?v=20261207" defer></script>
 </body>
 </html>
