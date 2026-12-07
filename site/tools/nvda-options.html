@@ -428,6 +428,9 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  .parameter-help-header,.parameter-help-body {padding:13px 15px}
 }
 .strategy-summary {scroll-margin-top:14px}
+.strategy-quote-note {margin:0 0 10px}
+.parameter-quote-details {display:grid;gap:3px;color:var(--slate);overflow-wrap:anywhere;font-weight:500}
+.parameter-fixed-term {color:var(--slate);font-weight:700}
 .summary-controls {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:10px 0}
 .summary-controls p {margin:0}
 .summary-cards .rule {padding:12px 14px}
@@ -456,6 +459,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  .summary-controls {align-items:flex-start}
 }
 </style>
+<link rel="stylesheet" href="nvda-strategy-sn.css?v=20261207">
 </head>
 <body>
 <a class="skip" href="#simulate">Skip to the price slider</a>
@@ -475,6 +479,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    <div class="report-actions">
     <a class="outline" href="#full-report-title">Full strategy PDF</a>
     <a class="outline" href="#option-pricing">Option pricing table</a>
+    <a class="outline" href="#nvda-sn-pricing">SN pricing</a>
     <button class="outline primary-action" type="button" id="open-parameters" aria-haspopup="dialog">Parameters settings</button>
    </div>
   </div>
@@ -778,10 +783,16 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  <section class="panel" id="option-pricing" aria-labelledby="option-pricing-title">
   <div class="section-head">
    <div><h2 id="option-pricing-title">Option pricing table</h2><p class="sub">Reprice NVDA calls and puts as time, the share price and implied volatility change.</p></div>
-   <a class="outline" href="nvda-options-pricing.html">Open pricing calculator</a>
+   <div class="report-actions">
+    <button class="outline primary-action" id="build-priced-call" type="button">Build covered call</button>
+    <button class="outline" id="build-priced-put" type="button">Build short put</button>
+    <a class="outline" href="nvda-options-pricing.html">Open pricing calculator</a>
+   </div>
   </div>
-  <iframe id="option-pricing-frame" title="NVDA option pricing calculator and rules" src="nvda-options-pricing.html" loading="lazy"></iframe>
+  <p class="sub strategy-quote-note">Use a dated imported quote for the opening premium, or price the trade with the model. A selected put uses one expiry. Later trades and position marks use the model.</p>
+  <iframe id="option-pricing-frame" title="NVDA option pricing calculator and rules" src="nvda-options-pricing.html?v=20261207-builder" loading="lazy"></iframe>
  </section>
+ <section class="panel nvda-sn-pricing" id="nvda-sn-pricing" aria-labelledby="nvda-sn-pricing-title"></section>
  <footer>Model basis · NVDA Dashboard 2 strategy rules · 6 Dec 2026 SGT<br>Colour &amp; Tagging Standard V1.2 Merged</footer>
 </main>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
@@ -855,6 +866,12 @@ function callReentryPrice(spec,p){return effectiveRolloverLevel(spec,p);}
 function strategyName(spec,p){
  if(spec.custom)return spec.name;
  const t=strategyTerms(spec,p);
+ if(t.optionQuote){
+  const entry=optionQuoteMoney(t.optionQuote.strike)+' · '+t.optionQuote.months+'M';
+  if(spec.type==='put')return (spec.rollPut?'Rolling put':'Cash-secured put')+' · '+entry;
+  if(spec.plain)return 'Plain covered call · '+entry;
+  return 'Covered call · '+entry+' · Rebuy '+(spec.fastRebuy?'below ':'≤')+optionQuoteMoney(t.ceiling);
+ }
  if(spec.type==='cash'){
   if(t.rate!==null)return 'Cash · '+t.rate+'% p.a.';
   return p.cashRate?'Cash · '+p.cashRate+'% SOFR assumption':'Cash · interest off';
@@ -1064,9 +1081,9 @@ function eventValuation(event,p){
 function run(spec,path,p,includeMonthly=false){
  const end=path.length-1;
  const C=p.capital, S0=p.spot,kind=spec.type, n=spec.n;
- const terms=strategyTerms(spec,p);
+ const terms=strategyTerms(spec,p),entryQuote=terms.optionQuote;
  const rollIV=p.renewalIV??ROLLOVER_IV;
- const sleeve=C/(terms.sleeves??MONTHS);
+ const sleeve=C/(kind==='put'&&entryQuote?1:(terms.sleeves??MONTHS));
  const dcaSleeve=terms.sleevePct==null?C/MONTHS:C*terms.sleevePct/100;
  const overlaySpec=spec.decOverlay?specs.find(item=>item.id===terms.overlayPreset):null;
  const decTerms=kind==='dec'?terms:overlaySpec?strategyTerms(overlaySpec,p):null;
@@ -1163,17 +1180,20 @@ function run(spec,path,p,includeMonthly=false){
  function eligibleAccSpot(s){
   return s>0&&(accRollCeiling===null||s<accRollCeiling-EPS)&&(pending.retraceAt===null||s<=pending.retraceAt*(1+1e-12));
  }
- function openOption(d,typ,k,T,q,key,sleeve=null){
+ function openOption(d,typ,k,T,q,key,sleeve=null,entry=null){
   if(q<=0)return;
-  const quote=p.bids[key],has=quote!==undefined&&quote!==null&&d===0;
+  const quote=entry?entry.premium:p.bids[key],has=quote!==undefined&&quote!==null&&d===0;
   const iv=d===0?p.iv:rollIV,markIV=d===0?p.markIV:rollIV;
   const v=has?quote:option(typ,path[d],k,T/12,iv/100,p.rate/100);
   const leg={typ,k,q,exp:d+T*D,v,opened:d,iv,markIV,sleeve};
+  if(entry)leg.entryQuote=entry;
   oc.push(leg);received+=v*q;free+=v*q;
   if(typ==='put'){free-=q*k;reserve+=q*k;}
   if(d===0)legs.push({...leg,custom:has,tenor:T});
   const label=typ==='put'?((d?'Roll':'Open')+' put sleeve '+sleeve+'. Sell put'):'Sell call';
-  say(d,label+' on '+units(q)+' shares at '+amt(k)+', '+T+'M to M'+leg.exp/D+'; premium '+amt(q*v)+' · '+iv+'% IV.');
+  const basis=entry&&entry.basis!=='theoretical'?' · '+optionQuoteLabel(entry):' · '+iv+'% IV';
+  say(d,label+' on '+units(q)+' shares at '+(entry?optionQuoteMoney(k):amt(k))+', '+T+'M to M'+leg.exp/D+
+   '; premium '+amt(q*v)+basis+'.');
  }
  function putSize(k,budget){
   if(k<=0)return 0;
@@ -1194,7 +1214,8 @@ function run(spec,path,p,includeMonthly=false){
  }
  function callWrite(d){
   const q=p.lots==='listed'?Math.floor((shares+EPS)/100)*100:shares;
-  openOption(d,'call',path[d]*terms.strike/100,terms.tenor,q,'call'+n);
+  const entry=d===0?entryQuote:null;
+  openOption(d,'call',entry?.strike??path[d]*terms.strike/100,entry?.months??terms.tenor,q,'call'+n,null,entry);
   callWait=null;callWrites++;
  }
  function buyCovered(d,reentry){
@@ -1229,9 +1250,10 @@ function run(spec,path,p,includeMonthly=false){
  }
  if(kind==='call'&&!buyCovered(0,false))callWait='size';
  if(kind==='put'){
-  const k=S0*terms.strike/100,q=putSize(k,sleeve);
-  for(let m=1;m<=terms.sleeves;m++)openOption(0,'put',k,m,q,'put'+n+'_'+m,m);
-  if(!q)say(0,'Each sleeve is smaller than one standard contract. All cash held.');
+  const k=entryQuote?.strike??S0*terms.strike/100,q=putSize(k,sleeve);
+  if(entryQuote)openOption(0,'put',k,entryQuote.months,q,'',1,entryQuote);
+  else for(let m=1;m<=terms.sleeves;m++)openOption(0,'put',k,m,q,'put'+n+'_'+m,m);
+  if(!q)say(0,(entryQuote?'Starting capital is':'Each sleeve is')+' smaller than one standard contract. All cash held.');
  }
  if(kind==='acc')startAcc(0,C,false);
  if(kind==='dec')startDec(0);
@@ -1338,8 +1360,11 @@ function run(spec,path,p,includeMonthly=false){
  return {snapshot:snapshots.at(-1),snapshots,events,legs,pending};
 }</script>
 <script src="nvda-parameter-help.js?v=20261207"></script>
-<script src="nvda-strategy-parameters.js?v=20261207-groups"></script>
-<script src="nvda-strategy-summary.js?v=20261207-summary"></script>
+<script src="nvda-strategy-parameters.js?v=20261207-pricing"></script>
+<script src="nvda-strategy-summary.js?v=20261207-pricing"></script>
+<script src="nvda-strategy-quotes.js?v=20261207"></script>
+<script src="accumulator-quotes.js?v=20261207-sn"></script>
+<script src="nvda-strategy-sn.js?v=20261207"></script>
 <script>"use strict";
 const $=id=>document.getElementById(id);
 const amount=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
@@ -1702,6 +1727,12 @@ function renderPosition(){
  for(const b of $('ranking').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.id===r.spec.id);
  const cells=[
   ['Ending wealth',usd(s.nav)],
+  ...(t.optionQuote?[['Entry option',escapeHtml(optionQuoteContract(t.optionQuote))],
+   ['Entry premium basis',escapeHtml(optionQuoteLabel(t.optionQuote))],
+   ['Entry pricing source',escapeHtml(t.optionQuote.source+(t.optionQuote.referenceSpot?
+    ' · Reference spot '+optionQuoteMoney(t.optionQuote.referenceSpot):''))]]:[]),
+  ...(t.snQuote?[['SN terms source','Published '+t.snQuote.asOf+(t.snQuote.tradingDays?
+   ' · '+t.snQuote.tradingDays+' quoted trading days':'')]]:[]),
   ['Free cash',usd(s.free)],
   ['Reserved / funded',usd(s.reserve)],
   ['Shares held',amount.format(s.shares)],
@@ -2114,7 +2145,7 @@ update();</script>
 <script>"use strict";
 const savedSettingsKey='market-intel.nvda-options.settings.v1';
 const backupFormat='market-intel.nvda-options.settings';
-const settingsVersion=6;
+const settingsVersion=7;
 const settingsDate=new Intl.DateTimeFormat('en-GB',{
  timeZone:'Asia/Singapore',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'
 });
@@ -2192,7 +2223,7 @@ function restoreSettings(s){
 function parseSettingsBackup(raw){
  if(raw===null)return [];
  const backup=JSON.parse(raw);
- if(!isRecord(backup)||backup.format!==backupFormat||![1,2,3,4,5,settingsVersion].includes(backup.version)||
+ if(!isRecord(backup)||backup.format!==backupFormat||![1,2,3,4,5,6,settingsVersion].includes(backup.version)||
     !Array.isArray(backup.saves))throw new Error('Unsupported backup format');
  const p=defaults();
  const ids=new Set();

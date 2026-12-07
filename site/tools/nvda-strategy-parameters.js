@@ -13,7 +13,7 @@ const parameterFields = {
  allocation:parameterNumber('Starting capital to invest (%)',0,100,.1),
  buyAbove:parameterPrice('Skip buying above (US$)'),
  sleevePct:parameterNumber('Monthly cash sleeve (%)',0,100,.01,true),
- strike:parameterPercent('Entry strike (% of spot)'),
+ strike:parameterNumber('Entry strike (% of spot)',1,300,.01),
  tenor:parameterMonth('Tenor (months)'),
  mode:parameterChoice('Trading rule',{
   plain:'Plain',monthly:'Monthly rebuy',fast:'Fast rebuy',roll:'Roll on eligibility',overlay:'Decumulator overlay',retrace:'Retracement roll'
@@ -122,6 +122,31 @@ const parameterImpacts = {
 const modelParameterKeys=Object.keys(parameterGlobalFields).filter(key=>!parameterGlobalFields[key].id);
 const maxCustomStrategies=12;
 
+const optionQuoteMoney=number=>'$'+Number(number).toLocaleString('en-US',{maximumFractionDigits:4});
+const optionQuoteContract=q=>optionQuoteMoney(q.strike)+' strike · '+q.months+'M modelled'+(q.expiry?' · Listed expiry '+q.expiry:'');
+function optionQuoteLabel(q){
+ if(q.basis==='theoretical')return 'Theoretical premium · Model IV';
+ return q.basis.toUpperCase()+' '+optionQuoteMoney(q.premium)+'/share · Snapshot '+q.asOf;
+}
+function confirmedDate(date){
+ return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&
+  Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
+}
+function validListedEntry(q,type){
+ if(!['call','put'].includes(type)||!parameterRecord(q)||q.type!==type||
+    !Number.isFinite(q.strike)||q.strike<=0||q.strike>20000||!Number.isInteger(q.months)||q.months<1||q.months>12||
+    typeof q.source!=='string'||q.source.length>100||!q.source.trim()||/[\u0000-\u001f\u007f]/.test(q.source)||
+    (q.referenceSpot!=null&&(!Number.isFinite(q.referenceSpot)||q.referenceSpot<=0||q.referenceSpot>20000)))return false;
+ if(q.basis==='theoretical')return q.premium===null&&(q.asOf==null||confirmedDate(q.asOf))&&(q.expiry==null||confirmedDate(q.expiry));
+ return ['bid','mid','ask','last'].includes(q.basis)&&Number.isFinite(q.premium)&&q.premium>=0&&q.premium<=20000&&
+  confirmedDate(q.asOf)&&confirmedDate(q.expiry)&&q.expiry>q.asOf;
+}
+function validSnReference(q,type){
+ return type==='acc'&&parameterRecord(q)&&confirmedDate(q.asOf)&&
+  (q.tradingDays===null||Number.isInteger(q.tradingDays)&&q.tradingDays>0&&q.tradingDays<=400);
+}
+
+
 function configuredStrategy(spec,p){
  const mode=p.strategyEdits?.[spec.id]?.mode;
  if(!mode)return spec;
@@ -160,6 +185,9 @@ function strategyTerms(spec,p){
  if(terms.minimum===null)terms.minimum=base.minimum;
  if(terms.overlayMinimum===null)terms.overlayMinimum=base.overlayMinimum;
  if(terms.gm!==undefined)terms.gm=Math.min(terms.gm,terms.tenor);
+ if(terms.optionQuote&&spec.type==='call'){
+  terms.tenor=terms.optionQuote.months;
+ }
  return terms;
 }
 function availableParameter(spec,key){
@@ -181,9 +209,11 @@ function strategyParameterDescription(spec,p){
  if(spec.type==='stock')return 'Buy whole shares with '+t.allocation+'% of starting capital. Hold through the scenario.';
  if(spec.type==='dca')return 'Buy whole shares monthly'+(t.buyAbove===null?' without a price cap':' at or below $'+t.buyAbove)+
   '. Sleeve '+(t.sleevePct===null?'1/12 of starting capital':t.sleevePct+'% of starting capital')+'.';
- if(spec.type==='call')return t.strike+'% strike, '+t.tenor+'M. '+(spec.plain?'One call at entry.':
-  'Rebuy '+(spec.fastRebuy?'below ':'at or below ')+gate+'. '+(t.rewriteAboveCost==='on'?'Rewrite above cost.':'Rewrite at any positive spot.'));
- if(spec.type==='put')return t.strike+'% strike, '+t.sleeves+' monthly expiries. '+(!spec.rollPut?'No roll.':
+ const entry=t.optionQuote?optionQuoteContract(t.optionQuote)+'. '+optionQuoteLabel(t.optionQuote)+'. ':null;
+ if(spec.type==='call')return (entry??t.strike+'% strike, '+t.tenor+'M. ')+(spec.plain?'One call at entry.':
+  'Rebuy '+(spec.fastRebuy?'below ':'at or below ')+gate+'. '+(entry?'Later strikes '+t.strike+'% of spot. ':'')+
+  (t.rewriteAboveCost==='on'?'Rewrite above cost.':'Rewrite at any positive spot.'));
+ if(spec.type==='put')return (entry?entry+'Single expiry. ':t.strike+'% strike, '+t.sleeves+' monthly expiries. ')+(!spec.rollPut?'No roll.':
   'Roll unassigned below '+gate+' for '+t.rollTenor+'M at '+t.rollStrike+'%.');
  if(spec.type==='dec')return ticket+'. Minimum $'+t.minimum.toLocaleString('en-US')+
   (t.reopen==='on'?'. Reopen above $'+(t.reopenAbove??p.spot).toLocaleString('en-US')+'.':'. One ticket.');
@@ -192,7 +222,8 @@ function strategyParameterDescription(spec,p){
   'Roll at '+t.rollStrike+'%'+(t.useCeiling==='on'||spec.retrace?' below '+gate:'')+condition+'.';
  const overlay=spec.decOverlay?specs.find(item=>item.id===t.overlayPreset):null;
  const overlayTerms=overlay?strategyTerms(overlay,p):null;
- return ticket+'. Min $'+t.minimum.toLocaleString('en-US')+'. '+roll+(overlayTerms?
+ const sn=t.snQuote?'SN '+t.snQuote.asOf+(t.snQuote.tradingDays?' / '+t.snQuote.tradingDays+' quoted trading days':'')+'. ':'';
+ return ticket+'. '+sn+'Min $'+t.minimum.toLocaleString('en-US')+'. '+roll+(overlayTerms?
   ' Overlay '+overlayTerms.strike+'/'+overlayTerms.ko+'% '+overlayTerms.gm+'/'+overlayTerms.tenor+'M above $'+
   t.overlayAbove+', holdings $'+t.overlayMinimum.toLocaleString('en-US')+'.':'');
 }
@@ -218,6 +249,7 @@ function validParameterSettings(globals,edits,custom){
  for(const item of custom)types.set(item.id,builtInSpecs.find(spec=>spec.id===item.template).type);
  return Object.entries(globals).every(([key,value])=>modelParameterKeys.includes(key)&&validParameterValue(value,parameterGlobalFields[key]))&&
   Object.entries(edits).every(([id,values])=>types.has(id)&&parameterRecord(values)&&Object.entries(values).every(([key,value])=>
+   key==='optionQuote'?validListedEntry(value,types.get(id)):key==='snQuote'?validSnReference(value,types.get(id)):
    parameterColumns[types.get(id)].includes(key)&&validParameterValue(value,parameterFields[key],
     key==='mode'?modesForType[types.get(id)]:null)));
 }
@@ -507,6 +539,26 @@ function mountParameterEditor(){
    nameCell.append(kind);
    const actions=document.createElement('span');
    actions.className='parameter-row-actions';
+   if(terms.optionQuote||terms.snQuote){
+    const pricing=document.createElement('small');
+    pricing.className='parameter-quote-details';
+    pricing.textContent=terms.optionQuote?
+     optionQuoteContract(terms.optionQuote)+' · '+optionQuoteLabel(terms.optionQuote):
+     'SN '+terms.snQuote.asOf+(terms.snQuote.tradingDays?' · '+terms.snQuote.tradingDays+' quoted days':'');
+    nameCell.append(pricing);
+   }
+   if(['call','put'].includes(spec.type)){
+    const pick=makeButton(terms.optionQuote?'Change entry pricing':'Choose entry pricing',()=>pickForRow(spec));
+    pick.setAttribute('aria-label',pick.textContent+' for '+name);
+    actions.append(pick);
+    if(terms.optionQuote)actions.append(makeButton('Clear entry selection',()=>{
+     delete draft.edits[spec.id].optionQuote;
+     if(!Object.keys(draft.edits[spec.id]).length)delete draft.edits[spec.id];
+     renderRows();
+     table.querySelector('[data-strategy="'+spec.id+'"] [data-entry-pricing]')?.focus();
+    }));
+    pick.dataset.entryPricing='';
+   }
    if(Object.hasOwn(draft.edits,spec.id)){
     const reset=makeButton('Reset',()=>{
      delete draft.edits[spec.id];
@@ -539,9 +591,24 @@ function mountParameterEditor(){
      cell.append(dash);
      continue;
     }
+    if(terms.optionQuote&&(key==='tenor'||(spec.type==='put'&&['strike','sleeves'].includes(key))||
+        (spec.type==='call'&&key==='strike'&&spec.plain))){
+     const selected=document.createElement('span');
+     selected.className='parameter-fixed-term';
+     selected.textContent=key==='strike'?optionQuoteMoney(terms.optionQuote.strike):
+      key==='sleeves'?'One at '+terms.optionQuote.months+'M':terms.optionQuote.months+'M';
+     cell.append(selected);
+     continue;
+    }
     const inherits=['ceiling','minimum','overlayMinimum'].includes(key);
     const explicit=key==='gm'?terms.gm:Object.hasOwn(edit,key)?edit[key]:inherits?null:terms[key];
-    const input=control(field,explicit,name+' · '+field.label,key==='mode'?modesForType[spec.type]:null);
+    const rolloverStrike=terms.optionQuote&&spec.type==='call'&&key==='strike';
+    const input=control(field,explicit,name+' · '+(rolloverStrike?'Rollover strike (% of spot)':field.label),key==='mode'?modesForType[spec.type]:null);
+    if(rolloverStrike){
+     const fixed=document.createElement('small');
+     fixed.textContent='Entry '+optionQuoteMoney(terms.optionQuote.strike)+' · Edit rollover % below';
+     cell.append(fixed);
+    }
     if(field.optional){
      if(inherits)input.placeholder='Inherit '+amount.format(terms[key]);
      else if(key==='buyAbove')input.placeholder='No cap';
@@ -556,13 +623,15 @@ function mountParameterEditor(){
      const changes=draft.edits[spec.id]??={};
      if(inherits&&value===null)delete changes[key];
      else changes[key]=value;
+     const snEdited=Boolean(changes.snQuote&&['strike','ko','gm','tenor'].includes(key));
+     if(snEdited)delete changes.snQuote;
      if(!Object.keys(changes).length)delete draft.edits[spec.id];
      if(!actions.querySelector('[aria-label^="Reset"]')){
       const reset=makeButton('Reset',()=>{delete draft.edits[spec.id];renderRows();});
       reset.setAttribute('aria-label','Reset parameters for '+name);
       actions.prepend(reset);
      }
-     if(key==='mode'||key==='tenor'){
+     if(key==='mode'||key==='tenor'||snEdited){
       renderRows();
       table.querySelector('[data-strategy="'+spec.id+'"] [data-parameter="'+key+'"]')?.focus();
      }else if(impactKey)renderImpact();
@@ -579,7 +648,8 @@ function mountParameterEditor(){
  for(const [id,key,label] of [['custom-name-help','name','Strategy name'],['custom-template-help','template','Start from']]){
   $(id).prepend(helpButton(key,label,label,()=>({name:'Add custom strategy'})));
  }
- $('open-parameters').addEventListener('click',()=>{
+ function openParameters(){
+  if(dialog.open)return;
   if(scheduled)update();
   base={...state.p,rollOverrides:{}};
   const edits=structuredClone(strategyEdits);
@@ -600,7 +670,77 @@ function mountParameterEditor(){
   renderRows();
   dialog.showModal();
   $('close-parameters').focus();
- });
+ }
+ $('open-parameters').addEventListener('click',openParameters);
+ function focusStagedRow(id){
+  const row=table.querySelector('[data-strategy="'+id+'"]');
+  row.scrollIntoView({block:'nearest'});
+  row.querySelector('input,select,button')?.focus({preventScroll:true});
+ }
+ function addConfiguredStrategy(name,template,edits){
+  if(draft.custom.length>=maxCustomStrategies){
+   status.textContent='Remove a custom strategy before adding more than '+maxCustomStrategies+'.';
+   return false;
+  }
+  const id='custom-'+crypto.randomUUID(),item={id,name,template};
+  if(!validCustomStrategies([...draft.custom,item])){
+   status.textContent='Use a strategy name of 1–64 characters.';
+   return false;
+  }
+  draft.custom.push(item);
+  if(edits)draft.edits[id]={...edits};
+  view=builtInSpecs.find(spec=>spec.id===template).type;
+  renderRows();
+  status.textContent=name+' added. Review its terms, then apply.';
+  focusStagedRow(id);
+  return true;
+ }
+ function quoteContext(type,p,terms){
+  const current=terms.optionQuote;
+  return {type,spot:p.spot,tenor:current?.months??(type==='call'?terms.tenor:3),
+   strike:current?.strike??p.spot*terms.strike/100,asOf:ledgerStart,iv:p.iv,rate:p.rate};
+ }
+ function quotedCallStrike(quote,p,old){
+  const strike=Math.round(10000*quote.strike/p.spot)/100;
+  return strike>=1&&strike<=300?strike:old;
+ }
+ function pickForRow(spec){
+  if(!form.reportValidity())return;
+  const p=draftTerms(),terms=strategyTerms(spec,p);
+  window.openStrategyQuotePicker(quoteContext(spec.type,p,terms),quote=>{
+   if(!draft||!validListedEntry(quote,spec.type))return;
+   const edit=draft.edits[spec.id]??={};
+   edit.optionQuote=quote;
+   if(spec.type==='call')edit.strike=quotedCallStrike(quote,p,terms.strike);
+   renderRows();
+   status.textContent='Entry pricing selected for '+strategyName(spec,draftTerms())+'. Apply parameters to run it.';
+   focusStagedRow(spec.id);
+  });
+ }
+ function buildPricedOption(type){
+  if(scheduled)update();
+  const p=state.p,template=type==='call'?'callPlain110':'put90';
+  const original=builtInSpecs.find(spec=>spec.id===template);
+  const start=quoteContext(type,p,baseStrategyTerms(original,p));
+  start.tenor=3;
+  window.openStrategyQuotePicker(start,quote=>{
+   if(!validListedEntry(quote,type))return;
+   openParameters();
+   const name=(type==='call'?'Covered call':'Cash-secured put')+' '+optionQuoteMoney(quote.strike)+' · '+quote.months+'M';
+   const edits={mode:'plain',optionQuote:quote};
+   if(type==='call')edits.strike=quotedCallStrike(quote,p,original.n);
+   addConfiguredStrategy(name,template,edits);
+  });
+ }
+ $('build-priced-call').addEventListener('click',()=>buildPricedOption('call'));
+ $('build-priced-put').addEventListener('click',()=>buildPricedOption('put'));
+ mountNvdaSnPricing({onSelect:({strike,ko,gm,tenor,asOf,tradingDays})=>{
+  const snQuote={asOf,tradingDays};
+  if(!validSnReference(snQuote,'acc'))return;
+  openParameters();
+  const name='SN '+tenor+'M · '+ko+'% KO · '+gm+'M GM · '+strike+'% strike';
+  addConfiguredStrategy(name,'accPlain120',{mode:'plain',strike,ko,gm,tenor,snQuote});
+ }});
  function close(){
   dialog.close();
  }
@@ -619,25 +759,8 @@ function mountParameterEditor(){
   if(!form.reportValidity())return;
   const nameInput=$('custom-strategy-name'),name=nameInput.value.trim();
   if(!name){status.textContent='Enter a name for the custom strategy.';nameInput.focus();return;}
-  if(draft.custom.length>=maxCustomStrategies){
-   status.textContent='Remove a custom strategy before adding more than '+maxCustomStrategies+'.';
-   return;
-  }
-  const template=$('custom-strategy-template').value,id='custom-'+crypto.randomUUID();
-  const item={id,name,template};
-  if(!validCustomStrategies([...draft.custom,item])){
-   status.textContent='Use a strategy name of 1–64 characters.';return;
-  }
-  draft.custom.push(item);
-  const templateEdits=draft.edits[template];
-  if(templateEdits)draft.edits[id]={...templateEdits};
-  view=builtInSpecs.find(spec=>spec.id===template).type;
-  renderRows();
-  status.textContent=name+' added. Edit its row, then apply.';
-  nameInput.value='';
-  const row=table.querySelector('[data-strategy="'+id+'"]');
-  row.scrollIntoView({block:'nearest'});
-  row.querySelector('[data-parameter]')?.focus({preventScroll:true});
+  const template=$('custom-strategy-template').value;
+  if(addConfiguredStrategy(name,template,draft.edits[template]))nameInput.value='';
  });
  form.addEventListener('submit',event=>{
   event.preventDefault();

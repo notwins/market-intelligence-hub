@@ -9,6 +9,11 @@ const summaryList = (rows,read) => summaryUnique(rows.map(read)).join(' · ');
 const summaryFact = (label,value) => [label,value];
 const summaryTerm = (label,key,format) => [label,row=>format(row.terms[key])];
 const summaryGuarantee = row => row.terms.gm+' of '+row.terms.tenor+'M';
+const summaryOptionStrike = row => row.terms.optionQuote?
+ optionQuoteMoney(row.terms.optionQuote.strike):summaryPercent(row.terms.strike)+' of spot';
+const summaryOptionSource = row => row.terms.optionQuote?optionQuoteLabel(row.terms.optionQuote):'Theoretical premium';
+const summaryPutEntry = row => row.terms.optionQuote?
+ 'One at '+row.terms.optionQuote.months+'M':row.terms.sleeves+' monthly expiries';
 const summaryVariant = row => ({
  plain:'Plain',monthly:'Monthly rebuy',fast:'Fast rebuy',roll:'Rolling',overlay:'Decumulator overlay',retrace:'Retracement'
  })[row.terms.mode];
@@ -52,14 +57,16 @@ const summaryTables = [
  ['dca','Monthly DCA',[['Monthly budget',row=>row.terms.sleevePct===null?'1/12 of starting capital':summaryPercent(row.terms.sleevePct)+' of starting capital'],
   ['Skip above',row=>row.terms.buyAbove===null?'No cap':summaryPrice(row.terms.buyAbove)],
   ['Trading rule',()=> 'Buy whole shares at eligible monthly closes']]],
- ['call','Covered calls',[['Trading rule',summaryVariant],summaryTerm('Strike (% of spot)','strike',summaryPercent),
+ ['call','Covered calls',[['Trading rule',summaryVariant],['Entry strike',summaryOptionStrike],
   summaryTerm('Tenor','tenor',summaryMonths),['Rebuy after assignment',summaryCallRebuy],
-  ['Rewrite gate',row=>row.terms.mode==='plain'?summaryDash:row.terms.rewriteAboveCost==='on'?'Spot above share cost':'Any positive spot']]],
- ['put','Short puts',[summaryTerm('Entry strike (% of spot)','strike',summaryPercent),summaryTerm('Monthly expiries','sleeves',String),
-  ['Roll after unassigned expiry',summaryPutRoll],['After assignment',()=> 'Hold the shares']]],
+  ['Rewrite gate',row=>row.terms.mode==='plain'?summaryDash:row.terms.rewriteAboveCost==='on'?'Spot above share cost':'Any positive spot'],
+  ['Entry pricing',summaryOptionSource]]],
+ ['put','Short puts',[['Entry strike',summaryOptionStrike],['Expiry schedule',summaryPutEntry],
+  ['Roll after unassigned expiry',summaryPutRoll],['After assignment',()=> 'Hold the shares'],['Entry pricing',summaryOptionSource]]],
  ['acc','Accumulators',[['Trading rule',summaryVariant],summaryTerm('Entry strike','strike',summaryPercent),
   summaryTerm('KO','ko',summaryPercent),['Guarantee / tenor',summaryGuarantee],summaryTerm('Ticket minimum','minimum',summaryPrice),
-  ['Rollover',summaryAccumulatorRoll],['Decumulator overlay',(row,p,rows)=>summaryOverlay(row,rows)]]],
+  ['Rollover',summaryAccumulatorRoll],['Decumulator overlay',(row,p,rows)=>summaryOverlay(row,rows)],
+  ['SN pricing date',row=>row.terms.snQuote?.asOf??summaryDash]]],
  ['dec','Decumulators',[summaryTerm('Sale strike','strike',summaryPercent),summaryTerm('KO','ko',summaryPercent),
   ['Guarantee / tenor',summaryGuarantee],summaryTerm('Ticket minimum','minimum',summaryPrice),['Reopen after KO',summaryDecReopen]]]
 ];
@@ -73,6 +80,7 @@ function summaryCards(rows,p){
  const all=()=>true;
  const plain=row=>row.terms.mode==='plain';
  const strikes=group=>summaryList(group,row=>summaryPercent(row.terms.strike));
+ const optionStrikes=group=>summaryList(group,summaryOptionStrike);
  const tenors=group=>summaryList(group,row=>summaryMonths(row.terms.tenor));
  const koTerms=group=>summaryUnique(group.map(row=>summaryPercent(row.terms.ko)+' KO · '+row.terms.gm+'/'+row.terms.tenor+'M guaranteed'));
  add('cash','Cash benchmarks',all,group=>[
@@ -90,23 +98,23 @@ function summaryCards(rows,p){
   summaryFact('','Buy whole shares at eligible monthly closes.')
  ]);
  add('call','Covered calls · Plain',plain,group=>[
-  summaryFact('Strikes',strikes(group)+' of spot'),summaryFact('Tenor',tenors(group)),
+  summaryFact('Strikes',optionStrikes(group)),summaryFact('Tenor',tenors(group)),
   summaryFact('','Write once at entry. Keep shares if unassigned or sale cash if assigned.')
  ]);
  add('call','Covered calls · Rebuy',row=>!plain(row),group=>[
-  summaryFact('Strikes',strikes(group)+' of spot'),summaryFact('Tenor',tenors(group)),
+  summaryFact('Strikes',optionStrikes(group)),summaryFact('Tenor',tenors(group)),
   ...summaryUnique(group.map(row=>row.terms.mode==='monthly'?
    'Next monthly close at or below '+summaryPrice(row.terms.ceiling)+'.':
    'Can rebuy on assignment below '+summaryPrice(row.terms.ceiling)+'.')).map(rule=>summaryFact('',rule)),
   summaryFact('Rewrite gate',summaryList(group,row=>row.terms.rewriteAboveCost==='on'?'Spot above share cost':'Any positive spot'))
  ]);
  add('put','Short puts · Plain',plain,group=>[
-  summaryFact('Strikes',strikes(group)+' of entry spot'),
-  summaryFact('Cash sleeves',summaryList(group,row=>row.terms.sleeves+' monthly expiries')),
+  summaryFact('Strikes',optionStrikes(group)),
+  summaryFact('Cash sleeves',summaryList(group,summaryPutEntry)),
   summaryFact('','Keep cash after an unassigned expiry. Hold any assigned shares.')
  ]);
  add('put','Short puts · Rollover',row=>!plain(row),group=>[
-  summaryFact('Entry strikes',strikes(group)+' of spot'),
+  summaryFact('Entry strikes',optionStrikes(group)),
   ...summaryUnique(group.map(summaryPutRoll)).map(rule=>summaryFact('Roll if unassigned',rule)),
   summaryFact('','The last expiry is M12.')
  ]);
