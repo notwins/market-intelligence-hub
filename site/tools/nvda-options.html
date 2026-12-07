@@ -659,7 +659,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   <section class="full-strategy-export" aria-labelledby="full-report-title">
    <div>
     <h3 id="full-report-title">Full strategy report</h3>
-    <p class="sub">Generated from this simulator's current rules, inputs and daily paths.</p>
+    <p class="sub">Includes path comparisons, benchmark results, a KO replay, funding and trade-term sensitivity.</p>
     <p class="sub">US$150, $175, $200, $125, $100 and $250 rally control · <strong id="full-report-date"></strong></p>
    </div>
    <button type="button" class="outline primary-action" id="download-full-strategy-pdf" aria-describedby="full-report-date">Download full strategy PDF</button>
@@ -924,7 +924,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 })();
 </script>
 <script src="nvda-paired-strategies.js?v=20261207-accu-list"></script>
-<script src="nvda-strategy-model.js?v=20261208"></script>
+<script src="nvda-strategy-model.js?v=20261208-report"></script>
 <script src="nvda-parameter-help.js?v=20261207-accu-list"></script>
 <script src="nvda-strategy-parameters.js?v=20261207-accu-list"></script>
 <script src="nvda-strategy-summary.js?v=20261207-accu-list"></script>
@@ -2153,7 +2153,8 @@ $('download-pdf').addEventListener('click',()=>{
 });
 mountParameterEditor();
 mountStrategySummary();</script>
-<script src="nvda-full-strategy-report.js?v=20261207-accu-list" defer></script>
+<script src="nvda-strategy-report-analysis.js?v=20261208-report" defer></script>
+<script src="nvda-full-strategy-report.js?v=20261208-report" defer></script>
 <script src="nvda-monte-carlo-ui.js?v=20261208-funding" defer></script>
 </body>
 </html>
