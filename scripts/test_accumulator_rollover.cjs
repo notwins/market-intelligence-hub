@@ -4,16 +4,25 @@ const vm = require('node:vm');
 const M = require('../site/tools/accumulator-beta-rollover-model.js');
 
 const {window} = vm.runInNewContext(
-  fs.readFileSync('site/tools/accumulator-quotes.js', 'utf8') + '\n;({window})',
+  fs.readFileSync(require.resolve('../site/tools/accumulator-quotes.js'), 'utf8') + '\n;({window})',
   {window: {}}
 );
 const grid = window.AccumulatorQuotes.find(table => table.id === 'sn');
-const quoteFor = id => {
+const rolloverIds = [...M.defaultQuoteIds, 'sn-12-110-2'];
+for (const id of rolloverIds) {
   const [, months, ko, minimum] = id.split('-').map(Number);
   const quote = grid.rows.find(row => row.months === months && row.ko === ko);
-  return {months, days: quote.days, ko, minimum, strike: quote.strikes[grid.guarantees.indexOf(minimum)]};
-};
-const [roll, single115, single120] = M.defaultQuoteIds.map(quoteFor);
+  assert(Number.isFinite(quote?.strikes[grid.guarantees.indexOf(minimum)]), `Rollover quote ${id} is selectable`);
+}
+
+// Fix the inputs for the historical backtest assertions when the current sheet is refreshed.
+const quotes = new Map([
+  ['sn-12-105-2', {months: 12, days: 251, ko: 105, minimum: 2, strike: 98.27}],
+  ['sn-12-115-2', {months: 12, days: 251, ko: 115, minimum: 2, strike: 90}],
+  ['sn-12-120-3', {months: 12, days: 251, ko: 120, minimum: 3, strike: 91.36}],
+  ['sn-12-110-2', {months: 12, days: 251, ko: 110, minimum: 2, strike: 91.91}]
+]);
+const [roll, single115, single120] = M.defaultQuoteIds.map(id => quotes.get(id));
 const market = M.makePath(150, 10, 21, false);
 const plan = Array(4).fill(roll);
 const base = M.evaluate(market, plan, 300000);
@@ -127,7 +136,6 @@ assert.equal(extendedRolls.legs[13].entryDay, 273);
 console.log('PASS rollover cash reconciliation, quote changes, 14 decisions, pullback path, repeated higher KOs and covered Decu');
 
 const Strategies = require('../site/tools/accumulator-beta-strategies-model.js');
-const quotes = new Map([...M.defaultQuoteIds, 'sn-12-110-2'].map(id => [id, quoteFor(id)]));
 const settings = {spot: 150, rise: 10, interval: 21, months: 14, budget: 300000,
   haircut: 0.25, iv: 0.55, decu: {...M.defaultDecu}, decuStrikeMode: 'entry', unavailable: 0};
 const codes = Strategies.presets.map(preset => preset.code.toLowerCase());

@@ -6,13 +6,13 @@
 
   // Each node adds one decision to its parent. Prices are illustrative checkpoints.
   const steps = {
-    '': [150, 'Start with the first JPM SN', 'Compare the guarantee and KO before requesting terms. The rollover planner above sizes the note from your USD funding target.', 'Confirm sizing, dates, maximum purchase commitment and available USD funding.'],
-    A: [160, 'First knock-out confirmed', 'Reconcile the first delivery and cash release, then compare a second JPM SN at a USD 152 planning strike.', 'A new quote uses its own reference price, guarantee and KO. Roll only after checking settlement and total exposure.'],
+    '': [150, 'Start with the first structured note', 'Compare the guarantee and KO before requesting terms. The rollover planner above sizes the note from your USD funding target.', 'Confirm sizing, dates, maximum purchase commitment and available USD funding.'],
+    A: [160, 'First knock-out confirmed', 'Reconcile the first delivery and cash release, then compare a second structured note at a USD 152 planning strike.', 'A new quote uses its own reference price, guarantee and KO. Roll only after checking settlement and total exposure.'],
     B: [150, 'NVDA stays around the entry price', 'Keep the first note funded and check the next fixing. A normal note can continue buying shares even when spot is above strike.', 'Cash earmarked for remaining purchases is still committed.'],
     C: [142, 'NVDA falls to the first buy strike', 'Pause new exposure and check whether you can fund the first note through its full term.', 'A further fall can leave you committed to buying above market. Check the actual note terms and any multiplier.'],
     D: [160, 'Early rally during the guarantee', 'Ask for the issuer’s KO notice and the quantity still due under the guarantee.', 'Price on its own does not establish the contractual event, the number of shares due or the cash release date.'],
 
-    AA: [170, 'Second knock-out confirmed', 'Review the two lots received, then request a third JPM SN indication against the USD 163 planning strike.', 'Reserve the full funding for the third note, including any top-up shown in the rollover planner.'],
+    AA: [170, 'Second knock-out confirmed', 'Review the two lots received, then request a third structured-note indication against the USD 163 planning strike.', 'Reserve the full funding for the third note, including any top-up shown in the rollover planner.'],
     AB: [160, 'Second note stays open', 'Keep the cash reserved. Track the second note’s fixing, delivery and next review date.', 'Current shares and shares still due both count towards NVDA exposure.'],
     AC: [160, 'Hold the first lot and skip the roll', 'Keep the delivered shares if the NVDA position fits your allocation. Retain the released cash.', 'The shares still participate in the full move in NVDA.'],
     AD: [160, 'Trim after the first knock-out', 'Compare selling some settled shares at the available bid with holding the rest.', 'Confirm settled, unpledged shares and the executable bid before sizing a sale.'],
@@ -24,7 +24,7 @@
 
     AAAA: [180, 'Review Accu 4 and a Decu together', 'Open the rollover planner to choose Accu 4. It checks the USD 160,000 share-value threshold using eligible settled holdings.', 'Confirm the sale terms and the maximum deliverable shares before placing a decumulator.'],
     AAAB: [180, 'Sell part of the settled stock', 'Compare an immediate partial sale with keeping the remaining shares as a core position.', 'USD 180 is the scenario spot. Real proceeds depend on the bid, filled shares and costs.'],
-    AAAC: [180, 'Price a fourth JPM SN', 'Compare illustrative buy strikes of USD 171, USD 162 and USD 153, equal to 95%, 90% and 85% of spot.', 'Request new terms and check total exposure before rolling. These are target levels and issuer terms may differ.'],
+    AAAC: [180, 'Price a fourth structured note', 'Compare illustrative buy strikes of USD 171, USD 162 and USD 153, equal to 95%, 90% and 85% of spot.', 'Request new terms and check total exposure before rolling. These are target levels and issuer terms may differ.'],
     AAAD: [180, 'Hold shares and keep cash free', 'Maintain the settled position and revisit at the next price or portfolio trigger.', 'The stock can fall while you wait. Review the size of the position as part of total exposure.'],
 
     AAAAA: [190, 'NVDA rallies to the target sell strike', 'Compare shares actually sold under the decumulator with any remaining shares still exposed to NVDA.', 'A USD 190 stock print does not settle the entire position. If NVDA rises further, scheduled sales at USD 190 give up upside on the shares sold.'],

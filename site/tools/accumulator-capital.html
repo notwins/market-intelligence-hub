@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Normal accumulator capital calculators | Market Intelligence Hub</title>
-  <meta name="description" content="Calculate the full-tenor capital for an OCBC SI or JPM structured note from whole shares and a quoted strike.">
+  <meta name="description" content="Calculate the full-tenor capital for an OCBC structured investment or an NVDA structured note from whole shares and a quoted strike.">
   <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
   <link rel="stylesheet" href="accumulator-capital.css?v=whole1">
   <script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261124-capital"></script>
-  <script defer src="accumulator-quotes.js?v=20261203-jpm"></script>
-  <script defer src="accumulator-capital.js?v=20261127-jpm"></script>
+  <script defer src="accumulator-quotes.js?v=20261207-sn"></script>
+  <script defer src="accumulator-capital.js?v=20261207-sn"></script>
 <link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 </head>
@@ -23,7 +23,7 @@
   </div><div class="tool-plate" aria-hidden="true"></div></header>
   <nav class="issuers" aria-label="Choose calculator">
     <a id="si-link" href="#si" aria-current="page"><strong>OCBC SI</strong><span>Structured investment</span></a>
-    <a id="sn-link" href="#sn"><strong>JPM SN</strong><span>Structured note</span></a>
+    <a id="sn-link" href="#sn"><strong>SN</strong><span>Structured note</span></a>
   </nav>
   <button class="mobile-result" id="view-result" type="button"><span id="mobile-label">Full-tenor capital</span><strong id="mobile-value"></strong><span class="detail-label">View details</span></button>
   <noscript>Enable JavaScript to calculate capital as you edit the inputs.</noscript>
@@ -31,7 +31,7 @@
     <section class="inputs surface" aria-labelledby="inputs-title">
       <div class="section-head"><h2 id="inputs-title">OCBC SI inputs</h2><span>Normal · 1×</span></div>
       <div id="sn-quote-picker" hidden>
-        <label for="sn-quote">Load a JPM SN indication</label>
+        <label for="sn-quote">Load an SN indication</label>
         <select id="sn-quote"><option value="">Choose tenor, knock-out and guarantee</option></select>
         <p class="hint"><span id="sn-quote-date"></span></p>
       </div>

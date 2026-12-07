@@ -128,7 +128,7 @@
 
   function renderPremiums() {
     const {puts} = comparison;
-    const headings = ['JPM route', 'Buy strike', 'KO barrier', 'Put strike', 'Model IV', 'Before haircut / share',
+    const headings = ['SN route', 'Buy strike', 'KO barrier', 'Put strike', 'Model IV', 'Before haircut / share',
       'After haircut / share', 'Per contract', 'Contracts', 'Upfront credit', 'Cash secured', 'Break-even'];
     if (chain) headings.push('Snapshot bid / share');
     const {wrap, body} = makeTable('First modeled short put premium and collateral in USD', headings);

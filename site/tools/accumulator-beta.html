@@ -131,24 +131,24 @@
 <link rel="stylesheet" href="accumulator-nvda-chart.css?v=20261127-sale-pnl">
 <link rel="stylesheet" href="../stocks-beta3-quarterly-charts.css?v=20261127.revenue-labels">
 <link rel="stylesheet" href="accumulator-beta-nvda-analysis.css?v=20261127-test-price">
-<link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261130-strike-dropdown">
+<link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261207-sn">
 <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
 <script defer src="../company-fundamentals.js?v=20261201.explorer"></script>
 <link rel="stylesheet" href="accumulator-beta-game-plan.css?v=12">
 <script src="accumulator-beta-rollover-model.js?v=5" defer></script>
-<script src="accumulator-beta-strategies-model.js?v=3" defer></script>
+<script src="accumulator-beta-strategies-model.js?v=20261207-sn" defer></script>
 <script src="accumulator-beta-investor.js?v=2" defer></script>
 <script src="accumulator-beta-price-trace.js?v=1" defer></script>
-<script src="accumulator-beta-rollover.js?v=6" defer></script>
-<script src="accumulator-beta-strategies.js?v=4" defer></script>
-<script src="accumulator-beta-game-plan.js?v=9" defer></script>
+<script src="accumulator-beta-rollover.js?v=20261207-sn" defer></script>
+<script src="accumulator-beta-strategies.js?v=20261207-sn" defer></script>
+<script src="accumulator-beta-game-plan.js?v=20261207-sn" defer></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator.html">Accumulator</a><span>/</span><b aria-current="page">Beta 2</b><span>/</span><a href="accumulator-3d.html">3D pricing</a></nav></div>
 <main class="wrap">
-<header class="hero tool-cover"><div><p class="eyebrow">EQUITY STRUCTURED NOTES</p><h1><img class="beta-page-icon" src="accumulator-beta-icon.svg" width="42" height="42" alt="">NVDA Accumulator <span class="beta-version">Beta 2</span></h1><p>Would you buy NVIDIA shares at a discount to their starting price? A JPM note or OCBC structured investment fixes that buying price. You commit to the purchases even through a fall, while a rally can end them early.</p><nav class="section-links" aria-label="Simulator sections"><a href="accumulator-capital.html">Size capital from shares</a><a href="#library">Choose quotes</a><a href="decumulator-beta.html">NVDA Decumulator</a><a href="#compare">KO comparison</a><a href="#chartTitle">Edit price path</a><a href="#delivery-sales-title">Sell on delivery</a><a href="#nvda-stress-context">Downside evidence</a><a href="#client-sheet">Client PDF</a><a href="#accumulator-reports">Reports</a><a href="#notes-and-terms">Notes &amp; terms</a><a href="#nvda-game-plan">Game plan</a><a href="#nvda-strategies">Game Plan expanded V2</a><a href="#short-put-game-plan">Short Put Game Plan</a></nav></div><div class="hero-side"><span>Underlying</span><strong>NVDA</strong><small>NVIDIA · Nasdaq · USD</small></div><div class="tool-plate" aria-hidden="true"></div></header>
+<header class="hero tool-cover"><div><p class="eyebrow">EQUITY STRUCTURED NOTES</p><h1><img class="beta-page-icon" src="accumulator-beta-icon.svg" width="42" height="42" alt="">NVDA Accumulator <span class="beta-version">Beta 2</span></h1><p>Would you buy NVIDIA shares at a discount to their starting price? A structured note or OCBC structured investment fixes that buying price. You commit to the purchases even through a fall, while a rally can end them early.</p><nav class="section-links" aria-label="Simulator sections"><a href="accumulator-capital.html">Size capital from shares</a><a href="#library">Choose quotes</a><a href="decumulator-beta.html">NVDA Decumulator</a><a href="#compare">KO comparison</a><a href="#chartTitle">Edit price path</a><a href="#delivery-sales-title">Sell on delivery</a><a href="#nvda-stress-context">Downside evidence</a><a href="#client-sheet">Client PDF</a><a href="#accumulator-reports">Reports</a><a href="#notes-and-terms">Notes &amp; terms</a><a href="#nvda-game-plan">Game plan</a><a href="#nvda-strategies">Game Plan expanded V2</a><a href="#short-put-game-plan">Short Put Game Plan</a></nav></div><div class="hero-side"><span>Underlying</span><strong>NVDA</strong><small>NVIDIA · Nasdaq · USD</small></div><div class="tool-plate" aria-hidden="true"></div></header>
 <div class="beta-display" aria-label="Accumulator display and export">
   <div class="beta-styles" role="group" aria-label="Page colour style">
     <span class="beta-style-label" aria-hidden="true">Page style</span>
@@ -298,9 +298,9 @@
 </section>
 <section class="panel quote-matrices" id="library" aria-labelledby="pricingTitle">
 <div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p><strong id="quote-dates">Indicative quotes</strong></p><p>A lower strike buys shares more cheaply. The guarantee sets your minimum purchases even if the note ends early. Compare that commitment alongside the discount. Your invested capital is at risk.</p><p>Click a selected strike again to remove it from the comparison.</p></div></div>
-<div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
+<div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="#pricing-archive">Pricing archive</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
 <div class="quote-grids">
-<section class="quote-issuer sn" aria-labelledby="snTitle"><h3 id="snTitle">JPM SN · Structured note</h3><p class="pricing-note">Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7</p><div id="snQuotes"></div><div id="quotesTable"></div></section>
+<section class="quote-issuer sn" aria-labelledby="snTitle"><h3 id="snTitle">Structured note (SN)</h3><p class="pricing-note">Normal · Monthly settlement</p><div id="snQuotes"></div><div id="quotesTable"></div></section>
 <section class="quote-issuer si" aria-labelledby="siTitle"><h3 id="siTitle">OCBC SI · Structured investment</h3><p class="pricing-note">Normal · Monthly settlement · KO+1 settlement cycle</p><div id="siQuotes"></div></section>
 </div>
 </section>
@@ -375,6 +375,36 @@
 </div>
 <section class="panel" aria-labelledby="after"><div class="heading"><h2 id="after">If you receive shares below strike</h2></div><p>Your purchase price is the strike. After delivery you own NVIDIA shares. The price can recover or fall further. Decide how much stock you want to keep and what sale price you would accept.</p><div class="aftergrid"><article><h3>Keep the shares</h3><p>You retain the full effect of later price moves. A fall below the strike is a loss at today’s valuation, even if you continue to hold.</p></article><article><h3>Write a covered call</h3><p>A call premium can offset part of the loss. You keep the stock downside and may have to sell at the call strike if assigned, giving up a larger rebound on those shares.</p></article><article><h3>Consider a decumulator</h3><p>A separate sale note can sell share-equivalent quantities at an agreed price over time. You may sell below a rising market. Check funding, remaining exposure and issuer risk.</p></article></div><p class="risk"><strong>Capital is at risk.</strong> If the normal note runs to maturity, the investor purchases the full scheduled share quantity. A falling share price reduces its value, and worthless shares can mean losing the amount invested in them. Issuer default can cause a total loss. Early exit can return less than the capital committed.</p></section>
 <section class="panel" id="pricing-archive"><h2>Pricing archive</h2>
+<details id="pricing-2026-12-03"><summary>3 December 2026 · JPM SN indicative strikes</summary>
+<p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7 · Historical indications only</p>
+<div class="tableScroll" tabindex="0" aria-label="3 December archived JPM strikes" style="overflow-x:auto"><table class="priceMatrix">
+<thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead>
+<tbody>
+  <tr><th scope="row">12M</th><td>251</td><td>130%</td><td>90.95%</td><td>91.52%</td><td>92.28%</td></tr>
+  <tr><th scope="row">12M</th><td>251</td><td>125%</td><td>89.77%</td><td>90.59%</td><td>91.62%</td></tr>
+  <tr><th scope="row">12M</th><td>251</td><td>120%</td><td>88.74%</td><td>89.96%</td><td>91.36%</td></tr>
+  <tr><th scope="row">12M</th><td>251</td><td>115%</td><td>88.14%</td><td>90%</td><td>91.85%</td></tr>
+  <tr><th scope="row">12M</th><td>251</td><td>110%</td><td>89.12%</td><td>91.91%</td><td>94.14%</td></tr>
+  <tr><th scope="row">12M</th><td>251</td><td>105%</td><td>95.2%</td><td>98.27%</td><td>No strike supplied</td></tr>
+  <tr><th scope="row">9M</th><td>188</td><td>130%</td><td>93.95%</td><td>94.62%</td><td>95.47%</td></tr>
+  <tr><th scope="row">9M</th><td>188</td><td>125%</td><td>92.79%</td><td>93.73%</td><td>94.87%</td></tr>
+  <tr><th scope="row">9M</th><td>188</td><td>120%</td><td>91.78%</td><td>93.14%</td><td>94.64%</td></tr>
+  <tr><th scope="row">9M</th><td>188</td><td>115%</td><td>91.14%</td><td>93.13%</td><td>95.02%</td></tr>
+  <tr><th scope="row">9M</th><td>188</td><td>110%</td><td>91.85%</td><td>94.69%</td><td>97.03%</td></tr>
+  <tr><th scope="row">9M</th><td>188</td><td>105%</td><td>97.05%</td><td>No strike supplied</td><td>No strike supplied</td></tr>
+  <tr><th scope="row">6M</th><td>124</td><td>130%</td><td>97.42%</td><td>98.41%</td><td>Not shown</td></tr>
+  <tr><th scope="row">6M</th><td>124</td><td>125%</td><td>96.38%</td><td>97.69%</td><td>Not shown</td></tr>
+  <tr><th scope="row">6M</th><td>124</td><td>120%</td><td>95.39%</td><td>97.15%</td><td>Not shown</td></tr>
+  <tr><th scope="row">6M</th><td>124</td><td>115%</td><td>94.74%</td><td>97.14%</td><td>Not shown</td></tr>
+  <tr><th scope="row">6M</th><td>124</td><td>110%</td><td>95.14%</td><td>98.23%</td><td>Not shown</td></tr>
+  <tr><th scope="row">6M</th><td>124</td><td>105%</td><td>99.13%</td><td>No strike supplied</td><td>Not shown</td></tr>
+  <tr><th scope="row">3M</th><td>60</td><td>130%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr>
+  <tr><th scope="row">3M</th><td>60</td><td>125%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr>
+  <tr><th scope="row">3M</th><td>60</td><td>120%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr>
+  <tr><th scope="row">3M</th><td>60</td><td>115%</td><td>99.67%</td><td>Not shown</td><td>Not shown</td></tr>
+  <tr><th scope="row">3M</th><td>60</td><td>110%</td><td>99.8%</td><td>Not shown</td><td>Not shown</td></tr>
+  <tr><th scope="row">3M</th><td>60</td><td>105%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr>
+</tbody></table></div></details>
 <details><summary>2 December 2026 · JPM SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7 · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="2 December archived JPM strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><th scope="row">12M</th><td>251</td><td>130%</td><td>90.78%</td><td>91.31%</td><td>92.05%</td></tr><tr><th scope="row">12M</th><td>251</td><td>125%</td><td>89.54%</td><td>90.32%</td><td>91.35%</td></tr><tr><th scope="row">12M</th><td>251</td><td>120%</td><td>88.51%</td><td>89.69%</td><td>91.1%</td></tr><tr><th scope="row">12M</th><td>251</td><td>115%</td><td>87.88%</td><td>89.68%</td><td>91.56%</td></tr><tr><th scope="row">12M</th><td>251</td><td>110%</td><td>88.76%</td><td>91.49%</td><td>93.76%</td></tr><tr><th scope="row">12M</th><td>251</td><td>105%</td><td>94.67%</td><td>97.72%</td><td>99.73%</td></tr><tr><th scope="row">9M</th><td>188</td><td>130%</td><td>93.76%</td><td>94.38%</td><td>95.23%</td></tr><tr><th scope="row">9M</th><td>188</td><td>125%</td><td>92.57%</td><td>93.46%</td><td>94.61%</td></tr><tr><th scope="row">9M</th><td>188</td><td>120%</td><td>91.53%</td><td>92.85%</td><td>94.37%</td></tr><tr><th scope="row">9M</th><td>188</td><td>115%</td><td>90.86%</td><td>92.8%</td><td>94.73%</td></tr><tr><th scope="row">9M</th><td>188</td><td>110%</td><td>91.56%</td><td>94.34%</td><td>96.74%</td></tr><tr><th scope="row">9M</th><td>188</td><td>105%</td><td>96.45%</td><td>99.64%</td><td>No strike supplied</td></tr><tr><th scope="row">6M</th><td>124</td><td>130%</td><td>97.29%</td><td>98.21%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>125%</td><td>96.22%</td><td>97.47%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>120%</td><td>95.19%</td><td>96.9%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>115%</td><td>94.53%</td><td>96.87%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>110%</td><td>94.92%</td><td>97.95%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>105%</td><td>98.73%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>130%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>125%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>120%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>115%</td><td>99.54%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>110%</td><td>99.65%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>105%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr></tbody></table></div></details>
 <details><summary>30 November 2026 · JPM SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7 · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="30 November archived JPM strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><th scope="row">12M</th><td>251</td><td>130%</td><td>88.31%</td><td>89.19%</td><td>90.3%</td></tr><tr><th scope="row">12M</th><td>251</td><td>125%</td><td>86.95%</td><td>88.22%</td><td>89.69%</td></tr><tr><th scope="row">12M</th><td>251</td><td>120%</td><td>85.77%</td><td>87.62%</td><td>89.54%</td></tr><tr><th scope="row">12M</th><td>251</td><td>115%</td><td>85.23%</td><td>87.88%</td><td>90.29%</td></tr><tr><th scope="row">12M</th><td>251</td><td>110%</td><td>86.37%</td><td>90.09%</td><td>92.86%</td></tr><tr><th scope="row">12M</th><td>251</td><td>105%</td><td>92.65%</td><td>96.6%</td><td>98.97%</td></tr><tr><th scope="row">9M</th><td>187</td><td>130%</td><td>91.75%</td><td>92.76%</td><td>94%</td></tr><tr><th scope="row">9M</th><td>187</td><td>125%</td><td>90.42%</td><td>91.85%</td><td>93.45%</td></tr><tr><th scope="row">9M</th><td>187</td><td>120%</td><td>89.29%</td><td>91.31%</td><td>93.33%</td></tr><tr><th scope="row">9M</th><td>187</td><td>115%</td><td>88.69%</td><td>91.5%</td><td>93.94%</td></tr><tr><th scope="row">9M</th><td>187</td><td>110%</td><td>89.49%</td><td>93.22%</td><td>96.05%</td></tr><tr><th scope="row">9M</th><td>187</td><td>105%</td><td>95.01%</td><td>98.97%</td><td>No strike supplied</td></tr><tr><th scope="row">6M</th><td>125</td><td>130%</td><td>95.53%</td><td>96.91%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>125%</td><td>94.34%</td><td>96.18%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>120%</td><td>93.27%</td><td>95.75%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>115%</td><td>92.65%</td><td>95.89%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>110%</td><td>93.37%</td><td>97.3%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>105%</td><td>97.66%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>130%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>125%</td><td>99.64%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>120%</td><td>98.91%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>115%</td><td>98.48%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>110%</td><td>98.88%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>105%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr></tbody></table></div></details>
 <details><summary>27 November 2026 · JPM SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7 · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="27 November archived JPM strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><td>12M</td><td>251</td><th scope="row">125%</th><td>85.65%</td><td>87.06%</td><td>88.99%</td></tr><tr><td>12M</td><td>251</td><th scope="row">120%</th><td>84.42%</td><td>86.44%</td><td>88.92%</td></tr><tr><td>12M</td><td>251</td><th scope="row">115%</th><td>83.91%</td><td>86.77%</td><td>89.84%</td></tr><tr><td>12M</td><td>251</td><th scope="row">105%</th><td>91.19%</td><td>95.55%</td><td>98.52%</td></tr><tr><td>9M</td><td>187</td><th scope="row">130%</th><td>90.52%</td><td>91.66%</td><td>93.32%</td></tr><tr><td>9M</td><td>187</td><th scope="row">125%</th><td>89.15%</td><td>90.73%</td><td>No strike supplied</td></tr><tr><td>9M</td><td>187</td><th scope="row">120%</th><td>88.01%</td><td>90.22%</td><td>92.85%</td></tr><tr><td>9M</td><td>187</td><th scope="row">115%</th><td>87.35%</td><td>90.4%</td><td>No strike supplied</td></tr><tr><td>9M</td><td>187</td><th scope="row">105%</th><td>93.8%</td><td>98.18%</td><td>No strike supplied</td></tr><tr><td>6M</td><td>124</td><th scope="row">130%</th><td>94.6%</td><td>96.13%</td><td>98.64%</td></tr><tr><td>6M</td><td>124</td><th scope="row">125%</th><td>93.36%</td><td>95.38%</td><td>No strike supplied</td></tr><tr><td>6M</td><td>124</td><th scope="row">120%</th><td>92.27%</td><td>94.97%</td><td>98.48%</td></tr><tr><td>6M</td><td>124</td><th scope="row">115%</th><td>91.73%</td><td>95.24%</td><td>No strike supplied</td></tr><tr><td>6M</td><td>124</td><th scope="row">105%</th><td>96.94%</td><td>No strike supplied</td><td>No strike supplied</td></tr><tr><td>3M</td><td>62</td><th scope="row">130%</th><td>99.72%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><td>3M</td><td>62</td><th scope="row">120%</th><td>98.1%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><td>3M</td><td>62</td><th scope="row">105%</th><td>No strike supplied</td><td>No strike supplied</td><td>No strike supplied</td></tr></tbody></table></div></details>
@@ -423,7 +453,7 @@
 </details>
 <details><summary>Indicative strikes and guarantee periods</summary>
 <p>Strike and KO are percentages of the trade-day price. An 89.29% strike buys each delivered share at a 10.71% discount to the initial NVDA price.</p>
-<p>OCBC’s quoted guarantee days are shown above the strikes. JPM quotes guarantee periods in months. Its day-by-day examples use an estimated trading calendar.</p>
+<p>OCBC’s quoted guarantee days are shown above the strikes. The structured note uses guarantee periods in months. Its day-by-day examples use an estimated trading calendar.</p>
 <p>In the 23 November archive, the nine-month SI used 21, 41 and 61 guaranteed trading days for 1M, 2M and 3M respectively.</p>
 </details>
 <details><summary>How share sizing and daily knock-out work</summary>
@@ -580,7 +610,7 @@
         <p class="gp-path" data-plan-selected></p>
         <button class="gp-branch-back" type="button" data-plan-back>Back one step</button>
       </div>
-      <h3 data-plan-title tabindex="-1">Start with the first JPM SN</h3>
+      <h3 data-plan-title tabindex="-1">Start with the first structured note</h3>
       <p class="gp-action" data-plan-action></p>
       <div class="gp-next">
         <h4 data-plan-next-caption>What happens next?</h4>
@@ -682,7 +712,7 @@
   <details class="gp-strategy-assumptions">
     <summary>Option pricing and assumptions</summary>
     <div class="gp-rollover-fields">
-      <label>Short put strike<select data-strategy-basis><option value="strike">JPM buy strike</option><option value="ko">JPM KO barrier</option></select></label>
+      <label>Short put strike<select data-strategy-basis><option value="strike">SN buy strike</option><option value="ko">SN KO barrier</option></select></label>
       <label>Premium haircut on time value · %<input type="number" data-strategy-haircut min="0" max="100" step="1" value="25" required></label>
       <label>Flat implied volatility · %<input type="number" data-strategy-iv min="1" max="300" step="0.1" value="55" required></label>
     </div>
@@ -792,7 +822,7 @@
 <script src="accumulator-beta.js?v=20261127-overview-pdf"></script>
 <script src="accumulator-beta-saved-setups.js?v=20261127-grouped-setups"></script>
 <script src="accumulator-beta-table-view.js?v=20261127-saved-setups"></script>
-<script src="accumulator-quotes.js?v=20261203-jpm"></script><script id="accumulator-model">
+<script src="accumulator-quotes.js?v=20261207-sn"></script><script id="accumulator-model">
 'use strict';
 const Accumulator = (() => {
   const pricingTables = window.AccumulatorQuotes;
@@ -895,7 +925,7 @@ window.AccumulatorMarket.getClientSelection=()=>simulation && ({
 
 function savedQuote(raw){
   const id=raw?.originalId||raw?.id;
-  if(typeof id!=='string'||!/^[-a-z0-9]{1,80}$/.test(id)||!['JPM SN','OCBC SI'].includes(raw.product)||
+  if(typeof id!=='string'||!/^[-a-z0-9]{1,80}$/.test(id)||!['SN','JPM SN','OCBC SI'].includes(raw.product)||
     !Number.isInteger(raw.months)||raw.months<1||raw.months>12||!Number.isInteger(raw.days)||raw.days<raw.months||raw.days>366||
     !Number.isInteger(raw.minimum)||raw.minimum<0||raw.minimum>raw.months||
     ![raw.strike,raw.ko].every(v=>Number.isFinite(v)&&v>0&&v<=1000)||
@@ -1411,7 +1441,7 @@ function drawPriceChart(compact,{first,monthly,priceHistory}){
       short:'BOS fair value '+dollars(events.fairValue.value),points:level(events.fairValue.value)});
     if(afterKo)labels.push({kind:'after-knock-out',title:'After KO · purchases ended',short:'After KO',points:path.slice(simulation.koDay)});
     overviewChartLabels.render(plot.firstElementChild,{labels,earnings:events.earnings.map(event=>hx(event.date)),
-      top:yt,bottom:yb,startX,historyEnd,simulationEnd:sx(months),issuer:chosen().product==='OCBC SI'?'OCBC':'JPM'});
+      top:yt,bottom:yb,startX,historyEnd,simulationEnd:sx(months),issuer:chosen().product.split(' ')[0]});
     el('overviewHistoryNote').textContent='Scroll left for NVDA closes from '+priceHistory[0][0]+' to '+last[0]+' ('+origin+'). The simulation starts at '+dollars(spot)+'.';
     return;
   }
@@ -1625,10 +1655,10 @@ if(location.protocol==='https:'||location.protocol==='http:'){
   const lib=document.createElement('script');lib.src='../share-prices.js';lib.setAttribute('data-price-render-only','');lib.onload=refreshHistory;document.head.append(lib);
 }
 </script>
-<script src="accumulator-beta-comparison.js?v=20261130-quote-toggle"></script>
+<script src="accumulator-beta-comparison.js?v=20261207-sn"></script>
 <script src="accumulator-guide.js?v=20261124" defer></script>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
-<script src="accumulator-beta-report.js?v=20261203-pdf-stamp" defer></script>
+<script src="accumulator-beta-report.js?v=20261207-sn" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>
 <script src="accumulator-beta-stress-fundamentals.js?v=20261127-ratio-colours" defer></script>
@@ -1711,5 +1741,5 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-quick-brief.js?v=20261130-history-range" defer></script>
 <script src="accumulator-beta-pdf-editions.js?v=20261203-pdf-stamp" defer></script>
 <script src="accumulator-beta-pdf-research.js?v=20261127-test-price" defer></script>
-<script src="accumulator-beta-quick-pdf.js?v=20261203-pdf-stamp" defer></script>
+<script src="accumulator-beta-quick-pdf.js?v=20261207-sn" defer></script>
 </body></html>

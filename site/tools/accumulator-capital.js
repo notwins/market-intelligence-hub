@@ -90,19 +90,19 @@
 
   const byId = id => document.getElementById(id);
   const states = {si:example('si'), sn:example('sn')};
-  const names = {si:'OCBC SI', sn:'JPM SN'};
+  const noteGrid = window.AccumulatorQuotes.find(table => table.id === 'sn');
+  const names = {si:'OCBC SI', sn:noteGrid.label};
   const ids = ['term', 'quantity', 'strike', 'spot', 'level'];
   let issuer;
   let copyText = '';
 
   const quotePicker = byId('sn-quote');
-  const jpm = window.AccumulatorQuotes.find(table => table.id === 'sn');
   const quoteDate = new Intl.DateTimeFormat('en-GB', {dateStyle:'long', timeZone:'UTC'});
-  byId('sn-quote-date').textContent = 'NVDA · ' + quoteDate.format(new Date(jpm.asOf + 'T00:00:00Z'));
-  for (const row of jpm.rows) {
+  byId('sn-quote-date').textContent = 'NVDA · ' + quoteDate.format(new Date(noteGrid.asOf + 'T00:00:00Z'));
+  for (const row of noteGrid.rows) {
     row.strikes.forEach((strike, index) => {
       if (strike === null) return;
-      const guarantee = (row.guarantees || jpm.guarantees)[index];
+      const guarantee = (row.guarantees || noteGrid.guarantees)[index];
       const option = new Option(row.months + 'M · ' + row.ko + '% KO · ' + guarantee + 'M guarantee · ' +
         strike + '% strike', [row.months, row.ko, guarantee].join('-'));
       option.dataset.strike = strike;

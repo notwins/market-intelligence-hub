@@ -253,7 +253,7 @@
     renderSnapshot();
     const quoted = [baseId, first115, first120].map(id => byId.get(id)).filter(Boolean);
     const terms = quoted.map(q => q.ko + '% KO · ' + q.minimum + 'M GM / ' + q.months + 'M · ' + fmt.quote(q.strike) + ' strike');
-    gamePlan.querySelector('[data-roll-compare-note]').textContent = (quoted.length ? 'JPM indications · ' + Accumulator.indicationDates(quoted) + '. ' : '') +
+    gamePlan.querySelector('[data-roll-compare-note]').textContent = (quoted.length ? 'Structured-note indications · ' + Accumulator.indicationDates(quoted) + '. ' : '') +
       terms.join(' | ') + '. The 115% and 120% routes start with one note each, then reopen the same terms at the new spot after each KO. The next note begins observing on the following trading day.';
   }
 

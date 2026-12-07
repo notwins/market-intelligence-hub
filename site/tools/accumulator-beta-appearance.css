@@ -142,7 +142,7 @@
 .accumulator-beta .section-links :is([href="#delivery-sales-title"], [href="#nvda-stress-context"], [href="#client-sheet"]) { color: var(--beta-tertiary); }
 
 .accumulator-beta :is(.hero, #nvda-stress-context) { --beta-watermark: url("../assets/company-logos/NVDA.webp"); }
-.accumulator-beta .quote-matrices .sn { --beta-watermark: url("../assets/company-logos/JPM.webp"); }
+.accumulator-beta[data-accumulator-asset="GLD"] .quote-matrices .sn { --beta-watermark: url("../assets/company-logos/JPM.webp"); }
 .accumulator-beta .quote-matrices .si { --beta-watermark: url("../assets/company-logos/O39.SI.webp"); }
 .accumulator-beta :is(.quote-matrices .quote-issuer, #nvda-stress-context) { position: relative; isolation: isolate; }
 .accumulator-beta :is(.hero, .quote-matrices .quote-issuer, #nvda-stress-context)::before {

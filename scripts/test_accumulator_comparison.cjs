@@ -109,9 +109,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync(require.resolve('../site/tools/accumulator.html'), 'utf8');
 const catalogScript = html.match(/<script id="accumulator-model">([\s\S]*?)<\/script>/)[1];
-const catalog = vm.runInNewContext(fs.readFileSync(require.resolve('../site/tools/accumulator-quotes.js'),'utf8')+'\n'+catalogScript+'; Accumulator', {window:{AccumulatorModel:model}});
+const quoteContext = {window:{AccumulatorModel:model}};
+const catalog = vm.runInNewContext(fs.readFileSync(require.resolve('../site/tools/accumulator-quotes.js'),'utf8')+'\n'+catalogScript+'; Accumulator', quoteContext);
 assert(catalog.quotes.every(q => q.label === 'Normal' && q.multiple === 1));
-assert.deepEqual([...new Set(catalog.quotes.filter(q => q.product === 'JPM SN').map(q => q.months))].sort((a,b)=>a-b), [3,6,9,12]);
+assert.deepEqual([...new Set(catalog.quotes.filter(q => q.product === 'SN').map(q => q.months))].sort((a,b)=>a-b), [3,6,9,12]);
 assert.equal(model.terms(catalog.quotes.find(q=>q.product==='OCBC SI' && q.minimum===3), 100, budget).guaranteeDay,61);
 
 // The five-note comparison values a later shareholding separately from maturity.
@@ -135,35 +136,34 @@ close(2628 * 69 + stressE.exit.refunded - stressE.payment, -118417.68, 'Conditio
 // Transcribe the working quotes independently of the page's matrix layout. Blank
 // strike cells in an indication must never become a selectable zero or duplicate.
 const quotedStrikes = {
-  'JPM SN': {
-    '12-130-1':90.95, '12-130-2':91.52, '12-130-3':92.28,
-    '12-125-1':89.77, '12-125-2':90.59, '12-125-3':91.62,
-    '12-120-1':88.74, '12-120-2':89.96, '12-120-3':91.36,
-    '12-115-1':88.14, '12-115-2':90, '12-115-3':91.85,
-    '12-110-1':89.12, '12-110-2':91.91, '12-110-3':94.14,
-    '12-105-1':95.2, '12-105-2':98.27,
-    '9-130-1':93.95, '9-130-2':94.62, '9-130-3':95.47,
-    '9-125-1':92.79, '9-125-2':93.73, '9-125-3':94.87,
-    '9-120-1':91.78, '9-120-2':93.14, '9-120-3':94.64,
-    '9-115-1':91.14, '9-115-2':93.13, '9-115-3':95.02,
-    '9-110-1':91.85, '9-110-2':94.69, '9-110-3':97.03,
-    '9-105-1':97.05,
-    '6-130-1':97.42, '6-130-2':98.41,
-    '6-125-1':96.38, '6-125-2':97.69,
-    '6-120-1':95.39, '6-120-2':97.15,
-    '6-115-1':94.74, '6-115-2':97.14,
-    '6-110-1':95.14, '6-110-2':98.23,
-    '6-105-1':99.13,
-    '3-115-1':99.67,
-    '3-110-1':99.8
+  SN: {
+    '12-130-1':88.75, '12-130-2':89.59, '12-130-3':90.66,
+    '12-125-1':87.47, '12-125-2':88.67, '12-125-3':90.09,
+    '12-120-1':86.4, '12-120-2':88.15, '12-120-3':90.01,
+    '12-115-1':85.98, '12-115-2':88.5, '12-115-3':90.84,
+    '12-110-1':87.24, '12-110-2':90.84, '12-110-3':93.52,
+    '12-105-1':93.75, '12-105-2':97.48, '12-105-3':99.71,
+    '9-130-1':92.04, '9-130-2':93.01, '9-130-3':94.23,
+    '9-125-1':90.8, '9-125-2':92.17, '9-125-3':93.73,
+    '9-120-1':89.74, '9-120-2':91.67, '9-120-3':93.64,
+    '9-115-1':89.23, '9-115-2':91.94, '9-115-3':94.33,
+    '9-110-1':90.15, '9-110-2':93.78, '9-110-3':96.55,
+    '9-105-1':95.92, '9-105-2':99.7,
+    '6-130-1':95.84, '6-130-2':97.19,
+    '6-125-1':94.71, '6-125-2':96.5,
+    '6-120-1':93.72, '6-120-2':96.11,
+    '6-115-1':93.16, '6-115-2':96.3,
+    '6-110-1':93.98, '6-110-2':97.81,
+    '6-105-1':98.45,
+    '3-125-1':99.75, '3-120-1':99.04, '3-115-1':98.58, '3-110-1':99.05
   },
   'OCBC SI': {
     '9-120-1':95.89, '9-120-2':96.89, '9-120-3':98.25,
     '9-110-1':96.08, '9-110-2':97.98, '6-120-1':98.30, '6-110-1':98.13
   }
 };
-const counts = {'JPM SN':{3:60, 6:124, 9:188, 12:251}, 'OCBC SI':{6:123, 9:186}};
-const dates = {'JPM SN':'2026-12-03', 'OCBC SI':'2026-11-24'};
+const counts = {SN:{3:61, 6:124, 9:187, 12:251}, 'OCBC SI':{6:123, 9:186}};
+const dates = {SN:'2026-12-07', 'OCBC SI':'2026-11-24'};
 for (const [product, expected] of Object.entries(quotedStrikes)) {
   const actual = {};
   for (const q of catalog.quotes.filter(q => q.product === product)) {
@@ -178,6 +178,25 @@ for (const [product, expected] of Object.entries(quotedStrikes)) {
   }
   assert.deepEqual(actual, expected, product + ' working indicative strike grid');
 }
+
+const snGrid = quoteContext.window.AccumulatorQuotes.find(table => table.id === 'sn');
+const noQuote = new Set(['9-105-3', '6-105-2', '3-130-1', '3-105-1']);
+const listedGuarantees = {3:[1], 6:[1,2], 9:[1,2,3], 12:[1,2,3]};
+const seenNoQuote = new Set();
+for (const row of snGrid.rows) {
+  assert.equal(row.days, counts.SN[row.months]);
+  const guarantees = row.guarantees ?? snGrid.guarantees;
+  assert.deepEqual([...guarantees], listedGuarantees[row.months]);
+  for (const [index, guarantee] of guarantees.entries()) {
+    const key = [row.months, row.ko, guarantee].join('-');
+    if (key in quotedStrikes.SN) continue;
+    assert(noQuote.has(key), 'Unexpected blank strike ' + key);
+    assert.equal(row.strikes[index], null);
+    assert.equal(row.missing?.[index], 'No quote');
+    seenNoQuote.add(key);
+  }
+}
+assert.deepEqual(seenNoQuote, noQuote);
 
 // Same $115 daily path: both 115% SI variations knock out on day 1; the
 // 120% JPM note continues to accrue all six months. USD costs include cents.

@@ -1,4 +1,4 @@
-// Funded, Normal JPM accumulator rollover scenarios. Dollar amounts in the ledger are integer cents.
+// Funded, Normal structured-note accumulator rollover scenarios. Dollar amounts in the ledger are integer cents.
 (function (root) {
   'use strict';
 

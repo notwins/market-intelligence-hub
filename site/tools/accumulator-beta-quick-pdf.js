@@ -164,8 +164,8 @@
   function collect(section, selected) {
     const content = [];
     let includeText = false;
-    const pushText = (text, kind = 'text', logo) => {
-      if (text && includeText) content.push({kind, text, logo});
+    const pushText = (text, kind = 'text', logo, tone) => {
+      if (text && includeText) content.push({kind, text, logo, tone});
     };
     function visit(node) {
       if (node.nodeType === Node.TEXT_NODE) {
@@ -217,8 +217,9 @@
         return;
       }
       if (/^H[2-6]$/.test(tag) || tag === 'SUMMARY' || tag === 'LEGEND') {
-        const logo = node.id === 'snTitle' ? 'JPM' : node.id === 'siTitle' ? 'O39.SI' : undefined;
-        pushText(tidy(textOf(node)), 'heading', logo);
+        const logo = node.id === 'snTitle' && profile ? 'JPM' : node.id === 'siTitle' ? 'O39.SI' : undefined;
+        const tone = node.id === 'snTitle' ? 'secondary' : node.id === 'siTitle' ? 'tertiary' : 'accent';
+        pushText(tidy(textOf(node)), 'heading', logo, tone);
         return;
       }
       if (inline.test(tag)) {
@@ -280,7 +281,7 @@
     const stamp = fmt.pdfTimestamp(generatedAt) + ' SGT';
     const needsResearch = !profile && ['equity', 'competitors', 'pack'].includes(mode);
     const [logos, images, research] = await Promise.all([
-      Promise.all([symbol, 'JPM', ...(profile ? [] : ['O39.SI'])].map(async name =>
+      Promise.all([symbol, profile ? 'JPM' : 'O39.SI'].map(async name =>
         [name, await rasterize({url: profile && name === symbol ? profile.mark : '../assets/company-logos/' + name + '.webp'}).catch(() => null)])).then(Object.fromEntries),
       Promise.all(snapshot.flatMap(section => section.content).filter(block => block.kind === 'image')
         .map(async block => [block, await rasterize(block).catch(() => null)])).then(rows => new Map(rows)),
@@ -342,8 +343,7 @@
     function heading(block) {
       room(17);
       if (block.logo) logo(block.logo, pageWidth - margin - 12, y - 1, 12);
-      const tone = block.logo === 'JPM' ? 'secondary' : block.logo === 'O39.SI' ? 'tertiary' : 'accent';
-      paragraph(block.text, 12, tone, 'bold', 'times');
+      paragraph(block.text, 12, block.tone || 'accent', 'bold', 'times');
     }
 
     function drawTable(block) {

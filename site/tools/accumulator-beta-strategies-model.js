@@ -224,7 +224,7 @@
     const [base, mid, high] = rollover.defaultQuoteIds.map(id => quotes.get(id));
     const lower = quotes.get(putIds[1]);
     if (![base, lower, mid, high].every(Boolean)) {
-      throw Error('The current JPM grid is missing a benchmark quote.');
+      throw Error('The current structured-note grid is missing a benchmark quote.');
     }
     const scenarios = codes.map(code => makeScenario(code, settings));
     const plans = [base, lower, mid, high].map(quote => Array(settings.months + 1).fill(quote));

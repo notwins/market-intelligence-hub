@@ -42,11 +42,6 @@ load('accumulator-format.js');
 load('accumulator-benchmark.js');
 const page = fs.readFileSync(path.join(dir, version + '.html'), 'utf8');
 run(page.match(/<script id="accumulator-model">([\s\S]*?)<\/script>/)[1]);
-if (beta) {
-  // The mixed-tenor test needs a 3M note even when the current grid omits that strike.
-  run(`Accumulator.quotes.push({id:'fixture-3m', product:'JPM SN', label:'Normal',
-    months:3, days:61, minimum:1, multiple:1, ko:120, strike:98.24})`);
-}
 for (const [id,value] of Object.entries({
   spot:125.53, capital:300000, quote:'sn-9-130-1',
   'cmp-rank':'pnl', 'cmp-gap':'cent', 'cmp-origin':'down'
@@ -56,7 +51,7 @@ load(version + '-comparison.js');
 const initial = snapshot();
 const indexE = note(initial, 'sn-9-130-1');
 assert.equal(initial.notes.length,5);
-assert(initial.notes.every(n=>n.quote.product==='JPM SN'));
+assert(initial.notes.every(n=>n.quote.product==='SN'));
 assert.equal(initial.settings.rampDay,124);
 assert(row(initial,'down').values[indexE].pnl < 0);
 assert(row(initial,'flat').values[indexE].pnl > 0);
@@ -79,12 +74,13 @@ if (beta) {
     assert.equal(v.exitSpot,initial.settings.rally);
     assert.equal(v.shareLabel,`${v.shares.toLocaleString('en-US')} shares (${n.quote.minimum}gm/${n.quote.months}m)`);
   }
-  select('fixture-3m',true);
-  const mixed = snapshot(), i = note(mixed,'fixture-3m');
+  const threeMonthId = 'sn-3-120-1';
+  select(threeMonthId,true);
+  const mixed = snapshot(), i = note(mixed,threeMonthId);
   assert.equal(row(mixed,'ko-3').exits[i].koDay,mixed.notes[i].terms.days);
   assert.equal(row(mixed,'ko-3').values[i].shares,3*mixed.notes[i].terms.maximum);
   assert.equal(row(mixed,'ko-6').values[i],null);
-  select('fixture-3m',false);
+  select(threeMonthId,false);
 }
 for (const n of initial.notes) if (n.quote.id !== 'sn-9-130-1') select(n.quote.id,false);
 const single = snapshot();

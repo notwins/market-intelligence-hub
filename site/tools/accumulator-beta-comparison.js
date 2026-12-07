@@ -89,13 +89,13 @@
 
   const comparisonNotes = byId('comparison-method-notes');
   const notesMarkup = `
-    <p>The default scenario prices use the five original JPM notes as the reference. Enter an optional trading day to add a custom rally row.</p>
+    <p>The default scenario prices use the default comparison quotes as the reference. Enter an optional trading day to add a custom rally row.</p>
     <p>P&amp;L and percentage returns round down to whole numbers. Rankings use the underlying amounts. A lower strike reduces the price paid for each share. An earlier knock-out can leave more cash to reinvest and fewer shares in a rally. Contract outcomes use each note’s exit price. Share strategies use the later valuation.</p>
     <p>The fixed KO scenarios use the same rally price for every quote. The rally occurs on day 1 or just after the scheduled purchases for the stated month. The 3-month row caps the guarantee at three months. GM means guaranteed months and M means total tenor.</p>
     <p>P&amp;L measures the gain or loss on the actual payment since purchase. Change since the structure ended measures the difference from its exit value. The direct ${symbol} comparison uses whole shares and excludes dividends, interest and fees.</p>
     <p>A normal accumulator buys its full scheduled share quantity at the strike. A daily KO in the guarantee fills the guaranteed months. After the guarantee, a mid-month KO keeps whole shares accrued through the preceding trading day. The model spreads shares across each month’s observation days and returns payment less the cost of all shares bought.</p>
     <p>Each comparison assumes USD cash earns 0% after refund or sale. Sale proceeds at KO use the observed market price, including any gap above the barrier. Actual execution and settlement can differ. Holding shares keeps the downside as well as any recovery.</p>
-    <p>The decumulator example assumes the stated quantity actually sells at its sale strike. The default sale request is half the smallest full-tenor quantity across the ${profile ? 'default GLD quotes' : 'original five JPM quotes'}, rounded down. Each sale is capped at available shares. Unsold shares use the later ${symbol} price. The training example is cash-funded by selling the shares and subscribing with the proceeds. This is a hypothetical sale allocation. An actual quote sets the sale quantity, timing and settlement. Unsold shares can fall further, and shares sold at the strike miss any larger rebound.</p>`;
+    <p>The decumulator example assumes the stated quantity actually sells at its sale strike. The default sale request is half the smallest full-tenor quantity across the default comparison quotes, rounded down. Each sale is capped at available shares. Unsold shares use the later ${symbol} price. The training example is cash-funded by selling the shares and subscribing with the proceeds. This is a hypothetical sale allocation. An actual quote sets the sale quantity, timing and settlement. Unsold shares can fall further, and shares sold at the strike miss any larger rebound.</p>`;
   if (comparisonNotes) comparisonNotes.innerHTML = notesMarkup;
   else root.insertAdjacentHTML('beforeend', notesMarkup);
 
@@ -125,11 +125,11 @@
     const useBp = byId('cmp-gap').value === 'bp';
     const reference = byId('cmp-reference');
     const previous = reference.value;
-    reference.innerHTML = '<option value="lowest">Lowest KO of the five original JPM quotes</option>' +
+    reference.innerHTML = '<option value="lowest">Lowest KO of the default comparison quotes</option>' +
       quotes.map(q => `<option value="${q.id}">${quoteLabel(q)} · ${price(quoteTerms.get(q.id).ko)}</option>`).join('');
     const referenceQuote = quoteById.get(previous);
     reference.value = referenceQuote ? referenceQuote.id : 'lowest';
-    const referenceName = referenceQuote ? quoteLabel(referenceQuote) + '’s KO' : 'the lowest KO of the five original JPM quotes';
+    const referenceName = referenceQuote ? quoteLabel(referenceQuote) + '’s KO' : 'the lowest KO of the default comparison quotes';
     const koCents = cents(referenceQuote ? quoteTerms.get(referenceQuote.id).ko : lowestKO);
     const near = Math.max(0, useBp ? Math.min(koCents - 1, Math.round(koCents * .9999)) : koCents - 1) / 100;
     const jump = day => Array.from({length:horizon}, (_, i) => i + 1 < day ? spot : rally);
