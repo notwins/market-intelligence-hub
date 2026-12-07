@@ -1,6 +1,6 @@
 'use strict';
 
-const parameterTypes = {cash:'Cash',stock:'Buy & hold',dca:'Monthly DCA',call:'Covered calls',put:'Cash-secured puts',acc:'Accumulators',dec:'Decumulators',pair:'ACCU + DECU'};
+const parameterTypes = {cash:'Cash',stock:'Buy & hold',dca:'DCA',call:'Covered calls',put:'Cash-secured puts',acc:'Accumulators',dec:'Decumulators',pair:'Accu + Decu'};
 const parameterNumber = (label,min,max,step=1,optional=false) => ({label,min,max,step,optional});
 const parameterChoice = (label,choices) => ({label,choices});
 const parameterPrice = label => parameterNumber(label,1,20000,1,true);

@@ -39,6 +39,21 @@ function pairedTerms(spec,p){
   decMinimum:dec.minimum,...controls};
 }
 
+function pairedStrategyName(spec,t,price){
+ switch(spec.template??spec.id){
+  case 'pair-buy-first':return 'Accu at entry | Decu ≥'+price(t.sellAbove)+' after KO settlement';
+  case 'pair-sell-first':return 'Decu at entry | Accu ≤'+price(t.buyBelow)+' after settlement';
+  case 'pair-range':
+  case 'pair-offset':return 'Accu + Decu at entry | '+t.pairRatio+':1 shares';
+  case 'pair-core':return 'Accu ≤'+price(t.buyBelow)+' | Decu ≥'+price(t.sellAbove)+', keep '+t.coreShares.toLocaleString('en-US')+' shares';
+  case 'pair-overlay':return 'Accu at entry | Add Decu at month-end ≥'+price(t.sellAbove);
+  case 'pair-retrace':return 'Accu at entry → Decu ≥'+price(t.sellAbove)+' → Accu on '+t.retracePct+'% dip ≤'+price(t.buyBelow);
+  case 'pair-earnings':return 'After earnings | Accu '+price(t.buyBandLow)+'–'+price(t.buyBelow)+' / Decu '+price(t.sellAbove)+'–'+price(t.sellBandHigh);
+  case 'pair-volatility':return 'Weekly | Accu ≤'+price(t.buyBelow)+' + vol ≤'+t.buyVol+'% / Decu ≥'+price(t.sellAbove)+' + vol ≥'+t.sellVol+'%';
+  case 'pair-quarter':return 'Accu M0/M6 ≤'+price(t.buyBelow)+' | Decu M3/M9 ≥'+price(t.sellAbove);
+ }
+}
+
 function pairedRuleLines(spec,t,total=optionQuoteMoney,format=display=>display){
  const value=(key,suffix='')=>format(t[key]+suffix,key);
  const money=key=>format(optionQuoteMoney(t[key]),key);

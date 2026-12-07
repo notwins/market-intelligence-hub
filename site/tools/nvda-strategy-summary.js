@@ -188,7 +188,7 @@ const summaryTables = [
   ['Interest rule',row=>row.terms.rate===null?'Global carry · compounded':'Simple · prorated']]],
  ['stock','Buy & hold',[summaryTerm('Starting capital invested','allocation',summaryAllocation),
   ['Trading rule',()=> 'Buy whole shares at entry and hold']]],
- ['dca','Monthly DCA',[['Monthly budget',(row,p)=>summaryDcaBudget(row.terms.sleevePct,p)+' of starting capital'],
+ ['dca','DCA',[['Monthly budget',(row,p)=>summaryDcaBudget(row.terms.sleevePct,p)+' of starting capital'],
   ['Skip above',row=>summaryDcaGate(row.terms.buyAbove)],
   ['Trading rule',()=> 'Buy whole shares at eligible monthly closes']]],
  ['call','Covered calls',[['Trading rule',summaryVariant],['Entry strike',summaryOptionStrike],
@@ -241,7 +241,7 @@ function summaryCards(rows,p){
   summaryFact('Invest at entry',summaryList(group,row=>summaryAllocation(row.terms.allocation,p))+' of starting capital'),
   summaryFact('','Buy whole shares and hold through the scenario.')
  ]);
- add('dca','Monthly DCA',all,group=>[
+ add('dca','DCA',all,group=>[
   summaryFact('Monthly sleeve',summaryList(group,row=>summaryDcaBudget(row.terms.sleevePct,p))+' of starting capital'),
   summaryFact('Skip above',summaryList(group,row=>summaryDcaGate(row.terms.buyAbove))),
   summaryFact('','Buy whole shares at eligible monthly closes.')

@@ -8,7 +8,7 @@
   const benchmark = get('benchmark');
   const status = get('status');
   const progress = get('progress');
-  const dcaControl = {id:'mc-dca', type:'dca', n:null, name:'Monthly DCA · No price cap'};
+  const dcaControl = {id:'mc-dca', type:'dca', n:null, name:'DCA | No price cap'};
   const accumulator = spec => spec.type === 'acc' || spec.type === 'pair';
   const isMoney = value => Number.isFinite(value);
   const money = value => isMoney(value) ? usd(value) : '—';

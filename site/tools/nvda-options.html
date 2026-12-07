@@ -208,8 +208,25 @@ dd {margin:0;font-weight:750;font-variant-numeric:tabular-nums}
 .ranking tr.acc-strategy,.ranking tr.dec-strategy,.ranking tr.pair-strategy {background:var(--family-bg)}
 .ranking tr.acc-strategy td:first-child,.ranking tr.dec-strategy td:first-child,.ranking tr.pair-strategy td:first-child {box-shadow:inset 3px 0 var(--family-border)}
 .ranking tr.acc-strategy.is-winner,.ranking tr.dec-strategy.is-winner,.ranking tr.pair-strategy.is-winner {outline:1px solid var(--family-border);outline-offset:-1px}
-.rank-key {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px;font-size:.79rem;font-weight:700}
-.rank-key span {background:var(--family-bg);color:var(--tone);border-left:3px solid var(--family-border);padding:2px 7px;border-radius:4px}
+.code-key {margin-top:14px}
+.code-key-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 16px;margin:0;padding:0;list-style:none}
+.code-key-list li {padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
+.code-key-list li span {display:block;font-size:.84rem}
+.reference-code {font:inherit;font-size:.8rem;font-weight:750;color:var(--tone,var(--path-color,var(--violet)));text-align:left;background:none;border:0;padding:2px 0;overflow-wrap:anywhere}
+.path-prices-table .reference-code {display:block}
+.ledger-heat {border-radius:4px;padding:2px 4px;background:var(--ledger-heat);color:var(--ink)}
+.trade-lookup {margin-top:14px;scroll-margin-top:12px}
+.trade-lookup-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;align-items:end}
+.trade-lookup-fields label {display:grid;gap:4px;font-size:.86rem;font-weight:650}
+.trade-lookup-fields input {min-width:0;width:100%;min-height:42px;padding:7px 9px;border:1px solid #b9c5d7;border-radius:8px}
+.trade-lookup-fields button {justify-self:start}
+.trade-lookup-result {margin-top:12px}
+.trade-lookup-meta {display:flex;flex-wrap:wrap;gap:5px 12px;font-size:.84rem}
+.trade-lookup-actions {display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.trade-lookup-table {width:100%;min-width:530px;border-collapse:collapse}
+.trade-lookup-table :is(td,th) {padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.trade-lookup-table .numeric {text-align:right;white-space:nowrap}
+.trade-lookup-table .figure-math-trigger {max-width:100%}
 .ranking tbody tr:last-child td {border-bottom:0}
 .row-strategy {display:flex;align-items:baseline;gap:7px;text-align:left;padding:0;border:0;background:transparent;font-weight:750;min-height:26px;max-width:100%;white-space:normal;color:var(--tone)}
 .row-strategy:hover,.row-strategy[aria-pressed=true] {color:var(--ink)}
@@ -498,6 +515,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
    <div class="report-actions">
     <a class="outline" href="#monte-carlo">Monte Carlo</a>
     <a class="outline" href="#full-report-title">Full strategy PDF</a>
+    <a class="outline" href="#trade-lookup">Trade lookup</a>
     <a class="outline" href="#option-pricing">Option pricing table</a>
     <a class="outline" href="#nvda-sn-pricing">SN pricing</a>
     <button class="outline primary-action" type="button" id="open-parameters" aria-haspopup="dialog">Parameters settings</button>
@@ -683,6 +701,8 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   <p class="sub" id="settings-status" role="status"></p>
  </section>
 
+ <section class="panel trade-lookup" id="trade-lookup" aria-labelledby="trade-lookup-title"></section>
+
  <section class="panel" id="monte-carlo" aria-labelledby="monte-carlo-title">
   <div class="section-head mc-section-head">
    <div>
@@ -845,7 +865,6 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 
  <section class="panel ranking-panel" aria-labelledby="rank-title">
   <div class="section-head report-head"><div><h2 id="rank-title">Strategy ranking</h2><p class="sub" id="rank-caption">Ranked by ending wealth. Select a strategy for the position breakdown.</p></div><button type="button" class="outline" id="save-report">Save scenario report</button></div>
-  <p class="rank-key" aria-label="Highlighted strategy families"><span class="acc-strategy">Accumulator</span><span class="dec-strategy">Decumulator</span><span class="pair-strategy">ACCU + DECU</span></p>
   <table class="ranking" aria-describedby="rank-caption">
    <thead><tr><th scope="col">Strategy</th><th scope="col">P&amp;L <span class="unit">· USD</span></th><th scope="col">Return</th><th class="nav-col" scope="col">Ending wealth</th></tr></thead>
    <tbody id="ranking"></tbody>
@@ -874,6 +893,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   <div id="strategy-ledger-table"></div>
   <details class="wide-ledger" id="wide-ledger">
    <summary>Compare all strategies side by side</summary>
+   <p class="sub">Each month shades its five highest and five lowest P&amp;L values. Ties at a cutoff stay unshaded.</p>
    <div class="monthly-controls wide-controls"><label>Jump to column<select id="ledger-jump"><option value="">Select strategy</option></select></label></div>
    <div class="monthly-scroll" id="ledger-scroll" tabindex="0" role="region" aria-label="All-strategy monthly comparison">
     <table class="monthly-table">
@@ -909,6 +929,10 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   <iframe id="option-pricing-frame" title="NVDA option pricing calculator and rules" src="nvda-options-pricing.html?v=20261208-entry-math" loading="lazy"></iframe>
  </section>
  <section class="panel nvda-sn-pricing" id="nvda-sn-pricing" aria-labelledby="nvda-sn-pricing-title"></section>
+ <section class="panel code-key" id="strategy-code-key" aria-labelledby="strategy-code-title">
+  <div class="section-head"><div><h2 id="strategy-code-title">Strategy code key</h2><p class="sub">Select a code to fill in the trade lookup.</p></div></div>
+  <ul class="code-key-list" id="strategy-code-list"></ul>
+ </section>
  <footer>Model basis · NVDA Dashboard 2 strategy rules · 6 Dec 2026 SGT<br>Colour &amp; Tagging Standard V1.2 Merged</footer>
 </main>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
@@ -929,15 +953,16 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
  if (frame.contentDocument?.readyState === 'complete') fitPricingFrame();
 })();
 </script>
-<script src="nvda-paired-strategies.js?v=20261208-entry-math"></script>
-<script src="nvda-strategy-model.js?v=20261208-entry-math"></script>
+<script src="nvda-paired-strategies.js?v=20261208-trade-lookup"></script>
+<script src="nvda-strategy-model.js?v=20261208-trade-lookup"></script>
 <script src="nvda-figure-math.js?v=20261208-entry-math"></script>
 <script src="nvda-parameter-help.js?v=20261207-accu-list"></script>
-<script src="nvda-strategy-parameters.js?v=20261208-entry-math"></script>
-<script src="nvda-strategy-summary.js?v=20261208-entry-math"></script>
+<script src="nvda-strategy-parameters.js?v=20261208-trade-lookup"></script>
+<script src="nvda-strategy-summary.js?v=20261208-trade-lookup"></script>
 <script src="nvda-strategy-quotes.js?v=20261208-entry-math"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
 <script src="nvda-strategy-sn.js?v=20261208-entry-math"></script>
+<script src="nvda-trade-lookup.js?v=20261208-trade-lookup"></script>
 <script>"use strict";
 const $=id=>document.getElementById(id);
 const amount=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
@@ -1219,8 +1244,10 @@ function dailyStatsCells(key,stats=dailyMoveStats(chartPaths[key])){
 function renderDailyStats(){
  $('daily-stats-rows').innerHTML=pathKeys.map(key=>{
   const style=pathStyles[key];
-  const header='<th scope="row" style="--path-color:'+style.color+';--path-tint:'+style.tint+'">'+pathShapes[key].label+'</th>';
   const path=chartPaths[key],stats=dailyMoveStats(path);
+  const code=typeof strategyPathCode==='function'?strategyPathCode(key,stats,path.at(-1)):'';
+  const reference=code?'<button class="reference-code" type="button" data-lookup-path="'+escapeHtml(code)+'" aria-label="Use '+escapeHtml(code)+' in trade lookup">'+escapeHtml(code)+'</button>':'';
+  const header='<th scope="row" style="--path-color:'+style.color+';--path-tint:'+style.tint+'">'+pathShapes[key].label+reference+'</th>';
   const {realizedVol,up,down,low,high,count}=stats;
   const statDetails=[
    ['Realized volatility','Sample standard deviation of daily log returns × √252 × 100',realizedVol===null?[]:[
@@ -1552,7 +1579,7 @@ function describeRunning(spec,s){
  if(spec.type==='cash')return [precise.format(terms.rate??state.p.cashRate)+'% p.a. cash',''];
  if(spec.type==='dca'){
   const budget=terms.sleevePct===null?state.p.capital/MONTHS:state.p.capital*terms.sleevePct/100;
-  return ['Monthly DCA',(terms.buyAbove===null?'No price cap':'Skip above '+usd(terms.buyAbove))+' · '+usd(budget)+' per month'];
+  return ['DCA',(terms.buyAbove===null?'No price cap':'Skip above '+usd(terms.buyAbove))+' · '+usd(budget)+' per month'];
  }
  if(s.active){
   const t=s.active, action=t.acc?'Buy':'Sell';
@@ -1697,15 +1724,19 @@ function ledgerEventButton(event,previous,display){
 function renderWideLedger(){
  const ordered=Object.fromEntries(results.map(r=>[r.spec.id,r]));
  const items=specs.map(spec=>({spec,rows:monthlyLedgerData(ordered[spec.id])}));
+ const heat=typeof pdfMonthlyHeat==='function'?pdfMonthlyHeat(specs.map(spec=>ordered[spec.id]),state.months):[];
  $('ledger-rows').innerHTML=Array.from({length:state.months+1},(_,m)=>{
   const capital=state.p.capital;
   const date=dateAtMonth(ledgerStart,m);
   const rowLabel=m?'M'+m:'Entry';
   const dateCell='<th scope="row" class="ledger-date"><span>'+rowLabel+'</span><time datetime="'+date.toISOString().slice(0,10)+'">'+
    ledgerCalendarButton(date,m)+'</time><span class="ledger-spot">'+ledgerSpotButton(m*D)+'</span></th>';
-  return '<tr>'+dateCell+items.map(({spec,rows})=>{
+  return '<tr>'+dateCell+items.map(({spec,rows},index)=>{
    const s=rows[m], [running,detail]=ledgerRunning(spec,s);
    const cashNumbers=ledgerCashButtons(s);
+   const fill=heat[m]?.[index];
+   const profit=pnlMathButton(pnl(s.pnl),s,capital)+' · '+pnlMathButton(pct(s.pnl/capital*100),s,capital,true);
+   const profitAttrs=fill?'class="ledger-heat" style="--ledger-heat:'+fill+'"':'class="'+incomeClass(s.pnl)+'"';
    return '<td data-ledger-strategy="'+spec.id+'"><dl>'+
     '<div><dt>Cash free</dt><dd>'+cashNumbers.free+'</dd></div>'+
     '<div><dt>Cash reserved</dt><dd>'+cashNumbers.reserved+'</dd></div>'+
@@ -1713,13 +1744,43 @@ function renderWideLedger(){
     '<div><dt>Shares</dt><dd>'+ledgerShareButton(amount.format(s.shares),'Shares held',s)+'</dd></div>'+
     '<div class="ledger-running"><dt>Running</dt><dd>'+ledgerPositionButton(running,spec,s)+
      (detail?'<small>'+ledgerPositionButton(detail,spec,s)+'</small>':'')+'</dd></div>'+
-    '<div><dt>P&amp;L</dt><dd class="'+incomeClass(s.pnl)+'">'+pnlMathButton(pnl(s.pnl),s,capital)+' · '+
-     pnlMathButton(pct(s.pnl/capital*100),s,capital,true)+'</dd></div>'+
+    '<div><dt>P&amp;L</dt><dd '+profitAttrs+'>'+profit+'</dd></div>'+
     '</dl></td>';
   }).join('')+'</tr>';
  }).join('');
 }
 const escapeHtml=value=>String(value).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function renderStrategyCodeKey(p){
+ $('strategy-code-list').replaceChildren(...specs.map(spec=>{
+  const entry=document.createElement('li');
+  entry.className=family[spec.type];
+  const code=document.createElement('button');
+  code.type='button';
+  code.className='reference-code';
+  code.dataset.lookupStrategy=code.textContent=strategyCode(spec,p);
+  code.setAttribute('aria-label','Use '+code.textContent+' in trade lookup');
+  const name=document.createElement('span');
+  name.textContent=strategyName(spec,p);
+  entry.append(code,name);
+  return entry;
+ }));
+}
+function setLookupReference(id,other,value){
+ const input=$(id);
+ if(!input)return;
+ input.value=value;
+ const next=$(other);
+ $('trade-lookup').scrollIntoView({block:'start'});
+ (next.value.trim()?input:next).focus({preventScroll:true});
+}
+$('strategy-code-list').addEventListener('click',event=>{
+ const code=event.target.closest('[data-lookup-strategy]');
+ if(code)setLookupReference('trade-lookup-strategy','trade-lookup-path',code.dataset.lookupStrategy);
+});
+$('daily-stats-rows').addEventListener('click',event=>{
+ const path=event.target.closest('[data-lookup-path]');
+ if(path)setLookupReference('trade-lookup-path','trade-lookup-strategy',path.dataset.lookupPath);
+});
 const eventProduct={pair:['ACCU + DECU','acc'],acc:['ACCU','acc'],combined:['ACCU + DECU','acc'],dec:['DECU','dec'],call:['OPTION','option'],put:['OPTION','option'],
  stock:['SHARES',''],dca:['DCA',''],cash:['CASH','']};
 function ledgerRow(spec,row,interactive){
@@ -1841,6 +1902,7 @@ function update(){
   specs.length+' active strategies, including '+customStrategies.length+' custom rows.'
  ])+' · Active settings';
  renderStrategySummary(p);
+ renderStrategyCodeKey(p);
  const pathStart=p.tradeClose??p.spot;
  for(const key of pathKeys){
   basePaths[key]=sliderPath(pathStart,price,months,key);
@@ -2306,7 +2368,7 @@ const pdfDollars=(value,signed=false)=>pdfMoney(value,signed,'$',1);
 const pdfPercent=(value,signed=false)=>(Math.round(Math.abs(value))===0?'':value<0?'-':signed?'+':'')+
  amount.format(Math.round(Math.abs(value)))+'%';
 const pdfPrice=value=>'$'+amount.format(Math.round(value));
-const pdfStrategy=name=>name.replaceAll(' · ',' / ').replace('≤','<=');
+const pdfStrategy=name=>name.replaceAll(' · ',' / ').replaceAll('≤','<=').replaceAll('≥','>=').replaceAll('→',' > ');
 const pdfGainColor=value=>Math.round(Math.abs(value))===0?pdfTheme.muted:value<0?pdfTheme.red:pdfTheme.green;
 const pdfHasMonths=months=>Array.from({length:months+1},(_,month)=>month);
 
@@ -2368,7 +2430,7 @@ function pdfHeader(doc,kicker,title,sub,accent=pdfTheme.purple){
  doc.rect(0,34,297,1.1,'F');
  pdfText(doc,kicker,11,9,{size:8,color:'#cbd5e1',bold:true});
  pdfText(doc,title,11,20,{size:22,color:'#ffffff',bold:true});
- pdfText(doc,sub,11,28,{size:8.8,color:'#e2e8f0'});
+ pdfText(doc,sub,11,28,{size:8.8,color:'#e2e8f0',width:275});
 }
 function pdfFooter(doc,page,start,finish){
  pdfLine(doc,11,195,286,195);
@@ -2427,7 +2489,7 @@ function pdfSummary(doc,p,months,paths,dates){
  pdfBullets(doc,'Trading styles',[
   'Cash controls use either an individual simple rate or the global cash setting.',
   'Buy & hold buys whole shares before the first price move.',
-  'Monthly DCA uses each row’s sleeve size and price cap.',
+  'DCA uses each row’s sleeve size and price cap.',
   'Covered calls use row-specific strikes, tenors and rebuy rules.',
   'Put ladders divide cash across monthly expiries. Rolls are optional.',
   'Accumulators can use one ticket, roll, overlay or wait for a retracement.',
@@ -2444,6 +2506,9 @@ function pdfSummary(doc,p,months,paths,dates){
   'Accumulator post-KO wait '+p.lag+' model trading days.',
   'Path volatility '+pdfPercent(p.pathVol)+' | Seed '+p.pathSeed+'.'
  ],151,44);
+ pdfText(doc,'Setup ID '+strategyReplaySettingsId(p,months,curveEdits),151,93,{
+  size:8.3,bold:true,color:pdfTheme.muted
+ });
  pdfLine(doc,11,99,286,99);
  pdfChart(doc,paths,months);
  pdfFooter(doc,1,...dates);
@@ -2470,16 +2535,17 @@ function pdfScenario(doc,key,path,p,months,page,dates){
   .sort((a,b)=>b.snapshot.nav-a.snapshot.nav);
  const lead=runs[0];
  const {color,tint}=pathStyles[key];
- pdfHeader(doc,'MONTHLY STRATEGY COMPARISON  /  PATH '+(page-1)+' OF '+pathKeys.length,
+ const stats=dailyMoveStats(path);
+ const pathCode=strategyPathCode(key,stats,path.at(-1));
+ pdfHeader(doc,'PATH '+pathCode+'  /  '+(page-1)+' OF '+pathKeys.length,
   pathShapes[key].label,'Highest ending wealth: '+lead.spec.code+' · '+pdfStrategy(lead.spec.name)+'  |  '+pdfMoney(lead.snapshot.nav,false,'$')+
   '  |  '+pdfPercent(lead.snapshot.pnl/p.capital*100,true)+' return',color);
- const stats=dailyMoveStats(path);
  const measure=(value,signed=false)=>value===null?'unavailable':pdfPercent(value,signed);
  pdfText(doc,'Realized vol: '+measure(stats.realizedVol)+' annualized  |  Daily range: '+pdfPrice(stats.low)+'-'+pdfPrice(stats.high)+
   '  |  Best day: '+measure(stats.up,true)+'  |  Worst day: '+measure(stats.down,true),11,40,{
    size:8.2,color:pdfTheme.muted
   });
- const left=11,right=286,first=72,codeWidth=28,ending=23,returns=14;
+ const left=11,right=286,first=83,codeWidth=33,ending=23,returns=14;
  const col=(right-left-first-ending-returns)/(months+1);
  const close=right-ending-returns;
  const y=62,rowHeight=Math.min(3.58,108/runs.length);
@@ -2499,23 +2565,29 @@ function pdfScenario(doc,key,path,p,months,page,dates){
  pdfText(doc,'Ending wealth',close+ending/2,65,{size:8,align:'center',bold:true});
  pdfText(doc,'Return',right-returns/2,65,{size:8,align:'center',bold:true});
  pdfLine(doc,left,67.5,right,67.5,'#bac5d5',.28);
+ const monthHeat=pdfMonthlyHeat(runs,months);
+ const strategyTones={acc:'#5b21b6',dec:'#155e75',pair:'#86198f',call:'#86198f',put:'#86198f',stock:'#6d28d9',dca:'#6d28d9'};
  runs.forEach(({spec,snapshot,snapshots},i)=>{
   const top=y+6+i*rowHeight,textY=top+rowHeight*.73;
-  const family=spec.type==='acc'?['#f5f0ff','#5b21b6']:spec.type==='dec'?['#ebf8fc','#155e75']:null;
-  if(family||i%2===0){
-   doc.setFillColor(family?.[0]??(i===0?tint:pdfTheme.light));
+  if(i%2===0){
+   doc.setFillColor(pdfTheme.light);
    doc.rect(left,top,right-left,rowHeight,'F');
   }
-  if(family){
-   doc.setFillColor(family[1]);doc.rect(left,top,.7,rowHeight,'F');
-  }
-  pdfText(doc,spec.code,left+2,textY,{size:7.65,width:codeWidth-3,bold:true,color:family?.[1]??pdfTheme.ink});
+  const tone=strategyTones[spec.type]??pdfTheme.ink;
+  pdfText(doc,spec.code,left+2,textY,{size:7.65,width:codeWidth-3,bold:true,color:tone});
   pdfText(doc,pdfStrategy(spec.name),left+codeWidth+2,textY,{
-   size:7.65,width:first-codeWidth-4,bold:i===0,color:family?.[1]??pdfTheme.ink
+   size:7.65,width:first-codeWidth-4,bold:i===0,color:tone
   });
-  snapshots.forEach((s,m)=>pdfText(doc,pdfMoney(s.pnl,true),monthLeft(m)+col-1.5,textY,{
-   size:7.65,align:'right',width:col-2.3,color:pdfGainColor(s.pnl),bold:m===months
-  }));
+  snapshots.forEach((s,m)=>{
+   const fill=monthHeat[m][i];
+   if(fill){
+    doc.setFillColor(fill);
+    doc.rect(monthLeft(m)+.22,top+.16,col-.44,rowHeight-.32,'F');
+   }
+   pdfText(doc,pdfMoney(s.pnl,true),monthLeft(m)+col-1.5,textY,{
+    size:7.65,align:'right',width:col-2.3,color:pdfTheme.ink,bold:m===months
+   });
+  });
   pdfText(doc,pdfMoney(snapshot.nav),right-returns-2,textY,{size:8.05,align:'right',width:ending-3,bold:i===0});
   pdfText(doc,pdfPercent(snapshot.pnl/p.capital*100,true),right-1.5,textY,{
    size:8.05,align:'right',width:returns-3,color:pdfGainColor(snapshot.pnl),bold:i===0
@@ -2526,6 +2598,7 @@ function pdfScenario(doc,key,path,p,months,page,dates){
   size:8,color:pdfTheme.muted
  });
  pdfText(doc,'Amounts in USD. k = thousands. Display rounding can make distinct values appear equal.',left,187,{size:8,color:pdfTheme.muted});
+ pdfText(doc,pdfMonthlyHeatNote,left,192,{size:7.4,color:pdfTheme.muted,width:275});
  pdfFooter(doc,page,...dates);
 }
 $('download-pdf').addEventListener('click',()=>{
@@ -2549,7 +2622,7 @@ $('download-pdf').addEventListener('click',()=>{
 });
 mountParameterEditor();
 mountStrategySummary();</script>
-<script src="nvda-full-strategy-report.js?v=20261208-entry-math" defer></script>
-<script src="nvda-monte-carlo-ui.js?v=20261208-entry-math" defer></script>
+<script src="nvda-full-strategy-report.js?v=20261208-trade-lookup" defer></script>
+<script src="nvda-monte-carlo-ui.js?v=20261208-trade-lookup" defer></script>
 </body>
 </html>
