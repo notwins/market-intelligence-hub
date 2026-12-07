@@ -175,6 +175,7 @@ function mountParameterEditor(){
  const dialog=$('parameters-dialog'),form=$('parameters-form'),table=$('parameter-table');
  const globals=$('parameter-global'),filters=$('parameter-filters'),customForm=$('custom-strategy-form');
  const status=$('parameter-status'),addToggle=$('toggle-add-strategy');
+ const showHelp=parameterHelpModal();
  let draft=null,view='all',base=null;
 
  function control(field,value,label,choices=null){
@@ -220,6 +221,49 @@ function mountParameterEditor(){
   button.addEventListener('click',action);
   return button;
  }
+ function helpButton(key,label,text,getContext=()=>({}),name=''){
+  const accessibleLabel='Explain '+(name?label+' for '+name:text);
+  return parameterHelpButton(accessibleLabel,text,button=>showHelp(button,key,label,getContext()));
+ }
+ function withHelp(input,help){
+  const field=document.createElement('span');
+  field.className='parameter-control-help';
+  field.append(input,help);
+  return field;
+ }
+ function settingText(input,field,fallback=''){
+  if(field.choices)return input.selectedOptions[0]?.textContent??'';
+  if(input.value==='')return fallback;
+  const value=precise.format(input.valueAsNumber);
+  if(field.label.includes('(US$)'))return 'US$'+value;
+  if(field.label.includes('%'))return value+'%'+(field.label.includes('p.a.')?' p.a.':'');
+  return value;
+ }
+ function rowSetting(input,key,field,spec){
+  if(!input.validity.valid)return 'Enter a valid value to see the effective setting.';
+  const p=draftTerms(),t=strategyTerms(spec,p);
+  let value=settingText(input,field,input.placeholder);
+  if(input.value===''){
+   if(key==='rate')value='Global rate · '+precise.format(p.cashRate)+'% p.a.';
+   if(key==='reopenAbove')value='Entry spot · US$'+precise.format(p.spot);
+   if(['ceiling','minimum','overlayMinimum'].includes(key))value='Inherited · US$'+precise.format(t[key]);
+  }
+  if(key==='overlayPreset')value=strategyName(builtInSpecs.find(item=>item.id===t.overlayPreset),p);
+  if(key==='strike'||key==='ko')value+=' · US$'+precise.format(p.spot*t[key]/100)+' at entry';
+  if(key==='allocation')value+=' · US$'+precise.format(p.capital*t.allocation/100)+' entry budget';
+  if(key==='sleevePct'){
+   const budget=t.sleevePct===null?p.capital/MONTHS:p.capital*t.sleevePct/100;
+   value+=' · US$'+precise.format(budget)+' monthly budget';
+  }
+  return 'Current setting · '+value;
+ }
+ function inactiveExplanation(spec,key){
+  if(!parameterColumns[spec.type].includes(key))return 'There is no row setting for this field in '+parameterTypes[spec.type]+'.';
+  if(key.startsWith('overlay'))return 'Available with the Decumulator overlay trading rule.';
+  if(key==='retracePct')return 'Available with the Retracement roll trading rule.';
+  if(key==='useCeiling'&&spec.retrace)return 'Retracement rolls always use the rollover ceiling.';
+  return 'This field applies when this strategy uses a rebuy or rollover rule.';
+ }
  function selectFamily(type){
   if(!form.reportValidity())return;
   view=type;
@@ -229,8 +273,8 @@ function mountParameterEditor(){
   const p=draftTerms();
   globals.replaceChildren();
   for(const [key,field] of Object.entries(parameterGlobalFields)){
-   const label=document.createElement('label');
-   label.textContent=field.label;
+   const wrapper=document.createElement('div');
+   wrapper.className='parameter-global-field';
    const input=control(field,p[key],field.label);
    input.dataset.global=key;
    input.addEventListener('change',()=>{
@@ -241,8 +285,12 @@ function mountParameterEditor(){
     else draft.model[key]=value;
     if(['globalRollBelow','spot','minTicket','decOverlayMin'].includes(key))renderRows();
    });
-   label.append(input);
-   globals.append(label);
+   const help=helpButton(key==='rate'?'global:rate':key,field.label,field.label,()=>({
+    name:'Global settings',setting:input.validity.valid?'Current setting · '+settingText(input,field):
+     'Enter a valid value to see the effective setting.'
+   }));
+   wrapper.append(help,input);
+   globals.append(wrapper);
   }
  }
  function renderRows(){
@@ -258,9 +306,12 @@ function mountParameterEditor(){
   const ordered=['mode','strike','ko','gm','tenor',...Object.keys(parameterFields)];
   const columns=[...new Set(ordered)].filter(key=>shown.some(spec=>parameterColumns[spec.type].includes(key)));
   const thead=document.createElement('thead'),head=thead.insertRow();
-  for(const label of ['Strategy name',...columns.map(key=>parameterFields[key].label)]){
+  for(const key of ['name',...columns]){
+   const label=key==='name'?'Strategy name':parameterFields[key].label;
    const cell=document.createElement('th');
-   cell.scope='col';cell.textContent=label;head.append(cell);
+   cell.scope='col';
+   cell.append(helpButton(key,label,label));
+   head.append(cell);
   }
   const body=document.createElement('tbody');
   for(const spec of shown){
@@ -270,6 +321,8 @@ function mountParameterEditor(){
    row.dataset.strategy=spec.id;
    const nameCell=document.createElement('th');
    nameCell.scope='row';
+   const nameContext=()=>({name:spec.custom?draft.custom.find(item=>item.id===spec.id).name:name,
+    type:spec.type,setting:strategyParameterDescription(spec,draftTerms())});
    const kind=document.createElement('small');
    kind.textContent=parameterTypes[spec.type]+(spec.custom?' · Custom':'');
    if(spec.custom){
@@ -281,10 +334,9 @@ function mountParameterEditor(){
      nameControl.value=next;
      if(next)draft.custom.find(item=>item.id===spec.id).name=next;
     });
-    nameCell.append(nameControl);
+    nameCell.append(withHelp(nameControl,helpButton('row:'+spec.type,'How this strategy works','?',nameContext,name)));
    }else{
-    const title=document.createElement('strong');
-    title.textContent=name;nameCell.append(title);
+    nameCell.append(helpButton('row:'+spec.type,'How this strategy works',name,nameContext));
    }
    nameCell.append(kind);
    const actions=document.createElement('span');
@@ -314,7 +366,10 @@ function mountParameterEditor(){
     const cell=row.insertCell();
     const field=key==='gm'?{...parameterFields.gm,max:terms.tenor}:parameterFields[key];
     if(!availableParameter(spec,key)){
-     cell.textContent='–';
+     const dash=helpButton(key,field.label,'–',()=>({name,type:spec.type,unavailable:inactiveExplanation(spec,key)}));
+     dash.setAttribute('aria-label','Explain '+field.label+' for '+name+' (inactive)');
+     dash.classList.add('parameter-help-dash');
+     cell.append(dash);
      continue;
     }
     const inherits=['ceiling','minimum','overlayMinimum'].includes(key);
@@ -345,10 +400,16 @@ function mountParameterEditor(){
       table.querySelector('[data-strategy="'+spec.id+'"] [data-parameter="'+key+'"]')?.focus();
      }
     });
-    cell.append(input);
+    const help=helpButton(key,field.label,'?',()=>({
+     name,type:spec.type,setting:rowSetting(input,key,field,spec)
+    }),name);
+    cell.append(withHelp(input,help));
    }
   }
   table.replaceChildren(thead,body);
+ }
+ for(const [id,key,label] of [['custom-name-help','name','Strategy name'],['custom-template-help','template','Start from']]){
+  $(id).prepend(helpButton(key,label,label,()=>({name:'Add custom strategy'})));
  }
  $('open-parameters').addEventListener('click',()=>{
   if(scheduled)update();
