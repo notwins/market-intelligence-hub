@@ -206,7 +206,7 @@ function baseStrategyTerms(spec,p){
  return {mode:strategyMode(spec),strike:p.accStrike,ko:p['accKO'+n],gm:p['accGM'+n],
   tenor:p.accTerm,minimum:p.minTicket,rollStrike:p.accRollStrike,ceiling,
   useCeiling:p.accUseRollCap?'on':'off',retracePct:p.accRetracePct,overlayAbove:p.decOverlayAbove,
-  overlayMinimum:p.decOverlayMin,overlayPreset:p.decOverlayPreset};
+  overlayMinimum:p.decOverlayMin,overlayPreset:p.decOverlayPreset,...spec.accTerms};
 }
 function strategyTerms(spec,p){
  if(spec.type==='pair')return pairedTerms(spec,p);

@@ -241,19 +241,21 @@
     }) : [];
     const jumpVolatility = get('jump-volatility').valueAsNumber/100;
     if (jumpDays.length && !(jumpVolatility > 0)) throw new Error('Set a positive one-day shock volatility for the selected days.');
-    const {strike} = strategyTerms(directory.get('accPlain110'), p);
-    const barriers = ['accPlain110','accPlain120'].map(id => p.spot*strategyTerms(directory.get(id), p).ko/100);
-    return {
+    const plainAccumulators = ['accPlain110','accPlain115','accPlain120'].map(id => strategyTerms(directory.get(id), p));
+    const referenceStrikes = [...new Set(plainAccumulators.map(terms => p.spot*terms.strike/100))].sort((a,b) => a-b);
+    const barriers = plainAccumulators.map(terms => p.spot*terms.ko/100);
+    const input = {
       parameters:p, configured:[...directory.values()], selectedIds, benchmarkId:benchmark.value, generate,
       sensitivity:generate && get('sensitivity').checked,
       settings:{
-        spot:p.tradeClose ?? p.spot, steps, strike:p.spot*strike/100, barriers,
+        spot:p.tradeClose ?? p.spot, steps, strike:p.spot*plainAccumulators[0].strike/100, barriers,
         paths:get('paths').valueAsNumber, seed:get('seed').valueAsNumber,
         drift:get('drift').valueAsNumber/100, volatility:get('volatility').valueAsNumber/100,
         jumpVolatility:jumpDays.length ? jumpVolatility : 0, jumpDays
       },
       scenarios:mode.value === 'generated' ? [] : pathKeys.map(id => ({id, label:pathShapes[id].label, prices:chartPaths[id]}))
     };
+    return {input, referenceStrikes};
   }
 
   function running(on) {
@@ -443,7 +445,7 @@
     ]), 'Named dashboard scenarios with ending prices');
   }
 
-  function plot(canvas, example, settings) {
+  function plot(canvas, example, levels) {
     const dimensions = canvas.getBoundingClientRect();
     const width = Math.max(250, dimensions.width);
     const height = Math.max(150, dimensions.height);
@@ -453,7 +455,6 @@
     const c = canvas.getContext('2d');
     c.scale(scale, scale);
     const left = 59, right = 15, top = 14, bottom = 27;
-    const levels = [settings.strike, ...settings.barriers];
     const low = Math.min(...levels, ...example.prices);
     const high = Math.max(...levels, ...example.prices);
     const margin = Math.max(1, (high-low)*0.08);
@@ -481,7 +482,7 @@
     c.fillText(finalDay, width-right-c.measureText(finalDay).width, height-8);
   }
 
-  function renderExamples(data) {
+  function renderExamples(data, referenceStrikes) {
     if (!data.examples.length) return;
     const host = get('examples');
     host.append(el('h3', 'Inspect a generated daily path'));
@@ -515,20 +516,24 @@
           ['Peak · day '+drawdownPeakDay+' · '+detailMoney(peak),
             'Trough · day '+drawdownTroughDay+' · '+detailMoney(trough),
             '(1 − '+detailMoney(trough)+' ÷ '+detailMoney(peak)+') × 100 = '+detailNumber.format(features.maxDrawdown*100)+'%'],
-          'The calculation checks every daily close on this example path.'), ' · ',
-        calculation(count(features.belowStrikeDays), 'Trading closes below strike', 'Count of daily closes strictly below the reference strike',
-          ['Trading days 1–'+endDay, 'Reference strike '+detailMoney(data.settings.strike), count(features.belowStrikeDays)+' qualifying closes']),
-        ' closes below ', calculation(displayPrice(data.settings.strike), 'Reference strike', 'Entry reference × configured 110%-KO accumulator strike percentage',
-          ['Reference strike '+detailMoney(data.settings.strike)]));
+          'The calculation checks every daily close on this example path.'));
+      for (const strike of referenceStrikes) {
+        const belowStrikeDays = example.prices.slice(1).filter(price => price < strike).length;
+        caption.append(' · ', calculation(count(belowStrikeDays), 'Trading closes below strike',
+          'Count of daily closes strictly below the reference strike',
+          ['Trading days 1–'+endDay, 'Reference strike '+detailMoney(strike), count(belowStrikeDays)+' qualifying closes']),
+          ' closes below ', calculation(displayPrice(strike), 'Reference strike', 'Entry reference × configured plain accumulator strike percentage',
+          ['Reference strike '+detailMoney(strike)]));
+      }
       for (const {barrier, firstTouchDay} of features.barriers) {
         const didTouch = firstTouchDay !== null;
         caption.append(' · ', calculation(displayPrice(barrier)+' touch '+(didTouch ? 'day '+firstTouchDay : '—'), 'First reference knock-out touch',
           'Earliest trading day with closing price at or above the reference barrier',
           ['Barrier '+detailMoney(barrier), didTouch ? 'Day '+firstTouchDay+' closed at '+detailMoney(example.prices[firstTouchDay]) : 'No qualifying close on this path.']));
       }
-      caption.append('. Dashed lines show the reference strike and KOs for the two plain presets.');
+      caption.append('. Dashed lines show the entry strikes and knock-out levels of the plain accumulator presets.');
       chart.setAttribute('aria-label', 'NVDA daily closes in simulated path '+example.id+'. '+caption.textContent);
-      plot(chart, example, data.settings);
+      plot(chart, example, [...referenceStrikes, ...data.settings.barriers]);
     }
     select.addEventListener('change', draw);
     if (typeof ResizeObserver !== 'undefined') {
@@ -548,7 +553,7 @@
       renderVerdict(result.generated, context);
       renderRegimes(result.generated, context);
       renderOverall(result.generated, context);
-      renderExamples(result.generated);
+      renderExamples(result.generated, context.referenceStrikes);
     }
     renderSensitivity(result.assumptions, context);
     renderScenarios(result.scenarios, context);
@@ -564,13 +569,13 @@
     try {
       if (scheduled) update();
       refresh();
-      const input = settingsForRun();
+      const {input, referenceStrikes} = settingsForRun();
       const identities = new Map(input.configured.map(spec => [spec.id, strategyIdentity(spec, input.parameters)]));
       const identity = id => identities.get(id) ?? {name:id};
       const candidates = new Set(input.configured.filter(accumulator).map(spec => spec.id));
       const lossLimit = get('loss-budget').valueAsNumber;
       const context = {
-        ids:input.selectedIds, benchmarkId:input.benchmarkId,
+        ids:input.selectedIds, benchmarkId:input.benchmarkId, referenceStrikes,
         capital:input.parameters.capital, type:id => directory.get(id)?.type,
         name:id => identity(id).name, code:id => identity(id).code,
         label:id => strategyLabel(identity(id)),
@@ -578,7 +583,7 @@
         budget:Number.isFinite(lossLimit) ? lossLimit*input.parameters.capital/100 : null,
         budgetPercent:lossLimit
       };
-      const job = new Worker('nvda-monte-carlo-worker.js?v=20261208-entry-math');
+      const job = new Worker('nvda-monte-carlo-worker.js?v=20261208-accu115');
       worker = job;
       submittedSignature = signatureOfSettings();
       progress.max = 1;

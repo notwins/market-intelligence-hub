@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="NVDA Options strategy dashboard. Compare 40 strategies across eight daily paths, test rollover rules and reprice listed options.">
+<meta name="description" content="NVDA Options strategy dashboard. Compare 43 strategies across eight daily paths, test rollover rules and reprice listed options.">
 <title>NVDA OPTIONS | Dashboard 3 · Market Intel</title>
 <style>:root {
   color-scheme: light;
@@ -954,11 +954,11 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 })();
 </script>
 <script src="nvda-paired-strategies.js?v=20261208-trade-lookup"></script>
-<script src="nvda-strategy-model.js?v=20261208-trade-lookup"></script>
+<script src="nvda-strategy-model.js?v=20261208-accu115"></script>
 <script src="nvda-figure-math.js?v=20261208-entry-math"></script>
 <script src="nvda-parameter-help.js?v=20261207-accu-list"></script>
-<script src="nvda-strategy-parameters.js?v=20261208-trade-lookup"></script>
-<script src="nvda-strategy-summary.js?v=20261208-trade-lookup"></script>
+<script src="nvda-strategy-parameters.js?v=20261208-accu115"></script>
+<script src="nvda-strategy-summary.js?v=20261208-accu115"></script>
 <script src="nvda-strategy-quotes.js?v=20261208-entry-math"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
 <script src="nvda-strategy-sn.js?v=20261208-entry-math"></script>
@@ -968,6 +968,7 @@ const $=id=>document.getElementById(id);
 const amount=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
 const precise=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
 const usd=n=>(n<=-.5?'−':'')+'US$'+amount.format(Math.abs(n));
+const structurePrice=n=>figureMathMoney(n,Number.isInteger(n)?0:2);
 const sign=(n,places=0)=>Number(n.toFixed(places))===0?'':n<0?'−':'+';
 const pnl=n=>sign(n)+'$'+amount.format(Math.abs(n));
 const pct=n=>sign(n,2)+precise.format(Math.abs(n))+'%';
@@ -1569,8 +1570,8 @@ function describeRunning(spec,s){
   if(s.pairTenorMismatch)return ['Pair skipped','ACCU and DECU preset tenors differ'];
   if(s.pairShortfall!==null)return ['Pair skipped','Starting resources short by '+usd(s.pairShortfall)];
   const commitments=[
-   s.active?'ACCU '+amount.format(s.committedShares)+' shares at '+usd(s.active.k):'',
-   s.overlay?'DECU '+amount.format(s.decCommittedShares)+' shares at '+usd(s.overlay.k):''
+   s.active?'ACCU '+amount.format(s.committedShares)+' shares at '+structurePrice(s.active.k):'',
+   s.overlay?'DECU '+amount.format(s.decCommittedShares)+' shares at '+structurePrice(s.overlay.k):''
   ].filter(Boolean);
   const blocked=[s.structureBlock,s.overlayBlock].find(Boolean);
   return [commitments.length?commitments.join(' · '):'Waiting for an eligible entry',
@@ -1584,7 +1585,7 @@ function describeRunning(spec,s){
  if(s.active){
   const t=s.active, action=t.acc?'Buy':'Sell';
   const title=(s.rolls?'Roll '+s.rolls+' · ':'')+action+' '+amount.format(t.q)+' shares per fix';
-  return [title,'Strike '+usd(t.k)+' · KO '+usd(t.bar)+' · '+guaranteed(t.gm)+' · Traded '+usd(t.notional)+' · '+
+  return [title,'Strike '+structurePrice(t.k)+' · KO '+structurePrice(t.bar)+' · '+guaranteed(t.gm)+' · Traded '+usd(t.notional)+' · '+
    amount.format(s.committedShares)+' shares left'+(s.rolls?' · '+precise.format(t.markIV)+'% mark IV':'')];
  }
  if(s.decWait)return ['Holding shares after KO','Reopen on a daily close above '+usd(terms.reopenAbove??state.p.spot)];
@@ -1610,7 +1611,7 @@ function describeRunning(spec,s){
 }
 function describeOverlay(spec,s){
  const t=s.overlay;
- if(t)return 'Selling '+amount.format(t.q)+' shares per fix at '+usd(t.k)+' · KO '+usd(t.bar)+' · Traded '+usd(t.notional);
+ if(t)return 'Selling '+amount.format(t.q)+' shares per fix at '+structurePrice(t.k)+' · KO '+structurePrice(t.bar)+' · Traded '+usd(t.notional);
  if(s.overlayBlock)return 'Ticket '+usd(s.overlayBlock.notional)+' vs '+usd(s.overlayBlock.minimum)+' minimum';
  const terms=strategyTerms(spec,state.p);
  return 'Needs holdings of '+usd(terms.overlayMinimum)+' and spot above '+usd(terms.overlayAbove);
@@ -2623,6 +2624,6 @@ $('download-pdf').addEventListener('click',()=>{
 mountParameterEditor();
 mountStrategySummary();</script>
 <script src="nvda-full-strategy-report.js?v=20261208-trade-lookup" defer></script>
-<script src="nvda-monte-carlo-ui.js?v=20261208-trade-lookup" defer></script>
+<script src="nvda-monte-carlo-ui.js?v=20261208-accu115" defer></script>
 </body>
 </html>

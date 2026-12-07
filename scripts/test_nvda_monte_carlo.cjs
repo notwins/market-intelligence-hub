@@ -124,4 +124,22 @@ assert.deepEqual(center.summary.map(row => row.id), ['accPlain110', 'accPlain120
 assert.equal(summary(center, 'accPlain110').medianPnl, summary(sensitivity.generated, 'accPlain110').medianPnl);
 assert.equal(summary(center, 'accPlain120').outperformanceRate, summary(sensitivity.generated, 'accPlain120').outperformanceRate);
 
+const newAccumulators = ['accPlain115', 'accComplex115', 'accRetrace115'];
+const knockout115 = flat(252);
+knockout115[1] = 172.5;
+const with115 = workerRun({
+  selectedIds: [...newAccumulators, benchmarkId],
+  settings: { ...settings, barriers: [165, 172.5, 180] },
+  scenarios: [{ id: 'ko115', label: 'First-day 115% touch', prices: knockout115 }]
+});
+assert.deepEqual(with115.generated.settings.barriers, [165, 172.5, 180]);
+assert.equal(with115.scenarios[0].outcomes.accPlain115.terminalShares, 196);
+assert.equal(with115.scenarios[0].outcomes.accPlain115.pnl, 4410);
+for (const id of newAccumulators) {
+  const outcome = with115.scenarios[0].outcomes[id];
+  assert.equal(outcome.knockoutDay, 1);
+  assert.equal(outcome.pnl, run(strategy(id), knockout115, parameters).snapshot.pnl);
+  assert.equal(summary(with115.generated, id).pathCount, settings.paths);
+}
+
 console.log('NVDA Monte Carlo worker and dashboard payoff regression checks passed.');

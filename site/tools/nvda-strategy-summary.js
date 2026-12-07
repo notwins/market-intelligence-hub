@@ -228,10 +228,9 @@ function summaryCards(rows,p){
  }
  const all=()=>true;
  const plain=row=>row.terms.mode==='plain';
- const strikes=group=>summaryList(group,row=>summaryStrike(row.terms.strike,p));
  const optionStrikes=group=>summaryList(group,row=>summaryOptionStrike(row,p));
  const tenors=group=>summaryList(group,row=>summaryTenor(row.terms.tenor));
- const koTerms=group=>summaryUnique(group.map(({terms:t})=>summaryKO(t.ko,p)+' KO · '+summaryGuarantee(t,t.gm+'/'+t.tenor+'M')+' guaranteed'));
+ const accumulatorCardTerms=group=>summaryUnique(group.map(row=>summaryStructureTerms(row.terms,p,'guaranteed','Purchase strike')));
  add('cash','Cash benchmarks',all,group=>[
   summaryFact('Rates',summaryList(group,row=>summaryRate(row.terms.rate??p.cashRate,'Use the annual cash rate and apply the interest rule for that benchmark.'))+' p.a.'),
   summaryFact('Global cash carry',p.cashRate?summaryRate(p.cashRate,'Available cash compounds at the global annual rate.')+' p.a. compounded':'Off'),
@@ -269,17 +268,16 @@ function summaryCards(rows,p){
    'A rollover tenor is capped at the model horizon of '+MONTHS+' months.')+'.')
  ]);
  add('acc','Accumulators',row=>['plain','roll'].includes(row.terms.mode),group=>[
-  summaryFact('Entry strikes',strikes(group)+' of spot'),
-  ...koTerms(group).map(term=>summaryFact('',term)),
+  ...accumulatorCardTerms(group).map(term=>summaryFact('',term)),
   ...(group.some(plain)?[summaryFact('Plain','One ticket.')]:[]),
   ...summaryUnique(group.filter(row=>!plain(row)).map(row=>summaryAccumulatorRoll(row,p))).map(rule=>summaryFact('Rolling',rule))
  ]);
  add('acc','Accumulator · Decumulator overlay',row=>row.terms.mode==='overlay',group=>[
-  ...koTerms(group).map(term=>summaryFact('',term)),
+  ...accumulatorCardTerms(group).map(term=>summaryFact('',term)),
   ...summaryUnique(group.map(row=>summaryOverlay(row,rows))).map(rule=>summaryFact('Overlay trigger',rule))
  ]);
  add('acc','Accumulator · Retracement',row=>row.terms.mode==='retrace',group=>[
-  ...koTerms(group).map(term=>summaryFact('',term)),
+  ...accumulatorCardTerms(group).map(term=>summaryFact('',term)),
   ...summaryUnique(group.map(row=>summaryAccumulatorRoll(row,p))).map(rule=>summaryFact('Rollover',rule))
  ]);
  for(const row of rows.filter(item=>item.spec.type==='pair')){

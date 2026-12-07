@@ -16,7 +16,7 @@ const flat = (price,days=21) => Array(days+1).fill(price);
 const result = (id,prices,overrides={}) => run(find(id),prices,{...defaults(),cashRate:0,...overrides},true);
 const kos = report => report.events.filter(event=>event.x.startsWith('KO · '));
 assert.equal(pairedPresets.length,10);
-assert.equal(new Set(specs.map(spec=>spec.id)).size,40);
+assert.equal(new Set(specs.map(spec=>spec.id)).size,43);
 const closeTo = (actual,expected) => assert.ok(Math.abs(actual-expected)<1e-8,actual+' != '+expected);
 for(const spec of specs){
  const opened=result(spec.id,flat(150,0)).snapshot;
@@ -24,6 +24,37 @@ for(const spec of specs){
  closeTo(opened.mark,opened.rawMark+opened.entryAdjustment);
  closeTo(opened.nav,opened.free+opened.reserve+opened.equity+opened.mark);
 }
+const newPresets=[
+ ['accPlain115','plain','S41-Accu-115'],
+ ['accComplex115','overlay','S42-Accu-115-Ovl'],
+ ['accRetrace115','retrace','S43-Accu-115-Dip']
+];
+for(const [id,mode,code] of newPresets){
+ const spec=find(id),settings=defaults(),t=strategyTerms(spec,settings);
+ assert.deepEqual([t.mode,t.strike,t.ko,t.gm,t.tenor,t.rollStrike],[mode,85,115,1,12,85]);
+ assert.equal(strategyCode(spec,settings),code);
+ const opening=result(id,[150]).snapshot;
+ assert.deepEqual([opening.active.k,opening.active.bar,opening.active.q,opening.reserve,opening.free],
+  [127.5,172.5,196,299880,120]);
+ const knockout=result(id,[150,172.5]);
+ assert.equal(knockout.snapshot.firstKO,1);
+ assert.equal(knockout.snapshot.shares,196);
+ assert.match(kos(knockout)[0].x,/guaranteed 196,/);
+}
+assert.equal(result('accPlain115',[150,172.499]).snapshot.firstKO,null);
+const plain115=result('accPlain115',[150,172.5,155.25]).snapshot;
+assert.equal(plain115.active,null);
+assert.equal(plain115.rolls,0);
+const complex115=result('accComplex115',[150,172.5]).snapshot;
+assert.equal(complex115.active.start,1);
+closeTo(complex115.active.k,146.625);
+assert.equal(result('accComplex115',[150,...Array(126).fill(161)]).snapshot.overlay.start,126);
+assert.equal(result('accRetrace115',[150,172.5,156]).snapshot.active,null);
+const retrace115=result('accRetrace115',[150,172.5,155.25]).snapshot;
+assert.equal(retrace115.active.start,2);
+closeTo(retrace115.active.k,131.9625);
+assert.equal(result('accComplex115',[150,172.5],{rollEnabled:false}).snapshot.active,null);
+assert.equal(strategyTerms(find('accComplex115'),{...defaults(),strategyEdits:{accComplex115:{rollStrike:86}}}).rollStrike,86);
 const accumulatorLedger=result('accPlain120',flat(150,252));
 assert.ok(accumulatorLedger.snapshots[0].rawMark<0);
 closeTo(accumulatorLedger.snapshots[1].entryAdjustment,accumulatorLedger.snapshots[0].entryAdjustment*11/12);

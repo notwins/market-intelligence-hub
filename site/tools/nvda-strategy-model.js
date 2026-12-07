@@ -3,6 +3,7 @@ const D=21, MONTHS=12, Y=D*MONTHS, EPS=1e-9;
 const ROLLOVER_IV=40;
 const DECUMULATOR_MIN_HOLDINGS=160000;
 const MIN_STRUCTURE_NOTIONAL=160000;
+const accumulator115Terms={strike:85,ko:115,gm:1,tenor:12,rollStrike:85};
 const decumulatorTerms=[
  {id:'dec110',strike:110,ko:90,gm:3,term:12},
  {id:'dec105',strike:105,ko:90,gm:3,term:9},
@@ -22,8 +23,11 @@ const specs=[
  {id:'putComplex2',type:'put',n:90,rollPut:'editable',name:'Complex put 2 · Custom roll'},
  ...[120,110].map(n=>({id:'acc'+n,type:'acc',n,name:'Accumulator · '+n+'% KO'})),
  ...[120,110].map(n=>({id:'accPlain'+n,type:'acc',n,plain:true,name:'Plain accumulator · '+n+'% KO'})),
+ {id:'accPlain115',type:'acc',plain:true,accTerms:accumulator115Terms},
  ...[120,110].map(n=>({id:'accComplex'+n,type:'acc',n,decOverlay:true,name:'Accumulator Complex 1 · '+n+'% KO'})),
+ {id:'accComplex115',type:'acc',decOverlay:true,accTerms:accumulator115Terms},
  ...[120,110].map(n=>({id:'accRetrace'+n,type:'acc',n,retrace:true,name:'Accumulator Complex 2 · '+n+'% KO retracement'})),
+ {id:'accRetrace115',type:'acc',retrace:true,accTerms:accumulator115Terms},
  ...decumulatorTerms.map(terms=>({...terms,type:'dec',name:'Decumulator · '+terms.strike+'%/'+terms.ko+'% · '+terms.gm+'/'+terms.term})),
  ...pairedPresets
 ];
@@ -39,7 +43,8 @@ const strategyNumbers=new Map([
  ['accComplex120',24],['accComplex110',25],['accRetrace120',26],['accRetrace110',27],
  ['dec110',28],['dec105',29],['dec110short',30],
  ['pair-buy-first',31],['pair-sell-first',32],['pair-range',33],['pair-core',34],['pair-overlay',35],
- ['pair-retrace',36],['pair-earnings',37],['pair-offset',38],['pair-volatility',39],['pair-quarter',40]
+ ['pair-retrace',36],['pair-earnings',37],['pair-offset',38],['pair-volatility',39],['pair-quarter',40],
+ ['accPlain115',41],['accComplex115',42],['accRetrace115',43]
 ]);
 const pairCodeSuffixes=new Map([
  ['pair-buy-first',['Accu-ThenDecu','AD-Rally']],
@@ -129,7 +134,8 @@ function strategyName(spec,p){
   const rollover=p.rollEnabled&&t.mode!=='plain'
    ?'Roll after KO'+cap+(t.mode==='retrace'?' and '+t.retracePct+'% dip':'')
    :'No rollovers';
-  return 'Accu '+t.ko+'% KO | '+rollover+(t.mode==='overlay'?' | Add Decu above '+price(t.overlayAbove):'');
+  const entry=spec.accTerms?' · '+t.strike+'% strike · '+t.gm+'/'+t.tenor+'M GM':'';
+  return 'Accu '+t.ko+'% KO'+entry+' | '+rollover+(t.mode==='overlay'?' | Add Decu above '+price(t.overlayAbove):'');
  }
  if(!['call','put'].includes(spec.type))return spec.name;
  const strike=t.optionQuote?price(t.optionQuote.strike):t.strike+'%';
@@ -392,6 +398,7 @@ function run(spec,path,p,includeMonthly=false,compact=false){
    overlay:(spec.decOverlay||paired)&&decTicket?{...decTicket}:null,options:oc.slice()});
  }
  const amt=compact?()=>'' :x=>'$'+x.toLocaleString('en-US',{maximumFractionDigits:0});
+ const quote=compact?()=>'' :optionQuoteMoney;
  const units=compact?()=>'' :x=>x.toLocaleString('en-US',{maximumFractionDigits:3});
  function buy(q,k){shares+=q;basis+=q*k;purchased+=q;}
  function sell(q,k){
@@ -424,7 +431,7 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   if(paired)pairState.accOpened++;
   else if(again)rolls++;
   const openingSpot=amt(ref)+(again&&accRollCeiling!==null&&Math.round(path[d])===accRollCeiling?' (unrounded close below '+amt(accRollCeiling)+')':'');
-  say(d,(again?'Roll':'Open')+' '+amt(budget)+' budget at '+openingSpot+'. Buy '+units(q)+' shares/month at '+amt(k)+'; KO '+amt(ticket.bar)+'. Guaranteed months: '+gm+'. Funded '+amt(locked)+(again?' · '+rollIV+'% mark IV':'')+'.','acc');
+  say(d,(again?'Roll':'Open')+' '+amt(budget)+' budget at '+openingSpot+'. Buy '+units(q)+' shares/month at '+quote(k)+'; KO '+quote(ticket.bar)+'. Guaranteed months: '+gm+'. Funded '+amt(locked)+(again?' · '+rollIV+'% mark IV':'')+'.','acc');
   return true;
  }
  function startDec(d,maxShares=shares){
@@ -437,7 +444,7 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   if(paired)pairState.peak=path[d];
   decTicket={acc:false,q,term,gm:Math.min(gm,term),k,bar:s*ko/100,start:d,entrySpot:s,excludeKOday:paired,paid:0,settlement:Number(p.settlement),notional,markIV:again?rollIV:p.markIV};
   const context=compact?'':spec.decOverlay?'Open decumulator overlay. Holdings '+amt(shares*s)+'. ':again?'Reopen decumulator. ':'';
-  say(d,context+'Cover '+units(q*term)+' shares for '+term+' months, '+units(q)+' shares/month at '+amt(k)+'; KO '+amt(decTicket.bar)+'. Guaranteed months: '+gm+'. Trade amount '+amt(notional)+(again?' · '+rollIV+'% mark IV':'')+'.','dec');
+  say(d,context+'Cover '+units(q*term)+' shares for '+term+' months, '+units(q)+' shares/month at '+quote(k)+'; KO '+quote(decTicket.bar)+'. Guaranteed months: '+gm+'. Trade amount '+amt(notional)+(again?' · '+rollIV+'% mark IV':'')+'.','dec');
   return true;
  }
  function settleDec(d){
@@ -451,10 +458,10 @@ function run(spec,path,p,includeMonthly=false,compact=false){
   if(hit){
    if((kind==='dec'||paired)&&firstKO===null)firstKO=d;
    decWait=kind==='dec'&&terms.reopen==='on'&&d<Y&&shares>=t.term;
-   say(d,'KO · Sell '+units(q)+' shares at '+amt(t.k)+' and receive '+amt(q*t.k)+'. Daily accrued '+units(accruedShares(t,age))+
+   say(d,'KO · Sell '+units(q)+' shares at '+quote(t.k)+' and receive '+amt(q*t.k)+'. Daily accrued '+units(accruedShares(t,age))+
     ', guaranteed '+units(t.gm*t.q)+', already delivered '+units(total-q)+'.'+
     (decWait?' Reopen on a later daily close above '+amt(decReopen)+'.':''),'dec');
-  }else say(d,settlementLabel(t,age)+' · Sell '+units(q)+' shares at '+amt(t.k)+' and receive '+amt(q*t.k)+'. Cumulative on this ticket '+units(total)+'.','dec');
+  }else say(d,settlementLabel(t,age)+' · Sell '+units(q)+' shares at '+quote(t.k)+' and receive '+amt(q*t.k)+'. Cumulative on this ticket '+units(total)+'.','dec');
   return closed;
  }
  function settleAcc(d){
@@ -472,7 +479,7 @@ function run(spec,path,p,includeMonthly=false,compact=false){
    const detail=hit?' Daily accrued '+units(accruedShares(t,age))+', guaranteed '+units(t.gm*t.q)+
     ', already delivered '+units(total-q)+'.':'';
    const action=hit?'KO · Buy ':settlementLabel(t,age)+' · Receive ';
-   if(q||hit)say(d,action+units(q)+' shares at '+amt(t.k)+'. Cumulative on this ticket '+units(total)+'.'+detail,'acc');
+   if(q||hit)say(d,action+units(q)+' shares at '+quote(t.k)+'. Cumulative on this ticket '+units(total)+'.'+detail,'acc');
    if(closed){
      const refund=Math.max(0,reserve);free+=refund;reserve=0;
      if(hit&&!paired&&!spec.plain&&p.rollEnabled&&d<Y&&free>EPS){
