@@ -447,6 +447,7 @@
       running(true);
       status.textContent = 'Starting simulation…';
       job.onerror = () => {
+        if (job !== worker) return;
         stop();
         status.textContent = 'The simulator could not start. Reload the dashboard and try again.';
       };
