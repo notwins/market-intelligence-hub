@@ -80,8 +80,12 @@ const usesAccumulatorCeiling=(spec,terms)=>spec.retrace||terms.useCeiling==='on'
 const parameterImpacts = {
  spot:{
   columns:['strike','ko','reopenAbove'],
-  note:'Changes the entry strike and KO in US dollars. The percentages stay fixed. A blank decumulator reopen price uses entry spot when reopening is On.',
-  applies:(key,spec,t)=>key!=='reopenAbove'||t.reopen==='on'&&t.reopenAbove===null
+  note:'Sets the dollar value of percentage-based strikes and KO barriers. A selected option contract has a fixed entry strike. A blank decumulator reopen price uses entry spot when reopening is On.',
+  applies:(key,spec,t)=>{
+   if(key==='strike')return !t.optionQuote;
+   if(key==='reopenAbove')return t.reopen==='on'&&t.reopenAbove===null;
+   return true;
+  }
  },
  capital:{
   columns:['allocation','sleevePct','sleeves'],
@@ -340,7 +344,8 @@ function mountParameterEditor(){
    if(['ceiling','minimum','overlayMinimum'].includes(key))value='Inherited · US$'+precise.format(t[key]);
   }
   if(key==='overlayPreset')value=strategyName(builtInSpecs.find(item=>item.id===t.overlayPreset),p);
-  if(key==='strike'||key==='ko')value+=' · US$'+precise.format(p.spot*t[key]/100)+' at entry';
+  if(key==='strike'&&t.optionQuote)value+=' rollover strike · Entry strike fixed at '+optionQuoteMoney(t.optionQuote.strike);
+  else if(key==='strike'||key==='ko')value+=' · US$'+precise.format(p.spot*t[key]/100)+' at entry';
   if(key==='allocation')value+=' · US$'+precise.format(p.capital*t.allocation/100)+' entry budget';
   if(key==='sleevePct'){
    const budget=t.sleevePct===null?p.capital/MONTHS:p.capital*t.sleevePct/100;
@@ -597,7 +602,11 @@ function mountParameterEditor(){
      selected.className='parameter-fixed-term';
      selected.textContent=key==='strike'?optionQuoteMoney(terms.optionQuote.strike):
       key==='sleeves'?'One at '+terms.optionQuote.months+'M':terms.optionQuote.months+'M';
-     cell.append(selected);
+     const help=helpButton(key,field.label,'?',()=>{
+      const budget=key==='sleeves'?' · US$'+precise.format(draftTerms().capital)+' per expiry':'';
+      return {name,type:spec.type,setting:'Selected contract · '+selected.textContent+budget};
+     },name);
+     cell.append(withHelp(selected,help));
      continue;
     }
     const inherits=['ceiling','minimum','overlayMinimum'].includes(key);
