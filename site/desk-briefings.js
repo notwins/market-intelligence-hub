@@ -9,6 +9,62 @@
   const time = new Intl.DateTimeFormat('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Singapore'});
   const dateText = day => date.format(new Date(day + 'T12:00:00+08:00'));
   const cutoffText = e => dateText(e.date) + ' · ' + time.format(new Date(e.cutoff)) + ' SGT';
+  const prefixes = {bonds: 'bond-credit-full', earnings: 'us-earnings-full', economy: 'central-banks-policy-full'};
+  const nonempty = value => typeof value === 'string' && value.trim().length > 0;
+
+  function validDashboard(dashboard, safeHref) {
+    if (dashboard === undefined) return true;
+    if (!dashboard || typeof dashboard !== 'object' || Array.isArray(dashboard)) return false;
+    const {metrics = [], charts = [], no_visuals_reason: reason} = dashboard;
+    const sourced = item => item && nonempty(item.as_of) && nonempty(item.source_url)
+      && item.source_url.startsWith('https://') && safeHref(item.source_url);
+    return (reason === undefined || nonempty(reason))
+      && Array.isArray(metrics) && metrics.every(item => sourced(item) && nonempty(item.label)
+        && (nonempty(item.value) || Number.isFinite(item.value)))
+      && Array.isArray(charts) && charts.every(chart => sourced(chart) && nonempty(chart.title)
+        && nonempty(chart.units) && nonempty(chart.note) && Array.isArray(chart.points) && chart.points.length
+        && chart.points.every(point => point && nonempty(point.label) && Number.isFinite(point.value)));
+  }
+
+  function selectPublishedDashboard(feed, key, day) {
+    if (!prefixes[key] || !feed) return null;
+    const id = prefixes[key] + '-' + day;
+    const revisionPrefix = id + '-r';
+    let selected = null, highestRevision = 0;
+    for (const report of feed.records) {
+      if (report.cutoff_sgt.slice(0, 10) !== day) continue;
+      let revision = 0;
+      if (report.id === id) revision = 1;
+      else if (report.id.startsWith(revisionPrefix)) {
+        const suffix = report.id.slice(revisionPrefix.length);
+        if (/^[1-9][0-9]*$/.test(suffix)) revision = Number(suffix);
+      }
+      if (revision > highestRevision) {
+        selected = report;
+        highestRevision = revision;
+      }
+    }
+    return selected;
+  }
+
+  function barScale(points) {
+    const maxMagnitude = points.reduce((max, point) => Math.max(max, Math.abs(point.value)), 0) || 1;
+    const values = points.map(point => point.value / maxMagnitude);
+    const min = values.reduce((current, value) => Math.min(current, value), 0);
+    const max = values.reduce((current, value) => Math.max(current, value), 0);
+    const range = max - min || 1;
+    const zero = (0 - min) / range * 100;
+    return values.map(value => {
+      const position = (value - min) / range * 100;
+      return {zero, left: Math.min(zero, position), width: Math.abs(position - zero)};
+    });
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {validDashboard, selectPublishedDashboard, barScale};
+    return;
+  }
+
   const node = (tag, text, cls) => {
     const el = document.createElement(tag);
     if (text !== undefined) el.textContent = text;
@@ -23,11 +79,104 @@
   const body = document.getElementById('dashboard-report-body');
   const reportThemes = {news: 'markets', bonds: 'credit', earnings: 'markets', economy: 'global'};
   const preview = import('./research-quick-preview.js?v=3').then(({quickPreview}) => quickPreview(dialog, {
-    body, label: 'Daily report', jumpLabel: 'Go to report',
+    body, label: 'Daily report', jumpLabel: 'Jump to briefing',
     sectionIcons: {'What happened': 'news', 'Key things to note': 'report', 'What to watch': 'watch', Coverage: 'folio', Sources: 'source'},
     motionTargets: 'h3'
   })).catch(() => undefined);
   let editions = [], requestActive = false, lastAttempt = 0, previousBytes = '', opener;
+  let fullResearch = null, activeDashboard = null, fullResearchRequest = false;
+  const dashboardTime = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Singapore'
+  });
+
+  function panel(title, className = '') {
+    const section = node('section', undefined, ('briefing-panel ' + className).trim());
+    section.append(node('h3', title));
+    return section;
+  }
+
+  function sourceLink(url, label) {
+    const link = node('a', 'Source');
+    link.href = url;
+    link.setAttribute('aria-label', 'Source for ' + label);
+    return link;
+  }
+
+  function updateOpenDashboard() {
+    if (!activeDashboard || !dialog.open) return;
+    const {key, day, slot} = activeDashboard;
+    const report = selectPublishedDashboard(fullResearch, key, day);
+    if (!report) {
+      const text = fullResearchRequest ? 'Checking for the full dashboard for this date…'
+        : 'Full dashboard unavailable for this edition date.';
+      slot.replaceChildren(node('p', text));
+      return;
+    }
+    const link = node('a', 'Open full dashboard', 'briefing-full-link');
+    link.href = window.ResearchFeed.destination(report, report.full_report_url, window.ContentDelivery.CONTENT);
+    const cutoff = node('time', dateText(day) + ' · ' + dashboardTime.format(new Date(report.cutoff_sgt)) + ' SGT');
+    cutoff.dateTime = report.cutoff_sgt;
+    const metadata = node('p', 'Full dashboard cutoff ');
+    metadata.append(cutoff);
+    slot.replaceChildren(link, metadata);
+  }
+
+  async function refreshFullDashboards() {
+    if (fullResearchRequest) return;
+    fullResearchRequest = true;
+    try {
+      const url = new URL('data/research-feed.json', window.ContentDelivery.CONTENT);
+      const response = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(10000)});
+      if (!response.ok) throw Error('Full dashboard feed unavailable');
+      fullResearch = window.ResearchFeed.retain(fullResearch, await response.json());
+    } catch {
+      // Keep the last verified index. The Desk edition can be read independently.
+    } finally {
+      fullResearchRequest = false;
+      updateOpenDashboard();
+    }
+  }
+
+  function metricPanel(metrics) {
+    const section = panel('Key figures');
+    const tiles = node('dl', undefined, 'briefing-metric-grid');
+    for (const metric of metrics) {
+      const tile = node('div', undefined, 'briefing-metric');
+      const value = node('dd', String(metric.value), 'briefing-metric-value');
+      const meta = node('dd', 'As of ' + metric.as_of + ' · ', 'briefing-exhibit-meta');
+      meta.append(sourceLink(metric.source_url, metric.label));
+      tile.append(node('dt', metric.label), value, meta);
+      tiles.append(tile);
+    }
+    section.append(tiles);
+    return section;
+  }
+
+  function chartPanel(chart) {
+    const figure = panel(chart.title, 'briefing-chart');
+    const meta = node('p', chart.units + ' · As of ' + chart.as_of + ' · ', 'briefing-exhibit-meta');
+    meta.append(sourceLink(chart.source_url, chart.title));
+    const bars = node('ul', undefined, 'briefing-chart-points');
+    const geometry = barScale(chart.points);
+    for (const [index, point] of chart.points.entries()) {
+      const row = node('li');
+      const label = node('span', point.label, 'briefing-chart-label');
+      const value = node('strong', String(point.value), 'briefing-chart-value');
+      const track = node('span', undefined, 'briefing-chart-track');
+      track.setAttribute('aria-hidden', 'true');
+      const bar = node('span', undefined, 'briefing-chart-bar');
+      const zero = node('span', undefined, 'briefing-chart-zero');
+      bar.dataset.direction = point.value < 0 ? 'negative' : 'positive';
+      bar.style.left = geometry[index].left + '%';
+      bar.style.width = geometry[index].width + '%';
+      zero.style.left = geometry[index].zero + '%';
+      track.append(bar, zero);
+      row.append(label, value, track);
+      bars.append(row);
+    }
+    figure.append(meta, bars, node('p', chart.note, 'briefing-chart-note'));
+    return figure;
+  }
 
   function openReport(edition, key, title, mark, trigger) {
     const report = edition.reports[key];
@@ -36,15 +185,45 @@
     const byline = cutoffText(edition);
     document.getElementById('dashboard-report-date').textContent = byline;
     document.getElementById('dashboard-report-title').textContent = title;
-    body.replaceChildren(node('p', report.summary, 'briefing-standfirst'));
+    body.dataset.topic = key;
+    const lead = panel('Overview', 'briefing-panel-lead');
+    lead.append(node('p', report.summary, 'briefing-standfirst'));
+    activeDashboard = null;
+    if (prefixes[key]) {
+      const slot = node('div', undefined, 'briefing-full-slot');
+      slot.setAttribute('aria-live', 'polite');
+      lead.append(slot);
+      activeDashboard = {key, day: edition.date, slot};
+    }
+    body.replaceChildren(lead);
+    const metrics = report.dashboard?.metrics || [];
+    const charts = report.dashboard?.charts || [];
+    if (metrics.length) body.append(metricPanel(metrics));
+    if (charts.length) {
+      const chartGrid = node('div', undefined, 'briefing-chart-grid');
+      for (const chart of charts) chartGrid.append(chartPanel(chart));
+      body.append(chartGrid);
+    }
+    if (report.dashboard?.no_visuals_reason) {
+      const notes = panel('Visual coverage');
+      notes.append(node('p', report.dashboard.no_visuals_reason));
+      body.append(notes);
+    }
+    const sections = node('div', undefined, 'briefing-analysis-grid');
     for (const [field, label] of [['happened','What happened'],['key_points','Key things to note'],['watch','What to watch']]) {
       if (!report[field].length) continue;
+      const section = panel(label);
       const ul = node('ul');
       report[field].forEach(point => ul.append(node('li', point)));
-      body.append(node('h3', label), ul);
+      section.append(ul);
+      sections.append(section);
     }
-    body.append(node('h3','Coverage'), node('p',report.coverage));
+    const coverage = panel('Coverage');
+    coverage.append(node('p', report.coverage));
+    sections.append(coverage);
+    body.append(sections);
     if (report.sources.length) {
+      const section = panel('Sources');
       const sources = node('ul', undefined, 'briefing-source-list');
       for (const source of report.sources) {
         const li = node('li'), a = node('a',source.title);
@@ -52,9 +231,11 @@
         li.append(a);
         sources.append(li);
       }
-      body.append(node('h3','Sources'), sources);
+      section.append(sources);
+      body.append(section);
     }
     dialog.showModal();
+    updateOpenDashboard();
     preview.then(reader => {
       if (dialog.open && opener === trigger) reader?.cover({
         title, theme: reportThemes[key], mark, byline,
@@ -66,7 +247,11 @@
     body.parentElement.scrollTop = 0;
   }
   dialog.querySelector('[data-close-dashboard]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { if (!dialog.open && opener?.isConnected) opener.focus({preventScroll: true}); });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    activeDashboard = null;
+    if (opener?.isConnected) opener.focus({preventScroll: true});
+  });
   function draw() {
     const edition = editions.find(e => e.date === picker.value) || editions[0];
     if (!edition) return;
@@ -111,13 +296,15 @@
         return r && text(r.summary) && text(r.coverage)
           && ['happened','key_points','watch'].every(f => Array.isArray(r[f]) && r[f].every(text))
           && Array.isArray(r.sources) && r.sources.every(s => s && text(s.title) && typeof s.url === 'string'
-              && s.url.startsWith('https://') && window.Desk.safeHref(s.url));
+              && s.url.startsWith('https://') && window.Desk.safeHref(s.url))
+          && validDashboard(r.dashboard, window.Desk.safeHref);
       });
   }
   async function refresh() {
     if (requestActive) return;
     requestActive = true;
     lastAttempt = Date.now();
+    refreshFullDashboards();
     try {
       const url = new URL('data/daily-desk.json', window.ContentDelivery.CONTENT);
       const response = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(15000)});
