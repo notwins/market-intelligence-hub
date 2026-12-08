@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "3e9979070763884050f8a12138001cd5eed0ce16",
-  "built_at": "2026-12-07T07:27:14.419851+00:00",
+  "source_commit": "3077793fc20e2ad73b07611a3e94219da14c7f2a",
+  "built_at": "2026-12-08T08:05:30.129130+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -8644,17 +8644,16 @@
         }
       ],
       "news_ids": [
-        "502498a910e584affdca",
+        "5ffa26ba08d3a4125671",
+        "994d8a0b6f6c52876d84",
+        "7ae7e08aae60ba5fa6fa",
+        "5266cb5bdb44df31d6a7",
+        "866c162d7dca8c7d650f",
         "0f254d05cb486081bdc7",
-        "c2ed00431c3a16b4d367",
         "1b306ef31e624afdd1fe",
         "ec327f62a3f14d60a050",
         "b0f409ea0e5847bb72de",
-        "94aaad898f200bb8db88",
-        "4c25e9a5ade50d1f3d07",
-        "5210c15f5f3046678f40",
-        "74b0aa047261a72708b6",
-        "5db44cdedbd9ae06bc39"
+        "9026e09afbbefae914b7"
       ],
       "research_href": "search.html?q=NVDA"
     },
@@ -27916,9 +27915,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "013da58470a717c9897b"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=TSLA"
     },
     {
@@ -30924,7 +30921,7 @@
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-06T14:56:05+08:00",
+      "checked_at": "2026-12-07T15:30:05+08:00",
       "last_attempt": null,
       "history": [
         {
@@ -31061,7 +31058,7 @@
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-06T14:56:05+08:00",
+      "checked_at": "2026-12-07T15:30:05+08:00",
       "last_attempt": null,
       "history": [
         {
@@ -31198,7 +31195,7 @@
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-06T14:56:05+08:00",
+      "checked_at": "2026-12-07T15:30:05+08:00",
       "last_attempt": null,
       "history": [
         {
@@ -31335,7 +31332,7 @@
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-06T14:56:05+08:00",
+      "checked_at": "2026-12-07T15:30:05+08:00",
       "last_attempt": null,
       "history": [
         {
@@ -31731,10 +31728,58 @@
   ],
   "news": [
     {
-      "id": "502498a910e584affdca",
-      "title": "Jensen Huang left many questions unanswered when lawmakers queried Nvidia CEO",
-      "href": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQaU1uWXhhSjVCWWUtdXpQa2NOUDQzZUFReUQ5bTZSM0pjM1BEU2V2VTI1akV5QXRUSVJHM013WUxHaGtEaWRwdm9tRWhFMk5GNUxMUVhqb2VYTlNzRlJDa3ZyalZ6eWw5Z2EwTGhsQmJTLUhlUzBSaDQxb3FsbXJFekRHeXdlMHhISHNUVGpuQVpSak5rekZ6b0lqVGgtRjBFcTVzQTIwQzVMRm9DcEIyUnZn?oc=5",
-      "published_at": "2026-12-05T14:35:46+00:00",
+      "id": "5ffa26ba08d3a4125671",
+      "title": "Shares slip in Asia, Nvidia reporting deadline looms",
+      "href": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQRjl1dU1ObkZRWVdHZ1VuZkNpU3NJeW5JS1BtSU95X3lXS01yXzY0MHBNWGZWbzItZTYwYUZBNzY2ZHMxUlMtWm5yUGUwMTduMjFkVWhCd2Y2QmhpaThLNG9hUVRXQ3ZyZnE4WGNPQUw4bko2eGFrdl8xeG14REJkdExaOA?oc=5",
+      "published_at": "2026-12-07T06:58:48+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "994d8a0b6f6c52876d84",
+      "title": "Morning Bid: Great, now we have to watch Nvidia 23 hours a day",
+      "href": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9pMVZfY29yYzNodGpEYXRVVF85TE52LXRSRURtdmVoVGpmNnotSXFJSzdtX3YweDdrZ0VLUG1mLUNvY1lURW5ZdUc4QzkyU2x5Ri15cVp1Q21ub3BUeGoyZWNxV0dqeHl3VVBtaVlJVEVubGc2QUR0R2IzdXJVc3M?oc=5",
+      "published_at": "2026-12-07T06:17:09+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "7ae7e08aae60ba5fa6fa",
+      "title": "US lawmakers question Lutnick's oversight amid Nvidia scandal",
+      "href": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNZk50UVlkMmtXZTNDRG00Q1ZDbXIySVlVa25xS0pibldsZEVXaFV5bnFnOEMxMEY2MC1qcWRtWElrZVdPZUdsVW0tc09GM1RiT0o3dGwwdGlzZ05jV2s4SlREbXVkZC1QM21jczZVNW1oQ0JEbzc2OWhrSURqRS1ZbFNQdnVuSDZxNVZBejJ3aF9IMlp6cVRVVGZaZmdzdzdmR1NDZW1yTERVODRUUGFiZV90QQ?oc=5",
+      "published_at": "2026-12-07T03:39:52+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "5266cb5bdb44df31d6a7",
+      "title": "Blanche says US is investigating Nvidia 'because of who they are'",
+      "href": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNbDlPNUh5eHpwQmVRSnBaSHIzUk5vVDRCNlZpQjZkUl9SRVpvSTlEaWl0UGdrWkxlQWRoZUxrRVNTbE91aXdGRzdMa3J6SzdHbDRWNnY4eTdRUlFUUi1TRzFYYmtRRVZWd1BSRllfSjNwcmlzZWJHZWFQWGlVWGVuUTdKYVN2ZGNWSkRlemJHY05aTDNVYmV0YkkyTWVSR2M3bmcyNnBsR1FpSHc?oc=5",
+      "published_at": "2026-12-06T14:48:32+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "866c162d7dca8c7d650f",
+      "title": "Takeaways from Nvidia CEO Huang's US House testimony",
+      "href": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQRlY4cDloNEtnc2Y2WElGbnhndDhCSHlOZV9Gb3dSRU50SjFUcG1LdGdRdWJFSVVKemNzMThyRU1qcmcwZGJqM3dfOVJLRjJmWWZreGNuaUpJa3F0LXhkc0lwOHhldjNfUmtyY2Z6Ynk1TUh3YlRfbFBpTjJHOGNqRmZHSFpZMEtEMkh4MkpNNEJEYnFocTJGWkdB?oc=5",
+      "published_at": "2026-12-05T02:16:00+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31747,18 +31792,6 @@
       "title": "Senator Warren calls Trump ownership of Nvidia stock 'huge corruption scandal'",
       "href": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNbkRkZGp5SkcwR193c0RhZ0lROFVWMWJuZGdGQUFfQXJ5aWlTUDFiN1BSSEltSlg2emQwS1hnRFl4TkRJWnNNWTMtOVdKR2ljRzc5bWtadlAzUWxUcWxQR2txNDJRUlFnSFNsckU0ZjB5dl9odEJLcEtGaVZaTzNPNGNRUGM4d2hwWTFSWEFkdWk3Y2dzNWMtZmpUVG40cXFaTU5oN3RLQlNTeUVvVjlNOUlTbmhrNExHT3c?oc=5",
       "published_at": "2026-12-05T02:14:51+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "c2ed00431c3a16b4d367",
-      "title": "Nvidia's Huang to appear before US House intelligence panel on December 10",
-      "href": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPbzVFMmp3QTJtanFhWTA1V0hyam9weGVwQUdfNGVpV0Nhc0dZOEo4OEt6UEpReGtFYi15LTNHeV9JVDcwR1VZR2dyTGNhSkFqM3NBZXE1LVZfcWFRTmlRRjFBRTNQUG9BeGRLelNKMVFrVDVmQVp2UWRmUDdTcDBtREdZN1J0cXFQMlNpUkV1TF8tQ012TEd2S1RObXpEME0wMHQ5OGhEdnhPcEZWM2NtajVpODY?oc=5",
-      "published_at": "2026-12-05T01:02:45+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31803,18 +31836,6 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "013da58470a717c9897b",
-      "title": "France to support authorisation of Tesla's assisted driving technology at EU level",
-      "href": "https://news.google.com/rss/articles/CBMitAFBVV95cUxON21vUzNGNFdtWFlfN2RYN3VTNDVkblZiUTJWUlYwN04xVi1JbWU0V2F0aTItZjFJbWczQlljM2JvalBOV2NhNW9KRmFxWkUzTnhxb25tSzcxLVFHS3JTeGdmbUdTSXJvSzJwcDY1QVhnWHY4WFFCWVItYUdsNkdnMVF2ZWlzeVVUVU1SeFlERHZSelVPQzVNUzM3RUQ1X3BsMUU3RVBxLTV2RGNQc29CYjE2MGs?oc=5",
-      "published_at": "2026-12-04T15:09:44+00:00",
-      "tickers": [
-        "TSLA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
       "id": "b0f409ea0e5847bb72de",
       "title": "Nvidia delays 10-Q, admits management failings as scrutiny over Huang mounts",
       "href": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPWkxIOEZzWXlvM1g1bDFmWGZjUVNDeVFJNXJfeEF0blY3LVIyYjMxRnFXLS1Bd21KVXBwQU5JcW4zSkR0OFFtekMtT3B5Umd6a3RoSFNQTm15YzBDbkNFV09HWkVzUndURWp6OWVmWUdkODFEUmtybEpka2E3dW8zLUVuVXp1emFrMjQydDE0SDIyVjdXN3BWQ3FmXzAxX2tJdlhJX3Y2ejdGSGdVci1UV2JHeVc?oc=5",
@@ -31827,58 +31848,10 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "94aaad898f200bb8db88",
-      "title": "Nvidia CEO said he was not 'in love' with Alice Huang during affair",
-      "href": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOVU1TekRCSFl5aEpkUFBYU1d5cUtBZTZyMUtZVURBYUQwODVKQmlQMzd0Y01sSktoQzl6ZmFKY1hXMENlZ1Zjc21zM1BUUFBwSUU1ejh5a0JtN25zVHZyaHc5MERKSlZmRXVCeVN3TEcxUGxLeWZIRVVMNHVpblBBMGNLTFE2NWE5RlE3ZGZOY00yZnJPYjZ5QWx5NFdBQzZnak5sdFZvTVl3M2ZlcVFNRk16Y0VOOTlIQjZN?oc=5",
-      "published_at": "2026-12-03T22:14:08+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "4c25e9a5ade50d1f3d07",
-      "title": "US senators take shots at Nvidia CEO Huang",
-      "href": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQdXc0aTZyRndNRDJzeklFS3dlbktGcFBOaGJJYVlJM1BrZVd4d2VhTHZnb2NZTWJqS0lndk1vU0REemdMRHIybEJqSkR2YkxhOW9JWmdNQ1FrMUJheUNKWlhON01kX2VpQm9BcWlSLU5JZlBieTJtaXFNMlFoeTJaQ2VDZE03cHVVRnNqN3pzOWhoUnJjT1o0?oc=5",
-      "published_at": "2026-12-03T21:17:57+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "5210c15f5f3046678f40",
-      "title": "Takeaways from Nvidia CEO Jensen Huang's grilling by US senators",
-      "href": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPV0padkNUZEIwMTM1djFYeUYwTGEwRE9GbHV3NElHbEM1cUhQZkpZQ25OWUEzYkFGXzItYndkTWlPSDF6UmZ4TUpOQWZ0SkRISGxRQlIwRnpNUFVLeUN0MDlHVnNuLTBoRzFRay1CME5QNmIyeV9PVmNTNm1lYUo4Rk5ITkQ2NW1CaGVQRHBxNjJkT0tNX05qU1NINEFaWTlJSERjcDc3RG1Ydw?oc=5",
-      "published_at": "2026-12-03T18:52:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "74b0aa047261a72708b6",
-      "title": "Wall Street ends mixed after US senators grill Nvidia CEO",
-      "href": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPMUdXMmhMdklhMnpqbnM2X0JpRnhmZlVSSmNaczZzUy1Kb1A0Q0FWTFNsbGxaSFMxWk9PcXROV2dyWFQ3Y1NKaEk2akFlWFZXZmN6dTZ0MWw5V19vaEVrSkYwNkFiQnY2LVk4RmNyZE9Od2J2R3ZsZk9MdHA2cDlkcUFWQWd5a2FwS2hJRlU3RHFkVVJfQWN2NDZqYm1fZ0FFOURJVXFB?oc=5",
-      "published_at": "2026-12-03T11:18:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "5db44cdedbd9ae06bc39",
-      "title": "Morning Bid: Nvidia slides as Jensen twists and Teter totters",
-      "href": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQcjU2Z2VIckZRdWFoYWdLZTZObzlxRkY3THhWOUp6c0w3RXg3dUtEeV95Ti1mbnplLVE5ZlFwZDljeGlweXhYSVpKVXByb1B4bHhwREFSLUVfTVY1Wk9uTEJMNHJ6c2lFMFdvQnVMbk1DZ2xvTUo4V1dDeDRBZGwxVnUyZw?oc=5",
-      "published_at": "2026-12-03T05:33:00+00:00",
+      "id": "9026e09afbbefae914b7",
+      "title": "Under fire in Washington, Nvidia's Huang finds sympathy in China",
+      "href": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPdlVsLTVmbXJjU2NKYUtWc21MZndoYkxiLWM5MTB6ajIwQzZvWDZrc042bHQ5ZUNMak5hX1VDZFdIR3YzT1pEMlk4S2hKZmp2bko5ekVFUlB6bGNLdDY5WnZoZlFhMF9IVVhoUUJCYlBpM04yNzkwa0tmT3Rhc3RfbDFnaDN1YkpZLUdDUmswRlR2WGdoakRlcDBXamdGd1FFMmhFTVUyNA?oc=5",
+      "published_at": "2026-12-04T14:01:37+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31887,7 +31860,7 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-06T14:56:05+08:00",
+  "news_generated_at": "2026-12-07T15:30:05+08:00",
   "news_status": "ok",
   "calls": [
     {
