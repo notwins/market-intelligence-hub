@@ -7,11 +7,13 @@ const date=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?new Date(s+'T12:00:00Z').toLocal
 const safe=s=>/^https:\/\/(www\.wsj\.com\/market-data\/bonds\/treasuries|www\.bondsupermart\.com\/bsm\/bond-factsheet\/[A-Z0-9]+)$/.test(s||'')?s:'#';
 function yieldText(q){return q?`${q.yield_basis==='Asked yield'?'Ask':q.yield_basis==='Bid yield to worst'?'Bid YTW':'Bid YTM'} ${num(q.yield_pct)}%`:'Unavailable';}
 function lastDays(points){const days=new Map();for(const p of points||[])days.set(p.date,p);return [...days.values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);}
-function table(rows,feed,history=false,caption='34 watched bonds · prices per 100 face value · yields % per year'){return `<div class="daily-bonds-scroll" role="region" aria-label="${history?'Recent daily bond prices':'Bond prices and yields'}" tabindex="0"><table><caption>${history?'Up to five saved source dates per bond; latest accepted revision shown for each day.':E(caption)}</caption><thead><tr><th scope="col">Bond</th><th scope="col">CCY</th><th scope="col">Bid / Ask price</th><th scope="col">Yield</th><th scope="col">Quote date</th></tr></thead><tbody>${rows.map(r=>{
+function priceHeat(now,base,enabled){if(!enabled||!Number.isFinite(now)||!Number.isFinite(base)||base<=0)return '';const change=(now/base-1)*100;const abs=Math.abs(change);const band=abs<0.000001?'flat':(change>0?'gain-':'loss-')+(abs<1?1:abs<3?2:abs<5?3:4);return ` data-bond-heat="${band}"`;}
+function priorQuote(feed,id,latest,key){return (feed.history[id]||[]).filter(p=>p.date<latest?.date&&Number.isFinite(p[key])).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);}
+function table(rows,feed,history=false,caption='34 watched bonds · prices per 100 face value · yields % per year',heatmap=false){return `<div class="daily-bonds-scroll" role="region" aria-label="${history?'Recent daily bond prices':'Bond prices and yields'}" tabindex="0"><table><caption>${history?'Up to five saved source dates per bond; latest accepted revision shown for each day.':E(caption)}</caption><thead><tr><th scope="col">Bond</th><th scope="col">CCY</th><th scope="col">Bid / Ask price</th><th scope="col">Yield</th><th scope="col">Quote date</th></tr></thead><tbody>${rows.map(r=>{
  const points=history?lastDays(feed.history[r.id]):[feed.latest[r.id]||null];
  if(!points.length)return '';
  return points.map(q=>{const check=feed.checks[r.id],stale=q&&Date.now()-Date.parse(q.date+'T23:59:59+08:00')>4*86400000;
- return `<tr><th scope="row"><a href="${E(safe(r.source_url))}" target="_blank" rel="noopener noreferrer">${E(r.name)}</a><small>${E(r.id)} · ${E(r.source)}</small>${!history&&check?.status!=='ok'?`<small class="daily-bond-notice">${E(q?'Last saved quote retained. ':'')}${E(check?.message||'Source unavailable')}</small>`:''}</th><td data-label="CCY">${E(r.currency)}</td><td data-label="Bid / Ask" class="daily-bond-number">${q?num(q.bid,r.source==='WSJ'?4:3)+' / '+num(q.ask,r.source==='WSJ'?4:3):'Unavailable'}</td><td data-label="Yield" class="daily-bond-number">${E(yieldText(q))}</td><td data-label="Quote date">${date(q?.date)}${stale?'<small class="daily-bond-notice">Older observation</small>':''}</td></tr>`;}).join('');
+ return `<tr><th scope="row"><a href="${E(safe(r.source_url))}" target="_blank" rel="noopener noreferrer">${E(r.name)}</a><small>${E(r.id)} · ${E(r.source)}</small>${!history&&check?.status!=='ok'?`<small class="daily-bond-notice">${E(q?'Last saved quote retained. ':'')}${E(check?.message||'Source unavailable')}</small>`:''}</th><td data-label="CCY">${E(r.currency)}</td><td data-label="Bid / Ask" class="daily-bond-number">${q?(heatmap?['bid','ask'].map(key=>`<span${priceHeat(q[key],priorQuote(feed,r.id,q,key)?.[key],true)}>${num(q[key],r.source==='WSJ'?4:3)}</span>`).join(' / '):num(q.bid,r.source==='WSJ'?4:3)+' / '+num(q.ask,r.source==='WSJ'?4:3)):'Unavailable'}</td><td data-label="Yield" class="daily-bond-number">${E(yieldText(q))}</td><td data-label="Quote date">${date(q?.date)}${stale?'<small class="daily-bond-notice">Older observation</small>':''}</td></tr>`;}).join('');
  }).join('')}</tbody></table></div>`;}
 const monthYear = new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
 const couponRate = new Intl.NumberFormat('en-SG',{maximumFractionDigits:3});
@@ -82,7 +84,7 @@ function dateLabel(s, showYear = false) {
   return s ? `<time datetime="${E(s)}" title="${E(date(s))}">${E(format.format(utcDate(s)))}</time>` : '—';
 }
 
-function treasuryTable(rows, feed, showIdentifiers, curves) {
+function treasuryTable(rows, feed, showIdentifiers, curves, heatmap=false) {
   const identifierCell = showIdentifiers ? 'data-ust-identifier' : 'data-ust-identifier hidden';
   const levels = rows.map(r => displayedYield(feed.latest[r.id])).filter(Number.isFinite);
   const low = Math.min(...levels), high = Math.max(...levels);
@@ -118,16 +120,16 @@ function treasuryTable(rows, feed, showIdentifiers, curves) {
         return `<tr role="row">
           <th role="rowheader" scope="row" class="daily-ust-maturity">${E(maturityLabel)}</th>
           <td role="cell" class="daily-ust-coupon" data-coupon-band="${couponBand(r.coupon)}"><a href="${source}" target="_blank" rel="noopener noreferrer" title="${E(r.name)} · WSJ Treasury quotes">UST ${E(coupon)}</a></td>
-          <td role="cell" class="daily-ust-price">${num(q?.ask,1)}</td>
+          <td role="cell" class="daily-ust-price"${priceHeat(q?.ask,priorQuote(feed,r.id,q,'ask')?.ask,heatmap)}>${num(q?.ask,1)}</td>
           <td role="cell" class="daily-ust-yield"${status ? ` title="${status}"` : ''}><span data-yield-band="${band}">${yieldLevel === null ? '—' : num(q.yield_pct,1) + '%'}</span></td>
           <td role="cell" class="daily-ust-bond" ${identifierCell}><span class="daily-ust-isin">${E(r.isin || r.id)}</span>
             <a href="${source}" target="_blank" rel="noopener noreferrer" aria-label="WSJ quotes for ${E(r.isin || r.id)}">WSJ <span aria-hidden="true">↗</span></a>
             ${status ? `<span class="daily-ust-quote-status">${status}</span>` : ''}
           </td>
-          ${days.map(d => `<td role="cell" class="daily-ust-observed">${num(asks.get(d),1)}</td>`).join('')}
+          ${days.map(d => `<td role="cell" class="daily-ust-observed"${d&&q?.date&&d<q.date?priceHeat(q.ask,asks.get(d),heatmap):''}>${num(asks.get(d),1)}</td>`).join('')}
           ${lookbackMonths.map(m => {
             const estimate = priceEstimate(r,curves[m]);
-            return `<td role="cell" class="daily-ust-estimated" title="${E(estimate.note)}">${num(estimate.price,1)}</td>`;
+            return `<td role="cell" class="daily-ust-estimated"${priceHeat(q?.ask,estimate.price,heatmap)} title="${E(estimate.note)}">${num(estimate.price,1)}</td>`;
           }).join('')}
         </tr>`;
       }).join('')}</tbody>
@@ -135,7 +137,7 @@ function treasuryTable(rows, feed, showIdentifiers, curves) {
   </div>`;
 }
 
-function compactWatchlist(feed, checked, showIdentifiers, curves) {
+function compactWatchlist(feed, checked, showIdentifiers, curves, heatmap=false) {
   const treasuries = feed.instruments.filter(r => r.source === 'WSJ');
   const otherBonds = feed.instruments.filter(r => r.source !== 'WSJ');
   return `<div class="daily-ust-watch">
@@ -144,7 +146,8 @@ function compactWatchlist(feed, checked, showIdentifiers, curves) {
         <button type="button" class="outline" data-ust-identifiers aria-pressed="${showIdentifiers}">ISIN &amp; source</button>
       </div>
       <p class="fine daily-ust-summary">Ask price per 100 · Asked yield % p.a. · Darker = higher yield. Scroll right for price history.</p>
-      ${treasuryTable(treasuries,feed,showIdentifiers,curves)}
+      ${heatmap?'<p class="fine bond-heat-legend"><b>Price heatmap:</b> <span data-bond-heat="gain-2">Gain</span> <span data-bond-heat="loss-2">Loss</span> <span data-bond-heat="flat">Flat</span> · Current quote vs prior saved quote or historical column; darker = larger change (under 1%, 1–&lt;3%, 3–&lt;5%, 5%+). Estimated columns compare against model prices, not traded returns. Yield shading remains separate.</p>':''}
+      ${treasuryTable(treasuries,feed,showIdentifiers,curves,heatmap)}
       <details class="daily-bonds-history daily-ust-evidence">
         <summary>How historical prices are estimated</summary>
         <p class="fine">Lookbacks count back from the newest saved WSJ quote date. The dates shown under 1M–12M are the closest available observations on or before each target, within seven calendar days. Each estimate uses a yield interpolated from the curve at the bond’s remaining maturity. Semiannual coupons and redemption are discounted at that yield, and accrued interest is removed. A dash can indicate that the bond had yet to be issued or that a curve is unavailable.</p>
@@ -157,7 +160,7 @@ function compactWatchlist(feed, checked, showIdentifiers, curves) {
       ${table(treasuries,feed,false,'Latest saved Treasury prices per 100 face value and yields % per year')}
     </details>
     <h3 class="daily-ust-title daily-ust-other">Other watched bonds</h3>
-    ${table(otherBonds,feed,false,'Prices per 100 face value · yields % per year')}`;
+    ${table(otherBonds,feed,false,'Prices per 100 face value · yields % per year',heatmap)}`;
 }
 // Read charts use actual source-dated asks, with the last accepted revision for each day.
 const readHeading = '<div class="section-head"><h2>Bond watchlist</h2><a href="#market-bonds">Full bond tables →</a></div>';
@@ -203,11 +206,11 @@ function readSnapshot(feed, expanded) {
     <p class="fine"><a href="v4.html#watchlist">Full watchlist →</a> · <a href="${encodeURI(path)}" download>Download saved quotes</a></p>`;
 }
 
-function render(feed,{compactTreasuries=false,showIdentifiers=false,curves={},snapshot=false,expanded=false}={}){
+function render(feed,{compactTreasuries=false,showIdentifiers=false,curves={},snapshot=false,expanded=false,heatmap=false}={}){
  if(feed?.schema_version!==1||!Array.isArray(feed.instruments)||feed.instruments.length!==34||!feed.latest||!feed.history||!feed.checks)return '<p class="fine">Bond price feed unavailable. Open the original source links in the full watchlist.</p>';
  if (snapshot) return readSnapshot(feed, expanded);
  const count=feed.instruments.filter(r=>feed.latest[r.id]).length,checked=feed.checked_at?new Date(feed.checked_at).toLocaleString('en-GB',{timeZone:'Asia/Singapore',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'Unavailable';
- return `<div class="section-head"><div>${compactTreasuries ? '' : '<p class="eyebrow">DAILY BOND WATCHLIST</p>'}<h2>Bond prices &amp; yields</h2></div><a href="v4.html#watchlist">Full watchlist →</a></div>${compactTreasuries ? `<p class="fine daily-ust-summary">${count}/34 have saved quotes · Daily check at 7:00 am Singapore time.</p>` : `<p class="fine">29 watched US Treasuries + five Bondsupermart bonds. Daily check scheduled for 7:00 am Singapore time; publication follows processing. ${count}/34 have saved quotes. Last check: ${E(checked)} SGT.</p>`}${compactTreasuries ? compactWatchlist(feed,checked,showIdentifiers,curves) : table(feed.instruments,feed)}<details class="daily-bonds-history"><summary>Last few daily prices &amp; yields</summary><p class="fine">Only source-dated prices are saved. Repeated checks add no duplicate quote dates; weekends and holidays are not filled. Earlier undated UST shortlist values remain in the full watchlist and are excluded from daily history.</p>${table(feed.instruments,feed,true)}</details><p class="fine daily-bonds-basis">WSJ: Treasury prices converted from points and 32nds; yield is the asked yield. Bondsupermart: indicative full-lot bid/ask prices with bid yield to maturity (YTM) or worst (YTW), as labelled. Each row retains its own source date. <a href="${encodeURI(path)}" download>Download prices and full saved history (JSON)</a>.</p>`;
+ return `<div class="section-head"><div>${compactTreasuries ? '' : '<p class="eyebrow">DAILY BOND WATCHLIST</p>'}<h2>Bond prices &amp; yields</h2></div><a href="v4.html#watchlist">Full watchlist →</a></div>${compactTreasuries ? `<p class="fine daily-ust-summary">${count}/34 have saved quotes · Daily check at 7:00 am Singapore time.</p>` : `<p class="fine">29 watched US Treasuries + five Bondsupermart bonds. Daily check scheduled for 7:00 am Singapore time; publication follows processing. ${count}/34 have saved quotes. Last check: ${E(checked)} SGT.</p>`}${compactTreasuries ? compactWatchlist(feed,checked,showIdentifiers,curves,heatmap) : table(feed.instruments,feed)}<details class="daily-bonds-history"><summary>Last few daily prices &amp; yields</summary><p class="fine">Only source-dated prices are saved. Repeated checks add no duplicate quote dates; weekends and holidays are not filled. Earlier undated UST shortlist values remain in the full watchlist and are excluded from daily history.</p>${table(feed.instruments,feed,true)}</details><p class="fine daily-bonds-basis">WSJ: Treasury prices converted from points and 32nds; yield is the asked yield. Bondsupermart: indicative full-lot bid/ask prices with bid yield to maturity (YTM) or worst (YTW), as labelled. Each row retains its own source date. <a href="${encodeURI(path)}" download>Download prices and full saved history (JSON)</a>.</p>`;
 }
 async function fetchJson(url) {
   const controller = new AbortController();
@@ -293,7 +296,7 @@ async function mount() {
       const showIdentifiers = host.querySelector('[data-ust-identifiers]')?.getAttribute('aria-pressed') === 'true';
       const scrollLeft = host.querySelector('.daily-ust-scroll')?.scrollLeft ?? 0;
       const expanded = snapshot && host.querySelector('details')?.open;
-      host.innerHTML = render(feed,{compactTreasuries,showIdentifiers,curves:hostCurves,snapshot,expanded});
+      host.innerHTML = render(feed,{compactTreasuries,showIdentifiers,curves:hostCurves,snapshot,expanded,heatmap:host.id==='market-bonds'});
       const scroll = host.querySelector('.daily-ust-scroll');
       if (scroll) scroll.scrollLeft = scrollLeft;
       rendered.set(host,{feed,curves:hostCurves});
@@ -315,7 +318,7 @@ function toggleIdentifiers(event) {
   button.setAttribute('aria-pressed',String(show));
   for (const cell of button.closest('.daily-ust-watch').querySelectorAll('[data-ust-identifier]')) cell.hidden = !show;
 }
-root.DailyBondPrices={mount,render,lastDays,yieldText,cleanPrice,offsetMonth};
+root.DailyBondPrices={mount,load,render,lastDays,yieldText,cleanPrice,offsetMonth,priceHeat};
 if(typeof module!=='undefined')module.exports=root.DailyBondPrices;
 if(typeof document!=='undefined'&&!document.currentScript?.hasAttribute('data-price-model-only')){document.addEventListener('click',toggleIdentifiers);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();document.addEventListener('visibilitychange',()=>{if(!document.hidden)mount();});setInterval(()=>{if(!document.hidden)mount();},300000);}
 })(typeof window!=='undefined'?window:globalThis);

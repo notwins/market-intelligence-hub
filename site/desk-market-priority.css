@@ -1,0 +1,31 @@
+/* Desk only: macro cards and bond-price change heat scale. */
+#markets .dashboard-block{scroll-margin-top:90px}
+#markets .market-yield-details{margin:0 0 24px}
+#markets .market-yield-details>summary{cursor:pointer;font-weight:650;color:var(--teal)}
+#dashboard-temasek{grid-template-columns:minmax(0,1fr)}
+.market-bond-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.market-bond-metrics>div{padding:10px;background:#f4f5f0;border-radius:8px;min-width:0}
+.market-bond-metrics span,.market-bond-metrics strong{display:block}
+.market-bond-metrics span{font-size:.76rem;color:#52646e}
+.market-bond-metrics strong{font-size:clamp(1rem,2.8vw,1.5rem);font-variant-numeric:tabular-nums;color:#173b37}
+.market-priority-chart{width:100%;height:auto;display:block;max-height:270px;overflow:visible}
+.market-priority-chart line{stroke:#d6dfde;stroke-width:1}
+.market-priority-chart .quarter{stroke-dasharray:3 4;stroke:#e3e7e3}
+.market-priority-chart text{font-size:11px;fill:#52646e;font-variant-numeric:tabular-nums}
+.market-chart-legend{display:flex;gap:14px;font-size:.8rem;color:#26766e}.market-chart-legend span+span{color:#305b86}
+.market-gold-controls{display:flex;align-items:center;gap:10px;margin:0 0 12px}.market-gold-controls select{max-width:170px}
+#markets .market-gold-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.market-gold-icon{color:#96701c;background:#f6ebcf;border-radius:6px;padding:3px 6px}
+#market-bonds [data-bond-heat]{color:#17332d;font-variant-numeric:tabular-nums}
+#market-bonds span[data-bond-heat]{padding:2px 5px;border-radius:3px;display:inline-block}
+#market-bonds [data-bond-heat="gain-1"]{background:#edf5ed}
+#market-bonds [data-bond-heat="gain-2"]{background:#dcebdd}
+#market-bonds [data-bond-heat="gain-3"]{background:#c0dec6}
+#market-bonds [data-bond-heat="gain-4"]{background:#97c6a3}
+#market-bonds [data-bond-heat="loss-1"]{background:#fbefec;color:#71392f}
+#market-bonds [data-bond-heat="loss-2"]{background:#f5dcd5;color:#71392f}
+#market-bonds [data-bond-heat="loss-3"]{background:#edc1b6;color:#71392f}
+#market-bonds [data-bond-heat="loss-4"]{background:#e3a394;color:#632f29}
+#market-bonds [data-bond-heat="flat"]{background:#f0f0ed}
+@media(max-width:1050px){#markets .market-gold-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#markets .market-gold-grid{grid-template-columns:minmax(0,1fr)}.market-bond-metrics>div{padding:8px}.market-bond-metrics span{font-size:.67rem}.market-priority-chart{max-height:none}}
