@@ -4,6 +4,7 @@
   const storageKey = 'market-intel.nvda-pricing.saved-options.v1';
   const dayMs = 86400000;
   const spotColumns = 11;
+  const presetIVs = [30, 45, 60, 85, 100];
   const maxRecords = 500;
   const dateFormatter = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const shortDate = new Intl.DateTimeFormat('en-SG', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -15,8 +16,8 @@
   let loaded = null;
   let chosen = null;
   let selectedKey = '';
-  let renderedKey = '';
-  let generation = 0;
+  let adjustableGroup;
+  let presetGroup;
   let storageFailed = false;
 
   const get = id => root.querySelector('#' + id);
@@ -303,60 +304,76 @@
     showFigureMath(...heatmapPriceDetails(cell), { label:'Save calculation', run:saveChosen }, button);
   }
 
-  function renderGrid(entry, iv, low, high, units) {
-    const index = ++generation;
-    chosen = null;
-    renderSelected();
-    const status = get('nvda-heatmap-grid-status');
-    const heads = get('nvda-heatmap-head');
-    const body = get('nvda-heatmap-body');
+  function heatmapGroup(prefix, tablePrefixes) {
+    return {
+      status: get(prefix + '-grid-status'), low: get(prefix + '-low'), high: get(prefix + '-high'),
+      tables: tablePrefixes.map(id => ({ head: get(id + '-head'), body: get(id + '-body') })),
+      drawing: null
+    };
+  }
+
+  function renderGrids(group, key, entry, ivs, low, high, units) {
+    if (group.drawing?.key === key) return;
+    const drawing = { key };
+    group.drawing = drawing;
     const start = dayNumber(entry.quoteDate) + entry.days;
     const expiry = dayNumber(entry.expiry);
     const center = Math.round(entry.spot);
     const times = scenarioTimes(entry, units);
     const positions = spotRange(low, high, center);
-    const axis = element('th', 'Elapsed time ↓ / NVDA spot →', { scope: 'col' });
-    heads.replaceChildren(axis);
+    const header = document.createDocumentFragment();
+    header.append(element('th', 'Elapsed time ↓ / NVDA spot →', { scope: 'col' }));
     for (const spot of positions) {
       const th = element('th', formatStrike(spot), { scope: 'col' });
       if (spot === center) th.classList.add('nvda-heatmap-reference');
-      heads.append(th);
+      header.append(th);
     }
-    body.replaceChildren();
-    const strongestSpot = entry.side === 'C' ? positions.at(-1) : positions[0];
-    const max = Math.max(.01, optionPrice(entry, strongestSpot, start, iv));
-    get('nvda-heatmap-low').textContent = 'Lower premium ' + formatPrice(0);
-    get('nvda-heatmap-high').textContent = 'Higher premium ' + formatPrice(max);
-    status.textContent = 'Pricing ' + times.length + ' date' + (times.length === 1 ? '' : 's') + '…';
+    for (const table of group.tables) {
+      table.head.replaceChildren(header.cloneNode(true));
+      table.body.replaceChildren();
+    }
 
-    let i = 0;
+    // Vanilla calls increase with spot, puts decrease with spot, and both increase with IV.
+    const strongestSpot = entry.side === 'C' ? positions.at(-1) : positions[0];
+    const highestIV = Math.max(...ivs);
+    const max = times.reduce((peak, date) => Math.max(peak, optionPrice(entry, strongestSpot, date, highestIV)), 0);
+    group.low.textContent = 'Lower premium ' + formatPrice(0);
+    group.high.textContent = 'Higher premium ' + formatPrice(max);
+    group.status.textContent = 'Pricing ' + times.length + ' date' + (times.length === 1 ? '' : 's') + '…';
+
+    let row = 0;
     function batch() {
-      if (index !== generation) return;
-      const fragment = document.createDocumentFragment();
-      const deadline = performance.now() + 16;
+      if (group.drawing !== drawing) return;
+      const fragments = group.tables.map(() => document.createDocumentFragment());
+      const deadline = performance.now() + 12;
       do {
-        const date = times[i++];
-        const elapsed = date - start;
-        const tr = element('tr');
-        tr.append(element('th', '+' + elapsed + 'd · ' + dateText(date, shortDate) + (date === expiry ? ' · Expiry' : ''), { scope: 'row' }));
-        for (const spot of positions) {
-          const value = optionPrice(entry, spot, date, iv);
-          const td = tableCell(tr);
-          const button = element('button', formatPrice(numberOrNull(value)), {
-            type: 'button', class: 'nvda-heatmap-cell', 'aria-pressed': 'false',
-            'aria-label': dateText(date) + ', spot ' + formatStrike(spot) + ', premium ' + formatPrice(numberOrNull(value))
-          });
-          const heatIndex = Math.min(heatColors.length - 1, Math.floor(value / max * heatColors.length));
-          button.style.backgroundColor = heatColors[heatIndex] || heatColors[0];
-          if (spot === center) td.classList.add('nvda-heatmap-reference');
-          button.addEventListener('click', () => chooseHeatCell(button, { entry, spot, date, value, iv }));
-          td.append(button);
-        }
-        fragment.append(tr);
-      } while (i < times.length && performance.now() < deadline);
-      body.append(fragment);
-      if (i < times.length) setTimeout(batch, 0);
-      else status.textContent = times.length + ' dates · ' + positions.length + ' spot prices · US dollars per share.';
+        const date = times[row++];
+        const rowLabel = '+' + (date - start) + 'd · ' + dateText(date, shortDate) + (date === expiry ? ' · Expiry' : '');
+        const dateLabel = dateText(date);
+        group.tables.forEach((table, index) => {
+          const iv = ivs[index];
+          const tr = element('tr');
+          tr.append(element('th', rowLabel, { scope: 'row' }));
+          for (const spot of positions) {
+            const value = optionPrice(entry, spot, date, iv);
+            const price = formatPrice(numberOrNull(value));
+            const td = tableCell(tr);
+            const button = element('button', price, {
+              type: 'button', class: 'nvda-heatmap-cell', 'aria-pressed': 'false',
+              'aria-label': dateLabel + ', spot ' + formatStrike(spot) + ', IV ' + formatPercent(iv * 100) + ', premium ' + price
+            });
+            const band = max > 0 ? Math.min(heatColors.length - 1, Math.floor(value / max * heatColors.length)) : 0;
+            button.style.backgroundColor = heatColors[band] || heatColors[0];
+            if (spot === center) td.classList.add('nvda-heatmap-reference');
+            button.addEventListener('click', () => chooseHeatCell(button, { entry, spot, date, value, iv }));
+            td.append(button);
+          }
+          fragments[index].append(tr);
+        });
+      } while (row < times.length && performance.now() < deadline);
+      group.tables.forEach((table, index) => table.body.append(fragments[index]));
+      if (row < times.length) setTimeout(batch, 0);
+      else group.status.textContent = times.length + ' dates · ' + positions.length + ' spot prices · US dollars per share.';
     }
     batch();
   }
@@ -375,7 +392,11 @@
       get('nvda-heatmap-table-wrap').hidden = true;
       get('nvda-heatmap-legend').hidden = true;
       get('nvda-heatmap-selected').hidden = true;
-      generation++;
+      get('nvda-iv-presets').hidden = true;
+      get('nvda-heatmap-grid-status').textContent = '';
+      get('nvda-heatmap-reference-caption').textContent = '';
+      adjustableGroup.drawing = presetGroup.drawing = null;
+      chosen = null;
       selectedKey = '';
       return;
     }
@@ -397,19 +418,28 @@
       + ' · Expiry ' + dateText(dayNumber(entry.expiry)) + ' · ' + inputBasis;
     get('nvda-heatmap-iv-label').textContent = formatPercent(ivValue);
     get('nvda-heatmap-controls').hidden = false;
-    get('nvda-heatmap-legend').hidden = false;
-    get('nvda-heatmap-table-wrap').hidden = false;
     get('nvda-heatmap-current').hidden = !loaded;
-
-    if (!Number.isInteger(low) || !Number.isInteger(high) || low < 1 || high <= low || high > 100000) {
-      get('nvda-heatmap-grid-status').textContent = 'Enter whole-dollar prices with a higher maximum up to $100,000.';
+    const validRange = Number.isInteger(low) && Number.isInteger(high) && low >= 1 && high > low && high <= 100000;
+    get('nvda-heatmap-legend').hidden = !validRange;
+    get('nvda-heatmap-table-wrap').hidden = !validRange;
+    get('nvda-iv-presets').hidden = !validRange;
+    if (!validRange) {
+      adjustableGroup.drawing = presetGroup.drawing = null;
+      chosen = null;
+      renderSelected();
+      adjustableGroup.status.textContent = 'Enter whole-dollar prices with a higher maximum up to $100,000.';
       return;
     }
-    const drawKey = JSON.stringify([key, iv, low, high, units]);
-    if (renderedKey !== drawKey) {
-      renderedKey = drawKey;
-      renderGrid(entry, iv, low, high, units);
+
+    const axesKey = JSON.stringify([key, low, high, units]);
+    const sliderKey = JSON.stringify([axesKey, iv]);
+    if (presetGroup.drawing?.key !== axesKey || (adjustableGroup.drawing?.key !== sliderKey &&
+        adjustableGroup.tables[0].body.querySelector('[aria-pressed="true"]'))) {
+      chosen = null;
+      renderSelected();
     }
+    renderGrids(adjustableGroup, sliderKey, entry, [iv], low, high, units);
+    renderGrids(presetGroup, axesKey, entry, presetIVs.map(percent => percent / 100), low, high, units);
   }
 
   function saveCurrent(mode) {
@@ -434,6 +464,7 @@
     const saved = save({
       ...entry, model: value, market: null, baseline: reference, delta: reference === null ? null : value - reference,
       spot, days: date - dayNumber(entry.quoteDate), effectiveIV: iv,
+      ivBasis: 'Selected heatmap IV', atFittedMidpoint: false,
       valueMode: 'model', remarks, basis: 'Theoretical heatmap scenario'
     });
     if (saved) {
@@ -508,6 +539,9 @@
         .nvda-saved-heatmap .nvda-heatmap-reference { border-inline: 1px solid #9271c1; }
         .nvda-saved-heatmap .nvda-heatmap-cell { width: 100%; min-width: 56px; min-height: 33px; padding: 4px 7px; border: 1px solid transparent; border-radius: 0; font-size: inherit; }
         .nvda-saved-heatmap .nvda-heatmap-cell[aria-pressed=true], .nvda-saved-heatmap .nvda-heatmap-cell:hover, .nvda-saved-heatmap .nvda-heatmap-cell:focus-visible { outline: 2px solid var(--violet, #6b3fa0); outline-offset: -2px; }
+        .nvda-saved-heatmap #nvda-iv-presets { margin-top: 22px; border-top: 1px solid var(--line, #ddd4e7); padding-top: 14px; }
+        .nvda-saved-heatmap .nvda-iv-case { margin-top: 12px; }
+        .nvda-saved-heatmap .nvda-iv-case h4 { margin: 0 0 4px; color: var(--violet, #6b3fa0); font-size: .96rem; }
         .nvda-saved-heatmap .nvda-heatmap-selection { margin-top: 9px; padding: 9px; border-radius: 7px; background: #f8f3fd; }
         .nvda-saved-heatmap .nvda-saved-table td { padding: 6px 8px; }
         .nvda-saved-heatmap .nvda-saved-table .nvda-saved-name { white-space: normal; min-width: 220px; text-align: left; font-weight: 650; }
@@ -555,6 +589,24 @@
           </div>
           <p class="nvda-sh-note" id="nvda-heatmap-save-status" role="status"></p>
         </div>
+        <section id="nvda-iv-presets" aria-labelledby="nvda-iv-title" hidden>
+          <h3 id="nvda-iv-title">Fixed IV heatmaps</h3>
+          <p class="nvda-sh-note">The five IV scenarios use the same contract, spot prices, dates and premium colour scale.</p>
+          <div class="nvda-heatmap-scale">
+            <span id="nvda-iv-low"></span><span class="nvda-heatmap-colors" aria-hidden="true">${heatColors.map(color => '<i style="background:' + color + '"></i>').join('')}</span><span id="nvda-iv-high"></span>
+          </div>
+          <p class="nvda-sh-note" id="nvda-iv-grid-status" role="status"></p>
+          ${presetIVs.map(percent => `
+            <section class="nvda-iv-case" aria-labelledby="nvda-iv-${percent}-title">
+              <h4 id="nvda-iv-${percent}-title">${percent}% IV</h4>
+              <div class="nvda-sh-scroll" role="region" aria-labelledby="nvda-iv-${percent}-title" tabindex="0">
+                <table aria-labelledby="nvda-iv-${percent}-title">
+                  <thead><tr id="nvda-iv-${percent}-head"></tr></thead>
+                  <tbody id="nvda-iv-${percent}-body"></tbody>
+                </table>
+              </div>
+            </section>`).join('')}
+        </section>
       </section>
       <section class="panel" aria-labelledby="nvda-saved-title">
         <div class="heading">
@@ -580,6 +632,8 @@
           </table>
         </div>
       </section>`;
+    adjustableGroup = heatmapGroup('nvda-heatmap', ['nvda-heatmap']);
+    presetGroup = heatmapGroup('nvda-iv', presetIVs.map(percent => 'nvda-iv-' + percent));
     for (const id of ['nvda-heatmap-iv', 'nvda-heatmap-min', 'nvda-heatmap-max', 'nvda-heatmap-frequency']) {
       get(id).addEventListener('input', render);
     }
