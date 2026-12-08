@@ -456,7 +456,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 <link rel="stylesheet" href="nvda-monte-carlo.css?v=20261208">
 <link rel="stylesheet" href="nvda-figure-math.css?v=20261208-entry-math">
 <link rel="stylesheet" href="nvda-strategy-groups.css?v=20261208-paths">
-<link rel="stylesheet" href="nvda-path-ranking.css?v=20261208-compact">
+<link rel="stylesheet" href="nvda-path-ranking.css?v=20261208-sort-size">
 </head>
 <body>
 <a class="skip" href="#simulate">Skip to the price slider</a>
@@ -635,7 +635,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 
  <section class="panel path-panel" aria-labelledby="all-paths-title">
   <div class="section-head">
-   <div><h2 id="all-paths-title">NVDA price paths</h2><p class="sub">Select a path in the ranking or drag a month-end point to adjust it.</p></div>
+   <div><h2 id="all-paths-title">NVDA price paths</h2><p class="sub">Use the Price path selector to switch the chart. Drag a month-end point to adjust the selected path.</p></div>
    <span class="axis-key">US$50 major · US$10 minor</span>
   </div>
   <div class="path-tools">
@@ -657,20 +657,33 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   </figure>
   <section id="path-ranking" aria-labelledby="rank-title">
    <div class="section-head report-head">
-    <div><h3 id="rank-title">Strategy ranking</h3><p class="sub" id="rank-caption">Ending P&amp;L in US$ thousands. Sorted by selected path within each group. Darker shading shows larger gains or losses.</p></div>
+    <div><h3 id="rank-title">Strategy ranking</h3><p class="sub" id="rank-caption">Ending P&amp;L in US$ thousands. Select a path heading to sort highest first. Ungroup to compare all strategies in one list.</p></div>
     <div class="report-actions">
      <label class="path-ranking-toggle"><input id="ranking-shares" type="checkbox" aria-controls="ranking"> Show ending shares</label>
      <button type="button" class="outline" id="save-report">Save scenario report</button>
     </div>
    </div>
-  <div class="ledger-switch ranking-filters" id="ranking-filters" role="group" aria-label="Filter strategy ranking">
-   <button type="button" class="outline" data-rank-group="all" aria-pressed="true" aria-controls="ranking">All</button>
-   <button type="button" class="outline" data-rank-group="control" aria-pressed="false" aria-controls="ranking">Controls</button>
-   <button type="button" class="outline" data-rank-group="core" aria-pressed="false" aria-controls="ranking">Core Strategies</button>
-   <button type="button" class="outline" data-rank-group="combination" aria-pressed="false" aria-controls="ranking">Combinations</button>
-  </div>
-   <div class="path-ranking-scroll" role="region" aria-label="Scrollable P&amp;L ranking across eight paths" tabindex="0">
+   <div class="path-ranking-toolbar">
+    <div class="ledger-switch ranking-filters" id="ranking-filters" role="group" aria-label="Filter strategy ranking">
+     <button type="button" class="outline" data-rank-group="all" aria-pressed="true" aria-controls="ranking">All</button>
+     <button type="button" class="outline" data-rank-group="control" aria-pressed="false" aria-controls="ranking">Controls</button>
+     <button type="button" class="outline" data-rank-group="core" aria-pressed="false" aria-controls="ranking">Core Strategies</button>
+     <button type="button" class="outline" data-rank-group="combination" aria-pressed="false" aria-controls="ranking">Combinations</button>
+    </div>
+    <label class="path-ranking-toggle"><input id="ranking-ungroup" type="checkbox" aria-controls="ranking"> Ungroup</label>
+    <details id="ranking-size" class="path-ranking-size">
+     <summary class="outline">Table size</summary>
+     <div class="path-ranking-size-fields">
+      <label>Strategy width (px)<input id="ranking-strategy-width" type="number" min="155" max="640" step="1" placeholder="Auto"></label>
+      <label>Each scenario width (px)<input id="ranking-scenario-width" type="number" min="85" max="340" step="1" placeholder="Auto"></label>
+      <label>Visible height (px)<input id="ranking-table-height" type="number" min="360" max="1600" step="1" placeholder="Auto"></label>
+      <button type="button" class="outline" id="ranking-reset-size">Reset size</button>
+     </div>
+    </details>
+   </div>
+   <div class="path-ranking-scroll" id="ranking-scroll" role="region" aria-label="Scrollable P&amp;L ranking across eight paths" tabindex="0">
     <table class="path-ranking-table" aria-describedby="rank-caption">
+     <colgroup><col class="path-ranking-strategy-col"><col class="path-ranking-scenario-col" span="8"></colgroup>
      <thead id="ranking-head"></thead>
      <tbody id="ranking"></tbody>
     </table>
@@ -1365,7 +1378,7 @@ function renderWinner(){
  ]);
  $('winner-note').textContent=tied.length>1?'These strategies finish within half a cent of one another.':describeWinner(first);
 }
-let rankingGroup='all',rankingConfiguration='',rankingByPath=new Map();
+let rankingGroup='all',rankingSortPath=null,rankingConfiguration='',rankingByPath=new Map();
 function updateRankingPaths(){
  const {p,shape}=state;
  const configuration=JSON.stringify([p,specs]);
@@ -1387,6 +1400,12 @@ function pathRankingThousands(value){
 }
 function renderRanking(){
  const {capital}=state.p,selected=selectedStrategy().spec.id;
+ const sortPath=rankingSortPath??state.shape;
+ const sortedSnapshots=rankingByPath.get(sortPath).snapshots;
+ const originalOrder=new Map(specs.map((spec,index)=>[spec.id,index]));
+ const ordered=[...results].sort((a,b)=>sortedSnapshots.get(b.spec.id).pnl-sortedSnapshots.get(a.spec.id).pnl||
+  originalOrder.get(a.spec.id)-originalOrder.get(b.spec.id));
+ const ungroup=$('ranking-ungroup').checked;
  $('path-ranking').classList.toggle('show-path-shares',$('ranking-shares').checked);
  const strongest=Math.max(1,...Array.from(rankingByPath.values()).flatMap(({snapshots})=>
   Array.from(snapshots.values(),s=>Math.abs(s.pnl))));
@@ -1397,14 +1416,16 @@ function renderRanking(){
  const head=$('ranking-head');
  if(!head.firstChild)head.innerHTML='<tr><th scope="col">Strategy</th>'+pathKeys.map(path=>
   '<th scope="col"'+attributes(path)+'><button type="button" class="path-ranking-heading" data-ranking-path="'+path+
-  '" aria-pressed="false">'+escapeHtml(pathShapes[path].label)+'</button></th>').join('')+'</tr>';
+  '" aria-label="Sort '+escapeHtml(pathShapes[path].label)+' by P&amp;L, highest first">'+
+  escapeHtml(pathShapes[path].label)+'</button></th>').join('')+'</tr>';
  for(const button of head.querySelectorAll('[data-ranking-path]')){
-  const active=button.dataset.rankingPath===state.shape;
-  button.setAttribute('aria-pressed',String(active));
-  button.closest('th').classList.toggle('is-active-path',active);
+  const header=button.closest('th');
+  if(button.dataset.rankingPath===sortPath)header.setAttribute('aria-sort','descending');
+  else header.removeAttribute('aria-sort');
  }
  const groups=Object.fromEntries(Object.keys(strategyGroupLabels).map(group=>[group,[]]));
- for(const {spec} of results){
+ const rows=[];
+ for(const {spec} of ordered){
   const group=strategyGroup(spec);
   if(rankingGroup!=='all'&&rankingGroup!==group)continue;
   const resultCells=pathKeys.map(path=>{
@@ -1418,17 +1439,19 @@ function renderRanking(){
     'Shares held at the end of this path',[
      spec.name+' holds '+dashboardPrecision.format(s.shares)+' settled shares.'
     ]);
-   return '<td class="'+tone+(path===state.shape?' is-active-path':'')+'" style="--pnl-heat:'+mix+
+   return '<td class="'+tone+(path===sortPath?' is-sorted-path':'')+'" style="--pnl-heat:'+mix+
     ';--path-color:'+pathStyles[path].color+'">'+amountButton+
     '<span class="path-ranking-shares">'+shares+'</span></td>';
   }).join('');
-  groups[group].push('<tr class="'+strategyRowClass(spec)+'" data-ranking-strategy="'+spec.id+'"><th scope="row">'+
+  const row='<tr class="'+strategyRowClass(spec)+'" data-ranking-strategy="'+spec.id+'"><th scope="row">'+
    '<button type="button" class="row-strategy '+family[spec.type]+'" data-id="'+spec.id+
    '" aria-controls="position" aria-pressed="'+String(spec.id===selected)+'"><span>'+
    strategyNameHTML(spec,state.p,spec.name)+'<span class="strategy-code">'+escapeHtml(spec.code)+'</span></span></button></th>'+
-   resultCells+'</tr>');
+   resultCells+'</tr>';
+  if(ungroup)rows.push(row);
+  else groups[group].push(row);
  }
- $('ranking').innerHTML=Object.entries(strategyGroupLabels).map(([group,label])=>groups[group].length?
+ $('ranking').innerHTML=ungroup?rows.join(''):Object.entries(strategyGroupLabels).map(([group,label])=>groups[group].length?
   '<tr class="ranking-group-heading strategy-group--'+group+'"><th colspan="'+(pathKeys.length+1)+'">'+
   label+'</th></tr>'+groups[group].join(''):'').join('');
  for(const button of $('ranking-filters').querySelectorAll('[data-rank-group]')){
@@ -1972,13 +1995,41 @@ $('ranking-filters').addEventListener('click',event=>{
  const button=event.target.closest('[data-rank-group]');
  if(!button)return;
  rankingGroup=button.dataset.rankGroup;
- renderRanking();
+ renderSortedRanking();
 });
+function renderSortedRanking(){
+ renderRanking();
+ $('ranking-scroll').scrollTop=0;
+}
 $('ranking-head').addEventListener('click',event=>{
  const button=event.target.closest('[data-ranking-path]');
- if(!button||button.dataset.rankingPath===$('shape').value)return;
- $('shape').value=button.dataset.rankingPath;
- queueUpdate();
+ if(!button)return;
+ rankingSortPath=button.dataset.rankingPath;
+ renderSortedRanking();
+});
+$('ranking-ungroup').addEventListener('change',renderSortedRanking);
+const rankingSizeFields={
+ 'ranking-strategy-width':'--ranking-strategy-width',
+ 'ranking-scenario-width':'--ranking-scenario-width',
+ 'ranking-table-height':'--ranking-height'
+};
+for(const [id,property] of Object.entries(rankingSizeFields)){
+ const input=$(id),pane=$('ranking-scroll');
+ const apply=()=>{
+  if(input.value==='')pane.style.removeProperty(property);
+  else if(input.validity.valid)pane.style.setProperty(property,input.valueAsNumber+'px');
+ };
+ input.addEventListener('input',apply);
+ input.addEventListener('change',()=>{
+  if(input.value!=='')input.value=Math.round(field(id,Number(input.min)));
+  apply();
+ });
+}
+$('ranking-reset-size').addEventListener('click',()=>{
+ for(const [id,property] of Object.entries(rankingSizeFields)){
+  $(id).value='';
+  $('ranking-scroll').style.removeProperty(property);
+ }
 });
 $('ranking-shares').addEventListener('change',event=>{
  $('path-ranking').classList.toggle('show-path-shares',event.target.checked);

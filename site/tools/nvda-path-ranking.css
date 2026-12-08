@@ -44,7 +44,8 @@
 
 .path-ranking-scroll {
  max-width:100%;
- max-height:min(65vh,620px);
+ max-height:var(--ranking-height,min(88vh,980px));
+ container-type:inline-size;
  margin-top:7px;
  overflow:auto;
  overscroll-behavior-inline:contain;
@@ -53,12 +54,18 @@
 }
 
 .path-ranking-table {
- width:100%;
+ --ranking-strategy-size:var(--ranking-strategy-width,clamp(185px,24cqw,350px));
+ --ranking-scenario-size:var(--ranking-scenario-width,max(106px,calc((100cqw - var(--ranking-strategy-size)) / 8)));
+ width:calc(var(--ranking-strategy-size) + 8 * var(--ranking-scenario-size));
+ table-layout:fixed;
  border-spacing:0;
  font-size:.85rem;
  line-height:1.32;
  font-variant-numeric:tabular-nums;
 }
+
+.path-ranking-strategy-col {width:var(--ranking-strategy-size)}
+.path-ranking-scenario-col {width:var(--ranking-scenario-size)}
 
 .path-ranking-table :is(th,td) {
  padding:0;
@@ -78,17 +85,14 @@
  position:sticky;
  top:0;
  z-index:2;
- height:1px;
- min-width:106px;
  background:#edf2f8;
  color:var(--slate);
 }
 
 .path-ranking-table tr > :first-child {
  position:sticky;
- left:0;
+ left:min(0px,calc(100cqw - var(--ranking-strategy-size) - 96px));
  z-index:1;
- min-width:180px;
  padding:6px 9px;
  text-align:left;
 }
@@ -98,8 +102,6 @@
 }
 
 .path-ranking-table tbody tr > :first-child {
- width:218px;
- max-width:218px;
  background:var(--family-bg,#f8fafc);
  color:var(--tone,var(--ink));
  box-shadow:inset 3px 0 var(--family-border,transparent);
@@ -108,14 +110,13 @@
 }
 
 .path-ranking-table tbody td {
- height:1px;
  text-align:center;
+ vertical-align:middle;
 }
 
 .path-ranking-table :is(.path-ranking-heading,.path-ranking-cell) {
  display:block;
  width:100%;
- height:100%;
  min-height:40px;
  padding:4px 6px;
  border:0;
@@ -128,9 +129,9 @@
  color:var(--path-color,var(--slate));
  font-weight:750;
  text-wrap:balance;
+ overflow-wrap:anywhere;
 }
 
-.path-ranking-table .path-ranking-cell,
 .path-ranking-table td {
  background:var(--pnl-heat,var(--white));
 }
@@ -147,13 +148,17 @@
  font-weight:550;
 }
 
-.path-ranking-table thead .is-active-path,
-.path-ranking-table .path-ranking-heading[aria-pressed="true"] {
+.path-ranking-table thead [aria-sort="descending"] {
  background:var(--path-tint,var(--violet-light));
  box-shadow:inset 0 -3px var(--path-color,var(--violet));
 }
 
-.path-ranking-table :is(td.is-active-path > .path-ranking-cell,.path-ranking-cell.is-active-path) {
+.path-ranking-table [aria-sort="descending"] .path-ranking-heading::after {
+ content:" ↓";
+ white-space:nowrap;
+}
+
+.path-ranking-table td.is-sorted-path {
  box-shadow:inset 0 -2px color-mix(in srgb,var(--path-color,var(--violet)) 35%,transparent);
 }
 
@@ -175,9 +180,6 @@
 
 @media (max-width:660px) {
  .path-ranking-table :is(tbody,thead) tr > :first-child {
-  width:136px;
-  min-width:136px;
-  max-width:136px;
   padding-inline:7px;
  }
 }
@@ -219,7 +221,8 @@
 
 .path-ranking-table .path-ranking-shares {
  display:none;
- padding:0 5px 3px;
+ padding:0 5px 5px;
+ white-space:nowrap;
 }
 
 .show-path-shares .path-ranking-shares {
@@ -255,4 +258,60 @@ main.shell .workspace > .panel {
  min-width:90px;
  max-width:132px;
  white-space:normal;
+}
+
+.path-ranking-toolbar,
+.path-ranking-size-fields {
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px 12px;
+}
+
+.path-ranking-toolbar .ranking-filters {
+ margin:0;
+}
+
+.path-ranking-size[open] {
+ flex-basis:100%;
+}
+
+.path-ranking-size > summary {
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+}
+
+.path-ranking-size > summary::before {
+ content:"▸";
+}
+
+.path-ranking-size[open] > summary::before {
+ content:"▾";
+}
+
+.path-ranking-size-fields {
+ align-items:end;
+ margin-top:7px;
+ padding:8px;
+ border:1px solid var(--line);
+ border-radius:8px;
+ background:var(--base);
+}
+
+.path-ranking-size-fields label {
+ display:grid;
+ gap:4px;
+ font-size:.82rem;
+ font-weight:650;
+}
+
+.path-ranking-size-fields input {
+ width:100%;
+ min-width:96px;
+ min-height:36px;
+ padding:5px 7px;
+ border:1px solid #b9c5d7;
+ border-radius:7px;
+ background:var(--white);
 }
