@@ -18,6 +18,41 @@ const four=C.svg({...p,shares:['ONE','TWO','THREE','FOUR'].map(symbol=>({...p.sh
 assert.equal((four.match(/ENDINGCHECK/g)||[]).length,4,'All four descriptions must retain the ending');assert(!four.includes('…'),'Descriptions must not be silently truncated');
 console.log('PASS SI beta 2: precise barriers, step-down schedule, missing dates/terms, preserved references, escaping, complete descriptions and PDF controls');
 require('./test_si_beta2_state.cjs');
+const reviewPages=require('../site/si-equity-pages.js');
+const reviewPage={...p,months:12,ki:70,strike:90};
+const reviewReport=(periods,rows)=>({periods,currency:'USD',rows:rows.map(([label,values])=>[0,label,values])});
+const reviewData={currency:'USD',provider:'Test close feed',
+ daily:[['2025-11-30',190],['2025-12-09',100],['2026-02-12',125],['2026-06-03',125],['2026-12-08',100]],
+ historyQuote:{date:'2026-12-09',close:100},quote:{date:'2026-12-09',close:230},
+ metrics:{currency:'USD',price:100,priceAsOf:'2026-12-01',pe:25,pb:10,marketCapUsdBillions:250},
+ fundamentals:{id:'TEST US',company:{quarterly:{
+  income:reviewReport(['Q3 2026','TTM'],[['Total Revenue',[10e9,40e9]],['Operating Revenue',[9e9,36e9]],
+   ['Operating Profit',[3e9,12e9]],['EBITA',[4e9,16e9]],['Net Income Attributable to Parent',[2e9,8e9]]]),
+  balance:reviewReport(['Q2 2026','Q3 2026'],[['Total Assets',[40e9,50e9]],['Total Liabilities',[20e9,30e9]],['Total Equity',[20e9,20e9]]])
+ }}}};
+const reviewSvg=reviewPages.reviewSvg(reviewPage,{TEST:reviewData},2,2);
+assert.match(reviewSvg,/>125 · 2026-06-03<\/text>/,'Use the highest close inside the window and the latest date on ties');
+assert.match(reviewSvg,/>100 · 2026-12-09<\/text>/,'The latest close comes from the history feed');
+assert.match(reviewSvg,/>-25  ·  −20%<\/text>/);
+assert.match(reviewSvg,/>70  ·  −44% \/ −30%<\/text>/,'KI uses the reference with a distinct denominator for each move');
+assert.match(reviewSvg,/>Month 12 · 78%<\/text>/);
+assert.match(reviewSvg,/>17.5× \/ 7× \/ 175bn<\/text>/);
+assert.match(reviewSvg,/>TTM to Q3 2026 · USD<\/text>/);
+for(const amount of ['40bn','36bn','12bn','16bn','8bn','50bn','30bn','20bn'])assert(reviewSvg.includes('>'+amount+'</text>'));
+const trailing=reviewData.fundamentals.company.quarterly;
+const trailingReview=(total)=>reviewPages.reviewSvg(reviewPage,{TEST:{...reviewData,fundamentals:{id:'TEST US',company:{
+ quarterly:{...trailing,income:reviewReport(['Q4 2025','Q1 2026','Q2 2026','Q3 2026','TTM'],
+  [['Total Revenue',[8e9,9e9,10e9,13e9,total]],['Business Revenue',[7e9,8e9,9e9,11e9,null]]])}
+}}}},2,2);
+assert.match(trailingReview(40e9),/>35bn<\/text>/,'Use a complete operating revenue series when the four quarters reconcile');
+assert.doesNotMatch(trailingReview(60e9),/>35bn<\/text>/,'Do not mix a mismatched or cumulative fiscal window into trailing revenue');
+const incomplete=reviewPages.reviewSvg({...reviewPage,step:null},{TEST:{...reviewData,
+ daily:reviewData.daily.slice(2),metrics:{...reviewData.metrics,currency:'HKD'}}},2,2);
+assert.doesNotMatch(incomplete,/125 ·|78%|17\.5×|NaN|undefined/);
+assert.match(incomplete,/requires a monthly tenor and a supplied step-down/);
+assert.deepEqual(reviewPages.plan([reviewPage,reviewPage],true,true,true).map(entry=>entry.kind),
+ ['si','review','equity','terms','si','review','equity','terms']);
+console.log('PASS SI Page 2: dated daily highs and latest close, barrier distances, scenario multiples, statements and PDF order');
 for(const values of [[62.5,258.2],[.0001,.0004],[100,100],[100000,10000000],[100.04,100.08],[0,70]]){
  const {low,high,ticks}=C.axisScale(values),min=Math.min(...values),max=Math.max(...values);
  assert(low<=min&&high>max&&low>=0);
