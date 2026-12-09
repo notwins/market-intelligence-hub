@@ -1,16 +1,16 @@
 {
   "briefings": {
-    "2026-12-05": {
+    "2026-12-07": {
       "bonds": "geometry-el-lissitzkys-proun-s-k-study",
       "earnings": "geometry-malevichs-suprematist-composition",
       "economy": "geometry-kandinskys-composition-8",
-      "news": "geometry-el-lissitzkys-proun-5a"
+      "news": "space-trouvelots-saturn"
     },
-    "2026-12-06": {
-      "bonds": "markets-playfairs-england-and-france-revenue-chart",
-      "earnings": "geometry-hilma-af-klints-the-ten-largest-no-6",
-      "economy": "geometry-el-lissitzkys-proun-s-k-study",
-      "news": "geometry-malevichs-monumental-suprematist-ornament"
+    "2026-12-08": {
+      "bonds": "geometry-kandinskys-composition-8",
+      "earnings": "geometry-four-unit-exhibition-wpa-poster",
+      "economy": "markets-andrewss-united-states-railroad-map",
+      "news": "computing-apollo-core-rope-memory"
     }
   },
   "news": {
@@ -355,6 +355,7 @@
     "central-banks-policy-full-2026-12-04": "markets-playfairs-england-and-france-revenue-chart",
     "central-banks-policy-full-2026-12-05": "geometry-kandinskys-composition-8",
     "central-banks-policy-full-2026-12-06": "markets-playfairs-england-and-france-revenue-chart",
+    "central-banks-policy-full-2026-12-08": "markets-playfairs-national-debt-of-england",
     "nvda-peer-group-02-custom-ai-silicon-2026-11-30": "computing-fairchild-decoder-micrograph",
     "standalone-berkshire-buffett-succession-2026-12-02": "geometry-el-lissitzkys-proun-5a",
     "standalone-beta2-share-events-2026-11-15": "geometry-el-lissitzkys-proun-93",
@@ -439,22 +440,23 @@
     "us-earnings-full-2026-12-03": "computing-ibm-system-360-controls",
     "us-earnings-full-2026-12-04": "geometry-el-lissitzkys-first-kestner-portfolio",
     "us-earnings-full-2026-12-05": "computing-convair-computer-modules",
-    "us-earnings-full-2026-12-06": "geometry-malevichs-monumental-suprematist-ornament"
+    "us-earnings-full-2026-12-06": "geometry-malevichs-monumental-suprematist-ornament",
+    "us-earnings-full-2026-12-08": "geometry-kandinskys-composition-8"
   },
   "schema_version": 1,
   "topics": {
     "briefings": {
-      "2026-12-05": {
+      "2026-12-07": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
-        "news": "markets"
+        "news": "space"
       },
-      "2026-12-06": {
+      "2026-12-08": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
-        "news": "markets"
+        "news": "computing"
       }
     },
     "news": {
@@ -799,6 +801,7 @@
       "central-banks-policy-full-2026-12-04": "rates",
       "central-banks-policy-full-2026-12-05": "rates",
       "central-banks-policy-full-2026-12-06": "rates",
+      "central-banks-policy-full-2026-12-08": "rates",
       "nvda-peer-group-02-custom-ai-silicon-2026-11-30": "computing",
       "standalone-berkshire-buffett-succession-2026-12-02": "markets",
       "standalone-beta2-share-events-2026-11-15": "markets",
@@ -883,7 +886,8 @@
       "us-earnings-full-2026-12-03": "computing",
       "us-earnings-full-2026-12-04": "markets",
       "us-earnings-full-2026-12-05": "computing",
-      "us-earnings-full-2026-12-06": "markets"
+      "us-earnings-full-2026-12-06": "markets",
+      "us-earnings-full-2026-12-08": "markets"
     }
   }
 }
