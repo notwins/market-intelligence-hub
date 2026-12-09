@@ -5,10 +5,12 @@ const WATERMARK_KEY='market-si-beta2-logo-watermark',LOGO_BASE='assets/company-l
 let showWatermarks=true,logoIndexPromise,chart=C.chartOptions();
 const CHART_KEY='market-si-beta2-chart',MOA_KEY='market-si-beta2-moa-v1';
 const EQUITY_KEY='market-si-beta2-equity-pages',TERMS_KEY='market-si-beta2-terms-page';
-let includeEquity=false,includeTerms=false;
+const REVIEW_KEY='market-si-beta2-price-review';
+let includeEquity=false,includeTerms=false,includeReview=true;
 try{
  includeEquity=localStorage.getItem(EQUITY_KEY)==='on';
  includeTerms=localStorage.getItem(TERMS_KEY)==='on';
+ includeReview=localStorage.getItem(REVIEW_KEY)!=='off';
 }catch{/* Session-only options. */}
 let moaLibrary=null;
 const bosFiles=window.SIBosHistory;
@@ -132,12 +134,13 @@ if(picker){
 $('share-details').innerHTML=Array.from({length:4},(_,i)=>`<div class="share-detail"><strong>Share ${i+1} details</strong><label>Manual reference price<input name="fixing${i}" type="number" min="0.000001" step="any" placeholder="Use dated close"></label><label>MOA margin (%)<input name="moa${i}" type="number" min="0" max="100" step="any" placeholder="Use matched private rate"></label><label>Company name<input name="name${i}" maxlength="60" placeholder="From feed when available"></label><label>Company description<textarea name="description${i}" rows="2" maxlength="280" placeholder="Optional override; matched profile used when blank"></textarea></label></div>`).join('');
 function fill(p=C.blank()){picker?.close();fillPayoffTerms(p.payoffTerms);for(const k of ['ko','ki','strike','step','months','coupon','currency','tenorUnit','couponBasis','kiType','firstStep','date','issuer','notes'])form.elements[k].value=p[k]??'';for(let i=0;i<4;i++){const s=p.shares[i]||{};form.elements['share'+i].value=s.symbol||'';form.elements['fixing'+i].value=s.fixing??'';form.elements['moa'+i].value=s.moaPct??'';form.elements['name'+i].value=s.name||'';form.elements['description'+i].value=s.description||'';}picker?.sync();dirty=false;$('form-errors').textContent='';$('apply-page').textContent=active()?'Update one-pager':'Create one-pager';$('editor-title').textContent=active()?`Edit one-pager ${pages.indexOf(active())+1}`:'Create a one-pager';$('editor-note').textContent=p.source?`Based on ${p.source.reference}. Imported terms remain rounded and photo-unverified.${p.source.couponAssumed&&p.couponBasis==='per_annum'?' Coupon assumed p.a.':''}`:'Start with one to four shares. All entered terms stay on this device.';}
 function read(){const p=active()?structuredClone(active()):C.blank();for(const k of ['ko','ki','strike','step','months','coupon'])p[k]=C.num(form.elements[k].value);for(const k of ['currency','tenorUnit','couponBasis','kiType','date','issuer','notes'])p[k]=form.elements[k].value.trim();p.firstStep=Number(form.elements.firstStep.value);p.payoffTerms=readPayoffTerms();p.shares=[];for(let i=0;i<4;i++){const s=form.elements['share'+i].value.trim();if(s)p.shares.push({symbol:C.symbol(s),fixing:C.num(form.elements['fixing'+i].value),moaPct:C.num(form.elements['moa'+i].value),name:form.elements['name'+i].value.trim(),description:form.elements['description'+i].value.trim()});}return p;}
-const pdfPlan=collection=>window.SIEquityPages?.plan(collection,includeEquity,includeTerms)||
+const pdfPlan=collection=>window.SIEquityPages?.plan(collection,includeEquity,includeTerms,includeReview)||
  collection.map(page=>({kind:'si',page}));
 const pdfCount=collection=>pdfPlan(collection).length;
 function renderPDFPage(entry,data,number,total,watermarks,links=[]){
  const {kind,page,share}=entry;
  if(kind==='si')return renderPage(page,data,number,total,watermarks,links);
+ if(kind==='review')return window.SIEquityPages.reviewSvg(page,data,number,total,{links});
  if(kind==='terms')return window.SIEquityPages.termsSvg(page,data,number,total);
  return window.SIEquityPages.svg(share,data[share.symbol]||{},number,total,
   {showWatermarks:watermarks,links,source:page.source?.reference});
@@ -156,14 +159,17 @@ function buttons(){const p=active();
  $('include-equity').disabled=busy;
  $('include-terms').checked=includeTerms;
  $('include-terms').disabled=busy;
- const extra=[includeEquity&&'one page per share',includeTerms&&'one SI schedule page'].filter(Boolean).join(' + ');
- $('equity-pages-note').textContent=extra&&p?`${pdfCount([p])} A4 pages · main page + ${extra}`:'Add appendices to the selected PDF.';
+ $('include-review').checked=includeReview;
+ $('include-review').disabled=busy;
+ const count=p?pdfCount([p]):0;
+ $('equity-pages-note').textContent=count?`${count} A4 page${count===1?'':'s'} in the selected PDF`:'';
  $('logo-watermark').setAttribute('aria-pressed',String(showWatermarks));
  $('logo-watermark-state').textContent=showWatermarks?'On':'Off';
 $('pdf-one').disabled=!p||dirty||busy||bosWorking||loading.has(p?.id);$('pdf-all').disabled=!pages.length||dirty||busy||bosWorking||loading.size>0;for(const k of ['duplicate-page','remove-page','refresh-page'])$(k).disabled=!p||dirty||busy||(k==='refresh-page'&&loading.has(p?.id));for(const k of ['apply-page','apply-pending','discard-pending','new-page','undo-remove','backup-pages','restore-pages'])$(k).disabled=busy;$('pending-edits').hidden=!dirty;$('apply-pending').textContent=p?'Apply changes':'Create one-pager';$('page-count').textContent=pages.length;$('pdf-all').textContent=busy?'Creating PDF…':`↓ All pages PDF${pages.length?' ('+pdfCount(pages)+')':''}`;}
 function preflight(p){const messages=[];if(!p||loading.has(p.id)){$('data-check').hidden=true;return;}const data=assets[p.id]||{},missingPrice=[],missingHistory=[],missingDescription=[];for(const s of p.shares){const d=data[s.symbol]||{};if(C.reference(p,s,d).value===null)missingPrice.push(s.symbol);if(C.chartWindow(d,chart).prices.length<2)missingHistory.push(s.symbol);if(!(s.description||d.description))missingDescription.push(s.symbol);}if(missingPrice.length)messages.push('Reference price unavailable: '+missingPrice.join(', ')+'. Enter a manual reference price or choose a date with a saved close.');if(missingHistory.length)messages.push('Price history unavailable: '+missingHistory.join(', ')+'.');if(missingDescription.length)messages.push('Company description not supplied: '+missingDescription.join(', ')+'. Add it in share details.');$('data-check').hidden=!messages.length;$('data-check-text').textContent=messages.join(' ')+' The PDF will retain these gaps.';}
 function renderEquityPreview(){const p=active(),holder=$('equity-preview');
- holder.hidden=!p||!(includeEquity||includeTerms);
+ holder.hidden=!p||!(includeReview||includeEquity||includeTerms);
+ $('equity-preview-title').textContent=includeReview?(includeEquity||includeTerms?'Preview Page 2 & appendices':'Preview Page 2 · Price, barriers & financials'):'Preview PDF appendices';
  const plan=p&&holder.open?pdfPlan([p]):[];
  $('equity-preview-pages').innerHTML=plan.slice(1).map((entry,i)=>
   renderPDFPage(entry,assets[p.id]||{},i+2,plan.length,showWatermarks)).join('');
@@ -233,14 +239,16 @@ async function enrich(p){
    valuation=window.BOSEquity?.valuationFor(data.item)||valuation;
    market={
     name:data.item.name||facts.name,currency:data.item.currency,provider:data.item.provider||'Shared historical price feed',
-    quote:{close:quote.close,date:quote.date},quoteSource:quote.sourceLabel||data.item.provider||'Saved close',daily:data.daily,
+    quote:{close:quote.close,date:quote.date},quoteSource:quote.sourceLabel||data.item.provider||'Saved close',
+    daily:data.daily,historyQuote:data.quote,
     points:window.MarketPrices.selectPoints(data.base,data.daily,from,quote.date),
     comparisonPrices:[...data.base.monthly,...data.base.weekly,...data.daily].filter(p=>p[0]>=from),
     sourceUrl:window.MarketPrices.sourceUrl(data.item.history_url),basis:data.item.basis||''
    };
   }catch{
    const quote=window.MarketPrices.currentQuote?.(item);
-   market={error:'Exact listing history unavailable. No substitute listing is used.',
+   market={error:'Exact listing history unavailable. No substitute listing is used.',historyQuote:window.MarketPrices.rawQuote?.(item),
+    provider:item?.provider,currency:item?.currency,
     ...(Number.isFinite(quote?.close)&&quote.close>0&&quote.date?{
      quote:{close:quote.close,date:quote.date},quoteSource:quote.sourceLabel||'Saved quote',currency:item?.currency,
     }:{})};
@@ -267,7 +275,7 @@ async function enrich(p){
   result[share.symbol]={...facts,...market,logo:await logo,overlays:await overlays,moaTicker,moaCurrency,isin:item?.isin,
    fundamentals,statementFx:await statementFx,coneHistories,creditRatings:window.SIEquityPages?.ratings(bbg)||[],creditOutlook:bbg?.creditOutlook?.value||'',creditReports,
    bosKey:bosFiles?.listingKey(listing?.instrumentId||profile?.bbTicker,listing?.currency||profile?.currency),
-   metrics:valuation?.row||null,metricsDate:valuation?.reportDate||'',metricsBasis:valuation?.basis||''
+   metrics:valuation?.row||null,metricsDate:valuation?.reportDate||'',metricsBasis:valuation?.basis||'',metricsUrl:valuation?.sourceUrl||''
   };
  }));
  if(revisions[p.id]!==revision)return;
@@ -291,7 +299,7 @@ form.addEventListener('submit',e=>{e.preventDefault();if(busy)return;const p=rea
 $('apply-pending').addEventListener('click',()=>form.requestSubmit());
 $('discard-pending').addEventListener('click',()=>{fill(active());render();});
 $('edit-details').addEventListener('click',()=>{document.querySelector('.more-terms').open=true;$('share-details').scrollIntoView({behavior:'smooth',block:'start'});});
-$('zoom-preview').addEventListener('click',()=>{const zoom=$('preview').classList.toggle('actual-size');$('zoom-preview').setAttribute('aria-pressed',String(zoom));$('zoom-preview').textContent=zoom?'Fit page':'Enlarge preview';});
+$('zoom-preview').addEventListener('click',()=>{const zoom=$('preview').classList.toggle('actual-size');$('equity-preview-pages').classList.toggle('actual-size',zoom);$('zoom-preview').setAttribute('aria-pressed',String(zoom));$('zoom-preview').textContent=zoom?'Fit page':'Enlarge preview';});
 $('load-moa').addEventListener('change',async event=>{
  const input=event.target,file=input.files?.[0];
  if(!file||busy)return;
@@ -332,6 +340,13 @@ $('include-terms').addEventListener('change',()=>{
  if(busy)return;
  includeTerms=$('include-terms').checked;
  try{localStorage.setItem(TERMS_KEY,includeTerms?'on':'off');}catch{/* Session-only option. */}
+ invalidatePDF();render();
+});
+$('include-review').addEventListener('change',()=>{
+ if(busy)return;
+ includeReview=$('include-review').checked;
+ if(includeReview)$('equity-preview').open=true;
+ try{localStorage.setItem(REVIEW_KEY,includeReview?'on':'off');}catch{/* Session-only option. */}
  invalidatePDF();render();
 });
 $('equity-preview').addEventListener('toggle',renderEquityPreview);

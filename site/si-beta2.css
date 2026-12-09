@@ -112,3 +112,5 @@
 .payoff-editor legend{font-size:.86rem;font-weight:700;color:var(--ink);padding:0 5px}
 .payoff-editor .details-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
 @media(max-width:580px){.payoff-editor .details-grid{grid-template-columns:1fr}}
+.equity-preview #equity-preview-pages.actual-size{overflow-x:auto}
+.equity-preview #equity-preview-pages.actual-size>svg{width:800px;min-width:800px;max-width:none}

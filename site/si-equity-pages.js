@@ -140,8 +140,9 @@ function summary(rows){
   return r?[{label:agency+' · '+(/local-currency/i.test(r.scope)?'LC issuer':/default/i.test(r.scope)?'issuer default':/issuer/i.test(r.scope)?'issuer':'senior debt'),value:r.display}]:[];
  });
 }
-function plan(pages,includeEquity,includeTerms=false){
+function plan(pages,includeEquity,includeTerms=false,includeReview=false){
  return pages.flatMap(page=>[{kind:'si',page},
+  ...(includeReview?[{kind:'review',page}]:[]),
   ...(includeEquity?page.shares.map(share=>({kind:'equity',page,share})):[]),
   ...(includeTerms?[{kind:'terms',page}]:[])]);
 }
@@ -161,6 +162,182 @@ function paper(links=[]){
   out.push(`<a href="${E(url)}" target="_blank" rel="noopener noreferrer">`);text(x,y,label,10,teal,true);out.push('</a>');
   links.push({left:x,top:y-11,right:x+width,bottom:y+3,url});};
  return {out,text,rect,line,prose,fitted,heading,link,wrap};
+}
+const positive=value=>Number.isFinite(value)&&value>0;
+function priceReview(data){
+ const daily=data.daily||[];
+ const last=daily.at(-1),quote=data.historyQuote;
+ const latest=positive(quote?.close)&&quote.date&&(!last||quote.date>last[0])?[quote.date,quote.close]:last;
+ if(!latest)return {latest:null,high:null};
+ const from=C.yearsBefore(latest[0],1);
+ if(!daily.length||daily[0][0]>from)return {latest,high:null};
+ // Use the most recent date when the same closing high was reached more than once.
+ const high=daily.reduce((best,point)=>{
+  if(point[0]<from||point[0]>latest[0])return best;
+  return point[1]>best[1]||point[1]===best[1]&&point[0]>best[0]?point:best;
+ },latest);
+ return {latest,high};
+}
+const incomeReview=[
+ ['Revenue',figures.revenue,/^(?:Revenue \/ Total Income|Total Revenue, as Reported)$/i],
+ ['Operating / business revenue',/^Operating Revenue$/i,/^Business Revenue$/i],
+ ['Operating profit',/^(?:Total Operating Profit\/Loss|Operating Income|Operating Profit(?:\/Loss)?)$/i],
+ ['EBITA',/^(?:EBITA|Earnings Before Interest, Taxes,? and Amortization)$/i],
+ ['Net profit',/^(?:Net Income Attributable to Parent|Net Income after Non-Controlling\/Minority Interests)$/i,figures.netIncome]
+];
+const balanceReview=[
+ ['Cash & equivalents',/^Cash and Cash Equivalents$/i],
+ ['Cash & short-term investments',/^Cash, Cash Equivalents and Short Term Investments$/i],
+ ['Total assets',/^Total Assets$/i],
+ ['Total liabilities',/^Total Liabilities$/i],
+ ['Total equity',/^Total (?:Equity|Stockholders[’']? Equity)$/i],
+ ['Total debt',/^Total Debt$/i]
+];
+function statementValue(report,period,patterns){
+ const index=report.periods.indexOf(period);
+ for(const pattern of patterns){
+  const match=report.rows.find(([,label,series])=>pattern.test(label)&&Number.isFinite(series[index]));
+  if(match)return match[2][index];
+ }
+ return null;
+}
+function completeTrailingOperatingRevenue(report,quarter,id,revenue,patterns){
+ if(!Number.isFinite(revenue)||!quarter||currencyTools.mixedFlowPeriods.has(id)||currencyTools.semiannualFlowPeriods.has(id))return null;
+ const start=figures.quarterIndex(quarter)-3;
+ const quarters=Array.from({length:4},(_,i)=>figures.quarterLabel(start+i));
+ const reported=quarters.map(label=>statementValue(report,label,incomeReview[0].slice(1)));
+ const operating=patterns.map(pattern=>quarters.map(label=>statementValue(report,label,[pattern])))
+  .find(values=>values.every(Number.isFinite));
+ if(!reported.every(Number.isFinite)||!operating)return null;
+ const sum=values=>values.reduce((total,value)=>total+value,0);
+ return Math.abs(sum(reported)-revenue)<=Math.max(1,Math.abs(revenue)*0.0001)?sum(operating):null;
+}
+function reviewStatement(info,kind,fields){
+ const company=info?.company;
+ const periodOrder=period=>/^\d{4}$/.test(period)?Number(period)*4+3:figures.quarterIndex(period);
+ const dated=report=>report?.periods.filter(period=>period!=='TTM').sort((a,b)=>periodOrder(b)-periodOrder(a))||[];
+ const read=(report,period)=>{
+  const values=fields.map(([, ...patterns])=>statementValue(report,period,patterns));
+  if(!values.some(Number.isFinite))return null;
+  const filing=report.normalizedCurrency?company.coreQuarter:null;
+  const trailingQuarter=period==='TTM'&&dated(report).find(label=>Number.isFinite(figures.quarterIndex(label)));
+  if(kind==='income'&&values[1]===null&&trailingQuarter){
+   values[1]=completeTrailingOperatingRevenue(report,trailingQuarter,info.id,values[0],fields[1].slice(1));
+  }
+  const caption=period==='TTM'?(trailingQuarter?'TTM to '+(trailingQuarter===filing?.period&&filing.ended?filing.ended:trailingQuarter):'Reported TTM'):
+   /^\d{4}$/.test(period)?'FY '+period:period===filing?.period&&filing.ended?filing.ended:period;
+  return {values,caption,currency:currencyTools.reportingCurrency(info.id,report)};
+ };
+ const quarterly=company?.quarterly?.[kind],annual=company?.statements?.[kind];
+ const trailing=report=>report?.periods.includes('TTM')?read(report,'TTM'):null;
+ const latest=report=>{
+  for(const period of dated(report)){
+   const statement=read(report,period);
+   if(statement)return statement;
+  }
+  return null;
+ };
+ return kind==='income'?trailing(quarterly)||trailing(annual)||latest(annual):latest(quarterly)||latest(annual);
+}
+const compactAmount=value=>Number.isFinite(value)?Math.abs(value)>=1e9?figures.number(value/1e9,2)+'bn':
+ figures.number(value/1e6,1)+'m':'—';
+const change=(target,base)=>positive(base)&&positive(target)?figures.changeText(figures.percentChange(target,base)):'—';
+function reviewSvg(page,data,number,total,{links=[]}={}){
+ const {out,text,rect,line,fitted,link}=paper(links);
+ const columns=page.shares.map(share=>{
+  const stock=data[share.symbol]||{},prices=priceReview(stock),ref=C.reference(page,share,stock);
+  const metrics=stock.metrics?.currency===stock.currency?stock.metrics:null;
+  return {share,stock,prices,ref,metrics,
+   income:reviewStatement(stock.fundamentals,'income',incomeReview),
+   balance:reviewStatement(stock.fundamentals,'balance',balanceReview)};
+ });
+ const width=564/columns.length;
+ const edge=i=>765-(columns.length-i-1)*width;
+ const section=(y,title)=>{rect(28,y-16,744,22,'#eaf2f5','#eaf2f5');text(38,y,title,13,navy,true);};
+ const row=(y,label,cell,{shade=false,ink=navy,size=11}={})=>{
+  if(shade)rect(28,y-10,744,14,'#f4f8fa','#f4f8fa');
+  fitted(38,y,label,162,size,ink,true);
+  columns.forEach((column,i)=>fitted(edge(i),y,cell(column),width-10,size,ink,false,'end'));
+ };
+ const price=value=>figures.quote(value);
+ const at=point=>point?`${price(point[1])} · ${point[0]}`:'—';
+ const distinct=(price,high,latest)=>[change(price,high?.[1]),change(price,latest?.[1])].join(' / ');
+ const barrier=(column,pct)=>{
+  const {ref,prices}=column;
+  if(!positive(ref.value)||!positive(pct))return '—';
+  const level=ref.value*pct/100;
+  return `${price(level)}  ·  ${distinct(level,prices.high,prices.latest)}`;
+ };
+ const final=C.finalKO(page);
+ const levels=[['Initial KO',page.ko,'ko'],['Final KO',final,'ko'],['KI',page.ki,'ki'],['Strike',page.strike,'strike']];
+ const monthly=page.tenorUnit==='months'&&Number.isInteger(page.months)&&positive(final);
+ const schedule=!monthly?[]:page.months<=12?Array.from({length:page.months},(_,i)=>i+1):
+  [1,2,3,4,5,null,page.months-4,page.months-3,page.months-2,page.months-1,page.months];
+ const multiples=(metrics,target)=>{
+  if(!positive(target)||!positive(metrics?.price))return '—';
+  const ratio=target/metrics.price;
+  const values=[metrics.pe,metrics.pb,metrics.marketCapUsdBillions];
+  if(!values.some(positive))return '—';
+  return values.map((value,i)=>positive(value)?figures.number(value*ratio,2)+(i===2?'bn':'×'):'—').join(' / ');
+ };
+ out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${C.W}" height="${C.H}" viewBox="0 0 ${C.W} ${C.H}" role="img" aria-label="Page 2 · Price, barriers &amp; financials">`);
+ rect(0,0,C.W,C.H,'#fff','#fff');
+ text(28,37,'SI BETA 2',14,teal,true);
+ text(772,37,`MARKET INTEL / ${number} OF ${total}`,11,muted,true,'end');
+ text(28,70,'Page 2 · Price, barriers & financials',24,navy,true);
+ if(page.source?.reference)text(772,70,`${page.source.reference} · Rounded terms`,10,muted,false,'end');
+ section(111,'Past 12 months · daily closes');
+ row(141,'Share / quote currency',({share,stock})=>[share.symbol,stock.currency].filter(Boolean).join(' · '),{ink:teal});
+ row(163,'Highest close & date',({prices})=>at(prices.high),{shade:true});
+ row(185,'Latest close & date',({prices})=>at(prices.latest));
+ row(207,'Change from high',({prices})=>prices.high?
+  `${price(prices.latest[1]-prices.high[1])}  ·  ${change(prices.latest[1],prices.high[1])}`:'—',{shade:true});
+ row(229,'Daily close source',({stock,prices})=>prices.latest?stock.provider||'Shared historical price feed':'—',{ink:muted,size:10});
+ section(263,'KO, KI & strike · price / % from high / % from latest');
+ const step=page.step==null?'Monthly step-down —':page.step===0?'Monthly step-down 0 pp · Fixed KO':
+  `Monthly step-down ${C.fmt(page.step,4)} pp from month ${page.firstStep}`;
+ text(28,289,`${step}  ·  KI observation ${page.kiType||'Unconfirmed'}`,11,muted);
+ row(312,'Reference price & date',({ref})=>[price(ref.value),ref.value!=null&&ref.date].filter(Boolean).join(' · '));
+ row(329,'Reference price basis',({ref})=>ref.basis,{ink:muted,size:10});
+ levels.forEach(([label,value,key],i)=>row(352+i*17,`${label} · ${C.pct(value)}`,column=>barrier(column,value),{shade:i%2===0,ink:C.barrierInk[key]}));
+ section(435,'Monthly KO schedule · price / % from high / % from latest');
+ if(!monthly)text(38,459,'A monthly schedule requires a monthly tenor and a supplied step-down.',11,muted);
+ if(schedule.includes(null))text(38,454,'Selected months shown. Subtract the step-down for each month from the first step month onward.',10,muted);
+ const scheduleTop=schedule.includes(null)?471:460;
+ schedule.forEach((month,i)=>{
+  const y=scheduleTop+i*13;
+  if(month===null){text(38,y,'…',11,muted);return;}
+  const ko=C.finalKO({...page,months:month});
+  row(y,`Month ${month} · ${C.pct(ko)}`,column=>barrier(column,ko),{shade:i%2===0,ink:C.barrierInk.ko,size:10.5});
+ });
+ const valuationY=monthly?scheduleTop+(schedule.length-1)*13+35:492;
+ section(valuationY,'Theoretical forward P/E / P/B / market cap (USD)');
+ text(28,valuationY+22,'Each scenario scales the BOS snapshot by scenario price ÷ BOS price, holding earnings, book value, share count and FX fixed.',10,muted);
+ row(valuationY+40,'BOS price & date',({metrics})=>positive(metrics?.price)?at([metrics.priceAsOf||'—',metrics.price]):'—');
+ row(valuationY+54,'BOS market cap (USD)',({metrics})=>positive(metrics?.marketCapUsdBillions)?
+  figures.number(metrics.marketCapUsdBillions,2)+'bn':'—',{shade:true});
+ const cases=[
+  ['At latest close',({prices})=>prices.latest?.[1]],
+  ['At 12-month high',({prices})=>prices.high?.[1]],
+  ...levels.map(([label,pct])=>['At '+label,({ref})=>positive(ref.value)&&positive(pct)?ref.value*pct/100:null])
+ ];
+ cases.forEach(([label,target],i)=>row(valuationY+68+i*14,label,column=>multiples(column.metrics,target(column)),{shade:i%2===1}));
+ const incomeY=valuationY+170;
+ for(const [key,title,fields,y] of [['income','Income statement',incomeReview,incomeY],['balance','Balance sheet',balanceReview,incomeY+116]]){
+  section(y,title);
+  row(y+25,'Reporting period / currency',column=>column[key]?`${column[key].caption} · ${column[key].currency}`:'—',{ink:teal,size:10.5});
+  fields.forEach(([label],i)=>row(y+40+i*13,label,column=>compactAmount(column[key]?.values[i]),{shade:i%2===0,size:10.5}));
+ }
+ const footer=incomeY+238;
+ line(footer);
+ text(28,footer+16,'— = unavailable · pp = percentage points · bn = billions · m = millions · EBITA appears when reported.',10,muted);
+ text(28,footer+31,'Latest means the most recent saved daily close. Percentages show the signed move to each level.',10,muted);
+ columns.forEach(({stock,metrics},i)=>{
+  const left=edge(i)-width+10;
+  link(left,footer+48,'Statements',stock.fundamentals?.statementsUrl);
+  if(metrics)link(left+62,footer+48,'BOS',stock.metricsUrl);
+ });
+ out.push('</svg>');return out.join('');
 }
 function svg(share,data={},page=2,total=2,{showWatermarks=true,links=[],source=''}={}){
  const {out,text,rect,line,prose,fitted,heading,link}=paper(links);
@@ -449,5 +626,5 @@ function termsSvg(page,data={},number,total){
  if(page.notes)prose(28,footer+16,'Note: '+page.notes,115,2,10);
  out.push('</svg>');return out.join('');
 }
-const api={fiscalQuarters,highlights,ratings,summary,plan,svg,payoffExamples,termsSvg};root.SIEquityPages=api;if(typeof module!=='undefined')module.exports=api;
+const api={fiscalQuarters,highlights,ratings,summary,plan,svg,payoffExamples,termsSvg,reviewSvg};root.SIEquityPages=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
