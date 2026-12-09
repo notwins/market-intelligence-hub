@@ -37,8 +37,10 @@
     const strikeCents = quote.strikePrice === undefined
       ? Math.round(spotCents * numberInCents(quote.strike) / 10000)
       : numberInCents(quote.strikePrice);
-    const koCents = Math.round(spotCents * numberInCents(quote.ko) / 10000);
-    if (!Number.isSafeInteger(strikeCents) || strikeCents < 1 || koCents < 1) {
+    const koCents = quote.koPrice === undefined
+      ? Math.round(spotCents * numberInCents(quote.ko) / 10000)
+      : numberInCents(quote.koPrice);
+    if (!Number.isSafeInteger(strikeCents) || strikeCents < 1 || !Number.isSafeInteger(koCents) || koCents < 1) {
       throw Error('Strike and knock-out prices must be at least one cent.');
     }
     const daily = quote.sizing === 'daily';

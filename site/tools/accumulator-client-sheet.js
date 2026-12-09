@@ -140,8 +140,9 @@
     const {quote:q, spot, capital, startDate, simulation:sim, path, usingDatedSpot} = selection;
     const referenceNote = usingDatedSpot ? 'Close '+asDate(startDate || market.latest[0]) :
       startDate ? 'Start '+asDate(startDate)+' · manual' : 'Manual starting price';
-    const strikeNote = q.strikePrice !== undefined ? 'Manual USD per share' :
+    const strikeNote = q.strikePrice !== undefined ? (q.manualStrike?'Manual':'Template')+' USD per share' :
       fmt.quote(q.strike)+(q.manualStrike ? ' of reference · manual' : ' of reference');
+    const koNote = q.koPrice === undefined ? fmt.quote(q.ko)+' of reference' : 'Template USD per share';
     const doc = new window.jspdf.jsPDF({format:'a4',unit:'mm',compress:true,putOnlyUsedFonts:true});
     doc.setProperties({title:symbol + ' accumulator | Client pricing and payoffs',author:'Market Intelligence Hub'});
     const sheetCount = withResearch ? 2 : 1;
@@ -246,11 +247,11 @@
       const {image,legend,historyNote,ledger,sensitivity,outcome:[shares,refund,value,pnl]}=scenario;
       header(symbol+' pricing & payoffs',1);
       text(q.product+'  /  '+q.months+' months  /  '+q.minimum+'-month guarantee  /  Normal accumulator  /  Monthly settlement',15,40,10,ink,true);
-      text('Indicative pricing as of '+Accumulator.indicationDates([q])+'  /  '+fmt.shares(sim.maximum)+
+      text((q.template?'Trade template · modeled terms':'Indicative pricing as of '+Accumulator.indicationDates([q]))+'  /  '+fmt.shares(sim.maximum)+
         (sim.dailyShares?' shares per trading day  /  ':' shares per month  /  ')+fmt.shares(scheduledShares)+' scheduled shares',15,45,9,muted);
       metric(15,49,43,'Reference price',startDate&&!usingDatedSpot?price(spot):scenarioPrice(spot),referenceNote);
-      metric(60.7,49,43,'Purchase strike',q.manualStrike?price(sim.strike):scenarioPrice(sim.strike),strikeNote,strike);
-      metric(106.4,49,43,'Daily knock-out',scenarioPrice(sim.ko),fmt.quote(q.ko)+' of reference',ko);
+      metric(60.7,49,43,'Purchase strike',q.template||q.manualStrike?price(sim.strike):scenarioPrice(sim.strike),strikeNote,strike);
+      metric(106.4,49,43,'Daily knock-out',q.template?price(sim.ko):scenarioPrice(sim.ko),koNote,ko);
       metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
       const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
       text(path+'  /  '+exit+' at '+scenarioPrice(sim.exit.price),15,77,11,navy,true);
