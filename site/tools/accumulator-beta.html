@@ -170,7 +170,7 @@
   </div>
 </div><label>Starting price · USD<input id="spot" type="number" placeholder="Enter price" min="0.01" max="100000" step="0.01" required></label><label>Target budget · USD<input id="capital" type="number" value="300000" min="0.01" max="1000000000" step="0.01" required></label>
 <label>Start date<input id="startDate" type="date" min="0001-01-01" max="9997-12-31" required></label>
-<label>Strike basis<select id="strikeBasis"><option value="quote">Use quoted strike</option><option value="percent">Manual percentage</option><option value="usd">Manual USD price</option></select></label>
+<label>Strike basis<select id="strikeBasis"><option value="quote">Quoted strike</option><option value="percent">Manual %</option><option value="usd">Manual USD</option></select></label>
 <label><span id="strikeLabel">Strike level · % of starting price</span><input id="strikeLevel" type="number" min="0.01" max="1000" step="0.01" required disabled></label></div>
 <div class="inline actions"><button type="button" id="close">Use start-date NVDA close</button><button type="button" id="latestClose">Use latest NVDA close</button><button id="reset">Restore $100 example</button><button type="button" id="beta-setups-open" aria-haspopup="dialog">Saved setups</button><a href="accumulator-saved-pricing.html">Saved Pricing (Actual Trades)</a><span id="marketStatus" class="small" role="status"></span></div>
 <p id="beta-setup-loaded" class="small" role="status"></p>
@@ -218,7 +218,7 @@
 })();
 </script>
 <div class="quote-case" id="quote-case" role="group" aria-label="Economics of the selected quote" hidden>
-  <article><h3>Saving per share at the start</h3><strong id="case-saving"></strong><p id="case-saving-note"></p></article>
+  <article><h3 id="case-saving-title">Saving per share at the start</h3><strong id="case-saving"></strong><p id="case-saving-note"></p></article>
   <article><h3>If NVDA finishes flat</h3><strong id="case-flat"></strong><p id="case-flat-note"></p></article>
   <article><h3>Refund on the rally path</h3><strong id="case-refund"></strong><p id="case-refund-note"></p></article>
 </div>
@@ -1295,7 +1295,8 @@ function showQuoteCase(q, rally) {
   const savingCents = spotCents - Math.round(terms.strike * 100);
   const fullShares = terms.maximum * q.months;
   const reference = usingDatedSpot ? 'the '+startDate+' close' : 'your starting price';
-  el('case-saving').textContent = exact(savingCents / 100);
+  el('case-saving-title').textContent = savingCents<0?'Premium per share at the start':'Saving per share at the start';
+  el('case-saving').textContent = exact(Math.abs(savingCents) / 100);
   const gap = savingCents === 0 ? 'equals' : 'is '+fmt.quote(Math.abs(savingCents) / spotCents * 100)+(savingCents>0?' below':' above');
   el('case-saving-note').textContent = 'The '+exact(terms.strike)+' strike '+gap+' '+reference+' of '+exact(spot)+'.';
   if (spot < terms.ko) {
