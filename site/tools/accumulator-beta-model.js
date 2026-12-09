@@ -8,6 +8,10 @@
     return Math.round((amount + Number.EPSILON * Math.abs(amount)) * 100);
   }
 
+  function percentagePriceCents(spot, level) {
+    return Math.round(numberInCents(spot) * numberInCents(level) / 10000);
+  }
+
   function observationSchedule(quote) {
     const {months, minimum} = quote;
     const days = quote.days ?? sampleTradingDays[months];
@@ -32,13 +36,12 @@
       throw Error('Enter a positive target capital, trade-day price, strike and knock-out.');
     }
     const schedule = observationSchedule(quote);
-    const spotCents = numberInCents(spot);
     // Use the source quote precision even when the percentage label is rounded.
     const strikeCents = quote.strikePrice === undefined
-      ? Math.round(spotCents * numberInCents(quote.strike) / 10000)
+      ? percentagePriceCents(spot, quote.strike)
       : numberInCents(quote.strikePrice);
     const koCents = quote.koPrice === undefined
-      ? Math.round(spotCents * numberInCents(quote.ko) / 10000)
+      ? percentagePriceCents(spot, quote.ko)
       : numberInCents(quote.koPrice);
     if (!Number.isSafeInteger(strikeCents) || strikeCents < 1 || !Number.isSafeInteger(koCents) || koCents < 1) {
       throw Error('Strike and knock-out prices must be at least one cent.');
@@ -177,7 +180,7 @@
     return simulateDaily(quote, spot, target, monthlyPath(quote, spot, prices));
   }
 
-  const api = {terms, observationSchedule, monthlyPath, simulateDaily, simulate};
+  const api = {terms, observationSchedule, monthlyPath, simulateDaily, simulate, percentagePriceCents};
   root.AccumulatorModel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);

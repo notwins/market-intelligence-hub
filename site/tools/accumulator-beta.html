@@ -26,7 +26,12 @@
 .quote-matrices .priceMatrix tbody th{background:#fff;color:var(--ink)}
 .quote-matrices .unquoted{display:inline-block;font-size:.76rem;color:var(--muted)}
 .quote-matrices .strike-button{width:100%;max-width:112px;min-height:40px;padding:.3rem .1rem;font-variant-numeric:tabular-nums;font-weight:700;font-size:.92rem}
-.quote-matrices .strike-button:is([aria-pressed="true"], [aria-current="true"])::after{content:" ✓";font-size:.8em}
+.quote-matrices .strike-button:is([aria-pressed="true"], [aria-current="true"]) .strike-percent::after{content:" ✓";font-size:.8em}
+#library .strike-usd{display:block;font:650 .79rem/1.2 ui-monospace,Consolas,monospace;white-space:nowrap;color:var(--strike-ink)}
+#library .strike-usd[data-band="lower"]{--strike-ink:#286155;--strike-ink-active:#d6f9ee}
+#library .strike-usd[data-band="middle"]{--strike-ink:#485a70;--strike-ink-active:#eaf0fc}
+#library .strike-usd[data-band="higher"]{--strike-ink:#80492e;--strike-ink-active:#fff0dc}
+#library .strike-button:is([aria-pressed="true"], :hover) .strike-usd{color:var(--strike-ink-active)}
 #pricing-inputs{position:relative}
 #quote-field{min-width:0}
 #quote-field-label{display:block;margin-bottom:4px;font-size:.875rem;font-weight:650}
@@ -276,7 +281,7 @@
 </div>
 </section>
 <section class="panel quote-matrices" id="library" aria-labelledby="pricingTitle">
-<div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p><strong id="quote-dates">Indicative quotes</strong></p><p>A lower strike buys shares more cheaply. The guarantee sets your minimum purchases even if the note ends early. Compare that commitment alongside the discount. Your invested capital is at risk.</p><p>Click a selected strike again to remove it from the comparison.</p></div></div>
+<div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p><strong id="quote-dates">Indicative quotes</strong></p><p id="pricing-spot"></p><p>A lower strike buys shares more cheaply. The guarantee sets your minimum purchases even if the note ends early. Compare that commitment alongside the discount. Your invested capital is at risk.</p><p>Click a selected strike again to remove it from the comparison.</p></div></div>
 <div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="#pricing-archive">Pricing archive</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
 <div class="quote-grids">
 <section class="quote-issuer sn" aria-labelledby="snTitle"><h3 id="snTitle">Structured note (SN)</h3><p class="pricing-note">Normal · Monthly settlement</p><div id="snQuotes"></div><div id="quotesTable"></div></section>
@@ -795,7 +800,7 @@
 <script src="accumulator-nvda-chart.js?v=20261209-trade-templates"></script>
 <script src="accumulator-nvda-overview-labels.js?v=20261203"></script>
 <script src="accumulator-benchmark.js?v=1"></script>
-<script src="accumulator-beta-model.js?v=20261209-trade-templates"></script>
+<script src="accumulator-beta-model.js?v=20261209-pricing-strikes"></script>
 <script src="accumulator-saved-pricing-schedule.js?v=20261209-manual-terms"></script>
 <script src="accumulator-beta-ledger-workings.js?v=20261209-manual-terms"></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
@@ -1067,14 +1072,24 @@ const explanations={
 };
 const defaultQuoteId='sn-9-120-1';
 const cash=fmt.money, signedCash=fmt.returnMoney;
+const pricingUSD=new Intl.NumberFormat('en-US',{
+  style:'currency',currency:'USD',minimumFractionDigits:1,maximumFractionDigits:1
+});
+let pricingGridSpot;
 function quoteLabel(q){
   return (q.template?'Trade template · ':q.originalId?'Saved quote · ':'')+q.product+' · '+q.months+'M · '+fmt.quote(q.strike)+
     ' strike / '+fmt.quote(q.ko)+' KO · '+q.minimum+'M guarantee'+(q.id==='nv9086'?' · earlier quote':'');
 }
 function strikeButton(id,strike,description,loading){
   const action=loading?'data-load-quote="'+id+'"':'data-quote="'+id+'" aria-pressed="false"';
-  const label=(loading?'Load ':'Compare ')+description+' at '+fmt.quote(strike)+' strike';
-  return '<button type="button" class="strike-button" '+action+' aria-label="'+label+'">'+fmt.quote(strike)+'</button>';
+  const percent=fmt.quote(strike);
+  const label=(loading?'Load ':'Compare ')+description+' at '+percent+' strike';
+  const priceId='strike-usd-'+id;
+  const band=strike<90?'lower':strike<96?'middle':'higher';
+  const price=loading?'':'<span id="'+priceId+'" class="strike-usd" data-strike="'+strike+'" data-band="'+band+'" hidden></span>';
+  const describedBy=loading?'':' aria-describedby="'+priceId+'"';
+  return '<button type="button" class="strike-button" '+action+' aria-label="'+label+'"'+describedBy+'>'+
+    '<span class="strike-percent">'+percent+'</span>'+price+'</button>';
 }
 function tenorTable(table, months, rows, guarantees, loading, earlier=false){
   const days=rows[0].days;
@@ -1121,6 +1136,21 @@ function populate(){
       '</p>'+pricingTableMarkup(table,true)+(table.id==='sn'?earlier(table,true):'')+'</section>';
   }).join('');
   el('overviewPaths').innerHTML=el('quickPaths').innerHTML=A.scenarios.map(s=>'<button data-scenario="'+s.id+'">'+s.name+'</button>').join('');
+}
+function updatePricingGrid(){
+  const reference=el('spot').validity.valid?spot:null;
+  const note=reference===null?'Enter a valid NVDA starting price to see USD strikes.'
+    :'USD strikes use an NVDA starting price of '+pricingUSD.format(reference)+
+      (usingDatedSpot?' ('+startDate+' close).':' (entered price).');
+  el('pricing-spot').textContent=note;
+  if(reference===pricingGridSpot)return;
+  pricingGridSpot=reference;
+  document.querySelectorAll('#library .strike-usd').forEach(price=>{
+    price.hidden=reference===null;
+    price.textContent=price.hidden?'':pricingUSD.format(
+      window.AccumulatorModel.percentagePriceCents(reference,Number(price.dataset.strike))/100
+    );
+  });
 }
 let compared=new Set();
 document.addEventListener('accumulator:selection',event=>{
@@ -1171,6 +1201,7 @@ function render(){
   }
   el('endJump').textContent='Month '+months;
   spot=el('spot').valueAsNumber; capital=el('capital').valueAsNumber; startDate=el('startDate').value;
+  updatePricingGrid();
   if(comparisonPath && (comparisonPath.quoteId!==q.id || comparisonPath.spot!==spot)) leaveComparison();
   const inputs=[q.id,spot,capital,el('strikeBasis').value].join('|');
   if(inputs!==previousInputs){
