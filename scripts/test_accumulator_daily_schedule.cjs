@@ -30,7 +30,19 @@ assert.equal(build({...trade, tradingDays: 1, lastObservation: '2026-11-27'}).ro
 assert.equal(build({...trade, firstObservation: '2025-12-01', lastObservation: '2028-01-01'}).uncovered, true);
 assert.equal(schedule.session('2027-06-18'), false);
 assert.equal(schedule.session('2027-11-26'), true);
+assert.deepEqual(schedule.projectObservations('2026-11-25', 3), ['2026-11-27', '2026-11-30', '2026-12-01']);
+assert.deepEqual(schedule.projectObservations('2027-12-30', 2), ['2027-12-31', '2028-01-03']);
 assert.equal(build(trade, new Map()).rows[0].result, 'missing');
+
+const accumulator = require('../site/tools/accumulator-beta-model.js');
+const fixed = {strike: 90, strikePrice: 143.85, ko: 120, minimum: 1, months: 3, days: 60};
+const first = accumulator.terms(fixed, 159.13, 300000);
+const second = accumulator.terms(fixed, 225.01, 300000);
+assert.equal(first.strike, 143.85);
+assert.equal(second.strike, first.strike);
+assert.equal(second.payment, first.payment);
+assert.equal(second.ko, 270.01);
+assert.throws(() => accumulator.terms({...fixed, strikePrice: NaN}, 225.01, 300000), /at least one cent/);
 console.log('PASS calendar cutoffs, missing closes, KO equality and reversal, issuer confirmation and recorded shares');
 
 const de = require('../site/tools/decumulator-beta-model.js');

@@ -519,9 +519,11 @@
     byId('cmp-selection-count').textContent = 'Edit selection · ' + selectQuotes.length + ' selected';
     const current = quotes.find(q => q.id === byId('quote').value);
     const addCurrent = byId('cmp-add-current');
+    const manualStrike = byId('strikeBasis') && byId('strikeBasis').value !== 'quote';
     addCurrent.disabled = !current || selected.has(current.id);
+    addCurrent.textContent = manualStrike ? 'Add the underlying quote' : 'Add the chart selection';
     byId('cmp-current').textContent = !current ? 'Select a structure in the price chart.' :
-      (selected.has(current.id) ? 'In comparison' : 'Chart selection') + ' · ' + quoteLabel(current);
+      (selected.has(current.id) ? 'In comparison' : manualStrike ? 'Underlying quote' : 'Chart selection') + ' · ' + quoteLabel(current);
     const notice = byId('cmp-notice');
     const content = byId('cmp-content');
     notice.textContent = '';

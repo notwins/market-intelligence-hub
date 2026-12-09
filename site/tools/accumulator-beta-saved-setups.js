@@ -152,8 +152,10 @@
       const title = titleOf(record);
       const time = part('time', dateLabel.format(new Date(date)) + ' SGT');
       time.dateTime = date;
+      const override = setup.strikeOverride;
+      const strike = override?.basis === 'usd' ? price(override.value) : quote(override?.value ?? setup.quote.strike);
       const details = part('p',
-        setup.quote.product + ' · ' + setup.quote.months + 'M · ' + quote(setup.quote.strike) + ' strike · ' +
+        setup.quote.product + ' · ' + setup.quote.months + 'M · ' + strike + (override ? ' manual strike · ' : ' strike · ') +
         quote(setup.quote.ko) + ' KO · ' + setup.quote.minimum + 'M guarantee');
       const amounts = part('dl', '', 'beta-setup-amounts');
       for (const [label, amount] of [['Amount invested',setup.payment], ['Target budget',setup.capital], ['Starting price',setup.spot]]) {
@@ -164,6 +166,7 @@
       const path = part('p', setup.pathLabel || '');
       const parameters = document.createElement('details');
       parameters.append(part('summary', 'Saved parameters'));
+      if (setup.startDate) parameters.append(part('p', 'Start date · ' + setup.startDate));
       if (setup.quote.asOf) parameters.append(part('p', 'Quote date · ' + setup.quote.asOf));
       if (Array.isArray(setup.ratios)) {
         parameters.append(part('p', 'Monthly closes · ' + setup.ratios.slice(0,setup.quote.months)
