@@ -34,9 +34,13 @@
     const schedule = observationSchedule(quote);
     const spotCents = numberInCents(spot);
     // Use the source quote precision even when the percentage label is rounded.
-    const strikeCents = Math.round(spotCents * numberInCents(quote.strike) / 10000);
+    const strikeCents = quote.strikePrice === undefined
+      ? Math.round(spotCents * numberInCents(quote.strike) / 10000)
+      : numberInCents(quote.strikePrice);
     const koCents = Math.round(spotCents * numberInCents(quote.ko) / 10000);
-    if (strikeCents < 1 || koCents < 1) throw Error('Strike and knock-out prices must be at least one cent.');
+    if (!Number.isSafeInteger(strikeCents) || strikeCents < 1 || koCents < 1) {
+      throw Error('Strike and knock-out prices must be at least one cent.');
+    }
     const daily = quote.sizing === 'daily';
     const lotCents = strikeCents * (daily ? schedule.days : quote.months);
     const nearest = Math.round(numberInCents(target) / lotCents);

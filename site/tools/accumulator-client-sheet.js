@@ -137,7 +137,11 @@
   function generate(selection, market, withResearch, logos, valuation, scenario, stamp, terms) {
     if (!selection) throw Error('Enter a valid starting price and budget to prepare the sheet.');
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is loading. Please try again.');
-    const {quote:q, spot, capital, simulation:sim, path, usingDatedSpot} = selection;
+    const {quote:q, spot, capital, startDate, simulation:sim, path, usingDatedSpot} = selection;
+    const referenceNote = usingDatedSpot ? 'Close '+asDate(startDate || market.latest[0]) :
+      startDate ? 'Start '+asDate(startDate)+' · manual' : 'Manual starting price';
+    const strikeNote = q.strikePrice !== undefined ? 'Manual USD per share' :
+      fmt.quote(q.strike)+(q.manualStrike ? ' of reference · manual' : ' of reference');
     const doc = new window.jspdf.jsPDF({format:'a4',unit:'mm',compress:true,putOnlyUsedFonts:true});
     doc.setProperties({title:symbol + ' accumulator | Client pricing and payoffs',author:'Market Intelligence Hub'});
     const sheetCount = withResearch ? 2 : 1;
@@ -244,8 +248,8 @@
       text(q.product+'  /  '+q.months+' months  /  '+q.minimum+'-month guarantee  /  Normal accumulator  /  Monthly settlement',15,40,10,ink,true);
       text('Indicative pricing as of '+Accumulator.indicationDates([q])+'  /  '+fmt.shares(sim.maximum)+
         (sim.dailyShares?' shares per trading day  /  ':' shares per month  /  ')+fmt.shares(scheduledShares)+' scheduled shares',15,45,9,muted);
-      metric(15,49,43,'Reference price',scenarioPrice(spot),usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
-      metric(60.7,49,43,'Purchase strike',scenarioPrice(sim.strike),fmt.quote(q.strike)+' of reference',strike);
+      metric(15,49,43,'Reference price',startDate&&!usingDatedSpot?price(spot):scenarioPrice(spot),referenceNote);
+      metric(60.7,49,43,'Purchase strike',q.manualStrike?price(sim.strike):scenarioPrice(sim.strike),strikeNote,strike);
       metric(106.4,49,43,'Daily knock-out',scenarioPrice(sim.ko),fmt.quote(q.ko)+' of reference',ko);
       metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
       const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
@@ -319,8 +323,8 @@
       text('A sale below strike incurs a loss. A rally can end purchases early and limit participation.',
         19,73,9.5,muted,false,'left',172);
       metric(15,83,43,'Reference price',price(spot),
-        usingDatedSpot?'Close '+asDate(market.latest[0]):'Manual starting price');
-      metric(60.7,83,43,'Purchase strike',price(sim.strike),fmt.quote(q.strike)+' of reference',strike);
+        referenceNote);
+      metric(60.7,83,43,'Purchase strike',price(sim.strike),strikeNote,strike);
       metric(106.4,83,43,'Daily knock-out',price(sim.ko),fmt.quote(q.ko)+' of reference',ko);
       metric(152,83,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
       text('Share commitment',15,114,13,navy,true);

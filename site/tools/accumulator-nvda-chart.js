@@ -47,7 +47,8 @@
     if (quote.id === 'nv9086') fields.push(['term', 'Earlier quote']);
     const percent = window.AccumulatorFormat.quote;
     fields.push(
-      ['strike', 'Quoted strike ' + percent(quote.strike) + ' (' + formatPrice(simulation.strike) + ')'],
+      ['strike', quote.strikePrice !== undefined ? 'Manual strike ' + formatPrice(simulation.strike) :
+        (quote.manualStrike ? 'Manual strike ' : 'Quoted strike ') + percent(quote.strike) + ' (' + formatPrice(simulation.strike) + ')'],
       ['ko', 'Daily KO ' + percent(quote.ko) + ' (' + formatPrice(simulation.ko) + ')']
     );
     if (path) fields.push(['path', path]);
@@ -137,7 +138,7 @@
       });
     }
 
-    function overlays(compact, first, last, pricesVisible) {
+    function overlays(compact, first, last, pricesVisible, targetCutoff) {
       const area = document.getElementById(compact ? 'overviewPlot' : 'plot').closest('section');
       const inRange = item => first && item.date >= first && item.date <= last;
       const earnings = enabled.earnings && first
@@ -145,7 +146,7 @@
           quarter.published && inRange({date: quarter.published})
             ? [{date: quarter.published, label: quarter.quarter, url: quarter.releaseUrl || quarter.url}] : []) : [];
       const house = enabled.calls && first ? (calls || []).filter(inRange) : [];
-      const fairValue = enabled.target ? target : undefined;
+      const fairValue = enabled.target && (!targetCutoff || target?.date <= targetCutoff) ? target : undefined;
       const legend = area.querySelector('[data-nvda-legend="target"]');
       const targetLabel = fairValue && (fixedOverlays ? 'BOS / ' : '') + fairValue.provider + ' fair value';
       if (legend) {

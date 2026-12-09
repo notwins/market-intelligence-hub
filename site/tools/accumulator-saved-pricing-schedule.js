@@ -24,10 +24,22 @@
     return {date: parts.year + '-' + parts.month + '-' + parts.day, hour: Number(parts.hour)};
   }
 
-  function session(date) {
-    if (date < firstCalendarDate || date > lastCalendarDate || holidays.has(date)) return false;
+  function weekday(date) {
     const day = utcDate(date).getUTCDay();
     return day > 0 && day < 6;
+  }
+
+  function session(date) {
+    return date >= firstCalendarDate && date <= lastCalendarDate && !holidays.has(date) && weekday(date);
+  }
+
+  function projectObservations(start, days) {
+    const dates = [];
+    for (let date = offsetDays(start, 1); dates.length < days; date = offsetDays(date, 1)) {
+      const covered = date >= firstCalendarDate && date <= lastCalendarDate;
+      if (covered ? session(date) : weekday(date)) dates.push(date);
+    }
+    return dates;
   }
 
   function sessionComplete(date, now) {
@@ -76,7 +88,7 @@
     return {rows, firstCandidate, uncovered, hasTerm: !!(endByDate || dayLimit), plannedToDate};
   }
 
-  const api = {clock, session, sessionComplete, build};
+  const api = {clock, session, sessionComplete, build, projectObservations};
   if (typeof module !== 'undefined') module.exports = api;
   else root.AccumulatorDailySchedule = api;
 })(typeof window !== 'undefined' ? window : globalThis);

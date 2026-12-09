@@ -54,8 +54,9 @@
     return `${hour}.${minute} ${dayPeriod.toLowerCase()} ${day}-${month}-${year}`;
   }
 
-  function pdfTerms({quote: {minimum, months, ko, strike}, spot}) {
-    return `${minimum}gm-${months}m-${ko}-${strike}-usd ${spot}`;
+  function pdfTerms({quote: {minimum, months, ko, strike, strikePrice}, spot}) {
+    const strikeTerm = strikePrice === undefined ? strike : 'fixed-usd-' + strikePrice;
+    return `${minimum}gm-${months}m-${ko}-${strikeTerm}-usd ${spot}`;
   }
 
   const format = {

@@ -68,7 +68,9 @@
           break;
         }
         steps = [
-          'Strike is ' + percentage(quote.strike) + ' of ' + usd(spot) + ', rounded to ' + unitCost + ' per share.',
+          quote.strikePrice === undefined
+            ? 'Strike is ' + percentage(quote.strike) + ' of ' + usd(spot) + ', rounded to ' + unitCost + ' per share.'
+            : 'The manual strike is fixed at ' + unitCost + ' per share.',
           'Monthly shares = ' + usd(target) + ' target ÷ (' + unitCost + ' × ' + quote.months + ' months), rounded to the nearest whole share = ' + units(sim.maximum) + '.'
         ];
         if (atKO) {
@@ -148,7 +150,8 @@
       default:
         return null;
     }
-    return {title: names[field], context: quote.product + ' · ' + percentage(quote.strike) + ' strike · Month ' + month + ' · USD', steps};
+    const strike = quote.strikePrice === undefined ? percentage(quote.strike) : unitCost;
+    return {title: names[field], context: quote.product + ' · ' + strike + ' strike · Month ' + month + ' · USD', steps};
   }
 
   function handleClick(event) {
