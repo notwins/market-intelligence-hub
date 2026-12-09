@@ -9,6 +9,11 @@ on:
         type: boolean
         required: false
         default: false
+      prices_only:
+        description: 'Refresh market prices and yields without collecting news'
+        type: boolean
+        required: false
+        default: false
   schedule:
     # Daily MAS SGS closing levels: 19:00 Asia/Singapore. GitHub may delay starts.
     - cron: '0 11 * * *'
@@ -37,7 +42,7 @@ jobs:
       bond_outcome: ${{ steps.bonds.outcome }}
       treasury_catalogue_outcome: ${{ steps.treasury_catalogue.outcome }}
       sgs_failed: ${{ steps.sgs.outputs.source_failed }}
-      sgs_requested: ${{ steps.sgs_mode.outputs.enabled }}
+      sgs_requested: ${{ steps.sgs_mode.outputs.enabled == 'true' || inputs.prices_only }}
       source_sha: ${{ steps.publication_revision.outputs.sha }}
     steps:
       - uses: actions/checkout@v6
@@ -159,7 +164,7 @@ jobs:
         run: python3 scripts/refresh_treasury_catalogue.py
       - name: Refresh Reuters headline metadata
         id: update
-        if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *')
+        if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.prices_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *')
         continue-on-error: true
         run: python3 scripts/update_news.py
       - name: Refresh weekly Fed FX and Treasury benchmark history
@@ -176,14 +181,21 @@ jobs:
         run: python3 scripts/update_fred_weekly.py
       - name: Refresh and save daily MAS SGS closing levels
         id: sgs
-        if: steps.sgs_mode.outputs.enabled == 'true'
+        if: steps.sgs_mode.outputs.enabled == 'true' || inputs.prices_only
         timeout-minutes: 5
+        env:
+          SGS_ONLY: ${{ steps.sgs_mode.outputs.enabled }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           set +e
-          python3 scripts/sgs_github_refresh.py
-          sgs_code=$?
+          if [ "$SGS_ONLY" = "true" ]; then
+            python3 scripts/sgs_github_refresh.py
+            sgs_code=$?
+          else
+            python3 scripts/sgs_github_refresh.py --prepare-only
+            sgs_code=$?
+          fi
           set -e
           if [ "$sgs_code" -eq 10 ]; then
             echo 'source_failed=true' >> "$GITHUB_OUTPUT"
