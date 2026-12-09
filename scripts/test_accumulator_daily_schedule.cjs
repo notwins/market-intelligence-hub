@@ -42,6 +42,9 @@ assert.equal(first.strike, 143.85);
 assert.equal(second.strike, first.strike);
 assert.equal(second.payment, first.payment);
 assert.equal(second.ko, 270.01);
+const recorded = accumulator.terms({...fixed, koPrice: 190.956}, 225.01, 300000);
+assert.equal(recorded.ko, 190.96);
+assert.equal(accumulator.terms({...fixed, koPrice: 190.956}, 150, 300000).ko, recorded.ko);
 assert.throws(() => accumulator.terms({...fixed, strikePrice: NaN}, 225.01, 300000), /at least one cent/);
 console.log('PASS calendar cutoffs, missing closes, KO equality and reversal, issuer confirmation and recorded shares');
 

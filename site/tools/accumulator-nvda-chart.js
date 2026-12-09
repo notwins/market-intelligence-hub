@@ -46,10 +46,11 @@
     ];
     if (quote.id === 'nv9086') fields.push(['term', 'Earlier quote']);
     const percent = window.AccumulatorFormat.quote;
+    const strikeLabel = quote.manualStrike ? 'Manual strike ' : quote.template ? 'Template strike ' : 'Quoted strike ';
+    const koLabel = quote.koPrice === undefined ? percent(quote.ko) + ' (' + formatPrice(simulation.ko) + ')' : formatPrice(simulation.ko);
     fields.push(
-      ['strike', quote.strikePrice !== undefined ? 'Manual strike ' + formatPrice(simulation.strike) :
-        (quote.manualStrike ? 'Manual strike ' : 'Quoted strike ') + percent(quote.strike) + ' (' + formatPrice(simulation.strike) + ')'],
-      ['ko', 'Daily KO ' + percent(quote.ko) + ' (' + formatPrice(simulation.ko) + ')']
+      ['strike', strikeLabel + (quote.strikePrice === undefined ? percent(quote.strike) + ' (' + formatPrice(simulation.strike) + ')' : formatPrice(simulation.strike))],
+      ['ko', 'Daily KO ' + koLabel]
     );
     if (path) fields.push(['path', path]);
     return fields.map(([style, text]) =>

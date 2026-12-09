@@ -153,10 +153,12 @@
       const time = part('time', dateLabel.format(new Date(date)) + ' SGT');
       time.dateTime = date;
       const override = setup.strikeOverride;
-      const strike = override?.basis === 'usd' ? price(override.value) : quote(override?.value ?? setup.quote.strike);
+      const fixedStrike = override?.basis === 'usd' ? override.value : override ? undefined : setup.quote.strikePrice;
+      const strike = fixedStrike === undefined ? quote(override?.value ?? setup.quote.strike) : price(fixedStrike);
+      const ko = setup.quote.koPrice === undefined ? quote(setup.quote.ko) : price(setup.quote.koPrice);
       const details = part('p',
         setup.quote.product + ' · ' + setup.quote.months + 'M · ' + strike + (override ? ' manual strike · ' : ' strike · ') +
-        quote(setup.quote.ko) + ' KO · ' + setup.quote.minimum + 'M guarantee');
+        ko + ' KO · ' + setup.quote.minimum + 'M guarantee');
       const amounts = part('dl', '', 'beta-setup-amounts');
       for (const [label, amount] of [['Amount invested',setup.payment], ['Target budget',setup.capital], ['Starting price',setup.spot]]) {
         const item = document.createElement('div');
