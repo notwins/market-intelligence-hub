@@ -1,6 +1,12 @@
 {
-  "updated_at": "2026-12-08T18:37:04+08:00",
+  "updated_at": "2026-12-09T18:48:38+08:00",
   "days": [
+    {
+      "date": "2026-12-09",
+      "count": 240,
+      "path": "data/archive/2026-12-09.json",
+      "type": "First successful daily headline snapshot"
+    },
     {
       "date": "2026-12-08",
       "count": 228,
