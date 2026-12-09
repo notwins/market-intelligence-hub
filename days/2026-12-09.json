@@ -1,0 +1,68 @@
+{
+  "checks": {
+    "1000": {
+      "checked_at_sgt": "2026-12-09T22:33:13+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-09T18:40:14+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-12-09",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "3 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-09T19:50:32.426581+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-08",
+          "quotes": 6,
+          "state": "passed",
+          "verified_on_sgt": "2026-12-09"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/48325198773",
+      "scheduled_sgt": "10:00"
+    }
+  },
+  "day": "2026-12-09",
+  "schema_version": 1
+}
