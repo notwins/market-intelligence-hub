@@ -149,6 +149,8 @@
 <script src="accumulator-beta-rollover.js?v=20261207-sn" defer></script>
 <script src="accumulator-beta-strategies.js?v=20261207-sn" defer></script>
 <script src="accumulator-beta-game-plan.js?v=20261207-sn" defer></script>
+<link rel="stylesheet" href="../nvda-sigma-chart.css?v=20261210">
+<script defer src="../nvda-sigma-chart.js?v=20261210"></script>
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator.html">Accumulator</a><span>/</span><b aria-current="page">Beta 2</b><span>/</span><a href="accumulator-3d.html">3D pricing</a></nav></div>
@@ -292,6 +294,7 @@
 <div class="report-actions inline"><button type="button" id="generate-report" class="primary">Download scenario PDF</button><span id="report-status" role="status"></span></div></section>
 <section class="panel" id="accumulator-guide" aria-label="Step-by-step guide"></section>
 <div id="sim">
+<section id="nvda-volatility-chart" class="panel" data-nvda-sigma aria-label="NVDA two-year price and volatility chart"></section>
 <section class="panel chartpanel" aria-labelledby="chartTitle"><div class="heading"><div><h2 id="chartTitle" tabindex="-1">Price path &amp; share purchases</h2><p>Drag a monthly dot above the knock-out line to see when purchases stop. Pull it below strike to see what buying at the fixed price costs during a fall.</p><p id="chartTerms" class="small"></p><p id="graphSource" class="small" role="status"></p></div></div>
 <div class="chart-tools"><label>NVDA history<select id="years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5" selected>5 years</option><option value="10">10 years</option><option value="20">20 years</option></select></label><label class="check"><input type="checkbox" id="band">Show 80% probability cone</label><span id="historyStamp" class="small"></span></div>
 <div class="legend"><span class="hist">Historical close</span><span class="path">Simulated price</span><span class="strike">Strike</span><span class="ko">Knock-out</span><span class="after-ko" id="chartAfterKo" hidden>After KO · purchases ended</span><span class="band" id="bandLegend" hidden>10th–90th percentiles</span><span class="nvda-earnings-key" data-nvda-legend="earnings" hidden>Earnings · E</span><span class="nvda-target-key" data-nvda-legend="target" hidden></span></div>
@@ -1220,6 +1223,7 @@ function render(){
   }
   error.hidden=true;el('sim').hidden=false;
   updateClientSheet();
+  document.dispatchEvent(new CustomEvent('accumulator:chart-selection'));
   el('dayIndex').max=simulation.days;
   if(el('dayIndex').valueAsNumber>simulation.days) el('dayIndex').value=simulation.days;
   if(!el('dayPrice').value) el('dayPrice').value=simulation.ko.toFixed(2);
