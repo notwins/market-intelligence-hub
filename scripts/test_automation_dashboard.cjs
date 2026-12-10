@@ -26,6 +26,8 @@ const well = {editions,files:new Map(records.map(r=>[r.id,true])),history:{}};
 
 assert.deepEqual(channels.map(c=>[c.produce,c.upload]).sort(),[['07:00','08:00'],['07:10','08:15'],['07:20','08:30']]);
 assert.deepEqual(checkpoints.map(([time])=>time),['07:45','08:00','08:45','09:00','11:00','13:00']);
+assert.match(checkpoints.find(([time])=>time==='08:00')[2],/separate 08:15 and 08:30 upload runs/);
+assert.match(checkpoints.find(([time])=>time==='08:45')[2],/The 08:30 Credit run also checks/);
 const today = editions.get(morningStart+'/'+credit.stem);
 assert.deepEqual(today.map(r=>r.id),[corrected.id,original.id],'highest genuine revision first');
 assert.equal(reportOutcome(credit,morningStart,clock,well).edition.id,corrected.id);

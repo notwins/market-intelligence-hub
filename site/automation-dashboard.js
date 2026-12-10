@@ -33,8 +33,8 @@
   const morningChannels = [...channels].sort((a, b) => a.produce.localeCompare(b.produce));
   const checkpoints = [
     ["07:45", "Readiness target", "Check producer handoffs. Complete all three HTML validations before 08:00."],
-    ["08:00", "Release coordinator", "One scheduled run handles the three uploads in order. Later slots can move if checks or Pages are still running."],
-    ["08:45", "Public delivery target", "Check all three current reports, the public feed, search and Hub links in the same release run. Recover missing eligible reports."],
+    ["08:00", "First scheduled upload", "US Earnings uploads at 08:00. Central Banks and Credit have separate 08:15 and 08:30 upload runs. Each release waits for any active Pages build."],
+    ["08:45", "Credit run delivery checkpoint", "The 08:30 Credit run also checks the three current public reports, the public feed, search and Hub links. Recover missing eligible reports in that run."],
     ["09:00", "Morning PDF", "Use the latest verified edition of each report. Show any missing or older edition with its date."],
     ["11:00", "Recovery only", "Recheck missing or held public editions. Already verified releases require no duplicate upload."],
     ["13:00", "Afternoon PDF", "Refresh all three report sections from the latest verified editions after recovery."]
@@ -130,7 +130,7 @@
   };
   const historicalWindows = [["09:00", "Daily public publisher"], ["13:00", "Publisher retry"], ["17:00", "Publisher verification"]];
   const nextSteps = [...checkpoints.map(([time, label]) => [time, label]),
-    ...morningChannels.flatMap(lane => [[lane.produce, lane.title + " producer"], [lane.upload, lane.title + " upload target"]])]
+    ...morningChannels.flatMap(lane => [[lane.produce, lane.title + " producer"], [lane.upload, lane.title + " upload"]])]
     .sort(([a], [b]) => a.localeCompare(b));
   const labels = { passed: "Passed", failed: "Failed / missed", scheduled: "Scheduled", unknown: "Unverified" };
   const laneLabels = { passed: "LIVE", failed: "STALE", scheduled: "WAITING", unknown: "UNVERIFIED" };
@@ -283,7 +283,7 @@
     }
     const future = timeState(day, due, clock) === "scheduled";
     const unknown = !evidence.editions || (self?.indexOK && fileState !== false);
-    const detail = future ? `Upload target ${due} SGT. Waiting for public delivery.` : unknown ?
+    const detail = future ? `Upload scheduled at ${due} SGT. Waiting for public delivery.` : unknown ?
       "Public feed, search or full-file verification was unavailable." : relevant.length ?
       "A dated record exists, but its file or search entry failed verification." : "No matching full public edition for this date.";
     return { kind: channel.stem, label: channel.label, state: future ? "scheduled" : unknown ? "unknown" : "failed",
@@ -521,7 +521,7 @@
     get("morning-date").textContent = dateFormatter.format(new Date(day)) + " · Singapore time · Public report delivery";
     const start = dateFormatter.format(new Date(morningStart));
     get("morning-policy").textContent =
-      "From " + start + ", all three HTML editions validate before 08:00. The release coordinator starts at 08:00 and processes the upload targets in order. Public status verifies report delivery. Producer and PDF execution require their own run evidence." +
+      "From " + start + ", all three HTML editions validate before 08:00. Each lane has its own scheduled producer and upload. Public status verifies report delivery. Producer, uploader and PDF execution require their own run evidence." +
       (day < morningStart ? " This selected date uses the earlier publication schedule." : "");
     get("morning-lanes").replaceChildren(...morningChannels.map(channel => {
       const outcome = snapshot.reports.find(report => report.kind === channel.stem);
@@ -530,7 +530,7 @@
       const indexed = outcome.state === "passed" && !outcome.fileVerified;
       const badge = indexed ? "INDEXED" : laneLabels[outcome.state];
       const scheduled = element("p");
-      scheduled.append(planTime(channel.produce), " producer · ", planTime(channel.upload), " upload target");
+      scheduled.append(planTime(channel.produce), " producer · ", planTime(channel.upload), " upload");
       lane.append(element("h3", channel.title), scheduled, element("strong", badge, "lane-badge " + outcome.state));
       if (outcome.edition) {
         if (indexed) lane.append(element("p", "Dated entry and search match. File checks on this page cover the most recent four days."));
