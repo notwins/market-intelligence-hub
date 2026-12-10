@@ -62,6 +62,18 @@
       one:returns.filter(r=>r.category===1).length,two:returns.filter(r=>r.category===2).length,
       endpoints:cone.filter(p=>[21,63,126,252].includes(p.n)),complete:points.length>=400&&missing.length===0};
   }
+  // Quote terms retain their supplied precision. The ledger's cent-rounded results
+  // must not be divided back into percentages or used to reconstruct the quote.
+  function selectionTerms(selection) {
+    if(!selection?.simulation||!selection.quote)return null;
+    const reference=selection.spot,quote=selection.quote;
+    const strikePrice=quote.strikePrice===undefined?reference*quote.strike/100:quote.strikePrice;
+    const koPrice=quote.koPrice===undefined?reference*quote.ko/100:quote.koPrice;
+    const strikePct=quote.strikePrice===undefined?quote.strike:strikePrice/reference*100;
+    const koPct=quote.koPrice===undefined?quote.ko:koPrice/reference*100;
+    return [reference,strikePct,koPct,strikePrice,koPrice].every(n=>Number.isFinite(n)&&n>0)
+      ?{reference,strikePct,koPct,strikePrice,koPrice}:null;
+  }
   function niceStep(span) {const raw=span/6,p=10**Math.floor(Math.log10(raw));return ([1,2,5,10].find(v=>v*p>=raw)||10)*p;}
   function chart(model,options={}) {
     const compact=options.compact===true;
@@ -111,14 +123,14 @@
     container.innerHTML='<header class="nvs-heading"><div><p class="nvs-eyebrow">NVIDIA · PRICE & HISTORICAL VOLATILITY</p><h2>Two years of moves. One view of the barriers.</h2><p data-nvs-stamp>Loading verified daily closing prices…</p></div><div class="nvs-actions"><button type="button" data-nvs-refresh>Refresh</button><button type="button" data-nvs-print disabled>Print / Save PDF</button></div></header><div class="nvs-controls"><label for="'+id+'-reference">Reference price · USD<input id="'+id+'-reference" data-nvs-input="reference" type="number" min="0.01" max="1000000" step="any" value="'+initial.reference+'"></label><label for="'+id+'-strike">Strike · % of reference<input id="'+id+'-strike" data-nvs-input="strikePct" type="number" min="0.01" max="1000" step="any" value="'+initial.strikePct+'"></label><label for="'+id+'-ko">KO · % of reference<input id="'+id+'-ko" data-nvs-input="koPct" type="number" min="0.01" max="1000" step="any" value="'+initial.koPct+'"></label><label for="'+id+'-horizon">Cone horizon<select id="'+id+'-horizon" data-nvs-input="horizon"><option value="21">21 trading days · ~1 month</option><option value="63">63 trading days · ~3 months</option><option value="126">126 trading days · ~6 months</option><option value="252" selected>252 trading days · ~12 months</option></select></label></div><p class="nvs-selection" data-nvs-selection></p><div class="nvs-actions nvs-link-actions"><button type="button" data-nvs-sync '+(selectionMode?'':'hidden')+'>Use current accumulator terms</button><button type="button" data-nvs-example>Use illustrated example</button><a data-nvs-standalone target="_blank" rel="noopener">Open landscape chart ↗</a></div><p class="nvs-error" data-nvs-error role="status" hidden></p><div class="nvs-kpis" data-nvs-kpis></div><div class="nvs-legend"><span class="nvs-price">NVDA daily close</span><span class="nvs-band1">±1σ cone</span><span class="nvs-band2">±2σ cone</span><span class="nvs-strike">Strike</span><span class="nvs-ko">KO</span></div><div class="nvs-chart-wrap"><div class="nvs-chart" data-nvs-chart tabindex="0" aria-label="NVDA price chart; hover or tap for exact dates and prices"></div><div class="nvs-tooltip" data-nvs-tooltip role="status" hidden></div></div><p class="nvs-takeaway" data-nvs-takeaway></p><div class="nvs-table-wrap" data-nvs-table></div><footer class="nvs-notes"><p data-nvs-source></p><p><strong>Method:</strong> σ is the sample standard deviation of consecutive daily log returns, measured over two calendar years. The cone starts at the last actual close: price × exp(±kσ√n), with zero log drift and n trading days. Historical z = (log return − sample mean) / σ.</p><p><strong>Limits:</strong> These are illustrative price ranges, not forecasts, capital protection or the probability of touching KO. Fixed historical volatility can miss gaps and changing regimes. Strike and KO are reference lines; actual trade terms govern observation, guarantees and settlement. Display rounding does not change inputs.</p></footer>';
     const q=s=>container.querySelector(s),get=key=>q('[data-nvs-input="'+key+'"]'),params=()=>Object.fromEntries(['reference','strikePct','koPct','horizon'].map(k=>[k,Number(get(k).value)]));
     get('horizon').value=String([21,63,126,252].includes(initial.horizon)?initial.horizon:252);
-    function syncSelection(){const s=root.AccumulatorMarket?.getClientSelection?.();if(!s?.simulation)return false;get('reference').value=s.spot;get('strikePct').value=s.simulation.strike/s.spot*100;get('koPct').value=s.simulation.ko/s.spot*100;selectedOverrides={strikePrice:s.simulation.strike,koPrice:s.simulation.ko};return true;}
+    function syncSelection(){const terms=selectionTerms(root.AccumulatorMarket?.getClientSelection?.());if(!terms)return false;get('reference').value=terms.reference;get('strikePct').value=terms.strikePct;get('koPct').value=terms.koPct;selectedOverrides={strikePrice:terms.strikePrice,koPrice:terms.koPrice};return true;}
     function render(){
       if(!daily)return;
       try{
         if(selectionMode&&!syncSelection())throw Error('Current accumulator terms are unavailable. Enter valid simulator inputs or choose Use illustrated example.');
         model=analyse(daily,{...params(),...selectedOverrides});plot=chart(model);
         const staleDays=Math.floor((Date.now()-time(model.end))/DAY);
-        const selectionText=selectionMode?'Current accumulator selection':'Illustrative terms · editable · reference is separate from the last actual close';
+        const selectionText=selectionMode?'Current accumulator quote · before currency rounding':'Illustrative terms · editable · reference is separate from the last actual close';
         q('[data-nvs-selection]').innerHTML='<strong>'+selectionText+'</strong> · Reference '+exact(model.reference)+' · Strike '+exact(model.strike)+' ('+model.strikePct.toLocaleString('en-US',{maximumFractionDigits:6})+'%) · KO '+exact(model.ko)+' ('+model.koPct.toLocaleString('en-US',{maximumFractionDigits:6})+'%).';
         q('[data-nvs-stamp]').textContent=dateLabel(model.points[0][0])+' – '+dateLabel(model.end)+' · '+model.points.length+' daily closes · '+model.returns.length+' valid daily returns · '+(model.missing.length?model.missing.length+' missing sessions':'no missing sessions');
         const warns=[];if(model.missing.length)warns.push('Missing session data: '+model.missing.join(', ')+'. The price line breaks at gaps; returns across gaps are excluded from σ.');if(staleDays>4)warns.push('The latest saved close is '+dateLabel(model.end)+'. Check data freshness before using these levels.');
@@ -149,6 +161,6 @@
     root.document.addEventListener('market-prices-updated',()=>load());
     load();return {getModel:()=>model,refresh:load};
   }
-  const api={analyse,chart,session,nextSession,projectedSessions,quarterTicks,mount};root.NvdaSigmaChart=api;if(typeof module!=='undefined')module.exports=api;
+  const api={analyse,chart,selectionTerms,session,nextSession,projectedSessions,quarterTicks,mount};root.NvdaSigmaChart=api;if(typeof module!=='undefined')module.exports=api;
   if(root.document){const init=()=>root.document.querySelectorAll('[data-nvda-sigma]').forEach(mount);if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',init);else init();}
 })(typeof window!=='undefined'?window:globalThis);
