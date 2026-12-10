@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const DAY = 86400000;
-  const C = {ink:'#222D31',muted:'#45535A',grid:'#D8E9EE',paper:'#FEFDFB',panel:'#F4F5F1',nvda:'#6D28D9',derivative:'#86198F'};
+  const C = {ink:'#222D31',muted:'#45535A',grid:'#D8E9EE',paper:'#FEFDFB',panel:'#F4F5F1',nvda:'#6D28D9',derivative:'#86198F',ko:'#166534',strike:'#B91C1C'};
   const iso = d => new Date(d).toISOString().slice(0,10);
   const time = d => Date.parse(d+'T12:00:00Z');
   const addDays = (d,n) => iso(time(d)+n*DAY);
@@ -96,9 +96,9 @@
     let d='';for(let i=0;i<model.points.length;i++){const p=model.points[i],joined=i&&nextSession(model.points[i-1][0])===p[0];d+=(joined?'L':'M')+x(p[0])+','+y(p[1])+' ';}
     svg+='<path d="'+d+'" fill="none" stroke="'+C.nvda+'" stroke-width="2.4" stroke-linejoin="round"/>';
     svg+=line(originX,T,originX,B,'stroke="'+C.ink+'" stroke-dasharray="3 4"')+line(originX,y(model.anchor),R,y(model.anchor),'stroke="'+C.nvda+'" stroke-dasharray="2 4" stroke-opacity=".65"');
-    const levels=[{value:model.strike,label:'STRIKE',dash:'9 4'},{value:model.ko,label:'KO',dash:'3 4'},{value:model.reference,label:'REFERENCE',dash:'1 5'}];
-    for(const level of levels){svg+=line(L,y(level.value),R,y(level.value),'stroke="'+(level.label==='REFERENCE'?C.muted:C.derivative)+'" stroke-dasharray="'+level.dash+'" stroke-width="1.6"');}
-    const labels=levels.map(p=>({...p,pos:y(p.value)})).sort((a,b)=>a.pos-b.pos);for(let i=1;i<labels.length;i++)labels[i].pos=Math.max(labels[i].pos,labels[i-1].pos+29);for(const p of labels)svg+=line(R,y(p.value),R+10,p.pos,'stroke="'+C.muted+'"')+text(R+13,p.pos-2,p.label,'font-size="10" font-weight="700" fill="'+(p.label==='REFERENCE'?C.muted:C.derivative)+'"')+text(R+13,p.pos+12,money(p.value),'font-size="12" font-weight="700"');
+    const levels=[{value:model.strike,label:'STRIKE',dash:'9 4',color:C.strike},{value:model.ko,label:'KO',dash:'3 4',color:C.ko},{value:model.reference,label:'REFERENCE',dash:'1 5',color:C.muted}];
+    for(const level of levels){svg+=line(L,y(level.value),R,y(level.value),'stroke="'+level.color+'" stroke-dasharray="'+level.dash+'" stroke-width="1.6"');}
+    const labels=levels.map(p=>({...p,pos:y(p.value)})).sort((a,b)=>a.pos-b.pos);for(let i=1;i<labels.length;i++)labels[i].pos=Math.max(labels[i].pos,labels[i-1].pos+29);for(const p of labels)svg+=line(R,y(p.value),R+10,p.pos,'stroke="'+p.color+'"')+text(R+13,p.pos-2,p.label,'font-size="10" font-weight="700" fill="'+p.color+'"')+text(R+13,p.pos+12,money(p.value),'font-size="12" font-weight="700" fill="'+p.color+'"');
     for(const [label,p,dy] of [['HIGH',model.high,-16],['LOW',model.low,21]])svg+='<circle cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="3.4" fill="'+C.nvda+'"/>'+text(x(p[0]),y(p[1])+dy,label+' '+money(p[1])+' · '+dateLabel(p[0]),'text-anchor="middle" font-size="11" font-weight="700"');
     svg+='<circle cx="'+originX+'" cy="'+y(model.anchor)+'" r="4.5" fill="'+C.nvda+'"/>'+text(originX-10,y(model.anchor)+17,'LAST '+money(model.anchor),'text-anchor="end" font-weight="700"');
     const last=model.cone.at(-1);for(const [k,side]of [[2,'upper'],[1,'upper'],[1,'lower'],[2,'lower']])svg+=text(R-7,y(last[side+k])+(side==='upper'?-6:14),(side==='upper'?'+':'−')+k+'σ '+money(last[side+k]),'text-anchor="end" font-size="11" fill="'+C.nvda+'"');
@@ -131,7 +131,7 @@
         model=analyse(daily,{...params(),...selectedOverrides});plot=chart(model);
         const staleDays=Math.floor((Date.now()-time(model.end))/DAY);
         const selectionText=selectionMode?'Current accumulator quote · before currency rounding':'Illustrative terms · editable · reference is separate from the last actual close';
-        q('[data-nvs-selection]').innerHTML='<strong>'+selectionText+'</strong> · Reference '+exact(model.reference)+' · Strike '+exact(model.strike)+' ('+model.strikePct.toLocaleString('en-US',{maximumFractionDigits:6})+'%) · KO '+exact(model.ko)+' ('+model.koPct.toLocaleString('en-US',{maximumFractionDigits:6})+'%).';
+        q('[data-nvs-selection]').innerHTML='<strong>'+selectionText+'</strong> · Reference '+exact(model.reference)+' · <span class="nvs-strike-value">Strike '+exact(model.strike)+' ('+model.strikePct.toLocaleString('en-US',{maximumFractionDigits:6})+'%)</span> · <span class="nvs-ko-value">KO '+exact(model.ko)+' ('+model.koPct.toLocaleString('en-US',{maximumFractionDigits:6})+'%)</span>.';
         q('[data-nvs-stamp]').textContent=dateLabel(model.points[0][0])+' – '+dateLabel(model.end)+' · '+model.points.length+' daily closes · '+model.returns.length+' valid daily returns · '+(model.missing.length?model.missing.length+' missing sessions':'no missing sessions');
         const warns=[];if(model.missing.length)warns.push('Missing session data: '+model.missing.join(', ')+'. The price line breaks at gaps; returns across gaps are excluded from σ.');if(staleDays>4)warns.push('The latest saved close is '+dateLabel(model.end)+'. Check data freshness before using these levels.');
         q('[data-nvs-error]').textContent=warns.join(' ');q('[data-nvs-error]').hidden=!warns.length;
@@ -153,7 +153,7 @@
     q('[data-nvs-refresh]').addEventListener('click',()=>load(true));
     q('[data-nvs-sync]').addEventListener('click',()=>{selectionMode=syncSelection();render();});
     q('[data-nvs-example]').addEventListener('click',()=>{selectionMode=false;selectedOverrides=null;for(const[k,v]of Object.entries({reference:135,strikePct:79.52,koPct:110,horizon:252}))get(k).value=v;render();});
-    q('[data-nvs-print]').addEventListener('click',()=>{const win=root.open('','_blank');if(!win){q('[data-nvs-error]').textContent='Allow the print window, or open the landscape chart and use your browser’s Print menu.';q('[data-nvs-error]').hidden=false;return;}const copy=container.cloneNode(true);copy.querySelector('[data-nvs-chart]').innerHTML=chart(model,{compact:true}).svg;copy.querySelectorAll('.nvs-controls,.nvs-actions,.nvs-tooltip').forEach(n=>n.remove());win.document.open();win.onload=()=>win.document.fonts.ready.then(()=>win.print());win.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>NVDA two-year chart</title><link rel="stylesheet" href="'+new URL('nvda-sigma-chart.css',base).href+'"></head><body class="nvda-sigma-print">'+copy.outerHTML+'</body></html>');win.document.close();});
+    q('[data-nvs-print]').addEventListener('click',()=>{const win=root.open('','_blank');if(!win){q('[data-nvs-error]').textContent='Allow the print window, or open the landscape chart and use your browser’s Print menu.';q('[data-nvs-error]').hidden=false;return;}const copy=container.cloneNode(true);copy.querySelector('[data-nvs-chart]').innerHTML=chart(model,{compact:true}).svg;copy.querySelectorAll('.nvs-controls,.nvs-actions,.nvs-tooltip').forEach(n=>n.remove());win.document.open();win.onload=()=>win.document.fonts.ready.then(()=>win.print());win.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>NVDA two-year chart</title><link rel="stylesheet" href="'+new URL('nvda-sigma-chart.css?v=20261210.3',base).href+'"></head><body class="nvda-sigma-print">'+copy.outerHTML+'</body></html>');win.document.close();});
     if(selectionMode)root.document.addEventListener('accumulator:chart-selection',()=>{if(selectionMode)root.setTimeout(()=>{syncSelection();render();},0);});
     root.document.addEventListener('change',event=>{if(selectionMode&&['spot','capital','quote','startDate','strikeBasis','strikeLevel'].includes(event.target.id))root.setTimeout(render,0);});
     root.addEventListener?.('beforeprint',()=>{if(model)q('[data-nvs-chart]').innerHTML=chart(model,{compact:true}).svg;});
