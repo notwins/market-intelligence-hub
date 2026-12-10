@@ -124,6 +124,7 @@
   async function refreshFullDashboards() {
     if (fullResearchRequest) return;
     fullResearchRequest = true;
+    let unavailable = false;
     try {
       const url = new URL('data/research-feed.json', window.ContentDelivery.CONTENT);
       const response = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(10000)});
@@ -131,8 +132,10 @@
       fullResearch = window.ResearchFeed.retain(fullResearch, await response.json());
     } catch {
       // Keep the last verified index. The Desk edition can be read independently.
+      unavailable = true;
     } finally {
       fullResearchRequest = false;
+      window.PolicyArchive?.refresh(fullResearch, unavailable);
       updateOpenDashboard();
     }
   }
@@ -179,6 +182,10 @@
   }
 
   function openReport(edition, key, title, mark, trigger) {
+    if (key === 'economy' && window.PolicyArchive?.open(edition.date, trigger)) {
+      document.dispatchEvent(new CustomEvent('hub-report-open', {detail: key}));
+      return;
+    }
     const report = edition.reports[key];
     const card = trigger.closest('.dashboard-brief');
     opener = trigger;
@@ -283,6 +290,11 @@
       action.setAttribute('aria-label','Read ' + title + ' report');
       action.addEventListener('click', () => openReport(edition, key, title, icon, action));
       story.append(action);
+      if (key === 'economy') {
+        const archiveLink = node('a', 'Central banks archive', 'briefing-policy-archive-link');
+        archiveLink.href = '#central-banks-archive';
+        story.append(archiveLink);
+      }
       card.append(identity,story);
       return card;
     }));

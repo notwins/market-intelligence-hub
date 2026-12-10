@@ -3,6 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const {destination}=require('../site/legacy-redirect.js');
 const desk=require('../site/desk.js');
 const {validDashboard,selectPublishedDashboard,barScale}=require('../site/desk-briefings.js');
+const {policyEditions,monthOffset,calendarDays,verifiedDocument}=require('../site/policy-archive.js');
+const {originalReportBytes}=require('../site/research-feed.js');
 const target=s=>destination(new URL(s,'https://example.test/hub/'));
 assert.equal(target('index.html'),'desk.html');
 assert.equal(target('./'),'desk.html');
@@ -55,3 +57,46 @@ assert.equal(selectPublishedDashboard(feed,'bonds','2026-12-08'),credit);
 assert.equal(selectPublishedDashboard(feed,'earnings','2026-12-08'),null);
 assert.equal(selectPublishedDashboard(feed,'news','2026-12-08'),null);
 console.log('PASS structured dashboard evidence, signed bars, and exact-date/same-channel dashboard links');
+
+assert.match(html, /id="central-banks-archive"/);
+assert.match(html, /id="policy-full-dialog"/);
+assert.match(html, /class="policy-full-frame"[^>]+sandbox="allow-scripts allow-popups allow-downloads"/);
+assert.equal(monthOffset('2026-01',-1),'2025-12');
+assert.equal(monthOffset('2026-12',1),'2027-01');
+const days = calendarDays('2026-12');
+assert.equal(days.length,35);
+assert.equal(days[0],'');
+assert.equal(days[1],'2026-12-01');
+assert.equal(days[31],'2026-12-31');
+assert.equal(days[32],'');
+
+const qualify = (record, hash) => ({
+  ...record,kind:'complete-report',full_report_url:`research/${record.id}/index.html`,
+  full_report_sha256:hash,assets:{'index.html':hash}
+});
+const earlier = {...policy,id:'central-banks-policy-full-2026-11-30',cutoff_sgt:'2026-11-30T08:01:32+08:00'};
+const mismatch = {...policy,id:'central-banks-policy-full-2026-12-09'};
+const archiveRecords = [credit,policy,correction,earlier,mismatch].map(r=>qualify(r,'a'.repeat(64)));
+archiveRecords.push({...qualify({...policy,id:policy.id+'-r3'},'b'.repeat(64)),full_report_url:'https://invalid.example/'});
+assert.deepEqual(policyEditions({records:archiveRecords}).map(({day,report,revision})=>[day,report.id,revision]),[
+  ['2026-12-08',correction.id,2],['2026-11-30',earlier.id,1],
+]);
+
+async function checkFullDocument() {
+  const {createHash,webcrypto} = require('node:crypto');
+  const standalone = '<!doctype html><html><head><style>body{color:#355762}</style></head><body><table><tr><td>Bond yields</td></tr></table></body></html>';
+  const deployed = standalone.replace('</head>','<script defer data-mih-archive-navigation src="/market-intelligence-hub/archive-navigation.js"></script></head>');
+  const record = qualify(policy,createHash('sha256').update(standalone).digest('hex'));
+  const url = 'https://notwins.github.io/market-intelligence-content/' + record.full_report_url;
+  const fetcher = async (received, options) => {
+    assert.equal(received,url);
+    assert.equal(options.redirect,'error');
+    return new Response(deployed);
+  };
+  const found = await verifiedDocument(record,url,originalReportBytes,fetcher,webcrypto.subtle);
+  assert.equal(found,standalone.replace('<head>',`<head><base href="${url}" target="_blank">`));
+  await assert.rejects(verifiedDocument(record,url,originalReportBytes,async()=>new Response(standalone+'changed'),webcrypto.subtle),/hash did not match/);
+  await assert.rejects(verifiedDocument(record,url,originalReportBytes,async()=>new Response(null,{status:404}),webcrypto.subtle),/unavailable/);
+  console.log('PASS policy archive dates and revisions, full HTML byte integrity and unavailable fallback');
+}
+checkFullDocument().catch(error => { console.error(error); process.exitCode = 1; });
