@@ -103,3 +103,4 @@ async function checkFullDocument() {
   console.log('PASS all three archive lanes, dates and revisions, full HTML byte integrity and unavailable fallback');
 }
 checkFullDocument().catch(error => { console.error(error); process.exitCode = 1; });
+require('./test_original_report_archive.cjs');

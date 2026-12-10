@@ -93,9 +93,9 @@
       return;
     }
     const link = node('a', 'Go to report', 'briefing-full-link');
-    link.href = window.ResearchFeed.destination(report, report.full_report_url, window.ContentDelivery.CONTENT);
-    const cutoff = node('time', dateText(day) + ' · ' + dashboardTime.format(new Date(report.cutoff_sgt)) + ' SGT');
-    cutoff.dateTime = report.cutoff_sgt;
+    link.href = window.ResearchFeed.destination(report, report.full_report_url, report.original ? window.ContentDelivery.CONTENT : window.ContentDelivery.HUB);
+    const cutoff = node('time', dateText(day) + (report.cutoff_sgt ? ' · ' + report.cutoff_sgt.slice(11,-6) + ' SGT' : ' · Original report date'));
+    cutoff.dateTime = report.cutoff_sgt || day;
     const metadata = node('p', 'Full dashboard cutoff ');
     metadata.append(cutoff);
     slot.replaceChildren(link, metadata);
@@ -107,10 +107,13 @@
     let unavailable = false;
     let changed = false;
     try {
-      const url = new URL('data/research-feed.json', window.ContentDelivery.CONTENT);
+      const url = new URL('data/research-feed.json', window.ContentDelivery.HUB);
       const response = await fetch(url, {cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000)});
       if (!response.ok) throw Error('Full dashboard feed unavailable');
-      const incoming = window.ResearchFeed.retain(fullResearch, await response.json());
+      const local = window.ResearchFeed.validate(await response.json());
+      let incoming;
+      try { incoming = await window.ContentDelivery.research(local); }
+      catch { unavailable = true; incoming = fullResearch || local; }
       changed = fullResearch?.revision !== incoming.revision;
       fullResearch = incoming;
     } catch {
@@ -123,6 +126,11 @@
       updateOpenDashboard();
     }
   }
+
+  window.addEventListener('daily-research-archive-updated', () => {
+    if (!dialog.open && !document.getElementById('policy-full-dialog').open) draw();
+    updateOpenDashboard();
+  });
 
   function metricPanel(metrics) {
     const section = panel('Key figures');
@@ -266,7 +274,7 @@
       identity.append(illustration, emblem, node('h3',title), node('p',dateText(cardDay)));
       const story = node('div', undefined, 'brief-story');
       if (full) story.append(node('p',full.report.title,'briefing-exhibit-meta'));
-      story.append(node('p',full?.report.summary || report.summary,'brief-summary'));
+      if (!full || full.report.summary) story.append(node('p',full?.report.summary || report.summary,'brief-summary'));
       if (!full && report.watch.length) {
         const watch = node('div',undefined,'brief-watch');
         watch.append(node('strong','What to watch'),node('p', report.watch[0]));
