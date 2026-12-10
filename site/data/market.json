@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-08",
   "labels": [
     "2Y",
     "5Y",
@@ -8,21 +8,12 @@
     "30Y"
   ],
   "values": [
-    4.79,
-    4.84,
+    4.83,
+    4.85,
     5.01,
-    5.37
+    5.38
   ],
   "history": [
-    {
-      "date": "2026-10-23",
-      "values": [
-        4.69,
-        4.82,
-        5.0,
-        5.33
-      ]
-    },
     {
       "date": "2026-10-26",
       "values": [
@@ -283,9 +274,18 @@
         5.01,
         5.37
       ]
+    },
+    {
+      "date": "2026-12-08",
+      "values": [
+        4.83,
+        4.85,
+        5.01,
+        5.38
+      ]
     }
   ],
   "source": "Federal Reserve H.15, retrieved via FRED",
   "source_url": "https://fred.stlouisfed.org/series/DGS10",
-  "checked_at": "2026-12-09T18:48:38+08:00"
+  "checked_at": "2026-12-10T22:01:53+08:00"
 }
