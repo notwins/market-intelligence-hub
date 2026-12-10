@@ -1,24 +1,45 @@
-/* Calendar and full-document viewer for the independent public policy feed. */
+/* Calendar and full-document viewer for the independent daily research feed. */
 (function (root) {
   'use strict';
-  const policyId = /^central-banks-policy-full-(\d{4}-\d{2}-\d{2})(?:-r([1-9][0-9]*))?$/;
+  const idsByLane = {
+    economy: /^central-banks-policy-full-(\d{4}-\d{2}-\d{2})(?:-r([1-9][0-9]*))?$/,
+    bonds: /^bond-credit-full-(\d{4}-\d{2}-\d{2})(?:-r([1-9][0-9]*))?$/,
+    earnings: /^us-earnings-full-(\d{4}-\d{2}-\d{2})(?:-r([1-9][0-9]*))?$/
+  };
   const cutoffPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/;
   const hashPattern = /^[a-f0-9]{64}$/;
+  // A report asset base resolves bare fragments to the standalone URL. Keep
+  // ordinary in-document jumps inside the sandbox without changing report links.
+  function scrollToSection(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href^="#"]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    let id;
+    try { id = decodeURIComponent(link.getAttribute('href').slice(1)); } catch { return; }
+    const section = id ? document.getElementById(id) : document.documentElement;
+    if (!section) return;
+    event.preventDefault();
+    section.scrollIntoView();
+    if (section.tabIndex < 0 && !section.hasAttribute('tabindex')) section.tabIndex = -1;
+    section.focus({preventScroll: true});
+  }
 
-  function policyEditions(feed) {
-    const byDay = new Map();
+  function researchEditions(feed, lane) {
+    if (!Object.hasOwn(idsByLane, lane)) return [];
+    const editions = [];
     for (const report of feed?.records || []) {
-      const match = policyId.exec(report.id);
-      const day = report.cutoff_sgt?.slice(0, 10);
+      const match = idsByLane[lane].exec(report.id);
+      const day = typeof report.cutoff_sgt === 'string' && report.cutoff_sgt.slice(0, 10);
       if (report.kind !== 'complete-report' || !match || match[1] !== day
         || !cutoffPattern.test(report.cutoff_sgt) || !Number.isFinite(Date.parse(report.cutoff_sgt))
+        || new Date(day + 'T12:00:00+08:00').toISOString().slice(0,10) !== day
         || report.full_report_url !== `research/${report.id}/index.html`
         || !hashPattern.test(report.full_report_sha256)
         || report.assets?.['index.html'] !== report.full_report_sha256) continue;
       const revision = Number(match[2] || 1);
-      if (revision > (byDay.get(day)?.revision || 0)) byDay.set(day, {day, report, revision});
+      if (Number.isSafeInteger(revision)) editions.push({day, report, revision});
     }
-    return [...byDay.values()].sort((a, b) => b.day.localeCompare(a.day));
+    return editions.sort((a, b) => b.day.localeCompare(a.day) || b.revision - a.revision);
   }
 
   function monthOffset(month, offset) {
@@ -46,17 +67,22 @@
     const html = new TextDecoder().decode(bytes);
     if (!/<head(?:\s[^>]*)?>/i.test(html)) throw Error('Published dashboard has no document head');
     // Use the vetted public document as the asset base without changing its report markup.
-    return html.replace(/<head(?:\s[^>]*)?>/i, head => head + '<base href="' + url + '" target="_blank">');
+    const frameNavigation = '<script>document.addEventListener("click",' + scrollToSection.toString() + ')</script>';
+    return html.replace(/<head(?:\s[^>]*)?>/i, head => head + '<base href="' + url + '" target="_blank">' + frameNavigation);
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {policyEditions, monthOffset, calendarDays, verifiedDocument};
+    module.exports = {researchEditions, monthOffset, calendarDays, verifiedDocument};
     return;
   }
 
   const archive = document.getElementById('central-banks-archive');
   const dialog = document.getElementById('policy-full-dialog');
   if (!archive || !dialog) return;
+  const lanePicker = archive.querySelector('[data-research-lane]');
+  const calendarPanel = archive.querySelector('[data-research-calendar-panel]');
+  const listPanel = archive.querySelector('[data-research-list-panel]');
+  const listToggle = archive.querySelector('[data-research-list-toggle]');
   const calendar = archive.querySelector('[data-policy-calendar]');
   const back = archive.querySelector('[data-policy-prev]');
   const next = archive.querySelector('[data-policy-next]');
@@ -76,7 +102,9 @@
   });
   const dateText = day => dayFormat.format(new Date(day + 'T12:00:00+08:00'));
   const cutoffText = (report, day) => dateText(day) + ' · ' + timeFormat.format(new Date(report.cutoff_sgt)) + ' SGT';
-  let editions = [], byDay = new Map(), month, opener, request = 0;
+  let feedsByLane = new Map(), unavailable;
+  let month, opener, request = 0;
+  const currentEditions = () => feedsByLane.get(lanePicker.value) || [];
 
   function make(tag, content, className) {
     const el = document.createElement(tag);
@@ -85,18 +113,17 @@
     return el;
   }
 
-  function open(day, trigger) {
-    const edition = byDay.get(day);
+  function openEdition(edition, trigger) {
     if (!edition || dialog.open) return false;
-    const {report} = edition;
+    const {day, report} = edition;
     const url = new URL(report.full_report_url, root.ContentDelivery.CONTENT).href;
     const ticket = ++request;
     opener = trigger;
-    title.textContent = 'Central Banks, Rates, FX & US Administration';
+    title.textContent = report.title;
     cutoff.dateTime = report.cutoff_sgt;
     cutoff.textContent = 'Cutoff ' + cutoffText(report, day);
     direct.href = url;
-    frame.title = 'Full central banks dashboard · ' + dateText(day);
+    frame.title = report.title;
     frame.hidden = true;
     message.textContent = 'Loading the published HTML dashboard…';
     message.hidden = false;
@@ -116,19 +143,26 @@
   }
 
   function draw() {
+    const editions = currentEditions();
+    if (!editions.length) return;
     const monthLabel = monthFormat.format(new Date(month + '-01T12:00:00+08:00'));
     label.textContent = monthLabel;
     back.disabled = month <= editions.at(-1).day.slice(0, 7);
     next.disabled = month >= editions[0].day.slice(0, 7);
+    const latestByDay = new Map();
+    for (const edition of editions) {
+      if (!latestByDay.has(edition.day)) latestByDay.set(edition.day, edition);
+    }
     const rows = [], days = calendarDays(month);
     for (let week = 0; week < days.length; week += 7) {
       const row = make('tr');
       for (const day of days.slice(week, week + 7)) {
         const cell = make('td');
-        if (byDay.has(day)) {
+        const edition = latestByDay.get(day);
+        if (edition) {
           const button = make('button', String(Number(day.slice(-2))), 'outline');
           button.type = 'button';
-          button.dataset.policyDay = day;
+          button.dataset.researchEdition = edition.report.id;
           button.setAttribute('aria-label', 'Open dashboard for ' + dateText(day));
           cell.append(button);
         } else if (day) {
@@ -142,41 +176,70 @@
     const entries = editions.filter(edition => edition.day.startsWith(month + '-'));
     list.replaceChildren(...entries.map(({day, report, revision}) => {
       const row = make('li');
-      const button = make('button', dateText(day), 'outline');
+      const editionName = dateText(day) + (revision > 1 ? ' · r' + revision : '');
+      const button = make('button', editionName, 'outline');
       button.type = 'button';
-      button.dataset.policyDay = day;
-      const meta = make('small', cutoffText(report, day) + (revision > 1 ? ' · Revision ' + revision : ''));
+      button.dataset.researchEdition = report.id;
+      const meta = make('small', cutoffText(report, day));
       row.append(button, meta);
       return row;
     }));
     if (!entries.length) list.append(make('li', 'No published editions for ' + monthLabel + '.'));
   }
 
-  function refresh(feed, unavailable) {
-    const sorted = policyEditions(feed);
-    if (!sorted.length) {
-      status.textContent = unavailable ? 'The published policy archive is temporarily unavailable.'
-        : 'No published policy editions are listed.';
+  function renderArchive() {
+    const editions = currentEditions();
+    const current = editions[0];
+    const browser = archive.querySelector('[data-policy-browser]');
+    latest.hidden = !current;
+    browser.hidden = !current;
+    if (!current) {
+      status.textContent = unavailable ? 'The published research archive is temporarily unavailable.'
+        : 'No published full editions are listed for this report.';
       return;
     }
-    const priorLatest = editions[0];
-    const changed = sorted.length !== editions.length || sorted.some((edition, index) => edition.report.id !== editions[index].report.id);
-    editions = sorted;
-    byDay = new Map(editions.map(edition => [edition.day, edition]));
-    const current = editions[0];
-    if (!month || month === priorLatest?.day.slice(0, 7)) month = current.day.slice(0, 7);
+    month ||= current.day.slice(0, 7);
     status.textContent = unavailable ? 'Archive refresh unavailable. Showing previously verified editions.' : '';
-    latest.dataset.policyDay = current.day;
+    latest.dataset.researchEdition = current.report.id;
     latest.textContent = 'Open latest dashboard · ' + dateText(current.day);
-    latest.hidden = false;
-    archive.querySelector('[data-policy-browser]').hidden = false;
-    if (changed) draw();
+    draw();
+  }
+
+  function refresh(feed, failed) {
+    const prior = currentEditions();
+    const priorLatestMonth = prior[0]?.day.slice(0, 7);
+    const failureChanged = unavailable !== failed;
+    feedsByLane = new Map(Object.keys(idsByLane).map(lane => [lane, researchEditions(feed, lane)]));
+    unavailable = failed;
+    const incoming = currentEditions();
+    if (!failureChanged && incoming.length === prior.length
+      && incoming.every((edition, index) => edition.report.id === prior[index].report.id)) return;
+    if (month === priorLatestMonth) month = undefined;
+    renderArchive();
+  }
+
+  function selectLane(lane) {
+    if (!Object.hasOwn(idsByLane, lane) || lane === lanePicker.value) return;
+    lanePicker.value = lane;
+    month = undefined;
+    renderArchive();
   }
 
   archive.addEventListener('click', event => {
-    const trigger = event.target.closest('[data-policy-day]');
-    if (trigger) open(trigger.dataset.policyDay, trigger);
+    const trigger = event.target.closest('[data-research-edition]');
+    if (trigger) openEdition(currentEditions().find(({report}) => report.id === trigger.dataset.researchEdition), trigger);
   });
+  lanePicker.addEventListener('change', () => {
+    month = undefined;
+    renderArchive();
+  });
+  function syncView() {
+    const showList = listToggle.value === 'list';
+    calendarPanel.hidden = showList;
+    listPanel.hidden = !showList;
+  }
+  listToggle.addEventListener('change', syncView);
+  syncView();
   for (const [control, step] of [[back, -1], [next, 1]]) {
     control.addEventListener('click', () => {
       month = monthOffset(month, step);
@@ -192,5 +255,12 @@
     if (opener?.isConnected) opener.focus();
   });
 
-  root.PolicyArchive = {refresh, open};
+  root.DailyResearchArchive = {
+    refresh,
+    selectLane,
+    locate(lane, day) {
+      return (feedsByLane.get(lane) || []).find(edition => !day || edition.day === day);
+    },
+    openEdition
+  };
 })(typeof window === 'undefined' ? globalThis : window);

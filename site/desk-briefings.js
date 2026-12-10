@@ -9,7 +9,7 @@
   const time = new Intl.DateTimeFormat('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Singapore'});
   const dateText = day => date.format(new Date(day + 'T12:00:00+08:00'));
   const cutoffText = e => dateText(e.date) + ' · ' + time.format(new Date(e.cutoff)) + ' SGT';
-  const prefixes = {bonds: 'bond-credit-full', earnings: 'us-earnings-full', economy: 'central-banks-policy-full'};
+  const researchLanes = new Set(['bonds', 'earnings', 'economy']);
   const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 
   function validDashboard(dashboard, safeHref) {
@@ -26,27 +26,6 @@
         && chart.points.every(point => point && nonempty(point.label) && Number.isFinite(point.value)));
   }
 
-  function selectPublishedDashboard(feed, key, day) {
-    if (!prefixes[key] || !feed) return null;
-    const id = prefixes[key] + '-' + day;
-    const revisionPrefix = id + '-r';
-    let selected = null, highestRevision = 0;
-    for (const report of feed.records) {
-      if (report.cutoff_sgt.slice(0, 10) !== day) continue;
-      let revision = 0;
-      if (report.id === id) revision = 1;
-      else if (report.id.startsWith(revisionPrefix)) {
-        const suffix = report.id.slice(revisionPrefix.length);
-        if (/^[1-9][0-9]*$/.test(suffix)) revision = Number(suffix);
-      }
-      if (revision > highestRevision) {
-        selected = report;
-        highestRevision = revision;
-      }
-    }
-    return selected;
-  }
-
   function barScale(points) {
     const maxMagnitude = points.reduce((max, point) => Math.max(max, Math.abs(point.value)), 0) || 1;
     const values = points.map(point => point.value / maxMagnitude);
@@ -61,7 +40,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {validDashboard, selectPublishedDashboard, barScale};
+    module.exports = {validDashboard, barScale};
     return;
   }
 
@@ -77,6 +56,7 @@
   const retry = document.getElementById('dashboard-retry');
   const dialog = document.getElementById('dashboard-report-dialog');
   const body = document.getElementById('dashboard-report-body');
+  const archive = window.DailyResearchArchive;
   const reportThemes = {news: 'markets', bonds: 'credit', earnings: 'markets', economy: 'global'};
   const preview = import('./research-quick-preview.js?v=3').then(({quickPreview}) => quickPreview(dialog, {
     body, label: 'Daily report', jumpLabel: 'Jump to briefing',
@@ -105,14 +85,14 @@
   function updateOpenDashboard() {
     if (!activeDashboard || !dialog.open) return;
     const {key, day, slot} = activeDashboard;
-    const report = selectPublishedDashboard(fullResearch, key, day);
+    const report = archive?.locate(key, day)?.report;
     if (!report) {
       const text = fullResearchRequest ? 'Checking for the full dashboard for this date…'
         : 'Full dashboard unavailable for this edition date.';
       slot.replaceChildren(node('p', text));
       return;
     }
-    const link = node('a', 'Open full dashboard', 'briefing-full-link');
+    const link = node('a', 'Go to report', 'briefing-full-link');
     link.href = window.ResearchFeed.destination(report, report.full_report_url, window.ContentDelivery.CONTENT);
     const cutoff = node('time', dateText(day) + ' · ' + dashboardTime.format(new Date(report.cutoff_sgt)) + ' SGT');
     cutoff.dateTime = report.cutoff_sgt;
@@ -125,17 +105,21 @@
     if (fullResearchRequest) return;
     fullResearchRequest = true;
     let unavailable = false;
+    let changed = false;
     try {
       const url = new URL('data/research-feed.json', window.ContentDelivery.CONTENT);
-      const response = await fetch(url, {cache: 'no-store', signal: AbortSignal.timeout(10000)});
+      const response = await fetch(url, {cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000)});
       if (!response.ok) throw Error('Full dashboard feed unavailable');
-      fullResearch = window.ResearchFeed.retain(fullResearch, await response.json());
+      const incoming = window.ResearchFeed.retain(fullResearch, await response.json());
+      changed = fullResearch?.revision !== incoming.revision;
+      fullResearch = incoming;
     } catch {
       // Keep the last verified index. The Desk edition can be read independently.
       unavailable = true;
     } finally {
       fullResearchRequest = false;
-      window.PolicyArchive?.refresh(fullResearch, unavailable);
+      archive?.refresh(fullResearch, unavailable);
+      if (changed && !dialog.open && !document.getElementById('policy-full-dialog').open) draw();
       updateOpenDashboard();
     }
   }
@@ -181,8 +165,8 @@
     return figure;
   }
 
-  function openReport(edition, key, title, mark, trigger) {
-    if (key === 'economy' && window.PolicyArchive?.open(edition.date, trigger)) {
+  function openReport(edition, key, title, mark, trigger, full) {
+    if (full && archive.openEdition(full, trigger)) {
       document.dispatchEvent(new CustomEvent('hub-report-open', {detail: key}));
       return;
     }
@@ -191,12 +175,12 @@
     opener = trigger;
     const byline = cutoffText(edition);
     document.getElementById('dashboard-report-date').textContent = byline;
-    document.getElementById('dashboard-report-title').textContent = title;
+    document.getElementById('dashboard-report-title').textContent = researchLanes.has(key) ? title + ' · Briefing preview' : title;
     body.dataset.topic = key;
     const lead = panel('Overview', 'briefing-panel-lead');
     lead.append(node('p', report.summary, 'briefing-standfirst'));
     activeDashboard = null;
-    if (prefixes[key]) {
+    if (researchLanes.has(key)) {
       const slot = node('div', undefined, 'briefing-full-slot');
       slot.setAttribute('aria-live', 'polite');
       lead.append(slot);
@@ -262,12 +246,15 @@
   function draw() {
     const edition = editions.find(e => e.date === picker.value) || editions[0];
     if (!edition) return;
-    status.textContent = (edition === editions[0] ? 'Latest published cutoff · ' : 'Published cutoff · ') + cutoffText(edition);
+    status.textContent = 'Desk briefing cutoff · ' + cutoffText(edition);
     list.replaceChildren(...topics.map(([key,title,icon]) => {
       const report = edition.reports[key];
+      const latestFull = edition === editions[0] ? archive?.locate(key) : null;
+      const full = latestFull?.day >= edition.date ? latestFull : archive?.locate(key, edition.date);
+      const cardDay = full?.day || edition.date;
       const card = node('article', undefined, 'dashboard-brief');
       card.dataset.topic = key;
-      card.dataset.artDate = edition.date;
+      card.dataset.artDate = cardDay;
       const identity = node('div', undefined, 'brief-identity');
       const emblem = node('span', undefined, 'brief-emblem');
       emblem.setAttribute('aria-hidden', 'true');
@@ -276,23 +263,27 @@
       illustration.src = 'assets/desk/report-' + key + '.webp';
       illustration.alt = ''; illustration.width = 120; illustration.height = 120;
       illustration.loading = 'lazy';
-      identity.append(illustration, emblem, node('h3',title), node('p',dateText(edition.date)));
+      identity.append(illustration, emblem, node('h3',title), node('p',dateText(cardDay)));
       const story = node('div', undefined, 'brief-story');
-      story.append(node('p',report.summary,'brief-summary'));
-      if (report.watch.length) {
+      if (full) story.append(node('p',full.report.title,'briefing-exhibit-meta'));
+      story.append(node('p',full?.report.summary || report.summary,'brief-summary'));
+      if (!full && report.watch.length) {
         const watch = node('div',undefined,'brief-watch');
         watch.append(node('strong','What to watch'),node('p', report.watch[0]));
         story.append(watch);
       }
-      const action = node('button','Read report');
+      const actionLabel = full ? 'Read full HTML' : researchLanes.has(key) ? 'Read briefing preview' : 'Read report';
+      const action = node('button',actionLabel);
       action.className = 'card-primary-action';
       action.type = 'button';
-      action.setAttribute('aria-label','Read ' + title + ' report');
-      action.addEventListener('click', () => openReport(edition, key, title, icon, action));
+      action.setAttribute('aria-label',actionLabel + ' · ' + title + ' · ' + dateText(cardDay));
+      action.addEventListener('click', () => openReport(edition, key, title, icon, action, full || archive?.locate(key, cardDay)));
       story.append(action);
-      if (key === 'economy') {
-        const archiveLink = node('a', 'Central banks archive', 'briefing-policy-archive-link');
+      if (researchLanes.has(key)) {
+        const archiveLink = node('a', 'Browse editions', 'briefing-policy-archive-link');
         archiveLink.href = '#central-banks-archive';
+        archiveLink.setAttribute('aria-label', 'Browse editions · ' + title);
+        archiveLink.addEventListener('click', () => archive?.selectLane(key));
         story.append(archiveLink);
       }
       card.append(identity,story);
@@ -337,7 +328,7 @@
         previousBytes = bytes;
       } else if (!retry.hidden) {
         const selected = editions.find(e => e.date === picker.value) || editions[0];
-        status.textContent = 'Published cutoff · ' + cutoffText(selected);
+        status.textContent = 'Desk briefing cutoff · ' + cutoffText(selected);
       }
       retry.hidden = true;
     } catch {
