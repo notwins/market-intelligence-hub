@@ -6,8 +6,8 @@
   <meta name="description" content="Daily Market Intel publication flags, historical delivery performance and public market-data checks.">
   <title>Daily Automations | Market Intelligence Hub</title>
   <link rel="icon" href="favicon.ico" sizes="32x32">
-  <link rel="stylesheet" href="automation-dashboard.css?v=20261206.history">
-  <script src="automation-dashboard.js?v=20261206.history" defer></script>
+  <link rel="stylesheet" href="automation-dashboard.css?v=20261210.morning1">
+  <script src="automation-dashboard.js?v=20261210.morning1" defer></script>
 </head>
 <body>
   <a class="skip" href="#daily-flags">Skip to daily flags</a>
@@ -16,6 +16,7 @@
       <a class="wordmark" href="desk.html" aria-label="Market Intel Home">Market Intel</a>
       <a href="market-understanding/#automated-research">Research Explained</a>
       <a href="research-feed.html">Research feed</a>
+      <a href="#daily-research-timetable">Daily research timetable</a>
       <a href="#published-title">Published posts</a>
       <a href="#history-title">History</a>
       <a href="#release-checklist">Release checklist</a>
@@ -38,11 +39,27 @@
       </div>
     </header>
 
+    <section class="panel" aria-labelledby="daily-research-timetable">
+      <header class="panel-title">
+        <div>
+          <h2 id="daily-research-timetable" tabindex="-1">Daily research timetable</h2>
+          <p id="morning-date">Singapore time · Reading public report evidence…</p>
+        </div>
+        <a href="desk.html#central-banks-archive">Open full-report archive</a>
+      </header>
+      <div class="morning-plan">
+        <p id="morning-policy"></p>
+        <ul id="morning-lanes" class="morning-lanes" aria-label="Three daily reports"></ul>
+        <h3>Readiness, recovery and PDF checkpoints</h3>
+        <ol id="morning-checkpoints" class="morning-checkpoints" aria-label="Readiness, release and PDF plan, Singapore time"></ol>
+      </div>
+    </section>
+
     <section class="metrics" aria-label="Selected day summary">
       <div><span>Full reports live</span><strong id="metric-live">—</strong><small>Daily target: 3</small></div>
       <div><span>Reports still missing</span><strong id="metric-missed">—</strong><small>Due editions with no verified delivery</small></div>
       <div><span>Publisher coverage</span><strong id="metric-rate">—</strong><small id="coverage-note">Selected reporting day</small></div>
-      <div><span>Next publisher window</span><strong id="metric-next">—</strong><small id="next-note">Singapore time</small></div>
+      <div><span>Next research step</span><strong id="metric-next">—</strong><small id="next-note">Singapore time</small></div>
     </section>
 
     <div class="daily-grid">
@@ -176,7 +193,7 @@
       <p>A full report passes when its dated entry matches the public search index. Recent reports also have their published file checked. The history starts on 27 Nov 2026. A recovered report counts once toward its original reporting day. The 27 Nov timeline preserves the missed first window.</p>
       <p>Feed history uses saved evidence for each reporting day, including a late check that ran after midnight. Feed checks can pass with an older market observation, whose date is shown when available.</p>
       <p>The 04:30 audit and 05:30 and 06:30 progress rechecks are separate from the publisher and the archived feed checks. Their flags stay unverified after the scheduled time unless a matching public check result is available.</p>
-      <p>The publisher is scheduled for 09:00, 13:00 and 17:00 SGT. Archive checks are scheduled for 10:00, 14:00, 18:00 and 23:50 SGT. Each saved check shows when it actually ran. An unverified flag means public evidence was inconclusive. Share prices and yields show dated observations.</p>
+      <p>Daily research follows the timetable above. Earlier reporting days keep the historical publisher windows. Archive checks are scheduled for 10:00, 14:00, 18:00 and 23:50 SGT. Each saved check shows when it actually ran. An unverified flag means public evidence was inconclusive. Share prices and yields show dated observations.</p>
       <ul>
         <li><a href="https://notwins.github.io/market-intelligence-content/data/research-feed.json">Public research feed</a></li>
         <li><a href="https://notwins.github.io/market-intelligence-content/data/site-search.json">Public search index</a></li>

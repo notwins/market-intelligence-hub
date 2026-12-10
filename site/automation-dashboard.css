@@ -47,6 +47,28 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 .panel-title { padding: .85rem 1rem; background: var(--surface-2); border-radius: .65rem .65rem 0 0; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .55rem 1.4rem; }
 .panel-title h2 { font-size: 1.1rem; font-weight: 670; }
 .panel-title p { font-size: .875rem; }
+.morning-plan { padding: .8rem clamp(.65rem, 2vw, 1rem) 1rem; display: grid; gap: .7rem; }
+.morning-plan > p { color: var(--muted); font-size: .875rem; }
+.morning-plan > h3 { font-size: 1rem; }
+.morning-lanes, .morning-checkpoints { display: grid; gap: .55rem; padding: 0; list-style: none; }
+.morning-lanes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.morning-lanes li, .morning-checkpoints li {
+  display: grid; gap: .35rem; align-content: start; padding: .65rem .7rem;
+  min-width: 0; border: 1px solid var(--line); border-radius: .45rem;
+  background: var(--surface-2); overflow-wrap: anywhere;
+}
+.morning-lanes h3 { font-size: 1rem; }
+.morning-lanes p, .morning-checkpoints p { color: var(--muted); font-size: .875rem; }
+.morning-plan time { font-variant-numeric: tabular-nums; }
+.morning-lanes .lane-badge {
+  justify-self: start; color: var(--flag); padding: .13rem .5rem; font-size: .75rem;
+  font-weight: 700; letter-spacing: .04em; border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--flag) 60%, var(--surface));
+}
+.morning-lanes a { font-size: .875rem; }
+.morning-checkpoints { grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); }
+.morning-checkpoints strong { font-size: .875rem; }
+@media (max-width: 42rem) { .morning-lanes { grid-template-columns: minmax(0,1fr); } }
 .daily-grid { display: grid; grid-template-columns: minmax(0,2fr) minmax(20rem,1fr); gap: 1rem; align-items: start; }
 .release-checklist { scroll-margin-top: 1rem; }
 .release-checklist-body { padding: .75rem .85rem 1rem; }

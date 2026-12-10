@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const firstDay = "2026-11-27";
+  const morningStart = "2026-12-11";
   const releaseCheckStart = "2026-12-04";
   const releaseCheckWindows = [
     ["04:30", "Release checklist audit", "Review outstanding publications, UI changes and new sections."],
@@ -25,9 +26,18 @@
     wsj: ["WSJ Treasury check", "wsj"]
   };
   const channels = [
-    { label: "Bonds & Credit", stem: "bond-credit-full" },
-    { label: "Earnings / Companies", stem: "us-earnings-full" },
-    { label: "Central Banks", stem: "central-banks-policy-full" }
+    { label: "Bonds & Credit", title: "Global Markets & Credit", stem: "bond-credit-full", produce: "07:20", upload: "08:30" },
+    { label: "Earnings / Companies", title: "US Earnings", stem: "us-earnings-full", produce: "07:00", upload: "08:00" },
+    { label: "Central Banks", title: "Central Banks, Rates & FX", stem: "central-banks-policy-full", produce: "07:10", upload: "08:15" }
+  ];
+  const morningChannels = [...channels].sort((a, b) => a.produce.localeCompare(b.produce));
+  const checkpoints = [
+    ["07:45", "Readiness target", "Check producer handoffs. Complete all three HTML validations before 08:00."],
+    ["08:00", "Release coordinator", "One scheduled run handles the three uploads in order. Later slots can move if checks or Pages are still running."],
+    ["08:45", "Public delivery target", "Check all three current reports, the public feed, search and Hub links in the same release run. Recover missing eligible reports."],
+    ["09:00", "Morning PDF", "Use the latest verified edition of each report. Show any missing or older edition with its date."],
+    ["11:00", "Recovery only", "Recheck missing or held public editions. Already verified releases require no duplicate upload."],
+    ["13:00", "Afternoon PDF", "Refresh all three report sections from the latest verified editions after recovery."]
   ];
   const timelineLanes = ["US Treasuries", "Singapore SGS", "Releases & publisher", ...channels.map(channel => channel.label),
     "Share prices", "Price checks"];
@@ -118,8 +128,12 @@
       views: [["Daily Automations · Saved checks", "#archive-title"], ...priceViews]
     }
   };
-  const windows = [["09:00", "Daily public publisher"], ["13:00", "Publisher retry"], ["17:00", "Publisher verification"]];
+  const historicalWindows = [["09:00", "Daily public publisher"], ["13:00", "Publisher retry"], ["17:00", "Publisher verification"]];
+  const nextSteps = [...checkpoints.map(([time, label]) => [time, label]),
+    ...morningChannels.flatMap(lane => [[lane.produce, lane.title + " producer"], [lane.upload, lane.title + " upload target"]])]
+    .sort(([a], [b]) => a.localeCompare(b));
   const labels = { passed: "Passed", failed: "Failed / missed", scheduled: "Scheduled", unknown: "Unverified" };
+  const laneLabels = { passed: "LIVE", failed: "STALE", scheduled: "WAITING", unknown: "UNVERIFIED" };
   const quoteIssues = { basis_review: "price-basis review", fetch_failed: "quote fetch failed", source_unverified: "source unverified" };
   const archiveTag = '<script defer data-mih-archive-navigation src="/market-intelligence-hub/archive-navigation.js"></script>';
   const sgtFormatter = new Intl.DateTimeFormat("sv-SE", {
@@ -131,6 +145,7 @@
   });
   const shortFormatter = new Intl.DateTimeFormat("en-SG", { timeZone: "UTC", day: "numeric", month: "short" });
   const monthFormatter = new Intl.DateTimeFormat("en-SG", { timeZone: "UTC", month: "long", year: "numeric" });
+  const exactCutoff = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/;
 
   function stamp(value) {
     if (value == null) return {};
@@ -198,12 +213,14 @@
       indexed.get(entry.id).push(entry);
     }
     return feed.records.filter(record => record.kind === "complete-report" && /^[a-z0-9][a-z0-9-]{0,143}$/.test(record.id) &&
-      /^[a-f0-9]{64}$/.test(record.full_report_sha256) && record.full_report_url === `research/${record.id}/index.html`)
+      /^[a-f0-9]{64}$/.test(record.full_report_sha256) && record.assets?.["index.html"] === record.full_report_sha256 &&
+      record.full_report_url === `research/${record.id}/index.html` && exactCutoff.test(record.cutoff_sgt) &&
+      Number.isFinite(Date.parse(record.cutoff_sgt)))
       .map(record => {
         const url = content + record.full_report_url;
         const entries = indexed.get(`content-${record.id}`) || [];
         return { ...record, url, indexOK: entries.length === 1 &&
-          entries[0].href === url && entries[0].date === record.cutoff_sgt };
+          entries[0].href === url && entries[0].date === record.cutoff_sgt && entries[0].title === record.title };
       });
   }
 
@@ -213,14 +230,15 @@
       const idPattern = new RegExp(`^${channel.stem}-(\\d{4}-\\d{2}-\\d{2})(?:-r([2-9]|[1-9]\\d+))?$`);
       for (const edition of posts) {
         const match = idPattern.exec(edition.id);
-        if (!match || stamp(edition.cutoff_sgt).day !== match[1] || match[1] < firstDay) continue;
+        const revision = Number(match?.[2] || 1);
+        if (!match || !Number.isSafeInteger(revision) || stamp(edition.cutoff_sgt).day !== match[1] || match[1] < firstDay) continue;
         const key = `${match[1]}/${channel.stem}`;
         if (!editions.has(key)) editions.set(key, []);
-        editions.get(key).push(edition);
+        editions.get(key).push({ ...edition, revision });
       }
     }
     for (const editionsForDay of editions.values()) {
-      editionsForDay.sort((a, b) => b.cutoff_sgt.localeCompare(a.cutoff_sgt));
+      editionsForDay.sort((a, b) => b.revision - a.revision || b.cutoff_sgt.localeCompare(a.cutoff_sgt));
     }
     return editions;
   }
@@ -233,34 +251,53 @@
     return day === clock.day && time > clock.time ? "scheduled" : "unknown";
   }
 
+  function uploadTime(channel, day) {
+    return day >= morningStart ? channel.upload : "09:00";
+  }
+
+  function fallbackEdition(channel, day, evidence) {
+    const prefix = "/" + channel.stem;
+    const earlier = Array.from(evidence.editions || [])
+      .filter(([key]) => key.endsWith(prefix) && key.slice(0, 10) <= day)
+      .sort(([a], [b]) => b.localeCompare(a));
+    return earlier.flatMap(([, records]) => records).find(record => record.indexOK && evidence.files.get(record.id) === true);
+  }
+
   function reportOutcome(channel, day, clock, evidence) {
     const candidates = evidence.editions?.get(`${day}/${channel.stem}`) || [];
     const pinned = channel === channels[2] && evidence.history[day]?.scheduledPolicy;
     const relevant = pinned ? candidates.filter(record => record.id === pinned) : candidates;
-    const selected = relevant.find(record => record.indexOK && evidence.files.get(record.id) !== false &&
-      evidence.files.get(record.id) !== "unknown");
+    const self = relevant[0];
+    const fileState = self && evidence.files.get(self.id);
+    const hasCurrentFile = fileState === true || (fileState === undefined && day < shift(clock.day, -3));
+    const selected = self?.indexOK && hasCurrentFile && self;
+    const due = uploadTime(channel, day);
     if (selected) {
       const checked = evidence.history[day]?.deliveryTime;
       const recordTime = stamp(selected.verified_at_sgt);
       const timing = checked ? `Verified live at ${checked} SGT.` :
         recordTime.day ? `Publication record ${shortFormatter.format(new Date(recordTime.day))} at ${recordTime.time} SGT.` : "";
-      return { kind: channel.stem, label: channel.label, state: "passed", time: checked || recordTime.time || "09:00",
+      return { kind: channel.stem, label: channel.label, state: "passed", time: checked || recordTime.time || due,
+        edition: selected, fileVerified: fileState === true,
         detail: `Full edition. Source cutoff ${stamp(selected.cutoff_sgt).time} SGT. ${timing}`, link: selected.url };
     }
-    const future = timeState(day, "09:00", clock) === "scheduled";
-    const unknown = !evidence.editions || relevant.some(record => evidence.files.get(record.id) === "unknown");
-    const detail = future ? "Due from the morning publisher window." : unknown ?
+    const future = timeState(day, due, clock) === "scheduled";
+    const unknown = !evidence.editions || (self?.indexOK && fileState !== false);
+    const detail = future ? `Upload target ${due} SGT. Waiting for public delivery.` : unknown ?
       "Public feed, search or full-file verification was unavailable." : relevant.length ?
       "A dated record exists, but its file or search entry failed verification." : "No matching full public edition for this date.";
     return { kind: channel.stem, label: channel.label, state: future ? "scheduled" : unknown ? "unknown" : "failed",
-      time: "09:00", detail, link: research };
+      time: due, detail, link: research };
   }
 
   function auditRows(day, clock, evidence) {
     const audit = evidence.history[day];
-    const rows = windows.map(([time, label]) => {
+    const isMorning = day >= morningStart;
+    const rows = (isMorning ? checkpoints : historicalWindows).map(([time, label, planned]) => {
       const logged = audit?.publisher?.[time];
       const state = logged?.[0] || timeState(day, time, clock);
+      if (isMorning) return { kind: "publisher", time, label, state, link: "#daily-research-timetable",
+        description: planned, detail: planned + (state === "unknown" ? " Public evidence does not confirm this checkpoint ran." : "") };
       return { kind: "publisher", time, label, state, link: research, detail: logged?.[1] ||
         (state === "scheduled" ? (time === "09:00" ? "Publishes the three reviewed daily editions." :
           time === "13:00" ? "Checks for missing full editions and retries delivery." :
@@ -384,7 +421,7 @@
 
   async function checkFile(record) {
     try {
-      const response = await fetch(record.url, { cache: "no-cache", signal: AbortSignal.timeout(15000) });
+      const response = await fetch(record.url, { cache: "no-cache", redirect: "error", signal: AbortSignal.timeout(15000) });
       if (response.status === 404 || response.status === 410) return false;
       if (!response.ok) return "unknown";
       const html = await response.text();
@@ -396,7 +433,8 @@
   }
 
   async function load(clock) {
-    const tasks = [Promise.all([json(content + "data/research-feed.json"), json(content + "data/site-search.json")])
+    const tasks = [Promise.all([read(content + "data/research-feed.json", { redirect: "error" }).then(response => response.json()),
+      read(content + "data/site-search.json", { redirect: "error" }).then(response => response.json())])
       .then(([feed, search]) => collectPublished(feed, search)), json("data/automation-audit-history.json"),
       readPrices(), json(links.mas), json(links.wsj)];
     const results = await Promise.allSettled(tasks);
@@ -405,7 +443,12 @@
     const editions = posts && groupDaily(posts);
     const files = new Map();
     const recent = (posts || []).filter(record => record.indexOK && stamp(record.cutoff_sgt).day >= shift(clock.day, -3));
-    await Promise.all(recent.map(async record => {
+    const priorFallbacks = channels.map(({stem}) => Array.from(editions || [])
+      .filter(([key]) => key.endsWith("/" + stem) && key.slice(0, 10) < clock.day)
+      .sort(([a], [b]) => b.localeCompare(a))
+      .flatMap(([, records]) => records).find(record => record.indexOK)).filter(Boolean);
+    const targets = new Map([...recent, ...priorFallbacks].map(record => [record.id, record]));
+    await Promise.all(Array.from(targets.values(), async record => {
       files.set(record.id, await checkFile(record));
     }));
     return { editions, posts, files, history: value(1, {}), prices: value(2, null), mas: value(3, null),
@@ -413,8 +456,8 @@
   }
 
   if (typeof module !== "undefined") {
-    module.exports = { channels, collectRecords, reportOutcome, auditRows, marketRows, datesThrough, stamp,
-      shiftMonth, outcomeState, archivedMarketRows, recordedMarketRows, timelineRows };
+    module.exports = { channels, morningStart, checkpoints, collectRecords, reportOutcome, fallbackEdition,
+      auditRows, marketRows, datesThrough, stamp, shiftMonth, outcomeState, archivedMarketRows, recordedMarketRows, timelineRows };
     return;
   }
 
@@ -431,6 +474,7 @@
   let selectedDay = clock.day;
   let calendarMonth = selectedDay.slice(0, 7);
   let evidence;
+  let lastResearchEvidence;
   let flagOpener;
   let flagFocusTarget;
   let dailyFlags;
@@ -455,6 +499,56 @@
     const count = state => reports.filter(report => report.state === state).length;
     return { day, reports, passed: count("passed"), failed: count("failed"),
       unknown: count("unknown"), scheduled: count("scheduled") };
+  }
+
+  function planTime(time) {
+    const label = element("time", time);
+    label.dateTime = time + "+08:00";
+    return label;
+  }
+
+  function addDatedEdition(lane, record, label) {
+    const when = element("p");
+    const date = shortFormatter.format(new Date(record.cutoff_sgt.slice(0, 10)));
+    const cutoff = element("time", date + " " + record.cutoff_sgt.slice(11, 19) + " SGT");
+    cutoff.dateTime = record.cutoff_sgt;
+    when.append("Cutoff ", cutoff, " · Revision " + record.revision);
+    lane.append(when, anchor(label, record.url));
+  }
+
+  function drawMorning(snapshot) {
+    const day = snapshot.day;
+    get("morning-date").textContent = dateFormatter.format(new Date(day)) + " · Singapore time · Public report delivery";
+    const start = dateFormatter.format(new Date(morningStart));
+    get("morning-policy").textContent =
+      "From " + start + ", all three HTML editions validate before 08:00. The release coordinator starts at 08:00 and processes the upload targets in order. Public status verifies report delivery. Producer and PDF execution require their own run evidence." +
+      (day < morningStart ? " This selected date uses the earlier publication schedule." : "");
+    get("morning-lanes").replaceChildren(...morningChannels.map(channel => {
+      const outcome = snapshot.reports.find(report => report.kind === channel.stem);
+      const lane = element("li");
+      lane.dataset.researchLane = channel.stem;
+      const indexed = outcome.state === "passed" && !outcome.fileVerified;
+      const badge = indexed ? "INDEXED" : laneLabels[outcome.state];
+      const scheduled = element("p");
+      scheduled.append(planTime(channel.produce), " producer · ", planTime(channel.upload), " upload target");
+      lane.append(element("h3", channel.title), scheduled, element("strong", badge, "lane-badge " + outcome.state));
+      if (outcome.edition) {
+        if (indexed) lane.append(element("p", "Dated entry and search match. File checks on this page cover the most recent four days."));
+        addDatedEdition(lane, outcome.edition, "Open dated full report");
+      } else {
+        lane.append(element("p", outcome.detail));
+        const earlier = fallbackEdition(channel, day, lastResearchEvidence || evidence);
+        if (earlier) addDatedEdition(lane, earlier, "Open last verified edition");
+      }
+      return lane;
+    }));
+    get("morning-checkpoints").replaceChildren(...checkpoints.map(([time, label, detail]) => {
+      const checkpoint = element("li");
+      const heading = element("strong");
+      heading.append(planTime(time), " · " + label);
+      checkpoint.append(heading, element("p", detail));
+      return checkpoint;
+    }));
   }
 
   function setDay(day) {
@@ -483,8 +577,8 @@
         row.link === research ? "Open Research Explained" :
           row.link === releaseChecklist ? "Open release checklist" : "Open evidence source";
       const evidenceLink = anchor(label, row.link);
-      if (row.link === releaseChecklist) evidenceLink.addEventListener("click", () => {
-        flagFocusTarget = get(releaseChecklist.slice(1));
+      if (row.link.startsWith("#")) evidenceLink.addEventListener("click", () => {
+        flagFocusTarget = get(row.link.slice(1));
         flagDialog.close();
       });
       result.append(evidenceLink);
@@ -494,8 +588,8 @@
     sourceText.append(anchor(...flow.source));
     source.append(element("h3", "Where the data comes from"), sourceText);
     const destination = element("section");
-    const description = row.kind === "publisher" && row.time === "17:00" ?
-      "This window verifies the live HTML editions, feed entries, search results and Hub cards. The outcomes appear in Daily flags when public run evidence is available." : flow.destination;
+    const description = row.description || (row.kind === "publisher" && row.time === "17:00" ?
+      "This window verifies the live HTML editions, feed entries, search results and Hub cards. The outcomes appear in Daily flags when public run evidence is available." : flow.destination);
     destination.append(element("h3", "What it publishes or checks"), element("p", description));
     if (flow.output) {
       const reference = element("p", undefined, "flag-reference");
@@ -858,14 +952,17 @@
     get("next-day").disabled = selectedDay >= clock.day;
     const history = datesThrough(clock.day).map(reportDay);
     const selected = reportDay(selectedDay);
-    const upcoming = windows.find(([time]) => time > clock.time)?.[0];
-    get("metric-live").textContent = `${selected.passed} / 3`;
+    const currentSteps = clock.day >= morningStart ? nextSteps : historicalWindows;
+    const upcoming = currentSteps.find(([time]) => time > clock.time);
+    const [next, nextLabel] = upcoming || (shift(clock.day, 1) >= morningStart ? nextSteps : historicalWindows)[0];
+    get("metric-live").textContent = `${selected.unknown === channels.length ? "—" : selected.passed} / 3`;
     get("metric-missed").textContent = selected.unknown && !selected.failed ? "—" : String(selected.failed);
     get("metric-rate").textContent = selected.unknown || selected.scheduled ? "—" : `${Math.round(selected.passed / 3 * 100)}%`;
-    get("metric-next").textContent = upcoming || "09:00";
-    get("next-note").textContent = upcoming ? "Today · Singapore time" : "Tomorrow · Singapore time";
+    get("metric-next").textContent = next;
+    get("next-note").textContent = (upcoming ? "Today" : "Tomorrow") + " · " + nextLabel + " · SGT";
     get("coverage-note").textContent = selected.unknown ? "Public evidence incomplete" : "Selected reporting day";
     get("day-caption").textContent = dateFormatter.format(new Date(selectedDay));
+    drawMorning(selected);
     drawFlags(selected);
     drawCalendar();
     drawArchive(selected);
@@ -893,6 +990,13 @@
     }
     try {
       evidence = await load(clock);
+      if (evidence.editions) {
+        const files = new Map(lastResearchEvidence?.files);
+        for (const [id, state] of evidence.files) {
+          if (state !== "unknown") files.set(id, state);
+        }
+        lastResearchEvidence = { editions: evidence.editions, files };
+      }
       render();
       dayInput.disabled = false;
       historyRange.disabled = false;
