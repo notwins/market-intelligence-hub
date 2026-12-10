@@ -47,6 +47,37 @@ class AutomationLedgerTests(unittest.TestCase):
         self.assertEqual(result["lanes"][LANES[0]]["state"], "failed")
         self.assertEqual(result["posts"], [])
 
+    def test_original_earnings_passes_only_with_exact_manifest_search_and_bytes(self):
+        day = "2026-12-10"
+        body = b"<html><body>Original Earnings edition</body></html>"
+        report_id = f"original-us-earnings-daily-{day}"
+        path = f"original-reports/{report_id}/index.html"
+        report = {
+            "id": report_id, "channel": "earnings", "edition_type": "daily", "date": day,
+            "title": "Original Earnings", "cutoff_sgt": day + "T08:00:40+08:00",
+            "verified_at_sgt": day + "T11:57:22+08:00", "full_report_url": path,
+            "full_report_sha256": sha256(body).hexdigest(), "bytes": len(body),
+        }
+        lookup = {
+            CONTENT + "data/research-feed.json": b'{"schema_version":1,"records":[]}',
+            CONTENT + "data/site-search.json": json.dumps({"schema_version": 1, "entries": [
+                {"id": "content-" + report_id, "href": CONTENT + path,
+                 "date": report["cutoff_sgt"], "title": report["title"]},
+            ]}).encode(),
+            CONTENT + "data/original-reports.json": json.dumps({"schema": 1, "records": [report]}).encode(),
+            CONTENT + path: body,
+        }
+        result = research(day, lookup.__getitem__)
+        self.assertEqual(result["lanes"][LANES[1]]["state"], "passed")
+        self.assertEqual(result["lanes"][LANES[1]]["post_id"], report_id)
+        self.assertEqual(result["posts"][0]["url"], CONTENT + path)
+        lookup[CONTENT + path] = body.replace(b"Original", b"Modified")
+        result = research(day, lookup.__getitem__)
+        self.assertEqual(result["lanes"][LANES[1]]["state"], "failed")
+        self.assertEqual(result["posts"], [])
+        del lookup[CONTENT + "data/original-reports.json"]
+        self.assertEqual(research(day, lookup.__getitem__)["lanes"][LANES[1]]["state"], "unknown")
+
     def test_price_refresh_and_quote_quality_have_independent_results(self):
         path = "latest/2026/Shares_Latest_30-Nov.json"
         data = json.dumps({"generated_at": "2026-11-30T08:30:00+08:00", "quotes": {

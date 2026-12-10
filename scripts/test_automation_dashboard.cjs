@@ -50,4 +50,24 @@ assert.deepEqual(current.map(row=>row.time),checkpoints.map(([time])=>time));
 assert.equal(current.find(row=>row.time==='08:45').state,'scheduled');
 assert.equal(current.find(row=>row.time==='08:00').state,'unknown','schedule does not attest a run');
 
+const earnings = channels.find(({stem}) => stem === 'us-earnings-full');
+const reportDate = '2026-12-10';
+const id = 'original-us-earnings-daily-' + reportDate;
+const report = {id, date:reportDate, channel:'earnings', edition_type:'daily', title:'Original Earnings',
+  cutoff_sgt:reportDate+'T08:00:40+08:00', full_report_url:'original-reports/'+id+'/index.html',
+  full_report_sha256:'b'.repeat(64), bytes:512};
+const entry = {id:'content-'+id, href:origin+report.full_report_url, date:report.cutoff_sgt, title:report.title};
+const originalSearch = {...search, entries:[...index, entry]};
+const originalManifest = {schema:1, records:[report]};
+const originalEvidence = {...well, editions:collectRecords(feed, originalSearch, originalManifest), files:new Map([[id,true]])};
+assert.equal(reportOutcome(earnings,reportDate,clock,originalEvidence).edition.id,id);
+assert.equal(reportOutcome(earnings,reportDate,clock,{...originalEvidence, files:new Map([[id,false]])}).state,'failed');
+for (const invalid of [
+  {...originalManifest, records:[report, report]},
+  {...originalManifest, records:[{...report, cutoff_sgt:'2026-12-09T08:00:40+08:00'}]},
+  {...originalManifest, records:[{...report, edition_type:'weekly'}]}
+]) {
+  assert.equal(collectRecords(feed,originalSearch,invalid).has(reportDate+'/'+earnings.stem),false);
+}
+
 console.log('PASS controlled SGT schedule, historical windows, exact public evidence, revisions and fallback');

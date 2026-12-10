@@ -135,6 +135,7 @@
   const labels = { passed: "Passed", failed: "Failed / missed", scheduled: "Scheduled", unknown: "Unverified" };
   const laneLabels = { passed: "LIVE", failed: "STALE", scheduled: "WAITING", unknown: "UNVERIFIED" };
   const quoteIssues = { basis_review: "price-basis review", fetch_failed: "quote fetch failed", source_unverified: "source unverified" };
+  const originalDailyId = /^original-us-earnings-daily-(\d{4}-\d{2}-\d{2})$/;
   const archiveTag = '<script defer data-mih-archive-navigation src="/market-intelligence-hub/archive-navigation.js"></script>';
   const sgtFormatter = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Singapore", year: "numeric", month: "2-digit", day: "2-digit",
@@ -224,12 +225,38 @@
       });
   }
 
+  function collectOriginalEarnings(manifest, search) {
+    if (manifest?.schema !== 1 || !Array.isArray(manifest.records)) return [];
+    const ids = new Map();
+    const indexed = new Map();
+    for (const record of manifest.records) ids.set(record.id, (ids.get(record.id) || 0) + 1);
+    for (const entry of search.entries) {
+      const entries = indexed.get(entry.id) || [];
+      entries.push(entry);
+      indexed.set(entry.id, entries);
+    }
+    return manifest.records.flatMap(record => {
+      const date = originalDailyId.exec(record.id)?.[1];
+      const path = `original-reports/${record.id}/index.html`;
+      if (!date || date !== record.date || record.channel !== "earnings" || record.edition_type !== "daily" ||
+          ids.get(record.id) !== 1 || record.full_report_url !== path ||
+          !/^[a-f0-9]{64}$/.test(record.full_report_sha256) || !Number.isSafeInteger(record.bytes) || record.bytes <= 0 ||
+          !exactCutoff.test(record.cutoff_sgt) || !Number.isFinite(Date.parse(record.cutoff_sgt)) ||
+          stamp(record.cutoff_sgt).day !== date) return [];
+      const url = content + path;
+      const entries = indexed.get(`content-${record.id}`) || [];
+      return [{ ...record, url, originalEarnings: true, indexOK: entries.length === 1 &&
+        entries[0].href === url && entries[0].date === record.cutoff_sgt && entries[0].title === record.title }];
+    });
+  }
+
   function groupDaily(posts) {
     const editions = new Map();
     for (const channel of channels) {
       const idPattern = new RegExp(`^${channel.stem}-(\\d{4}-\\d{2}-\\d{2})(?:-r([2-9]|[1-9]\\d+))?$`);
       for (const edition of posts) {
-        const match = idPattern.exec(edition.id);
+        const match = edition.originalEarnings && channel.stem === "us-earnings-full" ?
+          originalDailyId.exec(edition.id) : idPattern.exec(edition.id);
         const revision = Number(match?.[2] || 1);
         if (!match || !Number.isSafeInteger(revision) || stamp(edition.cutoff_sgt).day !== match[1] || match[1] < firstDay) continue;
         const key = `${match[1]}/${channel.stem}`;
@@ -239,12 +266,17 @@
     }
     for (const editionsForDay of editions.values()) {
       editionsForDay.sort((a, b) => b.revision - a.revision || b.cutoff_sgt.localeCompare(a.cutoff_sgt));
+      // An indexed original is the canonical link for an equivalent edition.
+      const newest = editionsForDay[0];
+      const original = editionsForDay.findIndex(record => record.originalEarnings && record.indexOK &&
+        record.cutoff_sgt >= newest.cutoff_sgt);
+      if (original > 0) editionsForDay.unshift(...editionsForDay.splice(original, 1));
     }
     return editions;
   }
 
-  function collectRecords(feed, search) {
-    return groupDaily(collectPublished(feed, search));
+  function collectRecords(feed, search, originals) {
+    return groupDaily([...collectPublished(feed, search), ...collectOriginalEarnings(originals, search)]);
   }
 
   function timeState(day, time, clock) {
@@ -273,16 +305,17 @@
     const selected = self?.indexOK && hasCurrentFile && self;
     const due = uploadTime(channel, day);
     if (selected) {
-      const checked = evidence.history[day]?.deliveryTime;
+      const checked = selected.originalEarnings ? null : evidence.history[day]?.deliveryTime;
       const recordTime = stamp(selected.verified_at_sgt);
       const timing = checked ? `Verified live at ${checked} SGT.` :
         recordTime.day ? `Publication record ${shortFormatter.format(new Date(recordTime.day))} at ${recordTime.time} SGT.` : "";
       return { kind: channel.stem, label: channel.label, state: "passed", time: checked || recordTime.time || due,
         edition: selected, fileVerified: fileState === true,
-        detail: `Full edition. Source cutoff ${stamp(selected.cutoff_sgt).time} SGT. ${timing}`, link: selected.url };
+        detail: `${selected.originalEarnings ? "Original HTML edition." : "Full edition."} Source cutoff ${stamp(selected.cutoff_sgt).time} SGT. ${timing}`, link: selected.url };
     }
     const future = timeState(day, due, clock) === "scheduled";
-    const unknown = !evidence.editions || (self?.indexOK && fileState !== false);
+    const originalEvidenceMissing = channel.stem === "us-earnings-full" && evidence.missingOriginalDays?.has(day);
+    const unknown = !evidence.editions || originalEvidenceMissing || (self?.indexOK && fileState !== false);
     const detail = future ? `Upload scheduled at ${due} SGT. Waiting for public delivery.` : unknown ?
       "Public feed, search or full-file verification was unavailable." : relevant.length ?
       "A dated record exists, but its file or search entry failed verification." : "No matching full public edition for this date.";
@@ -424,6 +457,10 @@
       const response = await fetch(record.url, { cache: "no-cache", redirect: "error", signal: AbortSignal.timeout(15000) });
       if (response.status === 404 || response.status === 410) return false;
       if (!response.ok) return "unknown";
+      if (record.originalEarnings) {
+        const bytes = await response.arrayBuffer();
+        return bytes.byteLength === record.bytes && await hash(bytes) === record.full_report_sha256;
+      }
       const html = await response.text();
       if (html.split(archiveTag).length !== 2) return false;
       return await hash(new TextEncoder().encode(html.replace(archiveTag, ""))) === record.full_report_sha256;
@@ -433,16 +470,30 @@
   }
 
   async function load(clock) {
-    const tasks = [Promise.all([read(content + "data/research-feed.json", { redirect: "error" }).then(response => response.json()),
-      read(content + "data/site-search.json", { redirect: "error" }).then(response => response.json())])
-      .then(([feed, search]) => collectPublished(feed, search)), json("data/automation-audit-history.json"),
+    const publicJson = name => read(content + "data/" + name, { redirect: "error" }).then(response => response.json());
+    const tasks = [Promise.all([publicJson("research-feed.json"), publicJson("site-search.json"),
+      publicJson("original-reports.json").catch(() => null)])
+      .then(([feed, search, originals]) => {
+        const posts = [...collectPublished(feed, search), ...collectOriginalEarnings(originals, search)];
+        const missingOriginalDays = new Set();
+        if (originals?.schema !== 1 || !Array.isArray(originals.records)) {
+          for (const entry of search.entries) {
+            const day = entry.id.startsWith("content-") ? originalDailyId.exec(entry.id.slice(8))?.[1] : null;
+            if (day) missingOriginalDays.add(day);
+          }
+        }
+        return { posts, missingOriginalDays };
+      }),
+      json("data/automation-audit-history.json"),
       readPrices(), json(links.mas), json(links.wsj)];
     const results = await Promise.allSettled(tasks);
     const value = (index, fallback) => results[index].status === "fulfilled" ? results[index].value : fallback;
-    const posts = value(0, null);
+    const research = value(0, null);
+    const posts = research?.posts ?? null;
     const editions = posts && groupDaily(posts);
     const files = new Map();
-    const recent = (posts || []).filter(record => record.indexOK && stamp(record.cutoff_sgt).day >= shift(clock.day, -3));
+    const recent = (posts || []).filter(record => record.indexOK &&
+      (record.originalEarnings || stamp(record.cutoff_sgt).day >= shift(clock.day, -3)));
     const priorFallbacks = channels.map(({stem}) => Array.from(editions || [])
       .filter(([key]) => key.endsWith("/" + stem) && key.slice(0, 10) < clock.day)
       .sort(([a], [b]) => b.localeCompare(a))
@@ -451,7 +502,8 @@
     await Promise.all(Array.from(targets.values(), async record => {
       files.set(record.id, await checkFile(record));
     }));
-    return { editions, posts, files, history: value(1, {}), prices: value(2, null), mas: value(3, null),
+    return { editions, posts, files, missingOriginalDays: research?.missingOriginalDays,
+      history: value(1, {}), prices: value(2, null), mas: value(3, null),
       wsj: value(4, null), failures: results.filter(item => item.status === "rejected").length };
   }
 
@@ -852,8 +904,9 @@
     const posts = new Map();
     const add = (row, observed, archived = false) => {
       const id = row.id;
-      if (!/^[a-z0-9][a-z0-9-]{0,143}$/.test(id) ||
-          row.url !== content + `research/${id}/index.html` || posts.has(id)) return;
+      if (!/^[a-z0-9][a-z0-9-]{0,143}$/.test(id) || posts.has(id)) return;
+      const directory = originalDailyId.test(id) ? "original-reports" : "research";
+      if (row.url !== content + `${directory}/${id}/index.html`) return;
       posts.set(id, { ...row, observed, archived });
     };
     for (const check of checks) for (const post of check.posts || []) add(post, check.checked_at_sgt, true);
