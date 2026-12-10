@@ -286,13 +286,13 @@
   --brief-ink: #355762;
   width: min(74rem,calc(100% - 1rem)); max-width: none;
   height: min(56rem,94dvh); max-height: 94dvh; padding: 0;
-  color: var(--ink); background: var(--card); overflow: hidden;
+  color: var(--ink); background: var(--card, var(--bg)); overflow: hidden;
 }
 #policy-full-dialog[open] { display: grid; grid-template-rows: auto auto minmax(0,1fr); }
 .policy-full-head {
   grid-row: 1; display: flex; flex-wrap: wrap; justify-content: space-between;
   align-items: center; gap: .5rem .8rem; padding: .65rem clamp(.65rem,2vw,1.2rem);
-  border-bottom: 1px solid var(--line); background: var(--paper, var(--card));
+  border-bottom: 1px solid var(--line); background: var(--paper, var(--card, var(--bg)));
 }
 .policy-full-head h2 { font-size: clamp(1rem,2.6vw,1.45rem); }
 .policy-full-head time { display: block; margin-top: .25rem; color: var(--muted); font-size: .875rem; }
