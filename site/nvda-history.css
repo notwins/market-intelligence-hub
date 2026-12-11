@@ -696,3 +696,44 @@ body.nvda-history-page .nv-main > section[id] {
   .nv-market-event-links { font-size: .8rem; }
   #nv-market-chart canvas { height: clamp(255px, 38vh, 340px); }
 }
+
+/* NVIDIA revenue geography */
+.nv-geo {
+  scroll-margin-top: 9rem;
+  --nv-geo-us: #25675b;
+  --nv-geo-tw: #396ea1;
+  --nv-geo-cn: #aa5528;
+  --nv-geo-other: #73808d;
+}
+.nv-geo-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.nv-geo-mix { display: grid; gap: 6px; margin: 0 0 12px; }
+.nv-geo-mix-row { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); gap: 8px; align-items: center; font-size: .82rem; font-weight: 650; }
+.nv-geo-mix-bar { display: grid; gap: 2px; height: .8rem; overflow: hidden; border-radius: 3px; }
+.nv-geo-us { --nv-geo-color: var(--nv-geo-us); }
+.nv-geo-tw { --nv-geo-color: var(--nv-geo-tw); }
+.nv-geo-cn { --nv-geo-color: var(--nv-geo-cn); }
+.nv-geo-other { --nv-geo-color: var(--nv-geo-other); }
+.nv-geo-mix-bar span, .nv-geo-swatch { background: var(--nv-geo-color); }
+.nv-geo-swatch { display: inline-block; width: .65em; height: .65em; margin-right: .45em; border-radius: 2px; }
+.nv-geo-table .nv-table { width: 100%; font-variant-numeric: tabular-nums; }
+.nv-geo-table .nv-table th, .nv-geo-table .nv-table td { padding: .45rem clamp(.4rem, 1vw, .85rem); }
+.nv-geo-table .nv-table thead th { text-align: right; }
+.nv-geo-table .nv-table th:first-child { position: sticky; left: 0; text-align: left; }
+.nv-geo-table .nv-table thead th:first-child { z-index: 3; }
+.nv-geo-table .nv-table tfoot th { background: var(--nv-white); }
+.nv-geo-table .nv-table small { display: block; color: var(--nv-muted); font-size: .73rem; font-weight: 500; }
+.nv-geo-table .nv-table tfoot { font-weight: 700; }
+.nv-geo-table .nv-table tbody .nv-geo-cn { --nv-row-bg: #fff3e8; }
+.nv-geo-access { min-width: 0; padding: 15px; border: 1px solid #efd8c5; border-radius: 8px; background: #fdf6ee; }
+.nv-geo-access h4 { margin: 0; font-size: 1rem; color: #713c20; }
+.nv-geo-access p { margin: .45rem 0 0; font-size: .85rem; }
+.nv-geo-outlook { margin-top: 12px; padding-top: 10px; border-top: 1px solid #efd8c5; }
+.nv-geo-outlook > strong { display: block; font-size: 1.35rem; color: #713c20; }
+.nv-geo-annual { margin-top: 16px; }
+.nv-geo-annual summary { cursor: pointer; color: var(--nv-green); font-weight: 700; }
+.nv-geo-method { margin: 12px 0 0; }
+.nv-geo-jump { font-size: .82rem; font-weight: 650; }
+.nv-revenue-share .nv-geo-jump { display: inline-block; margin-top: 4px; }
+@media (min-width: 860px) {
+  .nv-geo-grid { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
+}

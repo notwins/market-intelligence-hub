@@ -7,7 +7,7 @@
 <title>NVIDIA Historical · Market Intel Shares</title>
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
-<link rel="stylesheet" href="nvda-history.css?v=20261201.scroll">
+<link rel="stylesheet" href="nvda-history.css?v=20261211.geography">
 <link rel="stylesheet" href="nvda-financial-focus.css?v=5">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=20261201.ranked">
@@ -237,7 +237,7 @@
             <h3 id="nv-revenue-scale-title">Revenue scale and share</h3>
           </div>
           <div class="nv-controls"><label>Bar units<select id="nv-revenue-units"><option value="usd">USD billions</option><option value="share">Revenue share %</option></select></label></div>
-          <p class="nv-revenue-share" id="nv-revenue-share"><strong id="nv-revenue-share-value">—</strong><span>NVIDIA share of selected revenue <small id="nv-revenue-share-coverage"></small></span></p>
+          <p class="nv-revenue-share" id="nv-revenue-share"><strong id="nv-revenue-share-value">—</strong><span>NVIDIA share of selected revenue <small id="nv-revenue-share-coverage"></small><a class="nv-geo-jump" href="#nvda-sales-geography">NVIDIA sales by geography ↓</a></span></p>
           <p class="nv-muted" id="nv-revenue-coverage"></p>
           <div class="nv-chart nv-chart-small" id="nv-revenue-scale-chart"></div>
         </article>
@@ -829,7 +829,7 @@
   </section>
 </section>
 <section id="comparison-lab" class="nv-section nv-shell">
-  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Historical peer comparison</p><h2>Inside the numbers</h2></div><p>Read a filing line across all 31 companies, then open the original research views for revenue mix, debt maturities and guidance.</p></div>
+  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Historical peer comparison</p><h2>Inside the numbers</h2></div><p>Read a filing line across all 31 companies, then open the original research views for revenue mix, debt maturities and guidance. <a class="nv-geo-jump" href="#nvda-sales-geography">NVIDIA sales by geography ↓</a></p></div>
   <article class="nv-panel nv-reveal">
     <div class="nv-panel-head"><div><h3>Financials &amp; market data side by side</h3><p class="nv-muted" id="lab-coverage"></p></div></div>
     <div class="nv-controls lab-controls">
@@ -851,6 +851,56 @@
         </div>
       </div>
     <div class="nv-chart nv-chart-small" id="lab-trend"></div>
+  </article>
+  <article class="nv-panel lab-spaced nv-geo" id="nvda-sales-geography" aria-labelledby="nvda-sales-geography-title">
+    <div class="nv-panel-head">
+      <div><h3 id="nvda-sales-geography-title">NVIDIA revenue by geography</h3><p class="nv-muted">USD billions and share of total revenue · by direct customer headquarters</p></div>
+    </div>
+    <div class="nv-geo-grid">
+      <div>
+        <div class="nv-geo-mix" aria-hidden="true">
+      <div class="nv-geo-mix-row"><span>Q3 FY2027</span><div class="nv-geo-mix-bar" style="grid-template-columns: 72899fr 30295fr 11050fr 1600fr"><span class="nv-geo-us"></span><span class="nv-geo-tw"></span><span class="nv-geo-cn"></span><span class="nv-geo-other"></span></div></div>
+      <div class="nv-geo-mix-row"><span>Q3 FY2026</span><div class="nv-geo-mix-bar" style="grid-template-columns: 39177fr 13751fr 2973fr 1105fr"><span class="nv-geo-us"></span><span class="nv-geo-tw"></span><span class="nv-geo-cn"></span><span class="nv-geo-other"></span></div></div>
+        </div>
+        <div class="nv-table-scroll nv-geo-table" tabindex="0" role="region" aria-label="Quarterly NVIDIA geographic revenue in USD billions and share">
+          <table class="nv-table">
+            <thead><tr><th scope="col">Direct customer HQ</th><th scope="col">Q3 FY2027<small>25 Oct 2026</small></th><th scope="col">Q3 FY2026<small>26 Oct 2025</small></th></tr></thead>
+            <tbody>
+              <tr class="nv-geo-us"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>United States</th><td>72.90<small>62.9%</small></td><td>39.18<small>68.7%</small></td></tr>
+              <tr class="nv-geo-tw"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>Taiwan</th><td>30.30<small>26.2%</small></td><td>13.75<small>24.1%</small></td></tr>
+              <tr class="nv-geo-cn"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>China (incl. Hong Kong)</th><td>11.05<small>9.5%</small></td><td>2.97<small>5.2%</small></td></tr>
+              <tr class="nv-geo-other"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>Other</th><td>1.60<small>1.4%</small></td><td>1.11<small>1.9%</small></td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">Total revenue</th><td>115.84</td><td>57.01</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+      <aside class="nv-geo-access" aria-labelledby="nv-geo-access-title">
+        <h4 id="nv-geo-access-title">China’s advanced AI chip market</h4>
+        <p>NVIDIA reported <strong>$2.4 Bil</strong> in Data Center Hopper product revenue to China in Q3 FY2027. U.S. licensing and Chinese restrictions limited H200 sales. NVIDIA said it stopped shipping H200s to China in November 2026. <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm">Q3 FY2027 10-Q</a></p>
+        <div class="nv-geo-outlook">
+          <strong>$0 assumed</strong>
+          <p>NVIDIA’s <strong>$130 Bil</strong> Q4 FY2027 revenue outlook assumes zero Data Center compute revenue from China. <a href="https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027">November 2026 outlook</a></p>
+        </div>
+      </aside>
+    </div>
+    <details class="nv-geo-annual">
+      <summary>Annual comparison · FY2024–FY2026</summary>
+      <p class="nv-muted">USD billions and share of total revenue · earlier years recast to the same customer-headquarters basis</p>
+    <div class="nv-table-scroll nv-geo-table" tabindex="0" role="region" aria-label="Annual NVIDIA geographic revenue in USD billions and share">
+      <table class="nv-table">
+        <thead><tr><th scope="col">Direct customer HQ</th><th scope="col">FY2026<small>25 Jan 2026</small></th><th scope="col">FY2025<small>26 Jan 2025</small></th><th scope="col">FY2024<small>28 Jan 2024</small></th></tr></thead>
+        <tbody>
+          <tr class="nv-geo-us"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>United States</th><td>149.62<small>69.3%</small></td><td>77.48<small>59.4%</small></td><td>31.53<small>51.8%</small></td></tr>
+          <tr class="nv-geo-tw"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>Taiwan</th><td>42.35<small>19.6%</small></td><td>23.60<small>18.1%</small></td><td>14.91<small>24.5%</small></td></tr>
+          <tr class="nv-geo-cn"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>China (incl. Hong Kong)</th><td>19.68<small>9.1%</small></td><td>25.05<small>19.2%</small></td><td>12.33<small>20.2%</small></td></tr>
+          <tr class="nv-geo-other"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>Other</th><td>4.30<small>2.0%</small></td><td>4.37<small>3.3%</small></td><td>2.15<small>3.5%</small></td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Total revenue</th><td>215.94</td><td>130.50</td><td>60.92</td></tr></tfoot>
+      </table>
+    </div>
+    </details>
+    <p class="nv-geo-method nv-muted">Headquarters, shipping and end-customer locations can differ. For FY2026, NVIDIA estimated that 76% of Data Center revenue from Taiwan-headquartered customers was attributable to end customers in the U.S. and Europe. Other combines multiple markets, so these figures cannot establish total Asian end-market demand. <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm">Quarterly filing</a> · <a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm">Annual filing</a></p>
   </article>
   <div class="lab-desks nv-reveal">
     <details class="nv-panel" data-desk="2"><summary><span>Stocks BETA 2</span>Company research &amp; charts</summary>
