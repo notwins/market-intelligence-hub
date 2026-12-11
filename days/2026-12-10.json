@@ -659,6 +659,226 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/48703118021",
       "scheduled_sgt": "18:00"
+    },
+    "2350": {
+      "checked_at_sgt": "2026-12-11T15:49:55+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-11T12:19:44+08:00",
+          "detail": "No same-day MAS check in the public status.",
+          "observation_date": "2026-12-10",
+          "state": "unknown"
+        },
+        "price_quality": {
+          "detail": "3 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-11T15:31:22.526993+08:00",
+          "state": "unknown"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-10",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-12-11"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "bond-credit-full-2026-12-10",
+          "state": "passed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-10",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "original-us-earnings-daily-2026-12-10",
+          "state": "passed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-07T07:57:44+08:00",
+          "id": "central-banks-policy-full-2026-12-07",
+          "recorded_sgt": "2026-12-10T11:31:03+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 7 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-07/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-09T08:00:00+08:00",
+          "id": "central-banks-policy-full-2026-12-09",
+          "recorded_sgt": "2026-12-10T11:31:03+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 9 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-09/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-10T08:01:01+08:00",
+          "id": "central-banks-policy-full-2026-12-10",
+          "recorded_sgt": "2026-12-10T11:31:03+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 10 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-10/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-09T08:14:43+08:00",
+          "id": "bond-credit-full-2026-12-09",
+          "recorded_sgt": "2026-12-10T11:42:59+08:00",
+          "title": "Bonds & Credit · Global Markets & Credit Research · 9 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-09/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-10T08:26:07+08:00",
+          "id": "bond-credit-full-2026-12-10",
+          "recorded_sgt": "2026-12-10T11:43:13+08:00",
+          "title": "Global Markets & Credit Research | 10 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-10/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-18T17:15:00+08:00",
+          "id": "standalone-us-earnings-afternoon-2026-11-18",
+          "recorded_sgt": "2026-12-10T11:46:26+08:00",
+          "title": "US Earnings · Afternoon full edition · 18 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-us-earnings-afternoon-2026-11-18/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-27T07:57:07+08:00",
+          "id": "central-banks-policy-full-2026-11-27-r3",
+          "recorded_sgt": "2026-12-10T11:46:46+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 27 November 2026 morning edition",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-11-27-r3/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-28T08:03:25+08:00",
+          "id": "central-banks-policy-full-2026-11-28-r2",
+          "recorded_sgt": "2026-12-10T11:46:46+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 28 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-11-28-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-29T08:04:31+08:00",
+          "id": "central-banks-policy-full-2026-11-29-r2",
+          "recorded_sgt": "2026-12-10T11:46:46+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 29 November 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-11-29-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-01T08:00:30+08:00",
+          "id": "central-banks-policy-full-2026-12-01-r2",
+          "recorded_sgt": "2026-12-10T11:46:46+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 1 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-01-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-02T08:05:54+08:00",
+          "id": "central-banks-policy-full-2026-12-02-r2",
+          "recorded_sgt": "2026-12-10T11:46:46+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 2 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-02-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-13T09:03:00+08:00",
+          "id": "original-us-earnings-daily-2026-11-13",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings Command Centre | 13 November 2026, 09:03 SGT",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-11-13/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-14T08:01:00+08:00",
+          "id": "original-us-earnings-daily-2026-11-14",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings Command Centre | 14 November 2026, 08:01 SGT",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-11-14/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-18T17:15:00+08:00",
+          "id": "original-us-earnings-daily-2026-11-18",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings | 18 November 2026, 17:15 SGT | Full Reuters Briefing",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-11-18/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-11-27T07:58:26+08:00",
+          "id": "original-us-earnings-daily-2026-11-27",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings | 27 Nov 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-11-27/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-04T08:03:21+08:00",
+          "id": "original-us-earnings-daily-2026-12-04",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings Command Centre | 4 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-12-04/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-05T08:02:39+08:00",
+          "id": "original-us-earnings-daily-2026-12-05",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings Command Centre • 5 Dec 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-12-05/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-06T08:03:03+08:00",
+          "id": "original-us-earnings-daily-2026-12-06",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings Command Centre · 6 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-12-06/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-07T08:00:19+08:00",
+          "id": "original-us-earnings-daily-2026-12-07",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings Command Centre · 7 Dec 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-12-07/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-08T07:55:47+08:00",
+          "id": "original-us-earnings-daily-2026-12-08",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings Command Centre · 8 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-12-08/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-09T07:58:52+08:00",
+          "id": "original-us-earnings-daily-2026-12-09",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings Command Centre · 9 Dec 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-12-09/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-10T08:00:40+08:00",
+          "id": "original-us-earnings-daily-2026-12-10",
+          "recorded_sgt": "2026-12-10T11:57:22+08:00",
+          "title": "US Earnings Command Centre | 10 Dec 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/original-reports/original-us-earnings-daily-2026-12-10/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/48739541137",
+      "scheduled_sgt": "23:50"
     }
   },
   "day": "2026-12-10",
