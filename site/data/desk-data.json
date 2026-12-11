@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "4f13e38cf202de81aebd6390cc678410f6d77656",
-  "built_at": "2026-12-10T13:59:00.290758+00:00",
+  "source_commit": "f2f8c14c412500a6a6d22bd8c4f03addbbb410d8",
+  "built_at": "2026-12-11T04:01:29.111748+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -3273,6 +3273,7 @@
         }
       ],
       "news_ids": [
+        "0c26431a9cd37d53505c",
         "ef955024ee1c025a7252"
       ],
       "research_href": "search.html?q=MSFT"
@@ -8646,14 +8647,21 @@
         }
       ],
       "news_ids": [
-        "d3a7597719187c95cd2a",
+        "7959044a9968d703209c",
+        "ded3a2e84ef301d46b0d",
+        "df75696624a8c7876ae4",
+        "056841c431bc61841642",
+        "bb1f144b1806526fcb5b",
+        "62c6d933ea424c36d573",
+        "62ebd9019b1ae8aa6bde",
         "614bb277a9c6f278dd41",
-        "e907a81c2a989bcc2ccd",
         "0dfd0757bdda648644af",
+        "d3a7597719187c95cd2a",
+        "b1f60f68f2115471fd45",
+        "e907a81c2a989bcc2ccd",
         "f546e1953549de9269c2",
         "5ffa26ba08d3a4125671",
-        "8f05b6d164ccbce67c8d",
-        "994d8a0b6f6c52876d84"
+        "8f05b6d164ccbce67c8d"
       ],
       "research_href": "search.html?q=NVDA"
     },
@@ -27919,9 +27927,7 @@
         "c932272f8e65dec42c33",
         "5ffa26ba08d3a4125671",
         "faf41467f91cc2e49b8b",
-        "3e8248e62816060ff35a",
-        "df6329f435c48f5ace6d",
-        "7c21ab31ba48490af1d4"
+        "3e8248e62816060ff35a"
       ],
       "research_href": "search.html?q=TSLA"
     },
@@ -30919,22 +30925,18 @@
     {
       "id": "ust-2y",
       "label": "US Treasury 2Y",
-      "value": 4.79,
+      "value": 4.83,
       "unit": "%",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-08",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-09T18:48:38+08:00",
+      "checked_at": "2026-12-10T22:01:53+08:00",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-23",
-          "value": 4.69
-        },
         {
           "date": "2026-10-26",
           "value": 4.68
@@ -31050,28 +31052,28 @@
         {
           "date": "2026-12-07",
           "value": 4.79
+        },
+        {
+          "date": "2026-12-08",
+          "value": 4.83
         }
       ]
     },
     {
       "id": "ust-5y",
       "label": "US Treasury 5Y",
-      "value": 4.84,
+      "value": 4.85,
       "unit": "%",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-08",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-09T18:48:38+08:00",
+      "checked_at": "2026-12-10T22:01:53+08:00",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-23",
-          "value": 4.82
-        },
         {
           "date": "2026-10-26",
           "value": 4.84
@@ -31187,6 +31189,10 @@
         {
           "date": "2026-12-07",
           "value": 4.84
+        },
+        {
+          "date": "2026-12-08",
+          "value": 4.85
         }
       ]
     },
@@ -31195,20 +31201,16 @@
       "label": "US Treasury 10Y",
       "value": 5.01,
       "unit": "%",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-08",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-09T18:48:38+08:00",
+      "checked_at": "2026-12-10T22:01:53+08:00",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-23",
-          "value": 5.0
-        },
         {
           "date": "2026-10-26",
           "value": 5.0
@@ -31324,28 +31326,28 @@
         {
           "date": "2026-12-07",
           "value": 5.01
+        },
+        {
+          "date": "2026-12-08",
+          "value": 5.01
         }
       ]
     },
     {
       "id": "ust-30y",
       "label": "US Treasury 30Y",
-      "value": 5.37,
+      "value": 5.38,
       "unit": "%",
-      "as_of": "2026-12-07",
+      "as_of": "2026-12-08",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-09T18:48:38+08:00",
+      "checked_at": "2026-12-10T22:01:53+08:00",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-23",
-          "value": 5.33
-        },
         {
           "date": "2026-10-26",
           "value": 5.31
@@ -31461,6 +31463,10 @@
         {
           "date": "2026-12-07",
           "value": 5.37
+        },
+        {
+          "date": "2026-12-08",
+          "value": 5.38
         }
       ]
     },
@@ -31469,7 +31475,7 @@
       "label": "SGS benchmark 2Y",
       "value": 2.04,
       "unit": "%",
-      "as_of": "2026-12-09",
+      "as_of": "2026-12-10",
       "status": "saved",
       "message": "Saved daily closing observation; not a live quote.",
       "basis": "SGS benchmark closing bid yields quoted by primary dealers, percent per annum. Bills are quoted in yield terms; bond prices are clean SGD per 100 principal. These are benchmark issues, not constant-maturity par estimates.",
@@ -31478,10 +31484,10 @@
       "observed_time": null,
       "source": "Monetary Authority of Singapore, Daily SGS Prices — Closing Levels",
       "source_url": "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx",
-      "checked_at": "2026-12-09T10:40:14Z",
+      "checked_at": "2026-12-11T04:06:15Z",
       "last_attempt": null,
       "source_scope": "Append-preserved source-dated daily yields; prices and issue headers retained only where observed. Missing history is not inferred. Issue headers are saved as displayed by MAS at retrieval.",
-      "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-09 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
+      "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-11 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
       "license_url": "https://www.mas.gov.sg/Terms-of-Use.aspx",
       "history": [
         {
@@ -31603,15 +31609,19 @@
         {
           "date": "2026-12-09",
           "value": 2.04
+        },
+        {
+          "date": "2026-12-10",
+          "value": 2.04
         }
       ]
     },
     {
       "id": "sgs-10y",
       "label": "SGS benchmark 10Y",
-      "value": 2.21,
+      "value": 2.2,
       "unit": "%",
-      "as_of": "2026-12-09",
+      "as_of": "2026-12-10",
       "status": "saved",
       "message": "Saved daily closing observation; not a live quote.",
       "basis": "SGS benchmark closing bid yields quoted by primary dealers, percent per annum. Bills are quoted in yield terms; bond prices are clean SGD per 100 principal. These are benchmark issues, not constant-maturity par estimates.",
@@ -31620,10 +31630,10 @@
       "observed_time": null,
       "source": "Monetary Authority of Singapore, Daily SGS Prices — Closing Levels",
       "source_url": "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx",
-      "checked_at": "2026-12-09T10:40:14Z",
+      "checked_at": "2026-12-11T04:06:15Z",
       "last_attempt": null,
       "source_scope": "Append-preserved source-dated daily yields; prices and issue headers retained only where observed. Missing history is not inferred. Issue headers are saved as displayed by MAS at retrieval.",
-      "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-09 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
+      "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-11 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
       "license_url": "https://www.mas.gov.sg/Terms-of-Use.aspx",
       "history": [
         {
@@ -31745,16 +31755,20 @@
         {
           "date": "2026-12-09",
           "value": 2.21
+        },
+        {
+          "date": "2026-12-10",
+          "value": 2.2
         }
       ]
     }
   ],
   "news": [
     {
-      "id": "d3a7597719187c95cd2a",
-      "title": "US alleges Chinese CEO worked with Megaspeed to divert Nvidia technology to China",
-      "href": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQTzhqakNycFR5ZUptM08yMXhSS001andsNzZfeDJ4ZmhFcllVQ0ljUlJFTzNqdU5kVk9HelZ1enVPdHVfLXc3UU9MdW9GY1ZqX3diTngzd2kxZmRMR2RicTU1ajltMmlBLUx2VVByWXZDV0JWUUxwS2pVdUs4WkFRYUdTVURjQWIyZHZETW12SFNSbHRNaUVrVEswak9JMTVUV0lvalNXMV9xZXpvRFlwcmlZSlpnQmFVSThjX3hFdw?oc=5",
-      "published_at": "2026-12-09T06:01:08+00:00",
+      "id": "7959044a9968d703209c",
+      "title": "Wall St futures drop as Nvidia warning, hawkish Fed sap sentiment",
+      "href": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNWDdDZ2hodmNZQ3dVQmVNajJUalNUekI1anpPUUJhZDg2aENDRUl6dXVZVjAwemhDT0pBVUhiU0JZQ1VTVGdyeTV3bThRbk1ZLVBPMndZM3JTUWtzUllOZWVzb091V3Vwem5sSFN0LU5oSkJFME83TGQwUElITmlWcHgyUE1DSFROZllqd1d5OFJMVnJERmtQczkwWFp5VVVqUjVYVGV3Y29yQQ?oc=5",
+      "published_at": "2026-12-10T11:01:29+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31763,10 +31777,94 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
+      "id": "ded3a2e84ef301d46b0d",
+      "title": "Nvidia slashes Huang's salary to $1 as chipmaker details mounting legal woes",
+      "href": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPUDZCY2lJcjQ2ckh0RWRMaS1LZU1xSG5lX2JwQjk4VE1XWjk3WFNkNFREc2VTWHlrOXNNOW4zS3lMdG1IQmtTcEQtUTllX09CZHZLaHZJdHV4YlpaaHpSWHN6ZnBWd1VhZFloS25EVy1YVThfS09FbDFiMEJsSjU1bDFlRkhCUGZrSk5lZkRUZk5xeUFsVFhQRWNwcVo3bGJjWGM3emhlU0N0N3ktQlVnS0FXSWo5OFluMi1sc2EycUI?oc=5",
+      "published_at": "2026-12-10T10:41:39+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "df75696624a8c7876ae4",
+      "title": "Huang to lead Nvidia for nominal $1 salary, loses $189 million in unvested equity",
+      "href": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNRU1tVEpPUXRJdUV1NU1kc1d5WWN6dlozYUdXcnNxblJ5X2ozLTJ3R0xmbXJoWHdnWWJVNGVVR1gyNUtqQ01wWmhTd043Q2kwU3VFb3loa3dSYVUyVVphaW40WnpWRDQ3QmVjc3JOWGlxakNBTXY4TGZiSnNYUHZZanJITGItTWJyZWc?oc=5",
+      "published_at": "2026-12-10T09:24:54+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "056841c431bc61841642",
+      "title": "Morning Bid - Nvidia to Jensen Huang: 'Bah, humbug!'",
+      "href": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5HeW14ZkJ6MXRxc3JHVE1FdkVZN1YwWTRrYjlRelkxemFmOU1SUnRhX1RzS0M4aEVQNWRrdVVNNFhhTkZMTFlCWmhtWFR2bEdkMkNrajFuY2RYSXVTQWtCdnRfeDNPZXk5b241emQ1RUxxUEJHRm81akl0UTBYaG8?oc=5",
+      "published_at": "2026-12-10T05:43:08+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "bb1f144b1806526fcb5b",
+      "title": "Takeaways from Nvidia's delayed quarterly filing and CEO pay cut",
+      "href": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZ3pDeXFxM09md2dYWTlIeXdoS2VZVFF2cWFHOXo3STRMTC1wb3kzVk5OUmVEd3pEVV9IY2ItclcyYjh6VGFnRjJtbXljZDVlTUtvdmpFaGJrY2pLNGNZTDNJRkRuZWJFbDJMWFZxNmo5N0doM0I2aTJSNFMyeTVaa0F3WmFQRUxDd1hMR2JuMzBlRkVpTmpaVW1oN0s0MUhUa1RYbHBHdkJLU0U?oc=5",
+      "published_at": "2026-12-10T04:20:36+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "62c6d933ea424c36d573",
+      "title": "Nvidia shares rise after it files its delayed quarterly report, slashes CEO Huang's pay",
+      "href": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPN3gzVjhzakNFVUhXYnEweWdoQWhXc2RESXU5SUFSLWtaOHBfYV9Lazh4Ymw1MXdxaFMyZTIybHhjdnNFYWdnOXhoUEdnREFmN2o2ZDR0ckhsMXhCbG55NnVjRVU1UWV5REtwUzExeTkwSTQ5MVdPNWVHS3hUM200cTZ1Z19yUHFYdGNhelh2VGhCdlZ3RTdReDdmNnE1Mk1XbUZQaWRxMUVuTDJ3MXRXd1RsMDItMl9DS2RheS1SaG5jQW5zN0E?oc=5",
+      "published_at": "2026-12-09T22:57:10+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "62ebd9019b1ae8aa6bde",
+      "title": "US stocks end flat, yields fall after Fed hikes; Nvidia up after hours",
+      "href": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPa1pEQXRRWEVodDc3WlRrYVQ4YnZrcWoyd2tMYW1CYXdiZklmVEVEVU9QdjRZM01xbnA2VjNmLWhRQkFFeTBxaFBoVXdadlgxS0RwYk5ZSjZoX0FKU0c0dGpFRGF1MkExNXg2d25XWTBwU1RGSi1tX1J4azllVWVsb01sUQ?oc=5",
+      "published_at": "2026-12-09T22:43:22+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "0c26431a9cd37d53505c",
+      "title": "UK warns of active exploitation of critical Microsoft software flaw",
+      "href": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQMHpsYjdMMm1KSGplUmtKUUZ6a2JkeUkzSWM4b3Y1UXBlU3hKcDQwOWRKazFxNTh5WWpCb05IU2cxaDQ5VGcxOU9YSkRNN09NWjVQU1h2MkFmQ1NydkZYejcxb3dFS0xBM0hOM19qTGFHb0hVLVFQM0hHQ0E2S1FWZTd6WDJLTmFyXzlOeHgwSXd0NkZwS29wZ19YZlRnSlRvdzNrcXdn?oc=5",
+      "published_at": "2026-12-09T17:21:49+00:00",
+      "tickers": [
+        "MSFT"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
       "id": "614bb277a9c6f278dd41",
-      "title": "COMMENTARY: TRADING DAY Tech rebound doesn't include Nvidia",
+      "title": "COMMENTARY: Trading Day: Tech rebound doesn't include Nvidia",
       "href": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQQXRPcGZkVHAxY192OXFILURJTG1TVmwwbmxtZlRQVmV3ZmNjU2dkbUQ0aDYxekdBVDd1b3hIX1J2R09mZ0UwZGlHem5tXzdCZzVHOXo2ODUyb2JYYzV1aS1GcGdWUTB5U1prZmtxNEk1dmM5cVoxcV9EZ3EtandnY25qc3NhdVIwTjJHVl9nVFBFWkN0RjhiU3NRaGFXUGtFaWhlUEdB?oc=5",
-      "published_at": "2026-12-08T22:12:49+00:00",
+      "published_at": "2026-12-08T22:00:00+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31788,10 +31886,10 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "e907a81c2a989bcc2ccd",
-      "title": "Kazakhstan's Freedom Holding says chip deal with Nvidia on track",
-      "href": "https://news.google.com/rss/articles/CBMitgFBVV95cUxONlNVOVFMdlY4cHNDWFgwM0l0dFN5ZEUteGVzRmNLMHFmU3ZUWUtKT1VsZ3p6U3VpMi0zRlhBWmltNzQ3NkZheVh3SjVaNElWWWg1Wjc2c2R3REFLNXNvU2JscTg4OTBSWkcwMUlHVUtienYxN3p0X3ZvaGxEMDNhVjZtLUFfd1JCRkFWSkhyYVdaRHlRT2cwNGd0R19KeWIyYWhmaWNqQW9NMUE2THdkTWU5aXZXQQ?oc=5",
-      "published_at": "2026-12-08T11:59:11+00:00",
+      "id": "0dfd0757bdda648644af",
+      "title": "Nvidia directors mull further delay in filing earnings report, Semafor says",
+      "href": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPSnROTkEtVk1WMjQtRTZqQ2tWcDhrbmlBbHlBaVppd3hCWEx1dzVxZnN2R1BWMGlYXzAwODdQSzF0dXh4NnZTSTRjZ1FicktOUTJzLU9faUdwb0V6WFl2a3dUbWJtS1c5N3B0eWkxZU1mS2J2MkZ6a0xYWXU0akN3X05OWDBHS19CWVM4UWswcEdRUHJXQzFaUmNPNGhZZE5ITnJoR1VjZDFCX05aMmFET252VzZXNDVkUk5LeFdDc2h1UQ?oc=5",
+      "published_at": "2026-12-08T18:31:17+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31800,10 +31898,34 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "0dfd0757bdda648644af",
-      "title": "Nvidia directors mull further delay in filing earnings report, Semafor says",
-      "href": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPSnROTkEtVk1WMjQtRTZqQ2tWcDhrbmlBbHlBaVppd3hCWEx1dzVxZnN2R1BWMGlYXzAwODdQSzF0dXh4NnZTSTRjZ1FicktOUTJzLU9faUdwb0V6WFl2a3dUbWJtS1c5N3B0eWkxZU1mS2J2MkZ6a0xYWXU0akN3X05OWDBHS19CWVM4UWswcEdRUHJXQzFaUmNPNGhZZE5ITnJoR1VjZDFCX05aMmFET252VzZXNDVkUk5LeFdDc2h1UQ?oc=5",
-      "published_at": "2026-12-08T11:22:26+00:00",
+      "id": "d3a7597719187c95cd2a",
+      "title": "US alleges Chinese CEO worked with Megaspeed to divert Nvidia technology to China",
+      "href": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQTzhqakNycFR5ZUptM08yMXhSS001andsNzZfeDJ4ZmhFcllVQ0ljUlJFTzNqdU5kVk9HelZ1enVPdHVfLXc3UU9MdW9GY1ZqX3diTngzd2kxZmRMR2RicTU1ajltMmlBLUx2VVByWXZDV0JWUUxwS2pVdUs4WkFRYUdTVURjQWIyZHZETW12SFNSbHRNaUVrVEswak9JMTVUV0lvalNXMV9xZXpvRFlwcmlZSlpnQmFVSThjX3hFdw?oc=5",
+      "published_at": "2026-12-08T16:31:00+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "b1f60f68f2115471fd45",
+      "title": "Nvidia investor sues board for damage caused by rehiring Huang",
+      "href": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQRlJCd3labkNmMEl0cUU2cXE3OG1Dby1WbE9pVmhBS0VIQ3JIMmQ2eHdMYWNWN2RZdFZfOTFEcGRFaF9JYzd1YUNiNnFFQVVjTVhVd0FIQmZaNFBjSEJxYzJaOVRselVZVERmU1ZVcHUteUVRc3I0dTFBeGw2STBIS1c5d2lfdk9LSko5d29sMzZOVDk0N21GUWlFN1ZmWVF2OGRkR2ItN2gxZw?oc=5",
+      "published_at": "2026-12-08T15:12:21+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "e907a81c2a989bcc2ccd",
+      "title": "Kazakhstan's Freedom Holding says chip deal with Nvidia on track",
+      "href": "https://news.google.com/rss/articles/CBMitgFBVV95cUxONlNVOVFMdlY4cHNDWFgwM0l0dFN5ZEUteGVzRmNLMHFmU3ZUWUtKT1VsZ3p6U3VpMi0zRlhBWmltNzQ3NkZheVh3SjVaNElWWWg1Wjc2c2R3REFLNXNvU2JscTg4OTBSWkcwMUlHVUtienYxN3p0X3ZvaGxEMDNhVjZtLUFfd1JCRkFWSkhyYVdaRHlRT2cwNGd0R19KeWIyYWhmaWNqQW9NMUE2THdkTWU5aXZXQQ?oc=5",
+      "published_at": "2026-12-08T11:59:11+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31883,45 +32005,9 @@
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "df6329f435c48f5ace6d",
-      "title": "US rejects petition seeking recall of 2.2 million Tesla vehicles over acceleration claims",
-      "href": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxONF9sZVVzTlktMDRmdWc2OTYteFh1Ui1ubG53bUpHRmFsbkJzTUt2bW1BdXNtaTF3OGg1VWhaQ1U0SmlfZ1dmbEtsdHVEVmNSaDFJT0dFZmtlUWZUOWhXVU93bkhUNVpZaHpsX1hUNFVISkZscXFmY0RicDdSSU1UcjNBdkladmEtOHlFUmRzRkJQVFVCbkMtd1FIWnlaazNjT3VYei1lbDU3UWkzcUstblRfV0FzX3p5Um52Q29fQjI5NDJSQjd4N0RPNXNLRWRvUTNJWDZ5Y0xGanJy?oc=5",
-      "published_at": "2026-12-07T12:41:22+00:00",
-      "tickers": [
-        "TSLA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "7c21ab31ba48490af1d4",
-      "title": "Tesla, SpaceX slam brakes on merger talks; Elon Musk's AI plans dented",
-      "href": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOY2dfWm9QdFh1aU1YZHFuYzhYaS1yYmxnVWNEc1pfNGR6eDFUR2R6OHFzeUxlaVphZ2RtYm9VdVdpUldnLTFiU0Y3QWxKVHUyTXBMZ1ZhdU1EV3EzNGd1MjhJUG5sYnVSOFdpa1dzd3lHc21ONUwwZFhrNWRLLWhiWVpIN0hRVUlYZHRFMEkyVXBfMFo5?oc=5",
-      "published_at": "2026-12-07T12:38:00+00:00",
-      "tickers": [
-        "TSLA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "994d8a0b6f6c52876d84",
-      "title": "Morning Bid: Great, now we have to watch Nvidia 23 hours a day",
-      "href": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9pMVZfY29yYzNodGpEYXRVVF85TE52LXRSRURtdmVoVGpmNnotSXFJSzdtX3YweDdrZ0VLUG1mLUNvY1lURW5ZdUc4QzkyU2x5Ri15cVp1Q21ub3BUeGoyZWNxV0dqeHl3VVBtaVlJVEVubGc2QUR0R2IzdXJVc3M?oc=5",
-      "published_at": "2026-12-07T05:38:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-09T18:48:38+08:00",
+  "news_generated_at": "2026-12-10T22:01:53+08:00",
   "news_status": "ok",
   "calls": [
     {

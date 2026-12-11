@@ -344,8 +344,8 @@
   ],
   "latest": {
     "US91282CJJ18": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
       "bid": 97.96875,
       "ask": 98.015625,
@@ -355,441 +355,441 @@
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "30d8e69a3705bf808f743621"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "27697d1b951b580f79225fb5"
     },
     "US91282CJZ59": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 94.8515625,
-      "ask": 94.9140625,
-      "bid_raw": "94.2720",
-      "ask_raw": "94.2920",
-      "yield_pct": 4.846,
+      "bid": 94.859375,
+      "ask": 94.921875,
+      "bid_raw": "94.2740",
+      "ask_raw": "94.2940",
+      "yield_pct": 4.845,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "6860cc16b1500056ba264e7d"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "d493eb848ed456a245fa9214"
     },
     "US91282CMM00": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 98.1875,
-      "ask": 98.25,
-      "bid_raw": "98.0600",
-      "ask_raw": "98.0800",
-      "yield_pct": 4.886,
-      "yield_basis": "Asked yield",
-      "source": "WSJ",
-      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "94a59e9009df818a5ef1c3d5"
-    },
-    "US912810FT08": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
-      "time_precision": "date_only",
-      "bid": 98.5390625,
-      "ask": 98.6015625,
-      "bid_raw": "98.1720",
-      "ask_raw": "98.1920",
-      "yield_pct": 4.688,
-      "yield_basis": "Asked yield",
-      "source": "WSJ",
-      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "3181c41280b5cd1a6e579a01"
-    },
-    "US912810PT97": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
-      "time_precision": "date_only",
-      "bid": 99.8515625,
-      "ask": 99.9140625,
-      "bid_raw": "99.2720",
-      "ask_raw": "99.2920",
-      "yield_pct": 4.76,
-      "yield_basis": "Asked yield",
-      "source": "WSJ",
-      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "2497dc3ae889fbff184b5998"
-    },
-    "US912810PU60": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
-      "time_precision": "date_only",
-      "bid": 101.7421875,
-      "ask": 101.8046875,
-      "bid_raw": "101.2360",
-      "ask_raw": "101.2560",
-      "yield_pct": 4.778,
-      "yield_basis": "Asked yield",
-      "source": "WSJ",
-      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "9db8d6ba3996d37c68ea4be0"
-    },
-    "US912810PX00": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
-      "time_precision": "date_only",
-      "bid": 96.6640625,
-      "ask": 96.7265625,
-      "bid_raw": "96.2120",
-      "ask_raw": "96.2320",
+      "bid": 98.25,
+      "ask": 98.3125,
+      "bid_raw": "98.0800",
+      "ask_raw": "98.1000",
       "yield_pct": 4.877,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "b9a573b56919c738a3949055"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "44361e9fc559703465a94612"
+    },
+    "US912810FT08": {
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
+      "time_precision": "date_only",
+      "bid": 98.21875,
+      "ask": 98.28125,
+      "bid_raw": "98.0700",
+      "ask_raw": "98.0900",
+      "yield_pct": 4.732,
+      "yield_basis": "Asked yield",
+      "source": "WSJ",
+      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "da81a3398cec02a25b4d4042"
+    },
+    "US912810PT97": {
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
+      "time_precision": "date_only",
+      "bid": 99.8984375,
+      "ask": 99.9609375,
+      "bid_raw": "99.2860",
+      "ask_raw": "99.3060",
+      "yield_pct": 4.754,
+      "yield_basis": "Asked yield",
+      "source": "WSJ",
+      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "dc44c6291131d368edcb5415"
+    },
+    "US912810PU60": {
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
+      "time_precision": "date_only",
+      "bid": 101.8203125,
+      "ask": 101.8828125,
+      "bid_raw": "101.2620",
+      "ask_raw": "101.2820",
+      "yield_pct": 4.768,
+      "yield_basis": "Asked yield",
+      "source": "WSJ",
+      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "2d5c16a9d306e89cdda75ec5"
+    },
+    "US912810PX00": {
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
+      "time_precision": "date_only",
+      "bid": 96.734375,
+      "ask": 96.796875,
+      "bid_raw": "96.2340",
+      "ask_raw": "96.2540",
+      "yield_pct": 4.868,
+      "yield_basis": "Asked yield",
+      "source": "WSJ",
+      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "38a64aabc1cd12c584d765fb"
     },
     "US912810QC53": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 95.0625,
-      "ask": 95.125,
-      "bid_raw": "95.0200",
-      "ask_raw": "95.0400",
-      "yield_pct": 5.024,
+      "bid": 95.125,
+      "ask": 95.1875,
+      "bid_raw": "95.0400",
+      "ask_raw": "95.0600",
+      "yield_pct": 5.017,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "f8b665d82fafdfe42e86c498"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "5e66fbe90073420039cf7f90"
     },
     "US912810QE10": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 95.6953125,
-      "ask": 95.7578125,
-      "bid_raw": "95.2220",
-      "ask_raw": "95.2420",
-      "yield_pct": 5.069,
+      "bid": 95.75,
+      "ask": 95.8125,
+      "bid_raw": "95.2400",
+      "ask_raw": "95.2600",
+      "yield_pct": 5.064,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "f6ffe71903340406815fe111"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "27c2c1de22b4037b385d7089"
     },
     "US912810QN19": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 96.1171875,
-      "ask": 96.1796875,
-      "bid_raw": "96.0360",
-      "ask_raw": "96.0560",
-      "yield_pct": 5.132,
+      "bid": 96.1796875,
+      "ask": 96.2421875,
+      "bid_raw": "96.0560",
+      "ask_raw": "96.0760",
+      "yield_pct": 5.125,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "aeb483734c634d67371ba02e"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "d776b89639b1a14d4a9be46f"
     },
     "US912810QQ40": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 92.046875,
-      "ask": 92.109375,
-      "bid_raw": "92.0140",
-      "ask_raw": "92.0340",
-      "yield_pct": 5.157,
+      "bid": 92.125,
+      "ask": 92.1875,
+      "bid_raw": "92.0400",
+      "ask_raw": "92.0600",
+      "yield_pct": 5.149,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "494a317654ef3c590b6082c1"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "2d33420860c3da354d0481fb"
     },
     "US912810QW18": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 76.3203125,
-      "ask": 76.3828125,
-      "bid_raw": "76.1020",
-      "ask_raw": "76.1220",
-      "yield_pct": 5.252,
+      "bid": 76.375,
+      "ask": 76.4375,
+      "bid_raw": "76.1200",
+      "ask_raw": "76.1400",
+      "yield_pct": 5.247,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "4c281c4d3a3bfd5398655bc4"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "a4a8608efebb15c5fe1f6b99"
     },
     "US912810TM09": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 86.34375,
-      "ask": 86.40625,
-      "bid_raw": "86.1100",
-      "ask_raw": "86.1300",
-      "yield_pct": 5.271,
+      "bid": 86.40625,
+      "ask": 86.46875,
+      "bid_raw": "86.1300",
+      "ask_raw": "86.1500",
+      "yield_pct": 5.265,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "9a4d87063cbcc6246a78bfcf"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "4a745f3b9ffb4fbe100a8933"
     },
     "US912810TW80": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 93.8046875,
-      "ask": 93.8671875,
-      "bid_raw": "93.2560",
-      "ask_raw": "93.2760",
-      "yield_pct": 5.303,
+      "bid": 93.875,
+      "ask": 93.9375,
+      "bid_raw": "93.2800",
+      "ask_raw": "93.3000",
+      "yield_pct": 5.296,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "40391e3bb6f1e570bb1ed8c3"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "29ab037c79c4a4d40d8f236c"
     },
     "US912810TZ12": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 90.7421875,
-      "ask": 90.8046875,
-      "bid_raw": "90.2360",
-      "ask_raw": "90.2560",
-      "yield_pct": 5.323,
+      "bid": 90.828125,
+      "ask": 90.890625,
+      "bid_raw": "90.2640",
+      "ask_raw": "90.2840",
+      "yield_pct": 5.315,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "6cca3a06e1b7d78afad7b1ea"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "4fa2f6dbac2cd86701ee7fbf"
     },
     "US912810RJ97": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 72.921875,
-      "ask": 72.984375,
-      "bid_raw": "72.2940",
-      "ask_raw": "72.3140",
-      "yield_pct": 5.364,
+      "bid": 72.9609375,
+      "ask": 73.0234375,
+      "bid_raw": "72.3060",
+      "ask_raw": "73.0060",
+      "yield_pct": 5.36,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "66a5dcc37a84233a08345f8a"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "bb89f77c183d11267c5b47b8"
     },
     "US912810RK60": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 66.796875,
-      "ask": 66.859375,
-      "bid_raw": "66.2540",
-      "ask_raw": "66.2740",
-      "yield_pct": 5.379,
-      "yield_basis": "Asked yield",
-      "source": "WSJ",
-      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "2a8b76dd9f0e04c848eaaae6"
-    },
-    "US912810UL07": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
-      "time_precision": "date_only",
-      "bid": 95.921875,
-      "ask": 95.984375,
-      "bid_raw": "95.2940",
-      "ask_raw": "95.3140",
-      "yield_pct": 5.345,
-      "yield_basis": "Asked yield",
-      "source": "WSJ",
-      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "bd1355afdbfbbeb51441c4d1"
-    },
-    "US912810RM27": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
-      "time_precision": "date_only",
-      "bid": 72.3671875,
-      "ask": 72.4296875,
-      "bid_raw": "72.1160",
-      "ask_raw": "72.1360",
+      "bid": 66.828125,
+      "ask": 66.890625,
+      "bid_raw": "66.2640",
+      "ask_raw": "66.2840",
       "yield_pct": 5.376,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "0e21c3efe17e2788633a5bb6"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "5bf5360a37623498dc741729"
+    },
+    "US912810UL07": {
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
+      "time_precision": "date_only",
+      "bid": 96.015625,
+      "ask": 96.078125,
+      "bid_raw": "96.0040",
+      "ask_raw": "96.0240",
+      "yield_pct": 5.337,
+      "yield_basis": "Asked yield",
+      "source": "WSJ",
+      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "29d3e6ac88a65f7fa87a99c4"
+    },
+    "US912810RM27": {
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
+      "time_precision": "date_only",
+      "bid": 72.4140625,
+      "ask": 72.4765625,
+      "bid_raw": "72.1320",
+      "ask_raw": "72.1520",
+      "yield_pct": 5.371,
+      "yield_basis": "Asked yield",
+      "source": "WSJ",
+      "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "ed5555cfe2a18860f891fe00"
     },
     "US912810RP57": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 71.8203125,
-      "ask": 71.8828125,
-      "bid_raw": "71.2620",
-      "ask_raw": "71.2820",
-      "yield_pct": 5.387,
+      "bid": 71.875,
+      "ask": 71.9375,
+      "bid_raw": "71.2800",
+      "ask_raw": "71.3000",
+      "yield_pct": 5.382,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "9ebf929bb26dedf62086159e"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "005fd5da2c1c436c5903ff06"
     },
     "US912810RQ31": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 65.5234375,
-      "ask": 65.5859375,
-      "bid_raw": "65.1660",
-      "ask_raw": "65.1860",
-      "yield_pct": 5.403,
+      "bid": 65.5703125,
+      "ask": 65.6328125,
+      "bid_raw": "65.1820",
+      "ask_raw": "65.2020",
+      "yield_pct": 5.399,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "3ef8b95a9947c944366ead18"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "dca9a0e3313268a87d8c4105"
     },
     "US912810UV88": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 95.59375,
-      "ask": 95.65625,
-      "bid_raw": "95.1900",
-      "ask_raw": "95.2100",
-      "yield_pct": 5.362,
+      "bid": 95.671875,
+      "ask": 95.734375,
+      "bid_raw": "95.2140",
+      "ask_raw": "95.2340",
+      "yield_pct": 5.356,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "e0c4f1ba50ca4940a67c21e7"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "2c141485565ef840196461cf"
     },
     "US912810SA79": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 69.7578125,
-      "ask": 69.8203125,
-      "bid_raw": "69.2420",
-      "ask_raw": "69.2620",
-      "yield_pct": 5.411,
+      "bid": 69.8203125,
+      "ask": 69.8828125,
+      "bid_raw": "69.2620",
+      "ask_raw": "69.2820",
+      "yield_pct": 5.405,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "36405ff3659d280ab7059cfc"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "837c95470d6b97b2baa8dc0c"
     },
     "US912810SD19": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 69.3515625,
-      "ask": 69.4140625,
-      "bid_raw": "69.1120",
-      "ask_raw": "69.1320",
-      "yield_pct": 5.414,
+      "bid": 69.4140625,
+      "ask": 69.4765625,
+      "bid_raw": "69.1320",
+      "ask_raw": "69.1520",
+      "yield_pct": 5.407,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "a6dceafe9c2ad22dccb6542a"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "8bfb7f224dd764a776bf8612"
     },
     "US912810SF66": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 68.984375,
-      "ask": 69.046875,
-      "bid_raw": "68.3140",
-      "ask_raw": "69.0140",
-      "yield_pct": 5.413,
+      "bid": 69.046875,
+      "ask": 69.109375,
+      "bid_raw": "69.0140",
+      "ask_raw": "69.0340",
+      "yield_pct": 5.407,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "52201845fc43a6ae3fe19bb9"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "647d9476fe1b92acd2d3da4e"
     },
     "US912810SL35": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 55.0625,
-      "ask": 55.125,
-      "bid_raw": "55.0200",
-      "ask_raw": "55.0400",
-      "yield_pct": 5.424,
+      "bid": 55.1171875,
+      "ask": 55.1796875,
+      "bid_raw": "55.0360",
+      "ask_raw": "55.0560",
+      "yield_pct": 5.418,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "5050ddbc9f0bd779123b9dec"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "6148d0b59217504b5f5ecfea"
     },
     "US912810SZ21": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 53.734375,
-      "ask": 53.796875,
-      "bid_raw": "53.2340",
-      "ask_raw": "53.2540",
-      "yield_pct": 5.415,
+      "bid": 53.8125,
+      "ask": 53.875,
+      "bid_raw": "53.2600",
+      "ask_raw": "53.2800",
+      "yield_pct": 5.407,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "f183d89579d5b88b505337da"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "f49249b347138755e29aba25"
     },
     "US912810TL26": {
-      "date": "2026-12-09",
-      "observed_at": "2026-12-09",
+      "date": "2026-12-10",
+      "observed_at": "2026-12-10",
       "time_precision": "date_only",
-      "bid": 80.84375,
-      "ask": 80.90625,
-      "bid_raw": "80.2700",
-      "ask_raw": "80.2900",
-      "yield_pct": 5.373,
+      "bid": 80.921875,
+      "ask": 80.984375,
+      "bid_raw": "80.2940",
+      "ask_raw": "80.3140",
+      "yield_pct": 5.366,
       "yield_basis": "Asked yield",
       "source": "WSJ",
       "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-      "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
-      "retrieved_at": "2026-12-10T00:04:34Z",
-      "observation_id": "fd28f502abd1bc174d727482"
+      "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+      "retrieved_at": "2026-12-11T04:03:51Z",
+      "observation_id": "896916e30727eef6e8c05885"
     },
     "US87973RAW07": {
       "date": "2026-12-10",
@@ -1129,6 +1129,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "30d8e69a3705bf808f743621"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 97.96875,
+        "ask": 98.015625,
+        "bid_raw": "97.3100",
+        "ask_raw": "98.0040",
+        "yield_pct": 4.84,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "27697d1b951b580f79225fb5"
       }
     ],
     "US91282CJZ59": [
@@ -1387,6 +1403,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "6860cc16b1500056ba264e7d"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 94.859375,
+        "ask": 94.921875,
+        "bid_raw": "94.2740",
+        "ask_raw": "94.2940",
+        "yield_pct": 4.845,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "d493eb848ed456a245fa9214"
       }
     ],
     "US91282CMM00": [
@@ -1645,6 +1677,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "94a59e9009df818a5ef1c3d5"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 98.25,
+        "ask": 98.3125,
+        "bid_raw": "98.0800",
+        "ask_raw": "98.1000",
+        "yield_pct": 4.877,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "44361e9fc559703465a94612"
       }
     ],
     "US912810FT08": [
@@ -1903,6 +1951,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "3181c41280b5cd1a6e579a01"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 98.21875,
+        "ask": 98.28125,
+        "bid_raw": "98.0700",
+        "ask_raw": "98.0900",
+        "yield_pct": 4.732,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "da81a3398cec02a25b4d4042"
       }
     ],
     "US912810PT97": [
@@ -2161,6 +2225,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "2497dc3ae889fbff184b5998"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 99.8984375,
+        "ask": 99.9609375,
+        "bid_raw": "99.2860",
+        "ask_raw": "99.3060",
+        "yield_pct": 4.754,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "dc44c6291131d368edcb5415"
       }
     ],
     "US912810PU60": [
@@ -2419,6 +2499,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "9db8d6ba3996d37c68ea4be0"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 101.8203125,
+        "ask": 101.8828125,
+        "bid_raw": "101.2620",
+        "ask_raw": "101.2820",
+        "yield_pct": 4.768,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "2d5c16a9d306e89cdda75ec5"
       }
     ],
     "US912810PX00": [
@@ -2677,6 +2773,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "b9a573b56919c738a3949055"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 96.734375,
+        "ask": 96.796875,
+        "bid_raw": "96.2340",
+        "ask_raw": "96.2540",
+        "yield_pct": 4.868,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "38a64aabc1cd12c584d765fb"
       }
     ],
     "US912810QC53": [
@@ -2935,6 +3047,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "f8b665d82fafdfe42e86c498"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 95.125,
+        "ask": 95.1875,
+        "bid_raw": "95.0400",
+        "ask_raw": "95.0600",
+        "yield_pct": 5.017,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "5e66fbe90073420039cf7f90"
       }
     ],
     "US912810QE10": [
@@ -3193,6 +3321,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "f6ffe71903340406815fe111"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 95.75,
+        "ask": 95.8125,
+        "bid_raw": "95.2400",
+        "ask_raw": "95.2600",
+        "yield_pct": 5.064,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "27c2c1de22b4037b385d7089"
       }
     ],
     "US912810QN19": [
@@ -3451,6 +3595,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "aeb483734c634d67371ba02e"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 96.1796875,
+        "ask": 96.2421875,
+        "bid_raw": "96.0560",
+        "ask_raw": "96.0760",
+        "yield_pct": 5.125,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "d776b89639b1a14d4a9be46f"
       }
     ],
     "US912810QQ40": [
@@ -3709,6 +3869,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "494a317654ef3c590b6082c1"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 92.125,
+        "ask": 92.1875,
+        "bid_raw": "92.0400",
+        "ask_raw": "92.0600",
+        "yield_pct": 5.149,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "2d33420860c3da354d0481fb"
       }
     ],
     "US912810TC27": [],
@@ -3968,6 +4144,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "4c281c4d3a3bfd5398655bc4"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 76.375,
+        "ask": 76.4375,
+        "bid_raw": "76.1200",
+        "ask_raw": "76.1400",
+        "yield_pct": 5.247,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "a4a8608efebb15c5fe1f6b99"
       }
     ],
     "US912810TM09": [
@@ -4226,6 +4418,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "9a4d87063cbcc6246a78bfcf"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 86.40625,
+        "ask": 86.46875,
+        "bid_raw": "86.1300",
+        "ask_raw": "86.1500",
+        "yield_pct": 5.265,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "4a745f3b9ffb4fbe100a8933"
       }
     ],
     "US912810TW80": [
@@ -4484,6 +4692,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "40391e3bb6f1e570bb1ed8c3"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 93.875,
+        "ask": 93.9375,
+        "bid_raw": "93.2800",
+        "ask_raw": "93.3000",
+        "yield_pct": 5.296,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "29ab037c79c4a4d40d8f236c"
       }
     ],
     "US912810TZ12": [
@@ -4742,6 +4966,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "6cca3a06e1b7d78afad7b1ea"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 90.828125,
+        "ask": 90.890625,
+        "bid_raw": "90.2640",
+        "ask_raw": "90.2840",
+        "yield_pct": 5.315,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "4fa2f6dbac2cd86701ee7fbf"
       }
     ],
     "US912810RJ97": [
@@ -5000,6 +5240,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "66a5dcc37a84233a08345f8a"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 72.9609375,
+        "ask": 73.0234375,
+        "bid_raw": "72.3060",
+        "ask_raw": "73.0060",
+        "yield_pct": 5.36,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "bb89f77c183d11267c5b47b8"
       }
     ],
     "US912810RK60": [
@@ -5258,6 +5514,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "2a8b76dd9f0e04c848eaaae6"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 66.828125,
+        "ask": 66.890625,
+        "bid_raw": "66.2640",
+        "ask_raw": "66.2840",
+        "yield_pct": 5.376,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "5bf5360a37623498dc741729"
       }
     ],
     "US912810UL07": [
@@ -5516,6 +5788,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "bd1355afdbfbbeb51441c4d1"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 96.015625,
+        "ask": 96.078125,
+        "bid_raw": "96.0040",
+        "ask_raw": "96.0240",
+        "yield_pct": 5.337,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "29d3e6ac88a65f7fa87a99c4"
       }
     ],
     "US912810RM27": [
@@ -5774,6 +6062,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "0e21c3efe17e2788633a5bb6"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 72.4140625,
+        "ask": 72.4765625,
+        "bid_raw": "72.1320",
+        "ask_raw": "72.1520",
+        "yield_pct": 5.371,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "ed5555cfe2a18860f891fe00"
       }
     ],
     "US912810RP57": [
@@ -6032,6 +6336,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "9ebf929bb26dedf62086159e"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 71.875,
+        "ask": 71.9375,
+        "bid_raw": "71.2800",
+        "ask_raw": "71.3000",
+        "yield_pct": 5.382,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "005fd5da2c1c436c5903ff06"
       }
     ],
     "US912810RQ31": [
@@ -6290,6 +6610,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "3ef8b95a9947c944366ead18"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 65.5703125,
+        "ask": 65.6328125,
+        "bid_raw": "65.1820",
+        "ask_raw": "65.2020",
+        "yield_pct": 5.399,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "dca9a0e3313268a87d8c4105"
       }
     ],
     "US912810UV88": [
@@ -6548,6 +6884,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "e0c4f1ba50ca4940a67c21e7"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 95.671875,
+        "ask": 95.734375,
+        "bid_raw": "95.2140",
+        "ask_raw": "95.2340",
+        "yield_pct": 5.356,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "2c141485565ef840196461cf"
       }
     ],
     "US912810SA79": [
@@ -6806,6 +7158,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "36405ff3659d280ab7059cfc"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 69.8203125,
+        "ask": 69.8828125,
+        "bid_raw": "69.2620",
+        "ask_raw": "69.2820",
+        "yield_pct": 5.405,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "837c95470d6b97b2baa8dc0c"
       }
     ],
     "US912810SD19": [
@@ -7064,6 +7432,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "a6dceafe9c2ad22dccb6542a"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 69.4140625,
+        "ask": 69.4765625,
+        "bid_raw": "69.1320",
+        "ask_raw": "69.1520",
+        "yield_pct": 5.407,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "8bfb7f224dd764a776bf8612"
       }
     ],
     "US912810SF66": [
@@ -7322,6 +7706,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "52201845fc43a6ae3fe19bb9"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 69.046875,
+        "ask": 69.109375,
+        "bid_raw": "69.0140",
+        "ask_raw": "69.0340",
+        "yield_pct": 5.407,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "647d9476fe1b92acd2d3da4e"
       }
     ],
     "US912810SL35": [
@@ -7580,6 +7980,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "5050ddbc9f0bd779123b9dec"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 55.1171875,
+        "ask": 55.1796875,
+        "bid_raw": "55.0360",
+        "ask_raw": "55.0560",
+        "yield_pct": 5.418,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "6148d0b59217504b5f5ecfea"
       }
     ],
     "US912810SZ21": [
@@ -7838,6 +8254,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "f183d89579d5b88b505337da"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 53.8125,
+        "ask": 53.875,
+        "bid_raw": "53.2600",
+        "ask_raw": "53.2800",
+        "yield_pct": 5.407,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "f49249b347138755e29aba25"
       }
     ],
     "US912810TL26": [
@@ -8096,6 +8528,22 @@
         "source_sha256": "286f4b62fe5f15291a13c04ff9dca6604b0305cc5cf6f468a753b43cbd60e3e7",
         "retrieved_at": "2026-12-10T00:04:34Z",
         "observation_id": "fd28f502abd1bc174d727482"
+      },
+      {
+        "date": "2026-12-10",
+        "observed_at": "2026-12-10",
+        "time_precision": "date_only",
+        "bid": 80.921875,
+        "ask": 80.984375,
+        "bid_raw": "80.2940",
+        "ask_raw": "80.3140",
+        "yield_pct": 5.366,
+        "yield_basis": "Asked yield",
+        "source": "WSJ",
+        "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
+        "source_sha256": "8180c213a2940b9dce1e7d66046e9bb366abf42776b4798276b243c7457855a9",
+        "retrieved_at": "2026-12-11T04:03:51Z",
+        "observation_id": "896916e30727eef6e8c05885"
       }
     ],
     "US87973RAW07": [
@@ -9567,176 +10015,176 @@
   },
   "checks": {
     "US91282CJJ18": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US91282CJZ59": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US91282CMM00": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810FT08": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810PT97": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810PU60": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810PX00": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810QC53": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810QE10": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810QN19": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810QQ40": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810TC27": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "unavailable",
       "message": "Exact coupon/maturity match unavailable; no substitute bond used"
     },
     "US912810QW18": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810TM09": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810TW80": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810TZ12": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810RJ97": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810RK60": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810UL07": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810RM27": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810RP57": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810RQ31": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810UV88": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810SA79": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810SD19": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810SF66": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810SL35": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810SZ21": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "Source unchanged; actual quote date retained"
+      "result": "New source observation"
     },
     "US912810TL26": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
+      "status": "ok",
+      "result": "New source observation"
+    },
+    "US87973RAW07": {
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
       "result": "Source unchanged; actual quote date retained"
     },
-    "US87973RAW07": {
-      "checked_at": "2026-12-10T11:14:24Z",
-      "status": "ok",
-      "result": "New source observation"
-    },
     "AU000XCLWAP3": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "NC22300W": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "NZ13100V": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     },
     "NX24100T": {
-      "checked_at": "2026-12-10T11:14:24Z",
+      "checked_at": "2026-12-11T04:03:51Z",
       "status": "ok",
-      "result": "New source observation"
+      "result": "Source unchanged; actual quote date retained"
     }
   },
-  "checked_at": "2026-12-10T11:14:24Z",
+  "checked_at": "2026-12-11T04:03:51Z",
   "status": "partial"
 }
