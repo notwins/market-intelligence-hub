@@ -104,12 +104,16 @@
     function metricStrip(items, y, h = 21, left = x, span = width) {
       const gap = 3;
       const w = (span - gap * (items.length-1)) / items.length;
+      const small = h <= 15;
+      const compact = h <= 18;
+      const valueBaseline = small ? 9.2 : compact ? 10.7 : 12.4;
+      const valueSize = small ? 11.5 : compact ? 14 : 16;
       items.forEach(([label,value,detail,color = C.ink], i) => {
         const leftX = left + i * (w+gap);
         rect(leftX, y, w, h, color === C.nvda ? C.violet : color === C.teal ? C.tealWash : C.wash, 1.8);
-        text(label, leftX+3, y+4.6, {size:8.2, bold:true, color:C.muted, max:w-6});
-        text(value, leftX+3, y+12.4, {size:16, bold:true, color, max:w-6});
-        text(detail, leftX+3, y+h-3.1, {size:8, color:C.muted, max:w-6});
+        text(label, leftX+3, y+(small ? 3.5 : 4.2), {size:small ? 7.2 : 8.2, bold:true, color:C.muted, max:w-6});
+        text(value, leftX+3, y+valueBaseline, {size:valueSize, bold:true, color, max:w-6});
+        text(detail, leftX+3, y+h-(small ? 1.6 : 2.5), {size:small ? 7.2 : 8, color:C.muted, max:w-6});
       });
     }
     function callout(title, detail, y, {color = C.teal, left = x, max = width, size = 10} = {}) {
