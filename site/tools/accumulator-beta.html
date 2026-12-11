@@ -137,6 +137,7 @@
 <link rel="stylesheet" href="../stocks-beta3-quarterly-charts.css?v=20261127.revenue-labels">
 <link rel="stylesheet" href="accumulator-beta-nvda-analysis.css?v=20261127-test-price">
 <link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261207-sn">
+<link rel="stylesheet" href="accumulator-full-pack.css?v=20261211">
 <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
@@ -215,9 +216,10 @@
 </div>
 <aside id="client-sheet" aria-labelledby="clientSheetTitle" data-scenario-export>
 <h3 id="clientSheetTitle">Client pricing &amp; payoff sheet</h3>
-<div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing" aria-label="Download 1-page PDF" disabled>1-page PDF</button><button type="button" id="sheet-research" aria-label="Download 2-page PDF with research" disabled>2-page PDF</button></div>
-<p class="small" id="sheet-selection">Both include this scenario. The second page adds NVIDIA research.</p>
+<div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing" aria-label="Download 1-page PDF" disabled>1-page PDF</button><button type="button" id="sheet-research" aria-label="Download 2-page PDF with research" disabled>2-page PDF</button><button type="button" id="sheet-full" aria-label="Full Page (17-page PDF)" disabled>Full Page</button></div>
+<p class="small" id="sheet-selection">Full Page adds NVDA history, five payoff outcomes and six strategy comparisons.</p>
 <p class="small" id="sheet-status" role="status"></p>
+<p class="small" id="sheet-full-status" role="status"></p>
 </aside>
 </div>
 <div id="overview-scenario" hidden>
@@ -284,7 +286,7 @@
 </section>
 <section class="panel quote-matrices" id="library" aria-labelledby="pricingTitle">
 <div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p><strong id="quote-dates">Indicative quotes</strong></p><p id="pricing-spot"></p><p>A lower strike buys shares more cheaply. The guarantee sets your minimum purchases even if the note ends early. Compare that commitment alongside the discount. Your invested capital is at risk.</p><p>Click a selected strike again to remove it from the comparison.</p></div></div>
-<div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="#pricing-archive">Pricing archive</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
+<div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="#full-page-pdf">Full Page PDF</a><a href="#pricing-archive">Pricing archive</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
 <div class="quote-grids">
 <section class="quote-issuer sn" aria-labelledby="snTitle"><h3 id="snTitle">Structured note (SN)</h3><p class="pricing-note">Normal · Monthly settlement</p><div id="snQuotes"></div><div id="quotesTable"></div></section>
 <section class="quote-issuer si" aria-labelledby="siTitle"><h3 id="siTitle">OCBC SI · Structured investment</h3><p class="pricing-note">Normal · Monthly settlement · KO+1 settlement cycle</p><div id="siQuotes"></div></section>
@@ -361,6 +363,54 @@
 </template>
 </div>
 <section class="panel" aria-labelledby="after"><div class="heading"><h2 id="after">If you receive shares below strike</h2></div><p>Your purchase price is the strike. After delivery you own NVIDIA shares. The price can recover or fall further. Decide how much stock you want to keep and what sale price you would accept.</p><div class="aftergrid"><article><h3>Keep the shares</h3><p>You retain the full effect of later price moves. A fall below the strike is a loss at today’s valuation, even if you continue to hold.</p></article><article><h3>Write a covered call</h3><p>A call premium can offset part of the loss. You keep the stock downside and may have to sell at the call strike if assigned, giving up a larger rebound on those shares.</p></article><article><h3>Consider a decumulator</h3><p>A separate sale note can sell share-equivalent quantities at an agreed price over time. You may sell below a rising market. Check funding, remaining exposure and issuer risk.</p></article></div><p class="risk"><strong>Capital is at risk.</strong> If the normal note runs to maturity, the investor purchases the full scheduled share quantity. A falling share price reduces its value, and worthless shares can mean losing the amount invested in them. Issuer default can cause a total loss. Early exit can return less than the capital committed.</p></section>
+<section class="panel" id="full-page-pdf" aria-labelledby="full-page-title" data-full-page-form>
+  <div class="heading">
+    <div>
+      <h2 id="full-page-title">Full Page PDF</h2>
+      <p>Build the 17-page NVDA report from current Hub pricing or enter your own terms.</p>
+    </div>
+    <button type="button" id="full-page-copy" disabled>Use current pricing</button>
+  </div>
+  <form id="full-page-form" class="full-page-form">
+    <div class="full-page-product">
+      <fieldset>
+        <legend>Product</legend>
+        <label><input type="radio" name="product" value="SI"> Structured investment (SI)</label>
+        <label><input type="radio" name="product" value="SN" checked> Structured note (SN)</label>
+      </fieldset>
+      <output id="full-page-interest" aria-live="polite">With SOFR · No</output>
+      <label id="full-page-rate-field" hidden>SOFR assumption · % p.a.
+        <input name="rate" type="number" value="4.25" min="0" max="100" step="0.01" required disabled>
+      </label>
+    </div>
+    <div class="full-page-inputs">
+      <label>Spot · USD <input name="spot" type="number" min="0.01" max="100000" step="0.01" required></label>
+      <div class="full-page-level">
+        <label>Strike <input name="strike" type="number" min="0.01" max="1000" step="0.01" required></label>
+        <label>Strike unit <select name="strikeBasis"><option value="percent">% of spot</option><option value="usd">USD</option></select></label>
+      </div>
+      <div class="full-page-level">
+        <label>Knock-out (KO) <input name="ko" type="number" min="0.01" max="1000" step="0.01" required></label>
+        <label>KO unit <select name="koBasis"><option value="percent">% of spot</option><option value="usd">USD</option></select></label>
+      </div>
+      <label>Guaranteed months (GM) <input name="minimum" type="number" min="0" max="24" step="1" required></label>
+      <label>Total months <input name="months" type="number" min="1" max="24" step="1" required></label>
+      <label>Target budget · USD <input name="capital" type="number" min="0.01" max="1000000000" step="0.01" required></label>
+      <label>Trade start <input name="startDate" type="date" min="0001-01-01" max="9997-12-31" required></label>
+      <label>Share sizing
+        <select name="sizing">
+          <option value="monthly">Hub monthly sizing</option>
+          <option value="daily">Daily whole shares within budget</option>
+        </select>
+      </label>
+    </div>
+    <div class="full-page-summary termstrip" id="full-page-summary" hidden></div>
+    <div class="inline actions">
+      <button type="submit" id="full-page-download" class="primary">Download Full Page PDF</button>
+      <span id="full-page-status" class="small" role="status"></span>
+    </div>
+  </form>
+</section>
 <section class="panel" id="pricing-archive"><h2>Pricing archive</h2>
 <details id="pricing-2026-12-03"><summary>3 December 2026 · JPM SN indicative strikes</summary>
 <p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7 · Historical indications only</p>
@@ -803,7 +853,7 @@
 <script src="accumulator-nvda-chart.js?v=20261209-trade-templates"></script>
 <script src="accumulator-nvda-overview-labels.js?v=20261203"></script>
 <script src="accumulator-benchmark.js?v=1"></script>
-<script src="accumulator-beta-model.js?v=20261209-pricing-strikes"></script>
+<script src="accumulator-beta-model.js?v=20261211-full-page"></script>
 <script src="accumulator-saved-pricing-schedule.js?v=20261209-manual-terms"></script>
 <script src="accumulator-beta-ledger-workings.js?v=20261209-manual-terms"></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
@@ -901,9 +951,11 @@ window.AccumulatorMarket.getBosTarget=nvdaContext.loadTarget;
 document.addEventListener('DOMContentLoaded',nvdaContext.loadTarget,{once:true});
 function updateClientSheet(){
   el('sheet-selection').textContent=simulation
-    ? 'Both include this scenario. The second page adds NVIDIA research.'
+    ? 'Full Page adds NVDA history, five payoff outcomes and six strategy comparisons.'
     : 'Enter valid pricing inputs under Pricing & capital to prepare the sheet.';
   el('sheet-pricing').disabled=el('sheet-research').disabled=!simulation;
+  el('sheet-full').disabled=!simulation||el('sheet-full').hasAttribute('aria-busy');
+  el('full-page-copy').disabled=!simulation;
   el('overviewPaths').hidden=el('overview-scenario').hidden=!simulation;
   if(!simulation) el('overviewTerms').textContent='';
   el('sale-price-note').hidden=el('sale-target-status').hidden=!simulation;
@@ -1787,6 +1839,11 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-comparison.js?v=20261209-manual-terms"></script>
 <script src="accumulator-guide.js?v=20261124" defer></script>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
+<script src="options-lab/calculator.js?v=1" defer></script>
+<script src="accumulator-full-pack-model.js?v=20261211" defer></script>
+<script src="accumulator-full-pack-market.js?v=20261211" defer></script>
+<script src="accumulator-full-pack-pdf.js?v=20261211" defer></script>
+<script src="accumulator-full-pack-ui.js?v=20261211" defer></script>
 <script src="accumulator-beta-report.js?v=20261207-sn" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>
@@ -1871,5 +1928,5 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-quick-brief.js?v=20261130-history-range" defer></script>
 <script src="accumulator-beta-pdf-editions.js?v=20261203-pdf-stamp" defer></script>
 <script src="accumulator-beta-pdf-research.js?v=20261127-test-price" defer></script>
-<script src="accumulator-beta-quick-pdf.js?v=20261207-sn" defer></script>
+<script src="accumulator-beta-quick-pdf.js?v=20261211-full-page" defer></script>
 </body></html>

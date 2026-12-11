@@ -80,7 +80,7 @@
 
   open.disabled = false;
   open.addEventListener('click', () => {
-    sections = Array.from(document.querySelectorAll('[data-beta-panel]'))
+    sections = Array.from(document.querySelectorAll('[data-beta-panel]:not([data-full-page-form])'))
       .filter(panel => !panel.closest('[hidden]') && visible(panel))
       .map(panel => {
         const heading = panel.querySelector('h2, .walkthrough > summary');

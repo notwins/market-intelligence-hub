@@ -1,0 +1,70 @@
+#overview .scenario-header {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 385px);
+}
+#client-sheet .report-actions button { min-height: 44px; }
+#sheet-full { font-weight: 750; }
+#sheet-full-status:empty, #full-page-status:empty { display: none; }
+
+#full-page-pdf { scroll-margin-top: 1rem; }
+#full-page-pdf .heading { flex-wrap: wrap; }
+#full-page-copy { min-height: 44px; }
+.full-page-product {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .7rem 1rem;
+  margin-bottom: 1rem;
+}
+.full-page-product fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.full-page-product legend { font-size: .875rem; font-weight: 700; }
+.full-page-product fieldset label {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+}
+.full-page-product input[type=radio] { width: 1rem; height: 1rem; accent-color: var(--beta-primary, var(--teal)); }
+#full-page-interest {
+  align-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .25rem .7rem;
+  border-radius: 8px;
+  background: var(--beta-subtle, var(--paper));
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 700;
+}
+#full-page-interest[data-enabled=true] { background: #E9F5F6; color: #115E59; }
+#full-page-rate-field { width: min(100%, 12rem); }
+.full-page-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.3fr)) minmax(0, 1.15fr);
+  align-items: end;
+  gap: .7rem 1rem;
+}
+.full-page-level { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6.8rem, 1fr); gap: .4rem; }
+.full-page-summary { margin-top: .9rem; }
+.full-page-form .error { padding: 0; }
+
+@media (max-width: 920px) {
+  #overview .scenario-header { grid-template-columns: 1fr; }
+  .full-page-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 580px) {
+  .full-page-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .full-page-level, .full-page-inputs label:has([name=spot], [name=sizing]) { grid-column: 1 / -1; }
+  #full-page-pdf .heading > div { flex-basis: 100%; }
+  .full-page-product fieldset { gap: 0 .7rem; }
+  #full-page-download { width: 100%; }
+  #client-sheet .report-actions button { padding-inline: .6rem; }
+}

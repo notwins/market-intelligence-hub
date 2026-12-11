@@ -1,12 +1,13 @@
-// Funded Normal accumulator. All capital and purchase calculations use integer cents.
+// Funded Normal accumulator. Use integer cents for Hub quotes and retain
+// sub-cent contract prices when a manual report explicitly supplies them.
 (function (root) {
   'use strict';
 
   const sampleTradingDays = {3: 61, 6: 124, 9: 186, 12: 251};
 
-  function numberInCents(amount) {
-    return Math.round((amount + Number.EPSILON * Math.abs(amount)) * 100);
-  }
+  const priceScale = quote => quote.precisePrices ? 1000000 : 100;
+  const numberInUnits = (amount, scale) => Math.round((amount + Number.EPSILON * Math.abs(amount)) * scale);
+  const numberInCents = amount => numberInUnits(amount, 100);
 
   function percentagePriceCents(spot, level) {
     return Math.round(numberInCents(spot) * numberInCents(level) / 10000);
@@ -37,37 +38,47 @@
     }
     const schedule = observationSchedule(quote);
     // Use the source quote precision even when the percentage label is rounded.
-    const strikeCents = quote.strikePrice === undefined
-      ? percentagePriceCents(spot, quote.strike)
-      : numberInCents(quote.strikePrice);
-    const koCents = quote.koPrice === undefined
-      ? percentagePriceCents(spot, quote.ko)
-      : numberInCents(quote.koPrice);
-    if (!Number.isSafeInteger(strikeCents) || strikeCents < 1 || !Number.isSafeInteger(koCents) || koCents < 1) {
+    const scale = priceScale(quote);
+    const level = (usd, pct) => quote.precisePrices
+      ? numberInUnits(usd ?? spot * pct / 100, scale)
+      : usd === undefined ? percentagePriceCents(spot, pct) : numberInCents(usd);
+    const strikeUnits = level(quote.strikePrice, quote.strike);
+    const koUnits = level(quote.koPrice, quote.ko);
+    if (![strikeUnits, koUnits].every(x => Number.isSafeInteger(x) && x >= scale / 100)) {
       throw Error('Strike and knock-out prices must be at least one cent.');
     }
     const daily = quote.sizing === 'daily';
-    const lotCents = strikeCents * (daily ? schedule.days : quote.months);
-    const nearest = Math.round(numberInCents(target) / lotCents);
-    const shares = daily ? (quote.dailyShares ?? Math.max(1, nearest)) : nearest;
+    const lot = strikeUnits * (daily ? schedule.days : quote.months);
+    const lots = numberInUnits(target, scale) / lot;
+    const nearest = Math.round(lots);
+    const shares = daily ? (quote.dailyShares ??
+      (quote.quantityWithinBudget ? Math.floor(lots) : Math.max(1, nearest))) : nearest;
     if (!Number.isSafeInteger(shares) || shares < 1) {
       throw Error(daily ? 'Enter at least one whole share per trading day.' :
         'Increase target capital to size at least one whole share per month.');
     }
-    const committedCents = shares * lotCents;
-    if (!Number.isSafeInteger(committedCents) || committedCents > Number.MAX_SAFE_INTEGER - 100) {
+    const committedUnits = shares * lot;
+    if (!Number.isSafeInteger(committedUnits) || committedUnits > Number.MAX_SAFE_INTEGER - scale) {
       throw Error('Enter a smaller target capital.');
     }
-    const payment = Math.ceil(committedCents / 100);
+    const payment = Math.ceil(committedUnits / scale);
     return {
-      ...schedule, strike: strikeCents / 100, ko: koCents / 100,
-      base: shares, maximum: shares, committed: committedCents / 100,
+      ...schedule, strike: strikeUnits / scale, ko: koUnits / scale,
+      base: shares, maximum: shares, committed: committedUnits / scale,
       ...(daily && {dailyShares: shares}),
-      payment, roundingCash: (payment * 100 - committedCents) / 100
+      payment, roundingCash: (payment * scale - committedUnits) / scale
     };
   }
 
   function validPrice(price) { return Number.isFinite(price) && price >= 0; }
+
+  function sharesThroughDay(t, day, monthIndex = t.monthEnds.findIndex(end => end >= day)) {
+    if (day === 0) return 0;
+    if (t.dailyShares) return t.dailyShares * day;
+    const priorDay = t.monthEnds[monthIndex - 1] ?? 0;
+    const length = t.monthEnds[monthIndex] - priorDay;
+    return t.maximum * monthIndex + Math.floor(t.maximum * (day - priorDay) / length);
+  }
 
   function monthlyPath(quote, spot, prices) {
     const {monthEnds} = observationSchedule(quote);
@@ -99,30 +110,31 @@
         !dailyPrices.slice(0, lastDay).every(validPrice)) {
       throw Error('Enter a valid price for every modelled daily observation.');
     }
-    const closeCents = dailyPrices.slice(0, lastDay).map(numberInCents);
-    const strikeCents = numberInCents(t.strike);
-    const koCents = numberInCents(t.ko);
-    const paymentCents = t.payment * 100;
+    const scale = priceScale(quote);
+    const closeUnits = dailyPrices.slice(0, lastDay).map(p => numberInCents(p) * (scale / 100));
+    const strikeUnits = numberInUnits(t.strike, scale);
+    const koUnits = numberInUnits(t.ko, scale);
+    const paymentUnits = t.payment * scale;
     let shares = 0;
-    let refundCents = 0;
+    let released = 0;
     let koDay = 0;
     let koMonth = 0;
     let koAfterMonthEnd = false;
     let exit;
     const rows = [];
 
-    function snapshot(day, month, priceCents, bought, extra, refund, status) {
-      const spentCents = shares * strikeCents;
-      const remainingCents = paymentCents - spentCents - refundCents;
-      const shareValueCents = shares * priceCents;
-      const valueCents = shareValueCents + refundCents + remainingCents;
+    function snapshot(day, month, priceUnits, bought, extra, refund, status) {
+      const spent = shares * strikeUnits;
+      const remaining = paymentUnits - spent - released;
+      const shareValue = shares * priceUnits;
+      const value = shareValue + released + remaining;
       return {
-        day, month, price: priceCents / 100, bought, extra, cost: bought * strikeCents / 100,
-        refund: refund / 100, remaining: remainingCents / 100, shares,
-        spent: spentCents / 100, refunded: refundCents / 100,
-        shareValue: shareValueCents / 100, value: valueCents / 100,
-        profit: (valueCents - paymentCents) / 100,
-        rate: 100 * (valueCents - paymentCents) / paymentCents, status
+        day, month, price: priceUnits / scale, bought, extra, cost: bought * strikeUnits / scale,
+        refund: refund / scale, remaining: remaining / scale, shares,
+        spent: spent / scale, refunded: released / scale,
+        shareValue: shareValue / scale, value: value / scale,
+        profit: (value - paymentUnits) / scale,
+        rate: 100 * (value - paymentUnits) / paymentUnits, status
       };
     }
 
@@ -133,44 +145,41 @@
       // A reporting horizon can cut through a month. Keep the full month's sizing denominator.
       const observedEnd = Math.min(endDay, lastDay);
       const openingShares = shares;
-      const openingRefund = refundCents;
+      const openingRefund = released;
       let extra = 0;
       let status = koDay ? 'After knock-out' : 'Full share allocation';
 
       for (let day = priorDay + 1; day <= observedEnd && !koDay; day++) {
-        const priceCents = closeCents[day - 1];
-        if (priceCents >= koCents) {
+        const priceUnits = closeUnits[day - 1];
+        if (priceUnits >= koUnits) {
           koDay = day;
           koMonth = month;
           // Only the fixed comparison checkpoints assume the month finishes before the KO.
           koAfterMonthEnd = month === completeMonthAtKO && day === endDay;
-          if (koAfterMonthEnd) shares = t.dailyShares ? t.dailyShares * day : t.maximum * month;
+          if (koAfterMonthEnd) shares = sharesThroughDay(t, day, monthIndex);
           const guaranteedMonths = koAfterMonthEnd && month === 3 ? Math.min(3, quote.minimum) : quote.minimum;
           const guaranteedShares = t.dailyShares
             ? t.dailyShares * (t.monthEnds[guaranteedMonths - 1] ?? 0)
             : t.maximum * guaranteedMonths;
           extra = Math.max(0, guaranteedShares - shares);
           shares += extra;
-          refundCents = paymentCents - shares * strikeCents;
+          released = paymentUnits - shares * strikeUnits;
           status = day <= t.guaranteeDay ? 'KO within guarantee' : 'Knock-out';
-          exit = snapshot(day, month, priceCents, shares - openingShares, extra, refundCents - openingRefund, status);
+          exit = snapshot(day, month, priceUnits, shares - openingShares, extra, released - openingRefund, status);
         } else {
-          const elapsed = day - priorDay;
-          const sessions = endDay - priorDay;
           // Distribute each whole monthly lot cumulatively across observation days.
           // A completed month always earns exactly the quoted monthly quantity.
-          const acquired = t.dailyShares ? t.dailyShares * elapsed : Math.floor(t.maximum * elapsed / sessions);
-          shares = openingShares + acquired;
+          shares = sharesThroughDay(t, day, monthIndex);
         }
       }
 
       if (!koDay && observedEnd === t.days) {
-        refundCents = paymentCents - shares * strikeCents;
+        released = paymentUnits - shares * strikeUnits;
         status = 'Maturity';
       } else if (!koDay && observedEnd === lastDay) {
         status = 'Open at horizon';
       }
-      rows.push(snapshot(observedEnd, month, closeCents[observedEnd - 1], shares - openingShares, extra, refundCents - openingRefund, status));
+      rows.push(snapshot(observedEnd, month, closeUnits[observedEnd - 1], shares - openingShares, extra, released - openingRefund, status));
     });
     const end = rows[rows.length - 1];
     return {...t, rows, end, exit: exit || end, koDay, koMonth, koAfterMonthEnd, profit: end.profit, rate: end.rate};
@@ -180,7 +189,7 @@
     return simulateDaily(quote, spot, target, monthlyPath(quote, spot, prices));
   }
 
-  const api = {terms, observationSchedule, monthlyPath, simulateDaily, simulate, percentagePriceCents};
+  const api = {terms, observationSchedule, monthlyPath, simulateDaily, simulate, percentagePriceCents, sharesThroughDay};
   root.AccumulatorModel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);

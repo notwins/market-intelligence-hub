@@ -85,3 +85,52 @@ assert.equal(duplicate.sheet, updated[0]);
 assert.throws(() => pricing.addEdition(updated, {...quoteSheet, date: '2099-02-30'}), /valid NVDA JPM/);
 assert.throws(() => pricing.readHistory(pricing.historyData([quoteSheet, quoteSheet])), /duplicate/);
 console.log('PASS decumulator pricing moves older editions into history and preserves same-day revisions without duplicates');
+
+const sigma = require('../site/nvda-sigma-chart.js');
+require('../site/tools/accumulator-benchmark.js');
+require('../site/tools/options-lab/calculator.js');
+const full = require('../site/tools/accumulator-full-pack-model.js');
+const sample = {
+  type:'SI', spot:160, capital:205000, startDate:'2026-12-10', months:12, minimum:1,
+  strike:131.2247, strikeBasis:'usd', ko:176.0001, koBasis:'usd', sizing:'daily'
+};
+const selection = full.manualSelection(sample);
+const sim = selection.simulation;
+assert.equal(sim.strike,131.2247);
+assert.equal(sim.ko,176.0001);
+assert.equal(sim.dailyShares,6);
+assert.equal(sim.committed,197624.3982);
+const touch = [176,176.01,...Array(sim.days-2).fill(sample.spot)];
+assert.equal(accumulator.simulateDaily(selection.quote,sample.spot,sample.capital,touch).koDay,2);
+assert.throws(() => full.manualSelection({...sample,minimum:13}), /guarantee months/);
+const si = full.build(selection);
+assert.equal(si.outcomes[0].shares,sim.guaranteeDay*6);
+assert.equal(si.outcomes.at(-1).shares,sim.days*6);
+assert.equal(si.outcomes.at(-1).fd,0);
+assert.ok(Math.abs(si.reserve+si.funded-sample.capital) < 1e-8);
+assert.ok(Math.abs(si.outcomes[0].sofr-si.outcomes[0].dayDollars*.0425/360) < 1e-8);
+assert.ok(si.outcomes.every(o=>o.sofr>0));
+assert.ok(full.build(selection,0).outcomes.every(o=>o.sofr===0));
+
+const sn = full.build(full.manualSelection({...sample,type:'SN'}),NaN);
+assert.equal(sn.withSofr,false);
+assert.ok(sn.outcomes.every(o=>o.sofr===null));
+assert.deepEqual(sn.outcomes.map(o=>o.shares),si.outcomes.map(o=>o.shares));
+
+const {jsPDF} = require('../site/vendor/jspdf-4.2.0.umd.min.js');
+global.window = global;
+global.document = {currentScript:{src:'https://example.org/tools/accumulator-full-pack-market.js'}};
+global.jspdf = {jsPDF:function(options) { return new jsPDF({...options,compress:false}); }};
+require('../site/tools/accumulator-full-pack-market.js');
+require('../site/tools/accumulator-full-pack-pdf.js');
+const daily = sigma.projectedSessions('2026-12-02',5).map((date,i)=>[date,120+i*(i%2?1:-1)]);
+for(const report of [si,sn]){
+  const pdf=AccumulatorFullPackPdf.create(report,{prices:{daily,label:'Hub closes',url:'https://example.org/'},financials:null},
+    new Date('2026-12-11T08:00:00Z'));
+  assert.equal(pdf.getNumberOfPages(),17);
+  assert.equal(/\bSOFR\b/.test(pdf.output()),report.withSofr);
+}
+delete global.window;
+delete global.document;
+delete global.jspdf;
+console.log('PASS full pack exact manual barriers, funded sizing, SI-only interest and 17-page exports');
