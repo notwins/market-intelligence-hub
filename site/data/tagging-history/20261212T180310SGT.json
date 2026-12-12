@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "20261212T180310SGT",
+  "checkedAt": "2026-12-12T18:03:10+08:00",
+  "sources": {
+    "hub": "12fe5f0846dfb7d032ab2339de69cee268d5e05f",
+    "content": "f11a1eb489410944f9a308287f4d6a76c31c1229"
+  },
+  "baseline": "20261212T060058SGT",
+  "rollbackCommit": null,
+  "comparison": "Previous sweep snapshot",
+  "checked": 508,
+  "sections": [
+    {
+      "section": "Research",
+      "subsection": "Independent reports",
+      "checked": 126,
+      "changed": 1,
+      "tags": 1,
+      "colour": 1,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Market Understanding",
+      "checked": 2,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Research archive",
+      "checked": 60,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Calls",
+      "checked": 3,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "checked": 317,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    }
+  ],
+  "changes": [
+    {
+      "key": "content:bond-credit-full-2026-12-12",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Weekly Corporate Credit",
+      "href": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-12/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.fixed_income_bonds",
+          "asset.us_treasuries",
+          "event.bond_issue_placement",
+          "geo.mainland_china",
+          "geo.singapore"
+        ],
+        "colour": {
+          "tag": "asset.fixed_income_bonds",
+          "light": "#166534",
+          "dark": "#86EFAC",
+          "chips": {
+            "asset.fixed_income_bonds": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "asset.us_treasuries": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "event.bond_issue_placement": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "geo.mainland_china": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    }
+  ]
+}
