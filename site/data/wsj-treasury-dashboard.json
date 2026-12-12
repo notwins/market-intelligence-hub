@@ -2,9 +2,9 @@
   "schema_version": 1,
   "source": "The Wall Street Journal — U.S. Treasury Quotes",
   "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-  "as_of": "2026-12-10",
+  "as_of": "2026-12-11",
   "time_precision": "date_only",
-  "verified_on_sgt": "2026-12-11",
+  "verified_on_sgt": "2026-12-12",
   "basis": "WSJ Asked yield column, percent per annum, for six individually quoted Treasury securities. Not auction rates, executable quotes or constant-maturity par estimates. Bill Bid/Asked discount-rate columns are not used as yields.",
   "selection_note": "Illustrative maturity samples, not a claim that issues are on-the-run or exact constant maturities. Each sample is matched by maturity and, for notes and bonds, coupon.",
   "quotes": [
@@ -13,56 +13,56 @@
       "kind": "bill",
       "maturity": "2027-05-13",
       "coupon_percent": null,
-      "asked_yield_percent": 4.467,
-      "quote_date": "2026-12-10"
+      "asked_yield_percent": 4.455,
+      "quote_date": "2026-12-11"
     },
     {
       "term": "~1Y",
       "kind": "bill",
       "maturity": "2027-10-28",
       "coupon_percent": null,
-      "asked_yield_percent": 4.617,
-      "quote_date": "2026-12-10"
+      "asked_yield_percent": 4.616,
+      "quote_date": "2026-12-11"
     },
     {
       "term": "2Y",
       "kind": "note",
       "maturity": "2028-11-15",
       "coupon_percent": 3.5,
-      "asked_yield_percent": 4.786,
-      "quote_date": "2026-12-10",
-      "bid_price": 97.625,
-      "ask_price": 97.65625
+      "asked_yield_percent": 4.769,
+      "quote_date": "2026-12-11",
+      "bid_price": 97.6640625,
+      "ask_price": 97.6953125
     },
     {
       "term": "5Y",
       "kind": "note",
       "maturity": "2031-11-15",
       "coupon_percent": 1.375,
-      "asked_yield_percent": 4.788,
-      "quote_date": "2026-12-10",
-      "bid_price": 85.125,
-      "ask_price": 85.171875
+      "asked_yield_percent": 4.747,
+      "quote_date": "2026-12-11",
+      "bid_price": 85.3125,
+      "ask_price": 85.359375
     },
     {
       "term": "10Y",
       "kind": "note",
       "maturity": "2036-11-15",
       "coupon_percent": 5,
-      "asked_yield_percent": 4.925,
-      "quote_date": "2026-12-10",
-      "bid_price": 100.515625,
-      "ask_price": 100.578125
+      "asked_yield_percent": 4.879,
+      "quote_date": "2026-12-11",
+      "bid_price": 100.875,
+      "ask_price": 100.9375
     },
     {
       "term": "~30Y",
       "kind": "bond",
       "maturity": "2056-08-15",
       "coupon_percent": 5.125,
-      "asked_yield_percent": 5.301,
-      "quote_date": "2026-12-10",
-      "bid_price": 97.30859375,
-      "ask_price": 97.37109375
+      "asked_yield_percent": 5.264,
+      "quote_date": "2026-12-11",
+      "bid_price": 97.84765625,
+      "ask_price": 97.91015625
     }
   ]
 }
