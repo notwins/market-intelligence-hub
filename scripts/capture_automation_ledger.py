@@ -58,6 +58,13 @@ def safe_check(function, *args):
         return flag("unknown", "Public evidence could not be read.")
 
 
+def weekly_credit(record):
+    return record["id"].startswith("bond-credit-full-") and any(
+        re.match(r"weekly\b", (record.get(field) or "").strip(), re.IGNORECASE)
+        for field in ("category", "title")
+    )
+
+
 def original_earnings(day, read_bytes):
     manifest = json.loads(read_bytes(CONTENT + "data/original-reports.json"))
     if manifest["schema"] != 1 or not isinstance(manifest["records"], list):
@@ -139,13 +146,15 @@ def research(day, read_bytes):
     with ThreadPoolExecutor(max_workers=6) as pool:
         checked = pool.map(lambda item: safe_check(inspect, item), candidates)
         results = {item[0]["id"]: result for item, result in zip(candidates, checked)}
+    daily_ids = {record["id"] for record, _, cutoff, _ in candidates
+                 if cutoff[:10] == day and not weekly_credit(record)}
     lanes = {}
     for lane in LANES:
         pattern = re.compile(rf"{lane}-{day}(?:-r(?:[2-9]|[1-9]\d+))?")
-        matching = [result for key, result in results.items() if pattern.fullmatch(key)]
+        matching = [result for key, result in results.items() if key in daily_ids and pattern.fullmatch(key)]
         original_id = f"original-us-earnings-daily-{day}"
         is_earnings = lane == "us-earnings-full"
-        if is_earnings and original_id in results:
+        if is_earnings and original_id in daily_ids:
             matching.insert(0, results[original_id])
         if not matching:
             outcome = flag("failed", "No matching full daily edition in the public feed.")

@@ -42,6 +42,12 @@ class AutomationLedgerTests(unittest.TestCase):
         self.assertEqual(result["lanes"][LANES[0]]["state"], "passed")
         self.assertEqual(result["lanes"][LANES[1]]["state"], "failed")
         self.assertEqual(result["posts"][0]["id"], report_id)
+        weekly = {**report, "title": "Weekly Corporate Credit", "category": "Weekly Corporate Credit"}
+        lookup[CONTENT + "data/research-feed.json"] = json.dumps({"schema_version": 1, "records": [weekly]}).encode()
+        result = research(day, lookup.__getitem__)
+        self.assertEqual(result["lanes"][LANES[0]]["state"], "failed")
+        self.assertEqual(result["posts"][0]["title"], weekly["title"])
+        lookup[CONTENT + "data/research-feed.json"] = json.dumps({"schema_version": 1, "records": [report]}).encode()
         lookup[CONTENT + path] += b"Edited"
         result = research(day, lookup.__getitem__)
         self.assertEqual(result["lanes"][LANES[0]]["state"], "failed")
