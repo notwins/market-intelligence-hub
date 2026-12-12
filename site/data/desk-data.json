@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "e267365a2ce4561bc24214803c88e1e0fa391b37",
-  "built_at": "2026-12-12T14:23:55.773614+00:00",
+  "source_commit": "f5ea7cb36eb4210368b9b742f318b5251f4782b6",
+  "built_at": "2026-12-12T22:18:06.517085+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -3272,9 +3272,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "0c26431a9cd37d53505c"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=MSFT"
     },
     {
@@ -8646,18 +8644,16 @@
         }
       ],
       "news_ids": [
+        "f82705360ad332cc0632",
         "0a9e819536ebc8c0a094",
         "c0e713d146d62e68de32",
         "27bdea6858edebae087d",
         "056841c431bc61841642",
         "bb1f144b1806526fcb5b",
-        "f82705360ad332cc0632",
         "df75696624a8c7876ae4",
         "62c6d933ea424c36d573",
         "ded3a2e84ef301d46b0d",
-        "62ebd9019b1ae8aa6bde",
-        "1b4b38dfa254626bc098",
-        "614bb277a9c6f278dd41"
+        "62ebd9019b1ae8aa6bde"
       ],
       "research_href": "search.html?q=NVDA"
     },
@@ -30917,14 +30913,14 @@
       "value": 4.78,
       "unit": "%",
       "as_of": "2026-12-09",
-      "status": "ok",
-      "message": null,
+      "status": "error",
+      "message": "Treasury refresh failed; last verified observations retained.",
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": null,
+      "last_attempt": "2026-12-12T22:26:47+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31054,14 +31050,14 @@
       "value": 4.78,
       "unit": "%",
       "as_of": "2026-12-09",
-      "status": "ok",
-      "message": null,
+      "status": "error",
+      "message": "Treasury refresh failed; last verified observations retained.",
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": null,
+      "last_attempt": "2026-12-12T22:26:47+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31191,14 +31187,14 @@
       "value": 4.92,
       "unit": "%",
       "as_of": "2026-12-09",
-      "status": "ok",
-      "message": null,
+      "status": "error",
+      "message": "Treasury refresh failed; last verified observations retained.",
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": null,
+      "last_attempt": "2026-12-12T22:26:47+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31328,14 +31324,14 @@
       "value": 5.31,
       "unit": "%",
       "as_of": "2026-12-09",
-      "status": "ok",
-      "message": null,
+      "status": "error",
+      "message": "Treasury refresh failed; last verified observations retained.",
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15, retrieved via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": null,
+      "last_attempt": "2026-12-12T22:26:47+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31762,6 +31758,18 @@
   ],
   "news": [
     {
+      "id": "f82705360ad332cc0632",
+      "title": "Nvidia-backed Nscale halts work on Anthropic data center over funding crunch",
+      "href": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOMFdwQ1hZNjZFSll1OGNwYk90MmV5YnRPX25YMkJjTG5EWXdQSjdqekJocWQwS2ZYbXJVUHN5bXdla1dlbkdBOVdmd0tfSWU2a2tHeEJvMHdPQUM0bHVmajJEQXB6NjlaVUpJb1BoaGh1RF9TU3Y5MkxJazhpcTlNVThxSXV1eUc5LUVnSWQyZ1NkWXJfZmFOWWR5WlhqWVg4R2pxU01KNWctZ2JaYnAxMmppTmZTVFhDN2ZNNw?oc=5",
+      "published_at": "2026-12-11T04:16:23+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
       "id": "0a9e819536ebc8c0a094",
       "title": "US lawmakers say concerns remain after classified Nvidia CEO hearing",
       "href": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5uSm5OUXNpakxWaklhUkxZNUJ3U3VPZ2pZOGFBQmxFZWFtVjZOdVZiU1VQaDNaem4zWTJHSW84ak5pekVmc0Ixa3RBcnp5MjgxenRabGpTc0h6dWFHbndqY05BZ1FFSms?oc=5",
@@ -31822,18 +31830,6 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "f82705360ad332cc0632",
-      "title": "Nvidia-backed Nscale halts work on Anthropic data center over funding crunch",
-      "href": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOMFdwQ1hZNjZFSll1OGNwYk90MmV5YnRPX25YMkJjTG5EWXdQSjdqekJocWQwS2ZYbXJVUHN5bXdla1dlbkdBOVdmd0tfSWU2a2tHeEJvMHdPQUM0bHVmajJEQXB6NjlaVUpJb1BoaGh1RF9TU3Y5MkxJazhpcTlNVThxSXV1eUc5LUVnSWQyZ1NkWXJfZmFOWWR5WlhqWVg4R2pxU01KNWctZ2JaYnAxMmppTmZTVFhDN2ZNNw?oc=5",
-      "published_at": "2026-12-10T01:23:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
       "id": "df75696624a8c7876ae4",
       "title": "Huang to lead Nvidia for nominal $1 salary, loses $189 million in unvested equity",
       "href": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNRU1tVEpPUXRJdUV1NU1kc1d5WWN6dlozYUdXcnNxblJ5X2ozLTJ3R0xmbXJoWHdnWWJVNGVVR1gyNUtqQ01wWmhTd043Q2kwU3VFb3loa3dSYVUyVVphaW40WnpWRDQ3QmVjc3JOWGlxakNBTXY4TGZiSnNYUHZZanJITGItTWJyZWc?oc=5",
@@ -31880,45 +31876,9 @@
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "0c26431a9cd37d53505c",
-      "title": "UK warns of active exploitation of critical Microsoft software flaw",
-      "href": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQMHpsYjdMMm1KSGplUmtKUUZ6a2JkeUkzSWM4b3Y1UXBlU3hKcDQwOWRKazFxNTh5WWpCb05IU2cxaDQ5VGcxOU9YSkRNN09NWjVQU1h2MkFmQ1NydkZYejcxb3dFS0xBM0hOM19qTGFHb0hVLVFQM0hHQ0E2S1FWZTd6WDJLTmFyXzlOeHgwSXd0NkZwS29wZ19YZlRnSlRvdzNrcXdn?oc=5",
-      "published_at": "2026-12-09T17:21:49+00:00",
-      "tickers": [
-        "MSFT"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "1b4b38dfa254626bc098",
-      "title": "Americans sour on Nvidia CEO Huang, skeptical of AI, Reuters/Ipsos poll finds",
-      "href": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOVVVTUmgyMFR6YzFiaW93eElySkg4aWZTVmFmWmhnVzIxUHRtTC05S042NEVSYVpWTzM0cXVTT3E0T3pjRzNtSUxZb1p2ZUFzS1VUV0NPdVZfU2YzUWlRTW5lWmdiQ2tIUXRtT1NCZzNtSG5hMXRobC1rbEJ4dTg1SzYzY2FlZnR5QWRlelRtNkQ0WVI5RXRGSG9uTmRrZUREblFpTHZLUW5qX1RKVEdZ?oc=5",
-      "published_at": "2026-12-09T11:14:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "614bb277a9c6f278dd41",
-      "title": "COMMENTARY: Trading Day: Tech rebound doesn't include Nvidia",
-      "href": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQQXRPcGZkVHAxY192OXFILURJTG1TVmwwbmxtZlRQVmV3ZmNjU2dkbUQ0aDYxekdBVDd1b3hIX1J2R09mZ0UwZGlHem5tXzdCZzVHOXo2ODUyb2JYYzV1aS1GcGdWUTB5U1prZmtxNEk1dmM5cVoxcV9EZ3EtandnY25qc3NhdVIwTjJHVl9nVFBFWkN0RjhiU3NRaGFXUGtFaWhlUEdB?oc=5",
-      "published_at": "2026-12-08T22:00:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-11T22:36:49+08:00",
+  "news_generated_at": "2026-12-12T22:26:47+08:00",
   "news_status": "ok",
   "calls": [
     {
