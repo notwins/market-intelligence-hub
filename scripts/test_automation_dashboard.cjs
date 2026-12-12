@@ -37,6 +37,17 @@ assert.equal(reportOutcome(credit,morningStart,clock,withoutToday).state,'schedu
 assert.equal(reportOutcome(credit,morningStart,{...clock,time:'08:45'},withoutToday).state,'failed');
 assert.equal(fallbackEdition(credit,morningStart,withoutToday).id,prior.id);
 
+const weekly = {...original, title:'Weekly Corporate Credit', category:'Weekly Corporate Credit'};
+const weeklySearch = {...search, entries:index.map(entry =>
+  entry.id === 'content-' + weekly.id ? {...entry,title:weekly.title} : entry)};
+const weeklyEditions = collectRecords({...feed,records:[weekly,prior]},weeklySearch);
+const weeklyResult = reportOutcome(credit,morningStart,{...clock,time:'08:45'},
+  {...well,editions:weeklyEditions,posts:[weekly,prior]});
+assert.equal(weeklyResult.state,'failed','a verified weekly article does not fill the daily lane');
+assert.match(weeklyResult.detail,/Weekly Credit is listed/);
+assert.equal(collectRecords({...feed,records:[weekly,corrected,prior]},weeklySearch)
+  .get(morningStart+'/'+credit.stem)[0].id,corrected.id,'a genuine daily revision can fill the lane');
+
 well.files.set(corrected.id,'unknown');
 assert.equal(reportOutcome(credit,morningStart,{...clock,time:'08:45'},well).state,'unknown');
 assert.equal(fallbackEdition(credit,morningStart,well).id,original.id);

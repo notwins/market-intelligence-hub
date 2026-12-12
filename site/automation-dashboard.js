@@ -205,6 +205,11 @@
     return Array.from({ length: Math.max(0, count) }, (_, index) => shift(day, -index));
   }
 
+  function weeklyCredit(record) {
+    return /^bond-credit-full-/.test(record.id) &&
+      [record.category, record.title].some(value => /^weekly\b/i.test(value?.trim() || ""));
+  }
+
   function collectPublished(feed, search) {
     if (feed.schema_version !== 1 || search.schema_version !== 1 ||
         !Array.isArray(feed.records) || !Array.isArray(search.entries)) throw new Error("Unavailable records");
@@ -255,6 +260,7 @@
     for (const channel of channels) {
       const idPattern = new RegExp(`^${channel.stem}-(\\d{4}-\\d{2}-\\d{2})(?:-r([2-9]|[1-9]\\d+))?$`);
       for (const edition of posts) {
+        if (weeklyCredit(edition)) continue;
         const match = edition.originalEarnings && channel.stem === "us-earnings-full" ?
           originalDailyId.exec(edition.id) : idPattern.exec(edition.id);
         const revision = Number(match?.[2] || 1);
@@ -316,9 +322,13 @@
     const future = timeState(day, due, clock) === "scheduled";
     const originalEvidenceMissing = channel.stem === "us-earnings-full" && evidence.missingOriginalDays?.has(day);
     const unknown = !evidence.editions || originalEvidenceMissing || (self?.indexOK && fileState !== false);
+    const weekly = channel === channels[0] && evidence.posts?.some(record =>
+      weeklyCredit(record) && stamp(record.cutoff_sgt).day === day);
     const detail = future ? `Upload scheduled at ${due} SGT. Waiting for public delivery.` : unknown ?
       "Public feed, search or full-file verification was unavailable." : relevant.length ?
-      "A dated record exists, but its file or search entry failed verification." : "No matching full public edition for this date.";
+      "A dated record exists, but its file or search entry failed verification." : weekly ?
+      "Weekly Credit is listed in Published posts. The full daily Bonds & Credit edition is missing." :
+      "No matching full public edition for this date.";
     return { kind: channel.stem, label: channel.label, state: future ? "scheduled" : unknown ? "unknown" : "failed",
       time: due, detail, link: research };
   }
@@ -520,7 +530,10 @@
   const historyRange = get("history-range");
   const historyView = get("history-view");
   const flagList = get("flag-list");
+  const flagCards = get("flag-cards");
   const flagFilter = get("flag-filter");
+  const flagScope = get("flag-scope");
+  const flagViews = [["show-list", flagCards], ["show-timeline", get("flag-timeline")]];
   const flagDialog = get("flag-detail");
   let clock = stamp(Date.now());
   let selectedDay = clock.day;
@@ -530,6 +543,7 @@
   let flagOpener;
   let flagFocusTarget;
   let dailyFlags;
+  let flagView = "show-list";
   let historyRequest = 0;
   const archiveCache = new Map();
 
@@ -668,17 +682,67 @@
   }
 
   function findTile(key) {
-    return Array.from(flagList.querySelectorAll("button")).find(button => button.dataset.flagKey === key);
+    const target = flagView === "show-list" ? flagCards : flagList;
+    return Array.from(target.querySelectorAll("button")).find(button => button.dataset.flagKey === key);
+  }
+
+  function flagButton(row, day, className) {
+    const button = element("button", undefined, `${className} ${row.state}`);
+    button.type = "button";
+    button.dataset.flagKey = `${day}/${row.kind}/${row.time}/${row.observed || ""}`;
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-label", `${row.label}, ${row.time} Singapore time, ${labels[row.state]}`);
+    button.style.setProperty("--automation", flows[row.kind].color);
+    button.addEventListener("click", () => showFlag(row, button));
+    return button;
+  }
+
+  function flagGroup(row) {
+    if (channels.some(channel => channel.stem === row.kind)) return "reports";
+    return ["wsj", "mas", "prices", "priceQuality"].includes(row.kind) ? "feeds" : "checks";
+  }
+
+  function drawFeedMetric(rows) {
+    const outcomes = new Map(rows.filter(row => flagGroup(row) === "feeds" && !row.window)
+      .map(row => [row.kind, row.state]));
+    const counts = [...outcomes.values()];
+    const passed = counts.filter(state => state === "passed").length;
+    const failed = counts.filter(state => state === "failed").length;
+    get("metric-feeds").textContent = passed || failed ? `${passed} / 4` : "—";
+    get("feeds-note").textContent = failed ? `${failed} flagged · Prices, SGS and WSJ` :
+      "Prices, quote quality, SGS and WSJ";
   }
 
   function drawFlags(snapshot, recorded = []) {
     dailyFlags = { snapshot, recorded };
     const all = timelineRows([...auditRows(snapshot.day, clock, evidence), ...snapshot.reports,
       ...marketRows(snapshot.day, clock, evidence)], recorded);
-    const rows = all.filter(row => flagFilter.value === "all" || row.state === flagFilter.value);
-    get("flag-count").textContent = rows.length ? `${rows.length} of ${all.length} flags` : "No flags match this status.";
+    drawFeedMetric(all);
+    const rows = all.filter(row => (flagFilter.value === "all" || row.state === flagFilter.value) &&
+      (flagScope.value === "all" || flagGroup(row) === flagScope.value));
+    const counts = ["passed", "failed", "scheduled", "unknown"].flatMap(state => {
+      const count = rows.filter(row => row.state === state).length;
+      return count ? [element("span", `${count} ${labels[state].toLowerCase()}`, state)] : [];
+    });
+    get("flag-count").replaceChildren(rows.length ? element("span", `${rows.length} of ${all.length} flags`) :
+      element("span", "No flags match these filters."), ...counts);
+    const focusedKey = document.activeElement.dataset.flagKey;
+    if (flagView === "show-list") {
+      flagCards.replaceChildren(...rows.map(row => {
+        const item = element("li");
+        const button = flagButton(row, snapshot.day, "flag-card");
+        const time = element("time", row.time, "flag-card-time");
+        time.dateTime = row.time;
+        time.setAttribute("aria-hidden", "true");
+        button.append(time, element("span", row.label, "flag-name"),
+          element("span", labels[row.state], "flag-state"));
+        item.append(button);
+        return item;
+      }));
+      if (focusedKey) (findTile(focusedKey) || flagCards.querySelector("button"))?.focus({ preventScroll: true });
+      return;
+    }
     get("timeline-columns").hidden = !rows.length;
-    const focusedKey = flagList.contains(document.activeElement) && document.activeElement.dataset.flagKey;
     const times = new Map();
     for (const row of rows) {
       const flow = flows[row.kind];
@@ -689,17 +753,11 @@
         slot.style.setProperty("--column", flow.lane);
         lanes.set(flow.lane, slot);
       }
-      const button = element("button", undefined, `flag-tile ${row.state}`);
-      button.type = "button";
-      button.dataset.flagKey = `${snapshot.day}/${row.kind}/${row.time}/${row.observed || ""}`;
-      button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-label", `${row.label}, ${row.time} Singapore time, ${labels[row.state]}`);
-      button.style.setProperty("--automation", flow.color);
+      const button = flagButton(row, snapshot.day, "flag-tile");
       const top = element("span", undefined, "flag-tile-top");
       top.setAttribute("aria-hidden", "true");
       top.append(element("span", flow.icon, "flag-icon"), element("span", "↗", "flag-expand"));
       button.append(top, element("span", row.label, "flag-name"), element("span", labels[row.state], "flag-state"));
-      button.addEventListener("click", () => showFlag(row, button));
       lanes.get(flow.lane).append(button);
     }
     flagList.replaceChildren(...Array.from(times, ([time, lanes]) => {
@@ -949,7 +1007,13 @@
       const panel = element("details", undefined, "saved-check");
       const when = stamp(check.checked_at_sgt);
       const title = check.scheduled_sgt ? `${check.scheduled_sgt} SGT scheduled check` : "Manual verification";
-      const rows = channels.map(channel => [channel.label, check.lanes?.[channel.stem]])
+      const rows = channels.map(channel => {
+        const result = check.lanes?.[channel.stem];
+        const post = check.posts?.find(entry => entry.id === result?.post_id) ||
+          evidence.posts?.find(entry => entry.id === result?.post_id);
+        return [channel.label, post && weeklyCredit(post) ?
+          { state: "failed", detail: "This check matched the weekly Credit post. No daily Credit delivery was verified." } : result];
+      })
         .concat(Object.entries(archivedFeeds).map(([key, [label]]) => [label, check.feeds?.[key]]));
       const counts = ["passed", "failed", "scheduled", "unknown"].map(state => {
         const count = rows.filter(([, result]) => (result?.state || "unknown") === state).length;
@@ -1010,10 +1074,9 @@
     const [next, nextLabel] = upcoming || (shift(clock.day, 1) >= morningStart ? nextSteps : historicalWindows)[0];
     get("metric-live").textContent = `${selected.unknown === channels.length ? "—" : selected.passed} / 3`;
     get("metric-missed").textContent = selected.unknown && !selected.failed ? "—" : String(selected.failed);
-    get("metric-rate").textContent = selected.unknown || selected.scheduled ? "—" : `${Math.round(selected.passed / 3 * 100)}%`;
     get("metric-next").textContent = next;
     get("next-note").textContent = (upcoming ? "Today" : "Tomorrow") + " · " + nextLabel + " · SGT";
-    get("coverage-note").textContent = selected.unknown ? "Public evidence incomplete" : "Selected reporting day";
+    get("coverage-note").textContent = selected.unknown ? "Public evidence incomplete" : "Daily target · 3";
     get("day-caption").textContent = dateFormatter.format(new Date(selectedDay));
     drawMorning(selected);
     drawFlags(selected);
@@ -1055,6 +1118,8 @@
       historyRange.disabled = false;
       historyView.disabled = false;
       flagFilter.disabled = false;
+      flagScope.disabled = false;
+      for (const [id] of flagViews) get(id).disabled = false;
       const checked = stamp(Date.now());
       status.textContent = `Checked ${checked.time} SGT${evidence.failures ? " · Some sources unavailable" : ""}`;
     } catch {
@@ -1066,7 +1131,7 @@
 
   dayInput.addEventListener("change", () => setDay(dayInput.value));
   get("timeline-columns").replaceChildren(...["Time SGT", ...timelineLanes].map(label => element("span", label)));
-  flagDialog.addEventListener("close", () => (flagFocusTarget || findTile(flagOpener) || flagList.querySelector("button"))
+  flagDialog.addEventListener("close", () => (flagFocusTarget || findTile(flagOpener) || get(flagView))
     ?.focus({ preventScroll: true }));
   get("previous-day").addEventListener("click", () => setDay(shift(selectedDay, -1)));
   get("next-day").addEventListener("click", () => setDay(shift(selectedDay, 1)));
@@ -1076,7 +1141,19 @@
       drawCalendar();
     });
   }
-  flagFilter.addEventListener("change", () => drawFlags(dailyFlags.snapshot, dailyFlags.recorded));
+  for (const control of [flagFilter, flagScope]) {
+    control.addEventListener("change", () => drawFlags(dailyFlags.snapshot, dailyFlags.recorded));
+  }
+  for (const [id] of flagViews) {
+    get(id).addEventListener("click", () => {
+      flagView = id;
+      for (const [key, panel] of flagViews) {
+        panel.hidden = key !== id;
+        get(key).setAttribute("aria-pressed", String(key === id));
+      }
+      drawFlags(dailyFlags.snapshot, dailyFlags.recorded);
+    });
+  }
   historyRange.addEventListener("change", () => renderHistory());
   historyView.addEventListener("change", () => {
     const feeds = historyView.value === "feeds";
@@ -1085,7 +1162,8 @@
     renderHistory();
   });
   refresh.addEventListener("click", refreshDashboard);
-  for (const control of [dayInput, historyRange, historyView, flagFilter, get("previous-day"), get("next-day")]) control.disabled = true;
+  for (const control of [dayInput, historyRange, historyView, flagFilter, flagScope,
+    ...flagViews.map(([id]) => get(id)), get("previous-day"), get("next-day")]) control.disabled = true;
   refreshDashboard();
   setInterval(() => { if (!document.hidden) refreshDashboard(); }, 300000);
 })();
