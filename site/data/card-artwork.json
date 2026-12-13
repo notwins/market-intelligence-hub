@@ -1,16 +1,16 @@
 {
   "briefings": {
-    "2026-12-10": {
-      "bonds": "geometry-kandinskys-composition-8",
-      "earnings": "geometry-hilma-af-klints-old-age",
-      "economy": "geometry-paul-klees-red-balloon",
-      "news": "geometry-kandinskys-white-point"
-    },
     "2026-12-11": {
       "bonds": "geometry-paul-klees-red-balloon",
       "earnings": "geometry-delaunays-first-disc",
       "economy": "markets-andrewss-united-states-railroad-map",
       "news": "geometry-el-lissitzkys-proun-93"
+    },
+    "2026-12-12": {
+      "bonds": "markets-playfairs-england-and-france-revenue-chart",
+      "earnings": "geometry-malevichs-suprematist-composition",
+      "economy": "geometry-kandinskys-composition-8",
+      "news": "geometry-el-lissitzkys-proun-s-k-study"
     }
   },
   "news": {
@@ -463,13 +463,13 @@
   "schema_version": 1,
   "topics": {
     "briefings": {
-      "2026-12-10": {
+      "2026-12-11": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
         "news": "markets"
       },
-      "2026-12-11": {
+      "2026-12-12": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
