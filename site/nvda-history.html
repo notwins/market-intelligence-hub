@@ -7,30 +7,31 @@
 <title>NVIDIA Historical · Market Intel Shares</title>
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.nvda">
-<link rel="stylesheet" href="nvda-history.css?v=20261211.geography">
+<link rel="stylesheet" href="nvda-history.css?v=20261214.peer-geography">
 <link rel="stylesheet" href="nvda-financial-focus.css?v=5">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
 <link rel="stylesheet" href="nvda-peer-lab.css?v=20261201.ranked">
 <link rel="stylesheet" href="company-logos.css?v=1">
 <link rel="stylesheet" href="nvda-investment-alternatives.css?v=20261201.context">
-<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261201.compact">
+<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261214.peer-geography">
 <link rel="stylesheet" href="nvda-peer-evidence.css?v=2">
-<link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261201.ranked">
+<link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261214.peer-geography">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
-<script defer src="nvda-history-charts.js?v=20261202.pdf-layout"></script>
+<script defer src="nvda-history-charts.js?v=20261214.touch-scrub"></script>
 <script defer src="nvda-valuation.js?v=20261201.ranked"></script>
 <script defer src="nvda-logo-ranking.js?v=20261201.ranked"></script>
 <script defer src="nvda-peer-lab.js?v=20261214.chip-peers"></script>
 <script defer src="nvda-investment-alternatives.js?v=20261201.compact"></script>
 <script defer src="nvda-peer-evidence.js?v=2"></script>
 <script defer src="nvda-inline-peer-research.js?v=20261201.compact"></script>
-<script defer src="nvda-peer-pairs.js?v=20261201.2"></script>
+<script defer src="nvda-peer-geography.js?v=20261214.1"></script>
+<script defer src="nvda-peer-pairs.js?v=20261214.multi-company"></script>
 <script type="module" src="nvda-peer-research.js?v=6"></script>
 <script defer src="nvda-full-print.js?v=20261202.pdf-events"></script>
 <script defer src="nvda-pdf-download.js?v=20261202.pdf-events"></script>
 <script defer src="nvda-statement-print.js?v=20261202.pdf-layout"></script>
-<script defer src="nvda-statement-comparisons.js?v=20261214.chip-peers"></script>
+<script defer src="nvda-statement-comparisons.js?v=20261214.peer-geography"></script>
 <script defer src="nvda-revenue-peer-history.js?v=20261214.chip-peers"></script>
 <script defer src="nvda-market-events.js?v=20261202.pdf-events"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
@@ -446,7 +447,7 @@
 <section id="investment-alternatives" class="nv-section nv-shell nv-alt" aria-labelledby="nv-alt-title">
   <div class="nv-section-head">
     <div><h2 id="nv-alt-title">Why NVIDIA? Ten alternatives to buy</h2></div>
-    <p>Compare the businesses behind AI chips, manufacturing and cloud services. Open a card for the exact numbers and country revenue. <a href="#nv-alternative-companies">Company cards</a> · <a href="#nv-peer-report-directory">Peer research groups</a> · <a href="#nv-peer-pair-comparison">Compare two companies</a></p>
+    <p>Compare the businesses behind AI chips, manufacturing and cloud services. Open a card for the exact numbers and country revenue. <a href="#nv-alternative-companies">Company cards</a> · <a href="#nv-peer-report-directory">Peer research groups</a> · <a href="#nv-peer-pair-comparison">Compare companies</a></p>
   </div>
   <div class="nv-alt-benchmark">
     <div>
@@ -505,20 +506,19 @@
     </div>
   </section>
   <section id="nv-peer-pair-comparison" class="nv-alt-band nv-pair" aria-labelledby="nv-pair-title">
-    <div class="nv-alt-list-head"><h3 id="nv-pair-title">Compare two companies</h3><a href="data/nvda-peer-pairs-2026-12-01.json" download>Download exact figures</a></div>
+    <div class="nv-alt-list-head"><h3 id="nv-pair-title">Compare companies</h3><a href="data/nvda-peer-pairs-2026-12-01.json?v=20261214" download="nvda-peer-pairs-2026-12-01.json">Download exact figures</a></div>
     <div class="nv-pair-controls" hidden>
       <label>Peer group<select id="nv-pair-group"></select></label>
-      <label>First company<select id="nv-pair-left"></select></label>
-      <div class="nv-pair-second-company">
-        <label>Second company<select id="nv-pair-right"></select></label>
-        <button id="nv-pair-next" type="button" aria-label="Next second company">Next</button>
-      </div>
       <label>Rounding<select id="nv-pair-precision"><option value="auto">Auto</option><option value="0">Whole numbers</option><option value="1">1 decimal</option><option value="2">2 decimals</option><option value="3">3 decimals</option></select></label>
+      <details class="nv-pair-companies">
+        <summary>Choose companies <span id="nv-pair-count"></span></summary>
+        <div id="nv-pair-options" class="nv-statement-peer-options"></div>
+      </details>
     </div>
     <p id="nv-pair-status" role="status">Loading the filing comparison…</p>
-    <span class="nv-pair-announcement" id="nv-pair-announcement" role="status"></span>
     <div id="nv-pair-result" hidden>
-      <div class="nv-pair-table-wrap"><table class="nv-pair-table" id="nv-pair-table"></table></div>
+      <p class="nv-horizontal-note">Scroll sideways to see all companies <span aria-hidden="true">↔</span></p>
+      <div class="nv-pair-table-wrap" role="region" aria-label="Annual financial comparison" tabindex="0"><table class="nv-pair-table" id="nv-pair-table"></table></div>
       <div class="nv-alt-list-head"><h4>Revenue by country or region</h4><label class="nv-pair-geo-control">NVIDIA disclosure<select id="nv-pair-geo-period"><option value="annual">Fiscal year</option><option value="quarter">October 2026 quarter</option></select></label></div>
       <div class="nv-pair-geo" id="nv-pair-geography"></div>
     </div>
@@ -866,10 +866,10 @@
           <table class="nv-table">
             <thead><tr><th scope="col">Direct customer HQ</th><th scope="col">Q3 FY2027<small>25 Oct 2026</small></th><th scope="col">Q3 FY2026<small>26 Oct 2025</small></th></tr></thead>
             <tbody>
-              <tr class="nv-geo-us"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>United States</th><td>72.90<small>62.9%</small></td><td>39.18<small>68.7%</small></td></tr>
-              <tr class="nv-geo-tw"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>Taiwan</th><td>30.30<small>26.2%</small></td><td>13.75<small>24.1%</small></td></tr>
-              <tr class="nv-geo-cn"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>China (incl. Hong Kong)</th><td>11.05<small>9.5%</small></td><td>2.97<small>5.2%</small></td></tr>
-              <tr class="nv-geo-other"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>Other</th><td>1.60<small>1.4%</small></td><td>1.11<small>1.9%</small></td></tr>
+              <tr class="nv-geo-us"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span><span class="nv-geo-flag" aria-hidden="true">🇺🇸</span>United States</th><td>72.90<small>62.9%</small></td><td>39.18<small>68.7%</small></td></tr>
+              <tr class="nv-geo-tw"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span><span class="nv-geo-flag" aria-hidden="true">🇹🇼</span>Taiwan</th><td>30.30<small>26.2%</small></td><td>13.75<small>24.1%</small></td></tr>
+              <tr class="nv-geo-cn"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span><span class="nv-geo-flag" aria-hidden="true">🇨🇳</span>China (incl. Hong Kong)</th><td>11.05<small>9.5%</small></td><td>2.97<small>5.2%</small></td></tr>
+              <tr class="nv-geo-other"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span><span class="nv-geo-flag" aria-hidden="true">🌐</span>Other</th><td>1.60<small>1.4%</small></td><td>1.11<small>1.9%</small></td></tr>
             </tbody>
             <tfoot><tr><th scope="row">Total revenue</th><td>115.84</td><td>57.01</td></tr></tfoot>
           </table>
@@ -891,10 +891,10 @@
       <table class="nv-table">
         <thead><tr><th scope="col">Direct customer HQ</th><th scope="col">FY2026<small>25 Jan 2026</small></th><th scope="col">FY2025<small>26 Jan 2025</small></th><th scope="col">FY2024<small>28 Jan 2024</small></th></tr></thead>
         <tbody>
-          <tr class="nv-geo-us"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>United States</th><td>149.62<small>69.3%</small></td><td>77.48<small>59.4%</small></td><td>31.53<small>51.8%</small></td></tr>
-          <tr class="nv-geo-tw"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>Taiwan</th><td>42.35<small>19.6%</small></td><td>23.60<small>18.1%</small></td><td>14.91<small>24.5%</small></td></tr>
-          <tr class="nv-geo-cn"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>China (incl. Hong Kong)</th><td>19.68<small>9.1%</small></td><td>25.05<small>19.2%</small></td><td>12.33<small>20.2%</small></td></tr>
-          <tr class="nv-geo-other"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span>Other</th><td>4.30<small>2.0%</small></td><td>4.37<small>3.3%</small></td><td>2.15<small>3.5%</small></td></tr>
+          <tr class="nv-geo-us"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span><span class="nv-geo-flag" aria-hidden="true">🇺🇸</span>United States</th><td>149.62<small>69.3%</small></td><td>77.48<small>59.4%</small></td><td>31.53<small>51.8%</small></td></tr>
+          <tr class="nv-geo-tw"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span><span class="nv-geo-flag" aria-hidden="true">🇹🇼</span>Taiwan</th><td>42.35<small>19.6%</small></td><td>23.60<small>18.1%</small></td><td>14.91<small>24.5%</small></td></tr>
+          <tr class="nv-geo-cn"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span><span class="nv-geo-flag" aria-hidden="true">🇨🇳</span>China (incl. Hong Kong)</th><td>19.68<small>9.1%</small></td><td>25.05<small>19.2%</small></td><td>12.33<small>20.2%</small></td></tr>
+          <tr class="nv-geo-other"><th scope="row"><span class="nv-geo-swatch" aria-hidden="true"></span><span class="nv-geo-flag" aria-hidden="true">🌐</span>Other</th><td>4.30<small>2.0%</small></td><td>4.37<small>3.3%</small></td><td>2.15<small>3.5%</small></td></tr>
         </tbody>
         <tfoot><tr><th scope="row">Total revenue</th><td>215.94</td><td>130.50</td><td>60.92</td></tr></tfoot>
       </table>

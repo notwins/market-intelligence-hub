@@ -854,3 +854,63 @@
     margin-top: 3.6mm;
   }
 }
+
+.nv-history-geo-chart canvas { touch-action: pan-y; }
+.nv-history-geo-timeline {
+  display: grid;
+  gap: 4px;
+  margin-top: 9px;
+  color: var(--nv-green);
+  font-size: .83rem;
+  font-weight: 700;
+}
+.nv-history-geo-timeline input { width: 100%; margin: 0; min-height: 32px; accent-color: var(--nv-green); }
+.nv-history-geo {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nv-line);
+  min-width: 0;
+}
+.nv-history-geo h4 { margin: 0; font: 660 1.3rem/1.2 var(--nv-serif); }
+.nv-history-geo p { margin: 5px 0 9px; font-size: .82rem; }
+.nv-history-geo-scroll { margin-top: 0; max-height: 21rem; }
+.nv-history-geo-table { min-width: 34rem; }
+.nv-history-geo-table :is(th, td) { padding: 7px 9px; }
+.nv-history-geo-table :is(th, td):nth-child(2) { text-align: left; }
+.nv-history-geo-table tr > th:first-child { position: sticky; left: 0; }
+.nv-history-geo-table thead tr > th:first-child { z-index: 3; }
+.nv-history-geo-table small { display: block; color: var(--nv-muted); font-weight: 500; }
+.nv-history-geo-table .nv-geo-compact-period { display: none; }
+.nv-history-geo-table thead th.nv-geo-label { color: var(--nv-region-color); }
+.nv-history-geo-table td strong { color: var(--nv-region-color, var(--nv-ink)); }
+.nv-history-geo-table td[colspan] { color: var(--nv-muted); }
+.nv-geo-share-bar {
+  display: block;
+  block-size: 4px;
+  margin-top: 4px;
+  background: linear-gradient(to right, var(--nv-region-color) var(--nv-geo-share), #dce4da var(--nv-geo-share));
+  border-radius: 2px;
+}
+.nv-history-geo :is(summary, a) { color: var(--nv-green); font-size: .85rem; }
+.nv-history-geo summary { cursor: pointer; font-weight: 680; }
+.nv-history-geo-details { margin-top: 7px; padding: 6px 8px; background: #eef3e9; }
+.nv-history-geo-details dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin: 7px 0; font-size: .83rem; }
+.nv-history-geo-details dd { margin: 0; text-align: right; }
+@media print {
+  .nv-history-geo-timeline { display: none !important; }
+  .nv-history-geo-scroll { max-height: none; }
+}
+@media (max-width: 600px) {
+  .nv-history-geo .nv-horizontal-note { display: block; }
+  .nv-history-geo-table { min-width: 24.5rem; table-layout: fixed; }
+  .nv-history-geo-table .nv-geo-period-cell { display: none; }
+  .nv-history-geo-table .nv-geo-compact-period { display: block; font-size: .68rem; white-space: normal; }
+  .nv-history-geo-table :is(th, td) { padding-inline: 6px; }
+  .nv-history-geo-table thead th { box-sizing: border-box; white-space: normal; }
+  .nv-history-geo-table thead th:first-child { width: 5.3rem; }
+  .nv-history-geo-table thead th.nv-region-us { width: 3.45rem; }
+  .nv-history-geo-table thead th.nv-region-china { width: 3.3rem; }
+  .nv-history-geo-table thead th.nv-region-other-asia { width: 3.85rem; }
+  .nv-history-geo-table thead th.nv-region-asia { width: 4rem; }
+  .nv-history-geo-table td.nv-region-china { white-space: normal; overflow-wrap: anywhere; }
+}

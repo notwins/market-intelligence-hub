@@ -700,9 +700,9 @@ body.nvda-history-page .nv-main > section[id] {
 /* NVIDIA revenue geography */
 .nv-geo {
   scroll-margin-top: 9rem;
-  --nv-geo-us: #25675b;
-  --nv-geo-tw: #396ea1;
-  --nv-geo-cn: #aa5528;
+  --nv-geo-us: #225da7;
+  --nv-geo-tw: #137268;
+  --nv-geo-cn: #ae302d;
   --nv-geo-other: #73808d;
 }
 .nv-geo-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
@@ -723,7 +723,7 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-geo-table .nv-table tfoot th { background: var(--nv-white); }
 .nv-geo-table .nv-table small { display: block; color: var(--nv-muted); font-size: .73rem; font-weight: 500; }
 .nv-geo-table .nv-table tfoot { font-weight: 700; }
-.nv-geo-table .nv-table tbody .nv-geo-cn { --nv-row-bg: #fff3e8; }
+.nv-geo-table .nv-table tbody .nv-geo-cn { --nv-row-bg: #fff1ef; }
 .nv-geo-access { min-width: 0; padding: 15px; border: 1px solid #efd8c5; border-radius: 8px; background: #fdf6ee; }
 .nv-geo-access h4 { margin: 0; font-size: 1rem; color: #713c20; }
 .nv-geo-access p { margin: .45rem 0 0; font-size: .85rem; }
@@ -737,3 +737,18 @@ body.nvda-history-page .nv-main > section[id] {
 @media (min-width: 860px) {
   .nv-geo-grid { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
 }
+
+.nv-main .nv-key-financial {
+  font-family: var(--nv-serif);
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+.nv-pair-table .nv-key-financial { font-size: 1.08em; background: #edf3e9; }
+.nv-pair-table .nv-key-financial > th:first-child { background: #edf3e9; }
+
+.nv-region-us, .nv-region-americas { --nv-region-color: #225da7; }
+.nv-region-china { --nv-region-color: #ae302d; }
+.nv-region-other-asia { --nv-region-color: #137268; }
+.nv-region-asia { --nv-region-color: #6a4e9a; }
+.nv-geo-label { color: var(--nv-region-color, inherit); }
+.nv-geo-flag { display: inline-block; margin-inline-end: .35em; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }

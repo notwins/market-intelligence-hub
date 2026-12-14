@@ -249,7 +249,9 @@
       const index = Math.max(0, Math.min(last, Math.round((relative - chartLeft) / (chartRight - chartLeft) * last)));
       if (index !== plot.active) updateSelection(plot, index);
     };
-    canvas.addEventListener("pointermove", event => { if (event.pointerType === "mouse") point(event); });
+    canvas.addEventListener("pointermove", event => {
+      if (event.pointerType === "mouse" || (plot.model.touchScrub && event.pointerType === "touch" && event.buttons)) point(event);
+    });
     canvas.addEventListener("pointerup", point);
     canvas.addEventListener("keydown", event => {
       const offsets = { ArrowLeft: -1, ArrowRight: 1, PageUp: -4, PageDown: 4 };

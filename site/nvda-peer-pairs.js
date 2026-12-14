@@ -4,13 +4,14 @@
   const root = document.getElementById("nv-peer-pair-comparison");
   if (!root) return;
   const byId = id => document.getElementById("nv-pair-" + id);
-  const group = byId("group"), left = byId("left"), right = byId("right");
+  const group = byId("group"), choices = byId("options");
   const precision = byId("precision"), geographyPeriod = byId("geo-period");
-  const status = byId("status"), next = byId("next"), announcement = byId("announcement");
+  const status = byId("status");
   const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
-  let data, requestedGroup = 0, previous = [];
+  const keyMetrics = new Set(["revenue", "netIncome", "assets", "liabilities"]);
+  let data, requestedGroup = 0;
   const metrics = [
-    ["Revenue", "revenue"], ["Gross profit", "grossProfit"], ["Operating income", "operatingIncome"],
+    ["Revenue", "revenue"], ["Net income", "netIncome"], ["Gross profit", "grossProfit"], ["Operating income", "operatingIncome"],
     ["Gross margin", "grossMargin", "%", 1], ["Operating margin", "operatingMargin", "%", 1],
     ["Operating cash flow", "operatingCashFlow"], ["Cash capital spending", "capex"],
     ["Cash after capex", "freeCashFlow"], ["Cash after capex margin", "cashMargin", "%", 1],
@@ -65,6 +66,7 @@
 
   function drawFinancials(companies, tickers) {
     const table = byId("table");
+    table.style.setProperty("--nv-pair-columns", tickers.length);
     table.replaceChildren();
     table.append(element("caption", "Annual financial statements and ratios"));
     const head = table.createTHead().insertRow();
@@ -82,8 +84,11 @@
     for (const [label, key, unit, direction] of metrics) {
       const raw = values.map(value => value[key]);
       const display = raw.map((value, i) => unit ? formatted(value, unit) : money(value, companies[i].currency));
-      const lead = direction && raw.every(known) && raw[0] !== raw[1] ? ((raw[0] - raw[1]) * direction > 0 ? 0 : 1) : -1;
+      const comparable = raw.filter(known);
+      const best = direction && comparable.length > 1 ? Math.max(...comparable.map(value => value * direction)) : null;
+      const showLead = best !== null && comparable.some(value => value * direction < best);
       const row = body.insertRow();
+      if (keyMetrics.has(key)) row.classList.add("nv-key-financial");
       const title = element("th", label);
       title.scope = "row";
       row.append(title);
@@ -91,10 +96,10 @@
         const cell = row.insertCell();
         cell.append(element("span", display[i]));
         if (known(value)) cell.title = String(value) + (unit || " " + companies[i].currency + " million");
-        if (i === lead) {
+        if (showLead && value * direction === best && known(value)) {
           cell.classList.add("nv-pair-leads");
           cell.append(element("span", "Leads", "nv-pair-lead-label"));
-        } else if (lead !== -1) cell.classList.add("nv-pair-trails");
+        } else if (showLead && known(value)) cell.classList.add("nv-pair-trails");
       });
     }
   }
@@ -111,7 +116,9 @@
         const row = element("div");
         const amount = element("dd", money(value, geo.currency));
         amount.title = value + " " + geo.currency + " million";
-        row.append(element("dt", label), amount, element("dd", formatted(ratio(value, geo.total, 100), "%")));
+        const name = element("dt");
+        window.NvdaPeerGeography.label(name, label);
+        row.append(name, amount, element("dd", formatted(ratio(value, geo.total, 100), "%")));
         list.append(row);
       }
       card.append(list, element("p", geo.basis, "nv-muted"), link("Geographic revenue filing ↗", geo.source));
@@ -120,11 +127,14 @@
   }
 
   function draw() {
-    const tickers = [left.value, right.value];
-    if (previous.length && previous[1] !== right.value) {
-      announcement.textContent = "Second company: " + right.selectedOptions[0].text;
+    const tickers = [...choices.querySelectorAll("input:checked")].map(input => input.value);
+    byId("count").textContent = tickers.length + " selected";
+    byId("result").hidden = !tickers.length;
+    status.hidden = Boolean(tickers.length);
+    if (!tickers.length) {
+      status.textContent = "Choose companies to display the comparison.";
+      return;
     }
-    previous = tickers;
     const companies = tickers.map(ticker => data.companies[ticker]);
     drawFinancials(companies, tickers);
     drawGeography(companies, tickers);
@@ -132,11 +142,16 @@
 
   function setGroup(index) {
     const tickers = index === -1 ? Object.keys(data.companies) : data.groups[index];
-    for (const select of [left, right]) select.replaceChildren(...tickers.map(ticker =>
-      new Option(ticker + " · " + data.companies[ticker].name, ticker)));
+    choices.replaceChildren(...tickers.map(ticker => {
+      const label = element("label", "", "nv-statement-peer-option");
+      const input = element("input");
+      input.type = "checkbox";
+      input.value = ticker;
+      input.checked = true;
+      label.append(input, element("span", ticker + " · " + data.companies[ticker].name));
+      return label;
+    }));
     group.value = index;
-    right.selectedIndex = 1;
-    next.disabled = tickers.length < 3;
     draw();
   }
 
@@ -145,23 +160,7 @@
     if (data) setGroup(requestedGroup);
   }));
   group.onchange = () => setGroup(Number(group.value));
-  for (const [selected, other] of [[left, right], [right, left]]) {
-    selected.onchange = () => {
-      if (selected.value === other.value) {
-        const prior = previous[selected === left ? 0 : 1];
-        other.value = [...other.options].some(option => option.value === prior && prior !== selected.value)
-          ? prior : [...other.options].find(option => option.value !== selected.value).value;
-      }
-      draw();
-    };
-  }
-  next.onclick = () => {
-    const options = right.options;
-    let index = (right.selectedIndex + 1) % options.length;
-    if (options[index].value === left.value) index = (index + 1) % options.length;
-    right.selectedIndex = index;
-    draw();
-  };
+  choices.onchange = draw;
   precision.onchange = geographyPeriod.onchange = draw;
 
   fetch(root.querySelector("[download]").href).then(response => {
@@ -173,7 +172,5 @@
       new Option((i + 1) + " · " + document.querySelector("#nv-peer-report-group-" + (i + 1) + " .nv-alt-band-head h4").textContent, i)));
     setGroup(requestedGroup);
     root.querySelector(".nv-pair-controls").hidden = false;
-    byId("result").hidden = false;
-    status.hidden = true;
   }).catch(() => { status.textContent = "The comparison could not load. Download the exact figures to view the data and filing links."; });
 })();

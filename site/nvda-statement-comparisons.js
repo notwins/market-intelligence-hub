@@ -3,6 +3,8 @@
 
   const $ = id => document.getElementById(id);
   const charts = window.NvidiaCharts;
+  const geography = window.NvdaPeerGeography;
+  const keyMetrics = new Set(["Revenue", "Total revenue", "Net income", "Assets", "Liabilities", "Total assets", "Total liabilities"]);
   const palette = ["#267044", "#416e9b", "#a45185", "#a35c26", "#6c5da8", "#007b7d", "#7d4f44", "#667625"];
   const otherUnit = "million in reporting currency";
   const statements = { income: "Income statement", balance: "Balance sheet", cash: "Cash flow" };
@@ -70,7 +72,7 @@
     });
     return {
       income: [
-        comparable("Revenue over time", dollars(INCOME, "Revenue")),
+        { ...comparable("Revenue over time", dollars(INCOME, "Revenue")), geography: true },
         card("Revenue and earnings growth", "bars", [
           rate("Revenue", "Revenue growth"), rate("Net income to parent", "Net income growth"),
           growthAmount("Revenue", "Revenue change"), growthAmount("Net income to parent", "Net income change"),
@@ -83,7 +85,7 @@
           metric("Operating costs", "money", (p, i) => difference(p, i, INCOME, "Gross profit", "Operating income")),
           dollars(INCOME, "Operating income"), dollars(INCOME, "Revenue", "Total revenue", true),
         ], "Operating costs are gross profit less operating income. The stack places losses to the left of zero."),
-        comparable("Net income over time", dollars(INCOME, "Net income to parent", "Net income")),
+        { ...comparable("Net income over time", dollars(INCOME, "Net income to parent", "Net income")), geography: true },
         peerShare("Share of peer revenue and net income", [
           dollars(INCOME, "Revenue"), dollars(INCOME, "Net income to parent", "Positive net income"),
         ], "Shares use the selected companies with figures in the same reporting bucket. Positive net income excludes losses from the share calculation. The table still shows those losses."),
@@ -163,6 +165,10 @@
     const periods = Object.keys(financial.periods);
     const read = (period, key, i) => financial.periods[period]?.[key]?.[i] ?? null;
     const cards = definitions(read, usd);
+    let geographyData, geographyFailed;
+    geography.load().then(data => { geographyData = data; }).catch(() => { geographyFailed = true; }).finally(() => {
+      hosts.forEach(host => host.renderGeography?.());
+    });
     const methods = $("nv-statement-methods");
     for (const [statement, definitions] of Object.entries(cards)) {
       definitions.forEach((card, index) => {
@@ -224,7 +230,11 @@
       checkboxes.forEach(input => { input.checked = chosen.has(input.value); });
       draw();
     });
-    ["nv-statement-peer-period", "nv-statement-peer-growth", "nv-statement-peer-range"]
+    $("nv-statement-peer-period").addEventListener("change", () => {
+      hosts.forEach(host => { host.activePeriod = undefined; });
+      draw();
+    });
+    ["nv-statement-peer-growth", "nv-statement-peer-range"]
       .forEach(id => $(id).addEventListener("change", draw));
     $("nv-statement-peer-tabs").addEventListener("click", event => {
       const button = event.target.closest("button[data-statement]");
@@ -241,12 +251,14 @@
       article.dataset.statement = statement;
       article.dataset.chartKind = card.kind;
       const heading = element("h3", card.title);
+      if (card.geography) heading.classList.add("nv-key-financial");
       heading.id = "nv-statement-title-" + id;
       article.setAttribute("aria-labelledby", heading.id);
       const layout = element("div", "", "nv-statement-peer-layout");
       if (card.columns.length > 3) layout.classList.add("nv-statement-wide-table");
       const historical = ["trend", "components", "share"].includes(card.kind);
       const chart = element("div", "", historical ? "nv-chart nv-chart-small" : "nv-statement-bars");
+      if (card.geography) chart.classList.add("nv-history-geo-chart");
       chart.id = "nv-statement-chart-" + id;
       const tablePanel = element("div", "", "nv-statement-table-panel");
       const caption = element("p", "", "nv-statement-table-caption");
@@ -267,6 +279,7 @@
       const sortHeaders = card.columns.map((column, j) => {
         const th = element("th");
         th.scope = "col";
+        if (keyMetrics.has(column.label)) th.classList.add("nv-key-financial");
         const button = element("button", column.label, "nv-statement-sort");
         button.type = "button";
         button.setAttribute("aria-label", column.label);
@@ -317,6 +330,19 @@
         article.append(host.controls);
       }
       article.append(layout);
+      if (card.geography) {
+        const timeline = element("label", "", "nv-history-geo-timeline");
+        host.periodDisplay = element("span");
+        host.scrubber = element("input");
+        host.scrubber.type = "range";
+        host.scrubber.min = "0";
+        host.scrubber.setAttribute("aria-label", card.title + " period");
+        host.scrubber.addEventListener("input", () => host.selectPeriod(Number(host.scrubber.value)));
+        timeline.append(host.periodDisplay, host.scrubber);
+        host.geography = element("section", "", "nv-history-geo");
+        host.geography.setAttribute("aria-label", card.title + " geographic breakdown");
+        article.append(timeline, host.geography);
+      }
       window.NvdaChartControls.expandable(article, card.title, header);
       if (card.note) article.setAttribute("aria-describedby", "nv-statement-method-" + id);
       sections[statement].append(article);
@@ -366,6 +392,7 @@
         for (const column of card.columns) {
           const value = column.read(period, i, basis);
           const td = element("td", formatters[column.type](value));
+          if (keyMetrics.has(column.label)) td.classList.add("nv-key-financial");
           if (Number.isFinite(value)) td.dataset.value = String(value);
           if (value < 0) td.classList.add("nv-neg");
           if (value > 0 && card.usesGrowth) td.classList.add("nv-pos");
@@ -464,10 +491,11 @@
 
     function drawHistory(host, card, trendKeys, period, indices, basis) {
       const keys = trendKeys.length ? trendKeys : [period];
-      const active = keys.includes(period) ? keys.indexOf(period) : keys.length - 1;
+      const active = card.geography && keys.includes(host.activePeriod) ? keys.indexOf(host.activePeriod)
+        : keys.includes(period) ? keys.indexOf(period) : keys.length - 1;
       const dates = keys.map(periodAnchor);
       const labels = keys.map(axisKey);
-      const base = { dates, axisLabels: labels, selectionLabels: labels, title: card.title, active };
+      const base = { dates, axisLabels: labels, selectionLabels: labels, title: card.title, active, touchScrub: card.geography };
       const show = (model, update) => {
         if (!model.series.some(line => line.values.some(Number.isFinite))) update(active);
         charts.render(host.chart, { ...base, ...model, onSelect: update });
@@ -524,8 +552,35 @@
         if (bars && shown.length > 1) detail = " · Bars NVDA and " + companies[shown[1]].ticker;
       }
       const stacked = Boolean(card.stacked);
-      show({ series, axis, format, zero: column.type === "money", bars, stacked, grouped: bars && !stacked },
-        index => drawTable(host, card, keys[index], indices, basis, detail));
+      const update = index => {
+        const selectedPeriod = keys[index];
+        drawTable(host, card, selectedPeriod, indices, basis, detail);
+        if (!host.geography) return;
+        host.activePeriod = selectedPeriod;
+        host.scrubber.value = index;
+        host.scrubber.setAttribute("aria-valuetext", periodLabel(selectedPeriod));
+        host.periodDisplay.textContent = "Period · " + periodLabel(selectedPeriod);
+        host.renderGeography = () => {
+          if (!geographyData) {
+            host.geography.textContent = geographyFailed ? "Geographic disclosures could not load." : "Loading geographic disclosures…";
+            return;
+          }
+          geography.render(host.geography, geographyData, {
+            companies: indices.map(i => ({ ...companies[i], filingEnd: read(selectedPeriod, "Period ending", i) })),
+            frequency: selectedPeriod.split(" ").find(word => /^(annual|quarterly|half-year)$/i.test(word))?.toLowerCase(),
+            end: selectedPeriod.startsWith("Latest ") ? "" : periodAnchor(selectedPeriod),
+            period: periodLabel(selectedPeriod),
+          });
+        };
+        host.renderGeography();
+      };
+      if (host.scrubber) {
+        const hasChartData = series.some(line => line.values.some(Number.isFinite));
+        host.scrubber.max = String(keys.length - 1);
+        host.scrubber.disabled = keys.length < 2;
+        host.selectPeriod = index => hasChartData ? charts.select(host.chart, index) : update(index);
+      }
+      show({ series, axis, format, zero: column.type === "money", bars, stacked, grouped: bars && !stacked }, update);
     }
 
     function draw({ printSections, printIndices } = {}) {
