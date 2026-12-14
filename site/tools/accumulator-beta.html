@@ -250,7 +250,7 @@
     <article><span>Total shares bought</span><strong id="overview-total-shares"></strong></article>
     <article><span>Exit value</span><strong id="overview-exit-value"></strong></article>
     <article><span>Cost value</span><strong id="overview-cost-value"></strong></article>
-    <article><span>Cash refunded</span><strong id="overview-cash-refunded"></strong></article>
+    <article><span>Cash refunded</span><strong id="overview-cash-refunded"></strong><small class="chart-sale-basis" id="overview-refund-sofr" hidden></small></article>
     <article><span id="overview-pnl-label"></span><strong id="overview-pnl"></strong><small class="chart-sale-basis" id="overview-pnl-basis"></small></article>
     <article id="chart-sale-pnl" aria-live="polite" aria-atomic="true"><span>P&amp;L if sold at chart price</span><strong>—</strong><small class="chart-sale-basis"></small></article>
   </div>
@@ -265,7 +265,7 @@
   <p class="small" id="delivery-sales-status" role="status"></p>
 </section>
 </div>
-<div class="tableScroll beta-share-ledger" tabindex="0" aria-label="Monthly share purchases, sales and cumulative profit or loss"><table><thead><tr><th>Month / event</th><th>NVDA · USD</th><th>Shares bought</th><th>Total shares bought</th><th data-beta-column="shares-sold">Shares sold</th><th data-beta-column="sale-cash">Cash received from sales · USD</th><th data-beta-column="shares-held">Shares still held</th><th data-beta-column="4">Cash needed for shares · USD</th><th data-beta-column="5">Cash refunded · USD</th><th data-beta-column="6">Total value · USD</th><th data-beta-column="7">P&amp;L · USD</th></tr></thead><tbody id="overviewRows"></tbody></table></div>
+<div class="tableScroll beta-share-ledger" tabindex="0" aria-label="Monthly share purchases, sales and cumulative profit or loss"><table><thead><tr><th>Month / event</th><th>NVDA · USD</th><th>Shares bought</th><th>Total shares bought</th><th data-beta-column="shares-sold">Shares sold</th><th data-beta-column="sale-cash">Cash received from sales · USD</th><th data-beta-column="shares-held">Shares still held</th><th data-beta-column="4">Cash needed for shares · USD</th><th data-beta-column="5">Cash refunded · USD</th><th data-si-interest data-beta-column="sofr" hidden>SOFR earned · USD<a href="#si-sofr-note" aria-label="How SI cash earns SOFR"><sup>1</sup></a></th><th data-beta-column="6">Total value · USD</th><th data-beta-column="7">P&amp;L · USD</th></tr></thead><tbody id="overviewRows"></tbody></table></div>
 <div class="beta-sale-range">
 <h3 id="exit-price-pnl">What if you sell at a different price at exit?</h3>
 <div id="beta-sale-sensitivity" class="tableScroll" tabindex="0" aria-label="Alternative exit prices for shares held until exit">
@@ -315,8 +315,8 @@
 <div class="inline quick" id="quickPaths" aria-label="Quick scenario prices"></div>
 <div id="monthResult" class="month-result" aria-live="polite"></div></div>
 </section>
-<section class="panel" aria-labelledby="ledger"><div class="heading"><div><h2 id="ledger">Capital &amp; share movements</h2><p>See how much of your payment goes into shares and how much comes back as unspent cash. The highlighted knock-out month gives the trigger day and price. Tinted refund cells show capital returned. Tap any amount for the calculation.</p></div></div>
-<div class="tableScroll" tabindex="0" aria-label="Monthly capital and share movements"><table id="movements"><thead><tr><th>Month</th><th>Month-end<br>price · USD</th><th>Event</th><th>Shares<br>bought</th><th>Capital<br>used · USD</th><th>Cash refunded<br>USD</th><th data-beta-column="shares-sold">Shares sold</th><th data-beta-column="6">Share sale<br>proceeds · USD</th><th data-beta-column="7">Capital left<br>in note · USD</th><th data-beta-column="8">Shares still<br>held</th><th data-beta-column="9">Refunded<br>to date · USD</th><th data-beta-column="10">Holdings<a href="#holdings-note" aria-label="How holdings are valued"><sup>1</sup></a><br>USD</th><th data-beta-column="11">Total shares<br>bought</th><th data-beta-column="12">P&amp;L<br>USD</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section class="panel" aria-labelledby="ledger"><div class="heading"><div><h2 id="ledger">Capital &amp; share movements</h2><p>Track purchases, cash left in the note and the exit refund. The highlighted knock-out month gives the trigger day and price. Tap an amount to see the calculation.</p></div></div>
+<div class="tableScroll" tabindex="0" aria-label="Monthly capital and share movements"><table id="movements"><thead><tr><th>Month</th><th>Month-end<br>price · USD</th><th>Event</th><th>Shares<br>bought</th><th>Capital<br>used · USD</th><th>Cash refunded<br>USD</th><th data-si-interest data-beta-column="sofr" hidden>SOFR earned · USD<a href="#si-sofr-note" aria-label="How SI cash earns SOFR"><sup>1</sup></a></th><th data-beta-column="shares-sold">Shares sold</th><th data-beta-column="6">Share sale<br>proceeds · USD</th><th data-beta-column="7">Capital left<br>in note · USD</th><th data-beta-column="8">Shares still<br>held</th><th data-beta-column="9">Refunded<br>to date · USD</th><th data-beta-column="10">Holdings<a href="#holdings-note" aria-label="How holdings are valued"><sup>2</sup></a><br>USD</th><th data-beta-column="11">Total shares<br>bought</th><th data-beta-column="12">P&amp;L<br>USD</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 <section class="panel" aria-labelledby="scenario-returns"><div class="heading"><div><h2 id="scenario-returns">Three scenarios to try</h2><p>Compare the note with buying whole NVDA shares at the start and keeping the change in cash. Both use the same payment and assume a sale at the same knock-out or maturity close.</p></div></div><div class="scenario-grid" id="scenarios"></div></section>
 <section id="nvda-stress-context" class="panel" aria-label="NVDA financial statements and stress price" data-stress-price-evidence></section>
@@ -407,6 +407,7 @@
     <div class="full-page-summary termstrip" id="full-page-summary" hidden></div>
     <div class="inline actions">
       <button type="submit" id="full-page-download" class="primary">Download Full Page PDF</button>
+      <button type="button" id="full-page-simulate" hidden>Simulate SI at 4.25% SOFR</button>
       <span id="full-page-status" class="small" role="status"></span>
     </div>
   </form>
@@ -500,8 +501,9 @@
 <p>A normal accumulator buys the full scheduled quantity while active, including when NVDA trades above the purchase strike. The purchase price stays at the strike. The chart joins your month-end prices with evenly spaced daily closes and checks every trading day. A daily close at or above the knock-out level ends accumulation, subject to the minimum period.</p>
 <p>For an early knock-out, the model counts all guaranteed shares and refunds unused cash. After the minimum, purchases through the trading day before knock-out count. Each month’s whole-share quantity accrues across its model trading days. At a partial month, cumulative entitlement is rounded down to whole shares. The default exit assumes the shares sell at the knock-out close or, if there is no knock-out, at the maturity close. Actual fixing schedules, share allocation and settlement dates follow the final terms.</p></details>
 <details><summary>Holdings, cash refunds and P&amp;L</summary>
-<p>All amounts in USD. At exit, total P&amp;L equals proceeds from all share sales plus cash refunded, less the actual payment. The refund returns unused capital and counts once.</p>
-<p id="holdings-note">Holdings value includes shares still held at the month-end price, sale proceeds and refunds received to date, and capital still in the note at face value. Cash and simulated prices display to the nearest dollar. P&amp;L and percentage returns round down. Tap a figure for the underlying calculation. An early unwind can have a different value.</p>
+<p>All amounts in USD. At exit, total P&amp;L equals proceeds from all share sales plus the cash refunded, less the actual payment.</p>
+<p id="si-sofr-note">SI cash earns an assumed 4.25% p.a. simple interest. Each period earns opening funded cash × 4.25% × actual calendar days ÷ 360. When a month completes without KO, settlement uses cash to buy the shares and the remaining cash earns interest for the next period. Interest accrues until the modelled KO or maturity date and is added to unused principal in the exit refund. Share-sale proceeds earn no interest in this model.</p>
+<p id="holdings-note">Holdings value includes shares still held at the month-end price, sale proceeds, refunds received, principal still in the note and unpaid SI interest. The tables display most cash and simulated prices to the nearest dollar and SOFR to the cent. P&amp;L and percentage returns round down. Tap a figure for the underlying calculation. An early unwind can have a different value.</p>
 </details>
 <details><summary>Probability cone</summary><p id="method"></p><p>The shaded range is a model interval for the share price at each future month. It assumes independent normal log returns and a flat median price. It does not estimate the chance of a knock-out or a positive note return. Large gaps, volatility changes and unusual returns can put actual prices outside the cone.</p></details>
 <details><summary>Comparing payouts and reinvestment scenarios</summary>
@@ -509,7 +511,7 @@
 <details><summary>NVDA price history, valuation and financial sources</summary>
 <div id="nvda-method-notes"></div></details>
 <h3>Scenario limits and further reading</h3>
-<p>Scenarios are educational and use USD. Actual sale prices can differ. Examples exclude dividends, interest, taxes and trading costs. Reference levels can change before a trade.</p>
+<p>Scenarios are educational and use USD. Actual sale prices can differ. Examples exclude dividends, taxes and trading costs. Reference levels can change before a trade.</p>
 <p><a href="https://finance.yahoo.com/quote/NVDA/history/">NVDA price history</a> · <a href="https://www.moneysense.gov.sg/investments/understanding-structured-notes/">MoneySense on structured notes</a> · <a href="https://www.optionseducation.org/strategies/all-strategies/covered-call-buy-write">OIC on covered calls</a>.</p>
 </section>
 <section class="panel" id="nvda-game-plan" aria-labelledby="nvda-game-plan-title">
@@ -853,14 +855,14 @@
 <script src="accumulator-nvda-chart.js?v=20261209-trade-templates"></script>
 <script src="accumulator-nvda-overview-labels.js?v=20261203"></script>
 <script src="accumulator-benchmark.js?v=1"></script>
-<script src="accumulator-beta-model.js?v=20261211-full-page"></script>
+<script src="accumulator-beta-model.js?v=20261214-si-sofr"></script>
 <script src="accumulator-saved-pricing-schedule.js?v=20261209-manual-terms"></script>
-<script src="accumulator-beta-ledger-workings.js?v=20261209-manual-terms"></script>
+<script src="accumulator-beta-ledger-workings.js?v=20261214-si-sofr"></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
-<script src="accumulator-beta-exit-sensitivity.js?v=20261130-exit-valuation"></script>
-<script src="accumulator-beta.js?v=20261127-overview-pdf"></script>
+<script src="accumulator-beta-exit-sensitivity.js?v=20261214-si-sofr"></script>
+<script src="accumulator-beta.js?v=20261214-si-sofr"></script>
 <script src="accumulator-beta-saved-setups.js?v=20261209-trade-templates"></script>
-<script src="accumulator-beta-table-view.js?v=20261127-saved-setups"></script>
+<script src="accumulator-beta-table-view.js?v=20261214-si-sofr"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script><script id="accumulator-model">
 'use strict';
 const Accumulator = (() => {
@@ -999,7 +1001,7 @@ function syncStrikeField(quote){
 
 function savedQuote(raw){
   const id=raw?.originalId||raw?.id;
-  if(typeof id!=='string'||!/^[-a-z0-9]{1,80}$/.test(id)||!['SN','JPM SN','OCBC SI'].includes(raw.product)||
+  if(typeof id!=='string'||!/^[-a-z0-9]{1,80}$/.test(id)||!['SN','JPM SN','SI','OCBC SI'].includes(raw.product)||
     !Number.isInteger(raw.months)||raw.months<1||raw.months>12||!Number.isInteger(raw.days)||raw.days<raw.months||raw.days>366||
     !Number.isInteger(raw.minimum)||raw.minimum<0||raw.minimum>raw.months||
     ![raw.strike,raw.ko].every(v=>Number.isFinite(v)&&v>0&&v<=1000)||
@@ -1016,7 +1018,8 @@ function savedQuote(raw){
   return {id,product:raw.product,asOf,months:raw.months,days:raw.days,label:'Normal',strike:raw.strike,
     ko:raw.ko,multiple:1,minimum:raw.minimum,knownMonthEnds:raw.knownMonthEnds.slice(),
     guaranteedDays:Number.isInteger(raw.guaranteedDays)?raw.guaranteedDays:null,
-    ...(raw.template===true?{template:true}:{}),...levels};
+    ...(raw.template===true?{template:true}:{}),
+    ...(raw.precisePrices===true?{precisePrices:true}:{}),...levels};
 }
 
 function registerSavedQuote(raw){
@@ -1027,7 +1030,7 @@ function registerSavedQuote(raw){
   if(matching)return matching;
   const id=['saved',quote.id,quote.asOf||'undated',quote.strike,quote.days,
     ...quote.knownMonthEnds,quote.guaranteedDays||0,
-    ...(quote.template?[quote.ko,quote.minimum,quote.strikePrice||0,quote.koPrice||0]:[])].join('-').replaceAll('.','-');
+    ...(quote.template?[quote.ko,quote.minimum,quote.strikePrice||0,quote.koPrice||0,quote.precisePrices?'precise':'cents']:[])].join('-').replaceAll('.','-');
   const archived={...quote,id,originalId:quote.id};
   A.quotes.push(archived);
   const label=quoteLabel(archived);
@@ -1044,6 +1047,16 @@ function registerSavedQuote(raw){
 }
 
 window.AccumulatorBetaScenario={
+  loadManualSI({quote,spot,capital,startDate}){
+    this.restore({
+      quote:{...quote,id:'manual-si',template:true},
+      spot,capital,startDate,ratios:A.scenarios[0].prices,preset:A.scenarios[0].id,
+      chart:{years:el('years').value,band:el('band').checked}
+    });
+    sourceNotice='Manual SI terms.';
+    el('graphSource').textContent=sourceNotice;
+    el('overview').scrollIntoView({block:'start'});
+  },
   loadTradeTemplate(template){
     const quote={
       id:template.id,template:true,product:'JPM SN',months:template.tenor,
@@ -1085,7 +1098,7 @@ window.AccumulatorBetaScenario={
     const savedDate=setup.startDate??market.latest[0];
     if(!validStartDate(savedDate))throw Error('Invalid saved start date.');
     dailySimulation(effectiveQuote(draft,setup.strikeOverride,setup.spot),setup.spot,setup.capital,
-      A.scale(setup.ratios.slice(0,draft.months),setup.spot),override,imported);
+      A.scale(setup.ratios.slice(0,draft.months),setup.spot),override,imported,savedDate);
 
     const q=registerSavedQuote(setup.quote);
     const aliases=new Map([[setup.quote.id,q.id]]);
@@ -1239,10 +1252,13 @@ function assignScenario(id){
   if(!s)return;
   leaveComparison();dailyOverride=null;ratios=s.prices.slice();preset=id;render();
 }
-function dailySimulation(q, spot, target, anchors, override=null, imported=null){
-  const daily=imported?imported.daily.slice():window.AccumulatorModel.monthlyPath(q,spot,anchors).map(v=>Math.round((v+Number.EPSILON*v)*100)/100);
+function dailySimulation(q, spot, target, anchors, override=null, imported=null, date=startDate){
+  const model=window.AccumulatorModel;
+  const daily=imported?imported.daily.slice():model.monthlyPath(q,spot,anchors).map(v=>Math.round((v+Number.EPSILON*v)*100)/100);
   if(override) daily[override.day-1]=override.price;
-  return {...window.AccumulatorModel.simulateDaily(q,spot,target,daily,imported?.completeMonthAtKO),daily};
+  const sim=model.simulateDaily(q,spot,target,daily,imported?.completeMonthAtKO);
+  const observations=window.AccumulatorDailySchedule.projectObservations(date,sim.days);
+  return {...model.applySofr(q,sim,{startDate:date,observations}),daily,observations};
 }
 function render(){
   const q=chosen();
@@ -1258,7 +1274,7 @@ function render(){
   spot=el('spot').valueAsNumber; capital=el('capital').valueAsNumber; startDate=el('startDate').value;
   updatePricingGrid();
   if(comparisonPath && (comparisonPath.quoteId!==q.id || comparisonPath.spot!==spot)) leaveComparison();
-  const inputs=[q.id,spot,capital,el('strikeBasis').value].join('|');
+  const inputs=[q.id,spot,capital,startDate,el('strikeBasis').value].join('|');
   if(inputs!==previousInputs){
     previousInputs=inputs;
     document.dispatchEvent(new Event('accumulator:inputs'));
@@ -1269,7 +1285,6 @@ function render(){
     if(!el('spot').checkValidity()||!el('capital').checkValidity()) throw Error('Enter a starting price and capital within the displayed input limits, in USD cents.');
     activeQuote=effectiveQuote(q,strikeOverride(),spot);
     simulation=dailySimulation(activeQuote,spot,capital,A.scale(ratios.slice(0,months),spot),dailyOverride,comparisonPath);
-    simulation.observations=window.AccumulatorDailySchedule.projectObservations(startDate,simulation.days);
   }catch(e){
     simulation=null;updateStress(null);error.textContent=e.message;error.hidden=false;el('sim').hidden=true;el('beta-overview-notes').hidden=true;el('quote-case').hidden=true;el('termStrip').textContent='';el('sizingDetail').textContent='';el('method').textContent='';updateClientSheet();return;
   }
@@ -1298,6 +1313,7 @@ function renderMonthlyLedger(salePlan){
   const ledger=salePlan?.ledger;
   const exitLabel=sim.koDay?'KO on day '+sim.koDay:'Maturity';
   const overview=[], detailed=[];
+  document.querySelectorAll('th[data-si-interest]').forEach(cell=>{cell.hidden=!sim.sofr;});
   for(const r of sim.rows.slice(0,exit.month)){
     const ended=r.month===exit.month, knockedOut=ended&&sim.koDay;
     const flow=ledger?.[r.month-1];
@@ -1308,21 +1324,22 @@ function renderMonthlyLedger(salePlan){
     const pnl=flow?signedCash(flow.pnlCents/100):'—';
     const heat=flow?window.AccumulatorBetaTable.heat(flow.pnlCents/100,sim.payment):'';
     const refundCell='<td class="'+(r.refund>0?'refund-cell':'')+'">'+cash(r.refund)+'</td>';
+    const sofrCell=r.cashInterest?'<td>'+exact(r.cashInterest.interest)+'</td>':'<td hidden>—</td>';
     const classes=(knockedOut?'ko-row':ended?'maturity-row':'')+(r.month===month?' active':'');
     const start='<tr data-row="'+r.month+'" class="'+classes.trim()+'">';
     const rowTitle='M'+r.month+(ended?' · '+exitLabel:'');
-    overview.push(start+'<td>'+rowTitle+'</td><td>'+dollars(ended?exit.price:r.price)+'</td><td>'+fmt.shares(r.bought)+'</td><td>'+fmt.shares(r.shares)+'</td><td>'+sold+'</td><td>'+received+'</td><td>'+held+'</td><td>'+dollars(r.cost)+'</td>'+refundCell+'<td>'+value+'</td><td'+heat+'>'+pnl+'</td></tr>');
+    overview.push(start+'<td>'+rowTitle+'</td><td>'+dollars(ended?exit.price:r.price)+'</td><td>'+fmt.shares(r.bought)+'</td><td>'+fmt.shares(r.shares)+'</td><td>'+sold+'</td><td>'+received+'</td><td>'+held+'</td><td>'+dollars(r.cost)+'</td>'+refundCell+sofrCell+'<td>'+value+'</td><td'+heat+'>'+pnl+'</td></tr>');
     const event=knockedOut?r.status+' · day '+sim.koDay+' at '+dollars(exit.price):r.status;
     detailed.push(start+'<td><button data-edit="'+r.month+'" aria-label="Edit month '+r.month+'">M'+r.month+'</button></td>'+
-      '<td>'+dollars(r.price)+'</td><td class="event-cell">'+event+'</td><td>'+fmt.shares(r.bought)+'</td><td>'+dollars(r.cost)+'</td>'+refundCell+
+      '<td>'+dollars(r.price)+'</td><td class="event-cell">'+event+'</td><td>'+fmt.shares(r.bought)+'</td><td>'+dollars(r.cost)+'</td>'+refundCell+sofrCell+
       '<td>'+sold+'</td><td>'+received+'</td><td>'+dollars(r.remaining)+'</td><td>'+held+'</td><td>'+cash(r.refunded)+'</td><td>'+value+'</td><td>'+fmt.shares(r.shares)+'</td><td'+heat+'>'+pnl+'</td></tr>');
   }
   el('overviewRows').innerHTML=overview.join('');
   el('rows').innerHTML=detailed.join('');
   const state={simulation:sim,quote:activeQuote,spot,target:capital,ledger};
   const workings=window.AccumulatorLedgerWorkings;
-  workings.bind(el('overviewRows'),state,[null,'mark','bought','cumulative','sharesSold','sold','held','cost','refund','value','pnl']);
-  workings.bind(el('rows'),state);
+  workings.bind(el('overviewRows'),state,[null,'mark','bought','cumulative','sharesSold','sold','held','cost','refund','sofr','value','pnl']);
+  workings.bind(el('rows'),state,[null,'price',null,'bought','cost','refund','sofr','sharesSold','sold','remaining','held','refunded','value','cumulative','pnl']);
 }
 function updateOverview(){
   const quote=activeQuote;
@@ -1338,6 +1355,9 @@ function updateSaleRange(salePlan){
   el('overview-total-shares').textContent=fmt.shares(exit.shares);
   el('overview-cost-value').textContent=dollars(exit.spent);
   el('overview-cash-refunded').textContent=dollars(exit.refunded);
+  el('overview-refund-sofr').hidden=!sim.sofr;
+  el('overview-refund-sofr').textContent=sim.sofr
+    ? exact(exit.principalRefund)+' principal + '+exact(sim.sofr.total)+' SOFR ('+fmt.quote(sim.sofr.rate)+' p.a.)' : '';
   el('overview-exit-value').textContent=salePlan?dollars(salePlan.exitValueCents/100):'—';
   el('overview-pnl-label').textContent=sim.koDay?'P&L at knock-out':'P&L at maturity';
   el('overview-pnl-basis').textContent=salePlan?.remainingShares
@@ -1392,8 +1412,10 @@ function showQuoteCase(q, rally) {
   const gap = savingCents === 0 ? 'equals' : 'is '+fmt.quote(Math.abs(savingCents) / spotCents * 100)+(savingCents>0?' below':' above');
   el('case-saving-note').textContent = 'The '+exact(terms.strike)+' strike '+gap+' '+reference+' of '+exact(spot)+'.';
   if (spot < terms.ko) {
-    el('case-flat').textContent = signedCash(fullShares * savingCents / 100)+' P&L';
-    el('case-flat-note').textContent = 'With no knock-out, all '+count.format(fullShares)+' shares sell at '+exact(spot)+'. Break-even is '+exact(terms.strike)+' per share before costs. A lower sale price creates a loss.';
+    const flat=terms.sofr?dailySimulation(q,spot,capital,Array(q.months).fill(spot)):null;
+    const breakEven=terms.strike-(flat?.sofr.total??0)/fullShares;
+    el('case-flat').textContent = signedCash(flat?.exit.profit??fullShares * savingCents / 100)+' P&L';
+    el('case-flat-note').textContent = 'With no knock-out, all '+count.format(fullShares)+' shares sell at '+exact(spot)+'. Break-even is '+exact(breakEven)+' per share'+(flat?' including SOFR':'')+' before costs.';
   } else {
     el('case-flat').textContent = 'Knock-out';
     el('case-flat-note').textContent = 'At the rounded starting price, the first unchanged daily close already meets the '+exact(terms.ko)+' knock-out level.';
@@ -1639,8 +1661,7 @@ function editPrice(value,preview=false){
   ratios[month-1]=Math.round(value*100)/spot;preset='custom';
   if(!preview){render();return;}
   const q=activeQuote;
-  const {observations}=simulation;
-  simulation={...dailySimulation(q,spot,capital,A.scale(ratios.slice(0,q.months),spot),dailyOverride),observations};
+  simulation=dailySimulation(q,spot,capital,A.scale(ratios.slice(0,q.months),spot),dailyOverride);
   updateOverview();
   selectMonth(month);
 }
@@ -1836,14 +1857,14 @@ if(location.protocol==='https:'||location.protocol==='http:'){
   const lib=document.createElement('script');lib.src='../share-prices.js';lib.setAttribute('data-price-render-only','');lib.onload=refreshHistory;document.head.append(lib);
 }
 </script>
-<script src="accumulator-beta-comparison.js?v=20261209-manual-terms"></script>
+<script src="accumulator-beta-comparison.js?v=20261214-si-sofr"></script>
 <script src="accumulator-guide.js?v=20261124" defer></script>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
 <script src="options-lab/calculator.js?v=1" defer></script>
-<script src="accumulator-full-pack-model.js?v=20261211" defer></script>
+<script src="accumulator-full-pack-model.js?v=20261214-si-sofr" defer></script>
 <script src="accumulator-full-pack-market.js?v=20261211" defer></script>
-<script src="accumulator-full-pack-pdf.js?v=20261211.2" defer></script>
-<script src="accumulator-full-pack-ui.js?v=20261211" defer></script>
+<script src="accumulator-full-pack-pdf.js?v=20261214-si-sofr" defer></script>
+<script src="accumulator-full-pack-ui.js?v=20261214-si-sofr" defer></script>
 <script src="accumulator-beta-report.js?v=20261207-sn" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>
@@ -1856,7 +1877,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../stocks-beta3-quarterly-charts.js?v=20261127.revenue-labels" defer></script>
 <script src="accumulator-beta-nvda-analysis.js?v=20261127-test-price" defer></script>
 <script src="accumulator-beta-pdf-graphics.js?v=20261130-scenario" defer></script>
-<script src="accumulator-client-sheet.js?v=20261209-trade-templates" defer></script>
+<script src="accumulator-client-sheet.js?v=20261214-si-sofr" defer></script>
 <script src="accumulator-beta-trade-templates.js?v=20261209" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">

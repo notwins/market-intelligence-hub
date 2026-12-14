@@ -6,6 +6,7 @@
   const fields = form.elements;
   const currentButton = document.getElementById('sheet-full');
   const submit = document.getElementById('full-page-download');
+  const simulate = document.getElementById('full-page-simulate');
   const copy = document.getElementById('full-page-copy');
   const status = document.getElementById('full-page-status');
   const summary = document.getElementById('full-page-summary');
@@ -32,6 +33,7 @@
 
   function render() {
     const si = fields.product.value === 'SI';
+    simulate.hidden = !si || fields.months.valueAsNumber > 12 || fields.sizing.value !== 'monthly';
     document.getElementById('full-page-rate-field').hidden = !si;
     fields.rate.disabled = !si;
     interest.value = 'With SOFR · ' + (si ? 'Yes' : 'No');
@@ -129,6 +131,16 @@
   }
 
   copy.addEventListener('click', () => loadCurrent(true));
+  simulate.addEventListener('click', () => {
+    if (!form.reportValidity()) return;
+    try {
+      const selection = manualSelection();
+      if (selection.manual) window.AccumulatorBetaScenario.loadManualSI(selection);
+      else document.getElementById('overview').scrollIntoView({block:'start'});
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
   form.addEventListener('input', event => {
     if (event.target !== fields.rate) dirty = true;
     status.textContent = '';

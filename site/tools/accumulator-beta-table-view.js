@@ -109,7 +109,7 @@
           original.forEach((cell, index) => {
             const key = cell.dataset.betaSlot || cell.dataset.betaColumn || String(index);
             if (!state.settings.has(key)) state.settings.set(key, {hidden:false, emphasis:false});
-            if (cell.hasAttribute('data-beta-slot')) return;
+          if (cell.hasAttribute('data-beta-slot')) return;
             cell.dataset.betaSlot = key;
             const button = document.createElement('button');
             button.type = 'button';
@@ -127,13 +127,16 @@
           if (!saved.has(head)) saved.set(head, original);
           const headers = saved.get(head);
           const keys = headers.map(cell => cell.dataset.betaSlot);
+          const unavailable = header => header.hasAttribute('data-si-interest') && header.hidden;
           state.pinned = keys[0];
           for (const key of keys) {
             if (!state.preferredOrder.includes(key)) state.preferredOrder.push(key);
           }
-          state.order = [state.pinned, ...state.preferredOrder.filter(key => key !== state.pinned && keys.includes(key))];
+          state.order = [state.pinned, ...state.preferredOrder.filter(key => key !== state.pinned &&
+            keys.includes(key) && !unavailable(headers[keys.indexOf(key)]))];
           const visible = state.order.filter(key => !state.settings.get(key).hidden);
-          const indices = state.order.map(key => keys.indexOf(key));
+          const indices = [...state.order.map(key => keys.indexOf(key)),
+            ...headers.flatMap((header, i) => unavailable(header) ? [i] : [])];
 
           for (const row of table.rows) {
             if (row.classList.contains('cmp-section-row')) {

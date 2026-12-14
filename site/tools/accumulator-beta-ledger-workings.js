@@ -8,6 +8,7 @@
     price: 'Month-end ' + symbol + ' price',
     bought: 'Shares bought this month',
     cost: 'Capital used this month',
+    sofr: 'SOFR earned this period',
     refund: 'Cash refunded this month',
     sharesSold: 'Shares sold this month',
     sold: 'Cash received from share sales this month',
@@ -90,13 +91,22 @@
           'Capital used = ' + units(row.bought) + ' × ' + unitCost + ' = ' + usd(row.cost) + '.'
         ];
         break;
+      case 'sofr': {
+        const {openingCash, days, interest, total} = row.cashInterest;
+        steps = [
+          usd(openingCash) + ' opening SI cash × ' + percentage(sim.sofr.rate) + ' p.a. × ' + days + ' calendar days ÷ 360 = ' + usd(interest) + ' earned this period.',
+          'Total SOFR earned through this period is ' + usd(total) + '.'
+        ];
+        break;
+      }
       case 'refund':
         if (atExit) {
           steps = [
             'The note ended at ' + saleDay + '. Total funding was ' + usd(sim.payment) + '.',
             'Total cost of all ' + units(row.shares) + ' shares bought at ' + unitCost + ' = ' + usd(row.spent) + '.',
-            'New refund = payment ' + usd(sim.payment) + ' − total share cost ' + usd(row.spent) + ' − prior refunds ' + usd(openingRefund) + ' = ' + usd(row.refund) + '.'
+            'Unused principal = payment ' + usd(sim.payment) + ' − total share cost ' + usd(row.spent) + ' = ' + usd(row.principalRefund ?? row.refund) + '.'
           ];
+          if (row.cashInterest) steps.push(usd(row.principalRefund) + ' principal + ' + usd(row.cashInterest.total) + ' SOFR = ' + usd(row.refund) + ' refunded.');
         } else {
           steps = [afterExit ? 'The note ended at ' + saleDay + ' and had already returned ' + usd(exit.refunded) + '.' : 'The note is still active. Unspent cash stays committed until knock-out or maturity.', 'New refund this month = ' + usd(row.refund) + '.'];
         }
@@ -119,7 +129,7 @@
         steps = [
           'Start with actual payment of ' + usd(sim.payment) + '.',
           'Cumulative capital spent = ' + units(row.shares) + ' shares bought × ' + unitCost + ' = ' + usd(row.spent) + '.',
-          'Capital left in the note = ' + usd(sim.payment) + ' − ' + usd(row.spent) + ' spent − ' + usd(row.refunded) + ' already refunded = ' + usd(row.remaining) + '.'
+          'Capital left in the note = ' + usd(sim.payment) + ' − ' + usd(row.spent) + ' spent − ' + usd(row.principalRefunded ?? row.refunded) + ' principal refunded = ' + usd(row.remaining) + '.'
         ];
         break;
       case 'held': {
@@ -134,7 +144,7 @@
         steps = [
           'Refunds before this month = ' + usd(openingRefund) + '.',
           'Refunds to date = ' + usd(openingRefund) + ' already received + ' + usd(row.refund) + ' this month = ' + usd(row.refunded) + '.',
-          'Refunds return unused subscription cash. They count once in total value.'
+          'The refund counts once in total value.'
         ];
         break;
       case 'value': {
@@ -143,7 +153,8 @@
           atExit ? 'All shares have been sold by the modelled exit.'
             : units(sharesHeld) + ' shares held × ' + usd(row.price) + ' month-end price = ' + usd(holdingsCents/100) + ' in shares.',
           usd(holdingsCents/100) + ' in shares + ' + usd(cashReceivedToDate/100) + ' sale proceeds to date + ' +
-            usd(row.refunded) + ' refunds to date + ' + usd(row.remaining) + ' still in the note = ' + usd(valueCents/100) + ' total value.'
+            usd(row.refunded) + ' refunds to date + ' + usd(row.remaining) + ' principal still in the note' +
+            (row.cashInterest ? ' + ' + usd(row.cashInterest.unpaid) + ' unpaid SOFR' : '') + ' = ' + usd(valueCents/100) + ' total value.'
         ];
         break;
       }

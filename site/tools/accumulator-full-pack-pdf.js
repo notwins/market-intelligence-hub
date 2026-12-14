@@ -384,8 +384,8 @@
     const chosen=r.selectedFlow;
     const simEvent=outName(sim,'Maturity');
     const selText=s.path+'. '+simEvent+' / '+count(chosen.shares)+' shares / exit mark '+usd(sim.exit.price)+
-      ' / share P&L '+pnl(sim.exit.profit)+' / principal released '+total(chosen.unused)+
-      (withSofr?' / estimated SOFR '+total(chosen.sofr):'')+'.';
+      ' / share P&L '+pnl(valueAt(chosen,sim.exit.price,strike))+' / cash refunded '+total(chosen.refunded)+
+      (withSofr?' incl. '+total(chosen.sofr)+' SOFR':'')+'.';
     w.callout('Selected price path',selText,191);
     w.callout('Capital at risk',
       'A daily close at or above KO stops eligible future purchases, subject to the guarantee. Share purchases can continue above market when NVDA falls below the strike.',226,{color:C.strike});
@@ -408,7 +408,7 @@
     ],48,18);
     w.metricStrip([
       ['UNUSED FUNDED PRINCIPAL',total(unused),'Estimated release '+date(item.release),C.teal],
-      withSofr?['SOFR TO RELEASE',total(sofr),percent(r.rate)+' p.a. / '+item.daysToRelease+' days',C.teal]:
+      withSofr?['CASH REFUNDED',total(item.refunded),total(sofr)+' SOFR / '+item.interestDays+' days',C.teal]:
         ['CASH AFTER RELEASE',total(unused+r.reserve),'Includes cash outside the structure',C.teal]
     ],69,18);
     w.heading(run.koDay?'A  Sell after knock-out':'A  Sell at maturity',97);
@@ -432,7 +432,7 @@
     }),{row:5.1,font:8.55});
     w.callout('Your choice after release',
       'Sell or hold delivered shares. Future execution prices and deposit rates may differ.'+
-      (withSofr?' Estimated SOFR accrual ends at the modelled release date.':''),
+      (withSofr?' Estimated SOFR accrual ends at knock-out or maturity.':''),
       end+5,{size:8.6});
     w.paragraph('Effective KO uses the first eligible daily close at or above the barrier. Sale prices above KO may occur after purchases stop.',266,{size:8.5});
   }
@@ -454,12 +454,12 @@
     });
     w.key([['Share cost',C.nvda],['Released principal',C.teal],['Outside cash',C.reserve]],149);
     w.heading('Cash and interest by outcome',162);
-    w.table(167,[['Outcome',1.15],['Cash released',1.03],...(r.withSofr?[['SOFR estimate',1]]:[]),['Optional FD',.9],['FD days',.7]],
-      r.outcomes.map(o=>[o.label,total(o.unused),...(r.withSofr?[total(o.sofr)]:[]),total(o.fd),count(o.fdDays)]),
+    w.table(167,[['Outcome',1.15],['Unused principal',1.03],...(r.withSofr?[['SOFR estimate',1],['Cash refunded',1.05]]:[]),['Optional FD',.9],['FD days',.7]],
+      r.outcomes.map(o=>[o.label,total(o.unused),...(r.withSofr?[total(o.sofr),total(o.refunded)]:[]),total(o.fd),count(o.fdDays)]),
       {row:7,font:9});
     let y=218;
     if(r.withSofr) {
-      y=w.paragraph('SOFR uses a constant '+percent(r.rate)+' p.a. on funded unspent principal, including calendar days between observations, simple ACT/360. Assumed debits follow daily share accrual. Modelled release follows KO and the guarantee. Actual crediting and settlement dates may differ.',y,{size:9.4})+5;
+      y=w.paragraph('SOFR uses '+percent(r.rate)+' p.a. simple ACT/360 on funded principal. Cash is debited at each completed monthly share settlement. SOFR accrues to KO or maturity and is included in the refund. Actual crediting and settlement dates may differ.',y,{size:9.4})+5;
       w.links([['New York Fed benchmark methodology','https://www.newyorkfed.org/markets/reference-rates/sofr']],y);
       y+=7;
     }
@@ -504,7 +504,8 @@
     if(sel.koDay) {
       w.dot(g.px(eventMonth(sel,sel.koDay)),g.py(sel.exit.price),C.teal,1.25);
     }
-    w.paragraph(r.selection.path+' / '+outName(sel,'Maturity')+' / '+count(sel.exit.shares)+' shares / share P&L '+pnl(sel.exit.profit)+'.',244,{size:9.5});
+    w.paragraph(r.selection.path+' / '+outName(sel,'Maturity')+' / '+count(sel.exit.shares)+' shares / share P&L '+
+      pnl(valueAt(r.selectedFlow,sel.exit.price,r.strike))+'.',244,{size:9.5});
     w.paragraph('The selected path includes modelled daily closes. A close at or above KO triggers the barrier. A later reversal leaves delivered shares exposed.',258,{size:9});
   }
 
@@ -632,7 +633,7 @@
       'Gross share value depends on the shares delivered and their sale price.');
     w.callout('Full-tenor downside','At zero, full accumulation loses '+total(last.shareCost)+' on shares. At '+usd(r.spot*.72)+' the share P&L would be '+pnl(valueAt(last,r.spot*.72,r.strike))+'. KO can end future purchases while existing holdings remain exposed.',50,{color:C.strike});
     w.callout('Cash after early KO',count(first.shares)+' shares cost '+total(first.shareCost)+'. Released principal '+total(first.unused)+
-      ' / outside cash '+total(r.reserve)+(withSofr?' / estimated SOFR '+total(first.sofr):'')+
+      ' / outside cash '+total(r.reserve)+(withSofr?' / cash refunded '+total(first.refunded)+' incl. '+total(first.sofr)+' SOFR':'')+
       ' / optional FD '+total(first.fd)+'.',76);
     w.heading('Exact monthly price-path inputs / USD per share',111);
     const prices=r.paths.map((p,i)=>[String(i+1),...p.anchors.map(n=>fixed(n,2,2))]);

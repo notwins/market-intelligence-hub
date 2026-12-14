@@ -4,6 +4,9 @@
   'use strict';
 
   const sampleTradingDays = {3: 61, 6: 124, 9: 186, 12: 251};
+  const SOFR = 4.25;
+  const calendarDays = (from, to) => (Date.parse(to) - Date.parse(from)) / 86400000;
+  const isSI = quote => /\bSI\b/.test(quote.product);
 
   const priceScale = quote => quote.precisePrices ? 1000000 : 100;
   const numberInUnits = (amount, scale) => Math.round((amount + Number.EPSILON * Math.abs(amount)) * scale);
@@ -189,7 +192,61 @@
     return simulateDaily(quote, spot, target, monthlyPath(quote, spot, prices));
   }
 
-  const api = {terms, observationSchedule, monthlyPath, simulateDaily, simulate, percentagePriceCents, sharesThroughDay};
+  function applySofr(quote, simulation, {startDate, observations, rate = SOFR, funded = simulation.payment}) {
+    if (!isSI(quote)) return simulation;
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+      throw Error('Enter an annual rate between 0% and 100%.');
+    }
+    const {payment, rows, exit, koDay, days: termDays} = simulation;
+    let openingCash = funded;
+    let previousDate = startDate;
+    let weightedCashDays = 0;
+    let total = 0;
+    let paid = 0;
+    let accruedDays = 0;
+    let pricedExit;
+
+    function includeInterest(row, cashInterest, paidNow) {
+      const principalRefund = row.principalRefund ?? row.refund;
+      const principalRefunded = row.principalRefunded ?? row.refunded;
+      const value = row.shareValue + row.remaining + principalRefunded + cashInterest.total;
+      const profit = value - payment;
+      return {
+        ...row, cashInterest, principalRefund, principalRefunded,
+        refund: principalRefund + paidNow, refunded: principalRefunded + paid,
+        value, profit, rate: 100 * profit / payment
+      };
+    }
+
+    const datedRows = rows.map(row => {
+      const afterExit = row.month > exit.month;
+      const atExit = row.month === exit.month && (koDay || exit.day === termDays);
+      const accrualDate = observations[(atExit ? exit.day : row.day) - 1];
+      const days = afterExit ? 0 : calendarDays(previousDate, accrualDate);
+      if (!Number.isInteger(days) || days < 0) throw Error('Check the trading dates used for SI cash interest.');
+      const periodCashDays = openingCash * days;
+      weightedCashDays += periodCashDays;
+      accruedDays += days;
+      const interest = periodCashDays * rate / 36000;
+      total = weightedCashDays * rate / 36000;
+      const cashInterest = {openingCash, days, interest, total, unpaid: atExit ? 0 : total - paid};
+      const paidNow = atExit ? total : 0;
+      paid += paidNow;
+      if (atExit) pricedExit = includeInterest(exit, cashInterest, paidNow);
+      // Shares are booked daily, but only completed monthly settlements reduce the interest base.
+      openingCash = atExit || afterExit ? 0 : Math.max(0, funded - row.spent);
+      previousDate = accrualDate;
+      return includeInterest(row, cashInterest, paidNow);
+    });
+    const end = datedRows.at(-1);
+    return {
+      ...simulation, rows: datedRows, end, exit: pricedExit ?? end,
+      profit: end.profit, rate: end.rate, sofr: {rate, accruedDays, weightedCashDays, total}
+    };
+  }
+
+  const api = {terms, observationSchedule, monthlyPath, simulateDaily, simulate, percentagePriceCents,
+    sharesThroughDay, applySofr, isSI, SOFR};
   root.AccumulatorModel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);
