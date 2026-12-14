@@ -187,7 +187,7 @@
     return value > upper1 ? 'Between +1 and +2 SD' : 'Between −1 and −2 SD';
   }
 
-  function drawPlot(canvas, series, dates, { from, to, cursor, axis }, { cone, bands, researchTarget, isPrice, formatAxis, axisGutter = 0, scenario } = {}) {
+  function drawPlot(canvas, series, dates, { from, to, cursor, axis }, { cone, bands, researchTarget, isPrice, formatAxis, axisGutter = 0, scenario, calendarGrid = false } = {}) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return null;
     const narrow = width < 500 && axis !== 'days';
@@ -255,12 +255,15 @@
       ctx.fillText(text, left - 7, y(value));
       previousLabel = text;
     });
-    const start = new Date(first), spacing = axis === 'quarter' ? 3 : 12;
+    const start = new Date(first), spacing = calendarGrid || axis === 'quarter' ? 3 : 12;
     let month = Math.floor(start.getUTCMonth() / spacing) * spacing;
     const datesOnAxis = [];
     for (let instant = Date.UTC(start.getUTCFullYear(), month, 1); instant <= last;
       instant = Date.UTC(start.getUTCFullYear(), month += spacing, 1)) {
-      if (instant >= first) datesOnAxis.push(instant);
+      if (instant < first) continue;
+      const yearStart = month % 12 === 0;
+      if (calendarGrid) tick(x(instant), top, x(instant), bottom, yearStart ? '#a4b8bc' : '#e4ecee');
+      if (axis === 'quarter' || yearStart) datesOnAxis.push(instant);
     }
     if (axis === 'days') {
       datesOnAxis.length = 0;
@@ -411,7 +414,7 @@
       ctx.fillText(label, right + 9, spaced);
       labelY = spaced;
     });
-    return { forIndex: index => x(time(dates[index][2])), forValue: y, top, bottom, coneStart: cone || scenario ? historicalRight : Infinity };
+    return { forIndex: index => x(time(dates[index][2])), forValue: y, left, right: historicalRight, top, bottom, coneStart: cone || scenario ? historicalRight : Infinity };
   }
 
   function mountHistory(data, { saved, previousChart, changeRange, save, adjustments }) {

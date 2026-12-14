@@ -20,6 +20,7 @@
   const tenor = value => value < 1 ? `${Math.round(value * 12)}M` : `${value}Y`;
   const quoteColors = { bid: '#147875', yield: '#536aa0' };
   const modelColor = '#754298', peerColor = '#ac741d', peerModelColor = '#a44c31';
+  const extremeColors = { high: '#136a4b', low: '#a03740', equal: '#31516a' };
   const noOverlay = () => new Option('No overlay', '');
   const matchBatchSize = 100;
   const shownMatches = new Set();
@@ -327,6 +328,9 @@
       if (card.instrument.issueDate && date < card.instrument.issueDate) detail.push('Before issuance');
     }
     if (own) detail.push(...sources[own.source]);
+    const extremes = date && card.extremes?.get(date.slice(0, 4));
+    if (extremes?.high.quote === date) detail.push(extremes.high === extremes.low ? 'Year high and low' : 'Year high');
+    else if (extremes?.low.quote === date) detail.push('Year low');
     if (date && !own && !estimate) detail.push('No observation');
     card.element.querySelector('.bb-point').textContent = detail.join(' · ');
     const legend = card.element.querySelector('.bb-legend');
@@ -375,9 +379,99 @@
     const handoff = first && Date.parse(first.quote) - Date.parse(last.quote) <= 7 * 86400000;
     return [
       ...(handoff ? [{ color: '#84909e', dash: [2, 3], connector: true, maxGapDays: 7, points: [last, first] }] : []),
-      { color: estimateColor, dash: [5, 3], maxGapDays: 45, points },
+      { color: estimateColor, dash: [5, 3], maxGapDays: 45, modeled: true, points },
       ...observed
     ];
+  }
+
+  function priceExtremes(series) {
+    const years = new Map();
+    for (const line of series) {
+      if (line.connector) continue;
+      for (const point of line.points) {
+        const year = point.quote.slice(0, 4);
+        const extremes = years.get(year);
+        const high = !extremes || point.value > extremes.high.value ||
+          (point.value === extremes.high.value && point.quote < extremes.high.quote);
+        const low = !extremes || point.value < extremes.low.value ||
+          (point.value === extremes.low.value && point.quote < extremes.low.quote);
+        if (!high && !low) continue;
+        const sample = { ...point, modeled: line.modeled };
+        years.set(year, { high: high ? sample : extremes.high, low: low ? sample : extremes.low });
+      }
+    }
+    return years;
+  }
+
+  function drawPriceExtremes(ctx, plot, years) {
+    const markers = [...years.values()].flatMap(({ high, low }) =>
+      high === low ? [[high, 'equal']] : [[high, 'high'], [low, 'low']]
+    ).map(([point, kind]) => ({
+      kind, x: plot.forIndex(point.index), y: plot.forValue(point.value), label: displayNumber(point.value)
+    }));
+    const occupied = markers.map(({ x, y }) => ({ left: x - 6, right: x + 6, top: y - 6, bottom: y + 6 }));
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#fff';
+    for (const { kind, x, y } of markers) {
+      const direction = kind === 'low' ? 1 : -1;
+      ctx.fillStyle = extremeColors[kind];
+      ctx.beginPath();
+      ctx.moveTo(x, y + 5 * direction);
+      ctx.lineTo(x + 5, kind === 'equal' ? y : y - 4 * direction);
+      if (kind === 'equal') ctx.lineTo(x, y + 5);
+      ctx.lineTo(x - 5, kind === 'equal' ? y : y - 4 * direction);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.font = '600 11px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    for (const { kind, x, y, label } of markers) {
+      const half = ctx.measureText(label).width / 2 + 3;
+      if (2 * half > plot.right - plot.left) continue;
+      const center = Math.max(plot.left + half, Math.min(plot.right - half, x));
+      const offset = kind === 'low' ? 14 : -14;
+      for (const labelY of [y + offset, y - offset]) {
+        const box = { left: center - half, right: center + half, top: labelY - 7, bottom: labelY + 7 };
+        if (box.top < plot.top || box.bottom > plot.bottom ||
+            occupied.some(other => box.left < other.right && box.right > other.left &&
+              box.top < other.bottom && box.bottom > other.top)) continue;
+        ctx.strokeText(label, center, labelY);
+        ctx.fillStyle = extremeColors[kind];
+        ctx.fillText(label, center, labelY);
+        occupied.push(box);
+        break;
+      }
+    }
+    ctx.restore();
+  }
+
+  function fillPriceExtremes(card) {
+    const details = card.element.querySelector('.bb-extremes');
+    details.hidden = !card.extremes.size;
+    details.querySelector('tbody').replaceChildren(...[...card.extremes.keys()].sort().map(year => {
+      const { high, low } = card.extremes.get(year);
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = year;
+      row.append(heading);
+      for (const [kind, sample] of [['high', high], ['low', low]]) {
+        const cell = row.insertCell();
+        const price = document.createElement('strong');
+        price.className = `bb-${kind}-key`;
+        price.textContent = displayNumber(sample.value);
+        const description = document.createElement('small');
+        description.textContent = `${dateLabel(sample.quote)} · ${sample.modeled ? 'FRED estimate' : 'Saved bid'}`;
+        cell.append(price, description);
+      }
+      return row;
+    }));
   }
 
   function drawCard(card) {
@@ -401,11 +495,12 @@
         const axis = axisSpan < 55 * 86400000 ? 'days' : axisSpan < 4 * 365 * 86400000 ? 'quarter' : 'year';
         // Plot the series once. The shared date marker updates independently.
         const plot = StocksBeta2Charts.drawPlot(canvas, data, dateRows,
-          { from: plotFrom, to: plotTo, cursor: -1, axis }, { axisGutter: 58 });
+          { from: plotFrom, to: plotTo, cursor: -1, axis }, { axisGutter: 58, calendarGrid: true });
         if (!plot) {
           card.positions[field] = null;
           continue;
         }
+        if (field === 'bid') drawPriceExtremes(canvas.getContext('2d'), plot, card.extremes);
         const markers = new Map();
         for (const line of data) {
           if (line.connector) continue;
@@ -437,7 +532,7 @@
 
   function fillReturns(card) {
     const returns = to < from ? [] : annualPriceChanges(card.instrument, dates[from], dates[to]);
-    const table = card.element.querySelector('.bb-table');
+    const table = card.element.querySelector('[data-return-provider="bond-beta"]');
     table.dataset.returnSymbol = card.key;
     table.dataset.returnCutoff = dates[to] || '';
     const body = table.tBodies[0];
@@ -452,7 +547,7 @@
       tr.lastElementChild.dataset.sign = change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
       return tr;
     }));
-    card.element.querySelector('.bb-table-wrap').hidden = !returns.length;
+    table.parentElement.hidden = !returns.length;
     card.element.querySelector('.bb-returns-empty').hidden = !!returns.length;
   }
 
@@ -526,7 +621,8 @@
       card.series = {};
       for (const key of card.element.querySelectorAll('[data-series-key]')) {
         const field = key.dataset.seriesKey;
-        const lines = [...historyLines(card.instrument, field, quoteColors[field], modelColor),
+        const own = historyLines(card.instrument, field, quoteColors[field], modelColor);
+        const lines = [...own,
           ...historyLines(card.peer, field, peerColor, peerModelColor)];
         card.series[field] = lines;
         const modelInRange = lines.some(line => line.color === modelColor);
@@ -535,6 +631,16 @@
         key.querySelector('.bb-model-key').hidden = !modelInRange;
         key.querySelector('.bb-peer-model-key').hidden = !peerInRange;
         key.querySelector('.bb-observed-key').hidden = !lines.some(line => line.color === quoteColors[field]);
+        if (field === 'bid') {
+          card.extremes = priceExtremes(own);
+          const years = [...card.extremes.values()];
+          const distinct = years.some(({ high, low }) => high !== low);
+          key.hidden = !years.length && !modelInRange && !peerInRange;
+          key.querySelector('.bb-high-key').hidden = !distinct;
+          key.querySelector('.bb-low-key').hidden = !distinct;
+          key.querySelector('.bb-equal-key').hidden = !years.some(({ high, low }) => high === low);
+          fillPriceExtremes(card);
+        }
       }
       fillReturns(card);
     }
