@@ -451,6 +451,7 @@ function renderLibrary(){
   (!libraryQuick||libraryQuick.matches(row))&&
   [row.reference,...row.shares,row.source_date,row.settlement_date,...row.shares.map(code=>window.MarketPrices?.resolve(code)?.name)].join(' ').toLowerCase().includes(q)
  );
+ $('si-library').classList.toggle('indicative-view',pricing);
  $('library-history-note').hidden=pricing;
  $('library-pricing-note').hidden=!pricing&&!(saved&&available.some(row=>pricingById.has(row.reference)));
  $('watch-count').textContent=watch.length;
@@ -465,7 +466,7 @@ function renderLibrary(){
   return `<tr data-currency="${E(r.currency)}" data-tc-company-codes="${E(r.shares.join(' '))}"><td><button class="star" data-star="${E(r.reference)}" aria-pressed="${watch.includes(r.reference)}" aria-label="${watch.includes(r.reference)?'Remove':'Save'} ${E(r.reference)} ${watch.includes(r.reference)?'from':'to'} SI watchlist">${watch.includes(r.reference)?'★':'☆'}</button></td>${referenceTable.cells(r,step,libraryShares(r))}<td><button data-add="${E(r.reference)}">＋ Add page</button></td></tr>`;
  }).join('')||'<tr><td colspan="11">'+(list==='saved'?'Save a reference with ☆ to build your SI watchlist.':'No matching references.')+'</td></tr>';
  openRequestedReference();
- if(libraryQuick)libraryQuick.sync(filtered.length);
+ if(libraryQuick)libraryQuick.sync(filtered.length,available.length);
  else {const select=$('library-currency'),currencies=[...new Set(refs.map(r=>r.currency))].sort();if(select&&select.options.length!==currencies.length+1){select.innerHTML='<option value="">All currencies</option>'+currencies.map(c=>`<option>${E(c)}</option>`).join('');select.value=ccy;}}}
 let requestedReference=urlParams.get('reference');
 if(C.isIndicativeReference(requestedReference))list='pricing';
