@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "7cdc4bc1e4da4e05f0e0e2091cecd091bc216560",
-  "built_at": "2026-12-13T12:51:17.884123+00:00",
+  "source_commit": "6e3ebc87140243e4a16a257b637cb518f51f74cf",
+  "built_at": "2026-12-14T00:04:54.462718+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -8644,16 +8644,11 @@
         }
       ],
       "news_ids": [
+        "28425a66e9fbef2068ce",
+        "d79e98374058624a5c98",
         "f82705360ad332cc0632",
-        "0a9e819536ebc8c0a094",
-        "c0e713d146d62e68de32",
-        "27bdea6858edebae087d",
         "056841c431bc61841642",
-        "bb1f144b1806526fcb5b",
-        "df75696624a8c7876ae4",
-        "62c6d933ea424c36d573",
-        "ded3a2e84ef301d46b0d",
-        "62ebd9019b1ae8aa6bde"
+        "62c6d933ea424c36d573"
       ],
       "research_href": "search.html?q=NVDA"
     },
@@ -30920,7 +30915,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-12T22:26:47+08:00",
+      "last_attempt": "2026-12-13T20:53:31+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31057,7 +31052,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-12T22:26:47+08:00",
+      "last_attempt": "2026-12-13T20:53:31+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31194,7 +31189,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-12T22:26:47+08:00",
+      "last_attempt": "2026-12-13T20:53:31+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31331,7 +31326,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-12T22:26:47+08:00",
+      "last_attempt": "2026-12-13T20:53:31+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31758,46 +31753,34 @@
   ],
   "news": [
     {
+      "id": "28425a66e9fbef2068ce",
+      "title": "Nvidia trades chip sales for rentals, taking on risks of aging hardware",
+      "href": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPcjlSZmNGa2F2eG5iY2NNUVBiNkh4R0pCV3hFbDloVlRfeTU5VktnazBnZi1WRnVhLWNGV2k4UDRGaWgzcG45RlZJTjdoQlZqOFJLN0hZVS1GeVNIWU5peEY2bGJwaXgweGpua2cwOE1OdjNMeHNvQ2hOeWh0NTJMbDlibl9TbExIM1pYRGFGX3I4bUJWWGViekJHelZabDB2VGFyN0xleDB3b2h5?oc=5",
+      "published_at": "2026-12-11T20:05:00+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "d79e98374058624a5c98",
+      "title": "US lawmakers blast Nvidia despite new move to fight chip smuggling",
+      "href": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPdkYyQkthYzV0bDdsZFROMzdEQU0xbTlCZWRCWnhwc2NDSDVMaVozMXppZm1YYXlNNEtkWFpTMkpVTi1XRlRSdTA0ZVVHcGFnY0I0ZlBSU18wRXRoV3A4VkxKNjlnNHJrOV85dTlQRGF0R0EyRE1teDNSNVdnTy1XUy1TNkh2ZDNEZjExWXZ2QVJ3MDBaTVgzWVhUOU9lV2JkT3RXalpEck9UUE0?oc=5",
+      "published_at": "2026-12-11T06:32:35+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
       "id": "f82705360ad332cc0632",
       "title": "Nvidia-backed Nscale halts work on Anthropic data center over funding crunch",
       "href": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOMFdwQ1hZNjZFSll1OGNwYk90MmV5YnRPX25YMkJjTG5EWXdQSjdqekJocWQwS2ZYbXJVUHN5bXdla1dlbkdBOVdmd0tfSWU2a2tHeEJvMHdPQUM0bHVmajJEQXB6NjlaVUpJb1BoaGh1RF9TU3Y5MkxJazhpcTlNVThxSXV1eUc5LUVnSWQyZ1NkWXJfZmFOWWR5WlhqWVg4R2pxU01KNWctZ2JaYnAxMmppTmZTVFhDN2ZNNw?oc=5",
       "published_at": "2026-12-11T04:16:23+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "0a9e819536ebc8c0a094",
-      "title": "US lawmakers say concerns remain after classified Nvidia CEO hearing",
-      "href": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5uSm5OUXNpakxWaklhUkxZNUJ3U3VPZ2pZOGFBQmxFZWFtVjZOdVZiU1VQaDNaem4zWTJHSW84ak5pekVmc0Ixa3RBcnp5MjgxenRabGpTc0h6dWFHbndqY05BZ1FFSms?oc=5",
-      "published_at": "2026-12-10T22:22:39+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "c0e713d146d62e68de32",
-      "title": "Nvidia filing calms investor fears over restatement, but worries linger",
-      "href": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPdlc2NTdfVDlLcUQ2SERrLXVVbnh4WlV2Z0hERHhyazJnbFRqNUxKVTlSaTR3R19WNC11c2t0bXhFQzZveFZ2dndUZlRGeGs2LXRpeF9aZng4aUhnbUxiajhhQnFmODBOQ01wajRiWTNJb2V1ejhpT1RLMXl6cVludkhBZlladXQzR1VrNzNxZC1hRVhCbll1d2ljdFFLSjF3ZE9LemoyRHR5OHgzRHF1eg?oc=5",
-      "published_at": "2026-12-10T16:24:34+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "27bdea6858edebae087d",
-      "title": "Taiwan says it is in contact with Nvidia over review of deliveries",
-      "href": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOUks4aVlmSkdGRjI2a2Y3ejl2cFVrLVRDVnh6OGhRYW5JVnlqWFg5eXhieDNlRHJfVGRXWkFONjFPWnBTYXF5T3h3Q0FpRVdtRGpYbDZNR3lRV1lMOTVncVNtbjRuZEhrRkZqRUh2RVM1MlU1aF8wUzluOHlyemRTSF95VjlOYVYyU3NsWmxiWXpoSWFhV1VacnQ1NENXZm8yRWxqWnNmX1BvV3hzQTdxUzhmaFNwZw?oc=5",
-      "published_at": "2026-12-10T11:07:39+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31818,30 +31801,6 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "bb1f144b1806526fcb5b",
-      "title": "Takeaways from Nvidia's delayed quarterly filing and CEO pay cut",
-      "href": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZ3pDeXFxM09md2dYWTlIeXdoS2VZVFF2cWFHOXo3STRMTC1wb3kzVk5OUmVEd3pEVV9IY2ItclcyYjh6VGFnRjJtbXljZDVlTUtvdmpFaGJrY2pLNGNZTDNJRkRuZWJFbDJMWFZxNmo5N0doM0I2aTJSNFMyeTVaa0F3WmFQRUxDd1hMR2JuMzBlRkVpTmpaVW1oN0s0MUhUa1RYbHBHdkJLU0U?oc=5",
-      "published_at": "2026-12-10T04:20:36+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "df75696624a8c7876ae4",
-      "title": "Huang to lead Nvidia for nominal $1 salary, loses $189 million in unvested equity",
-      "href": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNRU1tVEpPUXRJdUV1NU1kc1d5WWN6dlozYUdXcnNxblJ5X2ozLTJ3R0xmbXJoWHdnWWJVNGVVR1gyNUtqQ01wWmhTd043Q2kwU3VFb3loa3dSYVUyVVphaW40WnpWRDQ3QmVjc3JOWGlxakNBTXY4TGZiSnNYUHZZanJITGItTWJyZWc?oc=5",
-      "published_at": "2026-12-09T23:22:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
       "id": "62c6d933ea424c36d573",
       "title": "Nvidia shares rise after it files its delayed quarterly report, slashes CEO Huang's pay",
       "href": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPN3gzVjhzakNFVUhXYnEweWdoQWhXc2RESXU5SUFSLWtaOHBfYV9Lazh4Ymw1MXdxaFMyZTIybHhjdnNFYWdnOXhoUEdnREFmN2o2ZDR0ckhsMXhCbG55NnVjRVU1UWV5REtwUzExeTkwSTQ5MVdPNWVHS3hUM200cTZ1Z19yUHFYdGNhelh2VGhCdlZ3RTdReDdmNnE1Mk1XbUZQaWRxMUVuTDJ3MXRXd1RsMDItMl9DS2RheS1SaG5jQW5zN0E?oc=5",
@@ -31852,33 +31811,9 @@
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "ded3a2e84ef301d46b0d",
-      "title": "Nvidia slashes Huang's salary to $1 as chipmaker details mounting legal woes",
-      "href": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPUDZCY2lJcjQ2ckh0RWRMaS1LZU1xSG5lX2JwQjk4VE1XWjk3WFNkNFREc2VTWHlrOXNNOW4zS3lMdG1IQmtTcEQtUTllX09CZHZLaHZJdHV4YlpaaHpSWHN6ZnBWd1VhZFloS25EVy1YVThfS09FbDFiMEJsSjU1bDFlRkhCUGZrSk5lZkRUZk5xeUFsVFhQRWNwcVo3bGJjWGM3emhlU0N0N3ktQlVnS0FXSWo5OFluMi1sc2EycUI?oc=5",
-      "published_at": "2026-12-09T21:46:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "62ebd9019b1ae8aa6bde",
-      "title": "US stocks end flat, yields fall after Fed hikes; Nvidia up after hours",
-      "href": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPa1pEQXRRWEVodDc3WlRrYVQ4YnZrcWoyd2tMYW1CYXdiZklmVEVEVU9QdjRZM01xbnA2VjNmLWhRQkFFeTBxaFBoVXdadlgxS0RwYk5ZSjZoX0FKU0c0dGpFRGF1MkExNXg2d25XWTBwU1RGSi1tX1J4azllVWVsb01sUQ?oc=5",
-      "published_at": "2026-12-09T20:40:32+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-12T22:26:47+08:00",
+  "news_generated_at": "2026-12-13T20:53:31+08:00",
   "news_status": "ok",
   "calls": [
     {
