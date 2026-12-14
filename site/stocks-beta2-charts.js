@@ -255,7 +255,8 @@
       ctx.fillText(text, left - 7, y(value));
       previousLabel = text;
     });
-    const start = new Date(first), spacing = calendarGrid || axis === 'quarter' ? 3 : 12;
+    const start = new Date(first), spacing = axis === 'month' ? 1 : calendarGrid || axis === 'quarter' ? 3 : 12;
+    const yearStartTick = instant => instant === Date.UTC(new Date(instant).getUTCFullYear(), 0, 1);
     let month = Math.floor(start.getUTCMonth() / spacing) * spacing;
     const datesOnAxis = [];
     for (let instant = Date.UTC(start.getUTCFullYear(), month, 1); instant <= last;
@@ -263,7 +264,7 @@
       if (instant < first) continue;
       const yearStart = month % 12 === 0;
       if (calendarGrid) tick(x(instant), top, x(instant), bottom, yearStart ? '#a4b8bc' : '#e4ecee');
-      if (axis === 'quarter' || yearStart) datesOnAxis.push(instant);
+      if (axis === 'month' || axis === 'quarter' || yearStart) datesOnAxis.push(instant);
     }
     if (axis === 'days') {
       datesOnAxis.length = 0;
@@ -275,7 +276,7 @@
     ctx.textAlign = 'center';
     const formatTick = instant => {
       if (axis === 'days') return dateFormat.format(instant).replace(/ \d{4}$/, '');
-      return axis === 'year' && last - first > 365 * 86400000
+      return (calendarGrid && yearStartTick(instant)) || (axis === 'year' && last - first > 365 * 86400000)
         ? String(new Date(instant).getUTCFullYear()) : tickFormat.format(instant);
     };
     const ticks = narrow && last > first
@@ -286,6 +287,9 @@
       const at = x(instant);
       if (!narrow) tick(at, bottom, at, bottom + 5, '#a6b8b5');
       const text = formatTick(instant);
+      const major = calendarGrid && axis !== 'days' && yearStartTick(instant);
+      ctx.font = (major ? 'bold ' : '') + '12px "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = major ? '#31516a' : '#4e6569';
       const half = ctx.measureText(text).width / 2;
       const center = Math.max(left + half, Math.min(historicalRight - half, at));
       if (narrow && i > 0 && instant !== last && center + half + 7 > lastLabelLeft) return;
@@ -294,6 +298,7 @@
       ctx.fillText(text, center, height - 10);
       endLabel = center + half;
     });
+    ctx.font = '12px "Segoe UI", Arial, sans-serif';
     if (cursor >= from && cursor <= to && (!cone || cursor <= cone.anchor.index)) {
       tick(x(time(dates[cursor][2])), top, x(time(dates[cursor][2])), bottom, '#9aafad');
     }

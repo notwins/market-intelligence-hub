@@ -2,7 +2,7 @@
   'use strict';
 
   const { sources, historyStorage, publicHistory, readHistory, mergeHistory, treasuryCatalogue, mergeCatalogue, mergeWSJSamples,
-    annualPriceChanges, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow } = BondsBetaData;
+    annualPriceChanges, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow, yearlyExtrema } = BondsBetaData;
   const feedURL = 'data/Bond%20Prices%20-%20Type%20JSON%20-%2016-Nov-03.10.json';
   const temasek = 'US87973RAW07';
   const previewIsin = new URLSearchParams(location.search).get('chart');
@@ -328,9 +328,12 @@
       if (card.instrument.issueDate && date < card.instrument.issueDate) detail.push('Before issuance');
     }
     if (own) detail.push(...sources[own.source]);
-    const extremes = date && card.extremes?.get(date.slice(0, 4));
-    if (extremes?.high.quote === date) detail.push(extremes.high === extremes.low ? 'Year high and low' : 'Year high');
-    else if (extremes?.low.quote === date) detail.push('Year low');
+    if (date && card.extrema) {
+      for (const {basis, high, low} of [...card.extrema.bid, ...card.extrema.yield]) {
+        if (high.quote === date) detail.push(basis + (high === low ? ' · Year high and low' : ' · Year high'));
+        else if (low.quote === date) detail.push(basis + ' · Year low');
+      }
+    }
     if (date && !own && !estimate) detail.push('No observation');
     card.element.querySelector('.bb-point').textContent = detail.join(' · ');
     const legend = card.element.querySelector('.bb-legend');
@@ -356,11 +359,11 @@
     for (const [date, quote] of bond.rows) {
       const index = dateIndices.get(date);
       if (index < from || index > to || !Number.isFinite(quote[field])) continue;
-      const key = field === 'yield' ? sources[quote.source][1] : 'bid';
+      const key = field === 'yield' ? sources[quote.source][1] : 'Saved bid';
       if (!lines.has(key)) lines.set(key, []);
       lines.get(key).push({ index, quote: date, value: quote[field] });
     }
-    return [...lines.values()].map(points => ({ color, maxGapDays: 45, points: points.sort((a, b) => a.index - b.index) }));
+    return [...lines].map(([basis, points]) => ({ basis, color, maxGapDays: 45, points: points.sort((a, b) => a.index - b.index) }));
   }
 
   function historyLines(bond, field, observedColor, estimateColor) {
@@ -379,35 +382,16 @@
     const handoff = first && Date.parse(first.quote) - Date.parse(last.quote) <= 7 * 86400000;
     return [
       ...(handoff ? [{ color: '#84909e', dash: [2, 3], connector: true, maxGapDays: 7, points: [last, first] }] : []),
-      { color: estimateColor, dash: [5, 3], maxGapDays: 45, modeled: true, points },
+      { basis: isPrice ? 'Theoretical FRED price' : 'Modeled FRED yield', color: estimateColor, dash: [5, 3], maxGapDays: 45, points },
       ...observed
     ];
   }
 
-  function priceExtremes(series) {
-    const years = new Map();
-    for (const line of series) {
-      if (line.connector) continue;
-      for (const point of line.points) {
-        const year = point.quote.slice(0, 4);
-        const extremes = years.get(year);
-        const high = !extremes || point.value > extremes.high.value ||
-          (point.value === extremes.high.value && point.quote < extremes.high.quote);
-        const low = !extremes || point.value < extremes.low.value ||
-          (point.value === extremes.low.value && point.quote < extremes.low.quote);
-        if (!high && !low) continue;
-        const sample = { ...point, modeled: line.modeled };
-        years.set(year, { high: high ? sample : extremes.high, low: low ? sample : extremes.low });
-      }
-    }
-    return years;
-  }
-
-  function drawPriceExtremes(ctx, plot, years) {
-    const markers = [...years.values()].flatMap(({ high, low }) =>
+  function drawYearlyExtrema(ctx, plot, rows, format) {
+    const markers = rows.flatMap(({ high, low }) =>
       high === low ? [[high, 'equal']] : [[high, 'high'], [low, 'low']]
     ).map(([point, kind]) => ({
-      kind, x: plot.forIndex(point.index), y: plot.forValue(point.value), label: displayNumber(point.value)
+      kind, x: plot.forIndex(point.index), y: plot.forValue(point.value), label: format(point.value)
     }));
     const occupied = markers.map(({ x, y }) => ({ left: x - 6, right: x + 6, top: y - 6, bottom: y + 6 }));
     ctx.save();
@@ -451,24 +435,23 @@
     ctx.restore();
   }
 
-  function fillPriceExtremes(card) {
-    const details = card.element.querySelector('.bb-extremes');
-    details.hidden = !card.extremes.size;
-    details.querySelector('tbody').replaceChildren(...[...card.extremes.keys()].sort().map(year => {
-      const { high, low } = card.extremes.get(year);
+  function fillYearlyExtrema(details, rows) {
+    const format = details.dataset.yearlyExtrema === 'yield' ? displayYield : displayNumber;
+    details.querySelector('tbody').replaceChildren(...rows.map(({year, basis, high, low}) => {
       const row = document.createElement('tr');
       const heading = document.createElement('th');
       heading.scope = 'row';
       heading.textContent = year;
       row.append(heading);
-      for (const [kind, sample] of [['high', high], ['low', low]]) {
+      row.insertCell().textContent = basis;
+      for (const [kind, point] of [['high', high], ['low', low]]) {
         const cell = row.insertCell();
-        const price = document.createElement('strong');
-        price.className = `bb-${kind}-key`;
-        price.textContent = displayNumber(sample.value);
-        const description = document.createElement('small');
-        description.textContent = `${dateLabel(sample.quote)} · ${sample.modeled ? 'FRED estimate' : 'Saved bid'}`;
-        cell.append(price, description);
+        const value = document.createElement('strong');
+        value.className = kind === 'high' ? 'bb-high-key' : 'bb-low-key';
+        value.textContent = format(point.value);
+        const date = document.createElement('small');
+        date.textContent = dateLabel(point.quote);
+        cell.append(value, date);
       }
       return row;
     }));
@@ -492,7 +475,8 @@
         const plotFrom = Math.min(...data.map(line => line.points[0].index));
         const plotTo = Math.max(...data.map(line => line.points.at(-1).index));
         const axisSpan = Date.parse(dates[plotTo]) - Date.parse(dates[plotFrom]);
-        const axis = axisSpan < 55 * 86400000 ? 'days' : axisSpan < 4 * 365 * 86400000 ? 'quarter' : 'year';
+        const axis = axisSpan < 55 * 86400000 ? 'days' : axisSpan < 550 * 86400000 ? 'month' :
+          axisSpan < 4 * 365 * 86400000 ? 'quarter' : 'year';
         // Plot the series once. The shared date marker updates independently.
         const plot = StocksBeta2Charts.drawPlot(canvas, data, dateRows,
           { from: plotFrom, to: plotTo, cursor: -1, axis }, { axisGutter: 58, calendarGrid: true });
@@ -500,7 +484,7 @@
           card.positions[field] = null;
           continue;
         }
-        if (field === 'bid') drawPriceExtremes(canvas.getContext('2d'), plot, card.extremes);
+        drawYearlyExtrema(canvas.getContext('2d'), plot, card.extrema[field], field === 'yield' ? displayYield : displayNumber);
         const markers = new Map();
         for (const line of data) {
           if (line.connector) continue;
@@ -599,6 +583,11 @@
       updateMatchOptions(); refreshDates(); renderCards(); get('add').focus();
     });
     const card = { key, instrument, element, near: false, positions: {} };
+    for (const details of element.querySelectorAll('[data-yearly-extrema]')) {
+      details.addEventListener('toggle', () => {
+        if (details.open && card.extrema) fillYearlyExtrema(details, card.extrema[details.dataset.yearlyExtrema]);
+      });
+    }
     for (const canvas of element.querySelectorAll('canvas')) {
       for (const event of ['pointermove', 'click']) canvas.addEventListener(event, e => chartPointer(e, card));
       canvas.addEventListener('keydown', event => {
@@ -619,6 +608,7 @@
     for (const card of cards) {
       card.peer = peer?.currency === card.instrument.currency && peer.isin !== card.instrument.isin ? peer : null;
       card.series = {};
+      card.extrema = {};
       for (const key of card.element.querySelectorAll('[data-series-key]')) {
         const field = key.dataset.seriesKey;
         const own = historyLines(card.instrument, field, quoteColors[field], modelColor);
@@ -627,20 +617,19 @@
         card.series[field] = lines;
         const modelInRange = lines.some(line => line.color === modelColor);
         const peerInRange = lines.some(line => line.color === peerModelColor);
-        key.hidden = !modelInRange && !peerInRange;
+        const years = yearlyExtrema(own);
+        card.extrema[field] = years;
+        key.hidden = !years.length && !modelInRange && !peerInRange;
         key.querySelector('.bb-model-key').hidden = !modelInRange;
         key.querySelector('.bb-peer-model-key').hidden = !peerInRange;
         key.querySelector('.bb-observed-key').hidden = !lines.some(line => line.color === quoteColors[field]);
-        if (field === 'bid') {
-          card.extremes = priceExtremes(own);
-          const years = [...card.extremes.values()];
-          const distinct = years.some(({ high, low }) => high !== low);
-          key.hidden = !years.length && !modelInRange && !peerInRange;
-          key.querySelector('.bb-high-key').hidden = !distinct;
-          key.querySelector('.bb-low-key').hidden = !distinct;
-          key.querySelector('.bb-equal-key').hidden = !years.some(({ high, low }) => high === low);
-          fillPriceExtremes(card);
-        }
+        const distinct = years.some(({high, low}) => high !== low);
+        key.querySelector('.bb-high-key').hidden = !distinct;
+        key.querySelector('.bb-low-key').hidden = !distinct;
+        key.querySelector('.bb-equal-key').hidden = !years.some(({high, low}) => high === low);
+        const details = key.closest('figure').querySelector('[data-yearly-extrema]');
+        details.hidden = !years.length;
+        if (details.open) fillYearlyExtrema(details, years);
       }
       fillReturns(card);
     }
@@ -996,7 +985,6 @@
     selectGroup(button.dataset.group); renderCards();
   }));
   if (preview) {
-    get('range').value = '12';
     if (parent !== window) document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
         parent.postMessage('close-treasury-chart', location.origin);

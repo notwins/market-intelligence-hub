@@ -229,7 +229,7 @@ assert.equal(namedHistory.get('XS0000000004|USD').listedMaturity, undefined);
 assert.equal(beta.mergeCatalogue(namedHistory, treasuryDirectory).get('US912810UY28|USD').maturity, '2056-11-15');
 console.log('PASS auction identifiers, historical and current catalogue issues, and exact matching of imported quotes');
 
-const { chartDateWindow, zoomDateWindow } = require('../site/bonds-beta-data.js');
+const { chartDateWindow, zoomDateWindow, yearlyExtrema } = require('../site/bonds-beta-data.js');
 const displayedDates = ['2025-12-31','2026-01-02','2026-01-09','2026-02-01','2026-02-05','2026-12-31'];
 const ytd = chartDateWindow(displayedDates, '2026-01-01', '2026-12-14');
 assert.deepEqual(ytd, {from:1,to:4});
@@ -239,3 +239,17 @@ const zoomed = zoomDateWindow(ytd, ytd, ytd.to, true);
 assert.deepEqual(zoomed, {from:3,to:4});
 assert.equal(zoomDateWindow(ytd, zoomed, zoomed.to, false), ytd);
 console.log('PASS calendar-bounded bond dates, empty and single-day windows, and reversible chart zoom');
+
+{
+  const sample = (quote, value) => ({quote, value});
+  const december = sample('2025-12-31', 104.31875), high = sample('2026-05-01', 100.15218);
+  const low = sample('2026-12-11', 96.0578125), modeled = sample('2026-01-02', 112.61912);
+  const annual = yearlyExtrema([{basis:'Saved bid',points:[december,sample('2026-05-08',high.value),high,low]},
+    {basis:'Theoretical FRED price',points:[modeled]}, {connector:true,points:[sample('2026-12-11',200)]}]);
+  assert.deepEqual(annual, [{year:'2026',basis:'Saved bid',high,low}, {year:'2026',basis:'Theoretical FRED price',high:modeled,low:modeled},
+    {year:'2025',basis:'Saved bid',high:december,low:december}]);
+  const asked = sample('2026-12-10', 4.48), estimate = sample('2026-11-10', 4.72);
+  assert.deepEqual(yearlyExtrema([{basis:'Asked yield',points:[asked]}, {basis:'Modeled FRED yield',points:[estimate]}]),
+    [{year:'2026',basis:'Asked yield',high:asked,low:asked}, {year:'2026',basis:'Modeled FRED yield',high:estimate,low:estimate}]);
+  console.log('PASS exact calendar-year highs and lows for each price and yield series');
+}

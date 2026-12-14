@@ -302,8 +302,24 @@
     return { from, to: from + size - 1 };
   }
 
+  function yearlyExtrema(lines) {
+    const years = new Map();
+    for (const {basis, points} of lines) {
+      if (!basis) continue;
+      for (const point of points) {
+        const year = point.quote.slice(0, 4);
+        const key = year + '|' + basis;
+        if (!years.has(key)) years.set(key, {year, basis, high:point, low:point});
+        const entry = years.get(key);
+        if (point.value > entry.high.value || (point.value === entry.high.value && point.quote < entry.high.quote)) entry.high = point;
+        if (point.value < entry.low.value || (point.value === entry.low.value && point.quote < entry.low.quote)) entry.low = point;
+      }
+    }
+    return [...years.values()].sort((a, b) => b.year.localeCompare(a.year) || a.basis.localeCompare(b.basis));
+  }
+
   const api = { sources, historyStorage, publicHistory, splitCsv, readHistory, mergeHistory, treasuryCatalogue, mergeCatalogue, mergeWSJSamples,
-    annualPriceChanges, fredCurves, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow };
+    annualPriceChanges, fredCurves, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow, yearlyExtrema };
   if (typeof module !== 'undefined') module.exports = api;
   root.BondsBetaData = api;
 })(globalThis);

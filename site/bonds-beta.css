@@ -91,6 +91,7 @@
 .bb-table td[data-sign="up"] { color: #136a4b; font-weight: 650; }
 .bb-table td[data-sign="down"] { color: #a03740; font-weight: 650; }
 .bb-extremes .bb-table { min-width: 0; }
+.bb-extremes .bb-table :is(th, td):nth-child(2) { text-align: left; white-space: normal; }
 .bb-extremes .bb-table small { display: block; color: var(--muted); white-space: normal; }
 .bb-returns-empty { color: var(--muted); font-size: .86rem; }
 .bb-method { margin-top: 1rem; }
