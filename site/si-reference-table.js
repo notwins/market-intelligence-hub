@@ -23,9 +23,10 @@
   const fields = ['stocks', 'date', 'currency', 'tenor', 'coupon', 'ko', 'step', 'ki', 'strike'];
 
   function cells(row, step, basket) {
+    const highlight = row.highlighted ? '<span class="si-highlight-label">Highlighted</span>' : '';
     const stepDisplay = step == null ? '—' : `<span class="si-step-display" data-si-step-short="${step} pp">${step.toFixed(2)} pp</span>`;
     const barrier = (term, value) => `<td data-si-term-column="${term}" data-tc-value="${value}"><span class="si-term-value" data-si-barrier-band="${C.barrierBand(term, value)}">${C.fmt(value,2)}%</span></td>`;
-    return `<td class="si-library-basket" data-tc-value="${E(row.shares.join(' / '))}"><span class="si-basket-line">${basket}<small class="si-reference-meta"><a href="${onePagerHref(row.reference)}" aria-label="Open ${E(row.reference)} one-pager">${E(row.reference)}</a>${row.additional_review ? ' · review' : ''}</small></span></td>
+    return `<td class="si-library-basket" data-tc-value="${E(row.shares.join(' / '))}"><span class="si-basket-line">${basket}<small class="si-reference-meta"><a href="${onePagerHref(row.reference)}" aria-label="Open ${E(row.reference)} one-pager">${E(row.reference)}</a>${row.additional_review ? ' · review' : ''}${highlight}</small></span></td>
       <td data-tc-value="${E(row.settlement_date || row.source_date || '')}">${E(row.settlement_date || row.source_date || 'Not shown')}${row.settlement_date ? ' <small>Settlement</small>' : ''}</td>
       <td>${E(row.currency)}</td>
       <td data-tc-value="${row.tenor_source_value}">${row.tenor_source_value} <small class="si-inline-unit">months</small></td>
