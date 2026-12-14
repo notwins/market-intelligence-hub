@@ -12,8 +12,8 @@
 .lab-table .lab-divider th { color: #36513c; background: #e4ecdf; text-transform: uppercase; letter-spacing: .06em; font-size: .7rem; }
 .lab-spaced, .lab-desks { margin-top: 18px; }
 .lab-desks { display: grid; gap: 10px; }
-.lab-desks summary, .lab-method summary { cursor: pointer; color: var(--nv-green); font-weight: 700; }
-.lab-desks summary span { display: inline-block; min-width: 95px; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: #566850; }
+.lab-desks > details > summary, .lab-method summary { cursor: pointer; color: var(--nv-green); font-weight: 700; }
+.lab-desks > details > summary > span { display: inline-block; min-width: 95px; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: #566850; }
 .lab-frame iframe { display: block; margin: 15px 0 8px; width: 100%; height: min(82vh,880px); border: 1px solid #cbd7c5; border-radius: 6px; background: white; }
 .lab-simulator { background: #e6eddc; border-top: 1px solid #cbd7c2; }
 .lab-price-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; padding-block: 20px; }
@@ -38,7 +38,7 @@
  #lab-head th:nth-child(2), #lab-rows tr:not(.lab-divider) td:nth-child(2) { position: static; }
  #lab-head th:nth-child(2) { position: sticky; top: 0; left: auto; }
  .lab-table thead .nv-peer-name { min-width: 94px; }
- .lab-desks summary span { display: block; min-width: 0; }
+ .lab-desks > details > summary > span { display: block; min-width: 0; }
  .lab-scroll { max-height: 58vh; }
 }
 

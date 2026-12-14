@@ -280,7 +280,8 @@
   gap: 5px 8px;
   margin-top: 8px;
 }
-.nv-pair label.nv-pair-extra-group {
+:is(.nv-pair, .nv-peer-more) label.nv-pair-extra-group {
+  display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
@@ -288,12 +289,58 @@
   border: 1px solid var(--nv-line);
   border-radius: 7px;
   background: var(--nv-white);
+  font-size: .85rem;
+  font-weight: 650;
   cursor: pointer;
 }
-.nv-pair label.nv-pair-extra-group[hidden] { display: none; }
+:is(.nv-pair, .nv-peer-more) label.nv-pair-extra-group[hidden] { display: none; }
 .nv-pair-extra-group .nv-pair-group-choice { align-items: flex-start; flex-direction: column; }
 .nv-pair-extra-group input { margin: 0; accent-color: var(--nv-green); }
-.nv-pair label.nv-pair-extra-group:has(input:checked) { border-color: var(--nv-green); background: #edf3e9; }
+:is(.nv-pair, .nv-peer-more) label.nv-pair-extra-group:has(input:checked) { border-color: var(--nv-green); background: #edf3e9; }
+.nv-controls > .nv-native-peer-field { display: none; }
+.nv-controls:has(> .nv-peer-field) { align-items: end; }
+.nv-peer-field {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 17rem);
+  min-width: 0;
+  color: var(--nv-muted);
+  font-size: .8rem;
+  font-weight: 700;
+}
+.nv-peer-field .nv-pair-picker {
+  color: var(--nv-ink);
+  font: 600 .82rem/1.3 var(--nv-sans);
+}
+.nv-peer-field .nv-pair-picker > summary {
+  box-sizing: border-box;
+  min-height: 39px;
+  padding: 7px 9px;
+  border: 1px solid var(--nv-line);
+  border-radius: 6px;
+  background: var(--nv-white);
+}
+.nv-peer-field .nv-pair-group-choice, .nv-peer-more .nv-pair-group-choice { overflow-wrap: anywhere; }
+.nv-peer-field .nv-peer-mark, .nv-peer-more .nv-peer-mark {
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: transparent;
+  font-size: .6rem;
+}
+.nv-peer-logo-count {
+  color: var(--nv-muted);
+  font-size: .72rem;
+  font-weight: 700;
+}
+.nv-peer-more { margin-block: 8px; }
+.nv-peer-more[hidden] { display: none; }
+@media (max-width: 760px) {
+  .nv-controls > .nv-peer-field { flex: 1 1 100%; grid-column: 1 / -1; }
+}
+@media print {
+  .nv-peer-field, .nv-peer-more { display: none; }
+}
 .nv-pair-table-wrap { min-width: 0; overflow-x: auto; }
 .nv-pair-table {
   width: 100%; min-width: calc(7.3rem + var(--nv-pair-columns, 2) * 8rem); table-layout: fixed; border-collapse: collapse;

@@ -96,9 +96,7 @@
     const isComparable = field => descriptors.get(field)?.type === "money" || marginMetrics.some(([key]) => key === field);
     const chart = $("nv-revenue-scale-chart");
     const tableRows = $("nv-revenue-rows");
-    const companyChoices = $("nv-revenue-peer-options");
     const selected = new Set(groups[defaultPeerGroup]);
-    const inputs = [];
     const activePeriods = {};
     const rankingMode = $("fin-rank-mode");
     const logoRanking = window.NvidiaLogoRanking;
@@ -330,7 +328,6 @@
       }
       const hasPlot = series.some(line => line.values.some(Number.isFinite));
       if (!peers.includes(activeCompany)) activeCompany = 0;
-      $("nv-revenue-peer-count").textContent = peers.length + " of " + (companies.length - 1);
       options(chooser, [...snapshots].reverse().map(({ period, end }) => [period, charts.date(end)]), activePeriods[frequency]);
       let initial = dates.indexOf(chooser.value);
       if (initial < 0) initial = dates.length - 1;
@@ -413,34 +410,13 @@
     [$("nv-frequency"), metric, basis, lookback, units].forEach(control => control.addEventListener("change", render));
 
     const preset = $("nv-revenue-peer-preset");
-    options(preset, [["", "Choose a peer set"], ["direct", "AMD, Intel and Qualcomm"],
-      ...Object.keys(groups).map(name => [name, name]), ["all", "All 30 peers"], ["none", "Clear selection"]], defaultPeerGroup);
+    options(preset, [["direct", "AMD, Intel and Qualcomm", directPeers],
+      ...Object.keys(groups).map(name => [name, name]), ["all", "All 30 peers"], ["none", "NVIDIA only"]], defaultPeerGroup);
     preset.onchange = () => {
-      if (!preset.value) return;
-      const tickers = preset.value === "all" ? companies.slice(1).map(company => company.ticker)
-        : preset.value === "direct" ? directPeers : groups[preset.value] || [];
       selected.clear();
-      for (const ticker of tickers) selected.add(ticker);
-      for (const box of inputs) box.checked = selected.has(box.value);
+      for (const ticker of window.NvidiaPeerControls.peers(preset)) selected.add(ticker);
       render();
     };
-    companyChoices.replaceChildren();
-    for (const company of companies.slice(1)) {
-      const label = element("label", "", "nv-statement-peer-option");
-      const box = element("input");
-      box.type = "checkbox";
-      box.value = company.ticker;
-      box.checked = selected.has(company.ticker);
-      box.onchange = () => {
-        if (box.checked) selected.add(box.value);
-        else selected.delete(box.value);
-        preset.value = "";
-        render();
-      };
-      inputs.push(box);
-      label.append(box, element("span", company.name + " · " + company.ticker));
-      companyChoices.append(label);
-    }
     show(false);
     return {
       show,

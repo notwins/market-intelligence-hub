@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="nvda-history.css?v=20261214.peer-geography">
 <link rel="stylesheet" href="nvda-financial-focus.css?v=5">
 <link rel="stylesheet" href="nvda-presenter.css?v=6">
-<link rel="stylesheet" href="nvda-peer-lab.css?v=20261201.ranked">
+<link rel="stylesheet" href="nvda-peer-lab.css?v=20261214.page-pickers">
 <link rel="stylesheet" href="company-logos.css?v=1">
 <link rel="stylesheet" href="nvda-investment-alternatives.css?v=20261201.context">
-<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261214.peer-groups">
+<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261214.page-pickers">
 <link rel="stylesheet" href="nvda-peer-evidence.css?v=2">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261214.peer-financials.2">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
@@ -21,7 +21,8 @@
 <script defer src="nvda-history-charts.js?v=20261214.touch-scrub"></script>
 <script defer src="nvda-valuation.js?v=20261201.ranked"></script>
 <script defer src="nvda-logo-ranking.js?v=20261201.ranked"></script>
-<script defer src="nvda-peer-lab.js?v=20261214.chip-peers"></script>
+<script defer src="nvda-peer-controls.js?v=20261214.page-pickers"></script>
+<script defer src="nvda-peer-lab.js?v=20261214.page-pickers"></script>
 <script defer src="nvda-investment-alternatives.js?v=20261201.compact"></script>
 <script defer src="nvda-peer-evidence.js?v=2"></script>
 <script defer src="nvda-inline-peer-research.js?v=20261201.compact"></script>
@@ -32,14 +33,14 @@
 <script defer src="nvda-pdf-download.js?v=20261202.pdf-events"></script>
 <script defer src="nvda-statement-print.js?v=20261214.peer-financials"></script>
 <script defer src="nvda-peer-financials.js?v=20261214"></script>
-<script defer src="nvda-statement-comparisons.js?v=20261214.peer-financials.2"></script>
-<script defer src="nvda-revenue-peer-history.js?v=20261214.chip-peers"></script>
+<script defer src="nvda-statement-comparisons.js?v=20261214.page-pickers"></script>
+<script defer src="nvda-revenue-peer-history.js?v=20261214.page-pickers"></script>
 <script defer src="nvda-market-events.js?v=20261202.pdf-events"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
 <script defer src="nvda-market-event-prices.js?v=2"></script>
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
-<script defer src="nvda-history.js?v=20261214.peer-financials"></script>
+<script defer src="nvda-history.js?v=20261214.page-pickers"></script>
 <script defer src="nvda-financial-focus.js?v=4"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
@@ -168,7 +169,7 @@
         <label>NVIDIA period end<select id="nv-revenue-period"></select></label>
         <label><span id="nv-revenue-basis-label">Growth basis</span><select id="nv-revenue-growth-basis"><option value="YoY">Year over year</option><option value="QoQ">Quarter over quarter</option></select></label>
         <label>Chart range<select id="nv-revenue-range"><option value="8">Last 8 periods</option><option value="16">Last 16 periods</option><option value="99">All periods</option></select></label>
-        <label>Peer set<select id="nv-revenue-peer-preset"></select></label>
+        <label>Peer set<select id="nv-revenue-peer-preset" data-peer-select="group" data-peer-more="nv-revenue-more"></select></label>
       </div>
     </div>
     <div id="nv-fin-solo">
@@ -191,10 +192,7 @@
       </article>
     </template>
     <div id="nv-fin-compare" hidden>
-      <details class="nv-statement-peer-details">
-        <summary>Choose individual peers <span id="nv-revenue-peer-count"></span></summary>
-        <div class="nv-statement-peer-options" id="nv-revenue-peer-options"></div>
-      </details>
+      <details id="nv-revenue-more" hidden></details>
       <div class="nv-revenue-peer-grid">
         <article class="nv-panel nv-revenue-peer-card lab-fin-rank-card" id="financial-peer-ranking" aria-labelledby="fin-rank-title">
           <div class="nv-panel-head">
@@ -292,12 +290,9 @@
       <label>Filing period<select id="nv-statement-peer-period"></select></label>
       <label id="nv-statement-peer-growth-basis">Growth basis<select id="nv-statement-peer-growth"><option value="YoY">Year over year</option><option value="QoQ">Quarter over quarter</option></select></label>
       <label>Trend range<select id="nv-statement-peer-range"><option value="8">8 periods</option><option value="16" selected>16 periods</option><option value="40">Up to 40 periods</option></select></label>
-      <label>Peer set<select id="nv-statement-peer-preset"></select></label>
+      <label>Peer set<select id="nv-statement-peer-preset" data-peer-select="group" data-peer-more="nv-statement-more"></select></label>
     </div>
-    <details class="nv-statement-peer-details">
-      <summary>Choose individual peers <span id="nv-statement-peer-count"></span></summary>
-      <div class="nv-statement-peer-options" id="nv-statement-peer-options"></div>
-    </details>
+    <details id="nv-statement-more" hidden></details>
     <p class="nv-muted" id="nv-statement-data-note"></p>
   </div>
   <div class="nv-statement-peer-cards" id="nv-statement-peer-cards"></div>
@@ -395,13 +390,14 @@
   <article class="nv-panel nv-reveal">
     <div class="nv-panel-head"><div><h3>Compare actuals and valuation</h3><p class="nv-muted" id="nv-peer-detail"></p></div>
       <div class="nv-controls">
-        <label>Universe<select id="nv-peer-group"></select></label>
+        <label>Universe<select id="nv-peer-group" data-peer-select="group" data-peer-more="nv-universe-more"></select></label>
         <label>Filing period<select id="nv-peer-period"></select></label>
         <label>Market month<select id="nv-peer-month"></select></label>
         <label>Revenue growth<select id="nv-peer-growth"><option value="YoY">YoY</option><option value="QoQ">QoQ</option></select></label>
         <label>Sort by<select id="nv-peer-sort"><option value="revenue">Revenue</option><option value="income">Net income</option><option value="assets">Assets</option><option value="liabilities">Liabilities</option><option value="margin">Gross margin</option><option value="growth">Revenue growth</option><option value="cap">Market cap</option><option value="pe">Trailing P/E</option><option value="pb">P/B</option><option value="yield">Dividend yield</option></select></label>
       </div>
     </div>
+    <details id="nv-universe-more" hidden></details>
     <p class="nv-horizontal-note" id="nv-peer-scroll-note">Scroll sideways for more metrics <span aria-hidden="true">↔</span></p>
     <div class="nv-table-scroll nv-peer-scroll" role="region" aria-label="Peer company comparison" aria-describedby="nv-peer-scroll-note" tabindex="0"><table class="nv-table nv-peer-table">
       <thead><tr><th scope="col">Company</th><th scope="col">Filing end</th><th scope="col">Revenue<br><small>USD bn</small></th><th scope="col">Net income<br><small>USD bn</small></th><th scope="col">Assets<br><small>USD bn</small></th><th scope="col">Liabilities<br><small>USD bn</small></th><th scope="col">Gross margin</th><th scope="col" id="nv-peer-growth-label">Revenue YoY</th><th scope="col">Market cap<br><small>USD bn</small></th><th scope="col">P/E TTM</th><th scope="col">P/B</th><th scope="col">Yield TTM</th></tr></thead><tbody id="nv-peer-rows"></tbody>
@@ -409,7 +405,7 @@
   </article>
   <article class="nv-panel nv-reveal nv-peer-chart-box">
     <div class="nv-panel-head"><div><h3>Indexed price comparison</h3><p class="nv-muted">100 at the first shared month · local-currency prices</p></div>
-      <div class="nv-controls"><label>Compare NVIDIA with<select id="nv-line-peer"></select></label><label>Range<select id="nv-peer-range"><option value="12">1 year</option><option value="36">3 years</option><option value="60" selected>5 years</option><option value="120">10 years</option></select></label></div>
+      <div class="nv-controls"><label>Compare NVIDIA with<select id="nv-line-peer" data-peer-select="company"></select></label><label>Range<select id="nv-peer-range"><option value="12">1 year</option><option value="36">3 years</option><option value="60" selected>5 years</option><option value="120">10 years</option></select></label></div>
     </div>
     <div class="nv-chart nv-chart-small" id="nv-peer-chart"></div>
   </article>
@@ -842,15 +838,16 @@
     <div class="nv-panel-head"><div><h3>Financials &amp; market data side by side</h3><p class="nv-muted" id="lab-coverage"></p></div></div>
     <div class="nv-controls lab-controls">
       <label>Rows<select id="lab-section"></select></label><label>Filing period<select id="lab-period"></select></label>
-      <label>Market month<select id="lab-month"></select></label><label>Companies<select id="lab-group"></select></label>
+      <label>Market month<select id="lab-month"></select></label><label>Companies<select id="lab-group" data-peer-select="group" data-peer-more="nv-lab-more"></select></label>
       <label>Find a line item<input type="search" id="lab-search" placeholder="e.g. cash flow"></label>
     </div>
+    <details id="nv-lab-more" hidden></details>
     <p class="nv-horizontal-note" id="nv-matrix-scroll-note">Scroll sideways to compare more companies <span aria-hidden="true">↔</span></p>
     <div class="nv-table-scroll lab-scroll" tabindex="0" role="region" aria-label="Historical financial and monthly comparison" aria-describedby="nv-matrix-scroll-note"><table class="nv-table lab-table"><thead id="lab-head"></thead><tbody id="lab-rows"></tbody></table></div>
   </article>
   <article class="nv-panel nv-reveal lab-spaced">
     <div class="nv-panel-head"><div><h3>Compare the trend</h3><p class="nv-muted">Nearest calendar quarter-end · actual fiscal ends in the chart readout</p></div>
-    <div class="nv-controls"><label>Compare with<select id="lab-trend-peer"></select></label></div></div>
+    <div class="nv-controls"><label>Compare with<select id="lab-trend-peer" data-peer-select="company"></select></label></div></div>
     <div class="nv-metric-controls" data-metric-controls>
         <div class="nv-metric-tabs" data-metric-families role="group" aria-label="Peer trend measure categories"></div>
         <div class="nv-controls">
@@ -917,7 +914,7 @@
     </details>
     <details class="nv-panel" data-desk="3"><summary><span>Stocks BETA 3</span>Filings, segments &amp; solvency</summary>
       <div class="nv-panel-head"><p class="nv-muted">Explore the original filing diagrams, geographic sales, maturity ladders and fundamentals checklist for issuers covered by BETA 3.</p>
-      <div class="nv-controls"><label>Filing comparison group<select id="lab-desk-group"></select></label></div></div>
+      <div class="nv-controls"><label>Filing comparison group<select id="lab-desk-group" data-peer-select="group"></select></label></div></div>
       <div class="lab-frame"></div><a class="nv-note" target="_blank" rel="noopener" href="stocks-beta3.html?ticker=NVDA+US">Open Stocks BETA 3 in a new tab ↗</a>
     </details>
   </div>
@@ -926,7 +923,8 @@
   <div class="nv-section-head nv-reveal"><div><p class="nv-label">Share-price simulation</p><h2>Is NVDA worth it now?</h2></div><p>Compare NVIDIA at its last close and at your what-if price. Earnings, cash flow, book value, dividends and peer quotes stay fixed.</p></div>
   <article class="nv-panel nv-reveal lab-sim-card">
     <div class="nv-panel-head"><div><h3>NVIDIA at your price</h3><p class="nv-muted" id="sim-date"></p></div>
-    <div class="nv-controls"><label>Peer group<select id="sim-group"></select></label></div></div>
+    <div class="nv-controls"><label>Peer group<select id="sim-group" data-peer-select="group" data-peer-more="nv-sim-more"></select></label></div></div>
+    <details id="nv-sim-more" hidden></details>
     <div class="lab-price-controls"><label for="sim-price">NVDA price per share (USD)<input type="number" min="0.01" step="any" inputmode="decimal" id="sim-price" value="250" required></label>
     <div class="lab-presets" role="group" aria-label="NVIDIA price presets"><button type="button" data-price="100">$100</button><button type="button" data-price="150">$150</button><button type="button" data-price="200">$200</button><button type="button" data-price="250">$250</button><button type="button" id="sim-reset">Use closing price</button></div></div>
     <p id="sim-error" role="status" hidden>Enter a positive share price of at least $0.01.</p>

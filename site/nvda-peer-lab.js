@@ -49,13 +49,14 @@
       label, groups: [{ label, items: metrics.map(index => [trends[index][0], trends[index][0]]), quick: quick.map(index => trends[index][0]) }],
     })), "Revenue");
     options($("sim-metric"), model.metrics.map(m => [m.id, m.label]), "pe");
-    function indices(group) {
-      return companies.map((c, i) => i).filter(i => i === 0 || group === "all" || groups[group].includes(companies[i].ticker));
+    function indices(id) {
+      const tickers = new Set(window.NvidiaPeerControls.peers($(id)));
+      return companies.map((company, i) => i).filter(i => i === 0 || tickers.has(companies[i].ticker));
     }
     function matrix() {
       const chosen = $("lab-section").value, query = $("lab-search").value.trim().toLowerCase();
       const period = financial.periods[$("lab-period").value], marketPeriod = market.months[$("lab-month").value];
-      const ix = indices($("lab-group").value);
+      const ix = indices("lab-group");
       const head = element("tr");
       const header = element("th", "Item"); header.scope = "col"; head.append(header);
       for (const i of ix) {
@@ -145,7 +146,7 @@
       return { metric: metric.id, title: metric.label, higher: metric.higher, format: value => point(value, metric.unit),
         median: point(model.median(peers.map(i => observed[i][metric.id])), metric.unit),
         entries, prices: { now: closingPrice, whatIf: dollar(price), quote: charts.date(nv.quote),
-          cohort: $("sim-group").selectedOptions[0].textContent } };
+          cohort: window.NvidiaPeerControls.name($("sim-group")) } };
     };
     const logoRanking = window.NvidiaLogoRanking;
     const ranking = logoRanking.mount("sim-rank", { companyMark, element });
@@ -164,7 +165,7 @@
       $("sim-price").setAttribute("aria-invalid", String(!valid));
       document.querySelectorAll("[data-price]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.price) === price)));
       if (!valid) return;
-      const peers = indices($("sim-group").value).slice(1);
+      const peers = indices("sim-group").slice(1);
       const prices = presets.includes(price) ? presets : [...presets, price].sort((a, b) => a - b);
       const scenarios = prices.map(p => model.valuations(nv, p));
       const chosen = scenarios[prices.indexOf(price)];
@@ -208,7 +209,7 @@
       const entries = logoRanking.orderEntries(comparison.entries, !metric.higher);
       const cases = comparison.entries.filter(entry => entry.featured);
       ranking.render(entries.map(entry => ({ ...entry, context: entry.featured ? entry.calculation : "" })), {
-        key: metric.id + "/" + $("sim-group").value, label: metric.label, higher: metric.higher,
+        key: metric.id + "/" + peers.join(","), label: metric.label, higher: metric.higher,
         format: comparison.format, bestFirst: true,
       });
       $("sim-ratio-note").replaceChildren(element("strong", metric.label), element("p", cases[0].description),
@@ -259,7 +260,7 @@
       pdfRankings() {
         const entered = $("sim-price").valueAsNumber;
         const price = Number.isFinite(entered) && entered >= .01 ? entered : nv.price;
-        const peers = indices($("sim-group").value).slice(1);
+        const peers = indices("sim-group").slice(1);
         return model.metrics.map(metric => scenarioRank(metric, price, peers));
       },
     };

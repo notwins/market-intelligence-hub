@@ -230,7 +230,6 @@
     }
     const chosen = new Set(groups[defaultPeerGroup]);
     let selected = "income";
-    const checkboxes = [];
     const sections = Object.fromEntries(Object.entries(statements).map(([key, label]) => {
       const section = element("section", "", "nv-statement-group");
       section.dataset.statementFamily = key;
@@ -254,34 +253,13 @@
       ...Object.values(byFrequency).flatMap(items => [...items].reverse())], "Latest quarterly");
     const peerPreset = $("nv-statement-peer-preset");
     options(peerPreset, [
-      ["preset", "Choose a peer set"], ["core", "AMD, Broadcom and Microsoft"],
+      ["core", "AMD, Broadcom and Microsoft", ["AMD", "AVGO", "MSFT"]],
       ...Object.keys(groups).map(group => [group, group]), ["all", "All 30 peers"], ["none", "NVIDIA only"],
     ], defaultPeerGroup);
-    for (const company of companies.slice(1)) {
-      const label = element("label", "", "nv-statement-peer-option");
-      const input = element("input");
-      input.type = "checkbox";
-      input.value = company.ticker;
-      input.checked = chosen.has(company.ticker);
-      input.addEventListener("change", () => {
-        if (input.checked) chosen.add(input.value);
-        else chosen.delete(input.value);
-        peerPreset.value = "preset";
-        draw();
-      });
-      label.append(input, element("span", company.name));
-      $("nv-statement-peer-options").append(label);
-      checkboxes.push(input);
-    }
 
     peerPreset.addEventListener("change", () => {
-      const preset = peerPreset.value;
-      if (preset === "preset") return;
-      const tickers = preset === "all" ? companies.slice(1).map(company => company.ticker)
-        : preset === "core" ? ["AMD", "AVGO", "MSFT"] : groups[preset] || [];
       chosen.clear();
-      tickers.forEach(ticker => chosen.add(ticker));
-      checkboxes.forEach(input => { input.checked = chosen.has(input.value); });
+      for (const ticker of window.NvidiaPeerControls.peers(peerPreset)) chosen.add(ticker);
       draw();
     });
     $("nv-statement-peer-period").addEventListener("change", () => {
@@ -688,7 +666,6 @@
       document.querySelectorAll("#nv-statement-peer-tabs button").forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.statement === selected));
       });
-      $("nv-statement-peer-count").textContent = (chosen.size + 1) + " companies · " + chosen.size + " peers";
       const indices = printIndices || companies.map((_, i) => i).filter(i => i === 0 || chosen.has(companies[i].ticker));
       $("nv-statement-peer-cards").dataset.view = selected;
       for (const [statement, section] of Object.entries(sections)) {

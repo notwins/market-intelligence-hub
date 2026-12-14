@@ -17,10 +17,9 @@
   const defaultPeerGroup = "Chip design & IP";
   const peerFinancials = window.NvdaPeerFinancials;
   const groups = {
-    [defaultPeerGroup]: peerFinancials.peerTickers,
-    "Cloud & platforms": ["GOOGL", "AMZN", "MSFT", "META", "BABA", "ORCL", "CRWV", "AAPL"],
-    "Foundry, memory & tools": ["TSM", "SKHY", "MU", "005930", "ASML", "SNPS"],
-    "Networks & infrastructure": ["ANET", "CSCO", "ALAB", "DELL", "HPE", "SMCI", "VRT"],
+    [defaultPeerGroup]: [...peerFinancials.peerTickers, "SNPS"],
+    "Foundry, memory & server hardware": ["TSM", "SKHY", "MU", "005930", "ASML", "DELL", "HPE", "SMCI", "VRT", "ALAB"],
+    "Cloud, platforms & networking": ["GOOGL", "AMZN", "MSFT", "META", "BABA", "ORCL", "CRWV", "AAPL", "ANET", "CSCO"],
   };
   const marketMeasures = [
     ["Split-adjusted price", "Split-adjusted Close", "price"],
@@ -65,6 +64,12 @@
   function options(node, entries, current = node.value) {
     node.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
     if (entries.some(([value]) => value === current)) node.value = current;
+    if (!node.dataset.peerSelect) return;
+    const members = new Map(entries.map(([value, , tickers]) => [
+      value, tickers ?? (node.dataset.peerSelect === "company" ? [value]
+        : value === "all" ? companies.slice(1).map(company => company.ticker) : groups[value] ?? []),
+    ]));
+    window.NvidiaPeerControls.mount(node, { members, groups, mark: dropdownMark });
   }
 
   function fieldInfo(field) {
@@ -357,6 +362,17 @@
     return mark;
   }
 
+  function dropdownMark(ticker) {
+    const company = companies.find(item => item.ticker === ticker);
+    const label = company?.name ?? ticker;
+    const mark = element("span", "", "mih-company-logo");
+    mark.title = label + " · " + ticker;
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", label);
+    mark.append(companyMark(company ?? { ticker }));
+    return mark;
+  }
+
   function companyCell(company) {
     const result = element("th");
     result.scope = "row";
@@ -372,7 +388,7 @@
   function comparePeers() {
     const period = $("nv-peer-period").value;
     const month = $("nv-peer-month").value;
-    const group = groups[$("nv-peer-group").value];
+    const peers = new Set(window.NvidiaPeerControls.peers($("nv-peer-group")));
     const sort = $("nv-peer-sort").value;
     const growthBasis = $("nv-peer-growth").value;
     $("nv-peer-growth-label").textContent = "Revenue " + growthBasis;
@@ -389,7 +405,7 @@
       cap: mkt(month, valuationKeys[0], index), pe: mkt(month, valuationKeys[1], index),
       pb: mkt(month, valuationKeys[2], index), yield: mkt(month, valuationKeys[3], index),
     }));
-    const ranked = rows.slice(1).filter(row => !group || group.includes(row.company.ticker));
+    const ranked = rows.slice(1).filter(row => peers.has(row.company.ticker));
     ranked.sort((a, b) => (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity) || a.company.name.localeCompare(b.company.name));
     const result = document.createDocumentFragment();
     for (const row of [rows[0], ...ranked]) {
@@ -566,7 +582,7 @@
     const historical = keys.filter(period => !period.startsWith("Latest")).sort((a, b) => b.split(" ")[1].localeCompare(a.split(" ")[1]));
     options($("nv-peer-period"), [["Latest quarterly", "Latest available quarterly"], ["Latest annual", "Latest available annual"],
       ...historical.map(period => [period, period])], "Latest quarterly");
-    options($("nv-peer-group"), [["all", "All 30 peers"], ...Object.keys(groups).map(group => [group, group])], defaultPeerGroup);
+    options($("nv-peer-group"), Object.keys(groups).map(group => [group, group]), defaultPeerGroup);
     options($("nv-peer-month"), [...monthKeys].reverse().map(month => [month, charts.date(month)]), monthKeys.at(-1));
     options($("nv-line-peer"), companies.slice(1).map(company => [company.ticker, company.name + " · " + company.ticker]), "AMD");
     for (const [controls, render] of [
