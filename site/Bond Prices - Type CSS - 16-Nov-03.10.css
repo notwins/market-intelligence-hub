@@ -101,3 +101,11 @@
   .daily-bonds .daily-ust-table :is(th,td) { padding: 4px 6px; font-size: .74rem; }
   .daily-bonds .daily-ust-table thead th { padding-block: 4px; font-size: .67rem; }
 }
+
+.daily-bonds .bond-name-term, .read-bond-card .bond-name-term, .daily-bond-chart-dialog .bond-name-term { color: #942e50; font-weight: 780; }
+.daily-bond-chart-dialog { box-sizing: border-box; width: min(58rem, calc(100vw - 1rem)); max-width: none; max-height: 94dvh; padding: 0; border: 1px solid #aebec4; border-radius: .8rem; color: #153444; background: #fff; }
+.daily-bond-chart-dialog::backdrop { background: #102735a8; }
+.daily-bond-chart-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .55rem .8rem; border-bottom: 1px solid #d4e1e2; }
+.daily-bond-chart-dialog h2 { font: 750 clamp(1rem, 2.4vw, 1.25rem)/1.25 system-ui, sans-serif; margin: 0; }
+.daily-bond-chart-dialog button { min-height: 2.5rem; padding: .35rem .65rem; }
+.daily-bond-chart-dialog iframe { display: block; width: 100%; height: min(76dvh, 54rem); border: 0; }

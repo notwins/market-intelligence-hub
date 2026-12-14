@@ -287,8 +287,23 @@
     });
   }
 
+  function chartDateWindow(dates, start, end) {
+    const from = dates.findIndex(date => !start || date >= start);
+    const to = dates.findLastIndex(date => !end || date <= end);
+    return from < 0 || from > to ? { from: 0, to: -1 } : { from, to };
+  }
+
+  function zoomDateWindow(base, current, cursor, zoomIn) {
+    const count = current.to - current.from + 1;
+    const size = zoomIn ? Math.max(2, Math.ceil(count / 2)) : Math.min(base.to - base.from + 1, count * 2);
+    if (size >= base.to - base.from + 1) return base;
+    const position = (cursor - current.from) / (count - 1);
+    const from = Math.max(base.from, Math.min(base.to - size + 1, cursor - Math.round(position * (size - 1))));
+    return { from, to: from + size - 1 };
+  }
+
   const api = { sources, historyStorage, publicHistory, splitCsv, readHistory, mergeHistory, treasuryCatalogue, mergeCatalogue, mergeWSJSamples,
-    annualPriceChanges, fredCurves, loadFredCurves, reconstructedPrices };
+    annualPriceChanges, fredCurves, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow };
   if (typeof module !== 'undefined') module.exports = api;
   root.BondsBetaData = api;
 })(globalThis);

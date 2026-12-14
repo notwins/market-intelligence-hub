@@ -98,3 +98,24 @@
 .bb-cashflow-open, .bb-cashflow {display:inline-flex;align-items:center;width:fit-content;font-weight:650;color:#075f64;text-decoration:underline;text-underline-offset:3px}
 .bb-cashflow-open {background:#15575d;color:white;text-decoration:none;border-radius:7px;padding:9px 15px}
 .bb-cashflow {margin:.3rem 0 .6rem}
+
+.bb-intro h1 { display: flex; align-items: center; gap: .55rem; }
+.bb-live-icon { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border: 1px solid #c4858a; border-radius: .28em; background: #f5dce1; box-shadow: 0 0 0 3px #a73a511a; }
+.bb-live-icon svg { width: 78%; height: 78%; }
+.bb-chart-controls { display: flex; align-items: end; flex-wrap: wrap; gap: .7rem 1rem; margin: 1rem 0 0; padding: .7rem .85rem; }
+.bb-chart-period, .bb-zoom, .bb-layout-buttons { display: flex; align-items: end; flex-wrap: wrap; gap: .3rem .45rem; }
+.bb-chart-period label { display: grid; gap: .2rem; font-size: .86rem; font-weight: 650; }
+.bb-chart-period input { min-height: 2.65rem; padding: .45rem; font: inherit; color: var(--ink); background: var(--paper, white); border: 1px solid var(--line); border-radius: .45rem; }
+#bb-layout { padding: 0; margin: 0 0 0 auto; border: 0; min-width: 0; }
+#bb-layout legend { font-size: .86rem; font-weight: 650; padding: 0; margin-bottom: .2rem; }
+.bb-layout-buttons button { min-width: 2.65rem; }
+.bb-layout-buttons button[aria-pressed="true"] { background: #dceff0; border-color: #a3c9cd; color: #075c66; }
+.bb-card .bond-name-term { color: #942e50; font-weight: 780; }
+html.bb-preview body > :not(main, dialog), .bb-preview .bb-intro, .bb-preview #bb-catalogue-status,
+.bb-preview #bb-controls, .bb-preview #bb-layout, .bb-preview .bb-remove, .bb-preview footer { display: none !important; }
+html.bb-preview { scroll-padding-top: 0; }
+html.bb-preview body { padding-top: 0 !important; }
+.bb-preview .bb-main { width: 100%; margin: 0; padding: .65rem; }
+.bb-preview .bb-card { padding: .65rem; }
+.bb-preview .bb-figure canvas { height: clamp(155px, 28vh, 275px); }
+@media (max-width: 580px) { #bb-layout { margin-left: 0; } }

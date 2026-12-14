@@ -616,3 +616,5 @@ html.hub-archive-page .bottom-nav.hub-primary {transform:none}
   .hub-archive-page .bottom-nav:not(.hub-primary) {margin-bottom:var(--hub-primary-bottom,0px)}
 }
 @media print {.hub-archive-spacer {display:none}}
+
+.hub-bonds-live > .hub-nav-icon { background: #f5dce1; border-radius: .3rem; outline: 1px solid #b76878; outline-offset: 1px; box-shadow: 0 0 0 3px #a73a511a; }

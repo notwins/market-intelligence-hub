@@ -163,7 +163,7 @@
     [nvidiaGoldSection, nvidiaGoldRoute, 'gold', 'green'],
     ['News', 'v4.html#overview', 'news', 'orange'],
     ['Shares', 'stocks-beta.html', 'shares', 'green'],
-    ['Bonds BETA', 'bonds-beta.html', 'bonds', 'maroon'],
+    ['BONDS LIVE', 'bonds-beta.html', 'bonds', 'maroon'],
     ['FRED', 'fred/', 'fred', 'purple'],
     ['Master Pivot', 'v4.html#master/pivot', 'pivot', 'blue'],
     ['Historical charts', 'cross-market-history.html', 'history', 'rose'],
@@ -214,7 +214,7 @@
       ['SI pricing', 'v4.html#history/si'],
       ['SI beta 2', 'si-beta2.html#si-library']
     ]],
-    ['Bonds BETA', [['IPO BONDS', 'bond-ipo.html'], ['Bond history cards', 'bonds-beta.html#bb-cards'], ['Bond Cashflow Studio', 'bond-cashflow.html'], credit, treasury, watchlist]],
+    ['BONDS LIVE', [['IPO BONDS', 'bond-ipo.html'], ['Bond history cards', 'bonds-beta.html#bb-cards'], ['Bond Cashflow Studio', 'bond-cashflow.html'], credit, treasury, watchlist]],
     ['FRED', jumpGroups.get('FRED and rates')],
     ['Master Pivot', [
       ['Explore securities', 'v4.html#master/explore'], ['Master Pivot', 'v4.html#master/pivot'],
@@ -242,8 +242,8 @@
       ["Revisions and Part 2 companions", "research-editions.html"],
       ["Search articles & tags", "search.html"],
     ]],
-    ["Bonds BETA", [
-      ["Bonds BETA", "bonds-beta.html"],
+    ["BONDS LIVE", [
+      ["BONDS LIVE", "bonds-beta.html"],
     ]],
     ["Shares", [
       ["BOS monthly archive", "bos-monthly.html"],
@@ -272,7 +272,7 @@
   const jumpSections = [
     ['Daily desk', ['Home', 'Markets'], 'blue', 'home'],
     ['Tools', ['Tools'], 'blue', 'tools'],
-    ['Stocks, bonds and pricing', ['Shares', 'Bonds BETA', 'Master Pivot'], 'green', 'shares'],
+    ['Stocks, bonds and pricing', ['Shares', 'BONDS LIVE', 'Master Pivot'], 'green', 'shares'],
     ['News and research', ['News'], 'orange', 'news'],
     ['Historical charts', ['Historical charts'], 'rose', 'history'],
     ['My Blog', ['My Blog'], 'orange', 'pen']
@@ -512,6 +512,7 @@
     const a = document.createElement('a');
     a.href = new URL(href, base);
     if (tone) a.dataset.navTone = tone;
+    if (href === 'bonds-beta.html') a.classList.add('hub-bonds-live');
     if (toolMenu) {
       if (highlightedToolRoutes.has(href)) a.classList.add('hub-tool-shortcut');
       const metal = toolMetals.get(href);
@@ -1113,7 +1114,7 @@
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
       : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
-      : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'Bonds BETA'
+      : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'
       : /#master(?:\/|$)/.test(location.hash) ? 'Master Pivot' : /#history(?:\/|$)/.test(location.hash) || historicalRoute.test(relative) ? 'Historical charts'
       : onWorkspace && (route === '#hourly' || newsLinks.some(([, href]) => href === 'v4.html' + route)) ? 'News'
       : deskMode === 'markets' ? 'Markets' : deskMode === 'full-history' ? 'Historical charts' : onDesk || relative === '' ? 'Home' : '';

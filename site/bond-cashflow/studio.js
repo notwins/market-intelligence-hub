@@ -828,7 +828,7 @@
   }
   function sourceHTML() {
     const refs = [
-      ['bonds-beta.html', 'Bonds BETA · observed bids and Treasury estimates'],
+      ['bonds-beta.html', 'BONDS LIVE · observed bids and Treasury estimates'],
       ['v4.html#history/fx', 'Market Intel · historical FX'],
       [
         'https://www.treasurydirect.gov/auctions/auction-query/',

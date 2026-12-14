@@ -8,7 +8,7 @@ function icon(key) {
 }
 const groups=[
  {id:'bonds',label:'Bonds, curves & FX',icon:'curves',items:[
-  ['bonds-beta','Bonds BETA','bonds','bonds-beta.html'],
+  ['bonds-beta','BONDS LIVE','bonds','bonds-beta.html'],
   ['bonds-credit','Bonds &amp; credit','credit','v4.html#credit'],
   ['ust-selection','UST selection desk','treasury','v4.html#ust'],
   ['yield','Yield history','yield'],

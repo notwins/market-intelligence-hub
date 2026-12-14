@@ -2,6 +2,13 @@
 (function(root){'use strict';
 const path='data/Bond Prices - Type JSON - 16-Nov-03.10.json';
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function bondName(value) {
+  return E(value).replace(/\b\d{1,2}\/\d{1,2}\/(\d{2})\b|\b\d+(?:\.\d+)?%|\b(?:19|20|21)\d{2}\b/g, (term, shortYear) => {
+    const em = value => '<strong class="bond-name-term">' + value + '</strong>';
+    return shortYear ? term.slice(0, -2) + em(shortYear) : em(term);
+  });
+}
+const chartHref = isin => 'bonds-beta.html?' + new URLSearchParams({chart:isin});
 const num=(n,d=3)=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleString('en-SG',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
 const date=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'Unavailable';
 const safe=s=>/^https:\/\/(www\.wsj\.com\/market-data\/bonds\/treasuries|www\.bondsupermart\.com\/bsm\/bond-factsheet\/[A-Z0-9]+)$/.test(s||'')?s:'#';
@@ -13,7 +20,7 @@ function table(rows,feed,history=false,caption='34 watched bonds · prices per 1
  const points=history?lastDays(feed.history[r.id]):[feed.latest[r.id]||null];
  if(!points.length)return '';
  return points.map(q=>{const check=feed.checks[r.id],stale=q&&Date.now()-Date.parse(q.date+'T23:59:59+08:00')>4*86400000;
- return `<tr><th scope="row"><a href="${E(safe(r.source_url))}" target="_blank" rel="noopener noreferrer">${E(r.name)}</a><small>${E(r.id)} · ${E(r.source)}</small>${!history&&check?.status!=='ok'?`<small class="daily-bond-notice">${E(q?'Last saved quote retained. ':'')}${E(check?.message||'Source unavailable')}</small>`:''}</th><td data-label="CCY">${E(r.currency)}</td><td data-label="Bid / Ask" class="daily-bond-number">${q?(heatmap?['bid','ask'].map(key=>`<span${priceHeat(q[key],priorQuote(feed,r.id,q,key)?.[key],true)}>${num(q[key],r.source==='WSJ'?4:3)}</span>`).join(' / '):num(q.bid,r.source==='WSJ'?4:3)+' / '+num(q.ask,r.source==='WSJ'?4:3)):'Unavailable'}</td><td data-label="Yield" class="daily-bond-number">${E(yieldText(q))}</td><td data-label="Quote date">${date(q?.date)}${stale?'<small class="daily-bond-notice">Older observation</small>':''}</td></tr>`;}).join('');
+ return `<tr><th scope="row"><a href="${E(safe(r.source_url))}" target="_blank" rel="noopener noreferrer">${bondName(r.name)}</a><small>${E(r.id)} · ${E(r.source)}</small>${!history&&check?.status!=='ok'?`<small class="daily-bond-notice">${E(q?'Last saved quote retained. ':'')}${E(check?.message||'Source unavailable')}</small>`:''}</th><td data-label="CCY">${E(r.currency)}</td><td data-label="Bid / Ask" class="daily-bond-number">${q?(heatmap?['bid','ask'].map(key=>`<span${priceHeat(q[key],priorQuote(feed,r.id,q,key)?.[key],true)}>${num(q[key],r.source==='WSJ'?4:3)}</span>`).join(' / '):num(q.bid,r.source==='WSJ'?4:3)+' / '+num(q.ask,r.source==='WSJ'?4:3)):'Unavailable'}</td><td data-label="Yield" class="daily-bond-number">${E(yieldText(q))}</td><td data-label="Quote date">${date(q?.date)}${stale?'<small class="daily-bond-notice">Older observation</small>':''}</td></tr>`;}).join('');
  }).join('')}</tbody></table></div>`;}
 const monthYear = new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
 const couponRate = new Intl.NumberFormat('en-SG',{maximumFractionDigits:3});
@@ -118,8 +125,8 @@ function treasuryTable(rows, feed, showIdentifiers, curves, heatmap=false) {
         const status = !q ? 'No quote' : stale ? 'Saved quote' : '';
         const source = E(safe(r.source_url));
         return `<tr role="row">
-          <th role="rowheader" scope="row" class="daily-ust-maturity">${E(maturityLabel)}</th>
-          <td role="cell" class="daily-ust-coupon" data-coupon-band="${couponBand(r.coupon)}"><a href="${source}" target="_blank" rel="noopener noreferrer" title="${E(r.name)} · WSJ Treasury quotes">UST ${E(coupon)}</a></td>
+          <th role="rowheader" scope="row" class="daily-ust-maturity">${bondName(maturityLabel)}</th>
+          <td role="cell" class="daily-ust-coupon" data-coupon-band="${couponBand(r.coupon)}"><a href="${E(chartHref(r.isin || r.id))}" data-ust-chart data-ust-name="${E(r.name)}" aria-haspopup="dialog" aria-label="View ${E(r.name)} price and yield history">UST ${bondName(coupon)}</a></td>
           <td role="cell" class="daily-ust-price"${priceHeat(q?.ask,priorQuote(feed,r.id,q,'ask')?.ask,heatmap)}>${num(q?.ask,1)}</td>
           <td role="cell" class="daily-ust-yield"${status ? ` title="${status}"` : ''}><span data-yield-band="${band}">${yieldLevel === null ? '—' : num(q.yield_pct,1) + '%'}</span></td>
           <td role="cell" class="daily-ust-bond" ${identifierCell}><span class="daily-ust-isin">${E(r.isin || r.id)}</span>
@@ -145,7 +152,7 @@ function compactWatchlist(feed, checked, showIdentifiers, curves, heatmap=false)
         <h3 class="daily-ust-title">US Treasuries (UST)</h3>
         <button type="button" class="outline" data-ust-identifiers aria-pressed="${showIdentifiers}">ISIN &amp; source</button>
       </div>
-      <p class="fine daily-ust-summary">Ask price per 100 · Asked yield % p.a. · Darker = higher yield. Scroll right for price history.</p>
+      <p class="fine daily-ust-summary">Ask price per 100 · Asked yield % p.a. · Darker = higher yield. Select a coupon to open its charts. Scroll right for price history.</p>
       ${heatmap?'<p class="fine bond-heat-legend"><b>Price heatmap:</b> <span data-bond-heat="gain-2">Gain</span> <span data-bond-heat="loss-2">Loss</span> <span data-bond-heat="flat">Flat</span> · Current quote vs prior saved quote or historical column; darker = larger change (under 1%, 1–&lt;3%, 3–&lt;5%, 5%+). Estimated columns compare against model prices, not traded returns. Yield shading remains separate.</p>':''}
       ${treasuryTable(treasuries,feed,showIdentifiers,curves,heatmap)}
       <details class="daily-bonds-history daily-ust-evidence">
@@ -172,7 +179,7 @@ function readBondCard(bond, feed) {
   }
   const points = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
   const first = points[0], latest = points.at(-1);
-  const title = `<h3><a href="${E(safe(bond.source_url))}">${E(bond.name)}</a></h3>`;
+  const title = `<h3><a href="${E(safe(bond.source_url))}">${bondName(bond.name)}</a></h3>`;
   if (!latest) return `<article class="read-bond-card">${title}<p class="fine">Saved ask unavailable</p></article>`;
   const low = points.reduce((a, p) => p.ask < a.ask ? p : a);
   const high = points.reduce((a, p) => p.ask > a.ask ? p : a);
@@ -318,7 +325,37 @@ function toggleIdentifiers(event) {
   button.setAttribute('aria-pressed',String(show));
   for (const cell of button.closest('.daily-ust-watch').querySelectorAll('[data-ust-identifier]')) cell.hidden = !show;
 }
-root.DailyBondPrices={mount,load,render,lastDays,yieldText,cleanPrice,offsetMonth,priceHeat};
+let chartDialog, chartOpener;
+function openTreasuryChart(event) {
+  const link = event.target.closest('a[data-ust-chart]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (!document.createElement('dialog').showModal) return;
+  event.preventDefault();
+  if (!chartDialog) {
+    chartDialog = document.createElement('dialog');
+    chartDialog.className = 'daily-bond-chart-dialog';
+    chartDialog.setAttribute('aria-labelledby', 'daily-bond-chart-title');
+    chartDialog.innerHTML = '<header><h2 id="daily-bond-chart-title"></h2><form method="dialog"><button type="submit" autofocus>Close</button></form></header><iframe title="Treasury price and yield charts"></iframe>';
+    document.body.append(chartDialog);
+    const frame = chartDialog.querySelector('iframe');
+    chartDialog.addEventListener('close', () => {
+      frame.removeAttribute('src');
+      if (chartOpener?.isConnected) chartOpener.focus({preventScroll:true});
+      else if (chartOpener) {
+        [...document.querySelectorAll('a[data-ust-chart]')].find(link => link.href === chartOpener.href)?.focus({preventScroll:true});
+      }
+    });
+    root.addEventListener('message', event => {
+      if (chartDialog.open && event.origin === location.origin && event.source === frame.contentWindow && event.data === 'close-treasury-chart') chartDialog.close();
+    });
+  }
+  chartOpener = link;
+  chartDialog.querySelector('h2').innerHTML = bondName(link.dataset.ustName);
+  chartDialog.querySelector('iframe').src = link.href;
+  if (!chartDialog.open) chartDialog.showModal();
+}
+
+root.DailyBondPrices={mount,load,render,lastDays,yieldText,cleanPrice,offsetMonth,priceHeat,bondName};
 if(typeof module!=='undefined')module.exports=root.DailyBondPrices;
-if(typeof document!=='undefined'&&!document.currentScript?.hasAttribute('data-price-model-only')){document.addEventListener('click',toggleIdentifiers);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();document.addEventListener('visibilitychange',()=>{if(!document.hidden)mount();});setInterval(()=>{if(!document.hidden)mount();},300000);}
+if(typeof document!=='undefined'&&!document.currentScript?.hasAttribute('data-price-model-only')){document.addEventListener('click',toggleIdentifiers);document.addEventListener('click',openTreasuryChart);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();document.addEventListener('visibilitychange',()=>{if(!document.hidden)mount();});setInterval(()=>{if(!document.hidden)mount();},300000);}
 })(typeof window!=='undefined'?window:globalThis);

@@ -66,11 +66,13 @@ const compact = daily.render(compactFixture,{compactTreasuries:true});
 const treasuries = unsafe.instruments.filter(r=>r.source==='WSJ');
 const ustTable = compact.match(/<table class="daily-ust-table"[\s\S]*?<\/table>/)[0];
 assert.equal((ustTable.match(/role="rowheader" scope="row" class="daily-ust-maturity"/g)||[]).length,29);
-assert.match(ustTable,/Nov-2033/);
+assert.match(ustTable,/Nov-<strong class="bond-name-term">2033<\/strong>/);
 assert.match(ustTable,/<td role="cell" class="daily-ust-price">97\.2<\/td>/);
 assert.match(ustTable,/data-yield-band="[0-4]">5\.0%/);
 assert.match(ustTable,/US912810TC27[\s\S]*?No quote/);
-assert.match(ustTable,/class="daily-ust-coupon"[^>]*><a href="https:\/\/www\.wsj\.com\/market-data\/bonds\/treasuries"[^>]*>UST 4\.5%<\/a>/);
+assert.match(ustTable,/href="bonds-beta\.html\?chart=US91282CJJ18" data-ust-chart[^>]*>UST <strong class="bond-name-term">4\.5%<\/strong><\/a>/);
+assert.deepEqual([...ustTable.matchAll(/href="bonds-beta\.html\?chart=([A-Z0-9]+)" data-ust-chart/g)].map(match => match[1]), treasuries.map(row => row.isin));
+assert.equal(daily.bondName('Issuer <Test> 4.625% 03/15/42'), 'Issuer &lt;Test&gt; <strong class="bond-name-term">4.625%</strong> 03/15/<strong class="bond-name-term">42</strong>');
 assert.equal((ustTable.match(/data-ust-identifier hidden/g)||[]).length,30);
 assert.match(compact,/data-ust-identifiers aria-pressed="false"/);
 assert.match(daily.render(prices,{compactTreasuries:true,showIdentifiers:true}),/data-ust-identifiers aria-pressed="true"/);
@@ -95,7 +97,7 @@ for(const [index,coupon] of [1.875,2,3,4,4.125].entries()) {
   treasuries[index].coupon = coupon;
 }
 const bands = daily.render(unsafe,{compactTreasuries:true});
-for(const [band,coupon] of [["under-2","1.875"],["2-to-3","2"],["3-to-4","3"],["3-to-4","4"],["above-4","4.125"]]) assert(new RegExp('data-coupon-band="'+band+'"><a [^>]+>UST '+coupon.replace('.','\\.')+'%<').test(bands));
+for(const [band,coupon] of [["under-2","1.875"],["2-to-3","2"],["3-to-4","3"],["3-to-4","4"],["above-4","4.125"]]) assert(new RegExp('data-coupon-band="'+band+'"><a [^>]+>UST <strong class="bond-name-term">'+coupon.replace('.','\\.')+'%<').test(bands));
 assert(!bands.includes('javascript:bad'));
 console.log('PASS compact daily Treasury quote: all 29 identities, exact coupon bands, rounded asked values, unavailable quote, full precision and source links');
 
@@ -226,3 +228,14 @@ assert.equal(namedHistory.get('XS0000000003|USD').listedMaturity, undefined);
 assert.equal(namedHistory.get('XS0000000004|USD').listedMaturity, undefined);
 assert.equal(beta.mergeCatalogue(namedHistory, treasuryDirectory).get('US912810UY28|USD').maturity, '2056-11-15');
 console.log('PASS auction identifiers, historical and current catalogue issues, and exact matching of imported quotes');
+
+const { chartDateWindow, zoomDateWindow } = require('../site/bonds-beta-data.js');
+const displayedDates = ['2025-12-31','2026-01-02','2026-01-09','2026-02-01','2026-02-05','2026-12-31'];
+const ytd = chartDateWindow(displayedDates, '2026-01-01', '2026-12-14');
+assert.deepEqual(ytd, {from:1,to:4});
+assert.deepEqual(chartDateWindow(displayedDates, '2027-01-01', '2027-02-01'), {from:0,to:-1});
+assert.deepEqual(chartDateWindow(displayedDates, '2026-01-09', '2026-01-09'), {from:2,to:2});
+const zoomed = zoomDateWindow(ytd, ytd, ytd.to, true);
+assert.deepEqual(zoomed, {from:3,to:4});
+assert.equal(zoomDateWindow(ytd, zoomed, zoomed.to, false), ytd);
+console.log('PASS calendar-bounded bond dates, empty and single-day windows, and reversible chart zoom');

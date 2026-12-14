@@ -2,9 +2,12 @@
   'use strict';
 
   const { sources, historyStorage, publicHistory, readHistory, mergeHistory, treasuryCatalogue, mergeCatalogue, mergeWSJSamples,
-    annualPriceChanges, loadFredCurves, reconstructedPrices } = BondsBetaData;
+    annualPriceChanges, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow } = BondsBetaData;
   const feedURL = 'data/Bond%20Prices%20-%20Type%20JSON%20-%2016-Nov-03.10.json';
   const temasek = 'US87973RAW07';
+  const previewIsin = new URLSearchParams(location.search).get('chart');
+  const preview = previewIsin !== null;
+  const previewKey = previewIsin + '|USD';
   const get = id => document.getElementById(`bb-${id}`);
   const formatDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const singaporeDate = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Singapore' });
@@ -36,7 +39,10 @@
   let dates = [];
   let dateIndices = new Map();
   let dateRows = [];
-  let from = 0;
+  let from = 0, to = -1;
+  let baseWindow;
+  let customRange = ['', ''];
+  let zoomRange;
   let cursor = 0;
   let cards = [];
   let redrawPending = false;
@@ -51,6 +57,12 @@
   }
 
   function updateStatus() {
+    if (preview) {
+      get('status').hidden = publicBonds.has(previewKey);
+      get('status').textContent = publicUnavailable ? 'The public bond chart could not load. Try again.' :
+        publicBonds.has(previewKey) ? '' : 'Waiting for the public Treasury chart…';
+      return;
+    }
     let status = 'Loading the bond watchlist…';
     if (localBonds.size) {
       status = `Loaded ${localBonds.size.toLocaleString('en-GB')} bond series. ${showingSavedHistory ? 'History and ACE rates are saved in this browser.' : 'History and ACE rates are available for this session.'}`;
@@ -59,7 +71,7 @@
       const lastQuote = [...publicBonds.values()].flatMap(item => [...item.rows.keys()]).sort().at(-1);
       status = `${publicBonds.size} default bonds · Saved public quotes through ${dateLabel(lastQuote)}. Open and remember your CSV once for additional observed history and ACE rates.`;
     } else if (publicUnavailable) {
-      status = 'The public watchlist could not load. Retry or open a Bonds BETA history CSV.';
+      status = 'The public watchlist could not load. Retry or open a BONDS LIVE history CSV.';
     }
     get('status').textContent = [status, historyMessage].filter(Boolean).join(' ');
   }
@@ -246,28 +258,50 @@
   }
 
   function setCursor(index) {
-    cursor = Math.max(from, Math.min(dates.length - 1, index));
+    cursor = to < from ? -1 : Math.max(from, Math.min(to, index));
     const slider = get('cursor');
-    slider.value = String(cursor);
+    slider.value = String(Math.max(0, cursor));
     slider.setAttribute('aria-valuetext', dateLabel(dates[cursor]));
     get('date').textContent = dateLabel(dates[cursor]);
     queueRedraw();
   }
 
   function dateRange() {
-    const months = Number(get('range').value);
-    from = 0;
-    if (months && dates.length) {
-      const last = new Date(`${dates.at(-1)}T00:00:00Z`);
-      last.setUTCMonth(last.getUTCMonth() - months);
-      from = Math.max(0, dates.findIndex(date => date >= last.toISOString().slice(0, 10)));
+    const period = get('range').value;
+    const latest = dates.at(-1) || '';
+    let start = dates[0] || '', end = latest;
+    if (period === 'custom') [start, end] = customRange;
+    else if (period === 'ytd') {
+      end = singaporeDate.format(new Date());
+      start = end.slice(0, 4) + '-01-01';
+    } else if (Number(period) && latest) {
+      start = DailyBondPrices.offsetMonth(new Date(latest + 'T00:00:00Z'), -Number(period)).toISOString().slice(0, 10);
     }
+    baseWindow = chartDateWindow(dates, start, end);
+    let range = baseWindow;
+    if (zoomRange && baseWindow.to >= baseWindow.from) {
+      const narrowed = chartDateWindow(dates, zoomRange[0], zoomRange[1]);
+      if (narrowed.from >= baseWindow.from && narrowed.to <= baseWindow.to && narrowed.to >= narrowed.from) range = narrowed;
+      else zoomRange = undefined;
+    }
+    ({ from, to } = range);
+    get('from').value = zoomRange ? dates[from] || '' : start;
+    get('to').value = zoomRange ? dates[to] || '' : end;
+    get('zoom-in').disabled = to - from < 2;
+    get('zoom-out').disabled = get('zoom-reset').disabled = !zoomRange;
     const slider = get('cursor');
     slider.min = String(from);
-    slider.max = String(Math.max(from, dates.length - 1));
-    slider.disabled = dates.length <= from + 1;
-    get('inspect').hidden = !dates.length;
+    slider.max = String(Math.max(from, to));
+    slider.disabled = to <= from;
+    get('inspect').hidden = to < from;
     setCursor(cursor);
+  }
+
+  function changeZoom(zoomIn) {
+    if (to - from < 1) return;
+    const next = zoomDateWindow(baseWindow, { from, to }, cursor, zoomIn);
+    zoomRange = next === baseWindow ? undefined : [dates[next.from], dates[next.to]];
+    dateRange(); showSeries();
   }
 
   function updatePoint(card) {
@@ -306,7 +340,9 @@
       if (peerYield) values.push(`Modeled FRED yield ${displayYield(peerYield.rate)}`);
       else if (Number.isFinite(peer?.yield)) values.push(`Yield ${displayYield(peer.yield)}`);
       if (peer) values.push(...sources[peer.source]);
-      legend.textContent = values.join(' · ');
+      const peerName = document.createElement('span');
+      peerName.innerHTML = DailyBondPrices.bondName(values.shift());
+      legend.replaceChildren(peerName, values.length ? ' · ' + values.join(' · ') : '');
     }
   }
 
@@ -315,7 +351,7 @@
     const lines = new Map();
     for (const [date, quote] of bond.rows) {
       const index = dateIndices.get(date);
-      if (index < from || !Number.isFinite(quote[field])) continue;
+      if (index < from || index > to || !Number.isFinite(quote[field])) continue;
       const key = field === 'yield' ? sources[quote.source][1] : 'bid';
       if (!lines.has(key)) lines.set(key, []);
       lines.get(key).push({ index, quote: date, value: quote[field] });
@@ -331,7 +367,7 @@
     const estimates = isPrice ? model.points : model.yields;
     const points = [...estimates].flatMap(([quote, estimate]) => {
       const index = dateIndices.get(quote);
-      return index >= from ? [{ index, quote, value: isPrice ? estimate.price : estimate.rate }] : [];
+      return index >= from && index <= to ? [{ index, quote, value: isPrice ? estimate.price : estimate.rate }] : [];
     });
     if (!points.length) return observed;
     const firstSaved = isPrice ? model.firstBid : model.firstYield;
@@ -400,10 +436,10 @@
   }
 
   function fillReturns(card) {
-    const returns = annualPriceChanges(card.instrument, dates[from], dates.at(-1));
+    const returns = to < from ? [] : annualPriceChanges(card.instrument, dates[from], dates[to]);
     const table = card.element.querySelector('.bb-table');
     table.dataset.returnSymbol = card.key;
-    table.dataset.returnCutoff = dates.at(-1) || '';
+    table.dataset.returnCutoff = dates[to] || '';
     const body = table.tBodies[0];
     body.replaceChildren(...returns.map(row => {
       const tr = document.createElement('tr');
@@ -439,7 +475,7 @@
     const element = get('template').content.firstElementChild.cloneNode(true);
     element.dataset.isin = instrument.isin;
     element.querySelector('.bb-cashflow').href = 'bond-cashflow.html?' + new URLSearchParams({ isin: instrument.isin, currency: instrument.currency });
-    element.querySelector('h2').textContent = instrument.name;
+    element.querySelector('h2').innerHTML = DailyBondPrices.bondName(instrument.name);
     element.querySelector('.bb-id').textContent = [instrument.isin, instrument.currency,
       instrument.issueDate ? `Issued ${dateLabel(instrument.issueDate)}` : ''].filter(Boolean).join(' · ');
     if (instrument.isTreasury) {
@@ -518,7 +554,7 @@
     const previous = new Map(cards.map(card => [card.key, card]));
     cards = selected.filter(key => {
       const item = bonds.get(key);
-      return inMaturityScope(item, cutoff) && visibleInGroup(item);
+      return preview || (inMaturityScope(item, cutoff) && visibleInGroup(item));
     }).map(key => {
       const card = previous.get(key);
       return card?.instrument === bonds.get(key) ? card : createCard(key);
@@ -533,7 +569,8 @@
       if (deck.children[index] !== card.element) deck.insertBefore(card.element, deck.children[index] ?? null);
       if (!present.has(previous.get(card.key))) visible.observe(card.element);
     });
-    get('empty').hidden = !!cards.length;
+    get('empty').hidden = !!cards.length || preview;
+    get('chart-controls').hidden = !cards.length;
     showSeries();
   }
 
@@ -543,12 +580,12 @@
   }
 
   function refreshDates() {
-    const previous = cursor < dates.length - 1 ? dates[cursor] : undefined;
+    const previous = cursor < to ? dates[cursor] : undefined;
     const unique = new Set();
     const cutoff = maturityCutoff();
     for (const key of new Set([...selected, get('overlay').value])) {
       const item = bonds.get(key);
-      if (!item || !inMaturityScope(item, cutoff)) continue;
+      if (!item || (!preview && !inMaturityScope(item, cutoff))) continue;
       for (const date of item.rows.keys()) unique.add(date);
       if (curves.length && !modeled.has(item)) modeled.set(item, reconstructedPrices(item, curves, window.DailyBondPrices));
       const model = modeled.get(item);
@@ -590,12 +627,7 @@
     const latest = (prices.length ? prices : [...bond.rows.keys(), ...(model?.yields.keys() ?? [])]).sort().at(-1);
     const index = dateIndices.get(latest);
     if (index === undefined) return false;
-    if (index < from) {
-      get('range').value = 'all';
-      dateRange();
-      showSeries();
-    }
-    setCursor(index);
+    if (index >= from && index <= to) setCursor(index);
     return true;
   }
 
@@ -607,7 +639,7 @@
       const data = await response.json();
       const verified = treasuryCatalogue(data);
       const asOf = data.latest_auction_date;
-      catalogue = new Map([...verified].sort(([, a], [, b]) => {
+      catalogue = new Map([...verified].filter(([key]) => !preview || key === previewKey).sort(([, a], [, b]) => {
         const activeA = a.maturity > asOf, activeB = b.maturity > asOf;
         return Number(activeB) - Number(activeA) ||
           (activeA ? a.maturity.localeCompare(b.maturity) : b.maturity.localeCompare(a.maturity));
@@ -663,9 +695,16 @@
       const response = await fetch(feedURL, { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
       if (!response.ok) throw Error('Watchlist not reachable');
       publicBonds = publicHistory(await response.json());
+      if (preview) {
+        const instrument = publicBonds.get(previewKey);
+        if (!instrument?.isTreasury) throw Error('No public Treasury watchlist chart for this ISIN');
+        publicBonds = new Map([[previewKey, instrument]]);
+        document.title = instrument.name + ' · BONDS LIVE';
+      }
       publicUnavailable = false;
       applyData();
     } catch {
+      if (preview) publicBonds = new Map();
       publicUnavailable = true;
       applyData();
       get('retry').hidden = false;
@@ -810,15 +849,54 @@
     pendingFocus = !inspectLatest(key) && !curves.length ? key : undefined;
     cards[0]?.element.scrollIntoView({ block: 'nearest' });
   });
-  get('range').addEventListener('change', () => { dateRange(); showSeries(); });
+  get('range').addEventListener('change', () => {
+    for (const field of ['from', 'to']) get(field).setCustomValidity('');
+    if (get('range').value === 'custom') customRange = [get('from').value, get('to').value];
+    zoomRange = undefined;
+    dateRange(); showSeries();
+  });
+  for (const field of ['from', 'to']) {
+    get(field).addEventListener('change', event => {
+      const start = get('from'), end = get('to');
+      start.setCustomValidity(''); end.setCustomValidity('');
+      if (start.value && end.value && start.value > end.value) {
+        event.currentTarget.setCustomValidity('Choose a start date on or before the end date.');
+        event.currentTarget.reportValidity();
+        return;
+      }
+      customRange = [start.value, end.value];
+      get('range').value = 'custom';
+      zoomRange = undefined;
+      dateRange(); showSeries();
+    });
+  }
+  get('zoom-in').addEventListener('click', () => changeZoom(true));
+  get('zoom-out').addEventListener('click', () => changeZoom(false));
+  get('zoom-reset').addEventListener('click', () => {
+    zoomRange = undefined;
+    dateRange(); showSeries();
+  });
   get('overlay').addEventListener('change', () => { refreshDates(); showSeries(); });
-  get('columns').addEventListener('change', () => { get('cards').dataset.columns = get('columns').value; });
+  get('layout').addEventListener('click', event => {
+    const button = event.target.closest('[data-columns]');
+    if (!button) return;
+    get('cards').dataset.columns = button.dataset.columns;
+    for (const option of get('layout').querySelectorAll('[data-columns]')) option.setAttribute('aria-pressed', String(option === button));
+    queueRedraw();
+  });
   get('cursor').addEventListener('input', () => setCursor(Number(get('cursor').value)));
   get('reset').addEventListener('click', () => { selected = [...defaultKeys]; selectGroup('all'); updateMatchOptions(); refreshDates(); renderCards(); });
   document.querySelectorAll('[data-group]').forEach(button => button.addEventListener('click', () => {
     selectGroup(button.dataset.group); renderCards();
   }));
-  restoreHistory();
+  if (preview) {
+    get('range').value = '12';
+    if (parent !== window) document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
+        parent.postMessage('close-treasury-chart', location.origin);
+      }
+    });
+  } else restoreHistory();
   loadWatchlist();
   loadWSJSamples();
   loadCatalogue();

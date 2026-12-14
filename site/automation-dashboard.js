@@ -62,7 +62,7 @@
       destination: "The check reads the Hub’s saved WSJ Treasury snapshot. Quote dates are carried into the displayed bid, ask and asked yield.",
       views: [["Market Desk · US T-bill cards", "desk.html#pulse-yields"],
         ["Market Desk · US Treasury yield curve and WSJ bond prices and asked yields table", "desk.html#yield-curves"],
-        ["Bonds Beta · instrument detail’s latest saved WSJ quote", "bonds-beta.html"]]
+        ["BONDS LIVE · instrument detail’s latest saved WSJ quote", "bonds-beta.html"]]
     },
     mas: {
       lane: 2, icon: "▥", color: "#76dfcc",

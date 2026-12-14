@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare bond prices, yields and observed price returns for the Market Intel bond watchlist. Load your own monthly bond history in the browser.">
-  <title>Bonds BETA · Market Intel</title>
+  <title>BONDS LIVE · Market Intel</title>
+  <script>if (new URLSearchParams(location.search).has('chart')) document.documentElement.classList.add('bb-preview');</script>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="stocks-beta.css">
   <link rel="stylesheet" href="stocks-beta2.css?v=20261121.8">
-  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261121.layout1">
-  <link rel="stylesheet" href="bonds-beta.css?v=20261122.weekly-charts">
-  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261122.cashflow&amp;bondipo=1"></script>
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261214.bonds-live">
+  <link rel="stylesheet" href="bonds-beta.css?v=20261214.bonds-live">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261214.bonds-live&amp;bondipo=1"></script>
   <script defer src="stocks-beta2-charts.js?v=20261122.performance1"></script>
-  <script defer data-price-model-only src="Bond%20Prices%20-%20Type%20JS%20-%2016-Nov-03.10.js?v=20261122.weekly-charts"></script>
-  <script defer src="bonds-beta-data.js?v=20261122.weekly-charts"></script>
-  <script defer src="bonds-beta.js?v=20261122.weekly-charts"></script>
+  <script defer data-price-model-only src="Bond%20Prices%20-%20Type%20JS%20-%2016-Nov-03.10.js?v=20261214.bonds-live"></script>
+  <script defer src="bonds-beta-data.js?v=20261214.bonds-live"></script>
+  <script defer src="bonds-beta.js?v=20261214.bonds-live"></script>
 <link rel="stylesheet" href="market-editions.css?v=1">
 </head>
 <body data-market="bonds" data-edition="exchange">
@@ -30,7 +31,7 @@
   </header>
   <main id="main" class="sb2-main bb-main">
     <header class="sb2-intro bb-intro market-cover">
-      <div><h1>Bonds BETA</h1><p>Compare bond prices and yields for Temasek, U.S. Treasuries and your bond watchlist.</p></div>
+      <div><h1><span class="bb-live-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="assets/navigation-atlas.svg?v=menu-art1#bonds"/></svg></span>BONDS LIVE</h1><p>Compare bond prices and yields for Temasek, U.S. Treasuries and your bond watchlist.</p></div>
       <div class="bb-file-actions"><a class="bb-cashflow-open" href="bond-ipo.html">IPO BONDS</a><a class="bb-cashflow-open" href="#bb-cards">Jump to bond charts</a><a class="bb-cashflow-open" href="bond-cashflow.html">Bond Cashflow Studio</a>
         <button id="bb-open" type="button">Open and remember CSV</button>
         <input id="bb-file" type="file" accept=".csv,text/csv" hidden>
@@ -96,10 +97,28 @@
           <button type="button" data-group="temasek" aria-pressed="false">Temasek</button>
           <button type="button" data-group="other" aria-pressed="false">Other bonds</button>
         </div>
-        <label>Range<select id="bb-range"><option value="all">Full history</option><option value="12">1 year</option><option value="36">3 years</option><option value="60">5 years</option><option value="1">1 month</option></select></label>
-        <label>Cards per row<select id="bb-columns"><option value="auto">Auto</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
         <button id="bb-reset" type="button">Reset watchlist</button>
       </div>
+    </section>
+    <section id="bb-chart-controls" class="sb2-panel bb-chart-controls" aria-label="Bond chart controls" hidden>
+      <div class="bb-chart-period">
+        <label>Chart period<select id="bb-range"><option value="all">Full history</option><option value="ytd">This year (YTD)</option><option value="12">Last 12 months</option><option value="36">Last 3 years</option><option value="60">Last 5 years</option><option value="3">Last 3 months</option><option value="1">Last month</option><option value="custom">Custom dates</option></select></label>
+        <label>From<input type="date" id="bb-from"></label>
+        <label>To<input type="date" id="bb-to"></label>
+      </div>
+      <div class="bb-zoom" role="group" aria-label="Chart zoom">
+        <button type="button" id="bb-zoom-in">Zoom in</button>
+        <button type="button" id="bb-zoom-out" disabled>Zoom out</button>
+        <button type="button" id="bb-zoom-reset" disabled>Reset zoom</button>
+      </div>
+      <fieldset id="bb-layout"><legend>Cards per row</legend>
+        <div class="bb-layout-buttons">
+          <button type="button" data-columns="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-columns="1" aria-pressed="false" aria-label="1 card per row">1</button>
+          <button type="button" data-columns="2" aria-pressed="false" aria-label="2 cards per row">2</button>
+          <button type="button" data-columns="3" aria-pressed="false" aria-label="3 cards per row">3</button>
+        </div>
+      </fieldset>
     </section>
     <section id="bb-inspect" class="bb-inspect" aria-label="Inspect shared chart date" hidden>
       <label for="bb-cursor">Chart date</label><input type="range" id="bb-cursor" min="0" max="0" value="0">
