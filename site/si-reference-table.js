@@ -24,13 +24,13 @@
 
   function cells(row, step, basket) {
     const stepDisplay = step == null ? '—' : `<span class="si-step-display" data-si-step-short="${step} pp">${step.toFixed(2)} pp</span>`;
-    const barrier = (term, value) => `<td data-tc-value="${value}"><span class="si-term-value" data-si-barrier-band="${C.barrierBand(term, value)}">${value}%</span></td>`;
+    const barrier = (term, value) => `<td data-si-term-column="${term}" data-tc-value="${value}"><span class="si-term-value" data-si-barrier-band="${C.barrierBand(term, value)}">${C.fmt(value,2)}%</span></td>`;
     return `<td class="si-library-basket" data-tc-value="${E(row.shares.join(' / '))}"><span class="si-basket-line">${basket}<small class="si-reference-meta"><a href="${onePagerHref(row.reference)}" aria-label="Open ${E(row.reference)} one-pager">${E(row.reference)}</a>${row.additional_review ? ' · review' : ''}</small></span></td>
-      <td data-tc-value="${E(row.source_date || '')}">${E(row.source_date || 'Not shown')}</td>
+      <td data-tc-value="${E(row.settlement_date || row.source_date || '')}">${E(row.settlement_date || row.source_date || 'Not shown')}${row.settlement_date ? ' <small>Settlement</small>' : ''}</td>
       <td>${E(row.currency)}</td>
       <td data-tc-value="${row.tenor_source_value}">${row.tenor_source_value} <small class="si-inline-unit">months</small></td>
-      <td data-tc-value="${row.coupon_pct}"><strong class="si-term-value" data-si-coupon-band="${C.referenceCouponBand(row)}">${row.coupon_pct}%</strong> <small class="si-inline-unit">p.a.</small></td>
-      ${barrier('ko', row.ko_pct)}<td data-tc-value="${step ?? ''}">${stepDisplay}</td>${barrier('ki', row.ki_pct)}${barrier('strike', row.strike_pct)}`;
+      <td data-si-term-column="coupon" data-tc-value="${row.coupon_pct}"><strong class="si-term-value" data-si-coupon-band="${C.referenceCouponBand(row)}">${row.coupon_pct}%</strong> <small class="si-inline-unit">${C.isIndicativeReference?.(row.reference) ? 'basis unconfirmed' : 'p.a.'}</small></td>
+      ${barrier('ko', row.ko_pct)}<td data-si-term-column="ko" data-tc-value="${step ?? ''}">${stepDisplay}</td>${barrier('ki', row.ki_pct)}${barrier('strike', row.strike_pct)}`;
   }
 
   function basket(row, logos) {

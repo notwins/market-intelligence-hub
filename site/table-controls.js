@@ -542,6 +542,17 @@
   mutate(()=>apply(state));
   if(active?.state===state)sync();
  }
- root.MarketTableControls={refresh,clearSiFilters};
+ function sortByField(table,field,direction){
+  const state=states.get(table),index=state?.fields.get(field);
+  if(index===undefined||state.fixedRows||!['asc','desc'].includes(direction))return;
+  mutate(()=>{
+   state.organizer.group='';
+   state.organizer.levels=[];
+   state.sort={index,descending:direction==='desc'};
+   apply(state);
+  });
+  if(active?.state===state)sync();
+ }
+ root.MarketTableControls={refresh,clearSiFilters,sortByField};
  if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })(typeof window!=='undefined'?window:globalThis);

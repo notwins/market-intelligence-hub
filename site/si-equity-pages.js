@@ -402,7 +402,7 @@ function termsSvg(page,data={},number,total){
    });
   });
  }else{
-  text(28,411,'A monthly schedule needs a confirmed monthly tenor and a supplied step-down.',11,muted);
+  text(28,411,'A monthly schedule needs a confirmed tenor, step-down and first step-down month.',11,muted);
   text(28,433,`Entered initial KO ${C.pct(page.ko)} · Final KO ${C.pct(final)}`,11,C.barrierInk.ko,true);
  }
  heading(655,'3','Payoff examples');
