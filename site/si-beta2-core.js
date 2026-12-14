@@ -76,6 +76,8 @@ function loadReferences(force=false){
  }).finally(()=>{if(timer!==null)clearTimeout(timer);pendingCatalogue=null;});
  return pendingCatalogue;
 }
+const isIndicativeReference=reference=>typeof reference==='string'&&/^SIQ-\d{3,}$/.test(reference);
+const isReference=reference=>isIndicativeReference(reference)||typeof reference==='string'&&/^SI-\d{3,}$/.test(reference);
 function isBonusEnhanced(row){
  return row?.product_type==='bonus_enhanced';
 }
@@ -122,7 +124,7 @@ function validate(p){const issues=[];if(!p||typeof p!=='object')return ['Invalid
  for(const [key,label,lo,hi] of [['ko','KO',0.01,200],['ki','KI',0.01,200],['strike','Strike',0.01,200],['coupon','Coupon',0,100],['months','Months / tenor',1,120]])if(num(p[key])===null||p[key]<lo||p[key]>hi)issues.push(`${label} must be between ${lo} and ${hi}.`);
  if(num(p.months)!==null&&!Number.isInteger(Number(p.months)))issues.push('Enter a whole number of months / tenor units.');
  if(p.step!==null&&(num(p.step)===null||p.step<0||p.step>100))issues.push('Step-down must be blank or between 0 and 100 percentage points.');
- if(!Number.isInteger(p.firstStep)||p.firstStep<1||p.firstStep>120)issues.push('First step-down month must be between 1 and 120.');
+ if(p.firstStep!==null&&(!Number.isInteger(p.firstStep)||p.firstStep<1||p.firstStep>120))issues.push('First step-down month must be between 1 and 120.');
  if(finalKO(p)!==null&&finalKO(p)<=0)issues.push('The step-down makes the final KO zero or negative.');
  if(shares.some(s=>s.fixing!==null&&(num(s.fixing)===null||s.fixing<=0)))issues.push('Manual reference prices must be positive.');
  if(!['months','unconfirmed'].includes(p.tenorUnit)||!['per_annum','per_month','total','unconfirmed'].includes(p.couponBasis))issues.push('Select a supported tenor unit and coupon basis.');
@@ -368,7 +370,13 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  text(28,four?45:58,'Indicative terms. Capital is at risk. Refer to the issuer’s final terms for conditions and observation rules.',9,muted);
  rect(28,four?54:74,744,four?26:32,navy,navy);text(42,four?72:96,'Structured investment',18,'#fff',true);text(758,four?71:95,`${page} / ${total}`,11,'#fff',true,'end');
  const fitted=(x,y,value,width,size=10,color=navy,bold=false,anchor='start')=>{const valueText=String(value??'');const estimated=valueText.length*size*.56;text(x,y,valueText,size,color,bold,anchor);if(estimated>width)out[out.length-1]=out.at(-1).replace('<text ',`<text textLength="${width}" lengthAdjust="spacingAndGlyphs" `);};
- fitted(28,four?98:126,p.shares.map(s=>s.symbol).join('  +  '),535,15,navy,true);text(772,four?97:125,p.source?`Based on ${p.source.reference}`:'Manually entered terms',10,muted,false,'end');
+ const logoY=four?83:111,logoSize=four?15:18;
+ const headingLogos=p.shares.map(share=>enrichment[share.symbol]?.logo)
+  .filter(logo=>typeof logo==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(logo));
+ headingLogos.forEach((logo,index)=>out.push(`<image class="si-heading-logo" x="${28+index*(logoSize+5)}" y="${logoY}" width="${logoSize}" height="${logoSize}" href="${logo}" aria-hidden="true"/>`));
+ const titleX=28+headingLogos.length*(logoSize+5);
+ fitted(titleX,four?98:126,p.shares.map(s=>s.symbol).join('  +  '),563-titleX,15,navy,true);
+ text(772,four?97:125,p.source?`Based on ${p.source.reference}`:'Manually entered terms',10,muted,false,'end');
  const left=28,top=four?107:139,rowHeight=four?15:19,rowText=four?11:13,tableWidth=365,columns=[left,left+105,left+176,left+239,left+302,left+365];
  rect(left,top,tableWidth,rowHeight,blue,blue);['Underlying','Reference','KO','KI','Strike'].forEach((v,i)=>text(columns[i]+5,top+rowText,v,9,'#fff',true));
  const levelInk=[navy,navy,barrierInk.ko,barrierInk.ki,barrierInk.strike];
@@ -387,9 +395,9 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  fitted(408,four?176:228,`KI: ${p.kiType||'Not supplied'}${p.issuer?' · Issuer: '+p.issuer:''}`,364,8,muted);
  const referenceNote=p.date?`Reference: ${p.date}; manual prices override closes.`:'Reference: saved close or manual price. Levels = reference × %.';
  fitted(28,four?193:244,referenceNote,365,8,muted);
- const stepNote=p.step!==null?`Monthly step-down: ${fmt(p.step,4)} percentage points from month ${p.firstStep}; final KO ${pct(finalKO(p))}.`:'Step-down not supplied; initial KO shown.';
+ const stepNote=p.step===null?'Step-down not supplied; initial KO shown.':p.firstStep===null?`Monthly step-down: ${fmt(p.step,4)} pp. First step-down month unconfirmed.`:`Monthly step-down: ${fmt(p.step,4)} percentage points from month ${p.firstStep}; final KO ${pct(finalKO(p))}.`;
  fitted(four?408:28,four?193:257,stepNote,four?364:370,8,muted);
- const levelsLegend=[['Price',blue,''],[four?'KO':'Initial KO','#699645','7 3'],['KI','#b94a57','3 3'],['Strike','#8261a8','9 3 2 3'],...(p.step>0?[['Final KO','#c07821','2 3']]:[])];
+ const levelsLegend=[['Price',blue,''],[four?'KO':'Initial KO','#699645','7 3'],['KI','#b94a57','3 3'],['Strike','#8261a8','9 3 2 3'],...(p.step>0&&finalKO(p)!==null?[['Final KO','#c07821','2 3']]:[])];
  const seriesLegend=overlayKeys.filter(key=>chart[key]).flatMap(key=>key==='target'?['target','archive']:[key]);
  const hasOverlays=seriesLegend.length>0;
  const ratingLegend='B/H/S = Buy/Hold/Sell · archive values require matching share basis';
@@ -615,7 +623,7 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  if(!small&&d.metricsBasis)paragraph(rx,y+block-26,d.metricsBasis,61,2,8,muted);
  });
  line(28,foot,772,foot);
- const sourceNote=p.source?`Source ${p.source.reference} · ${p.source.date||'date unavailable'} · Rounded, photo-unverified terms.${p.source.bonusEnhanced?' Bonus-enhanced note.':''}${p.source.couponAssumed && p.couponBasis==='per_annum'?' Coupon assumed p.a.':''}`:'User-entered terms require verification.';
+ const sourceNote=isIndicativeReference(p.source?.reference)?`Source ${p.source.reference} · Indicative pricing transcribed from photos.`:p.source?`Source ${p.source.reference} · ${p.source.date||'date unavailable'} · Rounded, photo-unverified terms.${p.source.bonusEnhanced?' Bonus-enhanced note.':''}${p.source.couponAssumed && p.couponBasis==='per_annum'?' Coupon assumed p.a.':''}`:'User-entered terms require verification.';
  const dates=[...metricsDates].sort();
  const metricsNote=dates.length?`BOS metrics · ${dates[0]}${dates.length>1?' to '+dates.at(-1):''}`:'';
  const profileNote=p.shares.some(share=>enrichment[share.symbol]?.staticProfile)?' Company profiles: shortened excerpts.':'';
@@ -667,5 +675,5 @@ function pdfLinkUrl(raw){
    ['www.apple.com','www.fitchratings.com','www.spglobal.com','ratings.moodys.com'].includes(url.hostname))?url.href:'';
  }catch{return '';}
 }
-const api={barrierInk,inlineBarrierLabels,priceHitsBox,segmentHitsBox,barrierLabels,axisScale,monthLabel,payoffCases,payoffFields,payoffTerms,blank,fromReference,validate,finalKO,levels,reference,symbol,svg,pdfFromImages,escape,fmt,pct,num,validMoa,parseMoa,matchMoa,acceptable,loadReferences,isBonusEnhanced,referenceCouponLabel,referenceCouponBand,couponBand,barrierBand,chartOptions,chartWindow,valuationPoints,yearsBefore,monthsAfter,probabilityCone,coneAnalysis,coneMonths,commonConePairs,overlayKeys,W,H};root.SIBetaCore=api;if(typeof module!=='undefined')module.exports=api;
+const api={barrierInk,inlineBarrierLabels,priceHitsBox,segmentHitsBox,barrierLabels,axisScale,monthLabel,payoffCases,payoffFields,payoffTerms,blank,fromReference,validate,finalKO,levels,reference,symbol,svg,pdfFromImages,escape,fmt,pct,num,validMoa,parseMoa,matchMoa,acceptable,loadReferences,isReference,isIndicativeReference,isBonusEnhanced,referenceCouponLabel,referenceCouponBand,couponBand,barrierBand,chartOptions,chartWindow,valuationPoints,yearsBefore,monthsAfter,probabilityCone,coneAnalysis,coneMonths,commonConePairs,overlayKeys,W,H};root.SIBetaCore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
