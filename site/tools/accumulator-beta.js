@@ -29,7 +29,8 @@
       cashReceivedToDate += cashReceivedCents;
       const sharesHeld = row.shares - sharesSoldToDate;
       const holdingsCents = sharesHeld * toCents(row.price);
-      const valueCents = holdingsCents + cashReceivedToDate + toCents(row.refunded) + toCents(row.remaining);
+      const cashAtNoteCents = toCents(row.remaining + (row.cashInterest?.unpaid ?? 0));
+      const valueCents = holdingsCents + cashReceivedToDate + toCents(row.refunded) + cashAtNoteCents;
       return {openingShares, sharesSold, cashReceivedCents, sharesHeld, salePriceCents,
         holdingsCents, cashReceivedToDate, valueCents, pnlCents: valueCents - toCents(payment)};
     });
@@ -56,8 +57,9 @@
 
     byId('monthly-cash-spent').textContent = money(exit.spent);
     byId('monthly-cash-refund').textContent = money(exit.refunded);
+    const principalRefund = exit.principalRefund ?? exit.refunded;
     spentBand.style.flexBasis = (100 * exit.spent / payment) + '%';
-    refundBand.style.flexBasis = (100 * exit.refunded / payment) + '%';
+    refundBand.style.flexBasis = (100 * principalRefund / payment) + '%';
     capitalTranches = tranches.map(tranche => ({
       ...tranche,
       cashBack: (tranche.fundedShares - tranche.quantity) * strikeCents / 100
@@ -72,7 +74,7 @@
         <div class="cash-tranche-bar" aria-hidden="true"><span style="width:${100 * quantity / fundedShares}%"></span></div>
       </article>`;
     }).join('');
-    byId('monthly-cash-reconcile').textContent = 'Principal check · ' + price(exit.spent) + ' + ' + price(exit.refunded) + ' = ' + price(payment) + '.';
+    byId('monthly-cash-reconcile').textContent = 'Principal check · ' + price(exit.spent) + ' + ' + price(principalRefund) + ' = ' + price(payment) + '.';
     const rounding = byId('monthly-cash-rounding');
     rounding.hidden = !roundingCash;
     rounding.textContent = 'Cash returned includes ' + price(roundingCash) + ' from rounding the initial payment.';

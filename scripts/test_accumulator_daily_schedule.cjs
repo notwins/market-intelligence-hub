@@ -103,6 +103,45 @@ assert.equal(sim.committed,197624.3982);
 const touch = [176,176.01,...Array(sim.days-2).fill(sample.spot)];
 assert.equal(accumulator.simulateDaily(selection.quote,sample.spot,sample.capital,touch).koDay,2);
 assert.throws(() => full.manualSelection({...sample,minimum:13}), /guarantee months/);
+const monthlySi = {product:'OCBC SI', months:12, minimum:3, days:24, strike:100, ko:120};
+const startDate = '2026-01-01';
+const observations = Array.from({length:24}, (_, i) =>
+  new Date(Date.UTC(2026, 0, 1 + (i + 1) * 15)).toISOString().slice(0, 10));
+const cashTerms = {startDate, observations};
+const path = Array(24).fill(100);
+const rawMaturity = accumulator.simulateDaily(monthlySi,100,300000,path);
+const maturity = accumulator.applySofr(monthlySi,rawMaturity,cashTerms);
+assert.equal(maturity.rows[0].cashInterest.openingCash,300000);
+assert.equal(maturity.rows[0].cashInterest.interest,1062.5);
+assert.equal(maturity.rows[0].refunded,0);
+assert.equal(maturity.rows[0].profit,1062.5);
+assert.equal(maturity.rows[1].cashInterest.openingCash,275000);
+assert.equal(maturity.rows.at(-1).cashInterest.openingCash,25000);
+assert.equal(maturity.exit.principalRefund,0);
+assert.equal(maturity.exit.refunded,6906.25);
+assert.equal(maturity.exit.profit,6906.25);
+assert.equal(maturity.exit.cashInterest.unpaid,0);
+assert.equal(accumulator.applySofr(monthlySi,maturity,cashTerms).exit.value,maturity.exit.value);
+
+const koPath = path.slice();
+koPath[0] = 120;
+const early = accumulator.applySofr(monthlySi,accumulator.simulateDaily(monthlySi,100,300000,koPath),cashTerms);
+assert.equal(early.exit.cashInterest.days,15);
+assert.equal(early.exit.principalRefund,225000);
+assert.equal(early.exit.refunded,225531.25);
+assert.equal(early.rows[1].cashInterest.interest,0);
+assert.equal(early.rows.at(-1).refunded,early.exit.refunded);
+const midMonthPath = path.slice();
+midMonthPath[2] = 120;
+const midMonthKO = accumulator.applySofr(monthlySi,
+  accumulator.simulateDaily(monthlySi,100,300000,midMonthPath),cashTerms);
+assert.equal(midMonthKO.exit.cashInterest.openingCash,275000);
+assert.equal(midMonthKO.exit.cashInterest.days,15);
+assert.ok(Math.abs(midMonthKO.exit.refunded - (225000 + 1062.5 + 275000 * .0425 * 15 / 360)) < 1e-8);
+const snQuote = {...monthlySi, product:'SN'};
+const rawSn = accumulator.simulateDaily(snQuote,100,300000,path);
+assert.equal(accumulator.applySofr(snQuote,rawSn,cashTerms),rawSn);
+
 const si = full.build(selection);
 assert.equal(si.outcomes[0].shares,sim.guaranteeDay*6);
 assert.equal(si.outcomes.at(-1).shares,sim.days*6);
@@ -111,6 +150,10 @@ assert.ok(Math.abs(si.reserve+si.funded-sample.capital) < 1e-8);
 assert.ok(Math.abs(si.outcomes[0].sofr-si.outcomes[0].dayDollars*.0425/360) < 1e-8);
 assert.ok(si.outcomes.every(o=>o.sofr>0));
 assert.ok(full.build(selection,0).outcomes.every(o=>o.sofr===0));
+assert.equal(si.outcomes.at(-1).refunded,si.outcomes.at(-1).sofr);
+assert.equal(si.selectedFlow.sofr,accumulator.applySofr(selection.quote,sim,{
+  startDate:selection.startDate, observations:sim.observations, funded:si.funded
+}).sofr.total);
 
 const sn = full.build(full.manualSelection({...sample,type:'SN'}),NaN);
 assert.equal(sn.withSofr,false);

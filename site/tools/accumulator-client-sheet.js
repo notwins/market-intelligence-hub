@@ -73,7 +73,8 @@
     0: [['Month / event'], 27], 1: [[symbol, 'price'], 13], 2: [['Shares', 'bought'], 13],
     3: [['Total shares', 'bought'], 14], 'shares-sold': [['Shares', 'sold'], 12],
     'sale-cash': [['Cash from', 'sales'], 20], 'shares-held': [['Shares', 'held'], 12],
-    4: [['Cash for', 'shares'], 18], 5: [['Cash', 'refunded'], 17], 6: [['Total', 'value'], 18], 7: [['P&L'], 16]
+    4: [['Cash for', 'shares'], 18], 5: [['Cash', 'refunded'], 17], sofr: [['SOFR', 'earned'], 17],
+    6: [['Total', 'value'], 18], 7: [['P&L'], 16]
   };
   const sensitivityColumns = {
     0: [[symbol+' sale', 'price'], symbol==='NVDA'?42:22], 1: [['Shares sold', 'at exit'], 22], 2: [['Market value', 'at exit'], 23],
@@ -296,8 +297,10 @@
       y=scenarioTable(y+2,sensitivity,sensitivityHeight);
       const early=window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
       const atReference=(cents(spot)-cents(sim.strike))*scheduledShares/100;
-      text('If all shares are bought and sold at the reference price: '+signed(atReference)+' gross P&L. '+
-        'First-day KO at the barrier: '+money(early.refunded)+' refunded, '+signed(early.profit)+' gross P&L.',
+      text(sim.sofr
+        ? 'Exit refund includes '+fmt.price(sim.sofr.total)+' SOFR at '+fmt.quote(sim.sofr.rate)+' p.a. on funded cash, simple ACT/360.'
+        : 'If all shares are bought and sold at the reference price: '+signed(atReference)+' gross P&L. '+
+          'First-day KO at the barrier: '+money(early.refunded)+' refunded, '+signed(early.profit)+' gross P&L.',
         15,y+5,8.5,muted);
       if(symbol==='NVDA') {
         const {quarter,periodEnd,balance,income}=window.AccumulatorNvdaFinancialData;
@@ -357,7 +360,7 @@
     }
     if (scenario) scenarioPricing();
     else legacyPricing();
-    paragraph('Capital is at risk. Buying continues through a fall until maturity or knock-out. Worthless shares or issuer default can cause a total loss. Scenarios exclude fees, taxes, dividends and interest. Final issuer terms govern.',scenario?268:265,180,9.2);
+    paragraph('Capital is at risk. Buying continues through a fall until maturity or knock-out. Worthless shares or issuer default can cause a total loss. Scenarios exclude fees, taxes and dividends. Final issuer terms govern.',scenario?268:265,180,9.2);
     if (!withResearch) return doc;
 
     doc.addPage();

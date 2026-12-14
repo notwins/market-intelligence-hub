@@ -89,6 +89,7 @@
     const {exit} = sim;
     const sale = cents(price), strike = cents(sim.strike);
     const paid = cents(sim.payment), spent = cents(exit.spent), refund = cents(exit.refunded);
+    const principal = cents(exit.principalRefund ?? exit.refunded);
     const market = remainingShares * sale;
     const allSales = market + proceedsCents;
     const profit = allSales - spent;
@@ -140,7 +141,9 @@
       {title: 'Cash refunded', value: wholeCash(refund), tone: 'refund', refund: refund > 0, steps: [
         step('Original payment', cash(paid)),
         step('Cost of shares bought', shareCost),
-        step('Unused cash returned', cash(paid) + ' − ' + cash(spent) + ' = ' + cash(refund))
+        step('Unused principal returned', cash(paid) + ' − ' + cash(spent) + ' = ' + cash(principal)),
+        ...(sim.sofr ? [step('Refund including SOFR', cash(principal) + ' principal + ' +
+          cash(cents(sim.sofr.total)) + ' SOFR = ' + cash(refund))] : [])
       ]},
       {title: 'Total value', value: wholeCash(value), steps: [
         ...saleBreakdown,

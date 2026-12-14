@@ -190,6 +190,11 @@
     // budget here so that a valid small holding in one quote can still be tested.
     const quoteTerms = new Map(quotes.map(q => [q.id, model.terms(q, spot, Math.max(1, spot * q.months))]));
     const paths = scenarioPaths(spot, quoteTerms);
+    const startDate = byId('startDate')?.value;
+    const siNotes = notes.filter(n => model.isSI?.(n.quote));
+    const observations = siNotes.length && startDate
+      ? window.AccumulatorDailySchedule.projectObservations(startDate, Math.max(...siNotes.map(n => n.terms.days)))
+      : [];
     const rows = paths.map(({pathFor, ...s}) => {
       const notePaths = pathFor && notes.map(({quote, terms}) => {
         if (s.month > quote.months || (s.month < 3 && (!quote.minimum || s.month > quote.minimum))) return null;
@@ -198,7 +203,8 @@
       const sims = notes.map((n, i) => {
         const path = notePaths ? notePaths[i] : s.path;
         if (!path) return null;
-        const sim = model.simulateDaily(n.quote, spot, n.target, path, s.month);
+        const raw = model.simulateDaily(n.quote, spot, n.target, path, s.month);
+        const sim = model.isSI?.(n.quote) ? model.applySofr(n.quote, raw, {startDate, observations}) : raw;
         const plannedDay = s.month ? n.terms.monthEnds[s.month - 1] : 1;
         return notePaths && sim.koDay !== plannedDay ? null : sim;
       });
@@ -403,7 +409,9 @@
         `In the trigger month, ${elapsed} of ${sessions} sessions earned shares before KO. Round ${u(t.maximum)} × ${elapsed} ÷ ${sessions} down to ${u(Math.floor(t.maximum*elapsed/sessions))} shares. The total is ${u(v.shares)} shares.`);
     }
     const spent=`${u(v.shares)} shares bought × ${cash(t.strike)} strike = ${cash(v.spent)} used to buy shares.`;
-    const refund=`${cash(t.payment)} paid − ${cash(v.spent)} used at strike = ${cash(v.refund)} cash returned.`;
+    const refund=sim.sofr
+      ? `${cash(end.principalRefund)} unused principal + ${cash(sim.sofr.total)} accrued SOFR = ${cash(v.refund)} cash returned.`
+      : `${cash(t.payment)} paid − ${cash(v.spent)} used at strike = ${cash(v.refund)} cash returned.`;
     const exitShares=`${u(v.shares)} shares × ${cash(end.price)} exit price = ${cash(end.shareValue)} share value when the structure ends.`;
     const exitValue=`${cash(end.shareValue)} in shares + ${cash(v.refund)} refund = ${cash(end.value)} at the contract end.`;
     const soldWhy = !afterMaturity ? `The exit scenario assumes all ${u(v.shares)} shares sell at the observed ${cash(end.price)} close.`
@@ -431,7 +439,9 @@
       case 'laterSpot':return [origin,v.retained?`The later-price scenario input is ${cash(later)} per share. It applies to ${u(v.retained)} retained shares.`:'All shares have been sold. A later ' + symbol + ' price change leaves the cash proceeds unchanged.'];
       case 'shares':return [monthly,...position];
       case 'spent':return [...position,spent];
-      case 'refund':return [paid,spent,refund,'This refund is returned principal. It enters total value once.'];
+      case 'refund':return [paid,spent,refund,...(sim.sofr ? [
+        `SOFR accrues at ${quotePct(sim.sofr.rate)} p.a. on opening funded cash for each period through exit, using actual calendar days ÷ 360. Completed months reduce cash by the share settlement cost.`
+      ] : [])];
       case 'sold':return [origin,soldWhy];
       case 'proceeds':return [soldWhy,proceeds];
       case 'retained':return [soldWhy,retained];
@@ -451,13 +461,13 @@
         if(row.follow && sim.koDay) steps.push(`The note sold on day ${sim.koDay} and kept the proceeds and refund in cash. Direct ownership kept the shares until the later price.`);
         if(key==='noteAdvantage') steps.push(`${cash(v.pnl)} note P&L − ${cash(d.pnl)} outright P&L = ${cash(d.noteAdvantage)}. `+
           (d.noteAdvantage>0?'The note finished ahead.':d.noteAdvantage<0?'Owning ' + symbol + ' outright finished ahead.':'The two outcomes were equal.'));
-        steps.push('Both alternatives exclude dividends, fees and taxes. Idle USD earns 0%.');
+        steps.push('Both alternatives exclude dividends, fees and taxes. Cash held outside the structure earns 0%.');
         return steps;
       }
       case 'change':{
         const compare=[exitShares,exitValue,total,change];
         if(!sim.koDay&&row.id==='hold')compare.push(`Equivalently, ${u(v.shares)} held shares × (${cash(later)} later − ${cash(end.price)} at maturity) = ${cash(v.change)}. The same refund appears in both valuations and cancels.`);
-        if(sim.koDay)compare.push('The model sold all shares at KO and assumes 0% interest on cash.');
+        if(sim.koDay)compare.push('The model sold all shares at KO. Cash earns 0% after exit.');
         return compare;
       }
       default:return [];

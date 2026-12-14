@@ -3,7 +3,6 @@
   'use strict';
 
   const DAY = 86400000;
-  const SOFR = 4.25;
   const DEPOSIT = 4;
   const OPTION_STEPS = 800;
   const cents = n => Math.round((n + Number.EPSILON * Math.abs(n)) * 100) / 100;
@@ -11,7 +10,7 @@
   const day = date => Date.parse(date + 'T12:00:00Z');
   const iso = ms => new Date(ms).toISOString().slice(0, 10);
   const elapsed = (from, to) => (day(to) - day(from)) / DAY;
-  const product = quote => /\bSI\b/.test(quote.product) ? 'SI' : 'SN';
+  const product = quote => root.AccumulatorModel.isSI(quote) ? 'SI' : 'SN';
   const paths = [
     ['Fast rally', [125,148,153,157,162,167,171,176,181,183,185,185,185]],
     ['Mild decline', [125,124,122,121,120,119,118,117,116,114,113,112,111]],
@@ -89,16 +88,13 @@
     return {funded, basis, reserve:difference(basis, funded), aboveTarget:difference(funded, capital)};
   }
 
-  function build(selection, rate = SOFR) {
+  function build(selection, rate = root.AccumulatorModel.SOFR) {
     const {quote, simulation, spot, capital, startDate} = selection;
     const model = root.AccumulatorModel;
     const {strike, ko, days, monthEnds, observations} = simulation;
     const months = quote.months;
     const type = product(quote);
     const withSofr = type === 'SI';
-    if (withSofr && (!Number.isFinite(rate) || rate < 0 || rate > 100)) {
-      throw Error('Enter an annual rate between 0% and 100%.');
-    }
     const {funded, basis, reserve, aboveTarget} = funding(selection);
     const lastObservation = observations.at(-1);
     const trigger = Math.ceil(ko * 100 - 1e-8) / 100;
@@ -109,23 +105,14 @@
       const releaseDay = koDay ? Math.max(koDay, guaranteeDay) : days;
       const release = observations[releaseDay - 1];
       const unused = Math.max(0, difference(funded, exit.spent));
-      let dayDollars = 0;
-      let balance = funded;
-      let previous = startDate;
-      if (withSofr) {
-        for (let i = 0; i < releaseDay; i++) {
-          const date = observations[i];
-          dayDollars += balance * elapsed(previous, date);
-          const acquired = Math.min(exit.shares, model.sharesThroughDay(run, i + 1));
-          balance = Math.max(0, difference(funded, acquired * strike));
-          previous = date;
-        }
-      }
+      const {sofr: interest} = model.applySofr(quote, run, {startDate, observations, rate, funded});
+      const sofr = interest?.total ?? null;
       const fdDays = elapsed(release, lastObservation);
       return {
         shareCost: exit.spent, shares: exit.shares, unused, releaseDay, release,
-        daysToRelease: elapsed(startDate, release), dayDollars,
-        sofr: withSofr ? dayDollars * rate / 100 / 360 : null,
+        daysToRelease: elapsed(startDate, release),
+        dayDollars: interest?.weightedCashDays ?? 0, interestDays: interest?.accruedDays ?? 0,
+        sofr, refunded: unused + (sofr ?? 0),
         fdDays, fd: unused * DEPOSIT / 100 * fdDays / 365
       };
     }
@@ -196,7 +183,8 @@
     return {put, putPremium, putCount, call, callPremium, covered};
   }
 
-  const api = {SOFR, OPTION_STEPS, day, iso, product, manualSelection, funding, build, optionComparison};
+  const api = {get SOFR() { return root.AccumulatorModel.SOFR; }, OPTION_STEPS, day, iso, product,
+    manualSelection, funding, build, optionComparison};
   root.AccumulatorFullPackModel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);
