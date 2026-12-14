@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="nvda-investment-alternatives.css?v=20261201.context">
 <link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261214.peer-geography">
 <link rel="stylesheet" href="nvda-peer-evidence.css?v=2">
-<link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261214.peer-geography">
+<link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261214.peer-financials">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
 <script defer src="nvda-history-charts.js?v=20261214.touch-scrub"></script>
@@ -30,15 +30,16 @@
 <script type="module" src="nvda-peer-research.js?v=6"></script>
 <script defer src="nvda-full-print.js?v=20261202.pdf-events"></script>
 <script defer src="nvda-pdf-download.js?v=20261202.pdf-events"></script>
-<script defer src="nvda-statement-print.js?v=20261202.pdf-layout"></script>
-<script defer src="nvda-statement-comparisons.js?v=20261214.peer-geography"></script>
+<script defer src="nvda-statement-print.js?v=20261214.peer-financials"></script>
+<script defer src="nvda-peer-financials.js?v=20261214"></script>
+<script defer src="nvda-statement-comparisons.js?v=20261214.peer-financials"></script>
 <script defer src="nvda-revenue-peer-history.js?v=20261214.chip-peers"></script>
 <script defer src="nvda-market-events.js?v=20261202.pdf-events"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
 <script defer src="nvda-market-event-prices.js?v=2"></script>
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
-<script defer src="nvda-history.js?v=20261214.chip-peers"></script>
+<script defer src="nvda-history.js?v=20261214.peer-financials"></script>
 <script defer src="nvda-financial-focus.js?v=4"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
@@ -275,7 +276,8 @@
   </article>
 </section>
 <section class="nv-section nv-shell" id="statement-comparisons">
-  <div class="nv-section-head nv-reveal"><div><p class="nv-label">NVIDIA and 30 peers</p><h2>Financial statement comparison</h2></div><p>Select a period on a trend chart to update its table. Choose a company’s bar to find its row.</p></div>
+  <div class="nv-section-head nv-reveal"><div><p class="nv-label">NVIDIA and 30 peers</p><h2>Financial statement comparison</h2></div><p>Compare the scale, profitability and cash generation of NVIDIA and its peers.</p></div>
+  <div id="nv-gpu-market-share" hidden></div>
   <div class="nv-panel nv-statement-peer-tools">
     <div class="nv-statement-view-tools">
       <div class="nv-statement-peer-tabs" id="nv-statement-peer-tabs" role="group" aria-label="Financial statement">
@@ -296,7 +298,7 @@
       <summary>Choose individual peers <span id="nv-statement-peer-count"></span></summary>
       <div class="nv-statement-peer-options" id="nv-statement-peer-options"></div>
     </details>
-    <p class="nv-muted">USD billions unless otherwise marked.</p>
+    <p class="nv-muted" id="nv-statement-data-note"></p>
   </div>
   <div class="nv-statement-peer-cards" id="nv-statement-peer-cards"></div>
 </section>
@@ -1146,7 +1148,7 @@
             ["click","#fin-rank-bars [data-ticker=\"AMD\"]"]
           ]'>Now let’s sort by year-over-year revenue growth. Same chips, different scoreboard. You can see AMD’s growth rate and rank here.</p>
     </li>
-    <li data-chapter="Statement comparison" data-target='#nv-statement-chart-income-1'
+    <li data-chapter="Statement comparison" data-target='#nv-statement-chart-income-6'
         data-actions='[
           ["click","#nv-statement-peer-tabs [data-statement=\"income\"]"],
           ["choose","#nv-statement-peer-preset","core"],
@@ -1156,8 +1158,8 @@
       <h3>Sales and earnings side by side</h3>
       <p
           data-actions='[
-            ["scan","#nv-statement-chart-income-1",[0.25,0.5,0.75,1]]
-          ]'>Put NVIDIA beside AMD, Broadcom and Microsoft. Revenue tells us the size of each business. Move across these periods and the filing table follows along.</p>
+            ["scan","#nv-statement-chart-income-6",[0.25,0.5,0.75,1]]
+          ]'>Put NVIDIA beside AMD, Broadcom and Microsoft. The chart tracks NVIDIA’s share of the selected companies’ reported revenue. Move across the periods to update the filing table.</p>
       <p data-target='#nv-statement-chart-income-3'>Profit margins answer how much the companies kept from each sales dollar. Revenue had a nice opening act. It can hand over the microphone now.</p>
     </li>
     <li data-chapter="Statement comparison" data-target='#nv-statement-chart-balance-1'

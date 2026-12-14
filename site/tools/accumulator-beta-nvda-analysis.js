@@ -40,7 +40,7 @@
     return row;
   };
 
-  window.StocksBeta2PublicPeers.mount(byId('nvda-analysis-peers'), ticker);
+  window.AccumulatorNvdaPeers.mount(document.querySelector('[data-nvda-peer-body]'));
 
   async function read(path) {
     const response = await fetch('../data/' + path, {signal:AbortSignal.timeout(12000)});

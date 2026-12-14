@@ -115,7 +115,7 @@
       ["Quick ratio, working capital and equity", [6, 9, 10]],
     ],
     cash: [
-      ["Operating cash flow and free cash flow margin", [0, 4]],
+      ["Operating cash flow and free cash flow margin", [0, 4, 5]],
       ["Cash flow, capex and shareholder returns", [1, 2, 3], true],
     ],
   };
@@ -249,7 +249,7 @@
 
   function groupedPeerPages(groups, coverage, filing, presenterValue) {
     return groups.flatMap(([family, section]) => {
-      const cards = [...section.querySelectorAll(".nv-statement-peer-card")];
+      const cards = [...section.querySelectorAll(".nv-statement-peer-card")].sort((a, b) => a.dataset.chartIndex - b.dataset.chartIndex);
       return peerPages[family].map(([title, indices, shared]) => {
         const page = make("section", "", "nv-print-sheet nv-print-peer-sheet");
         page.dataset.statementFamily = family;

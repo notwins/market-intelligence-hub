@@ -18,7 +18,6 @@
 #nvda-stress-context .nvda-analysis-head h3 { margin: 0; font-family: var(--beta-display-font); font-size: clamp(1.22rem, 2.7vw, 1.6rem); }
 .nvda-analysis-head p, .nvda-analysis-figure figcaption p { color: var(--muted); font-size: .9rem; }
 .nvda-analysis-head a { margin-inline-start: auto; font-size: .9rem; font-weight: 650; }
-.nvda-analysis-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 .nvda-analysis-figure, .nvda-analysis-peers, .nvda-analysis-filings {
   min-width: 0;
   margin: 0;
@@ -38,16 +37,7 @@
 #nvda-bos-inspect input { min-width: 0; height: 26px; padding: 0; }
 #nvda-bos-selected, #nvda-multiple-selected { color: var(--ink); font-weight: 650; }
 #nvda-bos-target, #nvda-multiple-assumptions { color: var(--muted); font-size: .875rem; }
-.nvda-analysis-peers { border-inline-start: 1px solid var(--line); background: var(--beta-subtle); }
 .nvda-analysis-peers > summary, .nvda-analysis-filings > summary { font-size: 1rem; }
-.nvda-analysis-peers [data-sb2-peer-body] { margin-top: .7rem; }
-.nvda-analysis-peers p, .nvda-analysis-peers details { font-size: .875rem; }
-.nvda-analysis-peers :is(.sb2-peer-controls, .sb2-peer-selections) { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: .55rem; }
-.nvda-analysis-peers .sb2-peer-controls label { flex: 1 1 165px; min-width: 0; }
-.nvda-analysis-peers .sb2-peer-section { border-top: 1px solid var(--line); padding-top: .35rem; }
-.nvda-analysis-peers .sb2-table { overflow-x: auto; margin-top: .35rem; border: 1px solid var(--line); border-radius: 6px; }
-.nvda-analysis-peers .sb2-table th { min-width: 110px; white-space: normal; }
-.nvda-analysis-peers .sb2-table thead :is(small, a) { display: block; margin-top: 3px; font-weight: 500; }
 .nvda-analysis-valuation, .nvda-analysis-filings { border-top: 1px solid var(--line); }
 .nvda-analysis-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 15px; margin-block: .6rem .3rem; color: var(--muted); font-size: .875rem; }
 .nvda-analysis-legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -65,11 +55,36 @@
 .nvda-analysis-valuation .tableScroll th:not(:first-child) { text-align: right; }
 .nvda-analysis-filings > section { margin-top: .55rem; }
 .nvda-analysis-filings .shares-quarterly-charts { margin-bottom: 0; --sq-ink: var(--ink); --sq-text: var(--muted); --sq-rule: var(--line); --sq-soft: var(--soft); --sq-accent: var(--teal); }
-@media (max-width: 940px) {
-  .nvda-analysis-grid { grid-template-columns: minmax(0, 1fr); }
-  .nvda-analysis-peers { border-inline-start: 0; border-top: 1px solid var(--line); }
-}
 @media (max-width: 540px) {
   .nvda-analysis-head a { margin-inline-start: 0; flex-basis: 100%; }
   #nvda-bos-inspect { display: grid; gap: 2px; }
 }
+
+.nvda-analysis-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.nvda-analysis-peers { border-top: 1px solid var(--line); background: var(--beta-subtle); }
+.nvda-analysis-peers [data-nvda-peer-body] { margin-top: .75rem; }
+.nvda-peer-controls, .nvda-peer-chips { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-block: .55rem; }
+.nvda-peer-controls label { flex: 1 1 225px; min-width: 0; }
+.nvda-peer-controls button { min-height: 38px; }
+.nvda-peer-chips button, .nvda-peer-ticker { display: inline-flex; align-items: center; gap: 5px; }
+.nvda-peer-chips button { padding: 4px 7px; font-size: .79rem; }
+.nvda-peer-chips img, .nvda-peer-ticker img { object-fit: contain; border-radius: 4px; background: #fff; }
+.nvda-peer-status, .nvda-peer-leads { margin: .65rem 0; color: var(--muted); font-size: .86rem; }
+.nvda-peer-leads { background: #e8f1df; color: #214b2e; border-inline-start: 3px solid #397045; padding: .45rem .65rem; font-weight: 650; }
+.nvda-peer-inline { font: inherit; padding: 0; border: 0; background: none; color: var(--teal); text-decoration: underline; cursor: pointer; }
+.nvda-peer-statement { border-top: 1px solid var(--line); padding-block: .55rem; }
+.nvda-peer-scroll { margin-top: .45rem; overflow: auto; border: 1px solid var(--line); border-radius: 7px; }
+.nvda-peer-scroll table { width: 100%; min-width: calc(145px + var(--nvda-peer-columns) * 103px); table-layout: fixed; border-spacing: 0; }
+.nvda-peer-scroll :is(th, td) { text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); }
+.nvda-peer-scroll thead th { min-width: 92px; max-width: 111px; vertical-align: top; }
+.nvda-peer-scroll thead :is(small, a) { display: block; line-height: 1.3; margin-top: 3px; }
+.nvda-peer-scroll thead th:first-child, .nvda-peer-scroll tbody th {
+  position: sticky; inset-inline-start: 0; z-index: 1; width: 145px;
+  background: var(--beta-subtle); text-align: left; white-space: normal;
+  box-shadow: 1px 0 var(--line);
+}
+.nvda-peer-scroll td { white-space: nowrap; }
+.nvda-peer-scroll .nvda-peer-nvidia { background: var(--beta-secondary-light); font-weight: 700; }
+.nvda-peer-scroll .nvda-peer-leader { background: #e0eed5; color: #214b2e; }
+.nvda-peer-scroll .nvda-peer-negative:not(.nvda-peer-leader) { color: #8f2632; }
+.nvda-peer-leader-label { display: block; font-size: .71rem; }

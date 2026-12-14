@@ -15,8 +15,9 @@
   const prefix = "million in reporting currency";
   const unitsByGroup = { "Income statement": prefix, "Balance sheet": prefix, "Cash flow": prefix };
   const defaultPeerGroup = "Chip design & IP";
+  const peerFinancials = window.NvdaPeerFinancials;
   const groups = {
-    [defaultPeerGroup]: ["AMD", "AVGO", "MRVL", "CBRS", "INTC", "QCOM", "688256", "06082", "ARM"],
+    [defaultPeerGroup]: peerFinancials.peerTickers,
     "Cloud & platforms": ["GOOGL", "AMZN", "MSFT", "META", "BABA", "ORCL", "CRWV", "AAPL"],
     "Foundry, memory & tools": ["TSM", "SKHY", "MU", "005930", "ASML", "SNPS"],
     "Networks & infrastructure": ["ANET", "CSCO", "ALAB", "DELL", "HPE", "SMCI", "VRT"],
@@ -328,13 +329,7 @@
   }
 
   function usd(period, metric, group, index) {
-    const stated = actual(period, "USD comparison / " + metric + " (USD million)", index);
-    if (Number.isFinite(stated)) return scaleBn(stated);
-    const source = actual(period, nativeField(group, metric), index);
-    const currency = companies[index].currency;
-    const rate = currency === "USD" ? 1 : actual(period,
-      "Reporting currency per USD, period " + (group === "Balance sheet" ? "end" : "average"), index);
-    return Number.isFinite(source) && rate > 0 ? scaleBn(source / rate) : null;
+    return peerFinancials.usd(financial, period, metric, group, index);
   }
 
   function peerLiabilities(period, index) {
@@ -672,17 +667,13 @@
     status.querySelector("span").textContent = "Loading the NVIDIA historical data…";
     $("nv-retry").hidden = true;
     try {
-      const catalogue = fetchJson("assets/company-logos/company-logos.json").catch(() => ({ companies: [], aliases: {} }));
-      [financial, market] = await Promise.all([fetchJson(snapshot + "2026-11-27-r2/financials.json"), fetchJson(snapshot + "2026-11-27/monthly.json")]);
+      const catalogue = peerFinancials.loadLogos().catch(() => new Map());
+      [financial, market] = await Promise.all([peerFinancials.load(), fetchJson(snapshot + "2026-11-27/monthly.json")]);
       if (financial.schemaVersion !== 1 || market.schemaVersion !== 1 || financial.asOf !== market.asOf
         || financial.companies?.length !== 31 || !market.tickers.every((ticker, index) => ticker === financial.companies[index].ticker)
         || market.tickers.length !== financial.companies.length) throw new Error("The two data snapshots do not match.");
       companies = financial.companies;
-      const identities = await catalogue;
-      logos = new Map(identities.companies.map(company => [company.ticker, company.file]));
-      for (const [alias, id] of Object.entries(identities.aliases || {})) {
-        if (!logos.has(alias) && logos.has(id)) logos.set(alias, logos.get(id));
-      }
+      logos = await catalogue;
       wirePage();
       status.hidden = true;
       document.body.dataset.nvdaHistory = "ready";

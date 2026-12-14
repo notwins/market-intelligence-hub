@@ -914,3 +914,31 @@
   .nv-history-geo-table thead th.nv-region-asia { width: 4rem; }
   .nv-history-geo-table td.nv-region-china { white-space: normal; overflow-wrap: anywhere; }
 }
+.nv-statement-primary, .nv-statement-more[open] { display: grid; gap: 14px; }
+.nv-statement-primary + .nv-statement-more { margin-top: 14px; }
+.nv-statement-more > summary { cursor: pointer; color: var(--nv-green); font-weight: 700; padding-block: 8px; }
+.nv-statement-more[open] > summary { margin-bottom: 10px; }
+.nv-statement-chart-table tbody .nv-statement-leader {
+  background: #d0e8bc;
+  color: #214b2e;
+  font-weight: 750;
+  box-shadow: inset 0 -2px #74a057;
+}
+.nv-statement-leader-label { display: block; font-size: .72em; line-height: 1.3; }
+.nv-statement-cash-source { display: block; font-size: .72rem; }
+.nv-statement-bar-row { grid-template-columns: 76px minmax(0, 1fr); }
+.nv-statement-bar-name, .nv-market-share-company { display: inline-flex; align-items: center; gap: 5px; }
+.nv-statement-bar-name :is(img, .nv-peer-mark) { width: 20px; height: 20px; object-fit: contain; }
+.nv-gpu-market-share { margin-bottom: 16px; scroll-margin-top: 7rem; }
+.nv-gpu-market-share h3 { margin: 0; font-size: 1.2rem; }
+.nv-market-share-chart { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.nv-market-share-chart li { display: grid; grid-template-columns: minmax(86px, 14%) 1fr 3rem; align-items: center; gap: 8px; }
+.nv-market-share-company :is(img, .nv-peer-mark) { width: 23px; height: 23px; object-fit: contain; }
+.nv-market-share-track { background: #ebf0e7; border-radius: 3px; overflow: hidden; }
+.nv-market-share-track span { display: block; background: #506d8e; height: 12px; }
+.nv-market-share-chart .nv-focus .nv-market-share-track span { background: #267044; }
+.nv-market-share-chart strong { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 901px) {
+  .nv-statement-primary :is(.nv-statement-bar-body, .nv-statement-chart-table) { max-height: 382px; }
+}

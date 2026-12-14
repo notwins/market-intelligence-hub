@@ -4,6 +4,11 @@
   const $ = id => document.getElementById(id);
   const charts = window.NvidiaCharts;
   const geography = window.NvdaPeerGeography;
+  const financials = window.NvdaPeerFinancials;
+  const primaryCards = { income: [5, 2], balance: [0, 5], cash: [2, 5] };
+  const scaleLabels = new Set(["Revenue", "Total revenue", "Net income", "Assets", "Equity", "Working capital",
+    "Cash", "Cash and cash equivalents", "Operating income", "Operating", "Operating cash flow", "Free cash flow", "Peer-set share"]);
+  const lowerLabels = new Set(["Debt / equity", "Total debt / assets", "Total liabilities / assets"]);
   const keyMetrics = new Set(["Revenue", "Total revenue", "Net income", "Assets", "Liabilities", "Total assets", "Total liabilities"]);
   const palette = ["#267044", "#416e9b", "#a45185", "#a35c26", "#6c5da8", "#007b7d", "#7d4f44", "#667625"];
   const otherUnit = "million in reporting currency";
@@ -77,9 +82,9 @@
           rate("Revenue", "Revenue growth"), rate("Net income to parent", "Net income growth"),
           growthAmount("Revenue", "Revenue change"), growthAmount("Net income to parent", "Net income change"),
         ], "Growth rates require a positive prior-period base. The table also shows dollar changes.", true),
-        card("Profit margins", "bars", [
+        { ...card("Profit margins", "bars", [
           ratio("Gross margin %", "Gross"), ratio("Operating margin %", "Operating"), ratio("Net margin %", "Net"),
-        ]),
+        ]), separateScales: true, initialMeasure: "1" },
         card("Revenue bridge", "stack", [
           metric("Cost of revenue", "money", (p, i) => difference(p, i, INCOME, "Revenue", "Gross profit")),
           metric("Operating costs", "money", (p, i) => difference(p, i, INCOME, "Gross profit", "Operating income")),
@@ -103,8 +108,8 @@
           "Compare two balances over time for one company. The table follows the highlighted period."),
         peerShare("Share of peer assets and liabilities", [assets, liabilities],
           "Each share uses the selected companies with a figure for the same reporting bucket."),
-        card("Liquidity ratios", "bars", [currentRatio, cashCoverage, quickRatio],
-          quickRatioNote + " Cash coverage uses cash and equivalents. A dash marks an unavailable ratio."),
+        { ...card("Liquidity ratios", "bars", [currentRatio, cashCoverage, quickRatio],
+          quickRatioNote + " Cash coverage uses cash and equivalents. A dash marks an unavailable ratio."), separateScales: true },
         { ...comparable("Quick ratio over time", quickRatio), note: quickRatioNote },
         { ...card("Solvency and interest coverage", "bars", [
           metric("Debt / equity", "multiple", (p, i) => {
@@ -139,6 +144,9 @@
           dollars(CASH, "Cash dividends paid", "Cash dividends"), dollars(CASH, "Share repurchases", "Buybacks"),
         ], "Stacks show available components. A missing item in the table means the figure is unavailable."),
         card("Free cash flow margin over time", "trend", [ratio("Free cash flow margin %", "Free cash flow margin")]),
+        { ...card("Cash flow margins", "bars", [ratio("Free cash flow margin %", "Free cash flow margin"),
+          ratio("Operating cash flow margin %", "Operating cash flow margin")],
+        "Cash flow margins divide quarterly or annual cash flows by revenue over the same period."), separateScales: true },
       ],
     };
   }
@@ -159,16 +167,58 @@
     return period.startsWith("Half-year ") ? period.slice(10, 14) + "-06-30" : period.slice(7, 11) + "-12-31";
   }
 
+  function renderMarketShare(market, companies, companyMark, element) {
+    const host = $("nv-gpu-market-share");
+    if (!market?.shares || !financials.safeUrl(market.source)) return;
+    host.className = "nv-panel nv-gpu-market-share";
+    const title = element("h3", "Desktop graphics card shipment share");
+    title.id = "nv-gpu-market-share-title";
+    host.setAttribute("role", "region");
+    host.setAttribute("aria-labelledby", title.id);
+    const chart = element("ul", "", "nv-market-share-chart");
+    for (const [ticker, share] of Object.entries(market.shares)) {
+      const company = companies.find(item => item.ticker === ticker);
+      if (!company || !Number.isFinite(share) || share < 0 || share > 100) continue;
+      const row = element("li");
+      if (ticker === "NVDA") row.classList.add("nv-focus");
+      const label = element("span", company.name, "nv-market-share-company");
+      label.prepend(companyMark(company));
+      const track = element("span", "", "nv-market-share-track");
+      track.setAttribute("aria-hidden", "true");
+      const bar = element("span");
+      bar.style.width = share + "%";
+      track.append(bar);
+      row.append(label, track, element("strong", percentFmt(share)));
+      chart.append(row);
+    }
+    const source = element("a", "Jon Peddie Research · " + charts.date(market.published));
+    source.href = market.source;
+    source.target = "_blank";
+    source.rel = "noopener";
+    const note = element("p", "Global PC graphics add-in boards · " + market.period + " · " + market.unitsMillion +
+      " million units shipped. Coverage is desktop add-in boards, excluding integrated graphics and data-center accelerators.", "nv-note");
+    note.append(" ", source);
+    host.replaceChildren(title, note, chart);
+    host.hidden = false;
+  }
+
   function mount({ financial, groups, defaultPeerGroup, usd, companyCell, companyMark, element, options, printFilings, preparePeerPrint, pdfRankings }) {
     const hosts = new Map();
     const companies = financial.companies;
     const periods = Object.keys(financial.periods);
-    const read = (period, key, i) => financial.periods[period]?.[key]?.[i] ?? null;
+    const ratioPrefix = "Ratios and growth / ";
+    const read = (period, key, i) => key.startsWith(ratioPrefix) && !key.endsWith("(" + otherUnit + ")")
+      ? financials.readRatio(financial, period, key.slice(ratioPrefix.length), i) : financials.read(financial, period, key, i);
     const cards = definitions(read, usd);
     let geographyData, geographyFailed;
     geography.load().then(data => { geographyData = data; }).catch(() => { geographyFailed = true; }).finally(() => {
       hosts.forEach(host => host.renderGeography?.());
     });
+    renderMarketShare(financial.marketShare, companies, companyMark, element);
+    const dataNote = $("nv-statement-data-note");
+    dataNote.textContent = (financial.reviewedOn ? "Chip-design filings reviewed " + charts.date(financial.reviewedOn)
+      : "December filing update unavailable · archive dated " + charts.date(financial.asOf)) +
+      " · USD billions unless marked otherwise. Green badges identify NVIDIA’s leadership or scale among available figures. Ratio gaps are against the closest peer.";
     const methods = $("nv-statement-methods");
     for (const [statement, definitions] of Object.entries(cards)) {
       definitions.forEach((card, index) => {
@@ -187,7 +237,11 @@
       const heading = element("h3", label, "nv-statement-group-title");
       heading.id = "nv-statement-group-" + key;
       section.setAttribute("aria-labelledby", heading.id);
-      section.append(heading);
+      const main = element("div", "", "nv-statement-primary");
+      const more = element("details", "", "nv-statement-more");
+      more.id = "nv-statement-more-" + key;
+      more.append(element("summary", "More " + label.toLowerCase() + " charts"));
+      section.append(heading, main, more);
       $("nv-statement-peer-cards").append(section);
       return [key, section];
     }));
@@ -250,6 +304,7 @@
       const article = element("article", "", "nv-panel nv-statement-peer-card");
       article.dataset.statement = statement;
       article.dataset.chartKind = card.kind;
+      article.dataset.chartIndex = String(index);
       const heading = element("h3", card.title);
       if (card.geography) heading.classList.add("nv-key-financial");
       heading.id = "nv-statement-title-" + id;
@@ -324,7 +379,7 @@
         }
         if (card.separateScales) {
           host.measure = picker("Chart ratio");
-          options(host.measure, card.columns.map((column, i) => [String(i), column.label]), "0");
+          options(host.measure, card.columns.map((column, i) => [String(i), column.label]), card.initialMeasure || "0");
         }
         host.controls.addEventListener("change", () => host.refreshChart());
         article.append(host.controls);
@@ -345,7 +400,8 @@
       }
       window.NvdaChartControls.expandable(article, card.title, header);
       if (card.note) article.setAttribute("aria-describedby", "nv-statement-method-" + id);
-      sections[statement].append(article);
+      const stack = primaryCards[statement].includes(index) ? ".nv-statement-primary" : ".nv-statement-more";
+      sections[statement].querySelector(stack).append(article);
       host.tbody = tbody;
       hosts.set(id, host);
       return host;
@@ -370,6 +426,15 @@
         if (!Number.isFinite(second)) return -1;
         return (first - second) * host.sortDirection || a - b;
       }) : indices;
+      const ranks = new Map(card.columns.map(column => {
+        const scale = scaleLabels.has(column.label);
+        const isRatio = ["percent", "percentChange", "multiple"].includes(column.type);
+        const subject = column.read(period, 0, basis);
+        if ((!scale && !isRatio) || (scale && !(subject > 0))) return [column, null];
+        const lead = financials.leadership(subject, indices.filter(i => i !== 0).map(i => column.read(period, i, basis)),
+          lowerLabels.has(column.label) ? -1 : 1);
+        return [column, lead?.best ? { ...lead, scale } : null];
+      }));
       const rows = ordered.map(i => {
         const row = element("tr");
         row.dataset.company = String(i);
@@ -388,6 +453,15 @@
         } else {
           filing.textContent = charts.date(periodEnd);
         }
+        const quarterCashSource = host.article.dataset.statement === "cash"
+          && financials.safeUrl(read(period, "Quarter cash flow source", i));
+        if (quarterCashSource) {
+          const support = element("a", "Cash flow source", "nv-statement-cash-source");
+          support.href = quarterCashSource;
+          support.target = "_blank";
+          support.rel = "noopener";
+          filing.append(support);
+        }
         row.append(companyCell(companies[i]), filing);
         for (const column of card.columns) {
           const value = column.read(period, i, basis);
@@ -396,6 +470,15 @@
           if (Number.isFinite(value)) td.dataset.value = String(value);
           if (value < 0) td.classList.add("nv-neg");
           if (value > 0 && card.usesGrowth) td.classList.add("nv-pos");
+          const rank = i === 0 && ranks.get(column);
+          if (rank) {
+            td.classList.add("nv-statement-leader");
+            const gap = rank.gap.toLocaleString("en-US", { maximumFractionDigits: 2 });
+            const suffix = column.type === "multiple" ? "×" : " pp";
+            const badge = rank.tied ? "Tied #1" : rank.scale ? "Largest" : "Leads by " + gap + suffix;
+            td.append(element("small", badge, "nv-statement-leader-label"));
+            td.title = "Rank 1 of " + rank.count + " with data";
+          }
           const basisNote = read(period, "Total liabilities calculation basis", i);
           if (Number.isFinite(value) && basisNote && ["Liabilities", "Total liabilities / assets"].includes(column.liabilityLabel || column.label)) {
             const marker = element("sup", "*");
@@ -456,7 +539,9 @@
         const details = columns.map((column, j) => column.label + " " + format(row[j])).join(", ");
         button.title = company.name + " · " + details;
         button.setAttribute("aria-label", company.name + ", " + details);
-        button.append(element("span", company.ticker, "nv-statement-bar-name"));
+        const name = element("span", company.ticker, "nv-statement-bar-name");
+        name.prepend(companyMark(company));
+        button.append(name);
         const plot = element("span", "", "nv-statement-bar-plot");
         plot.setAttribute("aria-hidden", "true");
         const makeTrack = () => element("span", "", "nv-statement-bar-track");
@@ -490,11 +575,14 @@
     }
 
     function drawHistory(host, card, trendKeys, period, indices, basis) {
-      const keys = trendKeys.length ? trendKeys : [period];
+      const latestShare = card.kind === "share" && period.startsWith("Latest ");
+      const keys = latestShare ? [...trendKeys, period] : trendKeys.length ? trendKeys : [period];
       const active = card.geography && keys.includes(host.activePeriod) ? keys.indexOf(host.activePeriod)
         : keys.includes(period) ? keys.indexOf(period) : keys.length - 1;
-      const dates = keys.map(periodAnchor);
-      const labels = keys.map(axisKey);
+      const dates = keys.map(key => key.startsWith("Latest ")
+        ? indices.map(i => read(key, "Period ending", i)).filter(Boolean).sort().at(-1) || "1970-01-01"
+        : periodAnchor(key));
+      const labels = keys.map(key => key.startsWith("Latest ") ? "Latest" : axisKey(key));
       const base = { dates, axisLabels: labels, selectionLabels: labels, title: card.title, active, touchScrub: card.geography };
       const show = (model, update) => {
         if (!model.series.some(line => line.values.some(Number.isFinite))) update(active);
@@ -519,8 +607,8 @@
         const series = [
           { label: "NVIDIA", color: palette[0], values: summaries.map(({ shares }) => shares.get(0)) },
           { label: "Other selected companies", color: palette[1], values: summaries.map(({ shares, total }) => {
-            if (!total) return null;
-            return 100 - (shares.get(0) ?? 0);
+            if (!total || !Number.isFinite(shares.get(0))) return null;
+            return 100 - shares.get(0);
           }) },
         ];
         show({ series, bars: true, stacked: true, domain: { floor: 0, ceil: 100, step: 25 },
@@ -600,14 +688,16 @@
       document.querySelectorAll("#nv-statement-peer-tabs button").forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.statement === selected));
       });
-      $("nv-statement-peer-count").textContent = chosen.size + " of " + (companies.length - 1) + " peers";
+      $("nv-statement-peer-count").textContent = (chosen.size + 1) + " companies · " + chosen.size + " peers";
       const indices = printIndices || companies.map((_, i) => i).filter(i => i === 0 || chosen.has(companies[i].ticker));
       $("nv-statement-peer-cards").dataset.view = selected;
       for (const [statement, section] of Object.entries(sections)) {
         section.hidden = selected !== "all" && selected !== statement;
         section.querySelector(".nv-statement-group-title").hidden = selected !== "all";
         if (printSections ? !printSections.has(statement) || (!printIndices && !section.hidden) : section.hidden) continue;
-        cards[statement].forEach((card, index) => {
+        const order = [...primaryCards[statement], ...cards[statement].map((_, i) => i).filter(i => !primaryCards[statement].includes(i))];
+        order.forEach(index => {
+          const card = cards[statement][index];
           const host = getHost(card, index, statement);
           if (!indices.includes(host.focus)) host.focus = 0;
           if (host.issuer) {
@@ -675,7 +765,7 @@
         filing: periodLabel($("nv-statement-peer-period").value),
         range: $("nv-statement-peer-range").selectedOptions[0].textContent,
         coverage: chosen.size + " of " + (companies.length - 1) + " peers selected",
-        asOf: financial.asOf,
+        asOf: financial.reviewedOn || financial.asOf,
         printFilings,
       };
     }, { pdfRankings, companyMark, presenterValue });

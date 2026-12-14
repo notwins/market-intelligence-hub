@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-14",
+  "filings": [
+    {
+      "ticker": "NVDA",
+      "periods": ["Latest quarterly", "Quarterly 2026-Q3"],
+      "end": "2026-10-25",
+      "filed": "2026-12-09",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+      "quarterCashSource": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm"
+    },
+    {
+      "ticker": "AVGO",
+      "periods": ["Latest quarterly", "Quarterly 2026-Q3"],
+      "start": "2026-08-03",
+      "end": "2026-11-01",
+      "filed": "2026-12-09",
+      "form": "8-K earnings exhibit",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm",
+      "income": {"Revenue": 35442, "Cost of revenue": 11457, "Gross profit": 23985, "Total operating expenses": 4549, "Operating income": 19436, "Interest expense": 650, "Net income to parent": 15719, "Consolidated net income": 15719},
+      "balance": {"Cash and cash equivalents": 28624, "Inventories": 5733, "Total current assets": 67048, "Current debt": 0, "Long-term debt": 57223, "Total current liabilities": 22832, "Total liabilities": 90715, "Total assets": 203203, "Total equity": 112488, "Parent shareholders' equity": 112488},
+      "cash": {"Operating cash flow": 14289, "Investing cash flow": -2535, "Financing cash flow": -7105, "Capital expenditures": 945, "Share repurchases": 0},
+      "prior": {"YoY": ["2025-11-02", 18015, 8518], "QoQ": ["2026-08-02", 29591, 13088]}
+    },
+    {
+      "ticker": "AVGO",
+      "periods": ["Latest annual", "Annual 2026"],
+      "start": "2025-11-03",
+      "end": "2026-11-01",
+      "filed": "2026-12-09",
+      "form": "8-K earnings exhibit",
+      "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000089/avgo-11012026x8kxex99.htm",
+      "income": {"Revenue": 106531, "Cost of revenue": 33518, "Gross profit": 73013, "Total operating expenses": 18271, "Operating income": 54742, "Interest expense": 3005, "Net income to parent": 45466, "Consolidated net income": 45466},
+      "balance": {"Cash and cash equivalents": 28624, "Inventories": 5733, "Total current assets": 67048, "Current debt": 0, "Long-term debt": 57223, "Total current liabilities": 22832, "Total liabilities": 90715, "Total assets": 203203, "Total equity": 112488, "Parent shareholders' equity": 112488},
+      "cash": {"Operating cash flow": 47239, "Investing cash flow": -3971, "Financing cash flow": -30822, "Capital expenditures": 1958, "Share repurchases": 8450},
+      "prior": {"YoY": ["2025-11-02", 63887, 23126]}
+    },
+    {
+      "ticker": "MRVL",
+      "periods": ["Latest quarterly", "Quarterly 2026-Q3"],
+      "start": "2026-08-02",
+      "end": "2026-10-31",
+      "filed": "2026-12-01",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/mrvl-20261031.htm",
+      "quarterCashSource": "https://www.sec.gov/Archives/edgar/data/1835632/000110465926133339/tm2630963d1_ex99-1.htm",
+      "income": {"Revenue": 3155.2, "Cost of revenue": 1487.9, "Gross profit": 1667.3, "Total operating expenses": 1023.4, "Operating income": 643.9, "Interest expense": 62.4, "Net income to parent": 693.1, "Consolidated net income": 693.1},
+      "balance": {"Cash and cash equivalents": 3922, "Inventories": 1640.7, "Total current assets": 8417.1, "Current debt": 0, "Long-term debt": 4964.7, "Total current liabilities": 2786.9, "Total liabilities": 9408.8, "Total assets": 28474, "Total equity": 19065.2, "Parent shareholders' equity": 19065.2},
+      "cash": {"Operating cash flow": 775.5, "Investing cash flow": -278.5, "Financing cash flow": -507.8, "Capital expenditures": 181.5, "Depreciation and amortization": 119.5, "Share repurchases": 200},
+      "prior": {"YoY": ["2025-11-01", 2074.5, 1901.3], "QoQ": ["2026-08-01", 2739.3, 308]}
+    },
+    {
+      "ticker": "CBRS",
+      "periods": ["Latest quarterly", "Quarterly 2026-Q3"],
+      "end": "2026-09-30",
+      "filed": "2026-11-12",
+      "form": "10-Q",
+      "source": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026073494/cbrs-20260930.htm",
+      "prior": {"YoY": ["2025-09-30", 135.714, -22.201]}
+    },
+    {
+      "ticker": "CBRS",
+      "periods": ["Latest annual", "Annual 2025"],
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "filed": "2026-05-11",
+      "form": "S-1/A audited statements",
+      "source": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026033143/cerebras-sx1a2.htm",
+      "income": {"Revenue": 509.991, "Cost of revenue": 310.92, "Gross profit": 199.071, "Total operating expenses": 344.933, "Operating income": -145.862, "Net income to parent": 237.827, "Consolidated net income": 237.827},
+      "balance": {"Cash and cash equivalents": 701.706, "Inventories": 63.626, "Total current assets": 1543.646, "Total current liabilities": 719.54, "Total liabilities": 971.344, "Total assets": 2326.037, "Total equity": -578.655, "Parent shareholders' equity": -578.655},
+      "cash": {"Operating cash flow": -10.05, "Investing cash flow": -667.576, "Financing cash flow": 1026.56, "Capital expenditures": 382.739},
+      "prior": {"YoY": ["2024-12-31", 290.252, -481.602]}
+    }
+  ],
+  "marketShare": {
+    "period": "Q3 2026",
+    "published": "2026-11-30",
+    "unitsMillion": 11.2,
+    "source": "https://www.jonpeddie.com/news/q326-pc-graphics-add-in-board-shipments-decreased-9-9-from-last-quarter-to-11-2-million-units-with-a-cagr-to-2028-of-9-1/",
+    "shares": {"NVDA": 89, "AMD": 9, "INTC": 2}
+  }
+}
