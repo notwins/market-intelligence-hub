@@ -427,7 +427,7 @@
         return (first - second) * host.sortDirection || a - b;
       }) : indices;
       const ranks = new Map(card.columns.map(column => {
-        const scale = scaleLabels.has(column.label);
+        const scale = column.label === "Peer-set share" || (column.type === "money" && scaleLabels.has(column.label));
         const isRatio = ["percent", "percentChange", "multiple"].includes(column.type);
         const subject = column.read(period, 0, basis);
         if ((!scale && !isRatio) || (scale && !(subject > 0))) return [column, null];
