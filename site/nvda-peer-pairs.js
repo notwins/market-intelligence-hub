@@ -5,11 +5,19 @@
   if (!root) return;
   const byId = id => document.getElementById("nv-pair-" + id);
   const group = byId("group"), choices = byId("options");
+  const summary = group.querySelector("summary"), menu = byId("group-menu"), more = byId("more");
   const precision = byId("precision"), geographyPeriod = byId("geo-period");
   const status = byId("status");
   const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
   const keyMetrics = new Set(["revenue", "netIncome", "assets", "liabilities"]);
-  let data, requestedGroup = 0;
+  const logoPaths = {
+    GOOGL: "company-logos/GOOG.webp",
+    SKHY: "company-logos/000660.KS.webp",
+    "005930": "company-logos/005930.KS.webp",
+    HPE: "shares-beta3-logos/HPE.webp",
+  };
+  const allGroups = -1;
+  let data, groupNames, primaryGroup = 0;
   const metrics = [
     ["Revenue", "revenue"], ["Net income", "netIncome"], ["Gross profit", "grossProfit"], ["Operating income", "operatingIncome"],
     ["Gross margin", "grossMargin", "%", 1], ["Operating margin", "operatingMargin", "%", 1],
@@ -127,39 +135,105 @@
   }
 
   function draw() {
-    const tickers = [...choices.querySelectorAll("input:checked")].map(input => input.value);
-    byId("count").textContent = tickers.length + " selected";
-    byId("result").hidden = !tickers.length;
-    status.hidden = Boolean(tickers.length);
-    if (!tickers.length) {
-      status.textContent = "Choose companies to display the comparison.";
-      return;
-    }
+    const added = [...choices.querySelectorAll("input:checked")]
+      .map(input => Number(input.value)).filter(index => index !== primaryGroup);
+    const tickers = primaryGroup === allGroups ? Object.keys(data.companies) :
+      [...new Set([primaryGroup, ...added].flatMap(index => data.groups[index]))];
+    byId("count").textContent = added.length ? added.length + " added" : "";
     const companies = tickers.map(ticker => data.companies[ticker]);
     drawFinancials(companies, tickers);
     drawGeography(companies, tickers);
+    status.hidden = true;
+    byId("result").hidden = false;
+  }
+
+  function groupLabel(index) {
+    const row = element("span", "", "nv-pair-group-choice");
+    const name = index === allGroups ? "All " + Object.keys(data.companies).length + " companies" : groupNames[index];
+    row.append(element("span", name));
+    if (index === allGroups) return row;
+
+    const logos = element("span", "", "mih-company-logos");
+    for (const ticker of data.groups[index]) {
+      const mark = element("span", "", "mih-company-logo");
+      mark.title = data.companies[ticker].name;
+      const img = element("img");
+      img.alt = mark.title;
+      img.width = img.height = 24;
+      img.loading = "lazy";
+      img.addEventListener("error", () => {
+        mark.setAttribute("aria-label", mark.title);
+        mark.setAttribute("role", "img");
+        img.replaceWith(element("span", ticker, "mih-logo-fallback"));
+      }, { once: true });
+      img.src = "assets/" + (logoPaths[ticker] || "company-logos/" + ticker + ".webp");
+      mark.append(img);
+      logos.append(mark);
+    }
+    row.append(logos);
+    return row;
   }
 
   function setGroup(index) {
-    const tickers = index === -1 ? Object.keys(data.companies) : data.groups[index];
-    choices.replaceChildren(...tickers.map(ticker => {
-      const label = element("label", "", "nv-statement-peer-option");
-      const input = element("input");
-      input.type = "checkbox";
-      input.value = ticker;
-      input.checked = true;
-      label.append(input, element("span", ticker + " · " + data.companies[ticker].name));
-      return label;
-    }));
-    group.value = index;
+    primaryGroup = index;
+    byId("current").replaceChildren(groupLabel(index));
+    for (const option of menu.children) {
+      option.setAttribute("aria-current", String(Number(option.value) === index));
+    }
+    for (const label of choices.children) {
+      label.hidden = Number(label.firstElementChild.value) === index;
+    }
+    more.hidden = index === allGroups;
+    if (more.hidden) more.open = false;
     draw();
   }
 
+  function mountGroups() {
+    groupNames = data.groups.map((_, index) => {
+      const number = index + 1;
+      const heading = document.querySelector("#nv-peer-report-group-" + number + " .nv-alt-band-head h4");
+      return number + " · " + heading.textContent.replace(/\s*[↗↓]\s*$/, "").trim();
+    });
+    const indexes = data.groups.map((_, index) => index);
+    menu.replaceChildren(...[...indexes, allGroups].map(index => {
+      const option = element("button");
+      option.type = "button";
+      option.value = index;
+      option.append(groupLabel(index));
+      option.addEventListener("click", () => {
+        setGroup(index);
+        group.open = false;
+        summary.focus();
+      });
+      return option;
+    }));
+    choices.replaceChildren(...indexes.map(index => {
+      const label = element("label", "", "nv-pair-extra-group");
+      const input = element("input");
+      input.type = "checkbox";
+      input.value = index;
+      label.append(input, groupLabel(index));
+      return label;
+    }));
+    setGroup(primaryGroup);
+  }
+
   document.querySelectorAll("[data-nv-peer-compare]").forEach(link => link.addEventListener("click", () => {
-    requestedGroup = Number(link.dataset.nvPeerCompare) - 1;
-    if (data) setGroup(requestedGroup);
+    primaryGroup = Number(link.dataset.nvPeerCompare) - 1;
+    if (data) setGroup(primaryGroup);
   }));
-  group.onchange = () => setGroup(Number(group.value));
+  group.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !group.open) return;
+    event.preventDefault();
+    group.open = false;
+    summary.focus();
+  });
+  document.addEventListener("click", event => {
+    if (!group.contains(event.target)) group.open = false;
+  });
+  group.addEventListener("focusout", event => {
+    if (event.relatedTarget && !group.contains(event.relatedTarget)) group.open = false;
+  });
   choices.onchange = draw;
   precision.onchange = geographyPeriod.onchange = draw;
 
@@ -168,9 +242,7 @@
     return response.json();
   }).then(result => {
     data = result;
-    group.replaceChildren(new Option("All " + Object.keys(data.companies).length + " companies", -1), ...data.groups.map((_, i) =>
-      new Option((i + 1) + " · " + document.querySelector("#nv-peer-report-group-" + (i + 1) + " .nv-alt-band-head h4").textContent, i)));
-    setGroup(requestedGroup);
+    mountGroups();
     root.querySelector(".nv-pair-controls").hidden = false;
   }).catch(() => { status.textContent = "The comparison could not load. Download the exact figures to view the data and filing links."; });
 })();

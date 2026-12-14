@@ -205,14 +205,10 @@
   gap: 8px 12px;
   margin: 14px 0;
 }
-.nv-pair-controls[hidden], .nv-pair-geo-control[hidden] { display: none; }
-.nv-pair :is(label,select) { color: var(--nv-ink); font-family: var(--nv-sans); font-size: .9rem; }
-.nv-pair label { display: grid; gap: 4px; min-width: 0; font-weight: 650; }
-.nv-pair-companies { grid-column: 1 / -1; }
-.nv-pair-companies summary { cursor: pointer; color: var(--nv-green); font-weight: 700; }
-.nv-pair-companies summary span { padding: 2px 6px; margin-left: 5px; border-radius: 4px; background: #dfeada; font-size: .8rem; }
-.nv-pair .nv-statement-peer-option { display: flex; }
-.nv-pair select {
+.nv-pair-controls[hidden], .nv-pair-geo-control[hidden], .nv-pair-more[hidden] { display: none; }
+.nv-pair :is(label, select, .nv-pair-group-field) { color: var(--nv-ink); font-family: var(--nv-sans); font-size: .9rem; }
+.nv-pair :is(label, .nv-pair-group-field) { display: grid; gap: 4px; min-width: 0; font-weight: 650; }
+.nv-pair select, .nv-pair-picker > summary {
   width: 100%;
   min-height: 42px;
   padding: 7px 6px;
@@ -220,6 +216,84 @@
   border-radius: 7px;
   background: var(--nv-white);
 }
+.nv-pair-picker { position: relative; }
+.nv-pair-picker > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-inline: 10px;
+  cursor: pointer;
+  font-weight: 500;
+  list-style: none;
+}
+.nv-pair-picker > summary::-webkit-details-marker { display: none; }
+.nv-pair-picker > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  flex: none;
+  margin: -4px 2px 0 0;
+}
+.nv-pair-picker[open] > summary::after { transform: rotate(225deg); margin-top: 3px; }
+.nv-pair-group-menu {
+  position: absolute;
+  z-index: 4;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: min(50vh, 28rem);
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--nv-line);
+  border-radius: 8px;
+  background: var(--nv-white);
+  box-shadow: 0 8px 24px rgb(37 68 45 / 16%);
+}
+.nv-pair-group-menu button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+.nv-pair-group-menu button:is(:hover, :focus-visible) { background: #f0f5ed; }
+.nv-pair-group-menu button[aria-current="true"] { background: #e4eddf; color: var(--nv-green); font-weight: 700; }
+.nv-pair-group-choice { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+.nv-pair-group-choice .mih-company-logos { --company-logo-size: 24px; gap: 4px; }
+.nv-pair-group-choice .mih-company-logo:has(.mih-logo-fallback) { width: auto; min-width: 24px; }
+.nv-pair-more { grid-column: 1 / -1; }
+.nv-pair-more > summary { cursor: pointer; color: var(--nv-green); font-weight: 700; }
+.nv-pair-more > summary span { padding: 2px 6px; margin-left: 5px; border-radius: 4px; background: #dfeada; font-size: .8rem; }
+.nv-pair-more > summary span:empty { display: none; }
+.nv-pair-extra-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 5px 8px;
+  margin-top: 8px;
+}
+.nv-pair label.nv-pair-extra-group {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--nv-line);
+  border-radius: 7px;
+  background: var(--nv-white);
+  cursor: pointer;
+}
+.nv-pair label.nv-pair-extra-group[hidden] { display: none; }
+.nv-pair-extra-group .nv-pair-group-choice { align-items: flex-start; flex-direction: column; }
+.nv-pair-extra-group input { margin: 0; accent-color: var(--nv-green); }
+.nv-pair label.nv-pair-extra-group:has(input:checked) { border-color: var(--nv-green); background: #edf3e9; }
 .nv-pair-table-wrap { min-width: 0; overflow-x: auto; }
 .nv-pair-table {
   width: 100%; min-width: calc(7.3rem + var(--nv-pair-columns, 2) * 8rem); table-layout: fixed; border-collapse: collapse;
@@ -248,7 +322,7 @@
 .nv-pair-geo-list dd { margin: 0; white-space: nowrap; }
 .nv-pair-geo-list dd:last-child { color: var(--nv-green); font-weight: 720; }
 @media (max-width: 760px) {
-  .nv-pair-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .nv-pair-controls { grid-template-columns: minmax(0,1fr); }
   .nv-pair-geo { grid-template-columns: minmax(0,1fr); }
   .nv-pair-table { font-size: .81rem; }
   .nv-pair-table th, .nv-pair-table td { padding: 7px 5px; }

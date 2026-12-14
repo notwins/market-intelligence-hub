@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="nvda-peer-lab.css?v=20261201.ranked">
 <link rel="stylesheet" href="company-logos.css?v=1">
 <link rel="stylesheet" href="nvda-investment-alternatives.css?v=20261201.context">
-<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261214.peer-geography">
+<link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261214.peer-groups">
 <link rel="stylesheet" href="nvda-peer-evidence.css?v=2">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261214.peer-financials.2">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.nvda"></script>
@@ -26,7 +26,7 @@
 <script defer src="nvda-peer-evidence.js?v=2"></script>
 <script defer src="nvda-inline-peer-research.js?v=20261201.compact"></script>
 <script defer src="nvda-peer-geography.js?v=20261214.1"></script>
-<script defer src="nvda-peer-pairs.js?v=20261214.multi-company"></script>
+<script defer src="nvda-peer-pairs.js?v=20261214.peer-groups"></script>
 <script type="module" src="nvda-peer-research.js?v=6"></script>
 <script defer src="nvda-full-print.js?v=20261202.pdf-events"></script>
 <script defer src="nvda-pdf-download.js?v=20261202.pdf-events"></script>
@@ -510,11 +510,17 @@
   <section id="nv-peer-pair-comparison" class="nv-alt-band nv-pair" aria-labelledby="nv-pair-title">
     <div class="nv-alt-list-head"><h3 id="nv-pair-title">Compare companies</h3><a href="data/nvda-peer-pairs-2026-12-01.json?v=20261214" download="nvda-peer-pairs-2026-12-01.json">Download exact figures</a></div>
     <div class="nv-pair-controls" hidden>
-      <label>Peer group<select id="nv-pair-group"></select></label>
+      <div class="nv-pair-group-field">
+        <span id="nv-pair-group-label">Peer group</span>
+        <details class="nv-pair-picker" id="nv-pair-group">
+          <summary aria-labelledby="nv-pair-group-label nv-pair-current"><span id="nv-pair-current"></span></summary>
+          <div class="nv-pair-group-menu" id="nv-pair-group-menu" role="group" aria-labelledby="nv-pair-group-label"></div>
+        </details>
+      </div>
       <label>Rounding<select id="nv-pair-precision"><option value="auto">Auto</option><option value="0">Whole numbers</option><option value="1">1 decimal</option><option value="2">2 decimals</option><option value="3">3 decimals</option></select></label>
-      <details class="nv-pair-companies">
-        <summary>Choose companies <span id="nv-pair-count"></span></summary>
-        <div id="nv-pair-options" class="nv-statement-peer-options"></div>
+      <details class="nv-pair-more" id="nv-pair-more">
+        <summary>Add more groups <span id="nv-pair-count"></span></summary>
+        <div class="nv-pair-extra-groups" id="nv-pair-options"></div>
       </details>
     </div>
     <p id="nv-pair-status" role="status">Loading the filing comparison…</p>
