@@ -23,7 +23,7 @@
   const fieldLabel = key => key.slice(key.indexOf(" / ") + 3);
   const cleanLabel = key => (key.includes(" / ") ? fieldLabel(key) : key).replace(" (million in reporting currency)", " · local M")
     .replace(" (reporting currency per ordinary share)", " · local / share").replace(" (million shares)", " · M shares");
-  function mount({ financial, market, groups, companyCell, companyMark, usd, fmt, dollar, element, options }) {
+  function mount({ financial, market, groups, defaultPeerGroup, companyCell, companyMark, usd, fmt, dollar, element, options }) {
     const companies = financial.companies;
     const months = Object.keys(market.months).sort();
     const latestMonth = months.at(-1);
@@ -34,9 +34,9 @@
     const fields = financialFields.concat(marketKeys.map(key => ({ key, group: key.startsWith("BOS ") ? "BOS market snapshots" : "Monthly market", market: true })));
     const sections = [...new Set(fields.map(f => f.group))];
     options($("lab-section"), [["core", "Key figures"], ["all", "All fields"], ...sections.map(g => [g, g])], "core");
-    options($("lab-group"), allGroups, "all");
-    options($("sim-group"), allGroups, "all");
-    options($("lab-desk-group"), allGroups.slice(1), Object.keys(groups)[0]);
+    options($("lab-group"), allGroups, defaultPeerGroup);
+    options($("sim-group"), allGroups, defaultPeerGroup);
+    options($("lab-desk-group"), allGroups.slice(1), defaultPeerGroup);
     options($("lab-period"), Object.keys(financial.periods).map(p => [p, periodLabel(p)]), "Latest quarterly");
     options($("lab-month"), [...months].reverse().map(m => [m, charts.date(m)]), latestMonth);
     options($("lab-trend-peer"), companies.slice(1).map(c => [c.ticker, c.name]), "AMD");

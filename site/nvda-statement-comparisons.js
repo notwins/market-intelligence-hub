@@ -157,7 +157,7 @@
     return period.startsWith("Half-year ") ? period.slice(10, 14) + "-06-30" : period.slice(7, 11) + "-12-31";
   }
 
-  function mount({ financial, groups, usd, companyCell, companyMark, element, options, printFilings, preparePeerPrint, pdfRankings }) {
+  function mount({ financial, groups, defaultPeerGroup, usd, companyCell, companyMark, element, options, printFilings, preparePeerPrint, pdfRankings }) {
     const hosts = new Map();
     const companies = financial.companies;
     const periods = Object.keys(financial.periods);
@@ -172,7 +172,7 @@
         methods.append(element("dt", card.title), note);
       });
     }
-    const chosen = new Set(["AMD", "AVGO", "MSFT"]);
+    const chosen = new Set(groups[defaultPeerGroup]);
     let selected = "income";
     const checkboxes = [];
     const sections = Object.fromEntries(Object.entries(statements).map(([key, label]) => {
@@ -192,10 +192,11 @@
     ]));
     select("nv-statement-peer-period", ["Latest quarterly", "Latest annual",
       ...Object.values(byFrequency).flatMap(items => [...items].reverse())], "Latest quarterly");
-    options($("nv-statement-peer-preset"), [
+    const peerPreset = $("nv-statement-peer-preset");
+    options(peerPreset, [
       ["preset", "Choose a peer set"], ["core", "AMD, Broadcom and Microsoft"],
       ...Object.keys(groups).map(group => [group, group]), ["all", "All 30 peers"], ["none", "NVIDIA only"],
-    ], "preset");
+    ], defaultPeerGroup);
     for (const company of companies.slice(1)) {
       const label = element("label", "", "nv-statement-peer-option");
       const input = element("input");
@@ -205,6 +206,7 @@
       input.addEventListener("change", () => {
         if (input.checked) chosen.add(input.value);
         else chosen.delete(input.value);
+        peerPreset.value = "preset";
         draw();
       });
       label.append(input, element("span", company.name));
@@ -212,14 +214,14 @@
       checkboxes.push(input);
     }
 
-    $("nv-statement-peer-preset").addEventListener("change", event => {
-      const preset = event.target.value;
+    peerPreset.addEventListener("change", () => {
+      const preset = peerPreset.value;
+      if (preset === "preset") return;
       const tickers = preset === "all" ? companies.slice(1).map(company => company.ticker)
         : preset === "core" ? ["AMD", "AVGO", "MSFT"] : groups[preset] || [];
       chosen.clear();
       tickers.forEach(ticker => chosen.add(ticker));
       checkboxes.forEach(input => { input.checked = chosen.has(input.value); });
-      event.target.value = "preset";
       draw();
     });
     ["nv-statement-peer-period", "nv-statement-peer-growth", "nv-statement-peer-range"]

@@ -21,7 +21,7 @@
 <script defer src="nvda-history-charts.js?v=20261202.pdf-layout"></script>
 <script defer src="nvda-valuation.js?v=20261201.ranked"></script>
 <script defer src="nvda-logo-ranking.js?v=20261201.ranked"></script>
-<script defer src="nvda-peer-lab.js?v=20261202.pdf-charts"></script>
+<script defer src="nvda-peer-lab.js?v=20261214.chip-peers"></script>
 <script defer src="nvda-investment-alternatives.js?v=20261201.compact"></script>
 <script defer src="nvda-peer-evidence.js?v=2"></script>
 <script defer src="nvda-inline-peer-research.js?v=20261201.compact"></script>
@@ -30,14 +30,14 @@
 <script defer src="nvda-full-print.js?v=20261202.pdf-events"></script>
 <script defer src="nvda-pdf-download.js?v=20261202.pdf-events"></script>
 <script defer src="nvda-statement-print.js?v=20261202.pdf-layout"></script>
-<script defer src="nvda-statement-comparisons.js?v=20261202.presenter"></script>
-<script defer src="nvda-revenue-peer-history.js?v=20261201.ranked"></script>
+<script defer src="nvda-statement-comparisons.js?v=20261214.chip-peers"></script>
+<script defer src="nvda-revenue-peer-history.js?v=20261214.chip-peers"></script>
 <script defer src="nvda-market-events.js?v=20261202.pdf-events"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
 <script defer src="nvda-market-event-prices.js?v=2"></script>
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
-<script defer src="nvda-history.js?v=20261202.pdf-price"></script>
+<script defer src="nvda-history.js?v=20261214.chip-peers"></script>
 <script defer src="nvda-financial-focus.js?v=4"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
@@ -392,7 +392,7 @@
   <article class="nv-panel nv-reveal">
     <div class="nv-panel-head"><div><h3>Compare actuals and valuation</h3><p class="nv-muted" id="nv-peer-detail"></p></div>
       <div class="nv-controls">
-        <label>Universe<select id="nv-peer-group"><option value="all">All 30 peers</option></select></label>
+        <label>Universe<select id="nv-peer-group"></select></label>
         <label>Filing period<select id="nv-peer-period"></select></label>
         <label>Market month<select id="nv-peer-month"></select></label>
         <label>Revenue growth<select id="nv-peer-growth"><option value="YoY">YoY</option><option value="QoQ">QoQ</option></select></label>

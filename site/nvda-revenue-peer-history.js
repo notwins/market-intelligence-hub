@@ -3,7 +3,7 @@
 
   const $ = id => document.getElementById(id);
   const charts = window.NvidiaCharts;
-  const defaultPeers = ["AMD", "INTC", "QCOM"];
+  const directPeers = ["AMD", "INTC", "QCOM"];
   const windows = { quarterly: 45, annual: 125 };
   const day = 86_400_000;
   const green = "#267044";
@@ -68,7 +68,7 @@
     });
   }
 
-  function mount({ financial, companies, nvidiaPeriods, groups, descriptors, metricControls, nativeField, usd, fmt, dollar,
+  function mount({ financial, companies, nvidiaPeriods, groups, defaultPeerGroup, descriptors, metricControls, nativeField, usd, fmt, dollar,
     companyCell, companyMark, element, options, renderAllStatements }) {
     const periods = financial.periods;
     const dateKey = "Period ending";
@@ -97,7 +97,7 @@
     const chart = $("nv-revenue-scale-chart");
     const tableRows = $("nv-revenue-rows");
     const companyChoices = $("nv-revenue-peer-options");
-    const selected = new Set(defaultPeers);
+    const selected = new Set(groups[defaultPeerGroup]);
     const inputs = [];
     const activePeriods = {};
     const rankingMode = $("fin-rank-mode");
@@ -414,14 +414,14 @@
 
     const preset = $("nv-revenue-peer-preset");
     options(preset, [["", "Choose a peer set"], ["direct", "AMD, Intel and Qualcomm"],
-      ...Object.keys(groups).map(name => [name, name]), ["all", "All 30 peers"], ["none", "Clear selection"]], "");
+      ...Object.keys(groups).map(name => [name, name]), ["all", "All 30 peers"], ["none", "Clear selection"]], defaultPeerGroup);
     preset.onchange = () => {
+      if (!preset.value) return;
       const tickers = preset.value === "all" ? companies.slice(1).map(company => company.ticker)
-        : preset.value === "direct" ? defaultPeers : groups[preset.value] || [];
+        : preset.value === "direct" ? directPeers : groups[preset.value] || [];
       selected.clear();
       for (const ticker of tickers) selected.add(ticker);
       for (const box of inputs) box.checked = selected.has(box.value);
-      preset.value = "";
       render();
     };
     companyChoices.replaceChildren();
@@ -434,6 +434,7 @@
       box.onchange = () => {
         if (box.checked) selected.add(box.value);
         else selected.delete(box.value);
+        preset.value = "";
         render();
       };
       inputs.push(box);

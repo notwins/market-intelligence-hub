@@ -14,8 +14,9 @@
   const scaleBn = n => Number.isFinite(n) ? n / 1000 : null;
   const prefix = "million in reporting currency";
   const unitsByGroup = { "Income statement": prefix, "Balance sheet": prefix, "Cash flow": prefix };
+  const defaultPeerGroup = "Chip design & IP";
   const groups = {
-    "Chip design & IP": ["AMD", "AVGO", "MRVL", "CBRS", "INTC", "QCOM", "688256", "06082", "ARM"],
+    [defaultPeerGroup]: ["AMD", "AVGO", "MRVL", "CBRS", "INTC", "QCOM", "688256", "06082", "ARM"],
     "Cloud & platforms": ["GOOGL", "AMZN", "MSFT", "META", "BABA", "ORCL", "CRWV", "AAPL"],
     "Foundry, memory & tools": ["TSM", "SKHY", "MU", "005930", "ASML", "SNPS"],
     "Networks & infrastructure": ["ANET", "CSCO", "ALAB", "DELL", "HPE", "SMCI", "VRT"],
@@ -570,7 +571,7 @@
     const historical = keys.filter(period => !period.startsWith("Latest")).sort((a, b) => b.split(" ")[1].localeCompare(a.split(" ")[1]));
     options($("nv-peer-period"), [["Latest quarterly", "Latest available quarterly"], ["Latest annual", "Latest available annual"],
       ...historical.map(period => [period, period])], "Latest quarterly");
-    options($("nv-peer-group"), [["all", "All 30 peers"], ...Object.keys(groups).map(group => [group, group])], "all");
+    options($("nv-peer-group"), [["all", "All 30 peers"], ...Object.keys(groups).map(group => [group, group])], defaultPeerGroup);
     options($("nv-peer-month"), [...monthKeys].reverse().map(month => [month, charts.date(month)]), monthKeys.at(-1));
     options($("nv-line-peer"), companies.slice(1).map(company => [company.ticker, company.name + " · " + company.ticker]), "AMD");
     for (const [controls, render] of [
@@ -584,7 +585,7 @@
       render();
     }
     const revenueComparison = window.NvidiaRevenuePeerHistory.mount({
-      financial, companies, nvidiaPeriods, groups, descriptors, metricControls, nativeField, usd, fmt, dollar, companyCell, companyMark, element, options, renderAllStatements,
+      financial, companies, nvidiaPeriods, groups, defaultPeerGroup, descriptors, metricControls, nativeField, usd, fmt, dollar, companyCell, companyMark, element, options, renderAllStatements,
     });
     for (const story of document.querySelectorAll("[data-story]")) {
       story.onclick = () => {
@@ -597,9 +598,9 @@
       };
     }
     marketKpis();
-    const peerLab = window.NvidiaPeerLab.mount({ financial, market, groups, companyCell, companyMark, usd, fmt, dollar, element, options });
+    const peerLab = window.NvidiaPeerLab.mount({ financial, market, groups, defaultPeerGroup, companyCell, companyMark, usd, fmt, dollar, element, options });
     window.NvidiaStatementComparisons.mount({
-      financial, groups, companyCell, companyMark, usd, element, options, printFilings, preparePeerPrint: revenueComparison.preparePrint,
+      financial, groups, defaultPeerGroup, companyCell, companyMark, usd, element, options, printFilings, preparePeerPrint: revenueComparison.preparePrint,
       pdfRankings: {
         rankings: revenueComparison.pdfRankings,
         simulation: peerLab.pdfRankings,
