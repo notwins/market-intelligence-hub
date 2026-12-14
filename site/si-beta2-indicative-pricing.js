@@ -4,6 +4,7 @@
 (function(root){
  'use strict';
  const basket=Object.freeze(['NVDA','AVGO']);
+ const highlightedIds=new Set([23,42,50]);
  const terms={
   shares:basket,
   source_date:null,
@@ -49,8 +50,8 @@
  ];
  const rows=byKI.flatMap(([ki,quotes])=>quotes.map(([id,coupon,ko,strike])=>Object.freeze({
   ...terms,reference:'SIQ-'+String(id).padStart(3,'0'),
-  coupon_pct:coupon,ko_pct:ko,ki_pct:ki,strike_pct:strike,
- }))).sort((a,b)=>a.reference.localeCompare(b.reference));
+  coupon_pct:coupon,ko_pct:ko,ki_pct:ki,strike_pct:strike,highlighted:highlightedIds.has(id),
+ }))).sort((a,b)=>Number(b.highlighted)-Number(a.highlighted)||a.reference.localeCompare(b.reference));
  const catalogue=Object.freeze({rows:Object.freeze(rows)});
  root.SIBetaIndicativePricing=catalogue;
  if(typeof module!=='undefined')module.exports=catalogue;

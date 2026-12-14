@@ -17,8 +17,12 @@ assert.equal(quotes.length,87);
 assert.equal(new Set(quotes.map(row=>row.reference)).size,quotes.length);
 assert(quotes.every(row=>C.isIndicativeReference(row.reference)&&row.source_date===null&&
   row.shares.join(',')==='NVDA,AVGO'&&row.coupon_basis==='unconfirmed'&&row.step_down_pp===3));
-assert.equal(quotes[0].strike_pct,103.77);
-const quoteDraft={...C.fromReference(quotes[0],3),firstStep:null};
+const highlighted = quotes.filter(row=>row.highlighted);
+assert.deepEqual(highlighted.map(row=>row.reference),['SIQ-023','SIQ-042','SIQ-050']);
+assert.deepEqual(quotes.slice(0,3),highlighted,'Highlighted pricings lead the default quote order');
+const quoted = quotes.find(row=>row.reference==='SIQ-001');
+assert.equal(quoted.strike_pct,103.77);
+const quoteDraft={...C.fromReference(quoted,3),firstStep:null};
 assert.deepEqual(C.validate(quoteDraft),[]);
 assert.equal(C.finalKO(quoteDraft),null);
 assert.match(C.svg(quoteDraft),/First step-down month unconfirmed/);
