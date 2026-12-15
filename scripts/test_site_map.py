@@ -42,7 +42,12 @@ class SiteMapTests(unittest.TestCase):
         self.assertIn('tools/options-lab/', current)
         self.assertIn('tools/theta-surface/', current)
         self.assertIn('tools/japanese-colors.html', current)
-        self.assertEqual(len(current), 106)
+        self.assertTrue(set(current) >= {
+            'quick-access.html', 'quick-access.html#holdings', 'quick-access.html#watchlist',
+            'quick-access.html#sgd', 'quick-access.html#usd', 'nvda-history.html',
+            'tools/nvda-options.html', 'tools/nvda-options.html#nvda-sn-pricing', 'si-beta2.html#si-library',
+        })
+        self.assertEqual(len(current), 113)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):
@@ -66,6 +71,10 @@ class SiteMapTests(unittest.TestCase):
         keys = {symbol.attrib['id'] for symbol in artwork.getroot()}
         nav = next((ROOT / 'site').glob('Primary Navigation - Type JS*')).read_text(encoding='utf-8')
         routes = json.loads(nav.split('const destinationArt = ', 1)[1].split(';', 1)[0])
+        atlas = re.search(r'assets/navigation-atlas\.svg\?v=[\w.-]+#', nav).group()
+        self.assertEqual(routes['quick-access.html'], 'quick-access')
+        self.assertEqual([url for url, icon in routes.items() if icon == 'bonds-live'], ['bonds-beta.html'])
+        self.assertEqual(routes['bonds-beta.html#bb-cards'], 'certificates')
         branded_icons = {
             'accumulator-beta': 'tools/accumulator-beta-icon.svg',
             'gld-accumulator-beta': 'tools/gld-accumulator-beta-icon.svg',
@@ -76,7 +85,7 @@ class SiteMapTests(unittest.TestCase):
                 self.assertIn(f'src="{branded_icons[routes[href]]}"', picture, href)
             else:
                 self.assertIn(routes[href], keys)
-                self.assertIn('navigation-atlas.svg?v=2#' + routes[href] + '"', picture, href)
+                self.assertIn(atlas + routes[href] + '"', picture, href)
 
     def test_native_tree_and_accessible_controls(self):
         details = [a for t, a in self.parsed.tags if t == 'details']

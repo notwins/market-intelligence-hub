@@ -150,6 +150,35 @@
     [xauCoupon[1], 'xau']
   ]);
   const watchlist = ['Bonds & shares watchlist', 'v4.html#watchlist'];
+  const bondShortcuts = [
+    ['Client bonds & FX', 'quick-access.html#holdings'],
+    ['Temasek & UST', 'quick-access.html#watchlist'],
+    ['SGD bonds', 'quick-access.html#sgd'],
+    ['USD bonds', 'quick-access.html#usd']
+  ];
+  const quickAccessLinks = [
+    ['NVDA Historical', nvidiaHistory[1]],
+    ['NVDA Option', nvdaOptions[1]],
+    ['NVDA SN', 'tools/nvda-options.html#nvda-sn-pricing'],
+    ['Shares SI Beta 2', 'si-beta2.html#si-library'],
+    ...bondShortcuts
+  ];
+  // On narrow phones the options tables can grow after the browser's first
+  // fragment scroll. Restore the pricing heading once, only on a fresh visit.
+  if (pagePath + location.hash === 'tools/nvda-options.html#nvda-sn-pricing' &&
+      performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    const pending = new AbortController();
+    const cancel = () => pending.abort();
+    for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'hashchange']) {
+      window.addEventListener(event, cancel, {passive:true, signal:pending.signal});
+    }
+    window.addEventListener('load', () => requestAnimationFrame(() => {
+      if (pending.signal.aborted) return;
+      cancel();
+      const target = document.getElementById('nvda-sn-pricing');
+      if (target && target.getBoundingClientRect().top > innerHeight / 2) target.scrollIntoView({block:'start'});
+    }), {once:true, signal:pending.signal});
+  }
   const historicalRoute = /^(?:cross-market-history(?:-beta2)?|usd-sgd-history)\.html(?:#|$)/;
   const newsLinks = [
     ['Daily briefing', 'v4.html#overview'],
@@ -160,7 +189,7 @@
   ];
   const sections = [
     ['Home', 'desk.html', 'home', 'blue'],
-    ['Tools', 'v4.html#tools', 'tools', 'blue'],
+    ['Quick Access', 'quick-access.html', 'quick-access', 'blue'],
     [nvidiaGoldSection, nvidiaGoldRoute, 'gold', 'green'],
     ['News', 'v4.html#overview', 'news', 'orange'],
     ['Shares', 'stocks-beta.html', 'shares', 'green'],
@@ -169,9 +198,11 @@
     ['Master Pivot', 'v4.html#master/pivot', 'pivot', 'blue'],
     ['Historical charts', 'cross-market-history.html', 'history', 'rose'],
     ['My Blog', 'market-understanding/', 'book', 'orange'],
-    ['Markets', 'desk.html#markets', 'markets', 'blue']
+    ['Markets', 'desk.html#markets', 'markets', 'blue'],
+    ['Tools', 'v4.html#tools', 'tools', 'blue']
   ];
   const moreLinks = [
+    ['Quick Access', quickAccessLinks, 'blue', 'quick-access'],
     ['News and research', [
       ...newsLinks, ['Hourly news', 'v4.html#hourly'], ['Research archive', 'archive.html'],
       ['Research editions', 'research-editions.html'], ['Search library', 'search.html']
@@ -204,6 +235,7 @@
   ];
   const jumpGroups = new Map(moreLinks);
   const subsections = new Map([
+    ['Quick Access', quickAccessLinks],
     ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Daily publication status', 'automation-dashboard.html'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
     ['Tools', [['All tools & simulators', 'v4.html#tools'], ...optionsTools, pdfMerge, japaneseColors]],
     [nvidiaGoldSection, nvidiaGoldLinks],
@@ -215,7 +247,7 @@
       ['SI pricing', 'v4.html#history/si'],
       ['SI beta 2', 'si-beta2.html#si-library']
     ]],
-    ['BONDS LIVE', [['IPO BONDS', 'bond-ipo.html'], ['Bond history cards', 'bonds-beta.html#bb-cards'], ['Bond Cashflow Studio', 'bond-cashflow.html'], credit, treasury, watchlist]],
+    ['BONDS LIVE', [...bondShortcuts, ['IPO BONDS', 'bond-ipo.html'], ['Bond history cards', 'bonds-beta.html#bb-cards'], ['Bond Cashflow Studio', 'bond-cashflow.html'], credit, treasury, watchlist]],
     ['FRED', jumpGroups.get('FRED and rates')],
     ['Master Pivot', [
       ['Explore securities', 'v4.html#master/explore'], ['Master Pivot', 'v4.html#master/pivot'],
@@ -293,6 +325,8 @@
     else if (links.length) moreLinks.push([title, links, tone, art]);
   }
   const routeTones = [
+    [/^quick-access\.html#(?:holdings|watchlist|sgd|usd)$/, 'maroon'],
+    [/^tools\/nvda-options\.html(?:#|$)/, 'green'],
     [/^tools\/accumulator(?:-beta|-capital|-3d|-si-flow)?\.html$/, 'green'],
     [/^(?:alphabet|msft)-history\.html/, 'blue'],
     [/^(?:stocks-beta[23]?\.html|bos-monthly\.html|si-beta2\.html|nvda-history\.html|baba-history\.html|desk\.html#(?:stock-moves|main-company-cards)|v4\.html#history\/(?:shares|si|spx|beta[24]-shares))/, 'green'],
@@ -314,6 +348,13 @@
   }
 
   const destinationArt = {
+    "quick-access.html": "quick-access",
+    "quick-access.html#holdings": "lock",
+    "quick-access.html#watchlist": "watch",
+    "quick-access.html#sgd": "bonds",
+    "quick-access.html#usd": "bonds",
+    "tools/nvda-options.html": "strategy",
+    "tools/nvda-options.html#nvda-sn-pricing": "pricing",
     "https://portfolio-simulation-winst.winstonnggw.chatgpt.site/v6.5/": "folio",
     "https://portfolio-simulation-winst.winstonnggw.chatgpt.site/v6.6/": "review",
     "https://portfolio-simulation-winst.winstonnggw.chatgpt.site/new/": "compare",
@@ -410,7 +451,7 @@
     "xau-history.html": "gold",
     "si-beta2.html": "vault",
     "si-beta2.html#si-library": "cabinet",
-    "bonds-beta.html": "bonds",
+    "bonds-beta.html": "bonds-live",
     "bond-ipo.html": "bonds",
     "bonds-beta.html#bb-cards": "certificates",
     "bond-cashflow.html": "cashflow",
@@ -480,7 +521,7 @@
     svg.setAttribute('focusable', 'false');
     svg.classList.add('hub-nav-icon');
     const picture = document.createElementNS(ns, 'use');
-    picture.setAttribute('href', new URL('assets/navigation-atlas.svg?v=menu-art1#' + key, base).href);
+    picture.setAttribute('href', new URL('assets/navigation-atlas.svg?v=menu-art3#' + key, base).href);
     svg.append(picture);
     return svg;
   }
@@ -632,6 +673,13 @@
   const primaryLinks = new Map();
   let openMenu;
 
+  // On desktop the last group stays pinned beside Jump to as the row scrolls.
+  function visibleRow(item) {
+    const {left, right} = scroll.getBoundingClientRect();
+    const tools = primaryLinks.get('Tools').parentElement;
+    return {left, right: mobileDock.matches || item === tools ? right : tools.getBoundingClientRect().left};
+  }
+
   function closeMenu() {
     if (!openMenu) return;
     if (openMenu.panel.hasAttribute('popover')) openMenu.panel.hidePopover?.();
@@ -643,7 +691,7 @@
   function positionMenu() {
     if (!openMenu) return;
     const {group, panel} = openMenu;
-    const anchor = group.getBoundingClientRect(), viewport = scroll.getBoundingClientRect();
+    const anchor = group.getBoundingClientRect(), viewport = visibleRow(group);
     if (anchor.right <= viewport.left || anchor.left >= viewport.right) {
       closeMenu();
       return;
@@ -656,7 +704,7 @@
 
   sections.forEach(([name, href, art, tone], index) => {
     const mainLink = link(name, href);
-    mainLink.className = 'hub-primary-link';
+    mainLink.classList.add('hub-primary-link');
     primaryLinks.set(name, mainLink);
     const links = subsections.get(name);
     if (!links?.length) {
@@ -1114,6 +1162,7 @@
     const nvidiaGold = nvidiaGoldLinks.some(([, href]) => href === relative) || relative + route === nvidiaGoldRoute;
     const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
+      : relative === 'quick-access.html' ? 'Quick Access'
       : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
       : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'
@@ -1125,7 +1174,7 @@
       if (name === key) {
         a.setAttribute('aria-current', 'page');
         const item = a.parentElement === scroll ? a : a.parentElement;
-        const bounds = item.getBoundingClientRect(), viewport = scroll.getBoundingClientRect();
+        const bounds = item.getBoundingClientRect(), viewport = visibleRow(item);
         if (bounds.left < viewport.left) scroll.scrollLeft += bounds.left - viewport.left;
         else if (bounds.right > viewport.right) scroll.scrollLeft += bounds.right - viewport.right;
       }
