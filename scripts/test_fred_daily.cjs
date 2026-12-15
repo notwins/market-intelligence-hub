@@ -22,8 +22,39 @@ for(const id of ['SGD/JPY','AUD/SGD','SGD/MYR']){
 assert.match(monthlyRows.find(r=>r.id==='AUD/SGD').basis,/Product of monthly averages/);
 for(const id of ['USD/SGD','CHF/SGD','USD/CHF','USD/JPY','SGD/JPY','AUD/SGD','SGD/MYR']){
  const r=rows.find(r=>r.id===id);assert.equal(rows.filter(r=>r.id===id).length,1);assert.equal(r.frequency,'daily');
- for(const group of ['days','weeks','months','years'])assert.ok(Number.isFinite(M.comparison(r,group,1).absolute),id+' '+group);
+ // A saved FRED gap is part of the calendar. It must never become a zero
+ // or a comparison with an earlier quote, even on a monthly anniversary.
+ const provider=daily.series.find(s=>s.id===id);
+ const prices=new Map(provider.points),missing=new Set(provider.missing_periods);
+ const calendar=[...new Set([...prices.keys(),...missing])].sort();
+ const [end,value]=provider.points.at(-1);
+ assert.equal(r.date,end);
+ assert.equal(r.value,value);
+ const week=new Date(Date.parse(end)-7*86400000).toISOString().slice(0,10);
+ const targets={days:calendar[calendar.indexOf(end)-1],weeks:week,months:M.shiftMonths(end,1),years:M.shiftMonths(end,12)};
+ for(const [group,target] of Object.entries(targets)){
+  const date=calendar.findLast(d=>d<=target),result=M.comparison(r,group,1),label=id+' '+group+' '+date;
+  assert.ok(date,label);
+  if(missing.has(date)){
+   assert.ok(!prices.has(date),label);
+   assert.deepEqual(result,{reason:'Dated baseline unavailable in saved history'},label);
+  }else{
+   const base=prices.get(date);
+   assert.ok(Number.isFinite(base)&&base>0,label);
+   assert.equal(result.baseDate,date,label);
+   assert.equal(result.baseValue,base,label);
+   assert.equal(result.absolute,value-base,label);
+   assert.equal(result.percent,(value/base-1)*100,label);
+  }
+ }
 }
+// Exercise both outcomes even when the latest feed has no gaps.
+const monthCheck={kind:'fx',frequency:'daily',date:'2026-12-11',value:1.3,
+ calendar:['2026-11-10','2026-11-11','2026-12-11'],points:[['2026-11-10',1.2],['2026-12-11',1.3]]};
+assert.deepEqual(M.comparison(monthCheck,'months',1),{reason:'Dated baseline unavailable in saved history'});
+const filled=M.comparison({...monthCheck,points:[...monthCheck.points,['2026-11-11',1.25]]},'months',1);
+assert.equal(filled.baseDate,'2026-11-11');
+assert.equal(filled.absolute,1.3-1.25);
 assert.equal(rows.find(r=>r.id==='UST 10Y').source,'https://fred.stlouisfed.org/series/DGS10');
 const sample={id:'CHF/SGD',family:'fx',points:[['2026-01-01',1.2],['2026-01-03',1.4]],missing_periods:['2026-01-02']};
 assert.equal((F.chart(sample,'2026-01-01','2026-01-03').match(/<polyline/g)||[]).length,2,'area chart must break across provider missing dates');
