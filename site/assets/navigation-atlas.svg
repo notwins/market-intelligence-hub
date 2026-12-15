@@ -7,6 +7,10 @@
       <path fill="none" d="M10 20v-7h4v7M3 10l9-7 9 7"/>
     </g>
   </symbol>
+  <symbol id="quick-access" viewBox="0 0 32 32">
+    <rect x=".75" y=".75" width="30.5" height="30.5" rx="7" fill="#dfefeb" stroke="#245954" stroke-opacity=".44" stroke-width="1.5"/>
+    <path d="M17 4 7 18h8l-1 10 11-15h-8l2-9Z" fill="#ffcb68" stroke="#174d49" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
   <symbol id="tools" viewBox="0 0 32 32">
     <rect x=".5" y=".5" width="31" height="31" rx="7" fill="#f8edcd" stroke="#714c27" stroke-opacity=".18"/>
     <g transform="translate(3 3) scale(1.08)" stroke="#714c27" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round">
@@ -37,6 +41,15 @@
       <path fill="#cd98ae" d="M3 4h17v14H3z"/>
       <path fill="#f4cc98" d="M15 12a3 3 0 1 0 .01 0zm-2 5-1 4 3-1 3 1-1-4"/>
       <path fill="none" d="M6 8h10m-10 3h4"/>
+    </g>
+  </symbol>
+  <symbol id="bonds-live" viewBox="0 0 32 32">
+    <rect x="1" y="1" width="30" height="30" rx="6.5" fill="#f5dce1" stroke="#8e4056" stroke-width="1.6"/>
+    <g transform="translate(3 3) scale(1.08)" stroke="#6a243b" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#d68c9e" d="M3 4h17v14H3z"/>
+      <path fill="none" d="M6 8h10m-10 4h3"/>
+      <path fill="#f4cc98" d="m13 15-1 6 3-1 3 1-1-6"/>
+      <circle cx="15" cy="14" r="3" fill="#f4cc98"/>
     </g>
   </symbol>
   <symbol id="fred" viewBox="0 0 32 32">

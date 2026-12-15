@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Quick Access · Market Intel</title>
+  <meta name="description" content="Open NVIDIA pricing, share-linked investments and bond lists by currency.">
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261215.quick-access">
+  <link rel="stylesheet" href="quick-access.css?v=1">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261215.quick-access"></script>
+  <script defer src="v3-core.js"></script>
+  <script defer src="quick-access-data.js?v=1"></script>
+  <script defer src="quick-access.js?v=1"></script>
+</head>
+<body>
+  <main class="qa" id="main">
+    <header class="qa-header">
+      <h1>Quick Access</h1>
+      <a class="brand" href="desk.html">Market Intel</a>
+    </header>
+    <nav class="shortcuts" aria-label="Frequent destinations">
+      <a href="nvda-history.html"><img src="assets/company-logos/NVDA.webp" width="34" height="34" alt=""><span>NVDA Historical<small>Prices &amp; comparisons</small></span></a>
+      <a href="tools/nvda-options.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5v22h24M5 22h10L27 8M6 11l10 11h11"/></svg><span>NVDA Option<small>Options &amp; payoffs</small></span></a>
+      <a href="tools/nvda-options.html#nvda-sn-pricing"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h22v20H5zM5 12h22M11 6v20M16 17h6m-6 4h4"/></svg><span>NVDA SN<small>Structured note pricing</small></span></a>
+      <a href="si-beta2.html#si-library"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h24v21H4zM4 12h24M10 22v-3m6 3v-6m6 6v-8"/></svg><span>Shares SI Beta 2<small>Watchlist &amp; full list</small></span></a>
+    </nav>
+    <div class="section-head">
+      <h2>Bonds &amp; FX</h2>
+      <div><a href="bonds-beta.html">Bond charts</a><a href="v4.html#master/pivot">Master Pivot</a></div>
+    </div>
+    <nav class="views" aria-label="Bond lists">
+      <a href="#holdings">Client bonds &amp; FX <span id="count-holdings">Private</span></a>
+      <a href="#watchlist">Temasek &amp; UST <span id="count-watchlist"></span></a>
+      <a href="#sgd">SGD bonds <span id="count-sgd"></span></a>
+      <a href="#usd">USD bonds <span id="count-usd"></span></a>
+    </nav>
+    <p role="alert" id="load-error" class="alert" hidden></p>
+    <section id="private-view" hidden>
+      <div class="private-controls">
+        <div><strong id="local-state">Private list</strong><p id="local-hint">Open a bond and FX list on this device. Your file stays in this browser.</p></div>
+        <div class="file-actions">
+          <input type="file" id="private-file" accept=".json,application/json" hidden>
+          <button id="choose" type="button">Open list</button>
+          <button id="forget" type="button" hidden>Clear list</button>
+          <label><input type="checkbox" id="remember"> Remember on this device</label>
+        </div>
+      </div>
+      <p role="alert" id="file-error" class="alert" hidden></p>
+      <div id="portfolio" hidden>
+        <div id="breakdown"></div>
+        <div class="fx-heading"><h3>Booked FX pairs</h3><a href="v4.html#history/fx">FX history</a></div>
+        <div id="pairs"></div>
+        <p class="caption" id="fx-note"></p>
+      </div>
+    </section>
+    <section id="list" aria-labelledby="list-title">
+      <div class="list-controls">
+        <div><h3 id="list-title">Loading bond lists…</h3><p id="basis" class="caption"></p></div>
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="Name, ISIN or currency" aria-label="Search by bond name, ISIN or currency" id="search" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div id="filters" hidden><label><input type="checkbox" id="uncategorised"> <span></span></label></div>
+      <div class="table-box">
+        <table aria-labelledby="list-title">
+          <thead id="columns"></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="no-rows" hidden></p>
+      </div>
+      <div class="page-bar"><span id="results" role="status"></span><div id="pages" hidden><button id="previous" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button></div></div>
+    </section>
+    <details class="notes">
+      <summary>Sources &amp; definitions</summary>
+      <p>Temasek and U.S. Treasury prices come from the bond watchlist. Bid and ask are quoted per 100 of face value. The yield basis appears below each yield. A retained price is the most recent saved observation after an unsuccessful check.</p>
+      <p>The SGD and USD lists use the bond categories in Master Pivot. A file date identifies the source file. Individual Master Pivot prices have no quote time and may include matured issues. Fixed AR is the advance rate in the file. A dash means unavailable.</p>
+      <p>Client bonds match quotes by exact ISIN and currency. Provisional issues have no confirmed ISIN. Review rows have only unresolved quantities and are excluded from the held count. Position currencies include other asset classes. Booked FX pairs show trading history and do not establish current exposure.</p>
+      <p>FX references use the Hub’s weekly Federal Reserve H.10 series via FRED. Rates show units of the second currency per unit of the first. Cross rates use both USD legs on the same date.</p>
+    </details>
+    <noscript>Enable JavaScript to open the bond lists.</noscript>
+  </main>
+</body>
+</html>
