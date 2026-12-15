@@ -11,12 +11,103 @@
   const status = document.getElementById('full-page-status');
   const summary = document.getElementById('full-page-summary');
   const interest = document.getElementById('full-page-interest');
+  const themes = window.AccumulatorFullPackThemes;
+  const pdfBuilder = window.AccumulatorFullPackPdf;
+  const storage = window.AccumulatorBetaStorage;
+  const styles = document.querySelectorAll('.pack-styles input');
+  const sheetStatus = document.getElementById('sheet-full-status');
+  const previewButton = document.getElementById('full-page-preview');
+  const preview = document.getElementById('nvda-pack-report');
+  const view = document.getElementById('nvda-pack-view');
+  const feedback = document.getElementById('nvda-pack-feedback');
+  const stamp = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Singapore'});
+  const url = new URL(location.href);
+  let style = themes.get(url.searchParams.get('reportStyle') || storage.read('nvdaReportStyle', 'classic-ivory'));
+  let recent, previewPack, viewer;
+  let previewVersion = 0;
   const format = new Intl.NumberFormat('en-US', {maximumFractionDigits: 6});
   const money = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2});
   let linked;
   let linkedValues;
   let dirty = false;
   let busy = false;
+  let waitingForPrices = Boolean(market.historyReady);
+
+  function setStyle() {
+    styles.forEach(input => { input.checked = input.value === style.id; });
+    submit.textContent = 'Download PDF — ' + style.label;
+    submit.dataset.pdfStyle = preview.dataset.pdfStyle = style.id;
+    currentButton.setAttribute('aria-label', 'Full Page (17-page PDF) — ' + style.label);
+    currentButton.title = 'Download Full Page PDF — ' + style.label;
+  }
+
+  // Keep the price series, option values and model output together for both designs.
+  async function prepare(selection, rate) {
+    const now = new Date();
+    const key = JSON.stringify([selection, rate, market.getState().latest, stamp.format(now)]);
+    if (previewPack?.key === key) return previewPack;
+    if (recent?.key === key) return recent;
+    const report = model.build(selection, rate);
+    const sources = await window.AccumulatorFullPackMarket.load(market);
+    recent = {key, snapshot: pdfBuilder.prepare(report, sources, now), pdfs:new Map()};
+    return recent;
+  }
+
+  function documentFor(pack, theme) {
+    if (!pack.pdfs.has(theme.id)) {
+      const result = pdfBuilder.render(pack.snapshot, theme).catch(error => {
+        pack.pdfs.delete(theme.id);
+        throw error;
+      });
+      pack.pdfs.set(theme.id, result);
+    }
+    return pack.pdfs.get(theme.id);
+  }
+
+  function closePreview() {
+    previewVersion++;
+    preview.hidden = true;
+    previewPack = undefined;
+    previewButton.setAttribute('aria-expanded', 'false');
+    previewButton.textContent = 'Preview PDF';
+    viewer?.clear();
+  }
+
+  async function showPreview(pack) {
+    const version = ++previewVersion;
+    const theme = style;
+    previewPack = pack;
+    preview.hidden = false;
+    previewButton.setAttribute('aria-expanded', 'true');
+    previewButton.textContent = 'Hide preview';
+    document.getElementById('nvda-pack-edition').textContent = pack.snapshot.report.type + ' · ' + theme.label;
+    viewer?.clear();
+    feedback.textContent = 'Loading report preview…';
+    try {
+      const [module, pdf] = await Promise.all([
+        import('./accumulator-full-pack-preview.mjs?v=20261215-styles'), documentFor(pack, theme)
+      ]);
+      if (version !== previewVersion) return;
+      viewer ??= module.createPreview({view, feedback, picker:document.getElementById('nvda-pack-page'),
+        previous:document.getElementById('nvda-pack-prev'), next:document.getElementById('nvda-pack-next')});
+      await viewer.load(pdf.output('arraybuffer'));
+    } catch (error) {
+      if (version === previewVersion) feedback.textContent = error.message || 'Preview unavailable. Try the PDF download.';
+    }
+  }
+
+  styles.forEach(input => input.addEventListener('change', () => {
+    style = themes.get(input.value);
+    setStyle();
+    const saved = storage.write('nvdaReportStyle', style.id);
+    if (url.searchParams.has('reportStyle')) {
+      const current = new URL(location.href);
+      current.searchParams.delete('reportStyle');
+      history.replaceState(history.state, '', current);
+    }
+    if (!busy && !waitingForPrices && !saved) status.textContent = sheetStatus.textContent = 'This browser could not remember the PDF style.';
+    if (previewPack) showPreview(previewPack);
+  }));
 
   function formInput() {
     const values = Object.fromEntries(new FormData(form));
@@ -76,6 +167,8 @@
   function loadCurrent(explicit = false) {
     const selection = market.getClientSelection();
     if (!selection) return;
+    if (explicit || (previewPack && JSON.stringify(selection) !== JSON.stringify(linked))) closePreview();
+    if (explicit) recent = undefined;
     linked = selection;
     const {quote, spot, capital, startDate} = selection;
     fields.product.value = model.product(quote);
@@ -97,28 +190,38 @@
   }
 
   async function download(selection, rate, button, feedback) {
-    if (busy) return;
+    if (busy || waitingForPrices) return;
     if (!selection) {
       feedback.textContent = 'Enter valid pricing terms to prepare the full report.';
       return;
     }
+    const theme = style;
+    const previewOnly = button === previewButton;
     busy = true;
     const panel = button === currentButton ? currentButton.closest('aside') : form;
     panel.setAttribute('aria-busy', 'true');
     currentButton.setAttribute('aria-busy', 'true');
-    currentButton.disabled = submit.disabled = true;
-    feedback.textContent = 'Preparing the 17-page PDF…';
+    currentButton.disabled = submit.disabled = previewButton.disabled = true;
+    feedback.textContent = 'Preparing ' + theme.label + '…';
     try {
-      const report = model.build(selection, rate);
-      const sources = await window.AccumulatorFullPackMarket.load(market);
-      const now = new Date();
-      const pdf = window.AccumulatorFullPackPdf.create(report, sources, now);
-      const stamp = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Singapore'}).format(now);
-      pdf.save(['NVDA', report.type, 'Accumulator', 'Full-Page', stamp].join('-') + '.pdf');
-      const message = sources.prices.fallback
-        ? 'PDF downloaded using the saved Hub closes dated ' + sources.prices.daily.at(-1)[0] + '.'
-        : '17-page PDF downloaded.';
-      feedback.textContent = message + (sources.financials ? '' : ' NVIDIA filings were unavailable for page 2.');
+      const version = previewVersion;
+      // An open preview is the authority for its download. Editing any input
+      // or picking new current terms invalidates it in the listeners below.
+      const pack = button === submit && previewPack ? previewPack : await prepare(selection, rate);
+      const {report, sources, now} = pack.snapshot;
+      if (previewOnly) {
+        if (version !== previewVersion) return;
+        await showPreview(pack);
+        if (previewPack !== pack) return;
+      } else {
+        const pdf = await documentFor(pack, theme);
+        pdf.save(['NVDA', report.type, 'Accumulator', 'Full-Page', theme.filename, stamp.format(now)].join('-') + '.pdf');
+      }
+      feedback.textContent = [
+        previewOnly ? '' : '17-page PDF downloaded · ' + theme.label + '.',
+        sources.prices.fallback ? 'Using saved Hub closes dated ' + sources.prices.daily.at(-1)[0] + '.' : '',
+        sources.financials ? '' : 'NVIDIA filings were unavailable for page 2.'
+      ].filter(Boolean).join(' ');
     } catch (error) {
       feedback.textContent = error.message || 'Could not generate the full PDF. Try again.';
     } finally {
@@ -126,7 +229,7 @@
       panel.removeAttribute('aria-busy');
       currentButton.removeAttribute('aria-busy');
       currentButton.disabled = !market.getClientSelection();
-      submit.disabled = false;
+      submit.disabled = previewButton.disabled = false;
     }
   }
 
@@ -142,23 +245,45 @@
     }
   });
   form.addEventListener('input', event => {
+    if (event.target.name === 'packStyle') return;
+    closePreview();
     if (event.target !== fields.rate) dirty = true;
     status.textContent = '';
     render();
   });
-  form.addEventListener('submit', event => {
-    event.preventDefault();
+  function useForm(button) {
     if (busy || !form.reportValidity()) return;
     try {
-      download(manualSelection(), fields.rate.valueAsNumber, submit, status);
+      download(previewPack?.snapshot.report.selection ?? manualSelection(), fields.rate.valueAsNumber, button, status);
     } catch (error) {
       status.textContent = error.message;
     }
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    useForm(submit);
   });
-  currentButton.addEventListener('click', () => download(market.getClientSelection(), model.SOFR, currentButton,
-    document.getElementById('sheet-full-status')));
+  previewButton.addEventListener('click', () => preview.hidden ? useForm(previewButton) : closePreview());
+  currentButton.addEventListener('click', () => download(market.getClientSelection(), model.SOFR, currentButton, sheetStatus));
   document.addEventListener('accumulator:chart-selection', () => {
     if (!dirty && !busy) queueMicrotask(() => loadCurrent());
   });
+  setStyle();
   loadCurrent();
+  // Current pricing starts with the saved series. Let the existing initial
+  // refresh settle before capturing the first report, with a bounded offline wait.
+  if (waitingForPrices) {
+    currentButton.setAttribute('aria-busy', 'true');
+    currentButton.disabled = submit.disabled = previewButton.disabled = true;
+    const message = 'Loading current pricing…';
+    status.textContent = sheetStatus.textContent = message;
+    Promise.race([market.historyReady, new Promise(resolve => setTimeout(resolve, 10000))]).finally(() => {
+      waitingForPrices = false;
+      currentButton.removeAttribute('aria-busy');
+      currentButton.disabled = !market.getClientSelection();
+      submit.disabled = previewButton.disabled = false;
+      if (status.textContent === message) status.textContent = '';
+      if (sheetStatus.textContent === message) sheetStatus.textContent = '';
+    });
+  }
 })();

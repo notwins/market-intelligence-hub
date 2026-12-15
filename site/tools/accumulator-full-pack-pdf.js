@@ -4,13 +4,7 @@
 
   const M = window.AccumulatorFullPackModel;
   const market = window.AccumulatorFullPackMarket;
-  const C = {
-    paper: '#FAF9F5', white: '#FFFFFF', ink: '#172D3E', muted: '#4A5D69', line: '#D7E1E4',
-    wash: '#EFF4F4', nvda: '#6D28D9', violet: '#F2EBFA', teal: '#0F766E', tealWash: '#E8F5F1',
-    ko: '#166534', strike: '#B91C1C', riskWash: '#FDF1EE', blue: '#1E40AF', grey: '#64748B',
-    reserve: '#BFC9D0', indigo: '#4338CA', cash: '#B3DDD5'
-  };
-  const outcomeColors = [C.teal, C.blue, C.nvda, '#854D0E', '#86198F'];
+  const themes = window.AccumulatorFullPackThemes ?? require('./accumulator-full-pack-themes.js');
   const count = n => n.toLocaleString('en-US', {maximumFractionDigits: 0});
   const fixed = (n, max = 2, min = 0) => n.toLocaleString('en-US', {minimumFractionDigits:min, maximumFractionDigits:max});
   const usd = (n, max = 2, min = 0) => (n < 0 ? '-$' : '$') + fixed(Math.abs(n), max, min);
@@ -21,7 +15,6 @@
   const signedPct = n => (n > 0 ? '+' : '') + percent(n);
   const multiple = n => Number.isFinite(n) ? fixed(n, 2, 2) + 'x' : 'Unavailable';
   const billions = n => Number.isFinite(n) ? '$' + fixed(n / 1e9, 2) + 'B' : 'Unavailable';
-  const mark = n => n < 0 ? C.strike : n > 0 ? C.ko : C.ink;
   const date = value => new Intl.DateTimeFormat('en-GB', {
     day:'numeric',month:'short',year:'numeric',timeZone:'UTC'
   }).format(new Date(M.day(value)));
@@ -34,11 +27,12 @@
   const valueAt = (item, sale, strike) => item.shares * (sale - strike);
   const asReturn = (pnl, report) => signedPct(100 * pnl / report.basis);
 
-  function writer(doc, report, stamp) {
+  function writer(doc, report, stamp, theme) {
+    const C = theme.colors;
     let W, H, width;
     const x = 13;
-    function text(value, x, y, {size = 10, bold = false, color = C.ink, align = 'left', max = width} = {}) {
-      doc.setFont('helvetica', bold ? 'bold' : 'normal');
+    function text(value, x, y, {size = 10, bold = false, face = theme.font, weight = bold ? 'bold' : 'normal', color = C.ink, align = 'left', max = width} = {}) {
+      doc.setFont(face, weight);
       doc.setFontSize(size);
       doc.setTextColor(color);
       const content = clean(value);
@@ -47,7 +41,7 @@
       doc.text(content, x, y, {align});
     }
     function paragraph(value, y, {left = x, max = width, size = 10, bold = false, color = C.muted} = {}) {
-      doc.setFont('helvetica', bold ? 'bold' : 'normal');
+      doc.setFont(theme.font, bold ? 'bold' : 'normal');
       doc.setFontSize(size);
       doc.setTextColor(color);
       const lines = doc.splitTextToSize(clean(value), max);
@@ -84,6 +78,7 @@
     }
     function begin(n, label, title, detail, landscape = false) {
       if (n > 1) doc.addPage('a4', landscape ? 'landscape' : 'portrait');
+      doc.outline.add(null, n + ' | ' + label, {pageNumber: n});
       W = doc.internal.pageSize.getWidth();
       H = doc.internal.pageSize.getHeight();
       width = W - 2*x;
@@ -92,7 +87,8 @@
       text('/ ' + report.type + ' ACCUMULATOR', x+16, 12, {size:8.8, bold:true});
       text(label.toUpperCase(), W-x, 12, {size:8.4, color:C.muted, align:'right', max:87});
       line(x, 16, W-x, 16);
-      text(title, x, 31, {size:24, bold:true});
+      text(title, x, 31, {size:24, face:theme.titleFont, weight:theme.titleWeight});
+      if (C.accent) line(x, 33.5, x+width*.33, 33.5, C.accent, .5);
       paragraph(detail, 39, {size:10.3});
       line(x, H-15, W-x, H-15);
       text('Market Intelligence Hub  /  USD  /  ' + stamp + ' SGT', x, H-9, {size:8, color:C.muted});
@@ -108,20 +104,22 @@
       const compact = h <= 18;
       const valueBaseline = small ? 9.2 : compact ? 10.7 : 12.4;
       const valueSize = small ? 11.5 : compact ? 14 : 16;
-      items.forEach(([label,value,detail,color = C.ink], i) => {
+      items.forEach(([label,value,detail,color = C.ink,highlight], i) => {
         const leftX = left + i * (w+gap);
-        rect(leftX, y, w, h, color === C.nvda ? C.violet : color === C.teal ? C.tealWash : C.wash, 1.8);
-        text(label, leftX+3, y+(small ? 3.5 : 4.2), {size:small ? 7.2 : 8.2, bold:true, color:C.muted, max:w-6});
-        text(value, leftX+3, y+valueBaseline, {size:valueSize, bold:true, color, max:w-6});
-        text(detail, leftX+3, y+h-(small ? 1.6 : 2.5), {size:small ? 7.2 : 8, color:C.muted, max:w-6});
+        const background = color === C.nvda ? C.violet : color === C.teal ? C.tealWash : C.wash;
+        rect(leftX, y, w, h, highlight ? color : background, 1.8);
+        text(label, leftX+3, y+(small ? 3.5 : 4.2), {size:small ? 7.2 : 8.2, bold:true, color:highlight ?? C.muted, max:w-6});
+        text(value, leftX+3, y+valueBaseline, {size:valueSize, bold:true, color:highlight ?? (color === C.ink ? C.figure : color), max:w-6});
+        text(detail, leftX+3, y+h-(small ? 1.6 : 2.5), {size:small ? 7.2 : 8, color:highlight ?? C.muted, max:w-6});
       });
     }
     function callout(title, detail, y, {color = C.teal, left = x, max = width, size = 10} = {}) {
-      doc.setFont('helvetica', 'normal');
+      doc.setFont(theme.font, 'normal');
       doc.setFontSize(size);
       const rows = doc.splitTextToSize(clean(detail), max-9).length;
       const h = 10 + rows * size * .44;
-      rect(left, y, max, h, color === C.strike ? C.riskWash : C.wash, 1.8);
+      const background = color === C.strike ? C.riskWash : color === C.ko ? C.positiveWash : C.wash;
+      rect(left, y, max, h, color === C.accent ? C.violet : background, 1.8);
       rect(left, y, 1, h, color);
       text(title, left+4, y+5.2, {size:10, bold:true, color, max:max-8});
       paragraph(detail, y+10, {left:left+4, max:max-8, size, color:C.ink});
@@ -152,7 +150,7 @@
     function links(items, y) {
       let left = x;
       for (const [label,url] of items) {
-        doc.setFont('helvetica','normal');
+        doc.setFont(theme.font, 'normal');
         doc.setFontSize(8.4);
         doc.setTextColor(C.teal);
         doc.textWithLink(label, left, y, {url});
@@ -167,18 +165,23 @@
       });
     }
     return {
-      begin, text, paragraph, line, rect, trace, dot, heading, metricStrip, callout, table, links, key, x,
+      begin, text, paragraph, line, rect, trace, dot, heading, metricStrip, callout, table, links, key, x, colors:C,
       get width() { return width; }
     };
   }
 
   function grid(w, box, data) {
+    const C = w.colors;
     const {x,y,width,height} = box;
     const {first,last,min,max,xticks = [], unit = n => usd(n,0), fast = false} = data;
     const px = n => x + (n-first)/(last-first || 1)*width;
     const top = max > min ? max : min+1;
     const span = top-min;
     const py = n => y+height-(n-min)/span*height;
+    if (data.area) {
+      const {points,fill} = data.area;
+      w.trace([[x,y+height], ...points.map(([a,b]) => [px(a),py(b)]), [x+width,y+height]], fill, .1, [], fill);
+    }
     const step = 10 ** Math.floor(Math.log10(span / 4));
     const tick = [1,2,2.5,5,10].map(v => v*step).find(v => v >= span/4) || step;
     for (let v = Math.ceil(min/tick)*tick; v <= top+tick*1e-8; v += tick) {
@@ -204,6 +207,7 @@
   const quarterTicks = (first,last) => window.NvdaSigmaChart.quarterTicks(first,last).map(d => [M.day(d),shortDate(d)]);
 
   function pricePage(w, r, prices) {
+    const C = w.colors;
     const daily = prices.daily;
     const points = daily.filter(([d]) => d >= '2024-01-01');
     const shown = points.length > 1 ? points : daily;
@@ -214,18 +218,20 @@
     w.begin(1,'Price history','NVDA price history and accumulator levels',
       date(first[0]) + ' to ' + date(last[0]) + ' / ' + count(shown.length) + ' split-adjusted daily closes / USD per share', true);
     w.metricStrip([
-      ['REGULAR CLOSE',usd(last[1]),date(last[0]),C.nvda],
+      ['REGULAR CLOSE',usd(last[1]),date(last[0]),C.nvda,C.closeText],
       ['PERIOD HIGH',usd(high[1]),date(high[0]),C.teal],
       ['PERIOD LOW',usd(low[1]),date(low[0])],
       ['TRADE REFERENCE',exact(r.spot),'Selected for this report']
     ],48,20);
     const box = plotBox(29,83,247,75);
+    const series = shown.map(([d,p])=>[M.day(d),p]);
     const g = grid(w,box,{first:M.day(first[0]),last:M.day(last[0]),
+      area:C.priceFill && {points:series,fill:C.priceFill},
       ...range(shown.map(p=>p[1]).concat(r.strike,r.ko,r.spot)),xticks:quarterTicks(first[0],last[0])});
     g.level(r.ko,C.ko,[2,1]);
     g.level(r.strike,C.strike,[1.1,1.1]);
     g.level(r.spot,C.grey,[3,1]);
-    g.plot(shown.map(([d,p])=>[M.day(d),p]),C.nvda,.51);
+    g.plot(series,C.nvda,.51);
     for (const point of [high,low,last]) w.dot(g.px(M.day(point[0])),g.py(point[1]),C.nvda,1);
     w.key([['NVDA daily close',C.nvda],['Strike '+exact(r.strike),C.strike,[1.1,1.1]],
       ['KO '+exact(r.ko),C.ko,[2,1]],['Spot '+exact(r.spot),C.grey,[3,1]]],171);
@@ -234,6 +240,7 @@
   }
 
   function valuationPage(w, v, prices) {
+    const C = w.colors;
     w.begin(2,'Earnings and valuation','NVDA earnings, book and valuation',
       'Quarterly NVIDIA filings and daily Hub closing prices.', true);
     const latest = v?.daily.at(-1);
@@ -257,8 +264,8 @@
         w.rect(left,middle,6,bottom-middle,colors[0]);
         w.rect(left,top,6,middle-top,colors[1]);
       };
-      bar(.13,q.equity,q.liabilities,[C.indigo,'#BFC9F0']);
-      bar(.47,q.profit,q.revenue-q.profit,[C.teal,C.cash]);
+      bar(.13,q.equity,q.liabilities,[C.equity,C.liabilities]);
+      bar(.47,q.profit,q.revenue-q.profit,[C.profit,C.costs]);
       w.text(q.label,g.px(i+.44),117,{size:7.4,color:C.muted,align:'center',max:20});
     });
     const q=quarters.at(-1);
@@ -268,13 +275,13 @@
         ['Book equity',billions(q.equity)],['Revenue',billions(q.revenue)],['Net profit',billions(q.profit)]],
         {left:210,max:73,row:5,font:8.1});
     }
-    w.key([['Book equity',C.indigo],['Liabilities','#BFC9F0'],['Net profit',C.teal],['Revenue less net profit',C.cash]],124);
+    w.key([['Book equity',C.equity],['Liabilities',C.liabilities],['Net profit',C.profit],['Revenue less net profit',C.costs]],124);
     function ratio(series,title,left,color) {
       if (!series) return;
       const {points,bands,first,last,change,z}=series;
       const box=plotBox(left+17,140,111,27);
       w.text(title+'   '+multiple(first)+' to '+multiple(last)+'  ('+signedPct(change)+', '+fixed(z,2)+' SD)',
-        left,133,{size:9,bold:true,max:128});
+        left,133,{size:9,bold:true,max:128,color:C.accent ? color : C.ink});
       const p=grid(w,box,{first:points[0][0],last:points.at(-1)[0],...range([...points.map(row=>row[1]),...bands]),
         xticks:quarterTicks(M.iso(points[0][0]),M.iso(points.at(-1)[0])).filter((_,i)=>i%2===0),
         unit:n=>percent(n,0)});
@@ -283,8 +290,8 @@
       w.dot(p.px(points.at(-1)[0]),p.py(points.at(-1)[1]),color,.95);
     }
     if(v.pe && v.pb) {
-      ratio(v.pe,'P/E',13,C.nvda);
-      ratio(v.pb,'P/B',153,C.teal);
+      ratio(v.pe,'P/E',13,C.pe);
+      ratio(v.pb,'P/B',153,C.pb);
     } else {
       w.paragraph('A full daily P/E and P/B comparison needs four published quarterly EPS figures and a dated period-end share count.',139);
     }
@@ -293,15 +300,13 @@
     w.links([['Hub statements',market.historyUrl],['NVIDIA filings',market.secUrl],['Latest share count filing',market.lastShareFiling],[prices.label,prices.url]],188);
   }
 
-  function volatilityPage(w,r,prices) {
+  function volatilityPage(w,r,prices,s) {
+    const C = w.colors;
     const daily = prices.daily;
     const latest = daily.at(-1)[0];
     w.begin(3,'Volatility','Two-year NVDA history and volatility',
       'Daily USD closes through '+date(latest)+' / Forward ranges from the latest close', true);
-    let s;
-    try {
-      s = window.NvdaSigmaChart.analyse(daily,{reference:r.spot,strikePrice:r.strike,koPrice:r.ko});
-    } catch {
+    if (!s) {
       w.callout('Volatility unavailable','The daily feed did not supply enough adjacent sessions to estimate volatility.',51);
       return;
     }
@@ -321,8 +326,8 @@
     const g=grid(w,box,{first:points[0][0],last:M.day(last.date),
       ...range(known.map(p=>p[1]).concat(last.upper2,last.lower2,r.ko,r.strike,r.spot)),
       xticks:quarterTicks(known[0][0],last.date)});
-    g.plot([...upper(2),...lower(2)],C.violet,.1,[],C.violet);
-    g.plot([...upper(1),...lower(1)],'#DBCCF2',.1,[],'#DBCCF2');
+    g.plot([...upper(2),...lower(2)],C.outerBand,.1,[],C.outerBand);
+    g.plot([...upper(1),...lower(1)],C.innerBand,.1,[],C.innerBand);
     g.level(r.ko,C.ko,[2,1]);
     g.level(r.strike,C.strike,[1,1]);
     g.level(r.spot,C.grey,[3,1]);
@@ -337,7 +342,7 @@
     }
     g.plot(segment,C.nvda,.55);
     w.line(g.px(M.day(s.end)),box.y,g.px(M.day(s.end)),box.y+box.height,C.grey,.35,[1,1]);
-    w.key([['Past close',C.nvda],['1 SD range','#BA9DE2'],['2 SD range','#D9C9F2'],
+    w.key([['Past close',C.nvda],['1 SD range',C.innerKey],['2 SD range',C.outerKey],
       ['Strike '+exact(r.strike),C.strike,[1,1]],['KO '+exact(r.ko),C.ko,[2,1]],
       ['Spot '+exact(r.spot),C.grey,[3,1]]],149);
     w.table(154,[['Trading sessions',1],['Lower 1 SD',1],['Upper 1 SD',1],['Lower 2 SD',1],['Upper 2 SD',1]],
@@ -347,6 +352,7 @@
   }
 
   function overview(w,r) {
+    const C = w.colors;
     const {selection:s,spot,strike,ko,months,type,withSofr,rate,funded,basis,reserve}=r;
     const {simulation:sim,quote:q}=s;
     const qty = sim.dailyShares
@@ -396,6 +402,7 @@
   const uniqueSorted = a => [...new Set(a)].sort((a,b)=>a-b);
 
   function outcome(w,r,item,index) {
+    const C = w.colors;
     const {run, shares, shareCost, unused, sofr, fd, fdDays} = item;
     const {strike,ko,spot,withSofr}=r;
     const number='0'+(index+1);
@@ -438,6 +445,7 @@
   }
 
   function cash(w,r) {
+    const C = w.colors;
     w.begin(10,r.withSofr?'Cash and SOFR':'Cash and redeployment','Where the capital goes',
       'Five outcomes on '+total(r.basis)+' of portfolio capital. Released principal can be redeployed or placed in a deposit.');
     w.heading('Capital deployed and released',54);
@@ -467,6 +475,7 @@
   }
 
   function pathBox(w,r,anchors,box,extra = [],small = false,daily = null) {
+    const C = w.colors;
     const {months,strike,ko}=r;
     const xticks=uniqueSorted([0,Math.floor(months/2),months]).map(n=>[n,'M'+n]);
     const points=daily ?? anchors.map((p,i)=>[i,p]);
@@ -480,6 +489,7 @@
   }
 
   function pathPage(w,r) {
+    const C = w.colors;
     const {months,strike,ko,spot,quiet,trigger}=r;
     const first=r.outcomes[0],last=r.outcomes.at(-1);
     const early=[[0,spot],[eventMonth(first.run,first.run.koDay),trigger],[months,quiet]];
@@ -516,6 +526,8 @@
   }
 
   function profitPage(w,r) {
+    const C = w.colors;
+    const outcomeColors = [C.teal, C.blue, C.nvda, C.paid, C.maturity];
     const end=Math.max(r.spot*1.6, r.ko*1.12, r.strike*1.1);
     const start=Math.max(0,Math.min(r.spot*.5,r.strike*.7));
     const values = r.outcomes.flatMap(item=>[valueAt(item,start,r.strike),valueAt(item,end,r.strike)]);
@@ -540,6 +552,7 @@
   }
 
   function strategies(w,r) {
+    const C = w.colors;
     const {type,withSofr,spot,strike,flat,flatFlow}=r;
     w.begin(13,'Strategy and risks','How the accumulator compares',
       'The strike fixes the purchase price. The price path controls how many shares can be delivered.');
@@ -558,6 +571,7 @@
   }
 
   function executive(w,r) {
+    const C = w.colors;
     const {withSofr,spot,strike,ko,flat,flatFlow}=r;
     w.begin(14,'Executive summary','Where the accumulator is strongest',
       'For an investor prepared to own and fund the maximum share allocation.');
@@ -581,16 +595,15 @@
   }
 
   function compare(w,r,options) {
+    const C = w.colors;
     const title=options?'Add options to the comparison':'The path changes the result';
     w.begin(options?17:15,options?'Options / six price paths':'Six price paths',title,
       'Same '+total(r.basis)+' starting capital and '+r.months+'-month endpoint. Gross P&L excludes cash interest and fees.');
     if(options) {
-      const {tree}=window.OptionsMath;
-      const prem=(type,k,months)=>usd(tree(r.spot,k,months/12,.04,0,.5,type,true,M.OPTION_STEPS));
-      const callMonths=Math.min(4,r.months);
+      const {putPremium, callPremium, callMonths} = options;
       w.metricStrip([
-        ['90% SHORT PUT / 1 MONTH',prem('put',r.spot*.9,1)+' / share','First strike '+exact(r.spot*.9)],
-        ['115% COVERED CALL / '+callMonths+' MONTHS',prem('call',r.spot*1.15,callMonths)+' / share','First strike '+exact(r.spot*1.15)]
+        ['90% SHORT PUT / 1 MONTH',usd(putPremium)+' / share','First strike '+exact(r.spot*.9)],
+        ['115% COVERED CALL / '+callMonths+' MONTHS',usd(callPremium)+' / share','First strike '+exact(r.spot*1.15)]
       ],46,15);
     }
     const top=options?66:53;
@@ -603,13 +616,13 @@
       w.text((i+1)+'  '+p.name,left+3,y+5,{size:10,bold:true,max:width-6});
       w.text('Ends '+usd(p.end)+' / '+outName(p.result),left+3,y+10,{size:8,color:C.muted,max:width-6});
       pathBox(w,r,p.anchors,plotBox(left+13,y+14,width-17,17),[],true);
-      const opts = options ? M.optionComparison(r,p) : null;
+      const opts = options?.paths[i];
       const choices=options ? [[r.type+' accu',p.accu],['Short put',opts.put],['Covered call',opts.call]]:
         [[r.type+' accu',p.accu],['Outright',p.outright],['DCA',p.dca]];
       choices.forEach(([key,value],j)=>{
         const col=left+3+j*(width-6)/3;
         w.text(key,col,y+40,{size:7.6,color:C.muted,max:(width-6)/3-1});
-        w.text(pnl(value),col,y+45,{size:9.2,bold:true,color:mark(value),max:(width-6)/3-1});
+        w.text(pnl(value),col,y+45,{size:9.2,bold:true,color:value < 0 ? C.strike : value > 0 ? C.ko : C.ink,max:(width-6)/3-1});
       });
       const topValue=Math.max(...choices.map(([,n])=>n));
       const winners=choices.filter(([,n])=>n===topValue).map(([key])=>key).join(' / ');
@@ -627,6 +640,7 @@
   }
 
   function workings(w,r) {
+    const C = w.colors;
     const {selection:s,withSofr}=r;
     const first=r.outcomes[0],last=r.outcomes.at(-1);
     w.begin(16,'Risk and calculation basis','Know the commitment',
@@ -649,14 +663,32 @@
     else w.paragraph('The optional FD estimate uses released principal and simple ACT/365 from modelled release to the final observation.',y+46,{size:9.5});
   }
 
-  function create(report, sources, now) {
-    const pdf = new window.jspdf.jsPDF({orientation:'landscape',format:'a4',unit:'mm',compress:true,putOnlyUsedFonts:true});
+  function prepare(report, sources, now) {
+    const {spot, strike, ko} = report;
+    let volatility;
+    try {
+      volatility = window.NvdaSigmaChart.analyse(sources.prices.daily, {reference:spot,strikePrice:strike,koPrice:ko});
+    } catch { /* The report displays the existing unavailable state for page 3. */ }
+    const {tree} = window.OptionsMath;
+    const callMonths = Math.min(4, report.months);
+    const premium = (type, level, months) => tree(spot, level, months/12, .04, 0, .5, type, true, M.OPTION_STEPS);
+    const options = {callMonths, putPremium:premium('put', spot*.9, 1), callPremium:premium('call', spot*1.15, callMonths),
+      paths:report.paths.map(path => M.optionComparison(report, path))};
+    return {report, sources, now, volatility, options};
+  }
+
+  function newDocument() {
+    return new window.jspdf.jsPDF({orientation:'landscape',format:'a4',unit:'mm',compress:true,putOnlyUsedFonts:true});
+  }
+
+  function compose(pdf, snapshot, theme) {
+    const {report, sources, now, volatility, options} = snapshot;
     pdf.setProperties({title:'NVDA '+report.type+' Accumulator | Full Page',author:'Market Intelligence Hub'});
     const stamp = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric'}).format(now);
-    const w=writer(pdf,report,stamp);
+    const w=writer(pdf,report,stamp,theme);
     pricePage(w,report,sources.prices);
     valuationPage(w,sources.financials,sources.prices);
-    volatilityPage(w,report,sources.prices);
+    volatilityPage(w,report,sources.prices,volatility);
     overview(w,report);
     report.outcomes.forEach((item,index)=>outcome(w,report,item,index));
     cash(w,report);
@@ -664,11 +696,22 @@
     profitPage(w,report);
     strategies(w,report);
     executive(w,report);
-    compare(w,report,false);
+    compare(w,report,null);
     workings(w,report);
-    compare(w,report,true);
+    compare(w,report,options);
     return pdf;
   }
 
-  window.AccumulatorFullPackPdf = {create};
+  function create(report, sources, now) {
+    return compose(newDocument(), prepare(report, sources, now), themes.get('classic-ivory'));
+  }
+
+  async function render(snapshot, style) {
+    const theme = themes.get(style?.id ?? style);
+    const pdf = newDocument();
+    await themes.installFonts(pdf, theme);
+    return compose(pdf, snapshot, theme);
+  }
+
+  window.AccumulatorFullPackPdf = {prepare, create, render};
 })();
