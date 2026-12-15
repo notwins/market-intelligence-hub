@@ -41,7 +41,8 @@ class SiteMapTests(unittest.TestCase):
         self.assertIn('automation-dashboard.html', current)
         self.assertIn('tools/options-lab/', current)
         self.assertIn('tools/theta-surface/', current)
-        self.assertEqual(len(current), 105)
+        self.assertIn('tools/japanese-colors.html', current)
+        self.assertEqual(len(current), 106)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):
