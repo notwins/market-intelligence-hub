@@ -137,7 +137,7 @@
 <link rel="stylesheet" href="../stocks-beta3-quarterly-charts.css?v=20261127.revenue-labels">
 <link rel="stylesheet" href="accumulator-beta-nvda-analysis.css?v=20261214-peer-financials">
 <link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261207-sn">
-<link rel="stylesheet" href="accumulator-full-pack.css?v=20261211">
+<link rel="stylesheet" href="accumulator-full-pack.css?v=20261215-styles">
 <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
@@ -216,6 +216,11 @@
 </div>
 <aside id="client-sheet" aria-labelledby="clientSheetTitle" data-scenario-export>
 <h3 id="clientSheetTitle">Client pricing &amp; payoff sheet</h3>
+<fieldset class="pack-styles">
+  <legend>Full Page PDF style</legend>
+  <label><input type="radio" name="sheetStyle" value="classic-ivory" checked>Classic Ivory</label>
+  <label><input type="radio" name="sheetStyle" value="clean-purple">Clean Purple</label>
+</fieldset>
 <div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing" aria-label="Download 1-page PDF" disabled>1-page PDF</button><button type="button" id="sheet-research" aria-label="Download 2-page PDF with research" disabled>2-page PDF</button><button type="button" id="sheet-full" aria-label="Full Page (17-page PDF)" disabled>Full Page</button></div>
 <p class="small" id="sheet-selection">Full Page adds NVDA history, five payoff outcomes and six strategy comparisons.</p>
 <p class="small" id="sheet-status" role="status"></p>
@@ -405,12 +410,30 @@
       </label>
     </div>
     <div class="full-page-summary termstrip" id="full-page-summary" hidden></div>
+    <fieldset class="pack-styles" id="full-page-style">
+      <legend>Report style</legend>
+      <label><input type="radio" name="packStyle" value="classic-ivory" checked>Classic Ivory</label>
+      <label><input type="radio" name="packStyle" value="clean-purple">Clean Purple</label>
+    </fieldset>
     <div class="inline actions">
       <button type="submit" id="full-page-download" class="primary">Download Full Page PDF</button>
+      <button type="button" id="full-page-preview" aria-expanded="false" aria-controls="nvda-pack-report">Preview PDF</button>
       <button type="button" id="full-page-simulate" hidden>Simulate SI at 4.25% SOFR</button>
       <span id="full-page-status" class="small" role="status"></span>
     </div>
   </form>
+  <div id="nvda-pack-report" class="nvda-pack-report" hidden>
+    <div class="nvda-pack-navigation">
+      <strong id="nvda-pack-edition"></strong>
+      <div class="nvda-pack-pages">
+        <button type="button" id="nvda-pack-prev" aria-label="Previous page">‹</button>
+        <select id="nvda-pack-page" aria-label="PDF page"></select>
+        <button type="button" id="nvda-pack-next" aria-label="Next page">›</button>
+      </div>
+    </div>
+    <div id="nvda-pack-feedback" role="status"></div>
+    <div id="nvda-pack-view" class="nvda-pack-viewport"></div>
+  </div>
 </section>
 <section class="panel" id="pricing-archive"><h2>Pricing archive</h2>
 <details id="pricing-2026-12-03"><summary>3 December 2026 · JPM SN indicative strikes</summary>
@@ -1854,7 +1877,14 @@ plot.addEventListener('keydown',event=>{
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawChart,100);});
 if(location.protocol==='https:'||location.protocol==='http:'){
-  const lib=document.createElement('script');lib.src='../share-prices.js';lib.setAttribute('data-price-render-only','');lib.onload=refreshHistory;document.head.append(lib);
+  window.AccumulatorMarket.historyReady=new Promise(resolve=>{
+    const lib=document.createElement('script');
+    lib.src='../share-prices.js';
+    lib.setAttribute('data-price-render-only','');
+    lib.onload=()=>resolve(refreshHistory());
+    lib.onerror=()=>resolve();
+    document.head.append(lib);
+  });
 }
 </script>
 <script src="accumulator-beta-comparison.js?v=20261214-si-sofr"></script>
@@ -1863,8 +1893,9 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="options-lab/calculator.js?v=1" defer></script>
 <script src="accumulator-full-pack-model.js?v=20261214-si-sofr" defer></script>
 <script src="accumulator-full-pack-market.js?v=20261211" defer></script>
-<script src="accumulator-full-pack-pdf.js?v=20261214-si-sofr" defer></script>
-<script src="accumulator-full-pack-ui.js?v=20261214-si-sofr" defer></script>
+<script src="accumulator-full-pack-themes.js?v=20261215-styles" defer></script>
+<script src="accumulator-full-pack-pdf.js?v=20261215-styles" defer></script>
+<script src="accumulator-full-pack-ui.js?v=20261215-styles" defer></script>
 <script src="accumulator-beta-report.js?v=20261207-sn" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>

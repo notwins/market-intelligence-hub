@@ -173,7 +173,50 @@ for(const report of [si,sn]){
   assert.equal(pdf.getNumberOfPages(),17);
   assert.equal(/\bSOFR\b/.test(pdf.output()),report.withSofr);
 }
-delete global.window;
-delete global.document;
-delete global.jspdf;
-console.log('PASS full pack exact manual barriers, funded sizing, SI-only interest and 17-page exports');
+// Capture the strings at the point of drawing. Embedded Lato and built-in
+// Helvetica have different encodings, wrapping and PDF stream bytes.
+async function testPdfStyles() {
+  const {readFile} = require('node:fs/promises');
+  const {join, basename} = require('node:path');
+  const themes = require('../site/tools/accumulator-full-pack-themes.js');
+  const originalFetch = global.fetch;
+  const fonts = [];
+  global.fetch = async url => {
+    const font = basename(url.pathname);
+    fonts.push(font);
+    return new Response(await readFile(join(__dirname, '../site/assets/nvda-report', font)));
+  };
+  global.jspdf.jsPDF = function(options) {
+    const pdf = new jsPDF(options);
+    const draw = pdf.text;
+    pdf.labels = [];
+    pdf.text = function(text, ...rest) {
+      pdf.labels.push([pdf.getNumberOfPages(), text]);
+      return draw.call(pdf, text, ...rest);
+    };
+    return pdf;
+  };
+  try {
+    assert.equal(themes.get('unknown').id, 'classic-ivory');
+    for (const report of [si,sn]) {
+      const snapshot = AccumulatorFullPackPdf.prepare(report, {prices:{daily,label:'Hub closes',
+        url:'https://example.org/'},financials:null},new Date('2026-12-11T08:00:00Z'));
+      const [classic, purple] = await Promise.all(['classic-ivory','clean-purple'].map(id =>
+        AccumulatorFullPackPdf.render(snapshot, themes.get(id))));
+      const words = pdf => Array.from({length:17}, (_,i) => pdf.labels
+        .filter(([page]) => page === i+1).map(([,text]) => text).flat().join('').replace(/\s/g,''));
+      assert.equal(purple.getNumberOfPages(),17);
+      assert.deepEqual(words(purple),words(classic));
+      assert.match(purple.output(), /Lato/);
+      assert.doesNotMatch(classic.output(), /Lato/);
+    }
+    assert.deepEqual(fonts.sort(), ['Lato-Black.ttf','Lato-Bold.ttf','Lato-Regular.ttf']);
+    console.log('PASS both 17-page styles, shared SI and SN figures, embedded and cached Lato fonts');
+  } finally {
+    global.fetch = originalFetch;
+    delete global.window;
+    delete global.document;
+    delete global.jspdf;
+  }
+}
+testPdfStyles().catch(error => { console.error(error); process.exitCode = 1; });
