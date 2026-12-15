@@ -113,6 +113,7 @@
     ['Theta Surface', 'tools/theta-surface/']
   ];
   const pdfMerge = ['PDF Merge', 'tools/pdf-merge/'];
+  const japaneseColors = ['Japanese Color Templates', 'tools/japanese-colors.html'];
   const nvidiaGoldSection = 'NVIDIA & Gold';
   const nvidiaGoldRoute = 'v4.html#nvidia-gold';
   const nvidiaGoldShortcuts = [
@@ -180,7 +181,7 @@
       treasury, ['SI pricing', 'v4.html#history/si'], ['SI BETA 2', 'si-beta2.html'],
       ['Security master', 'v4.html#master/explore'], ['Saved securities', 'saved-securities.html']
     ], 'green', 'shares'],
-    ['Tools', [...optionsTools, pdfMerge, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
+    ['Tools', [...optionsTools, pdfMerge, japaneseColors, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
     [nvidiaGoldSection, [[nvidiaGoldSection, nvidiaGoldRoute], ...nvidiaGoldLinks], 'green', 'gold'],
     ['Historical charts', [
       ['Cross-market history', 'cross-market-history.html'], ['Cross-Market History Beta 2', 'cross-market-history-beta2.html'],
@@ -204,7 +205,7 @@
   const jumpGroups = new Map(moreLinks);
   const subsections = new Map([
     ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Daily publication status', 'automation-dashboard.html'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
-    ['Tools', [['All tools & simulators', 'v4.html#tools'], ...optionsTools, pdfMerge]],
+    ['Tools', [['All tools & simulators', 'v4.html#tools'], ...optionsTools, pdfMerge, japaneseColors]],
     [nvidiaGoldSection, nvidiaGoldLinks],
     ['News', newsLinks],
     ['Shares', [
@@ -384,6 +385,7 @@
     "tools/cpf-life-ra.html": "calc",
     "tools/mortgage.html": "calc",
     "tools/pdf-merge/": "folio",
+    "tools/japanese-colors.html": "palette",
     "v4.html#tools": "tools",
     "v4.html#nvidia-gold": "gold",
     "tag-map.html": "tags",
