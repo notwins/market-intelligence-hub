@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "629b097cfe1f9672bf3863218e3fb5a26323be38",
-  "built_at": "2026-12-15T19:11:01.756326+00:00",
+  "source_commit": "b456bc32cf7682d0bf22bc419f03e094547b49f1",
+  "built_at": "2026-12-16T04:00:57.182366+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -1942,7 +1942,9 @@
           "additional_review": true
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "2efd4fdb170281c10c2e"
+      ],
       "research_href": "search.html?q=AAPL"
     },
     {
@@ -3272,9 +3274,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "cc1d78524edcca356bff"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=MSFT"
     },
     {
@@ -8646,6 +8646,12 @@
         }
       ],
       "news_ids": [
+        "c2c6b65a4ef8238ec19e",
+        "b379da165af4d379b634",
+        "226d7417990a6ebcc9de",
+        "a17dfa3f176f5ab4d556",
+        "eef12fdcac647a74172b",
+        "d6e9725a01cc99fffe77",
         "84417fe1d38c65b32c84",
         "03d7fe72b9d97d17ee1e",
         "4e02dee926d7658d07eb"
@@ -15077,7 +15083,9 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "a17dfa3f176f5ab4d556"
+      ],
       "research_href": "search.html?q=AMZN"
     },
     {
@@ -27908,7 +27916,10 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "b6cb31a2715b8dfb9e13",
+        "68a6c4275035d5f4fbaa"
+      ],
       "research_href": "search.html?q=TSLA"
     },
     {
@@ -30915,7 +30926,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-14T21:32:37+08:00",
+      "last_attempt": "2026-12-16T03:13:01+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31052,7 +31063,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-14T21:32:37+08:00",
+      "last_attempt": "2026-12-16T03:13:01+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31189,7 +31200,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-14T21:32:37+08:00",
+      "last_attempt": "2026-12-16T03:13:01+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31326,7 +31337,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-14T21:32:37+08:00",
+      "last_attempt": "2026-12-16T03:13:01+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31453,9 +31464,9 @@
     {
       "id": "sgs-2y",
       "label": "SGS benchmark 2Y",
-      "value": 2.04,
+      "value": 2.03,
       "unit": "%",
-      "as_of": "2026-12-14",
+      "as_of": "2026-12-15",
       "status": "saved",
       "message": "Saved daily closing observation; not a live quote.",
       "basis": "SGS benchmark closing bid yields quoted by primary dealers, percent per annum. Bills are quoted in yield terms; bond prices are clean SGD per 100 principal. These are benchmark issues, not constant-maturity par estimates.",
@@ -31464,10 +31475,10 @@
       "observed_time": null,
       "source": "Monetary Authority of Singapore, Daily SGS Prices — Closing Levels",
       "source_url": "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx",
-      "checked_at": "2026-12-15T00:05:28Z",
+      "checked_at": "2026-12-16T04:06:05Z",
       "last_attempt": null,
       "source_scope": "Append-preserved source-dated daily yields; prices and issue headers retained only where observed. Missing history is not inferred. Issue headers are saved as displayed by MAS at retrieval.",
-      "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-15 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
+      "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-16 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
       "license_url": "https://www.mas.gov.sg/Terms-of-Use.aspx",
       "history": [
         {
@@ -31601,15 +31612,19 @@
         {
           "date": "2026-12-14",
           "value": 2.04
+        },
+        {
+          "date": "2026-12-15",
+          "value": 2.03
         }
       ]
     },
     {
       "id": "sgs-10y",
       "label": "SGS benchmark 10Y",
-      "value": 2.19,
+      "value": 2.15,
       "unit": "%",
-      "as_of": "2026-12-14",
+      "as_of": "2026-12-15",
       "status": "saved",
       "message": "Saved daily closing observation; not a live quote.",
       "basis": "SGS benchmark closing bid yields quoted by primary dealers, percent per annum. Bills are quoted in yield terms; bond prices are clean SGD per 100 principal. These are benchmark issues, not constant-maturity par estimates.",
@@ -31618,10 +31633,10 @@
       "observed_time": null,
       "source": "Monetary Authority of Singapore, Daily SGS Prices — Closing Levels",
       "source_url": "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx",
-      "checked_at": "2026-12-15T00:05:28Z",
+      "checked_at": "2026-12-16T04:06:05Z",
       "last_attempt": null,
       "source_scope": "Append-preserved source-dated daily yields; prices and issue headers retained only where observed. Missing history is not inferred. Issue headers are saved as displayed by MAS at retrieval.",
-      "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-15 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
+      "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-16 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
       "license_url": "https://www.mas.gov.sg/Terms-of-Use.aspx",
       "history": [
         {
@@ -31755,16 +31770,32 @@
         {
           "date": "2026-12-14",
           "value": 2.19
+        },
+        {
+          "date": "2026-12-15",
+          "value": 2.15
         }
       ]
     }
   ],
   "news": [
     {
-      "id": "84417fe1d38c65b32c84",
-      "title": "China's H3C plans $1 billion Nvidia product purchase-credit guarantee, down from $2 billion",
-      "href": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeHU1WEJibHdqcGNTSWFzamQ4SW1Nb3pTSnc4QTczWFdkVEl3Xy1FTGVrUE1GbVprSUpFWk9mMHJteVVJa19RUHlVam5UY2Q2TnU4Qy03U3BtczN3V0w4bTdHWTZVWG9NWDYxeUh0SDlGV2o2ZkNwSlpRb0hXSkRDaTB3NzJCdDVJemN2bl81a29Zc1JiWUMyZU5PcVdUUGJVVW02RkRKb0w5WGRWbTdtLXRtZms5M2FVYnEwTGY3dHpEUkxXN2NLbHl2U3pRR3lK?oc=5",
-      "published_at": "2026-12-14T12:38:11+00:00",
+      "id": "b6cb31a2715b8dfb9e13",
+      "title": "Tesla wins key EU nod for assisted driving tech, a boost in EV battle",
+      "href": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNNnpVa3NRMGN3OUJpOHpVZGZIWDFSWTc2RXlDLUJ5Njl0emMyTnNQUlJSSWpsT3VxNjdDemw1MWZYNldCRWxMZXRCeUp1eEpiQnRyUzZkcjREcnlZQ1dNOVZQb0owNmEyQV9EWDhQbmZNM09KQ2U1NnhBeEVvazh1dGZFSWMwNi0zcHFFQ3lYVDNvaTRJcEtYZHNtcGV3Ym9pQVU5MHRWZ1dUWWVn?oc=5",
+      "published_at": "2026-12-15T16:45:01+00:00",
+      "tickers": [
+        "TSLA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "c2c6b65a4ef8238ec19e",
+      "title": "EXCLUSIVE: Nvidia halts China shipments of several AI chips that meet US export rules, sources say",
+      "href": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNNmRoMWVWS1JkVGpidHRvV2FVclBnbktER1FTdUJkMXZGNlI0bDdFWExqRkZoSmUxR3RkNEJwaTEzUkNKenZzbEk4eTA1LTNFbUZSYTlLcHZkS2ZoLWhDbG1WSzE2QnVEeXNTb1ltXzdhOEZxRUNJRENkMTZnbGJiZ01icjZlR0dDdmhXeTgwRDUzWmwxc1I0ZjJsTmtZMVhHTm1WWDEzUkRSaTUwcThrME5aSEh1MVFfQlhwVTF0dmNPb3lr?oc=5",
+      "published_at": "2026-12-15T13:57:29+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31773,12 +31804,97 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "cc1d78524edcca356bff",
-      "title": "Microsoft outage hits India's IndiGo, disrupting hundreds of flights",
-      "href": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQaXJhT0FDcFFwTU55NjFXbndhYnRQTWpCUnhhYnY2WkVWdDRFUHNWS0dqZWNBZDJOLVZhODVqZDgwcHRnWklEZ0ZudEhJTDJQdFdRSzlkZEcyXzJLZ2FyNXVyNF93dDlSTnhnd2wxYjltZHRZZkhHMkVNanlQUmVDbVFjY1JueE1JYVFHTmZrOGY2UWFFMWRlSGYwVHhZeVZ3Mzhxb1pFWXdiTC1rRTg2Skt2bWU?oc=5",
-      "published_at": "2026-12-14T09:54:50+00:00",
+      "id": "68a6c4275035d5f4fbaa",
+      "title": "Tesla's assisted driving gets green light from EU member states",
+      "href": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE4wV0N6QWFMeHk4Q0ZrZHVUOHZoUnBibW9PRGg0TGlTTHlTemoxb1F5dHUzRmx3dGpTYWU3a3UzT1FoZ0dJMWRwNW9Odk9rUHZs?oc=5",
+      "published_at": "2026-12-15T11:28:37+00:00",
       "tickers": [
-        "MSFT"
+        "TSLA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "b379da165af4d379b634",
+      "title": "Chinese executive Shao resigns from Lettall days after US Nvidia-chip indictment",
+      "href": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNSEsyN2pKTHZFanljbnR5eXBhNDkwVmp4N09fbzFtTTVwNE1OSDVpMUJKRThEOVJ0d0swcVBxRVRaUnVMUkVUSTRHM0VkNS1RbDdnQVVidm1PTnlDUFIxWDZDVFRwVFduT1dtekN6ckRNWFozS1pTdHpyajFyRlN2RDNabE14VXI5VWJWNXlWdDg4R3pJWmZTRHFkUFF4QVlIWFdrUngxaGI0UGhPVDFfRWhrYWhhME9jSjJ4OHJnUU4?oc=5",
+      "published_at": "2026-12-15T10:30:49+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "226d7417990a6ebcc9de",
+      "title": "Morning Bid: Nvidia's China pullback clouds Oracle's AI cheer",
+      "href": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9vbU1JRWtiMUNPZ3FiZkRkS0plZDR6amgzLVFmM3l3V3N0RW1Bc0FyM2RrU0w1UTdwNS0tNVBuSTRyLTFYX1lzdnpNMHVESi1ER21JMmhXSlluWWliUWNZdkU4NktSbUdlWGlfRW9LMGNSc0FnVUVVQkhYSzhoUkE?oc=5",
+      "published_at": "2026-12-15T06:17:28+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "a17dfa3f176f5ab4d556",
+      "title": "Nvidia offers Amazon up to a year to pay for AI chips, FT reports",
+      "href": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOZWFmMmVRSFFHQVhoWVdwenplb2xZZUN0ZHdOcXZXbkxEWEdValdnQzBIZW41M1IzcnlTejk4STRHQWFHX2daZ09rNGFnNmVTcnZXRE0xdVpxV014WnZCekg0S2s5dzVlS2F5NS1EdUVVNnAtVmNnakhZSjZaN1ZRUEFtemJIYS1ZLVlSdnVBMC00RmhYUWRtN1ZqNDBXX3ZnUVo2QVZfXzBoNTR3OEN3cG9UNA?oc=5",
+      "published_at": "2026-12-15T05:49:44+00:00",
+      "tickers": [
+        "AMZN",
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "eef12fdcac647a74172b",
+      "title": "Explainer: Five questions US lawmakers are likely to ask Lutnick involving Nvidia",
+      "href": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOQnZXM0JBVlBydkhZMW1wdk9TZENXMER1TmdsYl80eWtsaUt5a2E0VDF2VWhvOXo5am43eWN0ZkN2NmdDSkFWS280cVR2X251UGVOeHBCa28tTkVHN1lEbmhibXFRTWxvUWt4dDRycWxRSW02Q2N1MjdJYkltMEVreEN1ajVKb0p0TlNqYjU4dFZ6VVB6cjFPcVRYcHdMbm8?oc=5",
+      "published_at": "2026-12-14T21:20:36+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "d6e9725a01cc99fffe77",
+      "title": "With markets reeling and investors in limbo over Nvidia, uncertainty shrouds AI buildout",
+      "href": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPTTI2RXQza1dIbm5rdUhOR3FaU0o1Sml3ZmJhYjQ4RlNtX0t5S1NDZ05LU2FQZ09oeFFRMGMwSUFESHhOUGNJbmVxbjFuSUQ4MjJ5WjFGYmtkdFRhMFRmc3FDbkYzUm5NMzJaMlo4MUtQeXVKYk9xMHZUUTlpUWFfcE81bXFKTF9IWnhidW9lcE45RUlWTXQyTE5zOGp3VDk2eHA3NGJEQngyeHVaZDN2V2RCVmdic0daLXB2ald4Xy1LSUk?oc=5",
+      "published_at": "2026-12-14T17:11:03+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "2efd4fdb170281c10c2e",
+      "title": "US Supreme Court turns down Apple Watch import ban case",
+      "href": "https://news.google.com/rss/articles/CBMingFBVV95cUxPWEJwTGsyNTBjb241eTdlS2p6anY3ck8talJtTmlKaTk4QjkxdUU0YlFtcDlFNU5wQ25GbXRNaDlmUTlvWkZtV0dTS1RYTFFtRUJWX1o0Nl9GQlJfS2x3aFNBaWxsZUZ2XzdXd1ZOZ0V1Q3NUS2ZrRllxMU9CM2tyY0s5VzZoOG5MamJXMU1OYTV4OWNTdko4N0tFTGNSQQ?oc=5",
+      "published_at": "2026-12-14T17:01:02+00:00",
+      "tickers": [
+        "AAPL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "84417fe1d38c65b32c84",
+      "title": "China's H3C plans $1 billion Nvidia product purchase-credit guarantee, down from $2 billion",
+      "href": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeHU1WEJibHdqcGNTSWFzamQ4SW1Nb3pTSnc4QTczWFdkVEl3Xy1FTGVrUE1GbVprSUpFWk9mMHJteVVJa19RUHlVam5UY2Q2TnU4Qy03U3BtczN3V0w4bTdHWTZVWG9NWDYxeUh0SDlGV2o2ZkNwSlpRb0hXSkRDaTB3NzJCdDVJemN2bl81a29Zc1JiWUMyZU5PcVdUUGJVVW02RkRKb0w5WGRWbTdtLXRtZms5M2FVYnEwTGY3dHpEUkxXN2NLbHl2U3pRR3lK?oc=5",
+      "published_at": "2026-12-14T12:38:11+00:00",
+      "tickers": [
+        "NVDA"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
@@ -31809,7 +31925,7 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-14T21:32:37+08:00",
+  "news_generated_at": "2026-12-16T03:13:01+08:00",
   "news_status": "ok",
   "calls": [
     {
