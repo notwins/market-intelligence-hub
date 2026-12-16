@@ -10,6 +10,10 @@
   const copy = document.getElementById('full-page-copy');
   const status = document.getElementById('full-page-status');
   const summary = document.getElementById('full-page-summary');
+  const budgetHelp = document.getElementById('full-page-budget-help');
+  const budgetNote = document.getElementById('full-page-budget-note');
+  const oneShare = document.getElementById('full-page-one-share');
+  const thousands = document.getElementById('full-page-thousands');
   const interest = document.getElementById('full-page-interest');
   const themes = window.AccumulatorFullPackThemes;
   const pdfBuilder = window.AccumulatorFullPackPdf;
@@ -122,6 +126,30 @@
     return linked && JSON.stringify(input) === linkedValues ? linked : model.manualSelection(input, linked);
   }
 
+  function showBudgetHelp(amount) {
+    const target = fields.capital.valueAsNumber;
+    const interval = fields.sizing.value === 'daily' ? 'trading day' : 'month';
+    const message = money.format(target) + ' is the total budget. One share per ' + interval +
+      ' over the full term requires ' + money.format(amount) + '.';
+    budgetHelp.hidden = false;
+    budgetNote.textContent = message;
+    fields.capital.setCustomValidity(message);
+    oneShare.value = amount;
+    oneShare.textContent = 'Use ' + money.format(amount);
+    const scaled = Math.round(target * 1000);
+    thousands.hidden = scaled <= amount || scaled > Number(fields.capital.max);
+    thousands.value = scaled;
+    thousands.textContent = 'Use $' + format.format(scaled) + ' (×1,000)';
+  }
+
+  for (const button of [oneShare, thousands]) {
+    button.addEventListener('click', () => {
+      fields.capital.value = button.value;
+      fields.capital.dispatchEvent(new Event('input', {bubbles:true}));
+      submit.focus({preventScroll:true});
+    });
+  }
+
   function render() {
     const si = fields.product.value === 'SI';
     simulate.hidden = !si || fields.months.valueAsNumber > 12 || fields.sizing.value !== 'monthly';
@@ -138,6 +166,9 @@
     fields.minimum.setCustomValidity(fields.minimum.valueAsNumber > fields.months.valueAsNumber
       ? 'Guaranteed months must be within the total tenor.' : '');
     summary.hidden = true;
+    budgetHelp.hidden = true;
+    budgetNote.textContent = '';
+    fields.capital.setCustomValidity('');
     if (!form.checkValidity()) return;
     try {
       const selection = manualSelection();
@@ -146,7 +177,7 @@
       const terms = [
         ['Strike', '$' + format.format(simulation.strike)],
         ['Daily KO', '$' + format.format(simulation.ko)],
-        ['Allocation', format.format(simulation.maximum) + ' shares / ' + (simulation.dailyShares ? 'day' : 'month')],
+        ['Allocation', format.format(simulation.maximum) + (simulation.maximum === 1 ? ' share / ' : ' shares / ') + (simulation.dailyShares ? 'day' : 'month')],
         ['Funded', money.format(funded)]
       ];
       if (quote.quantityWithinBudget) terms.push(['Outside cash', money.format(reserve)]);
@@ -160,6 +191,7 @@
       }));
       summary.hidden = false;
     } catch (error) {
+      if (error.oneShareBudget) return showBudgetHelp(error.oneShareBudget);
       status.textContent = error.message;
     }
   }

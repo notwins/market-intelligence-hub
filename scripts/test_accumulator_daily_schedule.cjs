@@ -103,6 +103,23 @@ assert.equal(sim.committed,197624.3982);
 const touch = [176,176.01,...Array(sim.days-2).fill(sample.spot)];
 assert.equal(accumulator.simulateDaily(selection.quote,sample.spot,sample.capital,touch).koDay,2);
 assert.throws(() => full.manualSelection({...sample,minimum:13}), /guarantee months/);
+// The manual PDF form must offer a fully funded whole-share amount without
+// silently changing a small USD budget or losing sub-cent strike precision.
+for (const sizing of ['monthly', 'daily']) {
+  const input = {...sample, capital:170, sizing};
+  const oneShareBudget = sizing === 'monthly' ? 1575 : Math.ceil(131.2247 * sim.days * 100) / 100;
+  assert.throws(() => full.manualSelection(input), {oneShareBudget});
+  assert.equal(input.capital, 170);
+  const corrected = full.manualSelection({...input, capital:oneShareBudget});
+  assert.equal(corrected.simulation.maximum, 1);
+  assert.ok(full.funding(corrected).funded <= oneShareBudget);
+  if (sizing === 'daily') {
+    assert.throws(() => full.manualSelection({...input, capital:oneShareBudget - .01}), {oneShareBudget});
+  }
+}
+const percentTerms = {...sample, capital:170, sizing:'monthly', strike:90, strikeBasis:'percent'};
+assert.throws(() => full.manualSelection(percentTerms), {oneShareBudget:1728});
+assert.equal(full.manualSelection({...percentTerms,capital:170000}).simulation.maximum,98);
 const monthlySi = {product:'OCBC SI', months:12, minimum:3, days:24, strike:100, ko:120};
 const startDate = '2026-01-01';
 const observations = Array.from({length:24}, (_, i) =>

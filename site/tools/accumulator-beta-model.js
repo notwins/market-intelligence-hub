@@ -57,8 +57,14 @@
     const shares = daily ? (quote.dailyShares ??
       (quote.quantityWithinBudget ? Math.floor(lots) : Math.max(1, nearest))) : nearest;
     if (!Number.isSafeInteger(shares) || shares < 1) {
-      throw Error(daily ? 'Enter at least one whole share per trading day.' :
+      const error = Error(daily ? 'Enter at least one whole share per trading day.' :
         'Increase target capital to size at least one whole share per month.');
+      if (shares === 0 && (!daily || quote.quantityWithinBudget)) {
+        // Monthly payments round up to whole dollars. Daily budgets must
+        // cover the exact commitment, rounded up to the next input cent.
+        error.oneShareBudget = daily ? Math.ceil(lot / (scale / 100)) / 100 : Math.ceil(lot / scale);
+      }
+      throw error;
     }
     const committedUnits = shares * lot;
     if (!Number.isSafeInteger(committedUnits) || committedUnits > Number.MAX_SAFE_INTEGER - scale) {
