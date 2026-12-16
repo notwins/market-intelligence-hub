@@ -103,6 +103,7 @@
     [appleHistory[1], 'AAPL']
   ]);
   const siPrivateLink = ['SI Private', 'https://si-private.winstonnggw.chatgpt.site/'];
+  const nvdaAccumulator = ['NVDA Accumulator', 'tools/accumulator.html'];
   const accumulatorBeta = ['NVDA Accumulator Beta 2', 'tools/accumulator-beta.html', {src:'tools/accumulator-beta-icon.svg'}];
   const nvdaOptions = ['NVDA OPTIONS', 'tools/nvda-options.html'];
   const gldAccumulatorBeta = ['GLD ETF Accumulator Beta 2', 'tools/gld-accumulator-beta.html', {src:'tools/gld-accumulator-beta-icon.svg'}];
@@ -129,7 +130,7 @@
   const nvidiaGoldLinks = [
     ...nvidiaGoldShortcuts,
     xauCoupon,
-    ['NVDA Accumulator', 'tools/accumulator.html'],
+    nvdaAccumulator,
     ['NVDA Decumulator Beta 2', 'tools/decumulator-beta.html'],
     ['NVDA Accumulator 3D pricing', 'tools/accumulator-3d.html'],
     ['NVDA Normal accumulator capital', 'tools/accumulator-capital.html'],
@@ -159,7 +160,7 @@
   const quickAccessLinks = [
     ['NVDA Historical', nvidiaHistory[1]],
     ['NVDA Option', nvdaOptions[1]],
-    ['NVDA SN', 'tools/nvda-options.html#nvda-sn-pricing'],
+    nvdaAccumulator,
     ['Shares SI Beta 2', 'si-beta2.html#si-library'],
     ...bondShortcuts
   ];
