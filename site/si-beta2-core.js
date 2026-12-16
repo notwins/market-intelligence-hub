@@ -156,10 +156,26 @@ function priceExtrema(prices){
  }
  return {high,low};
 }
-function extremaLabel(value,spread){
- const separation=spread>0?-Math.floor(Math.log10(spread)):0;
- const decimals=Math.min(10,Math.max(2,1-Math.floor(Math.log10(value)),separation));
- return fmt(value,decimals);
+function extremaLabel(value){
+ return value.toLocaleString('en-US',{minimumFractionDigits:value<20?1:0,maximumFractionDigits:value<20?1:0});
+}
+function calendarQuarters(points){
+ const groups=new Map();
+ points.forEach(([date,price],i)=>{
+  const key=date.slice(0,4)+'Q'+(1+Math.floor((Number(date.slice(5,7))-1)/3));
+  if(!groups.has(key))groups.set(key,{high:i,low:i});
+  const q=groups.get(key);
+  if(price>points[q.high][1])q.high=i;
+  if(price<points[q.low][1])q.low=i;
+ });
+ return groups;
+}
+function bosLevel(d){
+ const m=d.metrics,value=m?.fairValueOrTargetPrice;
+ if(!(Number.isFinite(value)&&value>0&&m.currency&&m.currency===d.currency))return null;
+ const kind=m.researchProvider==='Morningstar'||m.fairValueOrTargetKind==='fair_value'?'fair value':
+  m.fairValueOrTargetKind==='target_price'?'target':'FV / target';
+ return {value,kind};
 }
 const monthLabel=ms=>new Date(ms).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}).replace(' ','-');
 // Labels live in a separate rail; only their leaders enter that rail.
@@ -207,7 +223,7 @@ const overlayNames={pe:'Fwd P/E',pb:'Fwd P/B',target:'Morningstar fair value',ar
 const ms=date=>Date.parse(date+'T12:00:00Z');
 const validDay=date=>/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&Number.isFinite(ms(date))&&new Date(ms(date)).toISOString().slice(0,10)===date;
 function chartOptions(value){
- return {years:Number.isInteger(value?.years)&&value.years>=1&&value.years<=8?value.years:1,
+ return {years:Number.isInteger(value?.years)&&value.years>=1&&value.years<=8?value.years:2,
   pe:value?.pe===true,pb:value?.pb===true,target:value?.target===true,cone:value?.cone===true};
 }
 function monthsAfter(date,months){
@@ -364,12 +380,28 @@ function bosResearch(row){
   : '';
  return call||target?{call,target,provider:clean(row.researchProvider,45),url:call?bosReportUrl(row.researchReportUrl):''}:null;
 }
-function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:options}={}){const chart=chartOptions(options),four=p.shares.length===4,small=p.shares.length>=3,out=[];const rect=(x,y,w,h,fill,stroke=border)=>out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}"/>`);const text=(x,y,t,size=10,color=navy,bold=false,anchor='start')=>out.push(`<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${size}" fill="${color}" font-weight="${bold?700:400}" text-anchor="${anchor}">${escape(t)}</text>`);const line=(x,y,x2,y2,color=border,dash='')=>out.push(`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${color}" ${dash?`stroke-dasharray="${dash}"`:''}/>`);const paragraph=(x,y,value,max,rows,size=10,color=muted)=>{const lines=wrap(value,max);lines.slice(0,rows).forEach((s,i)=>text(x,y+i*(size+3),s+(i===rows-1&&lines.length>rows?'…':''),size,color));};
+function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:options,chartsOnly=false}={}){
+ const chart=chartOptions(options);
+ if(chartsOnly)chart.cone=true;
+ const boost=chartsOnly?2:p.shares.length===2?1:0;
+ const four=p.shares.length===4,small=p.shares.length>=3,out=[];const rect=(x,y,w,h,fill,stroke=border)=>out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}"/>`);const text=(x,y,t,size=10,color=navy,bold=false,anchor='start')=>out.push(`<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${size+boost}" fill="${color}" font-weight="${bold?700:400}" text-anchor="${anchor}">${escape(t)}</text>`);const line=(x,y,x2,y2,color=border,dash='')=>out.push(`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${color}" ${dash?`stroke-dasharray="${dash}"`:''}/>`);const paragraph=(x,y,value,max,rows,size=10,color=muted)=>{const lines=wrap(value,max);lines.slice(0,rows).forEach((s,i)=>text(x,y+i*(size+3),s+(i===rows-1&&lines.length>rows?'…':''),size,color));};
  out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Structured investment one-pager for ${escape(p.shares.map(s=>s.symbol).join(', '))}">`);rect(0,0,W,H,'#fff','#fff');
+ const fitted=(x,y,value,width,size=10,color=navy,bold=false,anchor='start')=>{const valueText=String(value??'');const estimated=valueText.length*(size+boost)*.56;text(x,y,valueText,size,color,bold,anchor);if(estimated>width)out[out.length-1]=out.at(-1).replace('<text ',`<text textLength="${width}" lengthAdjust="spacingAndGlyphs" `);};
+ const levelsLegend=[['Price',blue,''],[four?'KO':'Initial KO','#699645','7 3'],['KI','#b94a57','3 3'],['Strike','#8261a8','9 3 2 3'],...(p.step>0&&finalKO(p)!==null?[['Final KO','#c07821','2 3']]:[])];
+ const seriesLegend=overlayKeys.filter(key=>chart[key]).flatMap(key=>key==='target'?['target','archive']:[key]);
+ const hasOverlays=seriesLegend.length>0;
+ const ratingLegend='B/H/S = Buy/Hold/Sell · archive values require matching share basis';
+ if(chartsOnly){
+  text(28,33,'Price history and 12-month ranges',17,navy,true);
+  text(772,32,[p.source?.reference,page+' / '+total].filter(Boolean).join('   ·   '),10,muted,true,'end');
+  let x=28;
+  for(const [label,color,dash] of [...levelsLegend,['BOS value',overlayColors.target,'6 3'],['±1 SD','#8db5d1',''],['±2 SD','#c3d6e5','']]){
+   line(x,54,x+16,54,color,dash);text(x+21,57,label,8,muted,true);x+=38+label.length*5.3;
+  }
+ }else{
  text(28,four?31:39,'FOR REFERENCE ONLY',17,navy,true);text(772,four?30:38,'MARKET INTEL  /  SI BETA 2',11,muted,true,'end');
  text(28,four?45:58,'Indicative terms. Capital is at risk. Refer to the issuer’s final terms for conditions and observation rules.',9,muted);
  rect(28,four?54:74,744,four?26:32,navy,navy);text(42,four?72:96,'Structured investment',18,'#fff',true);text(758,four?71:95,`${page} / ${total}`,11,'#fff',true,'end');
- const fitted=(x,y,value,width,size=10,color=navy,bold=false,anchor='start')=>{const valueText=String(value??'');const estimated=valueText.length*size*.56;text(x,y,valueText,size,color,bold,anchor);if(estimated>width)out[out.length-1]=out.at(-1).replace('<text ',`<text textLength="${width}" lengthAdjust="spacingAndGlyphs" `);};
  const logoY=four?83:111,logoSize=four?15:18;
  const headingLogos=p.shares.map(share=>enrichment[share.symbol]?.logo)
   .filter(logo=>typeof logo==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(logo));
@@ -397,10 +429,6 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  fitted(28,four?193:244,referenceNote,365,8,muted);
  const stepNote=p.step===null?'Step-down not supplied; initial KO shown.':p.firstStep===null?`Monthly step-down: ${fmt(p.step,4)} pp. First step-down month unconfirmed.`:`Monthly step-down: ${fmt(p.step,4)} percentage points from month ${p.firstStep}; final KO ${pct(finalKO(p))}.`;
  fitted(four?408:28,four?193:257,stepNote,four?364:370,8,muted);
- const levelsLegend=[['Price',blue,''],[four?'KO':'Initial KO','#699645','7 3'],['KI','#b94a57','3 3'],['Strike','#8261a8','9 3 2 3'],...(p.step>0&&finalKO(p)!==null?[['Final KO','#c07821','2 3']]:[])];
- const seriesLegend=overlayKeys.filter(key=>chart[key]).flatMap(key=>key==='target'?['target','archive']:[key]);
- const hasOverlays=seriesLegend.length>0;
- const ratingLegend='B/H/S = Buy/Hold/Sell · archive values require matching share basis';
  if(four){
   const short={pe:'P/E',pb:'P/B',target:'MS fair value',archive:'BOS archive'};
   let x=28;
@@ -424,31 +452,44 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
    if(chart.target)text(x,275,ratingLegend,8,muted);
   }
  }
- const start=four?216:hasOverlays?287:270,foot=small?1054:1044,available=foot-8-start,gap=small?6:8;
- const block=(available-gap*(p.shares.length-1))/Math.max(1,p.shares.length),header=small?18:23,shift=23-header;
+ }
+ const start=chartsOnly?73:four?216:hasOverlays?287:270,foot=chartsOnly?1067:small?1054:1044,available=foot-8-start,gap=small?6:8;
+ const block=(available-gap*(p.shares.length-1))/Math.max(1,p.shares.length),header=chartsOnly?28:small?18:23,shift=23-header;
  const marginSources=new Set(),metricsDates=new Set();
  p.shares.forEach((s,i)=>{const d=enrichment[s.symbol]||{},y=start+i*(block+gap),r=reference(p,s,d),ls=levels(p,r.value),name=s.name||d.name||s.symbol;
  rect(28,y,744,block,'#fff');rect(28,y,744,header,navy,navy);
- const titleY=y+(small?13:16);
+ const titleY=y+(chartsOnly?19:small?13:16);
  fitted(37,titleY,clean(name,69),445,11,'#fff',true);fitted(762,titleY,s.symbol,110,10,'#fff',false,'end');
  const margin=validMoa(s.moaPct)?s.moaPct:d.moaPct;
  if(validMoa(margin))marginSources.add(validMoa(s.moaPct)?'manual entry':d.moaSource||'private lookup');
- fitted(635,titleY,'MOA margin '+(validMoa(margin)?pct(margin):'—'),132,9,'#fff',true,'end');
+ if(chartsOnly)fitted(650,titleY,d.quote?`${d.quote.date}   ·   ${d.currency||''} ${fmt(d.quote.close,2)}`:'Close unavailable',205,9,'#fff',true,'end');
+ else fitted(635,titleY,'MOA margin '+(validMoa(margin)?pct(margin):'—'),132,9,'#fff',true,'end');
  const {end,from,selected,series,prices:pts,calls:ratingHistory,incompatibleArchive}=chartWindow(d,chart);
  const coneCheck=chart.cone?coneAnalysis(d):null,cone=coneCheck?.primary;
  const bounds=priceExtrema(pts),ratios=[...(series.pe||[]),...(series.pb||[])].map(p=>p.value);
  const flatPrice=!!bounds&&bounds.low===bounds.high,ratioAxis=ratios.length>0&&!flatPrice;
  const showCoverage=chart.cone||hasOverlays&&(!small||incompatibleArchive>0||(flatPrice&&ratios.length>0)||selected.some(key=>!series[key].length));
- const chartX=36,chartY=y+29-shift,plotLeft=chartX+17,plotTop=chartY+13;
- const plotBottom=y+block-(showCoverage?32:22)-(ratingHistory.length?14:0);
- const plotRight=ratioAxis?417:427;
+ const chartX=36,chartY=y+(chartsOnly?42:30-shift),plotLeft=chartsOnly?68:chartX+18,plotTop=chartY+(chartsOnly?15:13);
+ const target=bosLevel(d),large=chartsOnly;
+ const earnings=(d.earnings||[]).filter(e=>e.date>=from&&e.date<=end).slice(-8);
+ const rowH=large?14:small?8.6:10.3,earnH=earnings.length?rowH*5+6:0;
+ const plotBottom=y+block-(large?44:showCoverage?32:22)-(ratingHistory.length?16:0)-earnH;
+ const plotRight=large?(ratioAxis?685:713):ratioAxis?417:437;
  text(plotLeft-5,chartY+4,'Price',7,navy,true,'end');
  text(plotLeft+5,chartY+4,`${chart.years}-year price history${d.currency?' · '+d.currency:''}`,8,navy,true);
+ if(large&&pts.length)text(265,chartY+4,pts[0][0]+' to '+pts.at(-1)[0],7.4,muted,false,'middle');
+ const targetX=large?337:chartX+170;
+ const targetText=target?`BOS · ${target.kind} ${priceCurrencyMarks[d.currency]||''}${extremaLabel(target.value)}${d.metricsDate?' · '+d.metricsDate:''}`:'BOS target / fair value unavailable';
+ if(target)line(targetX,chartY+1,targetX+16,chartY+1,overlayColors.target,'6 3');
+ fitted(targetX+20,chartY+4,targetText,plotRight-targetX-22,large?9:7.5,overlayColors.target,true);
  if(pts.length>1){
   const fk=finalKO(p),bars=[['KO',ls.ko,'#699645','7 3'],['KI',ls.ki,'#b94a57','3 3'],['Strike',ls.strike,'#8261a8','9 3 2 3'],...(p.step>0&&fk!==null?[['Final KO',num(r.value)===null?null:r.value*fk/100,'#c07821','2 3']]:[])].filter(x=>x[1]!==null);
-  const priceHigh=pts[bounds.high][1],priceLow=pts[bounds.low][1],spread=priceHigh-priceLow;
-  const values=[priceLow,priceHigh,...bars.map(b=>b[1]),...(series.target||[]).map(p=>p.value),...(series.archive||[]).map(p=>p.value),...(coneCheck?.models.flatMap(model=>model.points.flatMap(p=>p.values))||[])];
-  const {low,high,ticks}=axisScale(values,{wholeTicks:true}),t0=ms(from),t1=ms(cone?.end||end);
+  const priceHigh=pts[bounds.high][1],priceLow=pts[bounds.low][1];
+  const values=[priceLow,priceHigh,...(target?[target.value]:[]),...bars.map(b=>b[1]),...(series.target||[]).map(p=>p.value),...(series.archive||[]).map(p=>p.value),...(coneCheck?.models.flatMap(model=>model.points.flatMap(p=>p.values))||[])];
+  const scaleBounds=axisScale(values,{wholeTicks:true});
+  const {low,ticks}=scaleBounds;
+  const high=target?scaleBounds.high+(scaleBounds.high-low)*.06:scaleBounds.high;
+  const t0=ms(from),t1=ms(cone?.end||end);
   const px=date=>plotLeft+(ms(date)-t0)/(t1-t0)*(plotRight-plotLeft);
   const py=v=>plotBottom-(v-low)/(high-low)*(plotBottom-plotTop);
   const conePaths=[],pricePoints=pts.map(([date,value])=>[px(date),py(value)]),pointList=points=>points.map(p=>p.map(n=>n.toFixed(2)).join(',')).join(' ');
@@ -474,7 +515,44 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   out.push('<g class="si-price-axis">');
   for(const tick of ticks)fitted(plotLeft-5,py(tick)+2.5,fmt(tick,6),19,7.5,navy,true,'end');
   out.push('</g>');
-  for(let j=0;j<5;j++){const epoch=t0+(t1-t0)*j/4,xx=plotLeft+(plotRight-plotLeft)*j/4;line(xx,plotTop,xx,plotBottom,'#edf0f3');text(xx,y+block-(showCoverage?19:9),monthLabel(epoch),7.5,muted,false,j===0?'start':j===4?'end':'middle');}
+  // Calendar boundaries only on the observed side of the cone.
+  const axisY=plotBottom+(ratingHistory.length?16:0)+(large?15:11);
+  const first=from.slice(0,4)+'-01-01';
+  for(let day=first;day<=end;day=monthsAfter(day,3)){
+   if(day<from)continue;
+   const xx=px(day),annual=day.endsWith('01-01');
+   out.push(`<line class="si-${annual?'year':'quarter'}" x1="${xx}" x2="${xx}" y1="${plotTop}" y2="${plotBottom}" stroke="${annual?'#92a8bb':'#d7e1eb'}" stroke-width="${annual?1.45:.85}"/>`);
+   if(annual||chart.years<=3){
+    const label=annual?day.slice(0,4):'Q'+(1+Math.floor((Number(day.slice(5,7))-1)/3));
+    text(xx,axisY,label,large?8.5:7,annual?navy:muted,annual,'middle');
+   }
+  }
+  if(cone?.points)text(plotRight,axisY,monthLabel(ms(cone.end)),8,muted,true,'end');
+  if(target){
+   out.push(`<line class="si-bos-level" x1="${plotLeft}" x2="${plotRight}" y1="${py(target.value)}" y2="${py(target.value)}" stroke="${overlayColors.target}" stroke-width="${1.3+boost*.6}" stroke-dasharray="6 3"><title>${escape(targetText)}</title></line>`);
+  }
+  if(earnings.length){
+   const left=large?38:35,legendW=large?93:60,col=(plotRight+(large?45:42)-left-legendW)/earnings.length;
+   const top=axisY+(large?9:5);
+   const labels=['Results','Diluted EPS','Close','P/E (TTM)','Fwd P/E'];
+   const multiple=n=>Number.isFinite(n)?fmt(n,1)+'×':'—';
+   out.push('<g class="si-quarter-earnings">');
+   labels.forEach((label,j)=>{
+    const ty=top+j*rowH;
+    if(j%2===0)rect(left,ty,legendW+earnings.length*col,rowH,'#f0f5f9','#f0f5f9');
+    text(left+4,ty+rowH*.77,label,large?8.5:small?6.8:7.8,muted,true);
+    earnings.forEach(({date,eps,close,pe,forward,source},i)=>{
+     const x=left+legendW+i*col;
+     if(j===0&&/^\d{10}-\d{2}-\d{6}$/.test(source)){
+      const url='https://www.sec.gov/Archives/edgar/data/'+Number(source.slice(0,10))+'/'+source.replaceAll('-','')+'/'+source+'-index.htm';
+      links?.push({left:x,top:ty,right:x+col,bottom:ty+rowH,url});
+     }
+     const value=[large?date:date.slice(5).replace('-','/')+'/'+date.slice(2,4),eps.toFixed(2),Number.isFinite(close)?fmt(close,2):'—',multiple(pe),multiple(forward)][j];
+     fitted(left+legendW+(i+.5)*col,ty+rowH*.77,value,col-2,large?8.5:small?6.8:7.8,navy,j===0,'middle');
+    });
+   });
+   out.push('</g>');
+  }
   let ry=py;
   if(ratioAxis){
    // Keep multiples inside the vertical range occupied by the visible closes.
@@ -514,14 +592,20 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   }
   const barriers=bars.map(([label,value])=>({label,y:py(value)}));
   const labels=inlineBarrierLabels(barriers,pricePoints,plotLeft,plotRight,[...overlayPaths,...conePaths]);
+  if(target)barriers.push({label:'BOS',y:py(target.value)});
   const fallback=barrierLabels(labels.filter(l=>!l.inline).map(l=>l.y),plotTop+5,plotBottom-5),rail=ratioAxis?29:1;
   let fallbackIndex=0;
   out.push(`<g class="si-barriers" data-plot-right="${plotRight}">`);
-  bars.forEach(([label,v,c,dash],j)=>{const yy=py(v),placement=labels[j];line(plotLeft,yy,plotRight,yy,c,dash);if(placement.inline){out.push(`<g class="si-inline-barrier-label" data-clearance="4">`);rect(placement.x-placement.width/2,yy-5,placement.width,10,'#fff','#fff');text(placement.x,yy+2.5,label,7,c,true,'middle');out.push('</g>');}else{const labelY=fallback[fallbackIndex++].y;out.push(`<path d="M ${plotRight+rail} ${yy} L ${plotRight+rail+4} ${yy} L ${plotRight+rail+8} ${labelY} L ${plotRight+rail+11} ${labelY}" fill="none" stroke="${c}" stroke-width="0.7"/>`);text(plotRight+rail+14,labelY+2.5,label,7,c,true);}});
+  bars.forEach(([label,v,c,dash],j)=>{const yy=py(v),placement=labels[j];out.push(`<line x1="${plotLeft}" y1="${yy}" x2="${plotRight}" y2="${yy}" stroke="${c}" stroke-width="${boost?1.8:1}" stroke-dasharray="${dash}"/>`);if(placement.inline){out.push(`<g class="si-inline-barrier-label" data-clearance="4">`);rect(placement.x-placement.width/2,yy-5,placement.width,10,'#fff','#fff');text(placement.x,yy+2.5,label,7,c,true,'middle');out.push('</g>');}else{const labelY=fallback[fallbackIndex++].y;out.push(`<path d="M ${plotRight+rail} ${yy} L ${plotRight+rail+4} ${yy} L ${plotRight+rail+8} ${labelY} L ${plotRight+rail+11} ${labelY}" fill="none" stroke="${c}" stroke-width="0.7"/>`);text(plotRight+rail+14,labelY+2.5,label,7,c,true);}});
   out.push('</g>');
-  out.push(`<polyline class="si-price-line" fill="none" stroke="${blue}" stroke-width="1.5" points="${pointList(pricePoints)}"/>`);
+  out.push(`<polyline class="si-price-line" fill="none" stroke="${blue}" stroke-width="${boost?2.5:1.5}" points="${pointList(pricePoints)}"/>`);
   const plot={left:plotLeft,right:plotRight,top:plotTop,bottom:plotBottom};
   const paths=[pricePoints,...overlayPaths,...conePaths],occupied=[];
+  labels.forEach((l,j)=>{
+   if(!l.inline)return;
+   const y=barriers[j].y;
+   occupied.push({left:l.x-l.width/2,right:l.x+l.width/2,top:y-5,bottom:y+5});
+  });
   const peMark=ratioAxis&&series.pe?.length?
    peLabelPosition(series.pe.map(point=>[px(point.date),ry(point.value)]),plot,paths,barriers):null;
   if(peMark)occupied.push({left:peMark.x-12,right:peMark.x+12,top:peMark.y-7,bottom:peMark.y+7});
@@ -529,8 +613,8 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   const flags=flatPrice?[[bounds.high,'High / Low']]:[[bounds.high,'High'],[bounds.low,'Low']];
   for(const [index,label] of flags){
    const xy=pricePoints[index],[xx,yy]=xy,[date,price]=pts[index];
-   const amount=extremaLabel(price,spread),caption=label+': '+(priceCurrencyMarks[d.currency]||'')+amount;
-   const half=Math.max(24,caption.length*2.25+10);
+   const amount=extremaLabel(price),caption=label+': '+(priceCurrencyMarks[d.currency]||'')+amount;
+   const half=Math.max(24,caption.length*(2.25+boost*.25)+10);
    const flag=priceFlagPosition(xy,half,plot,paths,barriers,occupied);
    if(flag){
     const {x,y,box}=flag,edge=xx<x?x-half:x+half;
@@ -542,15 +626,66 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
     text(x,y+2.5,caption,7.5,navy,true,'middle');
     occupied.push(box);
    }else{
-    const end=plotRight-(label==='High'?82:3),headY=chartY+1.5;
+    const end=plotRight-(label==='High'?82:3),headY=plotTop+6;
+    line(xx,yy,end-37,headY,muted);
+    occupied.push({left:end-75,right:end,top:headY-6,bottom:headY+6});
+    rect(end-75,headY-5,75,11,'#fff','#fff');
     line(end-74,headY,end-68,headY,navy,'2 2');
-    fitted(end-37,chartY+4,caption,57,7.5,navy,true,'middle');
+    fitted(end-37,headY+2.5,caption,57,7.5,navy,true,'middle');
     line(end-6,headY,end,headY,navy,'2 2');
     line(Math.max(plotLeft,xx-9),yy,Math.min(plotRight,xx+9),yy,navy,'2 2');
    }
    out.push(`<circle class="si-price-extreme" cx="${xx.toFixed(2)}" cy="${yy.toFixed(2)}" r="2.2" fill="#fff" stroke="${blue}" stroke-width="1.1"><title>${escape(label+' · '+date+' · '+amount)}</title></circle>`);
   }
   out.push('</g>');
+  // A full-period flag doubles as its own quarter flag.
+  const light='#8796a4';
+  for(const [quarter,q] of calendarQuarters(pts)){
+   for(const index of new Set([q.high,q.low])){
+    if(index===bounds.high||index===bounds.low)continue;
+    const [xx,yy]=pricePoints[index],high=index===q.high;
+    const amount=extremaLabel(pts[index][1]),half=amount.length*(large?3:2.3)+2;
+    const direction=high?-1:1;
+    let label;
+    for(const distance of [12,21,30,40,52,65]){
+     for(const dx of [0,-9,9,-17,17,-26,26]){
+      const x=Math.max(plotLeft+half,Math.min(plotRight-half,xx+dx)),y=yy+distance*direction;
+      const box={left:x-half,right:x+half,top:y-5,bottom:y+5};
+      if(box.top<plotTop||box.bottom>plotBottom||barriers.some(b=>Math.abs(b.y-y)<6))continue;
+      if(occupied.some(b=>b.left<box.right&&b.right>box.left&&b.top<box.bottom&&b.bottom>box.top))continue;
+      if(paths.some(path=>priceHitsBox(path,box)))continue;
+      label={x,y,box};break;
+     }
+     if(label)break;
+    }
+    label??=priceFlagPosition([xx,yy],half,plot,paths,barriers,occupied);
+    // Compact panels may need a tighter label between nearby barriers.
+    if(!label){
+     for(let offset=6;offset<plotBottom-plotTop&&!label;offset+=3){
+      for(const dy of [direction*offset,-direction*offset]){
+       const y=yy+dy;
+       if(y<plotTop+4||y>plotBottom-4)continue;
+       for(const dx of [0,-10,10,-20,20,-30,30]){
+        const x=Math.max(plotLeft+half,Math.min(plotRight-half,xx+dx));
+        const box={left:x-half,right:x+half,top:y-4,bottom:y+4};
+        if(occupied.some(b=>b.left<box.right&&b.right>box.left&&b.top<box.bottom&&b.bottom>box.top))continue;
+        if(priceHitsBox(pricePoints,box))continue;
+        label={x,y,box};break;
+       }
+       if(label)break;
+      }
+     }
+    }
+    if(!label)continue;
+    const {x,y,box}=label;
+    occupied.push(box);
+    out.push(`<g class="si-quarter-flag"><title>${quarter} ${high?'high':'low'} · ${pts[index][0]} · ${amount}</title>`);
+    line(xx,yy,x,y,light);
+    rect(x-half,y-4,half*2,8,'#fff','#fff');
+    text(x,y+2.4,amount,large?7.4:6.6,light,true,'middle');
+    out.push('</g>');
+   }
+  }
   if(ratioAxis&&series.pe?.length){
    const color=overlayColors.pe;
    out.push('<g class="si-pe-label" aria-label="Forward P/E on the right axis">');
@@ -586,8 +721,9 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   if(flatPrice&&ratios.length)coverage.push('Ratios hidden on flat prices');
   if(incompatibleArchive)coverage.push(`${incompatibleArchive} archive off scale`);
   if(chart.cone)coverage.push(cone?.points?`Cone: ${cone.label} ${cone.count} months${coneCheck.models.find(m=>m.id==='bos'&&m.id!==cone.id)?' · purple BOS '+coneCheck.models.find(m=>m.id==='bos'&&m.id!==cone.id).count:''}${coneCheck.models.find(m=>m.id==='saved')?' · gold Saved '+coneCheck.models.find(m=>m.id==='saved').count:''}${coneCheck.review?' · REVIEW':coneCheck.matched?' · shared-date check OK':''}`:'Cone: '+cone.reason);
-  fitted(chartX+4,y+block-6,(hasOverlays?'Observations · ':'')+coverage.join(' · '),446,7.5,muted);
+  fitted(chartX+4,y+block-6,(hasOverlays?'Observations · ':'')+coverage.join(' · '),large?720:446,7.5,muted);
  }
+ if(chartsOnly)return;
  const rx=496,rw=266,description=s.description||d.description||'Company description not supplied. Add a short description in share details.';
  // Keep artwork behind the entire info panel and outside the price plot and label rail.
  if(showWatermarks && typeof d.logo==='string' && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(d.logo)){
@@ -597,7 +733,7 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  const descriptionLines=wrap(description.length> (small?340:500)?description.slice(0,small?337:497).replace(/\s+\S*$/,'')+'…':description,small?60:49),descriptionHeight=small?65:90,descriptionSize=Math.min(small?8.5:10,descriptionHeight/descriptionLines.length-1.5);
  descriptionLines.slice(0,small?6:9).forEach((value,j)=>fitted(rx,y+37-shift+j*(descriptionSize+1.5),value+(j===(small?5:8)&&descriptionLines.length>(small?6:9)?"…":""),rw,Math.max(7.5,descriptionSize),muted));
  const research=bosResearch(d.metrics);
- const my=y+(four?94:small?96:135),spacing=four?10:small?10.5:16;
+ const my=y+(four?90:small?94:123),spacing=four?10:small?10.5:16;
  const metrics=[['Historical close',d.quote?`${fmt(d.quote.close,4)} ${d.currency||''}`:'Unavailable'],['Observation date',d.quote?.date||'Unavailable'],...(!four?[['Reference basis',r.basis],['Reference price',num(r.value)===null?'Unavailable':fmt(r.value,4)]]:[]),['Forward P/E',fmt(d.metrics?.pe)],['Forward P/B',fmt(d.metrics?.pb)],['Dividend yield',d.metrics?.dividendYieldPct==null?'Unavailable':pct(d.metrics.dividendYieldPct)],...(!four?[['Employees · snapshot',fmt(d.staticProfile?.employees,0)],['Incorporated',d.staticProfile?.yearIncorporated??'Not supplied']]:[])];
  metrics.forEach(([k,v],j)=>{const yy=my+j*spacing;out.push('<g class="si-company-metric">');fitted(rx,yy,k,125,small?8:9,muted);fitted(rx+rw,yy,v,135,small?8:9,navy,true,'end');out.push('</g>');});
  if(research){
@@ -606,7 +742,7 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   if(research.url){
    const box={left:x-2,top:yy-size-2,right:x+33,bottom:yy+3};
    links?.push({...box,url:research.url});
-   out.push(`<a class="si-bos-report" href="${escape(research.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(`Open ${name} research PDF, ${research.call}`)}"><rect x="${box.left}" y="${box.top}" width="${box.right-box.left}" height="${box.bottom-box.top}" fill="transparent"/>`);
+   out.push(`<a class="si-bos-report" href="${escape(research.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escape(`Open ${name} research PDF, ${research.call}`)}"><rect x="${box.left}" y="${box.top}" width="${box.right-box.left}" height="${box.bottom-box.top}" fill="none" pointer-events="all"/>`);
    text(x,yy,research.call,size,'#174e88',true);
    line(x,yy+1,x+research.call.length*size*.64,yy+1,'#174e88');out.push('</a>');
   }else if(research.call){text(x,yy,research.call,size,navy,true);}
@@ -620,15 +756,22 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   credit.forEach((row,j)=>{const yy2=yy+(j+1)*(four?9:small?10:13);fitted(rx,yy2,row.label,170,size,muted);fitted(rx+rw,yy2,row.value,92,size,navy,true,'end');});
  }
  if(validDay(d.metricsDate))metricsDates.add(d.metricsDate);
- if(!small&&d.metricsBasis)paragraph(rx,y+block-26,d.metricsBasis,61,2,8,muted);
+ if(!small&&d.metricsBasis)fitted(rx,y+block-8,d.metricsBasis,rw,7.5,muted);
  });
  line(28,foot,772,foot);
+ if(chartsOnly){
+  text(28,1082,'The shaded bands show ±1 and ±2 standard deviations over 12 months using up to 36 monthly returns and zero log drift.',8,navy,true);
+  text(28,1098,'These ranges illustrate volatility. They do not predict a barrier hit. Dashed BOS levels are current research references.',8,muted);
+  text(28,1114,'Hub closes · Issuer results / SEC filings · P/E uses four quarters of diluted EPS · A dash means no verified same-day figure.',8,muted);
+  out.push('</svg>');return out.join('');
+ }
  const sourceNote=isIndicativeReference(p.source?.reference)?`Source ${p.source.reference} · Indicative pricing transcribed from photos.`:p.source?`Source ${p.source.reference} · ${p.source.date||'date unavailable'} · Rounded, photo-unverified terms.${p.source.bonusEnhanced?' Bonus-enhanced note.':''}${p.source.couponAssumed && p.couponBasis==='per_annum'?' Coupon assumed p.a.':''}`:'User-entered terms require verification.';
  const dates=[...metricsDates].sort();
  const metricsNote=dates.length?`BOS metrics · ${dates[0]}${dates.length>1?' to '+dates.at(-1):''}`:'';
  const profileNote=p.shares.some(share=>enrichment[share.symbol]?.staticProfile)?' Company profiles: shortened excerpts.':'';
  const footerCopy=[
   'Indicative reference. Capital is at risk. Refer to the issuer’s final terms. Charts show historical closes.'+profileNote,
+  'Hub closes · Calendar quarters · Issuer results / SEC filings · P/E uses four quarters of diluted EPS · A dash means unavailable.',
   ...(chart.cone?['Cone: zero log drift; up to 36 monthly returns/source; same anchor, no averaging. ±1 and ±2 SD (~68/95%): not a forecast or barrier-hit probability.']:[]),
   [sourceNote,metricsNote].filter(Boolean).join('  '),
   ...(marginSources.size?['MOA margin source · '+[...marginSources].join(' / ')]:[]),
@@ -671,9 +814,10 @@ function pdfLinkUrl(raw){
   const publicStatement=url.origin==='https://notwins.github.io'&&
    url.pathname==='/market-intelligence-hub/stocks-beta2.html'&&!url.hash&&[...url.searchParams].length===2&&
    url.searchParams.get('research')==='1'&&/^[A-Z0-9./-]+ [A-Z]{2}$/.test(url.searchParams.get('ticker')||'');
-  return (publicStatement||url.hostname==='www.morningstar.com'&&/^\/stocks\/[a-z]+\/[^/]+\/financials$/.test(url.pathname)||
+  const filing=url.origin==='https://www.sec.gov'&&/^\/Archives\/edgar\/data\/\d+\/\d{18}\/[^/]+\.htm$/.test(url.pathname);
+  return (publicStatement||filing||url.hostname==='www.morningstar.com'&&/^\/stocks\/[a-z]+\/[^/]+\/financials$/.test(url.pathname)||
    ['www.apple.com','www.fitchratings.com','www.spglobal.com','ratings.moodys.com'].includes(url.hostname))?url.href:'';
  }catch{return '';}
 }
-const api={barrierInk,inlineBarrierLabels,priceHitsBox,segmentHitsBox,barrierLabels,axisScale,monthLabel,payoffCases,payoffFields,payoffTerms,blank,fromReference,validate,finalKO,levels,reference,symbol,svg,pdfFromImages,escape,fmt,pct,num,validMoa,parseMoa,matchMoa,acceptable,loadReferences,isReference,isIndicativeReference,isBonusEnhanced,referenceCouponLabel,referenceCouponBand,couponBand,barrierBand,chartOptions,chartWindow,valuationPoints,yearsBefore,monthsAfter,probabilityCone,coneAnalysis,coneMonths,commonConePairs,overlayKeys,W,H};root.SIBetaCore=api;if(typeof module!=='undefined')module.exports=api;
+const api={extremaLabel,calendarQuarters,bosLevel,barrierInk,inlineBarrierLabels,priceHitsBox,segmentHitsBox,barrierLabels,axisScale,monthLabel,payoffCases,payoffFields,payoffTerms,blank,fromReference,validate,finalKO,levels,reference,symbol,svg,pdfFromImages,escape,fmt,pct,num,validMoa,parseMoa,matchMoa,acceptable,loadReferences,isReference,isIndicativeReference,isBonusEnhanced,referenceCouponLabel,referenceCouponBand,couponBand,barrierBand,chartOptions,chartWindow,valuationPoints,yearsBefore,monthsAfter,probabilityCone,coneAnalysis,coneMonths,commonConePairs,overlayKeys,W,H};root.SIBetaCore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

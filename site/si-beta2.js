@@ -74,7 +74,7 @@ async function companyLogo(...tickers){
  }
  return logoImages.get(file);
 }
-function renderPage(page,data,number,total,watermarks=showWatermarks,links){
+function renderPage(page,data,number,total,watermarks=showWatermarks,links,chartsOnly=false){
  const withPrivateData=Object.fromEntries(page.shares.map(s=>{
   const info=data[s.symbol]||{};
   return [s.symbol,{...info,
@@ -82,7 +82,7 @@ function renderPage(page,data,number,total,watermarks=showWatermarks,links){
    bosCalls:bosArchive?.listings.get(info.bosKey)
   }];
  }));
- return C.svg(page,withPrivateData,number,total,{showWatermarks:watermarks,links,chart});
+ return C.svg(page,withPrivateData,number,total,{showWatermarks:watermarks,links,chart,chartsOnly});
 }
 function invalidatePDF(){if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';$('pdf-ready').hidden=true;for(const name of ['download-pdf','open-pdf'])$(name).removeAttribute('href');}
 function protectEdits(){if(busy)return true;if(!dirty)return false;notice('Apply or discard your changes in Review & export before continuing.');$('pending-edits').scrollIntoView({behavior:'smooth',block:'center'});return true;}
@@ -184,6 +184,7 @@ function selectAllPDFPages(include){
 
 function renderPDFPage(entry,data,number,total,watermarks,links=[]){
  const {kind,page,share}=entry;
+ if(kind==='charts')return renderPage({...page,shares:entry.shares},data,number,total,watermarks,links,true);
  if(kind==='si')return renderPage(page,data,number,total,watermarks,links);
  if(kind==='terms')return window.SIEquityPages.termsSvg(page,data,number,total);
  return window.SIEquityPages.svg(share,data[share.symbol]||{},number,total,
@@ -204,14 +205,14 @@ function buttons(){const p=active(),selection=combinedPages();
  $('include-equity').disabled=busy;
  $('include-terms').checked=includeTerms;
  $('include-terms').disabled=busy;
- const extra=[includeEquity&&'one page per share',includeTerms&&'one SI schedule page'].filter(Boolean).join(' + ');
+ const extra=[p?.shares.length===4?'two cone pages':'one cone page',includeEquity&&'one page per share',includeTerms&&'one SI schedule page'].filter(Boolean).join(' + ');
  $('equity-pages-note').textContent=extra&&p?`${pdfCount([p])} A4 pages · main page + ${extra}`:'Add appendices to the selected PDF.';
  $('logo-watermark').setAttribute('aria-pressed',String(showWatermarks));
  $('logo-watermark-state').textContent=showWatermarks?'On':'Off';
 $('pdf-one').disabled=!p||dirty||busy||bosWorking||loading.has(p?.id);$('pdf-all').disabled=!selection.length||dirty||busy||bosWorking||selection.some(page=>loading.has(page.id));for(const k of ['duplicate-page','remove-page','refresh-page'])$(k).disabled=!p||dirty||busy||(k==='refresh-page'&&loading.has(p?.id));for(const k of ['apply-page','apply-pending','discard-pending','new-page','undo-remove','backup-pages','restore-pages'])$(k).disabled=busy;$('pending-edits').hidden=!dirty;$('apply-pending').textContent=p?'Apply changes':'Create one-pager';$('page-count').textContent=pages.length;$('pdf-all').textContent=busy?'Creating PDF…':`Combined PDF${pages.length?' ('+pdfCount(selection)+')':''}`;}
 function preflight(p){const messages=[];if(!p||loading.has(p.id)){$('data-check').hidden=true;return;}const data=assets[p.id]||{},missingPrice=[],missingHistory=[],missingDescription=[];for(const s of p.shares){const d=data[s.symbol]||{};if(C.reference(p,s,d).value===null)missingPrice.push(s.symbol);if(C.chartWindow(d,chart).prices.length<2)missingHistory.push(s.symbol);if(!(s.description||d.description))missingDescription.push(s.symbol);}if(missingPrice.length)messages.push('Reference price unavailable: '+missingPrice.join(', ')+'. Enter a manual reference price or choose a date with a saved close.');if(missingHistory.length)messages.push('Price history unavailable: '+missingHistory.join(', ')+'.');if(missingDescription.length)messages.push('Company description not supplied: '+missingDescription.join(', ')+'. Add it in share details.');$('data-check').hidden=!messages.length;$('data-check-text').textContent=messages.join(' ')+' The PDF will retain these gaps.';}
 function renderEquityPreview(){const p=active(),holder=$('equity-preview');
- holder.hidden=!p||!(includeEquity||includeTerms);
+ holder.hidden=!p;
  const plan=p&&holder.open?pdfPlan([p]):[];
  $('equity-preview-pages').innerHTML=plan.slice(1).map((entry,i)=>
   renderPDFPage(entry,assets[p.id]||{},i+2,plan.length,showWatermarks)).join('');
@@ -224,7 +225,7 @@ function render(){const p=active();
  renderPageLists();
  renderEquityPreview();
  renderConeChecks();
- if(p){$('preview').innerHTML=renderPage(p,assets[p.id]||{},pages.indexOf(p)+1,pages.length);$('preview').setAttribute('aria-labelledby','tab-'+p.id);}else{$('preview').removeAttribute('aria-labelledby');$('preview').innerHTML='<div class="empty-preview"><span>▤</span><h3>Your first one-pager starts here</h3><p>Complete the terms above or choose “Add page” from the reference list below.</p></div>';}
+ if(p){$('preview').innerHTML=renderPage(p,assets[p.id]||{},1,pdfCount([p]));$('preview').setAttribute('aria-labelledby','tab-'+p.id);}else{$('preview').removeAttribute('aria-labelledby');$('preview').innerHTML='<div class="empty-preview"><span>▤</span><h3>Your first one-pager starts here</h3><p>Complete the terms above or choose “Add page” from the reference list below.</p></div>';}
  $('preview-status').classList.toggle('dirty',dirty);$('preview-status').textContent=dirty?'The preview shows the last applied terms. Apply changes below before exporting.':p?(loading.has(p.id)?'Loading dated share data…':`Page ${pages.indexOf(p)+1} of ${pages.length} · ${p.shares.map(s=>s.symbol).join(' + ')} · ${storageOK?'saved in this browser':'not saved; download a collection backup'}`):'No pages yet.';preflight(p);buttons();}
 function reviewedListing(item){
  if(!item)return null;
@@ -269,7 +270,7 @@ async function enrich(p){
  loading.add(p.id);
  render();
  await window.ShareStaticData?.load();
- const result={},wantOverlays=C.overlayKeys.some(key=>chart[key]);
+ const result={};
  await Promise.all(p.shares.map(async share=>{
   const ticker=C.symbol(share.symbol);
   const item=window.MarketPrices.resolve(ticker)||window.BOSEquity?.itemFor(ticker);
@@ -277,7 +278,7 @@ async function enrich(p){
   const facts=profile?{name:profile.name,description:window.ShareStaticData.summary(profile),staticProfile:profile,profileImportedOn:window.ShareStaticData.metadata().importedOn}:{};
   const logo=companyLogo(item?.ticker,profile?.publicTicker,ticker);
   let market,valuation=window.BOSEquity?.valuationFor(item);
-  const overlays=wantOverlays?bounded(chartHistory(item,valuation),'Valuation history timed out.',15000).catch(()=>null):null;
+  const overlays=bounded(chartHistory(item,valuation),'Valuation history timed out.',15000).catch(()=>null);
   try{
    const data=await bounded(window.MarketPrices.series(ticker),'Share data timed out.');
    const selected=window.MarketPrices.currentQuote?.(data.item);
@@ -302,8 +303,10 @@ async function enrich(p){
   const moaTicker=listing?.instrumentId||profile?.bbTicker||item?.bbTicker;
   const moaCurrency=item?.currency||listing?.currency||profile?.currency;
   const identity={...(item||{}),ticker:moaTicker||ticker,currency:moaCurrency};
-  const coneSources=chart.cone?bounded(Promise.resolve(window.SIConeSources?.histories(identity,market)),'Cone source comparison timed out.',15000).catch(()=>[]):null;
+  const coneSources=bounded(Promise.resolve(window.SIConeSources?.histories(identity,market)),'Cone source comparison timed out.',15000).catch(()=>[]);
   const fundamentals=await bounded(Promise.resolve(window.CompanyFundamentals?.snapshot(identity)),'Company statements timed out.',12000).catch(()=>null);
+  const events=window.SIEarnings?.load(fundamentals?.id||moaTicker||ticker,market.currency||moaCurrency)
+   .catch(()=>[]);
   const statementFx=window.SIStatementCurrency?.forListing(fundamentals,market.currency||moaCurrency).catch(()=>({}));
   const bbg=window.ShareEnrichment?.find(identity);
   const creditReports=await bounded(Promise.resolve(window.CompanyCreditData?.load()),'Credit research timed out.',12000).then(rows=>window.CompanyCreditData?.forListing(rows,moaTicker||ticker)||[]).catch(()=>[]);
@@ -317,7 +320,9 @@ async function enrich(p){
     if(market.points.length)delete market.error;
    }
   }
-  result[share.symbol]={...facts,...market,logo:await logo,overlays:await overlays,moaTicker,moaCurrency,isin:item?.isin,
+  const history=await overlays;
+  const earnings=window.SIEarnings?.rows(await events,market.daily,history?.pe);
+  result[share.symbol]={...facts,...market,logo:await logo,overlays:history,earnings,moaTicker,moaCurrency,isin:item?.isin,
    fundamentals,statementFx:await statementFx,coneHistories,creditRatings:window.SIEquityPages?.ratings(bbg)||[],creditOutlook:bbg?.creditOutlook?.value||'',creditReports,
    bosKey:bosFiles?.listingKey(listing?.instrumentId||profile?.bbTicker,listing?.currency||profile?.currency),
    metrics:valuation?.row||null,metricsDate:valuation?.reportDate||'',metricsBasis:valuation?.basis||''
@@ -367,12 +372,10 @@ bosFiles?.read().then(raw=>{
 }).catch(()=>{}).finally(()=>{bosWorking=false;render();});
 $('chart-display').addEventListener('change',()=>{
  if(busy)return;
- const wasEnabled=C.overlayKeys.some(key=>chart[key]);
- const wasCone=chart.cone;
  chart=C.chartOptions({years:Number($('chart-years').value),cone:$('chart-cone').checked,...Object.fromEntries(C.overlayKeys.map(key=>[key,$('chart-'+key).checked]))});
  try{localStorage.setItem(CHART_KEY,JSON.stringify(chart));}catch{/* Use the current session setting. */}
  invalidatePDF();
- if(!wasEnabled&&C.overlayKeys.some(key=>chart[key])||!wasCone&&chart.cone)pages.forEach(enrich);
+
  render();
 });
 $('include-equity').addEventListener('change',()=>{

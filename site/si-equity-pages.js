@@ -142,6 +142,8 @@ function summary(rows){
 }
 function plan(pages,includeEquity,includeTerms=false){
  return pages.flatMap(page=>[{kind:'si',page},
+  ...(page.shares.length===4?[page.shares.slice(0,2),page.shares.slice(2)]:[page.shares])
+   .map(shares=>({kind:'charts',page,shares})),
   ...(includeEquity?page.shares.map(share=>({kind:'equity',page,share})):[]),
   ...(includeTerms?[{kind:'terms',page}]:[])]);
 }
@@ -217,7 +219,8 @@ function svg(share,data={},page=2,total=2,{showWatermarks=true,links=[],source='
  const definitions=new Set(),translations=new Set(),unconverted=new Set();
  let mixed=false,halfYear=false;
  for(const [section,key,title,top] of [[3,'income','Income statement',452],[4,'balance','Balance sheet',690],[5,'cash','Cash flow',844]]){
-  const report=company?.quarterly?.[key];
+  const original=company?.quarterly?.[key];
+  const report=key==='income'&&root.SIEarnings?root.SIEarnings.fillDiluted(original,info?.id):original;
   const from=currencyTools.reportingCurrency(info?.id,report);
   const table=highlights(report,key,quarters,{listingId:info?.id,target:displayCurrency,fx:data.statementFx?.[from],annual:company?.statements?.[key]});
   heading(top,String(section),title);
@@ -291,6 +294,7 @@ function svg(share,data={},page=2,total=2,{showWatermarks=true,links=[],source='
  const footnotes=quarters.length?[
   `12 fiscal periods · ${quarters[0]} to ${quarters.at(-1)} · M = millions · '000 = thousands · — = unavailable`,
   'QoQ = change ÷ absolute prior quarter, before FX. Net profit margin = net income ÷ revenue.',
+  ...(root.SIEarnings?.releases[info?.id]?['Diluted EPS includes issuer results from SEC filings. The chart may include results after the last full statement.']:[]),
   [...definitions, ...(mixed||halfYear?['Flow QoQ skips mixed periods. H1/H2 = half-year; FY = full year.']:[])].join(' '),
   unconverted.size?`FX unavailable for ${[...unconverted].join(', ')} to ${displayCurrency}. Amounts shown in reporting currency.`:'',
   ...translations
@@ -403,7 +407,21 @@ function termsSvg(page,data={},number,total){
   });
  }else{
   text(28,411,'A monthly schedule needs a confirmed tenor, step-down and first step-down month.',11,muted);
-  text(28,433,`Entered initial KO ${C.pct(page.ko)} · Final KO ${C.pct(final)}`,11,C.barrierInk.ko,true);
+  text(28,433,`Entered initial KO ${C.pct(page.ko)} · Final KO ${final==null?'unconfirmed':C.pct(final)}`,11,C.barrierInk.ko,true);
+  if(C.isIndicativeReference(page.source?.reference)){
+   const rows=[
+    ['Knock-out',`Monthly with memory. The initial level is ${C.pct(page.ko)} of each reference price.`],
+    ['Step-down',`${C.fmt(page.step,4)} percentage points per month. First reduction month ${page.firstStep??'unconfirmed'}.`],
+    ['Knock-in',`${C.pct(page.ki)} · ${page.kiType}. Check the observation and touch rules in the final terms.`],
+    ['Strike',`${C.pct(page.strike)} of each reference price. The issuer determines settlement terms.`],
+   ];
+   rows.forEach(([label,value],i)=>{
+    const y=466+i*29;
+    rect(28,y-17,744,29,i%2?'#fff':'#f4f8fa',border);
+    text(40,y+2,label,11,navy,true);fitted(164,y+2,value,592,11,muted);
+   });
+   prose(28,592,page.notes,112,3,11,muted);
+  }
  }
  heading(655,'3','Payoff examples');
  const {examples,notional,source,cashExample,assumedAnnual}=payoffExamples(page);
@@ -431,7 +449,10 @@ function termsSvg(page,data={},number,total){
   fitted(28,footer,'Final term sheet reference: '+source,744,10.5,teal,true);
   footer+=17;
  }
- if(examples.some(example=>!example.coupon.confirmed)){
+ if(page.couponBasis==='unconfirmed'){
+  text(28,footer,'The quote does not confirm the coupon basis. Coupon amounts and payment conditions require the final terms.',10.5,muted);
+  footer+=16;
+ }else if(examples.some(example=>!example.coupon.confirmed)){
   text(28,footer,'Coupon illustration assumes every scheduled coupon is earned. For p.a. rates, it uses months ÷ 12.',10.5,muted);
   footer+=16;
   if(assumedAnnual){
@@ -446,7 +467,7 @@ function termsSvg(page,data={},number,total){
  text(28,footer,'Issuer terms determine eligible observation dates, coupon conditions and cash or share settlement.',10.5,muted);
  footer+=16;
  fitted(28,footer,`Entered KI observation: ${page.kiType||'Unconfirmed'} · Share levels use local quote currency.`,744,10.5,muted);
- if(page.notes)prose(28,footer+16,'Note: '+page.notes,115,2,10);
+ if(page.notes&&(scheduleAvailable||!C.isIndicativeReference(page.source?.reference)))prose(28,footer+16,'Note: '+page.notes,115,2,10);
  out.push('</svg>');return out.join('');
 }
 const api={fiscalQuarters,highlights,ratings,summary,plan,svg,payoffExamples,termsSvg};root.SIEquityPages=api;if(typeof module!=='undefined')module.exports=api;

@@ -2,11 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const C=require('../site/si-beta2-core.js'),A=require('../site/si-equity-pages.js');
 const shares=['ONE','TWO','THREE'].map(symbol=>({symbol})),pages=[{id:'a',shares},{id:'b',shares:[{symbol:'FOUR'}]}];
-assert.deepEqual(A.plan(pages,false).map(p=>p.kind),['si','si']);
-assert.deepEqual(A.plan(pages,true).map(p=>p.share?.symbol||p.page.id),['a','ONE','TWO','THREE','b','FOUR']);
-assert.equal(A.plan(pages.slice(0,1),true).length,4);
-assert.deepEqual(A.plan(pages.slice(0,1),true,true).map(p=>p.kind),['si','equity','equity','equity','terms']);
-assert.deepEqual(A.plan(pages.slice(0,1),false,true).map(p=>p.kind),['si','terms']);
+assert.deepEqual(A.plan(pages,false).map(p=>p.kind),['si','charts','si','charts']);
+assert.deepEqual(A.plan(pages,true).map(p=>p.share?.symbol||p.page.id),['a','a','ONE','TWO','THREE','b','b','FOUR']);
+assert.equal(A.plan(pages.slice(0,1),true).length,5);
+assert.deepEqual(A.plan(pages.slice(0,1),true,true).map(p=>p.kind),['si','charts','equity','equity','equity','terms']);
+assert.deepEqual(A.plan(pages.slice(0,1),false,true).map(p=>p.kind),['si','charts','terms']);
 const report={currency:'TWD',fiscalEnd:'December',periods:['Q4 2026','Q3 2026','Q2 2026','Q1 2026','Q4 2025','Q4 2023','2025','TTM'],rows:[
  [0,'Total Revenue',[null,4e6,3e6,2e6,1e6,90e6,92e6,99e6]],
  [0,'Net Income',[null,2e6,null,-1e6,0,80e6,92e6,99e6]],
@@ -171,3 +171,35 @@ console.log('PASS SI company pages: A4 ordering, aligned fiscal quarters, rounde
  assert.equal(feedReads,2,'Refresh checks the public feed again');
  console.log('PASS public statement snapshots share one anonymous feed and refresh on request');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+// The summary and wide PDF panels share one price window and exact release dates.
+{
+ const E=require('../site/si-earnings.js');
+ const terms={...C.blank(),shares:[...shares,{symbol:'FOUR'}]};
+ const plan=A.plan([terms],true,true);
+ assert.deepEqual(plan.map(e=>e.kind),['si','charts','charts','equity','equity','equity','equity','terms']);
+ assert.deepEqual(plan.filter(e=>e.kind==='charts').map(e=>e.shares.length),[2,2]);
+ assert.deepEqual(A.plan([pages[0]],false)[1].shares,shares);
+ assert.equal(C.extremaLabel(19.01),'19.0');
+ assert.equal(C.extremaLabel(20.01),'20');
+ const rows=E.rows(E.releases['NVDA US'],[['2025-02-26',147],['2025-05-27',180]],
+  [{date:'2025-02-25',value:25},{date:'2025-05-28',value:26}]);
+ assert(Math.abs(rows[3].pe-50)<1e-8);
+ assert.equal(rows[3].forward,undefined);
+ assert.equal(rows[4].forward,26);
+ assert.equal(rows[4].close,undefined);
+ assert.equal(rows[4].pe,null);
+ const marks={...data,currency:'USD',metrics:{currency:'USD',fairValueOrTargetPrice:250,researchProvider:'Morningstar'},
+  earnings:rows,points:[['2025-01-02',33],['2025-03-10',30],['2025-07-01',40],['2026-11-19',160]]};
+ const render=chartsOnly=>C.svg({...terms,shares:[{symbol:'ONE'},{symbol:'TWO'}]},{ONE:marks,TWO:marks},1,2,{chartsOnly});
+ for(const only of [false,true]){
+  const svg=render(only);
+  assert.equal((svg.match(/class="si-bos-level"/g)||[]).length,2);
+  assert(svg.includes('BOS · fair value $250'));
+  assert(svg.includes('si-year')&&svg.includes('si-quarter-flag')&&svg.includes('si-quarter-earnings'));
+  assert.equal(svg.includes('si-probability-cone'),only);
+  assert.equal(svg.includes('si-company-metric'),!only);
+ }
+ assert.equal(C.bosLevel({...marks,currency:'EUR'}),null);
+ assert.equal(E.fillDiluted({currency:'USD',periods:['Q3 2026','Q4 2026'],rows:[]},'AVGO US').rows[0][2][1],3.22);
+}
