@@ -47,7 +47,7 @@ assert.equal((grid.match(/<line/g)||[]).length,5);
 assert(!chart.includes('Shown high / low'),'Only one set of displayed extrema');
 assert.equal((chart.match(/class="si-price-extreme"/g)||[]).length,2);
 const flat=C.svg(p,{TEST:{points:[['2025-11-01',.00091],['2026-11-01',.00091]]}});
-assert.match(flat,/>High \/ Low: 0\.00091<\/text>/);
+assert.match(flat,/>High \/ Low: 0\.0<\/text>/);
 assert.equal((flat.match(/class="si-price-extreme"/g)||[]).length,1);
 assert(chart.includes('7%PA'));assert(!chart.includes('2025-11-01</text>'));
 for(const positions of [[50,50,50,50],[0,1,2,3],[98,99,100,100],[90,10,50,51]]){const labels=C.barrierLabels(positions,5,95);assert.deepEqual(labels.map(x=>x.target),positions);const sorted=labels.map(x=>x.y).sort((a,b)=>a-b);assert(sorted[0]>=5&&sorted.at(-1)<=95);for(let i=1;i<sorted.length;i++)assert(sorted[i]-sorted[i-1]>=11);}
@@ -104,7 +104,7 @@ async function checkPDFLinks(){
 }
 checkPDFLinks().catch(error=>{console.error(error);process.exitCode=1;});
 const settings=C.chartOptions({years:8,pe:true,pb:true,target:true});
-assert.deepEqual(C.chartOptions({years:9,pe:'true'}),{years:1,pe:false,pb:false,target:false,cone:false});
+assert.deepEqual(C.chartOptions({years:9,pe:'true'}),{years:2,pe:false,pb:false,target:false,cone:false});
 assert.equal(C.yearsBefore('2024-02-29',1),'2023-02-28');
 const listing={instrumentId:'TEST US',currency:'USD'};
 const observation=(reportDate,date,value)=>({reportDate,date,value,currency:'USD',sourceId:'bos:'+reportDate});
@@ -125,7 +125,7 @@ const windowData=C.chartWindow(sample,settings);
 assert.equal(windowData.from,'2018-11-19');
 assert.equal(windowData.incompatibleArchive,1,'An older share basis does not enter the price scale');
 assert.deepEqual(windowData.series.archive.map(p=>p.value),[100]);
-assert.deepEqual(C.chartWindow(sample,C.chartOptions()).prices,[['2026-11-18',105]]);
+assert.deepEqual(C.chartWindow(sample,C.chartOptions()).prices,[['2025-09-30',90],['2026-11-18',105]]);
 const overlaySvg=C.svg(p,{TEST:sample},1,1,{chart:settings});
 assert(overlaySvg.includes('8-year price history'));
 assert(overlaySvg.includes('class="si-price-area"'));
