@@ -6,6 +6,7 @@
   const market = window.AccumulatorFullPackMarket;
   const themes = window.AccumulatorFullPackThemes ?? require('./accumulator-full-pack-themes.js');
   const count = n => n.toLocaleString('en-US', {maximumFractionDigits: 0});
+  const shareCount = n => count(n) + (n === 1 ? ' share' : ' shares');
   const fixed = (n, max = 2, min = 0) => n.toLocaleString('en-US', {minimumFractionDigits:min, maximumFractionDigits:max});
   const usd = (n, max = 2, min = 0) => (n < 0 ? '-$' : '$') + fixed(Math.abs(n), max, min);
   const exact = n => usd(n, 6, 2);
@@ -356,12 +357,12 @@
     const {selection:s,spot,strike,ko,months,type,withSofr,rate,funded,basis,reserve}=r;
     const {simulation:sim,quote:q}=s;
     const qty = sim.dailyShares
-      ? count(sim.dailyShares)+' shares per day'
-      : count(sim.maximum)+' shares per full month';
+      ? shareCount(sim.dailyShares)+' per day'
+      : shareCount(sim.maximum)+' per full month';
     const discount = 100*(1-strike/spot);
     const discountLabel = discount < 0 ? 'Premium to spot' : 'Discount to spot';
     w.begin(4,'Product overview','Your NVDA accumulator terms',
-      'Normal '+type+' / '+months+' months / '+q.minimum+' guaranteed months / Start '+date(s.startDate));
+      'Normal '+type+' / '+months+(months===1?' month':' months')+' / '+q.minimum+(q.minimum===1?' guaranteed month':' guaranteed months')+' / Start '+date(s.startDate));
     const strikePercent = q.strikePrice === undefined ? q.strike : 100*strike/spot;
     const koPercent = q.koPrice === undefined ? q.ko : 100*ko/spot;
     w.metricStrip([
@@ -373,7 +374,7 @@
       [discountLabel.toUpperCase(),percent(Math.abs(discount)),usd(Math.abs(spot-strike),6)+' per share'],
       ['GUARANTEE',count(sim.guaranteeDay)+' sessions','Minimum accumulation window',C.teal],
       [withSofr?'SOFR ASSUMPTION':'FULL ACCUMULATION',
-        withSofr?percent(rate)+' p.a.':count(r.outcomes.at(-1).shares)+' shares',
+        withSofr?percent(rate)+' p.a.':shareCount(r.outcomes.at(-1).shares),
         withSofr?'Simple ACT/360 on eligible cash':'If no daily close triggers KO',withSofr?C.teal:C.ink]
     ],78,24);
     w.heading('Funding and delivery',115);
@@ -389,7 +390,7 @@
       (q.quantityWithinBudget?'Daily allocation is rounded down to whole shares.':'Sizing and payment rounding follow the simulator.'),174);
     const chosen=r.selectedFlow;
     const simEvent=outName(sim,'Maturity');
-    const selText=s.path+'. '+simEvent+' / '+count(chosen.shares)+' shares / exit mark '+usd(sim.exit.price)+
+    const selText=s.path+'. '+simEvent+' / '+shareCount(chosen.shares)+' / exit mark '+usd(sim.exit.price)+
       ' / share P&L '+pnl(valueAt(chosen,sim.exit.price,strike))+' / cash refunded '+total(chosen.refunded)+
       (withSofr?' incl. '+total(chosen.sofr)+' SOFR':'')+'.';
     w.callout('Selected price path',selText,191);
@@ -451,7 +452,7 @@
     w.heading('Capital deployed and released',54);
     r.outcomes.forEach((item,i)=>{
       const y=61+i*17;
-      w.text(item.label+' / '+count(item.shares)+' shares',13,y,{size:9,bold:true,max:85});
+      w.text(item.label+' / '+shareCount(item.shares),13,y,{size:9,bold:true,max:85});
       w.text('Released '+total(item.unused),197,y,{size:9,color:C.teal,align:'right',max:75});
       const cost=w.width*item.shareCost/r.basis;
       const release=w.width*item.unused/r.basis;
@@ -498,12 +499,12 @@
     const sameShares = first.shares === last.shares;
     w.begin(11,'Price paths',sameShares ? 'The guarantee protects the share count' : 'Same ending price. Different holdings.',
       'Two illustrative paths share a final sale price of '+exact(quiet)+'. '+
-      (sameShares ? 'Each path delivers '+count(last.shares)+' shares under the guarantee.' : 'A prior KO changes the share count.'));
+      (sameShares ? 'Each path delivers '+shareCount(last.shares)+' under the guarantee.' : 'A prior KO changes the share count.'));
     pathBox(w,r,noKO,plotBox(30,55,165,60),[{points:early,color:C.teal,dash:[2,1]}]);
     w.key([['No KO',C.nvda],['Early KO then reversal',C.teal,[2,1]],['KO '+exact(ko),C.ko,[2,1]],['Strike '+exact(strike),C.strike,[1,1]]],129);
     w.metricStrip([
-      ['EARLY KO',count(first.shares)+' shares','Share P&L '+pnl(valueAt(first,quiet,strike)),C.teal],
-      ['NO KO',count(last.shares)+' shares','Share P&L '+pnl(valueAt(last,quiet,strike)),C.nvda]
+      ['EARLY KO',shareCount(first.shares),'Share P&L '+pnl(valueAt(first,quiet,strike)),C.teal],
+      ['NO KO',shareCount(last.shares),'Share P&L '+pnl(valueAt(last,quiet,strike)),C.nvda]
     ],138);
     const sel=r.selection.simulation;
     w.heading('Selected path from the pricing setup',175);
@@ -514,7 +515,7 @@
     if(sel.koDay) {
       w.dot(g.px(eventMonth(sel,sel.koDay)),g.py(sel.exit.price),C.teal,1.25);
     }
-    w.paragraph(r.selection.path+' / '+outName(sel,'Maturity')+' / '+count(sel.exit.shares)+' shares / share P&L '+
+    w.paragraph(r.selection.path+' / '+outName(sel,'Maturity')+' / '+shareCount(sel.exit.shares)+' / share P&L '+
       pnl(valueAt(r.selectedFlow,sel.exit.price,r.strike))+'.',244,{size:9.5});
     w.paragraph('The selected path includes modelled daily closes. A close at or above KO triggers the barrier. A later reversal leaves delivered shares exposed.',258,{size:9});
   }
@@ -557,7 +558,7 @@
     w.begin(13,'Strategy and risks','How the accumulator compares',
       'The strike fixes the purchase price. The price path controls how many shares can be delivered.');
     const list=[
-      [type+' accumulator',count(flatFlow.shares)+' shares on the flat test at '+exact(spot)+
+      [type+' accumulator',shareCount(flatFlow.shares)+' on the flat test at '+exact(spot)+
         ' / '+outName(flat,'No KO')+' / share P&L '+pnl(flat.exit.profit)+
         (withSofr?' / estimated SOFR '+total(flatFlow.sofr):'')+'.'],
       ['Cash-secured short put','Premium lowers the effective purchase price if assigned. A put can expire without delivering shares. Cash is reserved for each contract.'],
@@ -582,7 +583,7 @@
     ],52,24);
     const flatPnl=flat.exit.profit;
     w.callout('Flat NVDA at '+exact(spot)+' / '+outName(flat,'No KO'),
-      count(flatFlow.shares)+' delivered shares / '+pnl(flatPnl)+' gross share P&L ('+asReturn(flatPnl,r)+')'+
+      shareCount(flatFlow.shares)+' delivered / '+pnl(flatPnl)+' gross share P&L ('+asReturn(flatPnl,r)+')'+
       (withSofr?' / '+total(flatFlow.sofr)+' estimated SOFR / '+pnl(flatPnl+flatFlow.sofr)+' combined before costs':'')+'.',88,{color:C.nvda});
     w.heading('When the comparison can change',126);
     const notes=[
@@ -646,7 +647,7 @@
     w.begin(16,'Risk and calculation basis','Know the commitment',
       'Gross share value depends on the shares delivered and their sale price.');
     w.callout('Full-tenor downside','At zero, full accumulation loses '+total(last.shareCost)+' on shares. At '+usd(r.spot*.72)+' the share P&L would be '+pnl(valueAt(last,r.spot*.72,r.strike))+'. KO can end future purchases while existing holdings remain exposed.',50,{color:C.strike});
-    w.callout('Cash after early KO',count(first.shares)+' shares cost '+total(first.shareCost)+'. Released principal '+total(first.unused)+
+    w.callout('Cash after early KO',shareCount(first.shares)+(first.shares===1?' costs ':' cost ')+total(first.shareCost)+'. Released principal '+total(first.unused)+
       ' / outside cash '+total(r.reserve)+(withSofr?' / cash refunded '+total(first.refunded)+' incl. '+total(first.sofr)+' SOFR':'')+
       ' / optional FD '+total(first.fd)+'.',76);
     w.heading('Exact monthly price-path inputs / USD per share',111);

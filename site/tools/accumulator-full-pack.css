@@ -139,7 +139,10 @@
   gap: .7rem 1rem;
 }
 .full-page-level { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6.8rem, 1fr); gap: .4rem; }
-.full-page-summary { margin-top: .9rem; }
+#full-page-budget-help, .full-page-summary { margin-top: .9rem; }
+#full-page-budget-help { padding: .75rem; border-radius: 8px; background: var(--beta-subtle, var(--paper)); }
+#full-page-budget-note { margin: 0 0 .5rem; color: var(--ink); }
+#full-page-budget-help button { min-height: 44px; }
 .full-page-inputs label, .full-page-inputs input { min-width: 0; max-width: 100%; }
 .full-page-inputs input[type=date] { min-inline-size: 0; width: 100%; }
 .full-page-form .error { padding: 0; }
@@ -150,7 +153,7 @@
 }
 @media (max-width: 580px) {
   .full-page-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .full-page-level, .full-page-inputs label:has([name=spot], [name=sizing]) { grid-column: 1 / -1; }
+  .full-page-level, .full-page-inputs label:has([name=spot], [name=sizing], [name=capital], [name=startDate]) { grid-column: 1 / -1; }
   #full-page-pdf .heading > div { flex-basis: 100%; }
   .full-page-product fieldset { gap: 0 .7rem; }
   #full-page-download { width: 100%; }

@@ -10,6 +10,10 @@
   const copy = document.getElementById('full-page-copy');
   const status = document.getElementById('full-page-status');
   const summary = document.getElementById('full-page-summary');
+  const budgetHelp = document.getElementById('full-page-budget-help');
+  const budgetNote = document.getElementById('full-page-budget-note');
+  const oneShare = document.getElementById('full-page-one-share');
+  const thousands = document.getElementById('full-page-thousands');
   const interest = document.getElementById('full-page-interest');
   const themes = window.AccumulatorFullPackThemes;
   const pdfBuilder = window.AccumulatorFullPackPdf;
@@ -22,6 +26,22 @@
   const feedback = document.getElementById('nvda-pack-feedback');
   const stamp = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Singapore'});
   const url = new URL(location.href);
+  // Charts above the form expand as data arrives. Keep a fresh deep link
+  // in view on browsers without scroll anchoring until the reader interacts.
+  if (url.hash === '#full-page-pdf' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    const target = document.getElementById('full-page-pdf');
+    const pending = new AbortController();
+    const observer = new ResizeObserver(() => target.scrollIntoView({block:'start'}));
+    const stop = () => {
+      observer.disconnect();
+      pending.abort();
+    };
+    for (const event of ['pointerdown', 'keydown', 'wheel', 'hashchange', 'pagehide']) {
+      window.addEventListener(event, stop, {passive:true, signal:pending.signal});
+    }
+    observer.observe(target.closest('main'));
+    setTimeout(stop, 10000);
+  }
   let style = themes.get(url.searchParams.get('reportStyle') || storage.read('nvdaReportStyle', 'classic-ivory'));
   let recent, previewPack, viewer;
   let previewVersion = 0;
@@ -122,6 +142,30 @@
     return linked && JSON.stringify(input) === linkedValues ? linked : model.manualSelection(input, linked);
   }
 
+  function showBudgetHelp(amount) {
+    const target = fields.capital.valueAsNumber;
+    const interval = fields.sizing.value === 'daily' ? 'trading day' : 'month';
+    const message = money.format(target) + ' is the total budget. One share per ' + interval +
+      ' over the full term requires ' + money.format(amount) + '.';
+    budgetHelp.hidden = false;
+    budgetNote.textContent = message;
+    fields.capital.setCustomValidity(message);
+    oneShare.value = amount;
+    oneShare.textContent = 'Use ' + money.format(amount);
+    const scaled = Math.round(target * 1000);
+    thousands.hidden = scaled <= amount || scaled > Number(fields.capital.max);
+    thousands.value = scaled;
+    thousands.textContent = 'Use $' + format.format(scaled) + ' (×1,000)';
+  }
+
+  for (const button of [oneShare, thousands]) {
+    button.addEventListener('click', () => {
+      fields.capital.value = button.value;
+      fields.capital.dispatchEvent(new Event('input', {bubbles:true}));
+      submit.focus({preventScroll:true});
+    });
+  }
+
   function render() {
     const si = fields.product.value === 'SI';
     simulate.hidden = !si || fields.months.valueAsNumber > 12 || fields.sizing.value !== 'monthly';
@@ -138,6 +182,9 @@
     fields.minimum.setCustomValidity(fields.minimum.valueAsNumber > fields.months.valueAsNumber
       ? 'Guaranteed months must be within the total tenor.' : '');
     summary.hidden = true;
+    budgetHelp.hidden = true;
+    budgetNote.textContent = '';
+    fields.capital.setCustomValidity('');
     if (!form.checkValidity()) return;
     try {
       const selection = manualSelection();
@@ -146,7 +193,7 @@
       const terms = [
         ['Strike', '$' + format.format(simulation.strike)],
         ['Daily KO', '$' + format.format(simulation.ko)],
-        ['Allocation', format.format(simulation.maximum) + ' shares / ' + (simulation.dailyShares ? 'day' : 'month')],
+        ['Allocation', format.format(simulation.maximum) + (simulation.maximum === 1 ? ' share / ' : ' shares / ') + (simulation.dailyShares ? 'day' : 'month')],
         ['Funded', money.format(funded)]
       ];
       if (quote.quantityWithinBudget) terms.push(['Outside cash', money.format(reserve)]);
@@ -160,6 +207,7 @@
       }));
       summary.hidden = false;
     } catch (error) {
+      if (error.oneShareBudget) return showBudgetHelp(error.oneShareBudget);
       status.textContent = error.message;
     }
   }

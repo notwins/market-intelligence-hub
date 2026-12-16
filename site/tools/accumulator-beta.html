@@ -137,7 +137,7 @@
 <link rel="stylesheet" href="../stocks-beta3-quarterly-charts.css?v=20261127.revenue-labels">
 <link rel="stylesheet" href="accumulator-beta-nvda-analysis.css?v=20261214-peer-financials">
 <link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261207-sn">
-<link rel="stylesheet" href="accumulator-full-pack.css?v=20261215-styles">
+<link rel="stylesheet" href="accumulator-full-pack.css?v=20261216-budget">
 <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
@@ -400,7 +400,7 @@
       </div>
       <label>Guaranteed months (GM) <input name="minimum" type="number" min="0" max="24" step="1" required></label>
       <label>Total months <input name="months" type="number" min="1" max="24" step="1" required></label>
-      <label>Target budget · USD <input name="capital" type="number" min="0.01" max="1000000000" step="0.01" required></label>
+      <label>Target budget · USD <input name="capital" aria-describedby="full-page-budget-note" type="number" min="0.01" max="1000000000" step="0.01" required></label>
       <label>Trade start <input name="startDate" type="date" min="0001-01-01" max="9997-12-31" required></label>
       <label>Share sizing
         <select name="sizing">
@@ -408,6 +408,13 @@
           <option value="daily">Daily whole shares within budget</option>
         </select>
       </label>
+    </div>
+    <div id="full-page-budget-help" hidden>
+      <p class="small" id="full-page-budget-note" role="status"></p>
+      <div class="inline">
+        <button type="button" id="full-page-one-share"></button>
+        <button type="button" id="full-page-thousands"></button>
+      </div>
     </div>
     <div class="full-page-summary termstrip" id="full-page-summary" hidden></div>
     <fieldset class="pack-styles" id="full-page-style">
@@ -878,7 +885,7 @@
 <script src="accumulator-nvda-chart.js?v=20261209-trade-templates"></script>
 <script src="accumulator-nvda-overview-labels.js?v=20261203"></script>
 <script src="accumulator-benchmark.js?v=1"></script>
-<script src="accumulator-beta-model.js?v=20261214-si-sofr"></script>
+<script src="accumulator-beta-model.js?v=20261216-budget"></script>
 <script src="accumulator-saved-pricing-schedule.js?v=20261209-manual-terms"></script>
 <script src="accumulator-beta-ledger-workings.js?v=20261214-si-sofr"></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
@@ -1894,8 +1901,8 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-full-pack-model.js?v=20261214-si-sofr" defer></script>
 <script src="accumulator-full-pack-market.js?v=20261211" defer></script>
 <script src="accumulator-full-pack-themes.js?v=20261215-styles" defer></script>
-<script src="accumulator-full-pack-pdf.js?v=20261215-styles" defer></script>
-<script src="accumulator-full-pack-ui.js?v=20261215-styles" defer></script>
+<script src="accumulator-full-pack-pdf.js?v=20261216-budget" defer></script>
+<script src="accumulator-full-pack-ui.js?v=20261216-budget" defer></script>
 <script src="accumulator-beta-report.js?v=20261207-sn" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>

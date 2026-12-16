@@ -161,6 +161,7 @@
     ['NVDA Historical', nvidiaHistory[1]],
     ['NVDA Option', nvdaOptions[1]],
     nvdaAccumulator,
+    ['NVDA Accu PDF', 'tools/accumulator-beta.html#full-page-pdf'],
     ['Shares SI Beta 2', 'si-beta2.html#si-library'],
     ...bondShortcuts
   ];
@@ -459,6 +460,7 @@
     "bond-cashflow.html#bond-heat-maps": "matrix",
     "bos-monthly.html": "folio",
     "tools/accumulator-beta.html": "accumulator-beta",
+    "tools/accumulator-beta.html#full-page-pdf": "folio",
     "tools/accumulator-capital.html": "capital",
     "tools/accumulator-si-flow.html": "flow",
     "tools/accumulator-3d.html": "cube",
