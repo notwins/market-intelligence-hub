@@ -75,6 +75,82 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/49806219278",
       "scheduled_sgt": "10:00"
+    },
+    "1400": {
+      "checked_at_sgt": "2026-12-17T00:43:11+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-16T13:01:17+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-12-15",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "4 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-15",
+              "state": "basis_review",
+              "symbol": "STI"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 181,
+          "refreshed_sgt": "2026-12-16T19:51:52.783100+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-15",
+          "quotes": 6,
+          "state": "passed",
+          "verified_on_sgt": "2026-12-16"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-16",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-16T07:15:06+08:00",
+          "id": "central-banks-policy-full-2026-12-16",
+          "recorded_sgt": "2026-12-16T09:04:16+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 16 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-16/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/49849634409",
+      "scheduled_sgt": "14:00"
     }
   },
   "day": "2026-12-16",
