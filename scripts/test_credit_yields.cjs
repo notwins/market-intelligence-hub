@@ -1,0 +1,62 @@
+'use strict';
+const assert = require('node:assert/strict');
+const grid = require('../site/credit-yields.js');
+const model = require('../site/bond-cashflow/model.js');
+const { feeds, groups, checked } = require('../site/data/credit-yields.json');
+assert.deepEqual(grid.tenors, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 25, 30, 40, 50]);
+assert.equal(grid.nearest('2045-01-01', '2026-01-01'), 20);
+assert.equal(grid.nearest('2115-01-01', '2026-01-01'), 50);
+assert.equal(grid.average([{ rate: 4.63 }, { rate: 4.61 }]), 4.62);
+assert.deepEqual(
+  groups.USD.map((g) => g[1].length),
+  [10, 10, 5, 5],
+);
+assert.deepEqual(
+  groups.SGD.map((g) => g[1].length),
+  [5, 7, 8],
+);
+let n = 0;
+for (const [key, feed] of Object.entries(feeds)) {
+  assert(feed.date <= checked.slice(0, 10));
+  assert.equal(new Set(feed.rows.map((b) => b.isin)).size, feed.rows.length);
+  const currency = { UST: 'USD', SIGB: 'SGD' }[key] || key;
+  const nominal = currency === 'USD' ? 200000 : 250000;
+  for (const b of feed.rows) {
+    if (b.end <= checked.slice(0, 10)) continue;
+    assert.equal(b.perp ? b.call : b.end, b.end);
+    assert(/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(b.isin));
+    const x = {
+      bond: {
+        isin: b.isin,
+        currency,
+        name: b.ticker,
+        coupon: b.coupon,
+        frequency: b.freq,
+        maturity: b.end,
+        dayCount: 'ACT/ACT',
+        structure: b.call && !b.perp ? 'callable-proxy' : 'fixed',
+      },
+      nominal,
+      fx: 1,
+      fees: 0,
+      cleanPrice: b.price,
+      settlement: checked.slice(0, 10),
+      lotMode: 'fractional',
+      path: 'gradual',
+      yieldStep: 0.5,
+      fxStep: 0,
+      up: { yieldBps: -100, fxPct: 0 },
+      down: { yieldBps: 100, fxPct: 0 },
+    };
+    try {
+      const { prepared: p } = model.run(x);
+      assert.equal(p.nominal, nominal);
+      assert.equal(model.matrix(p, 1).cells[0].length, 7);
+      n++;
+    } catch (e) {
+      console.error(b.isin, e.message);
+      process.exitCode = 1;
+    }
+  }
+}
+console.log('Calculated cashflows and seven yield scenarios for', n, 'issues');

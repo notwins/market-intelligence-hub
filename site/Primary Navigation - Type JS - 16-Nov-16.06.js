@@ -158,6 +158,7 @@
     ['USD bonds', 'quick-access.html#usd']
   ];
   const quickAccessLinks = [
+    ['Credit & Yields', 'credit-yields.html'],
     ['NVDA Historical', nvidiaHistory[1]],
     ['NVDA Option', nvdaOptions[1]],
     nvdaAccumulator,
@@ -350,6 +351,7 @@
   }
 
   const destinationArt = {
+    "credit-yields.html": "matrix",
     "quick-access.html": "quick-access",
     "quick-access.html#holdings": "lock",
     "quick-access.html#watchlist": "watch",

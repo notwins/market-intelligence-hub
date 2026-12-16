@@ -162,6 +162,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: python3 scripts/refresh_treasury_catalogue.py
+      - name: Refresh credit and yield tables with the daily prices
+        if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *' || github.event.schedule == '0 23 * * *')
+        timeout-minutes: 5
+        run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python3 scripts/credit_yields.py
       - name: Refresh Reuters headline metadata
         id: update
         if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.prices_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *')

@@ -43,11 +43,11 @@ class SiteMapTests(unittest.TestCase):
         self.assertIn('tools/theta-surface/', current)
         self.assertIn('tools/japanese-colors.html', current)
         self.assertTrue(set(current) >= {
-            'quick-access.html', 'quick-access.html#holdings', 'quick-access.html#watchlist',
+            'credit-yields.html', 'quick-access.html', 'quick-access.html#holdings', 'quick-access.html#watchlist',
             'quick-access.html#sgd', 'quick-access.html#usd', 'nvda-history.html',
             'tools/nvda-options.html', 'tools/nvda-options.html#nvda-sn-pricing', 'si-beta2.html#si-library',
         })
-        self.assertEqual(len(current), 113)
+        self.assertEqual(len(current), 114)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):

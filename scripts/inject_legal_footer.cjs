@@ -4,7 +4,7 @@ const {walk, protectedHtml} = require('./publication_policy.cjs');
 const root = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '../site');
 const protectedPaths = protectedHtml(root);
 const marker = '<!-- MIH_LEGAL_FOOTER_V1 -->';
-const navigationVersion = '?v=20261216.quick3';
+const navigationVersion = '?v=20261216.credit';
 const dashboardVersion = '?v=20261130.gldbeta3';
 const navigationCSS = 'Primary Navigation - Type CSS - 16-Nov-16.06.css';
 const navigationJS = 'Primary Navigation - Type JS - 16-Nov-16.06.js';
@@ -44,7 +44,7 @@ for (const filename of walk(root).filter(p => p.toLowerCase().endsWith('.html'))
   if (!privateTradeVault && !retired) {
     content = content.replace(/(<script\b[^>]*\bsrc=")([^"?]+)(?:\?[^"]*)?"/g, (original, opening, source) => {
       const asset = path.posix.normalize(path.posix.join(directory, source));
-      return pdfExportScripts.has(asset) ? opening + source + pdfNamesVersion + '"' : original;
+      return pdfExportScripts.has(asset) ? opening + source + (asset === 'bond-cashflow/studio.js' ? '?v=20261216.credit' : pdfNamesVersion) + '"' : original;
     });
   }
   // The article reader has its own compact toolbar and reading pane.

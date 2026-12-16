@@ -221,6 +221,7 @@
     }
   }
   function choose(id) {
+    $('creditAssumptions')?.remove();
     selected = byId.get(id) || watchlist.find((r) => r.id === id) || null;
     const b = selected || {},
       curr = b.currency || 'USD';
@@ -326,6 +327,7 @@
     };
   }
   function write(x) {
+    $('creditAssumptions')?.remove();
     const b = x.bond || {};
     const mode = x.nominal !== undefined ? 'nominal' : x.capitalCurrency ?? 'SGD';
     if (!['USD', 'SGD', 'nominal'].includes(mode))
@@ -1157,6 +1159,49 @@
   };
   clear();
   const query = new URLSearchParams(window.location.search);
+  if (query.has('credit')) {
+    // Resolve all economic terms against the same public snapshot as the grid.
+    // Never take a price, name or cashflow assumption from the URL.
+    try {
+      const key = query.get('credit');
+      const currency = { USD:'USD', SGD:'SGD', UST:'USD', SIGB:'SGD' }[key];
+      const response = await fetch('data/credit-yields.json', {cache:'no-store'});
+      if (!response.ok || currency !== query.get('currency')) throw Error();
+      const {feeds, names} = await response.json();
+      const source = feeds[key];
+      const b = source.rows.find(row => row.isin === query.get('isin'));
+      if (!b || source.date !== query.get('asof') || b.end <= utcToday()) throw Error();
+      const issuer = names[b.ticker] || b.code || 'US Treasury';
+      const basis = key === 'UST' ? 'WSJ ask' : key === 'SIGB' ? 'MAS bid' : 'BOS ask · prior close, file';
+      const label = b.perp ? 'PERP · assumed call ' : '';
+      const origin = basis + ' ' + source.date + ' · ' + (b.perp ? 'YTC ' : 'Yield ') + b.rate.toFixed(2) + '%';
+      write({
+        ...read(),
+        nominal: currency === 'USD' ? 200000 : 250000,
+        cleanPrice:b.price, priceDate:key === currency ? null : source.date, priceSource:origin,
+        lotMode:'fractional', accruedOverride:null, fees:0, fx:1, fxDate:null, fxSource:'Same currency',
+        bond:{name:issuer+' '+b.coupon+'% '+label+b.end, isin:b.isin, currency,
+          coupon:b.coupon, frequency:b.freq, maturity:b.end, dayCount:'ACT/ACT',
+          structure:b.call && !b.perp ? 'callable-proxy' : 'fixed'}
+      });
+      const notice = document.createElement('p');
+      notice.id = 'creditAssumptions';
+      notice.textContent = issuer+' · '+b.isin+' · '+currency+' '+(currency==='USD'?'200,000':'250,000')+
+        ' nominal · '+origin+'. '+(b.perp ?
+        'Perpetual scenario only. The model uses the next call date '+b.end+' as the repayment date at par. The issuer may skip the call or cancel coupons. ' :
+        'Assumes repayment at maturity. ')+
+        'Illustration uses a constant coupon and Actual/Actual. Resets, losses and dealing minimums are excluded.';
+      $('heatResults').before(notice);
+      $('inputs').addEventListener('input',()=>notice.remove(),{once:true});
+      if (build()) requestAnimationFrame(()=>$('bond-heat-maps').scrollIntoView());
+      else $('validation').scrollIntoView();
+    } catch {
+      choose('__custom__');
+      $('validation').textContent='This dated credit quote is unavailable. Reopen Credit & Yields and select a current issue.';
+      $('validation').scrollIntoView();
+    }
+    return;
+  }
   if (query.has('isin')) {
     const id = query.get('isin') + '|' + query.get('currency');
     if (byId.has(id)) {

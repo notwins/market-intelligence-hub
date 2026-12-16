@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Credit &amp; Yields · Market Intel</title>
+    <link rel="icon" href="favicon.ico" />
+    <link
+      rel="stylesheet"
+      href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261216.quick3"
+    />
+    <link rel="stylesheet" href="credit-yields.css" />
+    <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261216.credit"></script>
+    <script defer src="credit-yields.js"></script>
+  </head>
+  <body>
+    <main class="cy" id="main">
+      <header>
+        <div>
+          <a href="quick-access.html">Quick Access</a> <span> / &nbsp; Fixed income</span>
+          <h1>Credit &amp; Yields</h1>
+        </div>
+        <nav aria-label="Jump to currency"><a href="#USD">USD ↓</a><a href="#SGD">SGD ↓</a></nav>
+      </header>
+      <div id="sources" aria-label="Source dates"></div>
+      <div class="tools">
+        <label
+          ><input
+            type="search"
+            id="search"
+            aria-label="Filter issuers"
+            placeholder="Find a company or ticker"
+        /></label>
+        <p>Choose a yield to see the bonds. A small count shows how many quotes form the average.</p>
+        <details>
+          <summary>Dates &amp; method</summary>
+          <div id="method"></div>
+        </details>
+      </div>
+      <div id="grids" aria-live="polite">Loading dated quotes…</div>
+      <footer>
+        Indicative prices per 100 face value. Verify terms, dealing size and current quotes before trading.
+        Colour &amp; Tagging Standard V1.2 Merged.
+      </footer>
+    </main>
+    <dialog class="cy" id="popup" aria-labelledby="title">
+      <div class="dialogHead">
+        <div>
+          <span id="kicker"></span>
+          <h2 id="title"></h2>
+        </div>
+        <button id="close" aria-label="Close bond list">×</button>
+      </div>
+      <p id="description"></p>
+      <div class="issues"></div>
+      <p id="action"></p>
+    </dialog>
+  </body>
+</html>
