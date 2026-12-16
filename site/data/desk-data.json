@@ -31466,7 +31466,7 @@
       "label": "SGS benchmark 2Y",
       "value": 2.03,
       "unit": "%",
-      "as_of": "2026-12-15",
+      "as_of": "2026-12-16",
       "status": "saved",
       "message": "Saved daily closing observation; not a live quote.",
       "basis": "SGS benchmark closing bid yields quoted by primary dealers, percent per annum. Bills are quoted in yield terms; bond prices are clean SGD per 100 principal. These are benchmark issues, not constant-maturity par estimates.",
@@ -31475,7 +31475,7 @@
       "observed_time": null,
       "source": "Monetary Authority of Singapore, Daily SGS Prices — Closing Levels",
       "source_url": "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx",
-      "checked_at": "2026-12-16T04:06:05Z",
+      "checked_at": "2026-12-16T20:15:43Z",
       "last_attempt": null,
       "source_scope": "Append-preserved source-dated daily yields; prices and issue headers retained only where observed. Missing history is not inferred. Issue headers are saved as displayed by MAS at retrieval.",
       "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-16 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
@@ -31616,15 +31616,19 @@
         {
           "date": "2026-12-15",
           "value": 2.03
+        },
+        {
+          "date": "2026-12-16",
+          "value": 2.03
         }
       ]
     },
     {
       "id": "sgs-10y",
       "label": "SGS benchmark 10Y",
-      "value": 2.15,
+      "value": 2.13,
       "unit": "%",
-      "as_of": "2026-12-15",
+      "as_of": "2026-12-16",
       "status": "saved",
       "message": "Saved daily closing observation; not a live quote.",
       "basis": "SGS benchmark closing bid yields quoted by primary dealers, percent per annum. Bills are quoted in yield terms; bond prices are clean SGD per 100 principal. These are benchmark issues, not constant-maturity par estimates.",
@@ -31633,7 +31637,7 @@
       "observed_time": null,
       "source": "Monetary Authority of Singapore, Daily SGS Prices — Closing Levels",
       "source_url": "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx",
-      "checked_at": "2026-12-16T04:06:05Z",
+      "checked_at": "2026-12-16T20:15:43Z",
       "last_attempt": null,
       "source_scope": "Append-preserved source-dated daily yields; prices and issue headers retained only where observed. Missing history is not inferred. Issue headers are saved as displayed by MAS at retrieval.",
       "attribution": "Contains information from Daily SGS Prices accessed on 2026-12-16 from the Monetary Authority of Singapore. Made available under MAS dataset terms. MAS does not endorse this website.",
@@ -31774,6 +31778,10 @@
         {
           "date": "2026-12-15",
           "value": 2.15
+        },
+        {
+          "date": "2026-12-16",
+          "value": 2.13
         }
       ]
     }
