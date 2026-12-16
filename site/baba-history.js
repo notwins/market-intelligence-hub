@@ -270,13 +270,21 @@
     byId("baba-print").addEventListener("click", () => window.print());
   }
 
+  window.ShareHistoryStamps?.price(Object.values(listings).map(item =>
+    ({ ticker: item.name === "9988" ? "9988.HK" : item.name, value: item.close, unit: item.symbol, day: closeDate })));
   initSimulator();
   initNavigation();
   initPrint();
   const filings = read("data/historical-statements/baba.json");
   const bos = read("data/stocks-beta2-monthly-history.json");
-  filings.then(initFinancials)
-    .catch(error => unavailable("baba-financial-chart", "The filing archive could not load. Use the source links below.", error));
+  filings.then(data => {
+    const interimReport = data.quarterly?.balance?.[0];
+    window.ShareHistoryStamps?.filing(interimReport ?? data.quarterly?.income?.[0]);
+    initFinancials(data);
+  }).catch(error => {
+    window.ShareHistoryStamps?.unavailable("filing");
+    unavailable("baba-financial-chart", "The filing archive could not load. Use the source links below.", error);
+  });
   Promise.all([bos, read("data/baba-market-history.json")]).then(([archive, prices]) => initMarket(archive, prices))
     .catch(error => unavailable("baba-market-chart", "The price archive could not load. Use the source links below.", error));
   window.BabaPeerComparison.init(read, filings, bos).catch(error =>

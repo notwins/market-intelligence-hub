@@ -661,6 +661,7 @@
       companyData.set(symbol, await load(`data/historical-statements/${symbol}.json`));
     } finally {
       if (symbol === "msft") {
+        window.ShareHistoryStamps?.filing(companyData.get(symbol)?.quarterly?.income?.[0]);
         financials();
         credit();
         simulation();
@@ -676,7 +677,11 @@
   priceLoad.then(result => {
     prices = monthEnd([...result.base.monthly, ...result.base.weekly, ...result.daily]);
     close = result.quote;
-  }).catch(() => { priceError = true; }).finally(() => {
+    window.ShareHistoryStamps?.price([{ ticker: "MSFT", value: close?.close, day: close?.date }]);
+  }).catch(() => {
+    priceError = true;
+    window.ShareHistoryStamps?.price();
+  }).finally(() => {
     market();
     simulation();
     events();

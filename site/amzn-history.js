@@ -628,6 +628,10 @@
     if (!response.ok) throw new Error(`History request returned ${response.status}`);
     const data = await response.json();
     if (!chart || data.schema !== 2) throw new Error("Invalid Amazon history snapshot");
+    const latestClose = data.prices.at(-1);
+    window.ShareHistoryStamps?.price([{ ticker: "AMZN", value: latestClose?.close, day: latestClose?.end,
+      basis: "split-adjusted close" }]);
+    window.ShareHistoryStamps?.filing(data.filings.at(-1));
     periodSection("financial", data.financial, financial);
     periodSection("segment", data.financial, segmentViews);
     marketSection(data);
@@ -641,6 +645,7 @@
 
   pageControls();
   start().catch(error => {
+    window.ShareHistoryStamps?.unavailable("price", "filing");
     el("status").textContent = "Amazon’s historical data could not be loaded. Refresh the page to try again.";
     el("status").hidden = false;
     console.error(error);
