@@ -201,6 +201,7 @@
   const filings = data.statements;
   const recent = filings.quarterly;
   const income = recent.income[0];
+  window.ShareHistoryStamps?.filing(income);
   const balance = recent.balance[0];
   const cash = recent.cash[0];
   const revenue = get(income, "Revenue");
@@ -500,6 +501,11 @@
   ].map(row => row.map(esc)), { numeric: [1] });
 
   const [closeDate, reference] = data.market.tsm.at(-1);
+  const [taiwanDate, taiwanClose] = data.market["2330-tw"].at(-1);
+  window.ShareHistoryStamps?.price([
+    { ticker: "TSM ADR", value: reference, day: closeDate },
+    { ticker: "2330.TW", value: taiwanClose, day: taiwanDate, unit: "NT$" },
+  ]);
   const earnings = [3.14, 3.49, 4.31, 4.60];
   const ttm = earnings.reduce((sum, n) => sum + n, 0);
   function renderSimulator() {

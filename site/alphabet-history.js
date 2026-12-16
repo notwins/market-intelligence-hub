@@ -659,13 +659,26 @@
   window.addEventListener('hashchange', () => window.requestAnimationFrame(selectSection));
   selectSection();
   const issuerRequest = fetchJson('data/historical-statements/googl.json?v=20261202.audit');
-  issuerRequest.then(result => { issuer = result; updateFinancials(); }).catch(() => { $('fin-source').textContent = 'The filing data could not be loaded. Open the source index below to view the filings.'; });
+  issuerRequest.then(result => {
+    issuer = result;
+    window.ShareHistoryStamps?.filing(issuer.quarterly?.income?.[0]);
+    updateFinancials();
+  }).catch(() => {
+    window.ShareHistoryStamps?.unavailable("filing");
+    $('fin-source').textContent = 'The filing data could not be loaded. Open the source index below to view the filings.';
+  });
   fetchJson('data/alphabet-history.json?v=20261204.depth').then(result => {
-    data = result; updateSegments(); updateMarket(); updateValuation(); renderLatestBos();
+    data = result;
+    window.ShareHistoryStamps?.price(['GOOGL', 'GOOG'].map(ticker => {
+      const [day, value] = data.market[ticker].close;
+      return { ticker, day, value };
+    }));
+    updateSegments(); updateMarket(); updateValuation(); renderLatestBos();
     setupBosComparison();
     if ($('pair-date').value) updatePair();
   }).catch(error => {
     console.error(error);
+    window.ShareHistoryStamps?.unavailable("price");
     ['seg-source', 'market-note', 'val-note', 'bos-edition-note'].forEach(id => { $(id).textContent = 'The historical data could not be loaded. The source links remain available below.'; });
   });
   Promise.allSettled(Object.keys(companies).map(id => id === 'googl' ? issuerRequest : fetchJson(`data/historical-statements/${id}.json`))).then(results => {

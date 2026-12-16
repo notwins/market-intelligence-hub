@@ -3,6 +3,8 @@
   const byId = id => document.getElementById(id);
   const source = byId("apple-data");
   if (!source) {
+    window.ShareHistoryStamps?.price();
+    window.ShareHistoryStamps?.filing();
     byId("load-error").hidden = false;
     return;
   }
@@ -110,6 +112,7 @@
 
   const periods = data.statements;
   const mostRecent = periods.annual.income[0];
+  window.ShareHistoryStamps?.filing(mostRecent);
   const annual = financials(periods.annual, mostRecent.end);
   const previous = financials(periods.annual, periods.annual.income[1].end);
   const quarter = periods.quarterly.income[0];
@@ -327,7 +330,9 @@
       metricsAt("Implied market cap",price * annual.shares,amount,"Using fiscal year-end shares"),
     ]);
   }
-  function resetSimulator() { input.value = "325.00"; renderSimulator(); }
+  const examplePrice = "325.00";
+  window.ShareHistoryStamps?.price([{ ticker: "AAPL", value: Number(examplePrice), basis: "hypothetical starting price" }]);
+  function resetSimulator() { input.value = examplePrice; renderSimulator(); }
   input.addEventListener("input",renderSimulator);
   byId("sim-reset").addEventListener("click",resetSimulator);
   resetSimulator();

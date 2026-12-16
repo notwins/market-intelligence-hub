@@ -569,6 +569,14 @@
       return [frequency, periods];
     }));
     monthKeys = Object.keys(market.months).sort();
+    const lastMonth = monthKeys.at(-1);
+    window.ShareHistoryStamps?.price([{ ticker: "NVDA", value: mkt(lastMonth, "Close As Traded"),
+      day: mkt(lastMonth, "Close Date"), basis: "valuation snapshot close" }]);
+    const latestQuarter = "Latest quarterly";
+    window.ShareHistoryStamps?.filing({
+      form: actual(latestQuarter, "Form or source type"), end: endDate(latestQuarter),
+      filed: actual(latestQuarter, "Filing or release date"), url: actual(latestQuarter, "Source document"),
+    });
     const families = financialMetricFamilies();
     const metricControls = window.NvdaChartControls.mount("nv-fin-metric", families, families[0].initial);
     const renderAllStatements = mountAllStatements(families);
@@ -681,6 +689,9 @@
     const status = $("nv-status");
     status.hidden = false;
     status.querySelector("span").textContent = "Loading the NVIDIA historical data…";
+    for (const stamp of document.querySelectorAll("[data-history-price], [data-history-filing]")) {
+      stamp.textContent = "Loading…";
+    }
     $("nv-retry").hidden = true;
     try {
       const catalogue = peerFinancials.loadLogos().catch(() => new Map());
@@ -695,6 +706,7 @@
       document.body.dataset.nvdaHistory = "ready";
     } catch (error) {
       console.error(error);
+      window.ShareHistoryStamps?.unavailable("price", "filing");
       status.querySelector("span").textContent = "The charts could not load. The overview and credit analysis are available below.";
       $("nv-retry").hidden = false;
     }
