@@ -26,6 +26,22 @@
   const feedback = document.getElementById('nvda-pack-feedback');
   const stamp = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Singapore'});
   const url = new URL(location.href);
+  // Charts above the form expand as data arrives. Keep a fresh deep link
+  // in view on browsers without scroll anchoring until the reader interacts.
+  if (url.hash === '#full-page-pdf' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+    const target = document.getElementById('full-page-pdf');
+    const pending = new AbortController();
+    const observer = new ResizeObserver(() => target.scrollIntoView({block:'start'}));
+    const stop = () => {
+      observer.disconnect();
+      pending.abort();
+    };
+    for (const event of ['pointerdown', 'keydown', 'wheel', 'hashchange', 'pagehide']) {
+      window.addEventListener(event, stop, {passive:true, signal:pending.signal});
+    }
+    observer.observe(target.closest('main'));
+    setTimeout(stop, 10000);
+  }
   let style = themes.get(url.searchParams.get('reportStyle') || storage.read('nvdaReportStyle', 'classic-ivory'));
   let recent, previewPack, viewer;
   let previewVersion = 0;
