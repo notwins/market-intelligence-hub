@@ -1,60 +1,49 @@
-(function valuationBootstrap(){
-"use strict";
-const root=document.getElementById("g9-valuation");if(!root)return;
-const fundamentals={NVDA:{eps:9.31,price:150.49},ARM:{eps:.88,price:171.55},QCOM:{eps:12.70,price:179.27},AAPL:{eps:8.98,price:358.54}};
-const palette={NVDA:"#32724f",ARM:"#7355a5",QCOM:"#2f709e",AAPL:"#a26c35"};
-const valid=n=>Number.isFinite(n)&&n>0;
-const format=(n,unit="")=>valid(n)?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+unit:"N/M";
-const cards=[...root.querySelectorAll("[data-g9-ticker]")].map(node=>({node,t:node.dataset.g9Ticker,input:node.querySelector("[data-g9-input]"),slider:node.querySelector("[data-g9-slider]"),manual:false,quote:fundamentals[node.dataset.g9Ticker].price,date:"2026-11-27"}));
-const status=root.querySelector("#g9-price-status");
-const getPrice=c=>{const n=c.input.valueAsNumber;return valid(n)?n:null;};
-const getPE=c=>{const p=getPrice(c);return valid(p)?p/fundamentals[c.t].eps:null;};
-const update=()=>{
-const nv=cards.find(c=>c.t==="NVDA"),qc=cards.find(c=>c.t==="QCOM");
-const nvPE=getPE(nv),qcPE=getPE(qc);
-const chart=root.querySelector("#g9-pe-chart");
-const max=Math.max(1,...cards.map(c=>getPE(c)||0));
-chart.replaceChildren();
-for(const c of cards){
-const p=getPrice(c),eps=fundamentals[c.t].eps,pe=getPE(c),base=c.t==="NVDA"?qcPE:nvPE;
-c.node.querySelector("[data-g9-pe]").textContent=format(pe,"×");
-c.node.querySelector("[data-g9-ey]").textContent=valid(p)?format(eps/p*100,"%"):"N/M";
-c.node.querySelector("[data-g9-parity]").textContent=valid(base)?"$"+format(eps*base):"N/M";
-const adjusted=c.node.querySelector("[data-g9-adjusted]");if(adjusted)adjusted.textContent=valid(p)?format(p/(7928/1073),"×"):"N/M";
-c.node.querySelector("[data-g9-mode]").textContent=!valid(p)?"Enter a positive price":c.manual?"Hypothetical scenario":"Reference close";
-if(valid(p)&&valid(c.quote))c.slider.value=String(Math.max(25,Math.min(300,Math.round(p/c.quote*100))));
-const row=document.createElement("div");row.className="g9-barrow";
-const name=document.createElement("span");name.textContent=c.t;
-const track=document.createElement("div");track.className="g9-track";
-const fill=document.createElement("span");fill.style.width=(valid(pe)?pe/max*100:0)+"%";fill.style.background=palette[c.t];track.append(fill);
-const value=document.createElement("b");value.textContent=format(pe,"×");row.append(name,track,value);chart.append(row);
-}
-};
-const displayQuote=(c,forceReset=false)=>{
-let quote=window.MarketPrices?.rawQuote(c.t);const resolved=window.MarketPrices?.resolve(c.t);
-let fresh=valid(quote?.close)&&/^\d{4}-\d{2}-\d{2}$/.test(quote?.date||"")&&resolved?.currency==="USD"&&quote.date>="2026-11-27";
-if(fresh){c.quote=quote.close;c.date=quote.date;}else{c.quote=fundamentals[c.t].price;c.date="2026-11-27";}
-let age=(Date.now()-Date.parse(c.date+"T23:59:59Z"))/864e5;
-c.node.querySelector("[data-g9-quote]").textContent=(fresh?"Daily close":"Archived report close")+" · $"+format(c.quote)+" · "+c.date+(age>4?" · stale":"");
-const a=c.node.querySelector("[data-g9-source]");if(fresh&&quote.sourceUrl&&/^https:\/\//.test(quote.sourceUrl))a.href=quote.sourceUrl;
-if(forceReset||!c.manual){c.input.value=c.quote.toFixed(2);c.manual=false;}
-return fresh;
-};
-const load=async(force=false)=>{
-status.textContent="Checking the validated daily-close feed…";
-try{await window.MarketPrices?.refresh(force);}catch{}
-const count=cards.map(c=>displayQuote(c)).filter(Boolean).length;
-status.textContent=count===cards.length?"Four validated daily closing prices loaded.":"Latest validated closes available for "+count+" of 4 issuers. The others use the archived 27 November close.";
-update();
-};
-for(const c of cards){
-c.input.addEventListener("input",()=>{c.manual=true;update();});
-c.slider.addEventListener("input",()=>{c.manual=true;c.input.value=(c.quote*Number(c.slider.value)/100).toFixed(2);update();});
-}
-root.querySelector("#g9-refresh").addEventListener("click",()=>load(true));
-root.querySelector("#g9-reset").addEventListener("click",()=>{cards.forEach(c=>displayQuote(c,true));update();});
-document.addEventListener("market-prices-updated",()=>{cards.forEach(c=>displayQuote(c));update();});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)load();});
-window.setInterval(()=>{if(!document.hidden)load();},300000);
-update();load(true);
+(() => {
+  "use strict";
+  const root = document.getElementById("g9-valuation");
+  if (!root || !window.NvidiaPriceScenarios) return;
+  // Dated Group 09 brief. Market values and prices are paired at 25 Nov.
+  // Trailing USD Bil from financials.json (2026-11-27-r2), as cited in the brief.
+  const snapshot = [
+    ["NVDA", "NVIDIA",   9.31, 150.49, 149.30, 3598.13007, 361.807, 226.256, "2026-10-25"],
+    ["ARM",  "Arm",      0.88, 171.55, 161.50999, 172.81569, 5.464, 0.936, "2026-09-30"],
+    ["QCOM", "Qualcomm", 12.7, 179.27, 168.66, 180.4662, 43.120, 13.628, "2026-09-27"],
+    ["AAPL", "Apple",    8.98, 358.54, 355.57999, 5167.35308, 478.834, 132.175, "2026-09-26"],
+  ];
+  const status = root.querySelector("#g9-price-status");
+  const view = window.NvidiaPriceScenarios.mount(root, company => {
+    const img = new Image(24, 24);
+    img.alt = "";
+    img.src = "assets/company-logos/" + company.ticker + ".webp";
+    img.onerror = () => img.remove();
+    return img;
+  });
+  function display() {
+    let count = 0;
+    const rows = snapshot.map(([ticker, name, eps, fallback, basis, cap, revenue, income, end]) => {
+      const quote = window.MarketPrices?.rawQuote(ticker);
+      const fresh = Number.isFinite(quote?.close) && quote.close > 0 && /^\d{4}-\d{2}-\d{2}$/.test(quote.date)
+        && window.MarketPrices.resolve(ticker)?.currency === "USD" && quote.date >= "2026-11-27";
+      if (fresh) count++;
+      const price = fresh ? quote.close : fallback;
+      const date = fresh ? quote.date : "2026-11-27";
+      const stale = Date.now() - Date.parse(date + "T23:59:59Z") > 4 * 864e5;
+      return { company: { ticker, name, quoteCurrency: "USD" }, price, date, stale, archived: !fresh,
+        eps, cap: cap * price / basis, revenue, income, end };
+    });
+    view.setRows(rows);
+    status.textContent = count === 4 ? "Four validated daily closes loaded."
+      : count + " of 4 daily closes available. Other prices use the archived 27 Nov 2026 close.";
+  }
+  async function load(force = false) {
+    status.textContent = "Checking daily closes…";
+    try { await window.MarketPrices?.refresh(force); } catch { /* Keep the dated fallback. */ }
+    display();
+  }
+  root.querySelector("#g9-refresh").onclick = () => load(true);
+  document.addEventListener("market-prices-updated", display);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  window.setInterval(() => { if (!document.hidden) load(); }, 300000);
+  display();
+  load(true);
 })();

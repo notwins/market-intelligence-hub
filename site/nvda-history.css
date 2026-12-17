@@ -77,8 +77,40 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-jump { position: sticky; top: var(--hub-primary-height, 0px); z-index: 20; background: #fafbf5f5; border-bottom: 1px solid var(--nv-line); backdrop-filter: blur(12px); }
 .nv-jump .nv-shell { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: thin; }
 .nv-jump a { color: #4d5b50; white-space: nowrap; text-decoration: none; font-size: .84rem; padding: 14px 1px 11px; border-bottom: 3px solid transparent; }
+.nv-jump:has(.nv-location) a { padding-block: 9px 7px; }
 .nv-jump a:hover { color: #18291e; background: #edf3e6; }
 .nv-jump a[aria-current] { color: #18291e; border-color: #648d4b; font-weight: 700; }
+.nv-jump .nv-shell.nv-location {
+  align-items: center;
+  gap: .65rem;
+  border-top: 1px solid var(--nv-line);
+  padding: .32rem 0 .46rem;
+  font-size: .83rem;
+  line-height: 1.3;
+  color: var(--nv-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.nv-location strong { color: var(--nv-green); }
+.nv-location strong::after {
+  content: "";
+  display: inline-block;
+  width: .36em;
+  height: .36em;
+  margin: 0 .16em .08em .65rem;
+  border: solid #77937c;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.nv-location span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 550px) {
+  .nv-jump .nv-shell.nv-location { font-size: .76rem; gap: .4rem; }
+  .nv-location strong::after { margin-left: .4rem; }
+}
+body.nvda-history-page .nv-main :is(#nv-peer-sources, #nv-peer-sources details, #nv-peer-price-scenarios,
+  #g9-visual-overview, #g9-visual-overview section[id], #g9-full-reports) {
+  scroll-margin-top: calc(var(--nv-jump-height, 76px) + var(--nv-jump-clearance, 0px) + 12px);
+}
 .nv-main { --nv-section-padding: clamp(50px, 7vw, 92px); }
 @media (min-width: 761px) {
   .nv-main { --nv-jump-clearance: max(0px, calc(var(--hub-primary-size, 0px) - var(--hub-primary-height, 0px))); }
@@ -132,6 +164,7 @@ body.nvda-history-page .nv-main > section[id] {
 .nv-note { color: var(--nv-muted); font-size: .825rem; line-height: 1.5; margin: 12px 0 0; }
 .nv-grid-2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .nv-fin-pair { margin-block: 16px; }
+.nv-statement-peer-tools { grid-template-columns: minmax(0, 1fr); }
 .nv-peer-chart-box { margin-top: 16px; }
 .nv-controls { display: flex; flex-wrap: wrap; gap: 7px 11px; }
 .nv-controls label { display: grid; gap: 4px; color: var(--nv-muted); font-size: .75rem; font-weight: 700; min-width: 88px; }

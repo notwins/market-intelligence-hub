@@ -11,14 +11,14 @@
 .g9-intro>div{padding:16px;border-radius:13px;background:var(--g9-card);border:1px solid var(--g9-line)}
 .g9-intro .g9-callout{background:#e9f1eb}
 .g9-overline{font-size:.72rem!important;letter-spacing:.08em;font-weight:750;color:var(--g9-muted)}
-.g9-jumps,.g9-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.g9-jumps a,.g9-actions button{border:1px solid var(--g9-line);border-radius:8px;padding:7px 11px;background:var(--g9-card);font-size:.85rem;text-decoration:none;font-weight:650;cursor:pointer}
-.g9-model,.g9-pricegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
-.g9-role,.g9-pricecard{background:var(--g9-card);border:1px solid var(--g9-line);border-radius:12px;padding:12px;min-width:0}
+.g9-jumps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.g9-jumps a{border:1px solid var(--g9-line);border-radius:8px;padding:7px 11px;background:var(--g9-card);font-size:.85rem;text-decoration:none;font-weight:650;cursor:pointer}
+.g9-model{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.g9-role{background:var(--g9-card);border:1px solid var(--g9-line);border-radius:12px;padding:12px;min-width:0}
 .g9-role{border-top:4px solid var(--g9-company);display:flex;flex-direction:column;gap:7px}
 .g9-role>span{font-weight:750;font-size:.8rem;letter-spacing:.04em}
 .g9-role b{font-size:.9rem;line-height:1.35}
-.g9-role small,.g9-note,.g9-source,.g9-qdate{font-size:.78rem;color:var(--g9-muted)}
+.g9-role small,.g9-note,.g9-source{font-size:.78rem;color:var(--g9-muted)}
 .g9-chartgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
 .g9-figure{margin:0;min-width:0;border:1px solid var(--g9-line);background:var(--g9-card);border-radius:13px;padding:clamp(12px,1.6vw,18px);display:flex;flex-direction:column;gap:8px}
 .g9-figure figcaption p{font-size:.8rem;color:var(--g9-muted)}
@@ -44,18 +44,8 @@
 .g9-scroll td:first-child,.g9-scroll th:first-child{text-align:left}
 .g9-exact{font-size:.78rem}
 .g9-thesis{border-left:3px solid #a7bdb0;padding:4px 0 4px 10px;font-size:.84rem}
-.g9-pricecard label{display:block;margin:8px 0;font-size:.8rem;color:var(--g9-muted);font-weight:600}
-.g9-pricecard input{display:block;width:100%;max-width:100%;margin:5px 0;accent-color:#32724f;color:var(--g9-ink)}
-.g9-pricecard input[type=number]{font:inherit;font-size:1rem;padding:8px;border:1px solid var(--g9-line);border-radius:6px;background:var(--g9-bg)}
-.g9-pricecard small{color:var(--g9-muted);font-size:.75rem}
-.g9-pricecard dl{margin:9px 0;font-size:.8rem;display:grid;gap:3px}
-.g9-pricecard dt{color:var(--g9-muted);font-size:.72rem}
-.g9-pricecard dd{font-size:1.05rem;margin:0 0 5px;font-weight:750}
-.g9-pricecard a{font-size:.75rem}
-.g9-valfigure{margin-top:12px}
-#g9-price-status{font-size:.79rem;color:var(--g9-muted)}
 .g9-full-title{margin:16px 0 10px;scroll-margin-top:80px}
-@media(max-width:900px){.g9-pricegrid,.g9-model{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.g9-intro,.g9-chartgrid{grid-template-columns:minmax(0,1fr)}.g9-barrow{grid-template-columns:minmax(62px,82px) minmax(20px,1fr) auto;gap:6px}.g9-pricecard,.g9-role{padding:10px}.g9-jumps a{font-size:.76rem}}
-@media(max-width:350px){.g9-pricegrid,.g9-model{grid-template-columns:minmax(0,1fr)}}
-@media print{#g9-visual-overview{background:#fff;color:#111;--g9-ink:#111;--g9-card:#fff;--g9-muted:#444;--g9-line:#bbb;--g9-track:#ddd}.g9-figure,.g9-pricecard,.g9-role{break-inside:avoid}.g9-jumps,.g9-actions,.g9-pricecard input[type=range]{display:none}.g9-chartgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.g9-model{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.g9-intro,.g9-chartgrid{grid-template-columns:minmax(0,1fr)}.g9-barrow{grid-template-columns:minmax(62px,82px) minmax(20px,1fr) auto;gap:6px}.g9-role{padding:10px}.g9-jumps a{font-size:.76rem}}
+@media(max-width:350px){.g9-model{grid-template-columns:minmax(0,1fr)}}
+@media print{#g9-visual-overview{background:#fff;color:#111;--g9-ink:#111;--g9-card:#fff;--g9-muted:#444;--g9-line:#bbb;--g9-track:#ddd}.g9-figure,.g9-role{break-inside:avoid}.g9-jumps{display:none}.g9-chartgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}

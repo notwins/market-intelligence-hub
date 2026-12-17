@@ -385,6 +385,7 @@
     return result;
   }
 
+  let peerScenarios, scenarioMonth;
   function comparePeers() {
     const period = $("nv-peer-period").value;
     const month = $("nv-peer-month").value;
@@ -436,6 +437,17 @@
     $("nv-peer-rows").replaceChildren(result);
     $("nv-peer-detail").textContent = $("nv-peer-period").selectedOptions[0].text
       + " · " + charts.date(month) + " market observations · " + ranked.length + " peers";
+
+    if (window.NvidiaPriceScenarios) {
+      peerScenarios ??= window.NvidiaPriceScenarios.mount($("nv-peer-price-scenarios"), companyMark);
+      const monthLabel = new Date(month + "-01T00:00Z").toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+      $("nv-scenario-period").textContent = $("nv-peer-period").selectedOptions[0].text + " · " + monthLabel
+        + " closes · Drag a slider or enter a price in the listing currency.";
+      peerScenarios.setRows([rows[0], ...ranked].map(row => ({
+        ...row, price: mkt(month, "Close As Traded", row.index), date: mkt(month, "Close Date", row.index),
+      })), month !== scenarioMonth);
+      scenarioMonth = month;
+    }
   }
 
   function peerPlot() {
@@ -620,29 +632,122 @@
     mountDesktopExpansion();
   }
 
+  function chapterTopics(section) {
+    // Follow the actual page order, including the visual brief nested in group 09.
+    const topics = [];
+    const mark = (target, label) => {
+      if (typeof target === "string") target = section.querySelector(target);
+      if (target) topics.push({ target, label });
+    };
+    switch (section.id) {
+      case "overview":
+        mark($("nv-quarter-summary"), "Latest quarterly results");
+        mark($("nv-quarter-summary").querySelector(".nv-insights"), "Financial highlights");
+        break;
+      case "customer-revenue":
+        mark("#nv-customer-details", "Customer concentration and export scenarios");
+        break;
+      case "financials":
+        mark(".nv-fin-history-toolbar", "Historical charts");
+        mark("#financial-peer-ranking", "Company ranking");
+        mark(".nv-fin-pair", "Balance sheet and margins");
+        mark(":scope > article", "Statement explorer");
+        break;
+      case "statement-comparisons":
+        mark("#nv-gpu-market-share", "GPU market share");
+        mark(".nv-statement-peer-tools", () =>
+          $("nv-statement-peer-tabs").querySelector('[aria-pressed="true"]')?.textContent.trim() || "Peer financial statements");
+        break;
+      case "market":
+        mark(".nv-section-head", "Price and valuation");
+        mark("#nv-market-events", "Market events");
+        mark("#nvda-event-returns", "Price moves after each event");
+        break;
+      case "peers":
+        mark("#nv-peer-price-scenarios", "Share price simulator");
+        mark(".nv-peer-chart-box", "Indexed price comparison");
+        break;
+      case "credit":
+        mark(".nv-insights", "Cash flow and credit risks");
+        break;
+      case "investment-alternatives":
+        mark(".nv-alt-risk", "Circular financing and credit support");
+        mark("#nv-alternative-companies", "Ten alternatives");
+        mark("#nv-peer-report-directory", "Peer research groups");
+        mark("#nv-peer-pair-comparison", "Compare companies");
+        for (const link of section.querySelectorAll(".nv-alt-index-card")) {
+          mark(link.hash, "Group " + link.querySelector(".nv-alt-index-number").textContent + " · " + link.querySelector("strong").textContent);
+        }
+        for (const link of section.querySelectorAll(".g9-jumps a")) mark(link.hash, "Group 09 · " + link.textContent);
+        break;
+      case "comparison-lab":
+        mark("article.lab-spaced", "Compare the trend");
+        mark("#nvda-sales-geography", "Revenue by geography");
+        mark(".lab-desks", "Company research and filings");
+        break;
+      case "price-simulator":
+        mark("#sim-ranking", "Peer valuation ranking");
+        break;
+      case "related-research":
+        mark("#nv-accumulator-research-title", "Accumulator knock-out");
+        mark(".nv-peer-thoughts", "NVIDIA peer comparisons");
+        break;
+      case "nv-peer-sources":
+      case "sources":
+        for (const item of section.querySelectorAll(".nv-methods > details > summary")) mark(item, item.textContent);
+        break;
+    }
+    return topics.sort((a, b) => a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  }
+
   function trackChapter() {
     const nav = document.querySelector(".nv-jump");
     const track = nav.firstElementChild;
+    const trail = element("div", "", "nv-shell nv-location");
+    const chapterName = element("strong");
+    const topicName = element("span");
+    trail.append(chapterName, topicName);
+    nav.append(trail);
     const desktop = matchMedia("(min-width: 761px)");
+    const introductions = {
+      overview: "NVIDIA", "customer-revenue": "Sales and valuation", financials: "Filed statements",
+      market: "Price and volatility", peers: "Actuals and valuation", "investment-alternatives": "Investment case",
+      "comparison-lab": "Financials and market data", "price-simulator": "NVIDIA at your price",
+      "related-research": "The risk beneath the low P/E", "nv-peer-sources": "References and definitions",
+      sources: "Data sources",
+    };
     const chapters = [...track.querySelectorAll("a")].map(link => {
       const section = $(link.hash.slice(1));
-      return { link, heading: section.querySelector(".nv-section-head") || section };
+      return {
+        link, heading: section.querySelector("#nvda-volatility-chart, .nv-section-head") || section,
+        title: section.id === "peers" ? "Peer comparisons" : link.textContent.trim(),
+        introduction: introductions[section.id] || section.querySelector("h2").textContent.trim(),
+        topics: chapterTopics(section),
+      };
     });
     let pending = false, selected;
     const activeChapter = () => {
       pending = false;
       const style = getComputedStyle(nav);
       const stickyBottom = nav.offsetHeight + (parseFloat(style.top) || 0);
-      const offset = Math.max(nav.getBoundingClientRect().bottom, stickyBottom) + 25;
+      const offset = Math.max(nav.getBoundingClientRect().bottom, stickyBottom) + 42;
       const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
       const barHeight = desktop.matches ? parseFloat(style.getPropertyValue("--hub-primary-size")) || 0 : 0;
-      const landing = Math.max(offset, nav.offsetHeight + barHeight + 25);
+      const landing = Math.max(offset, nav.offsetHeight + barHeight + 42);
       const anchored = chapters.find(({ link, heading }) =>
         link.hash === location.hash && heading.getBoundingClientRect().top <= landing
         && heading.getBoundingClientRect().top > offset);
       const visible = chapters.findLast(({ heading }) => heading.getBoundingClientRect().top <= offset);
-      const active = (bottom ? chapters.at(-1) : anchored || visible || chapters[0]).link;
+      const chapter = bottom ? chapters.at(-1) : anchored || visible || chapters[0];
+      const topic = chapter.topics.findLast(({ target }) => {
+        const rect = target.getBoundingClientRect();
+        return rect.width > 0 && rect.top <= landing;
+      });
+      const label = typeof topic?.label === "function" ? topic.label() : topic?.label || chapter.introduction;
+      if (topicName.textContent !== label) topicName.textContent = label;
+      const active = chapter.link;
       if (active === selected) return;
+      chapterName.textContent = chapter.title;
       selected = active;
       for (const { link } of chapters) {
         if (link === active) link.setAttribute("aria-current", "location");
@@ -654,17 +759,39 @@
         track.scrollBy({ left: (item.left + item.right - rail.left - rail.right) / 2, behavior: "instant" });
       }
     };
-    new ResizeObserver(() => {
-      document.body.style.setProperty("--nv-jump-height", nav.offsetHeight + "px");
-      activeChapter();
-    }).observe(nav);
     const scheduleChapter = () => {
       if (!pending) {
         pending = true;
         requestAnimationFrame(activeChapter);
       }
     };
-    new MutationObserver(scheduleChapter).observe(document.documentElement, { attributeFilter: ["class", "style"] });
+    // The large filing tables above both simulators arrive after the initial
+    // fragment jump. Keep the linked card in place until the reader takes over.
+    const fragment = $(location.hash.slice(1));
+    let initialCard = fragment?.matches(".nv-scenarios") ? fragment : null;
+    if (initialCard) {
+      const stop = () => { initialCard = null; };
+      for (const event of ["pointerdown", "keydown", "wheel", "touchstart", "hashchange"]) {
+        addEventListener(event, stop, { passive: true, once: true });
+      }
+    }
+    const updateLayout = () => {
+      const height = nav.offsetHeight + "px";
+      if (document.body.style.getPropertyValue("--nv-jump-height") !== height) {
+        document.body.style.setProperty("--nv-jump-height", height);
+      }
+      if (initialCard && location.hash === "#" + initialCard.id) {
+        const inset = nav.offsetHeight + (parseFloat(getComputedStyle(nav).top) || 0) + 12;
+        const shift = initialCard.getBoundingClientRect().top - inset;
+        if (Math.abs(shift) > 1) scrollBy({ top: shift, behavior: "instant" });
+      }
+      scheduleChapter();
+    };
+    const sizing = new ResizeObserver(updateLayout);
+    sizing.observe(nav);
+    sizing.observe($("main"));
+    new MutationObserver(updateLayout).observe(document.documentElement, { attributeFilter: ["class", "style"] });
+    $("nv-statement-peer-tabs").addEventListener("click", scheduleChapter);
     nav.addEventListener("transitionend", scheduleChapter);
     addEventListener("hashchange", scheduleChapter);
     addEventListener("scroll", scheduleChapter, { passive: true });
