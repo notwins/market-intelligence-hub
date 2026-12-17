@@ -158,6 +158,7 @@
     ['USD bonds', 'quick-access.html#usd']
   ];
   const quickAccessLinks = [
+    ['My Calls', 'my-calls.html'],
     ['Credit & Yields', 'credit-yields.html'],
     ['NVDA Historical', nvidiaHistory[1]],
     ['NVDA Option', nvdaOptions[1]],
@@ -352,6 +353,7 @@
 
   const destinationArt = {
     "credit-yields.html": "matrix",
+    "my-calls.html": "calls",
     "quick-access.html": "quick-access",
     "quick-access.html#holdings": "lock",
     "quick-access.html#watchlist": "watch",
@@ -1167,7 +1169,7 @@
     const nvidiaGold = nvidiaGoldLinks.some(([, href]) => href === relative) || relative + route === nvidiaGoldRoute;
     const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
-      : relative === 'quick-access.html' ? 'Quick Access'
+      : ['quick-access.html', 'my-calls.html'].includes(relative) ? 'Quick Access'
       : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
       : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'

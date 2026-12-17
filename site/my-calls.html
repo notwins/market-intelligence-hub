@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>My Calls · Market Intel</title>
+  <meta name="description" content="Upload timeline for options reviews, share research and written explanations of the portfolio view.">
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261216.quick3">
+  <link rel="stylesheet" href="my-calls.css?v=1">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261217.calls"></script>
+  <script defer src="my-calls-data.js?v=1"></script>
+  <script defer src="my-calls.js?v=1"></script>
+</head>
+<body>
+<main class="mc" id="main">
+  <header>
+    <div class="crumb"><a href="quick-access.html">Quick Access</a> / Research archive</div>
+    <h1>My Calls</h1>
+    <p>Historical options reviews, share research and the reasoning behind the portfolio.</p>
+    <nav aria-label="My Calls sections">
+      <a href="#timeline">Upload timeline</a>
+      <a href="#clients">Client explanations</a>
+      <a href="v4.html#calls">Original Calls workspace →</a>
+    </nav>
+  </header>
+  <section id="timeline" aria-labelledby="timeline-title">
+    <div class="heading"><h2 id="timeline-title">Upload timeline</h2><button id="print">Print selection</button></div>
+    <p class="muted">First public upload in Singapore time · 2026. Review dates are shown separately. Company research carries no implied buy or sell instruction.</p>
+    <div class="controls">
+      <div role="group" aria-label="Show uploads" id="filters"></div>
+      <div class="tools">
+        <input type="search" aria-label="Search within selection" id="query" placeholder="Search ticker or topic">
+        <select aria-label="Upload order" id="order"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select>
+      </div>
+    </div>
+    <p class="muted" id="count" role="status"></p>
+    <div id="entries"><p>Open the <a href="v4.html#calls">original reviews</a> or read the <a href="#clients">client explanations</a> below.</p></div>
+    <button id="reset" hidden>Show all uploads</button>
+  </section>
+  <section id="clients" aria-labelledby="client-title">
+    <div class="heading"><h2 id="client-title">Client explanations</h2><button id="print-client">Print client notes</button></div>
+    <div class="thesis">
+      <h3>Why consider longer bonds when credit weakens?</h3>
+      <p>When borrowers struggle to refinance, they may cut spending. Slower growth can bring Treasury yields down and lift the price of longer bonds. If inflation stays high, yields can rise instead. A wider credit spread can also offset the benefit for a corporate bond.</p>
+      <a href="https://notwins.github.io/market-intelligence-content/research/standalone-credit-stress-my-calls-2026-11-30/index.html#bonds">Read the 30 November portfolio view →</a>
+    </div>
+    <div class="topics">
+      <article id="fx"><span>01 · FX</span><h3>What do I get back in SGD?</h3>
+        <p>Start with the currency of the expense. A 5% USD return with a 6% fall in USD/SGD leaves 1.05 × 0.94 − 1 = −1.3% in SGD before costs. Convert each coupon at the rate actually received.</p>
+        <a href="usd-sgd-history.html">USD/SGD history</a><a href="research/cpf-oa-temasek-2070-2026-11-04/index.html#fx-heatmap">FX scenarios</a>
+      </article>
+      <article id="strips"><span>02 · Treasury STRIPS</span><h3>One future payment or regular income?</h3>
+        <p>A principal STRIP pays once at maturity. It can match a future USD expense but pays no interim coupons. At the same maturity and yield, its price usually moves more than a coupon bond’s when rates change.</p>
+        <a href="market-understanding/bond-research-review-2026-11-06/index.html#treasuries">Compare cash flows</a>
+      </article>
+      <article id="temasek"><span>03 · Temasek bonds</span><h3>Can I hold through a price fall?</h3>
+        <p>Compare 2041 and 2070 against the date you need the money. Selling early exposes you to rates and issuer credit spreads. Even if every USD coupon arrives, its SGD value can change.</p>
+        <a href="market-understanding/bond-comparison-2026-11-07/index.html">2041 comparison</a><a href="research/cpf-temasek-two-page-2026-11-14/index.html">2070 brief</a>
+      </article>
+      <article id="usd"><span>04 · USD</span><h3>When can holding dollars reduce risk?</h3>
+        <p>USD cash can cover a future USD bill without a last-minute currency conversion. Treasuries can provide liquidity in a sell-off. Neither protects the SGD value of the investment, and long Treasuries can lose value when rates rise.</p>
+        <a href="https://notwins.github.io/market-intelligence-content/research/standalone-why-hold-usd-2026-12-03-r2/index.html#usd-bond">Illustrated USD bond example</a>
+      </article>
+      <article id="nirc"><span>05 · Singapore revenue &amp; NIRC</span><h3>Does the Budget put a floor under USD?</h3>
+        <p>No. Singapore separates operating revenue from the Net Investment Returns Contribution. The Government can spend up to half of expected long-term real returns on the relevant net assets managed by GIC, MAS and Temasek. A one-year currency loss need not flow straight into the Budget. MAS manages SGD against a basket, so USD can still fall against SGD.</p>
+        <a href="market-understanding/index.html#mu-public-finances">Revenue table</a><a href="https://notwins.github.io/market-intelligence-content/research/standalone-why-hold-usd-2026-12-03-r2/index.html#budget-voice-note">NIRC example</a>
+      </article>
+      <article id="carry"><span>06 · Carry</span><h3>How much FX movement wipes out the income?</h3>
+        <p>Suppose an asset earns 5% in USD and the CHF loan costs 2%. On equal starting amounts, a fall of about 2.86% in USD against CHF consumes the spread before fees. A rate reset, a margin call or a bond price loss can make the result worse.</p>
+        <a href="research/mas-snb-one-page-2026-11-14/index.html">CHF funding risk</a><a href="market-understanding/treasuries-chf-gold-2026-11-06/index.html#how-much-duration-should-the-view-carry">Carry and duration</a>
+      </article>
+      <article id="cre"><span>07 · CRE loan delinquency</span><h3>How far has property stress spread?</h3>
+        <p>For office loans in commercial mortgage-backed securities (CMBS), delinquency fell from 12.33% in October 2026 to 11.87% in November. The November figure across property types was 7.73%. Bank loans cover a different pool. Check them separately before drawing conclusions about wider credit stress.</p>
+        <a href="https://notwins.github.io/market-intelligence-content/research/standalone-bonds-credit-30-day-2026-12-15/index.html#p10">November CMBS data</a><a href="fred/data.html#DRCRELEXFACBS">Bank CRE series · FRED →</a>
+      </article>
+    </div>
+    <p class="muted">Historical research and worked examples for discussion. Check current prices, funding terms and suitability before acting.</p>
+  </section>
+  <footer><a href="#main">Back to top ↑</a><a href="quick-access.html">Quick Access</a></footer>
+</main>
+</body>
+</html>

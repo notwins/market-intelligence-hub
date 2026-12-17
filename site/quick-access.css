@@ -17,7 +17,7 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 .qa-header,.qa .section-head,.qa .list-controls,.qa .page-bar,.qa .private-controls,.qa .fx-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .qa .brand { color:var(--quiet); font-size:12px; text-decoration:none; font-weight:750; letter-spacing:.15em; text-transform:uppercase; }
 .qa .shortcuts,.qa .views { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:15px 0 27px; }
-.qa .shortcuts { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.qa .shortcuts { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .qa .shortcuts a { position:relative; display:flex; gap:13px; padding:17px 27px 17px 16px; align-items:center; font-size:17px; line-height:1.25; font-weight:700; color:var(--ink); background:#fff; text-decoration:none; border:1px solid var(--rule); border-radius:10px; box-shadow:0 2px 3px #16354305; }
 .qa .shortcuts a::after { content:"↗"; position:absolute; top:11px; right:13px; font-size:17px; color:#53717e; }
 .qa .shortcuts a:hover { border-color:#4e8f8c; box-shadow:0 3px 12px #123b4910; }
@@ -86,7 +86,7 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 }
 @media(max-width:1020px) {
   .qa .shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .qa .shortcuts a:last-child { grid-column:1 / -1; flex-direction:row; align-items:center; }
+
   .qa .private-controls { align-items:start; flex-direction:column; }
   .qa .views a { font-size:14px; }
 }
