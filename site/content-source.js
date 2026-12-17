@@ -27,13 +27,24 @@ function hourly(baseline,remote,previous){
  if(remote.last_complete_cutoff!==complete)throw Error('False complete cutoff');
  return remote;
 }
+// Search receives one schema-1 catalogue for all content. Check the two
+// original archive formats by type and exact path before merging any rows.
+function archiveDestination(entry){
+ if(typeof entry.href!=='string'||!entry.href.startsWith(CONTENT))return false;
+ const path=entry.href.slice(CONTENT.length);
+ if(entry.kind==='Original research edition'){
+  return /^original-reports\/original-us-earnings-(daily|weekly|compilation)-\d{4}-\d{2}-\d{2}(?:-r(?:[2-9]|[1-9]\d+))?\/index\.html$/.test(path);
+ }
+ return entry.kind==='Earnings quality article'&&/^top30-earnings-quality\/articles\/\d{4}-\d{2}-\d{2}_\d{4}\.html$/.test(path);
+}
 function search(local,remote){
  if(!remote||remote.schema_version!==1||!Array.isArray(remote.entries)||remote.entries.length>50000)throw Error('Invalid content catalogue');
  const key=e=>[e.kind,e.title,new URL(e.href,HUB).href,String(e.date).slice(0,10)].join('|'),known=new Set(local.map(key)),rows=[...local];
  for(const e of remote.entries){
-  if(!e||!['Research edition','Hourly story','Reuters Read-Up'].includes(e.kind)||typeof e.title!=='string'||typeof e.text!=='string'||!Array.isArray(e.tags)||!e.tags.every(x=>typeof x==='string')||typeof e.href!=='string')throw Error('Invalid content search entry');
+  const archive=e&&archiveDestination(e);
+  if(!e||(!archive&&!['Research edition','Hourly story','Reuters Read-Up'].includes(e.kind))||typeof e.title!=='string'||typeof e.text!=='string'||!Array.isArray(e.tags)||!e.tags.every(x=>typeof x==='string')||typeof e.href!=='string')throw Error('Invalid content search entry');
   const u=new URL(e.href);
-  if(!((u.href.startsWith(CONTENT+'research/')&&/^https:\/\/notwins\.github\.io\/market-intelligence-content\/research\/[a-z0-9-]+\/index\.html$/.test(u.href))||(e.kind==='Reuters Read-Up'&&/^https:\/\/notwins\.github\.io\/market-intelligence-content\/read-ups\/read-up-[a-f0-9]{24}\/r[1-9][0-9]*\.html$/.test(u.href))||u.href===HUB+'v4.html#hourly'))throw Error('Unexpected content destination');
+  if(!(archive||(u.href.startsWith(CONTENT+'research/')&&/^https:\/\/notwins\.github\.io\/market-intelligence-content\/research\/[a-z0-9-]+\/index\.html$/.test(u.href))||(e.kind==='Reuters Read-Up'&&/^https:\/\/notwins\.github\.io\/market-intelligence-content\/read-ups\/read-up-[a-f0-9]{24}\/r[1-9][0-9]*\.html$/.test(u.href))||u.href===HUB+'v4.html#hourly'))throw Error('Unexpected content destination');
   if(e.location?.href!==e.href)throw Error('Search destination mismatch');
   if(!known.has(key(e))){rows.push(e);known.add(key(e));}
  }

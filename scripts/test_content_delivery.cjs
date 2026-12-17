@@ -15,6 +15,18 @@ context.window.HubFullReportEditions.setRegistry(D.registry({entries:[]},combine
 assert.equal(context.window.HubFullReportEditions.select('credit')[0].full_edition.document,D.CONTENT+remote.records[0].full_report_url);
 const row={id:'content-new',kind:'Research edition',title:'New full research',text:'complete research',href:D.CONTENT+remote.records[0].full_report_url,date:'2026-11-14',tags:['Bonds']};row.location={href:row.href};
 assert.equal(D.mergeSearch([],{schema_version:1,entries:[row]}).length,1);assert.throws(()=>D.mergeSearch([],{schema_version:1,entries:[{...row,href:'https://evil.invalid/'}]}));
+const archiveRow=(kind,href)=>({...row,kind,href,location:{href}});
+const original=archiveRow('Original research edition',D.CONTENT+'original-reports/original-us-earnings-daily-2026-12-10/index.html');
+const quality=archiveRow('Earnings quality article',D.CONTENT+'top30-earnings-quality/articles/2026-12-10_0647.html');
+const mixed=entries=>D.mergeSearch([],{schema_version:1,entries:[row,...entries]});
+assert.deepEqual(mixed([original,quality]),[row,original,quality]);
+for(const item of [original,quality]){
+ for(const href of [item.href+'?redirect=1',item.href.replace(D.CONTENT,'https://example.invalid/'),item.href.replace('2026-12-10','other'),row.href]){
+  assert.throws(()=>mixed([archiveRow(item.kind,href)]));
+ }
+ assert.throws(()=>mixed([{...item,location:row.location}]));
+}
+assert.throws(()=>mixed([archiveRow(original.kind,quality.href)]));
 const edition={id:'one',stories:[],limitations:['Source unavailable'],coverage:'unavailable',cutoff:'2026-11-14T08:00:00+08:00',window_start:'2026-11-14T04:00:00+08:00',report_at:'2026-11-14T08:01:00+08:00'};
 const news={schema_version:1,editions:[edition],last_complete_cutoff:null};
 assert.deepEqual(D.mergeHourly(news,news),news);assert.throws(()=>D.mergeHourly(news,{...news,editions:[{...edition,coverage:'complete'}]}));
