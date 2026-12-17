@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "4b47f4e6b58cdda7a901aa2a48ad2c1275e86e19",
-  "built_at": "2026-12-16T11:31:23.232117+00:00",
+  "source_commit": "24a1cdae050ed2ec03ec702ac5e50bfbf92be7d8",
+  "built_at": "2026-12-17T00:00:46.054131+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -8646,15 +8646,14 @@
         }
       ],
       "news_ids": [
-        "c2c6b65a4ef8238ec19e",
+        "0b81a623f916b9bd49d7",
         "b379da165af4d379b634",
         "226d7417990a6ebcc9de",
         "a17dfa3f176f5ab4d556",
+        "c2c6b65a4ef8238ec19e",
         "eef12fdcac647a74172b",
         "d6e9725a01cc99fffe77",
-        "84417fe1d38c65b32c84",
-        "03d7fe72b9d97d17ee1e",
-        "4e02dee926d7658d07eb"
+        "84417fe1d38c65b32c84"
       ],
       "research_href": "search.html?q=NVDA"
     },
@@ -30926,7 +30925,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-16T03:13:01+08:00",
+      "last_attempt": "2026-12-16T19:34:33+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31063,7 +31062,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-16T03:13:01+08:00",
+      "last_attempt": "2026-12-16T19:34:33+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31200,7 +31199,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-16T03:13:01+08:00",
+      "last_attempt": "2026-12-16T19:34:33+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31337,7 +31336,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-16T03:13:01+08:00",
+      "last_attempt": "2026-12-16T19:34:33+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31788,24 +31787,24 @@
   ],
   "news": [
     {
-      "id": "b6cb31a2715b8dfb9e13",
-      "title": "Tesla wins key EU nod for assisted driving tech, a boost in EV battle",
-      "href": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNNnpVa3NRMGN3OUJpOHpVZGZIWDFSWTc2RXlDLUJ5Njl0emMyTnNQUlJSSWpsT3VxNjdDemw1MWZYNldCRWxMZXRCeUp1eEpiQnRyUzZkcjREcnlZQ1dNOVZQb0owNmEyQV9EWDhQbmZNM09KQ2U1NnhBeEVvazh1dGZFSWMwNi0zcHFFQ3lYVDNvaTRJcEtYZHNtcGV3Ym9pQVU5MHRWZ1dUWWVn?oc=5",
-      "published_at": "2026-12-15T16:45:01+00:00",
+      "id": "0b81a623f916b9bd49d7",
+      "title": "Nvidia provided Oracle's $15.7 billion equipment financing, Semafor reports",
+      "href": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQNGlRcDc1aXNlVk93SVdWeGFJZkxpSmg1ZXBOYzgtN0VUTlZ1cEpmcTB0OUZvSXBpcGVXWkxiV1lVcGhMMWh1NEFyaXVyS2pac2JYZ3ZpVkprMHFHeW04dTI2TGY4TC1vOTFUZXpvWTk1YTRRM1cwX1pkTVpfclM5QlE3OW85a2UzTlhKdGs5TTFzOFlDMUMxc1NUQkk0RDhBQjhfVm1Va2YwbG1EWDdseVV4Y3hUZktfTmdlR3RIWmJNZ2Zib0g5Q2kyR0Y?oc=5",
+      "published_at": "2026-12-15T22:05:49+00:00",
       "tickers": [
-        "TSLA"
+        "NVDA"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "c2c6b65a4ef8238ec19e",
-      "title": "EXCLUSIVE: Nvidia halts China shipments of several AI chips that meet US export rules, sources say",
-      "href": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNNmRoMWVWS1JkVGpidHRvV2FVclBnbktER1FTdUJkMXZGNlI0bDdFWExqRkZoSmUxR3RkNEJwaTEzUkNKenZzbEk4eTA1LTNFbUZSYTlLcHZkS2ZoLWhDbG1WSzE2QnVEeXNTb1ltXzdhOEZxRUNJRENkMTZnbGJiZ01icjZlR0dDdmhXeTgwRDUzWmwxc1I0ZjJsTmtZMVhHTm1WWDEzUkRSaTUwcThrME5aSEh1MVFfQlhwVTF0dmNPb3lr?oc=5",
-      "published_at": "2026-12-15T13:57:29+00:00",
+      "id": "b6cb31a2715b8dfb9e13",
+      "title": "Tesla wins key EU nod for assisted driving tech, a boost in EV battle",
+      "href": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNNnpVa3NRMGN3OUJpOHpVZGZIWDFSWTc2RXlDLUJ5Njl0emMyTnNQUlJSSWpsT3VxNjdDemw1MWZYNldCRWxMZXRCeUp1eEpiQnRyUzZkcjREcnlZQ1dNOVZQb0owNmEyQV9EWDhQbmZNM09KQ2U1NnhBeEVvazh1dGZFSWMwNi0zcHFFQ3lYVDNvaTRJcEtYZHNtcGV3Ym9pQVU5MHRWZ1dUWWVn?oc=5",
+      "published_at": "2026-12-15T16:45:01+00:00",
       "tickers": [
-        "NVDA"
+        "TSLA"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
@@ -31861,6 +31860,18 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
+      "id": "c2c6b65a4ef8238ec19e",
+      "title": "EXCLUSIVE: Nvidia halts China shipments of several AI chips that meet US export rules, sources say",
+      "href": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNNmRoMWVWS1JkVGpidHRvV2FVclBnbktER1FTdUJkMXZGNlI0bDdFWExqRkZoSmUxR3RkNEJwaTEzUkNKenZzbEk4eTA1LTNFbUZSYTlLcHZkS2ZoLWhDbG1WSzE2QnVEeXNTb1ltXzdhOEZxRUNJRENkMTZnbGJiZ01icjZlR0dDdmhXeTgwRDUzWmwxc1I0ZjJsTmtZMVhHTm1WWDEzUkRSaTUwcThrME5aSEh1MVFfQlhwVTF0dmNPb3lr?oc=5",
+      "published_at": "2026-12-15T05:09:00+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
       "id": "eef12fdcac647a74172b",
       "title": "Explainer: Five questions US lawmakers are likely to ask Lutnick involving Nvidia",
       "href": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOQnZXM0JBVlBydkhZMW1wdk9TZENXMER1TmdsYl80eWtsaUt5a2E0VDF2VWhvOXo5am43eWN0ZkN2NmdDSkFWS280cVR2X251UGVOeHBCa28tTkVHN1lEbmhibXFRTWxvUWt4dDRycWxRSW02Q2N1MjdJYkltMEVreEN1ajVKb0p0TlNqYjU4dFZ6VVB6cjFPcVRYcHdMbm8?oc=5",
@@ -31907,33 +31918,9 @@
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "03d7fe72b9d97d17ee1e",
-      "title": "Omantel-led consortium to build $1.5 billion AI data center designed for Nvidia chips",
-      "href": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNdEQ4djFZaG1wbTE1YkxFT0NiWVVnMVpaZ0YtOXp5UkozZXB2NkJCTXA5bjZ5b1BZbzhlSTFZZ2x6VVVYRE93X3Q1Wl9Sdl9DZ1FrZkFoQVYwN3JCb2NQTVZVMVR2UzlNajNUX3RWVzBBa2ltQzFiOEtXU1lOSG5OZEhMc0Q0Sms1N0JWa0thMDE4V1hTNXpqVlBDYWxzRnE1NkVUT182alpmMUdjZXRkbHl4enh5R1BrWDdXWjJyQjh2bjJMRzlN?oc=5",
-      "published_at": "2026-12-14T06:47:39+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "4e02dee926d7658d07eb",
-      "title": "Morning Bid: Fistful of central banks shoot it out with Nvidia",
-      "href": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1WTERCZlVWSnFsMHlPVnYtaTVUZnhlaXd3TlFaaGtYcDR5Wmg1Y0lBRXZUSTJiLUVGYlUtQU9XOW1UalRYMDVHamRuSlpvdTNJYlllNVFpcW5tME1DY2dKam5PdF82VGdzanhBSDMwRmNJQ2M4aExRVTNpZHdrSVU?oc=5",
-      "published_at": "2026-12-14T05:43:24+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-16T03:13:01+08:00",
+  "news_generated_at": "2026-12-16T19:34:33+08:00",
   "news_status": "ok",
   "calls": [
     {
