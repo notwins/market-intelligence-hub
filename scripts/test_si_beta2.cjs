@@ -4,6 +4,9 @@ assert.deepEqual(C.validate(p),[]);assert.equal(C.finalKO(p),80);assert.equal(C.
 const l=C.levels(p,431.95);assert(Math.abs(l.strike-380.37517)<1e-9);assert.equal(C.levels(p,null).strike,null);assert(C.validate({...p,step:15}).length);assert(C.validate({...p,shares:[p.shares[0],p.shares[0]]}).length);assert(C.validate({...p,coupon:null}).length);assert(C.validate({...p,date:'2026-02-31'}).length);
 assert.equal(C.symbol('MSFT UQ'),'MSFT');assert.equal(C.symbol('939 HK'),'0939.HK');assert.equal(C.symbol('6146'),'6146');
 const original=JSON.parse(fs.readFileSync('site/data/si-pricing-reference.json','utf8')),before=JSON.stringify(original),imported=C.fromReference(original.rows[0]);assert.equal(imported.couponBasis,'unconfirmed');assert.equal(imported.tenorUnit,'months');assert.equal(imported.step,null);assert.equal(imported.date,'');assert.equal(imported.source.reference,'SI-001');assert.equal(JSON.stringify(original),before);
+require('../site/si-reference-table.js');
+const dateCell=globalThis.SIReferenceTable.cells({...original.rows[0],settlement_date:'2026-07-01'},null,'',C.displayDate);
+assert.match(dateCell,/data-tc-value="2026-07-01">01-Jul-26 <small>Settlement/);
 const si006=original.rows.find(row=>row.reference==='SI-006');
 const stepped=C.fromReference(si006,original.ko_step_down_pp[si006.reference]);
 assert.equal(stepped.step,2);assert.equal(C.finalKO(stepped),80);
@@ -161,6 +164,8 @@ const compactSvg=C.svg(compactPage,{TEST:sourced,TEST2:sourced,TEST3:sourced},1,
 assert.equal((compactSvg.match(/height="18" fill="#122b43" stroke="#122b43"/g)||[]).length,3);
 assert(!/Yahoo Finance|finance\.yahoo\.com|Observations · P\/E:/.test(compactSvg));
 assert.match(compactSvg,/BOS metrics · 20-Nov-26/);
+assert.match(compactSvg,/>105\.0 USD<\/text>/);
+assert.match(compactSvg,/>18-Nov-26<\/text>/);
 
 const marginPage={...p,shares:[{...p.shares[0],moaPct:0}]};
 const localMargin={TEST:{moaPct:37.125,moaSource:'Local snapshot'}};

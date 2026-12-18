@@ -99,7 +99,7 @@ async function run(){
  series:async()=>({item:datedItem,quote:{close:190,date:'2026-11-20'},base:{monthly,weekly:[]},daily:[]}),
  selectPoints:(base,daily,from,to)=>base.monthly.filter(p=>p[0]>=from&&p[0]<=to)});
  bosFirst.refresh.resolve();await flush();await flush();
- assert.match(bosFirst.get('preview').innerHTML,/>Historical close<\/text>[\s\S]*?>180 USD<\/text>/,'BOS supplies the selected current close, separately from Yahoo history');
+ assert.match(bosFirst.get('preview').innerHTML,/>Historical close<\/text>[\s\S]*?>180\.0 USD<\/text>/,'BOS supplies the selected current close, separately from Yahoo history');
  const fallback=harness(null,{'market-si-beta2-chart':JSON.stringify({cone:true})},{resolve:()=>datedItem,currentQuote:()=>({close:180,date:'2026-11-19',sourceLabel:'BOS'})},{histories:async()=>[{id:'bos',label:'BOS',splitAdjusted:true,points:monthly}]});
  fallback.refresh.resolve();await flush();await flush();await flush();
  assert.match(fallback.get('preview').innerHTML,/class="si-probability-cone"/,'A Yahoo history failure still permits a dated BOS quote and matched BOS history');

@@ -473,7 +473,7 @@ function renderLibrary(){
  mountLibraryQuick();
  $('library-rows').innerHTML=filtered.map(r=>{
   const step=stepDown(r.reference);
-  return `<tr data-currency="${E(r.currency)}" data-tc-company-codes="${E(r.shares.join(' '))}"><td><button class="star" data-star="${E(r.reference)}" aria-pressed="${watch.includes(r.reference)}" aria-label="${watch.includes(r.reference)?'Remove':'Save'} ${E(r.reference)} ${watch.includes(r.reference)?'from':'to'} SI watchlist">${watch.includes(r.reference)?'★':'☆'}</button></td>${referenceTable.cells(r,step,libraryShares(r))}<td><button data-add="${E(r.reference)}">＋ Add page</button></td></tr>`;
+  return `<tr data-currency="${E(r.currency)}" data-tc-company-codes="${E(r.shares.join(' '))}"><td><button class="star" data-star="${E(r.reference)}" aria-pressed="${watch.includes(r.reference)}" aria-label="${watch.includes(r.reference)?'Remove':'Save'} ${E(r.reference)} ${watch.includes(r.reference)?'from':'to'} SI watchlist">${watch.includes(r.reference)?'★':'☆'}</button></td>${referenceTable.cells(r,step,libraryShares(r),C.displayDate)}<td><button data-add="${E(r.reference)}">＋ Add page</button></td></tr>`;
  }).join('')||'<tr><td colspan="11">'+(list==='saved'?'Save a reference with ☆ to build your SI watchlist.':'No matching references.')+'</td></tr>';
  openRequestedReference();
  if(libraryQuick)libraryQuick.sync(filtered.length,available.length);
