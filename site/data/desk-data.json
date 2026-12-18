@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "ce7962eee9b25676bd75abb48f65ce68a2505128",
-  "built_at": "2026-12-17T05:25:03.382415+00:00",
+  "source_commit": "02386612f2c562663d25b845d1c4017f05feb7a5",
+  "built_at": "2026-12-18T00:00:58.874354+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -1943,7 +1943,7 @@
         }
       ],
       "news_ids": [
-        "2efd4fdb170281c10c2e"
+        "ec797c63b7d12daf2518"
       ],
       "research_href": "search.html?q=AAPL"
     },
@@ -8646,12 +8646,14 @@
         }
       ],
       "news_ids": [
+        "b0dd15d35a67435f5bef",
+        "7c457bb5d29e4bac5f59",
+        "66e030d347c839b5d29c",
+        "47c65064a28c296efd5a",
+        "1298417e3a5f50cbe903",
         "0b81a623f916b9bd49d7",
-        "b379da165af4d379b634",
         "226d7417990a6ebcc9de",
         "a17dfa3f176f5ab4d556",
-        "c2c6b65a4ef8238ec19e",
-        "eef12fdcac647a74172b",
         "d6e9725a01cc99fffe77",
         "84417fe1d38c65b32c84"
       ],
@@ -11788,7 +11790,9 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "bf612b8b7763687cadbd"
+      ],
       "research_href": "search.html?q=GOOGL"
     },
     {
@@ -27916,8 +27920,7 @@
         }
       ],
       "news_ids": [
-        "b6cb31a2715b8dfb9e13",
-        "68a6c4275035d5f4fbaa"
+        "b6cb31a2715b8dfb9e13"
       ],
       "research_href": "search.html?q=TSLA"
     },
@@ -30925,7 +30928,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-16T19:34:33+08:00",
+      "last_attempt": "2026-12-17T13:27:31+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31062,7 +31065,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-16T19:34:33+08:00",
+      "last_attempt": "2026-12-17T13:27:31+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31199,7 +31202,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-16T19:34:33+08:00",
+      "last_attempt": "2026-12-17T13:27:31+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31336,7 +31339,7 @@
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
       "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-16T19:34:33+08:00",
+      "last_attempt": "2026-12-17T13:27:31+08:00",
       "history": [
         {
           "date": "2026-10-27",
@@ -31795,6 +31798,90 @@
   ],
   "news": [
     {
+      "id": "b0dd15d35a67435f5bef",
+      "title": "Cantor Fitzgerald defends Nvidia trades ahead of Lutnick hearing in US Senate",
+      "href": "https://news.google.com/rss/articles/CBMiygFBVV95cUxONUJ4QXBDRXlxUWllXzBYX21FempTWmM5SkFPYXB2amFHTGhzVXhJdHN5eFVmRGlEV3RVVTl1UVowNUFZYjFlY21rOHBwOG10X0JjZVBoTTJaNWc5a2p2SUx5dEphSnc2NXFxX2tpUGhaV3p6S1ZuWjc5U0NHUVFhaUVyMF90djdDbVJTdGZNaDlNT2JVVW52VWVBZFNXZ1hjUU41TlotV2JjcVpMV05CdU9ZaXRuazdhR1F2eFRtdWJXOWtrMGpPRUJB?oc=5",
+      "published_at": "2026-12-17T02:11:19+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "7c457bb5d29e4bac5f59",
+      "title": "Anthropic in talks for $17 billion financing to buy Nvidia chips, source says",
+      "href": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPY1VaeFg4RjUwaDBiQ3I1TTl2VGFXNzh0enBhbk03Vm1EUEFIcXkxazE5aG5xNnN2VmkxY19mOGh6MHVJdjU1T08wckpVek1sQ3ZHb1pWUG0xdDZPYTFMMWMyNU90MldvTHZsMFJ2b2k2VTQwc3pELUh5M3VyQTh4TWE2V2FMSjQ3a2RCYjRxTVR5UzZwU1lHYkJTNnFzNGxrTUR2SDBkTXZkekJoYnJ4MjF5aDZRUmJBaklWa2FZTnRFRjJrcHg4a3NGZS1FdDJrN1E?oc=5",
+      "published_at": "2026-12-16T22:58:44+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "bf612b8b7763687cadbd",
+      "title": "EXCLUSIVE: Google to pay $1 billion, let schools opt out of AI mode in FTC settlement",
+      "href": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQMTFXUjJ6Rk5iaE5mZURmWVdrNnZDMm14XzB1UDVwak11YUM2cXFpd1RiQ2tVMGNsay1VdThYSks0RU1xeWx2TVVGakxrQmhaQVFiNklfa1kyV1pXUWhVQmhmNVh0R1VoeVVUSDRSU3Nmb2I4aXg0WFA0c19KenVlMmZnOUtFN1g1VURBdFVudkV3cWdoeHFjVzZPLTdLdDVXMHBxaUxDQ1QwZjZK?oc=5",
+      "published_at": "2026-12-16T22:11:43+00:00",
+      "tickers": [
+        "GOOGL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "66e030d347c839b5d29c",
+      "title": "Nvidia shifts some of Healthcare VP Powell's duties to Rory Kelleher, source says",
+      "href": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNa3NmVzdUeXVhUWtuVDNGUHJpcGx5R2VBR25JeUFsZVQ2MVNqX21LWGhPTkd4NGtGLWoyc2hMaHpzU1pvUW1kMld6dHpFcHZMQzZLcXN2UHBVWkRLSnZKUUlCVWx1R0p4NFpzRXB3U2NpWmV3WXUtYXE5RnV0R1NpNmVrNUtIb05LMDdYQ29Ib0VSTUVEZERtT1Z0X2lVVzJmX0h4VUtveTZPQUtUazFoM25Uck1uNVhfbWhR?oc=5",
+      "published_at": "2026-12-16T18:15:55+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "47c65064a28c296efd5a",
+      "title": "EU has right to vet small deals but was too late in Nvidia case, court says",
+      "href": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOTXhrMEJJNDd3R0ozdEZYWWRZQUFkdUg5bzlPd2lyenlCaXBrY2hWNTlpX016akRKb2o3UDZveVpXNUNhd2xfRGxLZEFZaFFMWHBaLXNwN2xNd2JwUHNkand4Xzh4MUVLSldud051cExGcUV2MnE4angwUjFkNlJtaldPU1JNZDYta3pRck1WTUhmV0tjNEFwZXZmeENFSGRSbER4TFNkYnhXd1RQRS13?oc=5",
+      "published_at": "2026-12-16T18:09:32+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "ec797c63b7d12daf2518",
+      "title": "Micron, Apple expand partnership with $8.5 billion deal for US-made memory chips",
+      "href": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQTE9MR1dLNUFDN2xOWlVQMTRMdld6a25TcTZjaDRldkhJWGxCaDBGcWpaeEloc0tsbnVURDA1VXVNVnhMb2xfQ3VLQVIzMmVQamxYbkttTk5yWmRRTk5KMjdHWXNvMVpSWTBtTnotOVF3UVR6elhnLUl6TmlOTmRON1FsaTlJSG9nQjk0SEExQmZrUEt2OWFlcjdncHh0dHdVdFpRblpyV2ZvaGVyZWl6TkJ0N3NWdw?oc=5",
+      "published_at": "2026-12-16T16:33:51+00:00",
+      "tickers": [
+        "AAPL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "1298417e3a5f50cbe903",
+      "title": "COMMENTARY: Morning Bid: Nvidia halved",
+      "href": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNSHEteWpJTlJleWdrNHc0OWJLRnk4Mi12MU9lYkpFbUJSaXc4S1UtMU5hbFNPWHNuLTcwMjZjbzhKZHFsX1hvMGFWeEpYUE1UdmVocnV6VVZsaDVZMDdKcUhycFVwRW1DTXQ1RlhQUjZ4OGZnanpralI3UEIzQ1VSU1k5Z0d4ZTA5NkhRVFhJX2dHSjZCdXQ0?oc=5",
+      "published_at": "2026-12-16T11:38:27+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
       "id": "0b81a623f916b9bd49d7",
       "title": "Nvidia provided Oracle's $15.7 billion equipment financing, Semafor reports",
       "href": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQNGlRcDc1aXNlVk93SVdWeGFJZkxpSmg1ZXBOYzgtN0VUTlZ1cEpmcTB0OUZvSXBpcGVXWkxiV1lVcGhMMWh1NEFyaXVyS2pac2JYZ3ZpVkprMHFHeW04dTI2TGY4TC1vOTFUZXpvWTk1YTRRM1cwX1pkTVpfclM5QlE3OW85a2UzTlhKdGs5TTFzOFlDMUMxc1NUQkk0RDhBQjhfVm1Va2YwbG1EWDdseVV4Y3hUZktfTmdlR3RIWmJNZ2Zib0g5Q2kyR0Y?oc=5",
@@ -31813,30 +31900,6 @@
       "published_at": "2026-12-15T16:45:01+00:00",
       "tickers": [
         "TSLA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "68a6c4275035d5f4fbaa",
-      "title": "Tesla's assisted driving gets green light from EU member states",
-      "href": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE4wV0N6QWFMeHk4Q0ZrZHVUOHZoUnBibW9PRGg0TGlTTHlTemoxb1F5dHUzRmx3dGpTYWU3a3UzT1FoZ0dJMWRwNW9Odk9rUHZs?oc=5",
-      "published_at": "2026-12-15T11:28:37+00:00",
-      "tickers": [
-        "TSLA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "b379da165af4d379b634",
-      "title": "Chinese executive Shao resigns from Lettall days after US Nvidia-chip indictment",
-      "href": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNSEsyN2pKTHZFanljbnR5eXBhNDkwVmp4N09fbzFtTTVwNE1OSDVpMUJKRThEOVJ0d0swcVBxRVRaUnVMUkVUSTRHM0VkNS1RbDdnQVVidm1PTnlDUFIxWDZDVFRwVFduT1dtekN6ckRNWFozS1pTdHpyajFyRlN2RDNabE14VXI5VWJWNXlWdDg4R3pJWmZTRHFkUFF4QVlIWFdrUngxaGI0UGhPVDFfRWhrYWhhME9jSjJ4OHJnUU4?oc=5",
-      "published_at": "2026-12-15T10:30:49+00:00",
-      "tickers": [
-        "NVDA"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
@@ -31868,48 +31931,12 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "c2c6b65a4ef8238ec19e",
-      "title": "EXCLUSIVE: Nvidia halts China shipments of several AI chips that meet US export rules, sources say",
-      "href": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNNmRoMWVWS1JkVGpidHRvV2FVclBnbktER1FTdUJkMXZGNlI0bDdFWExqRkZoSmUxR3RkNEJwaTEzUkNKenZzbEk4eTA1LTNFbUZSYTlLcHZkS2ZoLWhDbG1WSzE2QnVEeXNTb1ltXzdhOEZxRUNJRENkMTZnbGJiZ01icjZlR0dDdmhXeTgwRDUzWmwxc1I0ZjJsTmtZMVhHTm1WWDEzUkRSaTUwcThrME5aSEh1MVFfQlhwVTF0dmNPb3lr?oc=5",
-      "published_at": "2026-12-15T05:09:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "eef12fdcac647a74172b",
-      "title": "Explainer: Five questions US lawmakers are likely to ask Lutnick involving Nvidia",
-      "href": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOQnZXM0JBVlBydkhZMW1wdk9TZENXMER1TmdsYl80eWtsaUt5a2E0VDF2VWhvOXo5am43eWN0ZkN2NmdDSkFWS280cVR2X251UGVOeHBCa28tTkVHN1lEbmhibXFRTWxvUWt4dDRycWxRSW02Q2N1MjdJYkltMEVreEN1ajVKb0p0TlNqYjU4dFZ6VVB6cjFPcVRYcHdMbm8?oc=5",
-      "published_at": "2026-12-14T21:20:36+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
       "id": "d6e9725a01cc99fffe77",
       "title": "With markets reeling and investors in limbo over Nvidia, uncertainty shrouds AI buildout",
       "href": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPTTI2RXQza1dIbm5rdUhOR3FaU0o1Sml3ZmJhYjQ4RlNtX0t5S1NDZ05LU2FQZ09oeFFRMGMwSUFESHhOUGNJbmVxbjFuSUQ4MjJ5WjFGYmtkdFRhMFRmc3FDbkYzUm5NMzJaMlo4MUtQeXVKYk9xMHZUUTlpUWFfcE81bXFKTF9IWnhidW9lcE45RUlWTXQyTE5zOGp3VDk2eHA3NGJEQngyeHVaZDN2V2RCVmdic0daLXB2ald4Xy1LSUk?oc=5",
       "published_at": "2026-12-14T17:11:03+00:00",
       "tickers": [
         "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "2efd4fdb170281c10c2e",
-      "title": "US Supreme Court turns down Apple Watch import ban case",
-      "href": "https://news.google.com/rss/articles/CBMingFBVV95cUxPWEJwTGsyNTBjb241eTdlS2p6anY3ck8talJtTmlKaTk4QjkxdUU0YlFtcDlFNU5wQ25GbXRNaDlmUTlvWkZtV0dTS1RYTFFtRUJWX1o0Nl9GQlJfS2x3aFNBaWxsZUZ2XzdXd1ZOZ0V1Q3NUS2ZrRllxMU9CM2tyY0s5VzZoOG5MamJXMU1OYTV4OWNTdko4N0tFTGNSQQ?oc=5",
-      "published_at": "2026-12-14T17:01:02+00:00",
-      "tickers": [
-        "AAPL"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
@@ -31928,7 +31955,7 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-16T19:34:33+08:00",
+  "news_generated_at": "2026-12-17T13:27:31+08:00",
   "news_status": "ok",
   "calls": [
     {
