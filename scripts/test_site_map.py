@@ -43,11 +43,11 @@ class SiteMapTests(unittest.TestCase):
         self.assertIn('tools/theta-surface/', current)
         self.assertIn('tools/japanese-colors.html', current)
         self.assertTrue(set(current) >= {
-            'credit-yields.html', 'my-calls.html', 'quick-access.html', 'quick-access.html#holdings', 'quick-access.html#watchlist',
+            'credit-yields.html', 'my-calls.html', 'daily-pdfs.html', 'quick-access.html', 'quick-access.html#holdings', 'quick-access.html#watchlist',
             'quick-access.html#sgd', 'quick-access.html#usd', 'nvda-history.html',
             'tools/nvda-options.html', 'tools/nvda-options.html#nvda-sn-pricing', 'si-beta2.html#si-library',
         })
-        self.assertEqual(len(current), 115)
+        self.assertEqual(len(current), 116)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):
@@ -64,6 +64,17 @@ class SiteMapTests(unittest.TestCase):
         cpf = next(a for a in self.nodes if a['href'] == 'tools/cpf-life-ra.html')
         self.assertEqual(cpf['target'], '_blank')
         self.assertEqual(set(cpf['rel'].split()), {'noopener', 'noreferrer'})
+
+    def test_daily_pdfs_in_quick_access(self):
+        site = ROOT / 'site'
+        home = self.html.split('id="map-home"', 1)[1].split('</details>', 1)[0]
+        self.assertIn('href="daily-pdfs.html"', home)
+        count = home.count('class="map-link"')
+        self.assertIn(f'{count} destinations', home)
+        landing = (site / 'quick-access.html').read_text(encoding='utf-8')
+        self.assertIn('href="daily-pdfs.html"', landing.split('class="shortcuts"', 1)[1].split('</nav>', 1)[0])
+        nav = next(site.glob('Primary Navigation - Type JS*')).read_text(encoding='utf-8')
+        self.assertIn("['Daily PDFs', 'daily-pdfs.html']", nav.split('const quickAccessLinks = [', 1)[1].split('];', 1)[0])
 
     def test_destination_art_matches_shared_navigation(self):
         from xml.etree import ElementTree as ET
