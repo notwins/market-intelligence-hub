@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Daily PDFs · Market Intel</title>
+  <meta name="description" content="Read your Daily Market Intel PDFs by edition, turn pages and download the originals on your device.">
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261218.pdf1">
+  <link rel="stylesheet" href="daily-pdfs.css?v=1">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261218.pdf1"></script>
+  <script type="module" src="daily-pdfs.js?v=1"></script>
+</head>
+<body>
+<main id="main" class="library">
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 18V5h7l3 3h9v3M2 19l3-8h17l-3 8z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v17h18M6 14l5-6 4 4 6-8"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5m-10 4h6m-6 4h5"/></symbol>
+    <symbol id="steps" viewBox="0 0 24 24"><path d="M3 20h18V4h-6v5h-5v5H3z"/></symbol>
+    <symbol id="bars" viewBox="0 0 24 24"><path d="M5 20V9h4v11m2 0V4h4v16m2 0v-8h4v8M3 20h19"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  </svg>
+  <header class="topline">
+    <div>
+      <a href="quick-access.html" class="back"><svg><use href="#prev"/></svg>Quick Access</a>
+      <div class="heading"><h1>Daily PDFs</h1><span class="badge"><svg><use href="#lock"/></svg>Private</span></div>
+    </div>
+    <div class="actions">
+      <span id="totals"></span>
+      <button id="refresh" hidden><svg><use href="#again"/></svg>Refresh</button>
+      <button id="manage" aria-controls="connect" aria-expanded="true" hidden>Library</button>
+    </div>
+  </header>
+  <section id="connect" aria-labelledby="connect-title">
+    <div class="papers" aria-hidden="true"><svg><use href="#chart"/></svg></div>
+    <div>
+      <h2 id="connect-title">Open your Daily PDFs folder</h2>
+      <p id="instructions">Choose the folder containing your dated editions, or select the PDFs from an email. Your files stay on this device.</p>
+      <div class="actions">
+        <button class="primary" id="resume" hidden>Reconnect folder</button>
+        <button class="primary" id="pick"><svg><use href="#folder"/></svg>Open folder</button>
+        <button id="files">Choose PDFs</button>
+        <button id="forget" hidden>Forget folder</button>
+        <input id="directory" type="file" webkitdirectory multiple hidden>
+        <input id="uploads" type="file" accept=".pdf,application/pdf" multiple hidden>
+      </div>
+      <label id="remember-label" hidden><input id="remember" type="checkbox" checked> Remember this folder in this browser</label>
+    </div>
+  </section>
+  <p id="notice" role="status" hidden></p>
+  <noscript>Enable JavaScript to read PDFs in these cards.</noscript>
+  <div id="collection" hidden>
+    <section class="editions" aria-label="Email edition">
+      <div class="days">
+        <button id="older" aria-label="Previous date"><svg><use href="#prev"/></svg></button>
+        <select id="date" aria-label="Edition date"></select>
+        <button id="newer" aria-label="Next date"><svg><use href="#next"/></svg></button>
+      </div>
+      <div id="slots" role="group" aria-label="Edition time in Singapore"></div>
+      <span class="zone" id="zone">SGT</span>
+      <button id="latest">Latest</button>
+    </section>
+    <div class="filters">
+      <div id="kinds" role="group" aria-label="Filter PDFs"></div>
+      <label class="lookup"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="Find in this edition" aria-label="Search PDFs in this edition"></label>
+    </div>
+    <section id="cards" aria-label="PDF readers"></section>
+    <p id="no-match" hidden>No matching PDFs in this edition. <button id="clear">Clear filters</button></p>
+  </div>
+  <template id="reader">
+    <article class="reader">
+      <header>
+        <div class="mark"><svg><use/></svg></div>
+        <div class="identity"><h2></h2><p></p></div>
+        <button class="enlarge" title="Expand reader" aria-label="Expand reader"><svg><use href="#expand"/></svg></button>
+      </header>
+      <div class="paper">
+        <canvas hidden></canvas>
+        <span class="progress" role="status">Opening PDF…</span>
+      </div>
+      <div class="controls">
+        <button class="previous" aria-label="Previous page" disabled><svg><use href="#prev"/></svg></button>
+        <label class="counter"><input aria-label="Page number" type="text" inputmode="numeric" value="1" disabled><span aria-live="polite">/ –</span></label>
+        <button class="next" aria-label="Next page" disabled><svg><use href="#next"/></svg></button>
+        <div class="zoom" hidden>
+          <button class="minus" aria-label="Zoom out">−</button><button class="fit">Fit width</button><button class="plus" aria-label="Zoom in">+</button>
+        </div>
+        <a class="download primary"><svg><use href="#save"/></svg>Download</a>
+      </div>
+    </article>
+  </template>
+  <dialog id="viewer" aria-label="Expanded PDF reader"></dialog>
+</main>
+</body>
+</html>
