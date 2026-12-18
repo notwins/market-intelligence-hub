@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="cross-asset-returns.css?v=1">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261218.native1"></script>
   <script defer data-price-render-only src="share-prices.js"></script>
-  <script defer src="cross-asset-engine.js?v=1"></script>
+  <script defer src="cross-asset-engine.js?v=2"></script>
   <script defer src="cross-asset-financials.js?v=1"></script>
   <script defer src="cross-asset-treasuries.js?v=1"></script>
-  <script defer src="cross-asset-returns.js?v=1"></script>
+  <script defer src="cross-asset-returns.js?v=2"></script>
 </head>
 <body>
   <main id="main" class="ca">
@@ -93,6 +93,7 @@
           <p>The <a href="https://www.nyse.com/markets/hours-calendars">US session calendar</a> sets the common cut-off, with a one-hour buffer after the regular close. Local sessions use the same calendar date. Provider status and the age of the observation are separate checks. A review flag limits comparison to months before the last accepted quote’s month.</p></div>
           <div><h3>Income &amp; currency</h3><p>The <a href="https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/manifest.json">Hub price feed</a> supplies Close. For equity total returns, each matched close uses the same listing’s <a href="data/cross-asset-adjustments.json">dated Yahoo Finance adjustment factor</a> (Adjusted Close divided by Close). No distributions or splits are reapplied. Total-return index levels already include reinvestment. An unmatched day has no adjusted level.</p>
           <p>USD listings including ADRs need no conversion. Divide other closes by local currency per USD on that date at the New York noon reference rate from <a href="https://www.federalreserve.gov/releases/h10/current/">Fed H.10</a>. FX weeks use the final US trading day of the last Friday-ending week within each month. FX dates can lag. No interpolation or currency pegs for returns.</p></div>
+          <div id="adrReview"><h3>TSM · price only</h3><p>Adjusted returns are withheld pending reconciliation. For the 16 Sep 2026 record date, <a href="https://depositaryreceipts.citi.com/adr/guides/pgm_dispaDivd.aspx?cusip=874039100&amp;pageId=15&amp;subpageID=113">Citi</a> reports USD 1.096251 gross and 0.866038 net per ADR. <a href="https://finance.yahoo.com/quote/TSM/history/?filter=div">Yahoo</a> shows 1.107. For 10 Dec, Citi’s <a href="https://depositaryreceipts.citi.com/adr/guides/viewDocument.aspx?annid=3&amp;divid=046&amp;secid=TSM&amp;type=P">preliminary notice</a> shows 1.060124 gross and 0.837498 net. Yahoo shows 1.06. The NYSE price comparison excludes this cash.</p></div>
           <div><h3>Treasuries</h3><div id="bondNote"></div></div>
           <div><h3>Financial statements</h3><p>Figures in USD billions use one scale. The revenue remainder is arithmetic only. A loss sits left of zero and increases the positive remainder. Equity includes the residual net assets of the consolidated group where indicated. A dark tick marks each reported total even when a component exceeds it. Flow conversions use average weekly USD per unit. Balances use the last fixing within seven days of period end. Aramco uses its reported 3.75 SAR per USD. The filing table lists the source dates and exceptions.</p></div>
         </div>

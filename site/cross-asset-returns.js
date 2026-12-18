@@ -59,7 +59,7 @@
     const [daily,weeklyData,treasury,factors]=await Promise.all([
       json('data/fred-daily.json').catch(()=>null),json('data/fred-weekly-fx.json').catch(()=>null),
       Promise.resolve().then(()=>window.CrossAssetTreasuries.load()).catch(()=>null),
-      json('data/cross-asset-adjustments.json').catch(()=>null),
+      json('data/cross-asset-adjustments.json?v=2').catch(()=>null),
       window.MarketPrices.refresh(true)
     ]);
     const fx=E.rates(daily,weeklyData);
@@ -121,6 +121,7 @@
       state.basis==='price'?'<strong>USD price change.</strong> Equities and price indices exclude dividends. Treasury clean prices exclude interest.':
       '<strong>USD total return.</strong> Shares use matched adjustment factors through '+date(state.adjustedCut)+'. Indices include reinvestment and Treasury returns include accrued interest and coupons.')+
       (weekly()?' All assets use the same Friday-week dates.':otc()?' Using common dated marks for every asset.':model?' Curve through '+date(last)+'.':calendar.value==='adjusted'?' Switch to Price only for newer share closes.':'')+' <a href="#method">Method ↓</a>';
+    if(!model)$('basisNote').insertAdjacentHTML('beforeend',' <a href="#adrReview">TSM · price only, ADR dividends under review</a>');
     draw();
   }
   function draw() {
@@ -376,6 +377,7 @@
       (r.maturity?pair('Years at start',years(r,dates[0])):'')+'</dl>';
     $('detailBody').innerHTML='<h2 id="detailTitle">'+ident(r)+'</h2><p>'+esc(r.name)+'</p><p class="note">'+
       esc(r.exchange)+' · '+date(r.latest)+' · '+link(r.url,r.source)+'</p>'+
+      (E.holds[r.ticker]?'<p class="badge warn">'+esc(E.holds[r.ticker])+'</p>':'')+
       block('Month',monthDates(),x)+block('Selected period',rangeDates(),y)+
       (f?'<h3>Company size · USD billions</h3><p>'+esc(f.period)+'</p><dl>'+pair('Revenue',format(f.revenue))+
        pair('Net income',format(f.income))+pair('Assets',format(f.assets))+pair('Liabilities',format(f.liabilities))+
