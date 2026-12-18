@@ -27,6 +27,7 @@ async function download(page, label) {
   const targets = Array.from({ length: links.size() }, (_, i) => destination(links.lookup(i)));
   assert.deepEqual(targets, bookmarks.map(item => item.page), 'Contents and bookmarks must agree');
   assert(targets.every(number => number >= 2 && number <= refs.length));
+  assert.deepEqual(targets, [...targets].sort((a,b)=>a-b), 'Contents groups follow the PDF page order');
   console.log(label, refs.length, 'pages,', targets.length, 'linked sections');
   return { bookmarks, count: refs.length };
 }
@@ -89,6 +90,17 @@ async function download(page, label) {
     await page.locator('#nv-pdf-form input[value=credit]').check();
     const other = await download(page, 'nvda-credit');
     assert.deepEqual(other, { bookmarks: [{ title: 'Credit', page: 2 }], count: 2 });
+    if (process.env.PDF_OUTPUT_DIR) {
+      await page.locator('#nv-full-print').click();
+      for (const box of await page.locator('#nv-pdf-form input').all()) await box.check();
+      const complete = await download(page, 'nvda-all');
+      assert(complete.bookmarks.some(item=>item.title==='Peer balance sheets'));
+      assert(complete.bookmarks.some(item=>item.title.startsWith('What if NVDA is ')));
+      await page.locator('#nv-full-print').click();
+      for (const box of await page.locator('#nv-pdf-form input:not([value=peer-shares])').all()) await box.uncheck();
+      const peer = await download(page, 'nvda-peer-groups');
+      assert.deepEqual(peer, {count:4,bookmarks:extras.slice(0,3).map((title,i)=>({title,page:i+2}))});
+    }
     const comparison = await page.evaluate(() => {
       window.dispatchEvent(new Event('beforeprint'));
       const report = document.getElementById('nv-statement-print');

@@ -745,63 +745,50 @@
   .nv-print-full .nv-print-intro { gap: 4mm; }
   .nv-print-full .nv-print-intro > img { width: 13mm; height: 13mm; }
   .nv-print-full .nv-print-intro h1 { font-size: 20pt; }
-  .nv-print-toc { position: relative; width: min(100%, 180mm); margin: 9mm 0 0; break-inside: avoid; }
-  .nv-print-toc::before, .nv-print-toc::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-  }
-  .nv-print-toc::before {
-    left: calc(100% + 14mm);
-    top: 15mm;
-    width: 68mm;
-    height: 68mm;
-    border: .3mm solid #e8efe3;
-    border-radius: 50%;
-    background: radial-gradient(circle, #f2f7ee 35%, #fafbf8 70%);
-  }
-  .nv-print-toc::after {
-    left: calc(100% + 28mm);
-    top: 29mm;
-    width: 40mm;
-    height: 40mm;
-    transform: rotate(-9deg);
-    mask: var(--hist-chip) center / contain no-repeat;
-    background: #dce8d6;
-  }
-  .nv-print-toc h2 { font: 620 23pt/1.08 var(--nv-serif); margin: 0 0 3mm; }
-  .nv-print-toc ul { list-style: none; padding: 0; margin: 0; }
-  .nv-print-toc li { margin-bottom: 1.4mm; }
-  .nv-print-toc a {
+  .nv-print-toc { width: 100%; margin: 8mm 0 0; break-inside: avoid; }
+  .nv-print-toc-header {
     display: flex;
-    gap: 2.2mm;
-    align-items: center;
-    padding: 1.8mm 2.5mm;
-    border: .2mm solid var(--nv-line);
-    border-radius: 1.3mm;
-    color: var(--nv-green);
-    background: #f1f6eb;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 2.7mm;
+    margin-bottom: 3.2mm;
+    border-bottom: .45mm solid #204c38;
+  }
+  .nv-print-toc h2 { font: 620 23pt/1.1 var(--nv-serif); color: #19392a; margin: 0; }
+  .nv-print-toc-count { color: #425b50; font: 650 10pt/1.25 var(--nv-sans); }
+  .nv-print-toc-group + .nv-print-toc-group { margin-top: 3.2mm; }
+  .nv-print-toc-group h3 {
+    margin: 0;
+    padding: 1.65mm 2.5mm;
+    background: #e9f1ec;
+    color: #234b38;
+    font: 750 10pt/1.16 var(--nv-sans);
+  }
+  .nv-print-toc ul { list-style: none; padding: 0; margin: 0; }
+  .nv-print-toc li { border-bottom: .22mm solid #e0e7e2; }
+  .nv-print-toc a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 11mm;
+    align-items: baseline;
+    gap: 3mm;
+    padding: 1.2mm 2.5mm;
+    color: #24352d;
     text-decoration: none;
   }
-  .nv-print-toc a::before {
-    content: "";
-    width: 4mm;
-    height: 4mm;
-    flex: none;
-    background: currentColor;
-    mask: var(--nv-toc-mark, var(--hist-stock)) center / contain no-repeat;
+  .nv-print-toc-description {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .4mm 3.4mm;
   }
-  .nv-print-toc :is([data-toc-topic="peers"], [data-toc-topic="balance"]) { --nv-toc-mark: var(--hist-matrix); }
-  .nv-print-toc [data-toc-topic="cash"] { --nv-toc-mark: var(--hist-fx); }
-  .nv-print-toc [data-toc-topic="market"] { --nv-toc-mark: var(--hist-curve); }
-  .nv-print-toc [data-toc-topic="credit"] { --nv-toc-mark: var(--hist-credit); }
-  .nv-print-toc [data-toc-topic="sources"] { --nv-toc-mark: var(--hist-globe); }
-  .nv-print-toc-label { flex: auto; font: 620 13pt/1.1 var(--nv-serif); }
-  .nv-print-toc-page { font-size: 9pt; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .nv-print-toc .nv-print-toc-sub { margin-inline-start: 8mm; }
-  .nv-print-toc .nv-print-toc-sub a { background: #fff; padding-block: 1mm; }
-  .nv-print-toc .nv-print-toc-sub a::before { width: 3mm; height: 3mm; }
-  .nv-print-toc .nv-print-toc-sub strong { font-size: 11pt; }
+  .nv-print-toc-label { font: 640 10.8pt/1.2 var(--nv-sans); }
+  .nv-print-toc-context { color: #526359; font: 450 9.6pt/1.2 var(--nv-sans); }
+  .nv-print-toc-page {
+    text-align: right;
+    font: 750 11pt/1.2 var(--nv-sans);
+    font-variant-numeric: tabular-nums;
+    color: #1d5a3c;
+  }
 
   .nv-print-full .nv-print-table { font-size: 8.6pt; line-height: 1.13; }
   .nv-print-full .nv-print-sheet .nv-print-peer-overview { font-size: 8.1pt; }
