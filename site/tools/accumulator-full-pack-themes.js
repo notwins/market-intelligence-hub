@@ -9,7 +9,7 @@
     profit: '#0F766E', pe: '#6D28D9', pb: '#0F766E', figure: '#172D3E',
     positiveWash: '#EFF4F4', outerBand: '#F2EBFA', innerBand: '#DBCCF2',
     outerKey: '#D9C9F2', innerKey: '#BA9DE2', paid: '#854D0E', maturity: '#86198F',
-    priceAbove: '#F1EAF9', target: '#155E75'
+    priceArea: '#F1EAF9', target: '#155E75'
   };
   const purple = {
     ...classic,

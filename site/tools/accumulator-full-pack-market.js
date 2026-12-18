@@ -2,10 +2,12 @@
 (() => {
   'use strict';
   const {day, iso} = window.AccumulatorFullPackModel;
+  const earningsModel = window.SIEarnings ?? (typeof require === 'function' ? require('../si-earnings.js') : null);
   const tradeUrl = new URL('accumulator-trade-market.json', document.currentScript.src).href;
   const openUrl = 'https://stockanalysis.com/stocks/nvda/history/';
   const ivUrl = 'https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean';
   const filingsUrl = new URL('../data/historical-statements/nvda.json', document.currentScript.src).href;
+  const earningsUrl = new URL('../data/earnings-history.json', document.currentScript.src).href;
   const bosUrl = new URL('../data/stocks-beta2-monthly-history.json?v=20261121', document.currentScript.src).href;
   const bosHistoryUrl = new URL('../stocks-beta2.html', document.currentScript.src).href;
   const historyUrl = new URL('../nvda-history.html', document.currentScript.src).href;
@@ -35,6 +37,39 @@
     (finite(row, /^earnings per share . diluted$/i) ?? NaN);
   const closeEnough = data => data?.daily?.length > 2 && data.daily.at(-1)?.[0];
   const afterClose = (date, session) => Boolean(date && date < session);
+  const chartDates = new Intl.DateTimeFormat('en-GB', {
+    day:'2-digit',month:'short',year:'2-digit',timeZone:'UTC'
+  });
+  const dateLabel = value => chartDates.formatToParts(new Date(day(value)))
+    .filter(part=>part.type!=='literal').map(part=>part.value.slice(0,3)).join('-');
+
+  function sixMonthExtrema(daily) {
+    const [end] = daily.at(-1);
+    const [year, month, date] = end.split('-').map(Number);
+    const last = new Date(Date.UTC(year,month-6,0)).getUTCDate();
+    const start = iso(Date.UTC(year,month-7,Math.min(date,last)));
+    const points = daily.filter(([date])=>date>=start);
+    return {
+      high:points.reduce((a,b)=>a[1]>b[1]?a:b),
+      low:points.reduce((a,b)=>a[1]<b[1]?a:b)
+    };
+  }
+
+  function earningsRows(prices,bos,financial,events) {
+    if (!earningsModel) return [];
+    const symbol = 'NVDA US', currency = 'USD';
+    const reports = events?.companies?.find(row=>row.ticker==='NVDA')?.history;
+    const results = earningsModel.confirmedReleases(symbol,currency,financial,reports);
+    const listing = bos?.securities?.find(row=>row.ticker===symbol && row.currency===currency);
+    const pe = (bos?.metrics?.findIndex(([key])=>key==='forward_pe') ?? -1)+1;
+    const price = (bos?.metrics?.findIndex(([key])=>key==='price') ?? -1)+1;
+    const snapshots = pe && price && listing ? listing.observations.map(row=>{
+      const [,date,priceDate] = bos.months[row[0]] || [];
+      return {date,priceDate,price:row[price],pe:row[pe]};
+    }) : [];
+    return earningsModel.rows(results,prices.daily,snapshots)
+      .filter(row=>row.date<=prices.daily.at(-1)[0]);
+  }
 
   function comparisonCloses(daily) {
     const latest = daily.at(-1);
@@ -169,16 +204,19 @@
   }
 
   async function load(market, fixedPrices) {
-    const [priced, financial, bos] = await Promise.all([
+    const [priced, financial, bos, events] = await Promise.all([
       fixedPrices ?? prices(market),
       fetch(filingsUrl, {cache: 'no-cache', signal: AbortSignal.timeout(8000)})
         .then(r => r.ok ? r.json() : null).catch(() => null),
       fetch(bosUrl, {signal:AbortSignal.timeout(6000)})
+        .then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(earningsUrl, {signal:AbortSignal.timeout(6000)})
         .then(r => r.ok ? r.json() : null).catch(() => null)
     ]);
-    return {prices: priced, financials: financial && valuation(financial, priced.daily, priced.daily.at(-1)[0]), bos};
+    return {prices: priced, financials: financial && valuation(financial, priced.daily, priced.daily.at(-1)[0]),
+      bos, earnings:earningsRows(priced,bos,financial,events)};
   }
 
-  window.AccumulatorFullPackMarket = {load, tradeData, openUrl, ivUrl, valuation, comparisonData, bosHistoryUrl,
+  window.AccumulatorFullPackMarket = {load, tradeData, openUrl, ivUrl, valuation, comparisonData, earningsRows, sixMonthExtrema, dateLabel, bosHistoryUrl,
     historyUrl, secUrl, lastShareFiling};
 })();

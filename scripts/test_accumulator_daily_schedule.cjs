@@ -198,6 +198,22 @@ assert.equal(fresh.twoYearsAgo.price,128.91);
 assert.equal(fresh.latest.marketCap,142*24_063_000_000);
 assert.equal(fresh.latest.forecast,'2026-11-02');
 assert(fresh.latest.forward > 9 && fresh.latest.forward < 10);
+const publishedPrices = {daily:require('../site/tools/accumulator-trade-market.json').prices.map(([date,,close])=>[date,close])};
+const {high,low} = AccumulatorFullPackMarket.sixMonthExtrema(publishedPrices.daily);
+assert.deepEqual(high,['2026-10-06',239.24]);
+assert.deepEqual(low,['2026-12-15',119.22]);
+const tableRows = AccumulatorFullPackMarket.earningsRows(publishedPrices,bos,filings).slice(-8);
+assert(tableRows.every(row=>row.forward>0 && row.forwardAsOf<=row.date));
+const result = tableRows.at(-1);
+assert.equal(result.date,'2026-11-17');
+assert.equal(result.eps,2.70);
+assert.equal(result.forwardAsOf,'2026-11-02');
+assert(Math.abs(result.forward-result.close/(204.64/14.3))<1e-12);
+assert(Math.abs(result.pe-result.close/(1.76+2.39+2.46+2.70))<1e-12);
+const changed = {...publishedPrices,daily:publishedPrices.daily.map(([date,close])=>[date,date===result.date?close*1.1:close])};
+const recalculated = AccumulatorFullPackMarket.earningsRows(changed,bos,filings).at(-1);
+assert(Math.abs(recalculated.forward/result.forward-1.1)<1e-12);
+assert(Math.abs(recalculated.pe/result.pe-1.1)<1e-12);
 const researchPages = CompanyResearchPdf.pagesFor('NVDA',{comparison:true}).filter(({id})=>!['earnings-book','volatility'].includes(id));
 assert(researchPages.length >= 3);
 const fullPageCount = 17 + researchPages.length;
@@ -250,7 +266,7 @@ async function testPdfStyles() {
     assert.equal(themes.get('unknown').id, 'classic-ivory');
     for (const report of [si,sn]) {
       const snapshot = AccumulatorFullPackPdf.prepare(report, {prices:{daily:dated.daily,label:'Hub closes',
-        url:'https://example.org/'},financials:null, fairValue:{value:250,provider:'Morningstar',date:'2026-11-12'}},
+        url:'https://example.org/'},financials:null, earnings:tableRows, fairValue:{value:250,provider:'Morningstar',date:'2026-11-12'}},
         new Date('2026-12-11T08:00:00Z'));
       const [classic, purple] = await Promise.all(['classic-ivory','clean-purple'].map(id =>
         AccumulatorFullPackPdf.render(snapshot, themes.get(id))));
@@ -268,17 +284,16 @@ async function testPdfStyles() {
           assert(values.length >= 12 && values.every(([, ,size]) => size >= 10), 'Readable P&L on page '+n);
           assert(labels(n).some(([,v,size]) => /^\$/.test(v) && size >= 17), 'Large cash figure on page '+n);
         }
-        const prices = labels(16).filter(([,v]) => /^\d[\d,]*$/.test(v));
+        const prices = labels(16).filter(([,v]) => /^\d[\d,]*\.\d$/.test(v));
         assert.equal(prices.length, (report.months+1)*report.paths.length);
         assert(prices.every(([, ,size]) => size >= 9), 'Readable monthly price grid');
         const first = labels(1).map(([,value]) => value).flat();
-        assert(first.includes('$131.22') && first.includes('$176') && first.includes('$250') && first.includes('PREVIOUS CLOSING HIGH') && first.includes('BOS $250') && first.includes('MARKET CAP'));
-        const range = first.find(value => /^\$\d+ to \$\d+$/.test(value));
-        assert(range && [...range.matchAll(/\$(\d+)/g)].every(([,value]) => Number(value)%10===0));
+        assert(first.includes('$131.22') && first.includes('$176') && first.includes('$250') && first.includes('6-MONTH CLOSING HIGH') && first.includes('6-MONTH CLOSING LOW') && first.includes('BOS $250') && first.includes('MARKET CAP'));
+        assert(first.includes('17-Nov-26') && first.includes('$2.70') && first.includes('$155.5') && first.includes('11x'));
         const july = labels(19).flatMap(([,value])=>value).join(' ');
         const twoYears = labels(20).flatMap(([,value])=>value).join(' ');
-        assert(july.includes('22 Jul 2024 vs 18 Dec 2026') && july.includes('$124 vs $142'));
-        assert(twoYears.includes('18 Dec 2024 vs 18 Dec 2026') && twoYears.includes('$129 vs $142'));
+        assert(july.includes('22-Jul-24 vs 18-Dec-26') && july.includes('$123.5 vs $142.0'));
+        assert(twoYears.includes('18-Dec-24 vs 18-Dec-26') && twoYears.includes('$128.9 vs $142.0'));
         const rest = pdf.labels.filter(([page]) => page > 1).flatMap(([,value]) => value).join(' ');
         assert.doesNotMatch(rest, /\$[\d,]+\.\d{3,}/, 'Dollar values have at most two decimal places');
         [...first.join(' ').matchAll(/\d+(?:\.\d+)?[%x×]/g), ...rest.matchAll(/\d+(?:\.\d+)?[%x×]/g)]
