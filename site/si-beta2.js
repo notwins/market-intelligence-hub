@@ -267,7 +267,8 @@ async function chartHistory(item,valuation){
   window.ShareLabData?.historyFor({id:`bb:${listing.instrumentId}|${listing.currency}`,currency:listing.currency}).catch(()=>null),
   window.BOSEquity?.valuationHistoryFor?.(item)?.catch(()=>[]),
  ]);
- return C.valuationPoints(listing,history,[...(editions||[]),...(valuation?[valuation]:[])]);
+ const snapshots=[...(editions||[]),...(valuation?[valuation]:[])];
+ return {overlays:C.valuationPoints(listing,history,snapshots),forward:window.SIEarnings?.forwardEstimates(listing,history,snapshots)};
 }
 async function enrich(p){
  if(!p)return;
@@ -284,7 +285,7 @@ async function enrich(p){
   const facts=profile?{name:profile.name,description:window.ShareStaticData.summary(profile),staticProfile:profile,profileImportedOn:window.ShareStaticData.metadata().importedOn}:{};
   const logo=companyLogo(item?.ticker,profile?.publicTicker,ticker);
   let market,valuation=window.BOSEquity?.valuationFor(item);
-  const overlays=bounded(chartHistory(item,valuation),'Valuation history timed out.',15000).catch(()=>null);
+  const valuationHistory=bounded(chartHistory(item,valuation),'Valuation history timed out.',15000).catch(()=>null);
   try{
    const data=await bounded(window.MarketPrices.series(ticker),'Share data timed out.');
    const selected=window.MarketPrices.currentQuote?.(data.item);
@@ -326,9 +327,9 @@ async function enrich(p){
     if(market.points.length)delete market.error;
    }
   }
-  const history=await overlays;
-  const earnings=window.SIEarnings?.rows(await events,market.daily,history?.pe);
-  result[share.symbol]={...facts,...market,logo:await logo,overlays:history,earnings,moaTicker,moaCurrency,isin:item?.isin,
+  const history=await valuationHistory;
+  const earnings=window.SIEarnings?.rows(await events,market.daily,history?.forward);
+  result[share.symbol]={...facts,...market,logo:await logo,overlays:history?.overlays,earnings,moaTicker,moaCurrency,isin:item?.isin,
    fundamentals,statementFx:await statementFx,coneHistories,creditRatings:window.SIEquityPages?.ratings(bbg)||[],creditOutlook:bbg?.creditOutlook?.value||'',creditReports,
    bosKey:bosFiles?.listingKey(listing?.instrumentId||profile?.bbTicker,listing?.currency||profile?.currency),
    metrics:valuation?.row||null,metricsDate:valuation?.reportDate||'',metricsBasis:valuation?.basis||''

@@ -193,13 +193,20 @@ console.log('PASS SI company pages: A4 ordering, aligned fiscal quarters, rounde
  assert.deepEqual(A.plan([pages[0]],false)[1].shares,shares);
  assert.equal(C.extremaLabel(19.01),'19.0');
  assert.equal(C.extremaLabel(20.01),'20');
- const rows=E.rows(E.releases['NVDA US'],[['2025-02-26',147],['2025-05-27',180]],
-  [{date:'2025-02-25',value:25},{date:'2025-05-28',value:26}]);
+ const closes=[['2025-02-24',125],['2025-02-26',147],['2025-05-27',180],['2025-08-27',200]];
+ const prior={date:'2025-02-25',priceDate:'2025-02-24',price:125,pe:25};
+ const later={date:'2025-02-27',priceDate:'2025-02-26',price:147,pe:49};
+ const rows=E.rows(E.releases['NVDA US'],closes,[prior,later]);
  assert(Math.abs(rows[3].pe-50)<1e-8);
- assert.equal(rows[3].forward,undefined);
- assert.equal(rows[4].forward,26);
+ assert.equal(rows[3].forwardEps,5);
+ assert.equal(rows[3].forward,29.4,'Only estimates published by the earnings date can be used');
+ assert.equal(rows[3].forwardAsOf,prior.date);
  assert.equal(rows[4].close,undefined);
  assert.equal(rows[4].pe,null);
+ assert.equal(rows[4].forward,null);
+ assert.equal(rows[5].forward,null,'Stale estimates cannot fill a later quarter');
+ assert.equal(E.rows(E.releases['NVDA US'],closes,[{...prior,price:1250}])[3].forward,null,
+  'A split mismatch cannot supply forward EPS');
  const marks={...data,currency:'USD',metrics:{currency:'USD',fairValueOrTargetPrice:250,researchProvider:'Morningstar'},
   earnings:rows,points:[['2025-01-02',33],['2025-03-10',30],['2025-07-01',40],['2026-11-19',160]]};
  const render=chartsOnly=>C.svg({...terms,shares:[{symbol:'ONE'},{symbol:'TWO'}]},{ONE:marks,TWO:marks},1,2,{chartsOnly});
@@ -207,7 +214,13 @@ console.log('PASS SI company pages: A4 ordering, aligned fiscal quarters, rounde
   const svg=render(only);
   assert.equal((svg.match(/class="si-bos-level"/g)||[]).length,2);
   assert(svg.includes('BOS · fair value $250'));
-  assert(svg.includes('si-year')&&svg.includes('si-quarter-flag')&&svg.includes('si-quarter-earnings'));
+  assert(svg.includes('si-year')&&svg.includes('si-price-extrema')&&svg.includes('si-quarter-earnings'));
+  assert.match(svg,/>26-Feb-25<\/text>/);
+  assert.match(svg,/>1\.30<\/text>/);
+  assert.match(svg,/fill="#8f2334"[^>]*>147\.0<\/text>/);
+  assert.match(svg,/fill="#136149"[^>]*>200\.0<\/text>/);
+  assert.match(svg,/>29\.4×<\/text>/);
+  assert.match(svg,/BOS implied forward EPS 5 · Report 25-Feb-25/);
   assert.equal(svg.includes('si-probability-cone'),only);
   assert.equal(svg.includes('si-company-metric'),!only);
  }
