@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "id": "20261218T180232SGT",
+  "checkedAt": "2026-12-18T18:02:32+08:00",
+  "sources": {
+    "hub": "d7473c4812537baf965a4e09ce5e504a804b3efd",
+    "content": "27a16806c5ee649fd9b87dfadd931928e0dca8cc"
+  },
+  "baseline": "20261218T060105SGT",
+  "rollbackCommit": null,
+  "comparison": "Previous sweep snapshot",
+  "checked": 521,
+  "sections": [
+    {
+      "section": "Research",
+      "subsection": "Independent reports",
+      "checked": 139,
+      "changed": 1,
+      "tags": 1,
+      "colour": 1,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Market Understanding",
+      "checked": 2,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Research archive",
+      "checked": 60,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Calls",
+      "checked": 3,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "checked": 317,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    }
+  ],
+  "changes": [
+    {
+      "key": "content:central-banks-policy-full-2026-12-18",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Central Banks, Rates, FX & US Administration · 18 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-18/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.foreign_exchange",
+          "asset.usd_jpy",
+          "geo.united_states",
+          "institution.bank_of_england",
+          "institution.federal_reserve",
+          "macro.treasury_yields_rates",
+          "sector.financials_banking"
+        ],
+        "colour": {
+          "tag": "institution.federal_reserve",
+          "light": "#4338CA",
+          "dark": "#A5B4FC",
+          "chips": {
+            "asset.usd_jpy": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "institution.bank_of_england": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "institution.federal_reserve": {
+              "text": "#4338CA",
+              "background": "#EEF2FF",
+              "dark_text": "#A5B4FC",
+              "dark_background": "#1E1B4B"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "sector.financials_banking": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    }
+  ]
+}
