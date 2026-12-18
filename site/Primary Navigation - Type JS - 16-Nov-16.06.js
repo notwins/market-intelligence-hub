@@ -157,9 +157,10 @@
     ['SGD bonds', 'quick-access.html#sgd'],
     ['USD bonds', 'quick-access.html#usd']
   ];
+  const crossAssetReturns = ['Cross-Asset Returns', 'cross-asset-returns.html'];
   const quickAccessLinks = [
     ['Daily PDFs', 'daily-pdfs.html'],
-    ['Cross-Asset Returns', 'https://market-returns-wada.winstonnggw.chatgpt.site/'],
+    crossAssetReturns,
     ['My Calls', 'my-calls.html'],
     ['Credit & Yields', 'credit-yields.html'],
     ['NVDA Historical', nvidiaHistory[1]],
@@ -243,7 +244,7 @@
   const subsections = new Map([
     ['Quick Access', quickAccessLinks],
     ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Daily publication status', 'automation-dashboard.html'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
-    ['Tools', [...optionsTools, pdfMerge, japaneseColors, ...financeToolLinks]],
+    ['Tools', [crossAssetReturns, ...optionsTools, pdfMerge, japaneseColors, ...financeToolLinks]],
     [nvidiaGoldSection, nvidiaGoldLinks],
     ['News', newsLinks],
     ['Shares', [
@@ -352,7 +353,7 @@
   const destinationArt = {
     "credit-yields.html": "matrix",
     "daily-pdfs.html": "folio",
-    "https://market-returns-wada.winstonnggw.chatgpt.site/": "lock",
+    "cross-asset-returns.html": "chart",
     "my-calls.html": "calls",
     "quick-access.html": "quick-access",
     "quick-access.html#holdings": "lock",
@@ -1162,7 +1163,7 @@
     const nvidiaGold = nvidiaGoldLinks.some(([, href]) => href === relative) || relative + route === nvidiaGoldRoute;
     const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
-      : ['quick-access.html', 'daily-pdfs.html', 'my-calls.html'].includes(relative) ? 'Quick Access'
+      : ['quick-access.html', 'daily-pdfs.html', 'cross-asset-returns.html', 'my-calls.html'].includes(relative) ? 'Quick Access'
       : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
       : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'

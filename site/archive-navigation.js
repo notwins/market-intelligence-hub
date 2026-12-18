@@ -19,7 +19,7 @@
     return;
   }
   const base = new URL('./', document.currentScript.src);
-  const version = '?v=20261218.nvda1';
+  const version = '?v=20261218.native1';
   const css = document.createElement('link');
   css.id = 'hub-primary-assets';
   css.rel = 'stylesheet';
