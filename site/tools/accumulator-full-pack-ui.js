@@ -18,7 +18,9 @@
   const themes = window.AccumulatorFullPackThemes;
   const pdfBuilder = window.AccumulatorFullPackPdf;
   const fullPageLength = pdfBuilder.pageCount() + '-page ';
-  document.getElementById('full-page-length').textContent = fullPageLength;
+  const modeHint = document.getElementById('full-page-mode');
+  const standardHint = 'Build the ' + fullPageLength + 'NVDA report with company research. Turn on Traded to review an executed accumulator.';
+  modeHint.textContent = standardHint;
   const storage = window.AccumulatorBetaStorage;
   const styles = document.querySelectorAll('.pack-styles input');
   const sheetStatus = document.getElementById('sheet-full-status');
@@ -58,6 +60,23 @@
   const tradeFields = document.getElementById('trade-fields');
   const tradeSource = document.getElementById('trade-source');
   const tradeResult = document.getElementById('trade-result');
+  const tradeDetails = document.getElementById('trade-plan-details');
+  const settledFields = ['settledShares', 'refund', 'settlementDate'];
+  const bookedOnly = ['dailyShares', ...settledFields];
+  const optionalNumbers = ['dailyShares', 'settledShares', 'refund', 'salePct', 'rollover'];
+  const isBooked = () => fields.traded.checked && fields.fundingMode.value === 'booked';
+  function fundingControls() {
+    const booked = isBooked();
+    for (const key of bookedOnly) fields[key].disabled = !booked;
+    fields.dailyShares.closest('label').hidden = !booked;
+    document.getElementById('trade-settlement').hidden = !booked;
+    document.getElementById('full-page-capital-label').textContent = booked ? 'Booked amount · USD' : 'Target budget · USD';
+    document.getElementById('trade-basis-note').textContent = booked
+      ? 'Uses the full booking. Enter daily shares from the confirmation or we estimate whole shares within the amount.'
+      : 'Rounds daily shares up to meet a target. Modelled funding can exceed your budget.';
+    tradeDetails.querySelector('summary').textContent = booked
+      ? 'Daily shares, KO plan and issuer settlement' : 'Sale and rollover plan';
+  }
   const resetSpot = document.getElementById('trade-reset');
   let tradePrices, loadingTrade, usedOpen = false;
   let normalCapital;
@@ -95,6 +114,7 @@
   function toggleTrade() {
     const active = fields.traded.checked;
     tradeFields.hidden = tradeFields.disabled = !active;
+    fundingControls();
     for (const key of ['spot','startDate','sizing']) {
       fields[key].disabled = fields[key].closest('label').hidden = active;
     }
@@ -120,6 +140,12 @@
     } else {
       fields.capital.value = normalCapital;
       fields.tradeDate.value = fields.executedSpot.value = '';
+      for (const key of [...bookedOnly, 'rollover']) fields[key].value = '';
+      fields.salePct.value = fields.salePct.defaultValue;
+      fields.fundingMode.value = 'booked';
+      tradeDetails.open = false;
+      tradeResult.replaceChildren();
+      recent = undefined;
       usedOpen = false;
     }
     copy.textContent = active ? 'Exit review and use current pricing' : 'Use current pricing';
@@ -140,6 +166,10 @@
   function showReview(selection) {
     const v = model.review(selection, tradePrices.daily, fields.rate.valueAsNumber);
     const sim = selection.simulation;
+    const pages = pdfBuilder.pageCount({review:v});
+    modeHint.textContent = v.koDate
+      ? 'KO review · ' + pages + ' pages. Trade and return plan, price history, volatility, company profile and customer revenue.'
+      : 'Trade review · ' + pages + ' pages. ' + (v.missing || !v.checked ? 'Waiting for complete price observations.' : 'Includes current results, scenarios and company research.');
     const title = document.createElement('strong');
     title.textContent = v.status + (v.koDate ? ' on ' + v.koDate + ' at ' + money.format(v.koPrice) :
       v.missing ? ' · missing close on ' + v.missing : v.checked ? ' through ' + v.end : ' on ' + sim.observations[0]);
@@ -147,7 +177,7 @@
       v.calendarDays + ' calendar days since trade · ' + v.sessions + ' trading sessions through ' + v.asOf +
         ' · ' + v.checked + ' closes checked',
       format.format(sim.dailyShares) + ' shares × ' + sim.days + ' days × $' + format.format(sim.strike) +
-        ' = ' + money.format(sim.committed) + ' invested',
+        ' = ' + money.format(sim.committed) + ' full purchase commitment',
       v.eligible + (v.eligible === 1 ? ' eligible day × ' : ' eligible days × ') + format.format(sim.dailyShares) + (v.extra ? ' + ' + format.format(v.extra) + ' guaranteed' : '') +
         ' = ' + format.format(v.shares) + ' shares' + (v.missing ? ' before gap' : '') +
         ' · Cost ' + money.format(v.cost) + ' · Value ' + money.format(v.value) + ' at the ' + money.format(v.mark) + ' close' +
@@ -156,14 +186,46 @@
         (v.interest !== null ? ' · Estimated SOFR ' + money.format(v.interest) : '') +
         ' · Estimated delivered shares ' + format.format(v.delivered) + '. Check actual settlement with the issuer.'
     ];
-    if (v.koDate) lines.push('At KO the shares were worth ' + money.format(v.koValue) +
-      '. Estimated release on ' + v.release + ' with ' + money.format(v.principal + (v.interest ?? 0)) + ' total cash.');
-    tradeResult.replaceChildren(title, ...lines.map(line => {
+    if (v.plan) {
+      const p = v.plan;
+      const signed = x => (x > 0 ? '+' : '') + money.format(x);
+      const rate = x => (x > 0 ? '+' : '') + x.toFixed(2) + '%';
+      const figures = document.createElement('div');
+      figures.className = 'ko-figures';
+      const items = [
+        [p.confirmed ? 'Confirmed refund' : 'Estimated refund', money.format(p.refund)],
+        [p.confirmed ? 'Confirmed shares' : 'Estimated shares', format.format(p.shares)],
+        ['Paper P&L at KO', signed(p.koGain)],
+        ['On capital at KO', rate(p.koCapitalReturn)]
+      ];
+      for (const [label, value] of items) {
+        const entry = document.createElement('div');
+        const amount = document.createElement('b');
+        amount.textContent = value;
+        entry.append(label, amount);
+        figures.append(entry);
+      }
+      lines.splice(1, lines.length - 1,
+        (p.confirmed ? 'Issuer settlement · ' + p.settlementDate : 'Modelled release · ' + v.release + '. Confirm shares, cash and timing with the issuer.') +
+        ' Principal excludes interest.' + (v.interest !== null ? ' Estimated SOFR ' + money.format(v.interest) + '.' : ''),
+        'Share cost ' + money.format(p.cost) + ' · Latest value ' + money.format(v.value) + ' at ' + money.format(v.mark) +
+        ' · Latest paper P&L ' + signed(p.currentGain) + '.',
+        'Illustration · ' + (p.shares ? 'Sell at ' + money.format(p.sale) + ' (' + rate(p.salePct) + ' above KO) for ' +
+        signed(p.gain) + ' before costs. ' : '') + 'Review a rollover near ' + money.format(p.rollover) + '.');
+      if (selection.quote.fundingMode === 'target' && sim.committed > selection.capital) {
+        lines.unshift('Target sizing increased modelled funding by ' + money.format(sim.committed-selection.capital) +
+          '. Use Booked amount to review an existing investment.');
+      }
+      tradeResult.replaceChildren(title, figures);
+    } else {
+      tradeResult.replaceChildren(title);
+    }
+    tradeResult.append(...lines.map(line => {
       const p = document.createElement('p');
       p.textContent = line;
       return p;
     }));
-    tradeResult.dataset.warning = String(Boolean(v.missing || v.koDate || !v.checked));
+    tradeResult.dataset.warning = String(Boolean(v.missing || !v.checked || (selection.quote.fundingMode === 'target' && sim.committed > selection.capital)));
     if (v.checked) {
       const ledger = document.createElement('details');
       const heading = document.createElement('summary');
@@ -175,7 +237,8 @@
         if (!ledger.open || ledger.querySelector('table')) return;
         const table = document.createElement('table');
         const head = table.createTHead().insertRow();
-        for (const label of ['Date', 'Close', 'Event', 'New shares', 'Total shares']) {
+        const showQuantity = !v.plan?.confirmed;
+        for (const label of ['Date', 'Close', 'Event', ...(showQuantity ? ['New shares', 'Total shares'] : [])]) {
           const th = document.createElement('th');
           th.textContent = label;
           head.append(th);
@@ -184,8 +247,8 @@
         v.closes.forEach((price,i) => {
           const row = body.insertRow();
           const ko = sim.observations[i] === v.koDate;
-          const values = [sim.observations[i], money.format(price), ko ? 'KO' : 'Buy',
-            format.format(ko ? v.extra : sim.dailyShares), format.format(ko ? v.shares : (i+1)*sim.dailyShares)];
+          const values = [sim.observations[i], money.format(price), ko ? 'KO' : showQuantity ? 'Buy' : 'Below KO'];
+          if (showQuantity) values.push(format.format(ko ? v.extra : sim.dailyShares), format.format(ko ? v.shares : (i+1)*sim.dailyShares));
           for (const value of values) row.insertCell().textContent = value;
         });
         const scroll = document.createElement('div');
@@ -216,6 +279,12 @@
     const report = model.build(selection, rate);
     const sources = await window.AccumulatorFullPackMarket.load(market, selection.quote.traded ? tradePrices : undefined);
     if (selection.quote.traded) report.review = model.review(selection, sources.prices.daily, rate);
+    // Reuse the dated price-chart overlay and freeze it with the preview.
+    if (report.review?.koDate && market.getBosTarget) {
+      const fair = await Promise.race([market.getBosTarget().catch(() => null),
+        new Promise(resolve => setTimeout(resolve, 2500))]);
+      if (fair?.value > 0 && fair.date <= report.review.asOf) sources.fairValue = {...fair};
+    }
     recent = {key, snapshot: pdfBuilder.prepare(report, sources, now), pdfs:new Map()};
     return recent;
   }
@@ -284,7 +353,11 @@
     if (fields.traded.checked) {
       if (!tradePrices) throw Error('Wait for NVDA closing prices before preparing the review.');
       Object.assign(input, {traded:true, startDate:values.tradeDate, spot:fields.executedSpot.valueAsNumber,
-        opening:opening(), usedOpen, sizing:'daily', includeSofr:fields.tradeSofr.checked});
+        opening:opening(), usedOpen, sizing:'daily', includeSofr:fields.tradeSofr.checked,
+        fundingMode:values.fundingMode, settlementDate:values.settlementDate || undefined});
+      for (const key of optionalNumbers) {
+        if (values[key]) input[key] = fields[key].valueAsNumber;
+      }
     }
     return input;
   }
@@ -296,7 +369,7 @@
 
   function showBudgetHelp(amount) {
     const target = fields.capital.valueAsNumber;
-    const interval = fields.sizing.value === 'daily' ? 'trading day' : 'month';
+    const interval = fields.traded.checked || fields.sizing.value === 'daily' ? 'trading day' : 'month';
     const message = money.format(target) + ' is the total budget. One share per ' + interval +
       ' over the full term requires ' + money.format(amount) + '.';
     budgetHelp.hidden = false;
@@ -320,6 +393,7 @@
 
   function render() {
     const si = fields.product.value === 'SI';
+    modeHint.textContent = fields.traded.checked ? 'Enter the executed terms to check for a KO and prepare a trade review.' : standardHint;
     tradeResult.hidden = true;
     simulate.hidden = fields.traded.checked || !si || fields.months.valueAsNumber > 12 || fields.sizing.value !== 'monthly';
     const withSofr = fields.traded.checked ? fields.tradeSofr.checked : si;
@@ -350,9 +424,9 @@
         ['Strike', '$' + format.format(simulation.strike)],
         ['Daily KO', '$' + format.format(simulation.ko)],
         ['Allocation', format.format(simulation.maximum) + (simulation.maximum === 1 ? ' share / ' : ' shares / ') + (simulation.dailyShares ? 'day' : 'month')],
-        [quote.traded ? 'Invested capital' : 'Funded', money.format(funded)]
+        [isBooked() ? 'Booked amount' : quote.traded ? 'Modelled funding' : 'Funded', money.format(funded)]
       ];
-      if (quote.quantityWithinBudget) terms.push(['Outside cash', money.format(reserve)]);
+      if (quote.quantityWithinBudget && !isBooked()) terms.push(['Outside cash', money.format(reserve)]);
       if (aboveTarget > 0) terms.push(['Above target', money.format(aboveTarget)]);
       summary.replaceChildren(...terms.map(([label, value]) => {
         const span = document.createElement('span');
@@ -439,7 +513,7 @@
       feedback.textContent = [
         previewOnly ? '' : pageCount + '-page PDF downloaded · ' + theme.label + '.',
         sources.prices.fallback ? 'Using saved closes dated ' + sources.prices.daily.at(-1)[0] + '.' : '',
-        sources.financials ? '' : 'NVIDIA filings were unavailable for page ' + (report.review ? 3 : 2) + '.'
+        sources.financials ? '' : 'NVIDIA filings were unavailable for page ' + (report.review?.koDate ? 5 : report.review ? 3 : 2) + '.'
       ].filter(Boolean).join(' ');
     } catch (error) {
       feedback.textContent = error.message || 'Could not generate the full PDF. Try again.';
@@ -468,6 +542,10 @@
     closePreview();
     if (event.target !== fields.rate) dirty = true;
     if (event.target === fields.traded) toggleTrade();
+    if (event.target === fields.fundingMode) fundingControls();
+    if (fields.traded.checked && ['tradeDate', 'product'].includes(event.target.name)) {
+      for (const key of [...bookedOnly, 'rollover']) fields[key].value = '';
+    }
     if (event.target.name === 'product') fields.tradeSofr.checked = fields.product.value === 'SI';
     if (event.target === fields.tradeDate) fillOpen();
     if (event.target === fields.executedSpot) {

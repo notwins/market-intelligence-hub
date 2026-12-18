@@ -1,0 +1,277 @@
+/* Two pages for an observed NVDA knock-out. All settlement and scenario
+   amounts come from the same review used by the form and the PDF preview. */
+(() => {
+  'use strict';
+
+  const date = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', {
+    day:'numeric', month:'short', year:'numeric', timeZone:'UTC'
+  });
+  const fixed = (n, places = 2, minimum = places) => n.toLocaleString('en-US', {
+    minimumFractionDigits:minimum, maximumFractionDigits:places
+  });
+  const count = n => fixed(n, 0);
+  const usd = (n, places = 2) => (n < 0 ? '-$' : '$') + fixed(Math.abs(n), places, 2);
+  const level = n => usd(n, 6);
+  const money = n => (n > 0 ? '+' : '') + usd(n);
+  const pct = n => fixed(n, 2, 0) + '%';
+  const change = n => n == null ? 'N/A' : (n > 0 ? '+' : '') + fixed(n) + '%';
+  const tone = (C, n) => n > 0 ? C.ko : n < 0 ? C.strike : C.figure;
+  const shares = n => count(n) + (n === 1 ? ' share' : ' shares');
+  const days = n => count(n) + (n === 1 ? ' day' : ' days');
+
+  function metrics(w, top, items, widths, height = 27) {
+    const C = w.colors;
+    let left = w.x;
+    w.rect(left, top, w.width, height, C.wash, 2);
+    items.forEach(([label, value, color = C.figure, detail], i) => {
+      const span = w.width * widths[i];
+      const max = span - 8;
+      if (i) w.line(left, top+4, left, top+height-4, C.line, .4);
+      w.text(label, left+4, top+7, {size:12.5, bold:true, color:C.muted, max});
+      w.text(value, left+4, top+20, {size:25, bold:true, color, max});
+      if (detail) w.text(detail, left+4, top+height-4, {size:13.5, color:C.muted, max});
+      left += span;
+    });
+  }
+
+  // Only actual closes through KO are plotted. An opening or executed
+  // fixing is a reference line and is never inserted as the first close.
+  function tradeChart(w, report, prices, top) {
+    const C = w.colors, v = report.review;
+    const {startDate, simulation:sim} = report.selection;
+    const rows = v.closes.map((value, i) => [sim.observations[i],value]);
+    const initial = prices.daily.find(([d]) => d === startDate);
+    if (initial) rows.unshift(initial);
+    const left = w.x + 23, right = w.x + w.width - 6;
+    const bottom = top + 47;
+    const values = [report.spot, report.ko, report.strike, ...rows.map(row => row[1])];
+    const hi = Math.max(...values), lo = Math.min(...values);
+    const pad = Math.max((hi-lo)*.1, hi*.015, .01);
+    const min = Math.max(0,lo-pad), max = hi+pad;
+    const y = value => bottom - (value-min)/(max-min) * (bottom-top);
+    const x = i => rows.length === 1 ? right : left + i*(right-left)/(rows.length-1);
+    const base = 10 ** Math.floor(Math.log10((max-min)/4));
+    const step = [1,2,2.5,5,10].map(n => n*base).find(n => n >= (max-min)/4) ?? 10*base;
+    for (let i=Math.ceil(min/step); i<=Math.floor(max/step); i++) {
+      const value = i*step;
+      w.line(left, y(value), right, y(value), C.line);
+      w.text('$'+fixed(value, 4, 0), left-2, y(value)+1.5, {size:12, color:C.muted, max:21, align:'right'});
+    }
+    const levels = [
+      ['Fixing',report.spot,C.muted,[3,1.3]],
+      ['Strike',report.strike,C.strike,[1,1]],
+      ['KO',report.ko,C.ko,[2,1]]
+    ];
+    levels.forEach(([label,price,color,dash],i) => {
+      w.line(left, y(price), right, y(price), color, .45, dash);
+      const xx = w.x+i*w.width/3;
+      w.line(xx, bottom+15, xx+8, bottom+15, color, .7, dash);
+      w.text(label+' '+level(price), xx+10, bottom+16.7, {size:13.5, bold:true, color, max:w.width/3-11});
+    });
+    const points = rows.map(([,value], i) => [x(i),y(value)]);
+    w.trace(points, C.blue, .85);
+    if (rows.length <= 14) points.slice(0,-1).forEach(([xx,yy]) => w.dot(xx,yy,C.blue,1.25));
+    const last = rows.length-1;
+    w.dot(right, y(v.koPrice), C.paper, 2.9);
+    w.dot(right, y(v.koPrice), C.ko, 2.1);
+    const ticks = Math.min(last,4);
+    for (let i=0; i<=ticks; i++) {
+      const j = ticks ? Math.round(i*last/ticks) : last;
+      w.text(date(rows[j][0]).slice(0,-5), x(j), bottom+7, {
+        size:12.5, color:C.muted, align:j === last ? 'right' : 'center', max:24
+      });
+    }
+  }
+
+  function summary(w, r, prices) {
+    const C = w.colors, v = r.review, p = v.plan;
+    const {startDate, quote, simulation:sim} = r.selection;
+    const over = !p.confirmed && r.aboveTarget > 0;
+    const sofr = Number.isFinite(v.interest);
+    const end = 319 + (over ? 10 : 0) + (sofr ? 10 : 0);
+    const excess = Number((v.koPrice-r.ko).toFixed(6));
+    const spread = excess === 0 ? 'at' : (excess < .01 ? level(excess) : usd(excess))+' above';
+    w.begin(1,'Trade review','Knock-out on '+date(v.koDate),
+      'NVDA closed at '+usd(v.koPrice)+', '+spread+' the '+level(r.ko)+' barrier.', end+23);
+    const left = w.x, right = w.x+w.width;
+    const funding = quote.fundingMode === 'booked' ? 'Booked amount' : 'Modelled funding';
+    const origin = p.confirmed ? 'Issuer settlement' : 'Est. release';
+    metrics(w,46,[
+      [p.confirmed ? 'PRINCIPAL REFUND' : 'EST. PRINCIPAL REFUND',usd(p.refund), C.figure,
+        origin+'  /  '+date(p.settlementDate || v.release)],
+      [p.confirmed ? 'ISSUER SHARES' : 'EST. SHARES', count(p.shares), C.figure,
+        p.confirmed ? 'Per settlement notice' : count(sim.dailyShares)+' per day x '+days(p.shares/sim.dailyShares)]
+    ],[.61,.39],33);
+    w.rect(left,46,1.4,33,C.teal);
+    let y = 90;
+    if (over) {
+      w.text('Modelled funding exceeds the target by '+usd(r.aboveTarget)+'. Check the booked amount.',left,y,
+        {size:14.5, bold:true, color:C.strike});
+      y += 10;
+    }
+    w.text('NVDA daily closes',left,y,{size:18,bold:true,max:75});
+    w.text(date(startDate)+' to '+date(v.koDate),right,y,{size:13.5,color:C.muted,align:'right',max:w.width-78});
+    tradeChart(w,r,prices,y+8);
+    y += 84;
+    w.text('Paper return at knock-out',left,y,{size:18,bold:true,max:106});
+    w.text('Observation '+v.checked+'  /  '+days(p.koDays)+' after trade',right,y,{size:13,color:C.muted,align:'right',max:w.width-108});
+    metrics(w,y+5,[
+      ['SHARE P&L',money(p.koGain),tone(C,p.koGain)],
+      ['ON SHARE COST',change(p.koReturn),tone(C,p.koReturn)],
+      ['ON CAPITAL',change(p.koCapitalReturn),tone(C,p.koCapitalReturn)]
+    ],[.4,.31,.29]);
+    y += 44;
+    const terms = [
+      [funding, usd(p.capital), 'Share cost', usd(p.cost)],
+      ['Fixing',level(r.spot), 'Value at KO',usd(v.koValue)],
+      ['Strike',pct(100*r.strike/r.spot), 'KO level',pct(100*r.ko/r.spot)],
+      ['Tenor',r.months+'M', 'Guarantee', quote.minimum+'M'],
+    ];
+    terms.forEach((row,i) => {
+      const yy = y+10*i;
+      row.forEach((cell,j) => {
+        const xx = left + (j < 2 ? 0 : w.width/2+4);
+        const span = w.width/2-4;
+        const label = j%2 === 0;
+        w.text(cell,label ? xx : xx+span,yy, {size:14.5, bold:!label, color:label ? C.muted : C.ink,
+          max:label ? 41 : span-43, align:label ? 'left' : 'right'});
+      });
+      w.line(left,yy+3.5,right,yy+3.5);
+    });
+    y += 41;
+    if (sofr) {
+      w.text('Estimated SOFR at '+pct(r.rate)+' p.a.  /  '+usd(v.interest)+' separate from the refund.',left,y,{size:14,bold:true});
+      y += 10;
+    }
+    w.rect(left,y-3,w.width,25,C.wash,2);
+    if (p.shares) {
+      const atKO = v.asOf === v.koDate;
+      const result = atKO ? money(p.koGain/p.shares)+' per share' : money(p.currentGain)+' P&L';
+      w.text((atKO ? 'Latest close' : 'If held')+' on '+date(v.asOf)+' at '+usd(v.mark),left+4,y+5,
+        {size:14,bold:true,max:105});
+      w.text(result,right-4,y+5,{size:15,bold:true,color:tone(C,p.currentGain),align:'right',max:w.width-116});
+      w.text(shares(p.shares)+' worth '+usd(v.value)+'  /  Share returns exclude interest and costs.',left+4,y+15,
+        {size:13.5,color:C.muted,max:w.width-8});
+    } else {
+      w.text('No shares due at knock-out',left+4,y+5,{size:15,bold:true});
+      w.text('The latest close of '+usd(v.mark)+' on '+date(v.asOf)+' does not affect the refund.',left+4,y+15,
+        {size:13.5,color:C.muted,max:w.width-8});
+    }
+    y += 33;
+    w.text(p.confirmed ? 'Shares, refund and date reflect the entered settlement details.' :
+      'Check the share count, refund and payment date with the issuer.',left,y,{size:14,bold:true});
+    w.text((r.selection.usedOpen ? 'Execution uses the opening price.' : 'Execution uses the entered price.')+
+      ' No ordinary purchase on the KO day.',left,y+8,{size:12.5,color:C.muted});
+    if (!p.confirmed) w.text(days(v.eligible)+' x '+count(sim.dailyShares)+' per day + '+shares(v.extra)+' under the guarantee = '+shares(p.shares)+'.',
+      left,y+16,{size:12.5,color:C.muted});
+    const open = window.AccumulatorFullPackMarket.openUrl;
+    w.links(prices.url === open ? [['Stock Analysis / NVDA opens and closes',open]] :
+      [[prices.label,prices.url],['NVDA opening prices',open]],end);
+  }
+
+  function ladder(w, p, y) {
+    const C = w.colors;
+    const head = ['Price level','NVDA','On cost','Share P&L'];
+    const widths = [.25,.22,.21,.32];
+    const row = (data,top,header,active,gain) => {
+      let left = w.x;
+      data.forEach((label,j) => {
+        const span = w.width*widths[j];
+        w.text(label, j ? left+span-2 : left+3, top+7, {
+          size:header ? 13 : 15.5, color:header ? C.muted : j>1 ? tone(C,gain) : C.figure,
+          align:j ? 'right' : 'left', max:span-5, bold:header || active || j===1
+        });
+        left += span;
+      });
+    };
+    w.rect(w.x,y,w.width,10,C.wash);
+    row(head,y,true);
+    p.rows.forEach(({label,price,returnPct,gain},i) => {
+      const top = y+(i+1)*10;
+      const target = price === p.sale, close = label === 'KO close';
+      if (target || close) {
+        w.rect(w.x,top,w.width,10,target ? C.positiveWash : C.tealWash);
+        w.rect(w.x,top,1.2,10,target ? C.ko : C.teal);
+      } else if (!(i%2)) w.rect(w.x,top,w.width,10,C.white);
+      row([label, level(price), change(returnPct), money(gain)],top,false,target || close,gain);
+      w.line(w.x,top+10,w.x+w.width,top+10);
+    });
+  }
+
+  function plan(w, r) {
+    const C = w.colors, v = r.review, p = v.plan;
+    const left = w.x, right = left+w.width;
+    const expected = p.confirmed ? 'SETTLEMENT' : 'EST. RELEASE';
+    const title = p.confirmed ? 'PRINCIPAL REFUND' : 'EST. PRINCIPAL REFUND';
+    const sell = p.shares > 0;
+    const height = sell ? 305 + p.rows.length*10 : 224;
+    w.begin(2,'Returns and rollover','Your return and rollover plan',
+      sell ? 'Paper return at KO on '+shares(p.shares)+'   /   '+money(p.koGain)+' ('+change(p.koCapitalReturn)+' on capital)' :
+        'No shares are due. The next steps depend on the cash available.',height);
+
+    const step = w.width/3;
+    const timeline = [
+      ['TRADE', date(r.selection.startDate),level(r.spot)+' fixing',C.blue],
+      ['KNOCK-OUT', date(v.koDate),usd(v.koPrice)+' close',C.ko],
+      [expected,date(v.release),p.confirmed ? 'Issuer figures' : 'Confirm with issuer',C.paid]
+    ];
+    timeline.forEach(([label,when,detail,color],i) => {
+      const x = left+i*step;
+      if (i<2) w.line(x+4,48,x+step-2,48,C.line,.5);
+      w.dot(x+1.6,48,color,1.5);
+      w.text(label,x,56,{size:12,bold:true,color,max:step-3});
+      w.text(when,x,65,{size:16.5,bold:true,max:step-3});
+      w.text(detail,x,72,{size:13,color:C.muted,max:step-3});
+    });
+
+    w.rect(left,78,w.width,39,C.wash,2);
+    w.rect(left,78,1.4,39,C.teal);
+    w.text(title,left+5,86,{size:13,bold:true,color:C.muted,max:93});
+    w.text(usd(p.refund),left+5,101,{size:28,bold:true,color:C.figure,max:93});
+    w.text(p.refund ? 'Keep the refund in USD' : 'No principal to redeploy',left+102,87,
+      {size:16.5,bold:true,color:C.teal,max:w.width-106});
+    w.text(p.refund ? 'Once credited, hold it in an' : 'Check available cash before',left+102,94,{size:14,max:w.width-106});
+    w.text(p.refund ? 'interest-bearing USD account.' : 'considering a new position.',left+102,101,{size:14,max:w.width-106});
+    w.text(p.refund ? 'The cash stays ready to reinvest. Interest depends on the account rate and time held.' :
+      'The rollover example would require another source of funding.',
+      left+5,111,{size:13,color:C.muted,max:w.width-9});
+
+    const action = (y,label,value,color) => {
+      w.text(label,left,y,{size:18,bold:true,max:97});
+      w.text(value,right,y,{size:19,bold:true,color,align:'right',max:w.width-100});
+    };
+    if (sell) {
+      action(130,v.mark >= p.sale ? '1   /   Sale level reached' : '1   /   If NVDA rises','Target '+usd(p.sale),C.teal);
+      w.text('Sale after delivery at '+pct(p.salePct)+' above the '+level(r.ko)+' KO barrier, rounded up to a cent.',left,139,
+        {size:14.5});
+      w.text('From the '+usd(v.koPrice)+' KO close    '+money(p.rise)+' ('+change(p.risePct)+')    /    From strike    '+
+        money(p.perShare)+' ('+change(p.saleReturn)+')',left,148,{size:14.5,bold:true});
+      metrics(w,154,[
+        ['PROCEEDS / '+shares(p.shares).toUpperCase(),usd(p.proceeds)],
+        ['SHARE P&L',money(p.gain),tone(C,p.gain)],
+        ['ON CAPITAL',change(p.capitalReturn),tone(C,p.gain)]
+      ],[.385,.36,.255]);
+    } else {
+      w.text('No shares to sell or hold',left,131,{size:18,bold:true});
+      w.text('Review the settlement details before reinvesting any released cash.',left,140,{size:14.5});
+    }
+    const y = sell ? 195 : 157;
+    action(y,(sell ? '2   /   ' : '')+'Rollover on a dip','Review near '+level(p.rollover),C.blue);
+    w.text('At '+level(p.rollover)+', NVDA would be '+pct(p.rolloverDiscount)+' below the previous KO level.',left,y+9,{size:14.5});
+    w.text('Request a new quote. Check the strike, KO and total commitment before reinvesting.',left,y+17,{size:14});
+    if (sell) {
+      w.text('Allow for any NVDA shares you keep when deciding how much to invest.',left,y+25,{size:14});
+      w.line(left,y+31,right,y+31);
+      w.text('If you hold '+shares(p.shares),left,y+43,{size:18,bold:true,max:102});
+      w.text('$10 move  /  '+usd(10*p.shares)+' change',right,y+43,{size:14,color:C.muted,align:'right',max:w.width-105});
+      ladder(w,p,y+49);
+    }
+    w.text(sell ? 'The scenarios are illustrative. Gains and losses remain on paper until you sell.' :
+      'The new entry price is an example. A new trade requires a fresh quote.',left,height-33,
+      {size:13.5,bold:true,color:C.muted});
+    w.text('Returns use '+level(r.strike)+' per share or '+usd(p.capital)+' of capital and exclude costs and interest.',
+      left,height-24,{size:13,color:C.muted});
+  }
+
+  window.AccumulatorKoPages = {summary,plan};
+})();

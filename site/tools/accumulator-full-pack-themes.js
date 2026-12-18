@@ -13,11 +13,11 @@
   const purple = {
     ...classic,
     paper: '#FCFCFA', white: '#FCFCFA', ink: '#202D31', muted: '#475569', line: '#DCE3E5',
-    wash: '#F3F3F0', violet: '#F5F3FF', teal: '#2D7580', tealWash: '#F3F3F0',
+    wash: '#F3F3F0', violet: '#F3F3F0', teal: '#2D7580', tealWash: '#F3F3F0',
     riskWash: '#FEF2F2', blue: '#0369A1', reserve: '#DCE3E5', equity: '#DDE8E0',
     liabilities: '#F1D3D5', costs: '#B91C1C', profit: '#166534', pe: '#0369A1',
-    pb: '#334155', figure: '#111827', positiveWash: '#F0FDF4', outerBand: '#F5F3FF',
-    innerBand: '#EDE7FA', priceFill: '#EDE7FA', closeText: '#FFFFFF', accent: '#6D28D9'
+    pb: '#334155', figure: '#111827', positiveWash: '#F0FDF4', outerBand: '#F3F3F0',
+    innerBand: '#DCE3E5', outerKey:'#CBD5E1', innerKey:'#94A3B8', accent: '#6D28D9'
   };
   const themes = {
     'classic-ivory': {id: 'classic-ivory', label: 'Classic Ivory', filename: 'Classic-Ivory',

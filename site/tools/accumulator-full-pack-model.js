@@ -29,6 +29,35 @@
     return iso(+d);
   }
 
+  function tradedTerms(input) {
+    const {type, fundingMode = 'target', dailyShares, settledShares, refund, settlementDate,
+      salePct = 5, rollover, capital} = input;
+    if (!['booked', 'target'].includes(fundingMode)) throw Error('Select booked amount or target budget.');
+    if (fundingMode === 'booked' && cents(capital) !== capital) {
+      throw Error('Enter the booked amount in dollars and cents.');
+    }
+    if (dailyShares != null && (!Number.isSafeInteger(dailyShares) || dailyShares < 1 || fundingMode !== 'booked')) {
+      throw Error('Enter a positive whole daily quantity in booked amount mode.');
+    }
+    if (!Number.isFinite(salePct) || salePct < .01 || salePct > 1000 || cents(salePct) !== salePct) {
+      throw Error('Enter a sale premium from 0.01% to 1,000% with at most two decimal places.');
+    }
+    if (rollover != null && (!Number.isFinite(rollover) || rollover <= 0 || cents(rollover) !== rollover)) {
+      throw Error('Enter a positive rollover price in dollars and cents.');
+    }
+    let settlement;
+    if ([settledShares, refund, settlementDate].some(x => x != null)) {
+      if (fundingMode !== 'booked' || !Number.isSafeInteger(settledShares) || settledShares < 0 ||
+          !Number.isFinite(refund) || refund < 0 || refund > capital || cents(refund) !== refund ||
+          !Number.isFinite(day(settlementDate)) || iso(day(settlementDate)) !== settlementDate) {
+        throw Error('In booked mode enter all issuer terms: whole shares, principal refund within the booking and settlement date.');
+      }
+      settlement = {shares:settledShares, refund, date:settlementDate};
+    }
+    return {sizing:'daily', traded:true, includeSofr:input.includeSofr ?? (type === 'SI'),
+      fundingMode, dailyShares, settlement, salePct, rollover};
+  }
+
   function manualSelection(input, linked) {
     const {type, spot, capital, startDate, months, minimum, strike, strikeBasis, ko, koBasis, sizing} = input;
     const along = (value, basis) => basis === 'usd' ? value : spot * value / 100;
@@ -63,10 +92,13 @@
       knownMonthEnds: useQuoteSchedule ? linked.simulation.monthEnds : knownMonthEnds,
       strike: strikePrice / spot * 100, ko: koPrice / spot * 100,
       strikePrice, koPrice, precisePrices: true,
-      ...(input.traded ? {sizing:'daily', traded:true, includeSofr:input.includeSofr ?? (type === 'SI')} : sizing === 'daily' && {sizing: 'daily', quantityWithinBudget: true})
+      ...(input.traded ? tradedTerms(input) : sizing === 'daily' && {sizing: 'daily', quantityWithinBudget: true})
     };
     const {terms, monthlyPath, simulateDaily} = root.AccumulatorModel;
-    terms(quote, spot, capital);
+    const contract = terms(quote, spot, capital);
+    if (quote.rollover != null && quote.rollover >= contract.ko) {
+      throw Error('Choose a rollover price below the original knock-out level.');
+    }
     const dip = [100,90,75,90,94,96,98,95,97,99,100,101,100];
     const anchors = resample(dip, months, spot).slice(1);
     const daily = monthlyPath(quote, spot, anchors);
@@ -92,11 +124,48 @@
     return {funded, basis, reserve:difference(basis, funded), aboveTarget:difference(funded, capital)};
   }
 
+  // Percentages are in percentage points. Prices stay at contract precision
+  // until the tradable cent is chosen; profits use that actual sale limit.
+  function koPlan(selection, v) {
+    const {startDate, quote, simulation:{strike, ko, payment:capital}, spot} = selection;
+    const {shares, cost, principal, koPrice, mark} = v;
+    const {settlement, salePct} = quote;
+    const micro = price => BigInt(Math.round(price * 1e6));
+    const priceGain = price => Number((micro(price) - micro(strike)) * BigInt(shares)) / 1e6;
+    const shareReturn = price => shares ? 100 * difference(price, strike) / strike : null;
+    // KO in millionths of a dollar x premium factor in basis points.
+    // Divide by 10^8 to express the limit in cents, rounding up exactly once.
+    const numerator = micro(ko) * BigInt(10000 + Math.round(salePct * 100));
+    const sale = Number((numerator + 99999999n) / 100000000n) / 100;
+    const near = ko >= 100 ? Math.round(ko * .99) : cents(ko * .99);
+    const rollover = quote.rollover ?? (near < ko ? near : Number((ko * .99).toFixed(6)));
+    const gain = priceGain(sale);
+    const koGain = priceGain(koPrice);
+    const rise = difference(sale, koPrice);
+    const low = Math.min(strike, spot, rollover, mark);
+    const high = Math.max(strike, sale, mark, koPrice, spot);
+    // Give contractual levels priority where example prices coincide.
+    const levels = new Map([
+      [cents(low * .8), 'Downside'], [cents(low * .95), 'Downside'],
+      [cents(high * 1.1), 'Upside'], [cents(high * 1.25), 'Upside'],
+      [mark, 'Latest'], [spot, 'Fixing'], [rollover, 'Rollover'], [ko, 'KO level'],
+      [strike, 'Strike'], [koPrice, 'KO close'], [sale, 'Sell target']
+    ]);
+    const rows = [...levels].sort(([a],[b]) => a - b).map(([price, label]) =>
+      ({label, price, returnPct:shareReturn(price), gain:priceGain(price)}));
+    return {confirmed:!!settlement, settlementDate:settlement?.date ?? null,
+      koDays:elapsed(startDate, v.koDate), capital, shares, cost, refund:principal,
+      koGain, koReturn:shareReturn(koPrice), koCapitalReturn:100 * koGain / capital, currentGain:v.pnl,
+      salePct, sale, rise, risePct:100 * rise / koPrice, perShare:difference(sale, strike),
+      saleReturn:shareReturn(sale), proceeds:cents(shares * sale), gain, capitalReturn:100 * gain / capital,
+      rollover, rolloverDiscount:100 * difference(ko, rollover) / ko, rows};
+  }
+
   // Stop at the first gap. Neither a later breach nor a simulated path can
   // establish what happened on an unobserved session.
   function review(selection, daily, rate = root.AccumulatorModel.SOFR) {
     const {quote, spot, capital, startDate, simulation} = selection;
-    const {observations, dailyShares, monthEnds, ko, days} = simulation;
+    const {observations, dailyShares, monthEnds, ko, days, strike, payment} = simulation;
     const latest = daily.at(-1);
     if (!quote.traded || !latest || latest[0] < startDate || !Number.isFinite(latest[1]) || latest[1] <= 0) {
       throw Error('Choose a trade date on or before the latest available NVDA close.');
@@ -118,23 +187,32 @@
     const koDate = run?.koDay ? observations[run.koDay - 1] : null;
     const eligible = checked - (koDate ? 1 : 0);
     const extra = run?.exit.extra ?? 0;
-    const shares = eligible * dailyShares + extra;
-    const cost = run?.exit.spent ?? 0;
-    const principal = difference(simulation.committed, cost);
+    const {settlement} = quote;
+    if (settlement && (!koDate || settlement.date < koDate)) {
+      throw Error('Issuer settlement requires an observed knock-out on or before the settlement date.');
+    }
+    const shares = settlement?.shares ?? (eligible * dailyShares + extra);
+    const cost = settlement ? Number((shares * strike).toFixed(6)) : run?.exit.spent ?? 0;
+    if (settlement && (cost > payment || settlement.refund > cents(difference(payment, cost)))) {
+      throw Error('Check the issuer shares and principal refund against the booking. Exclude interest from principal.');
+    }
+    const principal = settlement?.refund ?? difference(payment, cost);
     const interest = run ? model.applySofr(quote, run, {startDate, observations, rate}).sofr?.total : 0;
     const end = observations[checked - 1] ?? startDate;
-    const release = koDate ? observations[Math.max(checked, simulation.guaranteeDay)-1] : null;
+    const release = settlement?.date ?? (koDate ? observations[Math.max(checked, simulation.guaranteeDay)-1] : null);
     const settledDays = monthEnds.filter(day => day <= eligible).at(-1) ?? 0;
-    const delivered = release && release <= asOf ? shares : settledDays * dailyShares;
+    const delivered = release && release <= asOf ? shares : Math.min(shares, settledDays * dailyShares);
     const value = cents(shares * cents(mark));
     const koValue = koDate ? cents(shares * run.exit.price) : null;
     const status = missing ? 'Incomplete history' : koDate ? 'KO triggered' :
       !checked ? 'Awaiting first close' : checked === days ? 'Matured without KO' : 'No KO';
-    return {asOf, mark:cents(mark), status, calendarDays:elapsed(startDate, asOf),
+    const result = {asOf, mark:cents(mark), status, calendarDays:elapsed(startDate, asOf),
       sessions:daily.filter(([date]) => date > startDate && date <= asOf).length,
       checked, closes:closes.map(cents), eligible, missing, end, shares, extra, delivered, cost, principal, value,
       pnl:difference(value, cost), koDate, koPrice:koDate ? run.exit.price : null, koValue,
       release, interest:quote.includeSofr ? interest : null};
+    if (koDate) result.plan = koPlan(selection, result);
+    return result;
   }
 
   function build(selection, rate = root.AccumulatorModel.SOFR) {

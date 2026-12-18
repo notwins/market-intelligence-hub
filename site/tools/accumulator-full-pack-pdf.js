@@ -29,7 +29,7 @@
   const asReturn = (pnl, report) => signedPct(100 * pnl / report.basis);
 
   const shortReview = r => r.review && (r.review.koDate || r.review.missing || !r.review.checked);
-  const corePages = report => shortReview(report) ? 3 : 17;
+  const corePages = report => report.review?.koDate ? 5 : shortReview(report) ? 3 : 17;
   const pageCount = (report = {}) => corePages(report) + window.AccumulatorCompanyPages.count;
 
   function writer(doc, report, stamp, theme) {
@@ -104,13 +104,14 @@
       if (n === 1) doc.deletePage(1); // Replace jsPDF's initial page with this section's size.
       doc.outline.add(null, n + ' | ' + label, {pageNumber:n});
       const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-      rect(0, 0, W, H, C.paper);
+      const contextPage = report.review?.koDate && n >= 3;
+      rect(0, 0, W, H, contextPage ? C.wash : C.paper);
       text('NVDA', x, 11, {size:17, color:C.nvda, bold:true});
       text('/ ' + report.type + ' ACCUMULATOR', x+21, 11, {size:11.5, bold:true});
       text(label.toUpperCase(), W-x, 11, {size:11, color:C.muted, align:'right', max:87});
       line(x, 15, W-x, 15);
       text(title, x, 28, {size:29, face:theme.titleFont, weight:theme.titleWeight});
-      if (C.accent) line(x, 30.5, x+width*.33, 30.5, C.accent, .5);
+      if (C.accent) line(x, 30.5, x+width*.12, 30.5, C.accent, .5);
       paragraph(detail, 37);
       footer(n);
     }
@@ -118,7 +119,11 @@
       const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
       line(x, H-14, W-x, H-14);
       text('Market Intelligence Hub  /  USD  /  ' + stamp + ' SGT', x, H-7, {size:10, color:C.muted, max:98});
-      if (report.review && n >= 4 && n <= corePages(report)) text(n === 4 ? 'TRADED / '+date(report.selection.startDate) : 'ILLUSTRATIVE SCENARIOS', W-38, H-7, {size:10,color:C.teal,align:'right',max:58});
+      if (report.review && n <= corePages(report)) {
+        const section = report.review.koDate ? (n <= 2 ? 'TRADE REVIEW' : 'MARKET BACKGROUND')
+          : n === 4 ? 'TRADED / ' + date(report.selection.startDate) : n > 4 ? 'ILLUSTRATIVE SCENARIOS' : '';
+        if (section) text(section,W-38,H-7,{size:10,color:C.teal,align:'right',max:58});
+      }
       text(n + ' / ' + pageCount(report), W-x, H-7, {size:10, bold:true, color:C.muted, align:'right', max:20});
     }
     function researchLink(y) {
@@ -139,7 +144,11 @@
         const leftX = left + i * (w+gap);
         const background = color === C.nvda ? C.violet : color === C.teal ? C.tealWash :
           color === C.strike ? C.riskWash : color === C.ko ? C.positiveWash : C.wash;
-        rect(leftX, y, w, h, highlight ? color : background, 2);
+        if (C.accent && color === C.nvda) {
+          color = C.figure;
+          highlight = undefined;
+        }
+        rect(leftX, y, w, h, highlight ? color : report.review?.koDate ? C.white : background, 2);
         text(label, leftX+3, y+6, {size:13, bold:true, color:highlight ?? C.muted, max:w-6});
         text(value, leftX+3, y+h*.61, {size:27, bold:true, color:highlight ?? (color === C.ink ? C.figure : color), max:w-6});
         text(detail, leftX+3, y+h-3.5, {size:13, color:highlight ?? C.muted, max:w-6});
@@ -227,8 +236,9 @@
       const {points,fill} = data.area;
       w.trace([[x,y+height], ...points.map(([a,b]) => [px(a),py(b)]), [x+width,y+height]], fill, .1, [], fill);
     }
-    const step = 10 ** Math.floor(Math.log10(span / 4));
-    const tick = [1,2,2.5,5,10].map(v => v*step).find(v => v >= span/4) || step;
+    const spacing = span / (data.intervals || 4);
+    const step = 10 ** Math.floor(Math.log10(spacing));
+    const tick = [1,2,2.5,5,10].map(v => v*step).find(v => v >= spacing) || step;
     for (let v = Math.ceil(min/tick)*tick; v <= top+tick*1e-8; v += tick) {
       w.line(x, py(v), x+width, py(v), Math.abs(v)<1e-8 ? C.grey : C.line, Math.abs(v)<1e-8 ? .32 : .2);
       w.text(unit(Math.abs(v)<1e-8 ? 0 : v), x-2, py(v)+1.3, {size:fast ? 9 : 12, color:C.muted, align:'right', max:16});
@@ -340,7 +350,8 @@
       ' trading sessions through '+date(v.asOf)+'   /   '+v.checked+' closes checked   /   '+r.months+'M tenor, '+s.quote.minimum+'M guarantee',376);
     pairedMetrics(w,[
       ['EXECUTED SPOT',exact(r.spot),s.usedOpen ? 'NVDA regular-session open' : 'Manual fill'+(s.opening ? ' / open '+exact(s.opening) : ''),C.nvda,C.white],
-      ['INVESTED CAPITAL',total(r.funded),count(sim.dailyShares)+' per day x '+r.days+' days x '+exact(r.strike)],
+      [s.quote.fundingMode === 'booked' ? 'BOOKED AMOUNT' : 'INVESTED CAPITAL',total(r.funded),
+        s.quote.fundingMode === 'booked' ? 'Share commitment '+total(sim.committed) : count(sim.dailyShares)+' per day x '+r.days+' days x '+exact(r.strike)],
       ['LATEST CLOSE',exact(v.mark),date(v.asOf)+' / '+signedPct(100*(v.mark/r.spot-1))+' since entry',C.teal],
       [v.koDate ? 'SHARES DUE AT KO' : v.missing ? 'SHARES BEFORE GAP' : 'SHARES ACCUMULATED',count(v.shares),
         v.eligible+(v.eligible===1?' day x ':' days x ')+count(sim.dailyShares)+(v.extra ? ' + '+count(v.extra)+' guaranteed' : ' shares per day'),C.nvda]
@@ -381,9 +392,13 @@
     const start = r.selection.startDate;
     const open = rows.find(([d])=>d===start);
     const latest = rows.at(-1);
-    w.begin(2,'Historical IV','NVDA historical implied volatility',
+    const v = r.review;
+    const checks = v.koDate ? v.closes.slice(-8) : [];
+    const base = rows.length > 1 ? 292 : 150;
+    const extra = checks.length ? 30 + (checks.length+1)*9 : 0;
+    w.begin(r.review.koDate ? 4 : 2,'Historical IV','NVDA historical implied volatility',
       '30-day mean implied volatility from NVDA options / Trade date '+date(start)+
-      (latest ? ' / Available from '+date(rows[0][0])+' to '+date(latest[0]) : ''),rows.length>1 ? 314 : 212);
+      (latest ? ' / Available from '+date(rows[0][0])+' to '+date(latest[0]) : ''),base+22+extra);
     if (rows.length>1) {
       pairedMetrics(w,[
         ['TRADE DATE IV',open ? percent(open[1]) : 'Unavailable',date(start)],
@@ -399,11 +414,25 @@
     w.callout('Implied and realised volatility',
       'Implied volatility reflects the size of moves priced into options. It does not predict direction.'+
       (s ? ' For comparison, annualised realised volatility was '+percent(s.annual*100)+' from daily close returns over the available two-year window through '+date(s.end)+'.' : ''),rows.length>1 ? 243 : 96,{size:14});
-    w.links([['AlphaQuery / NVDA 30-day mean IV',market.ivUrl],[prices.label,prices.url]],rows.length>1 ? 292 : 150);
+    if (checks.length) {
+      const first = v.checked-checks.length;
+      w.heading(first ? 'Last 8 daily KO checks' : 'Daily KO checks', base+2);
+      const atKO = rows.find(([d])=>d===v.koDate);
+      if (atKO) w.text('IV at KO   /   '+percent(atKO[1]),w.x+w.width,base+2,{align:'right',size:14,bold:true,color:C.teal,max:78});
+      w.table(base+8,[['Observation',1.1],['Close',.8],['Close less KO',1],['Event',.85]],
+        checks.map((price,i)=>{
+          const d = r.selection.simulation.observations[first+i];
+          const diff = Number((price-r.ko).toFixed(6));
+          return [date(d),total(price),(diff>0?'+':'')+exact(diff),d===v.koDate?'KO':'Below KO'];
+        }),{row:9,font:14});
+    }
+    w.links([['AlphaQuery / NVDA 30-day mean IV',market.ivUrl],[prices.label,prices.url]],base+extra);
   }
 
-  function pricePage(w, r, prices) {
+  function pricePage(w, r, prices, financials, fairValue) {
     const C = w.colors;
+    const review = r.review;
+    const plan = review?.plan;
     const daily = prices.daily;
     const points = daily.filter(([d]) => d >= '2024-01-01');
     const shown = points.length > 1 ? points : daily;
@@ -411,37 +440,72 @@
     const last = shown.at(-1);
     const high = shown.reduce((a,b) => a[1] >= b[1] ? a : b);
     const low = shown.reduce((a,b) => a[1] <= b[1] ? a : b);
-    w.begin(1,'Price history','NVDA price history and accumulator levels',
-      date(first[0]) + ' to ' + date(last[0]) + ' / ' + count(shown.length) + ' split-adjusted daily closes / USD per share',310);
+    const fair = plan && fairValue?.date >= first[0] && fairValue.date <= last[0] &&
+      Number.isFinite(fairValue.value) && fairValue.value > 0 ? fairValue : null;
+    const earnings = plan ? (financials?.quarters || []).map(q=>q.published)
+      .filter(d=>d >= first[0] && d <= last[0]).slice(-4) : [];
+    const historyColor = plan && !C.accent ? C.blue : C.nvda;
+    w.begin(plan ? 3 : 1,'Price history','NVDA price history and accumulator levels',
+      date(first[0]) + ' to ' + date(last[0]) + ' / ' + count(shown.length) + ' split-adjusted daily closes / USD per share',plan ? 365 : 310);
     pairedMetrics(w,[
       ['REGULAR CLOSE',usd(last[1]),date(last[0]),C.nvda,C.closeText],
       ['PERIOD HIGH',usd(high[1]),date(high[0]),C.teal],
       ['PERIOD LOW',usd(low[1]),date(low[0])],
-      ['TRADE REFERENCE',exact(r.spot),'Selected for this report']
+      ['TRADE REFERENCE',exact(r.spot),plan ? date(r.selection.startDate) : 'Selected for this report']
     ],50);
-    w.key([['NVDA daily close',C.nvda]],127);
+    w.key([['NVDA daily close',historyColor],...(earnings.length ? [['E = earnings release',C.muted,[1,1]]] : [])],127);
     const box = plotBox(32,133,159,92);
     const series = shown.map(([d,p])=>[M.day(d),p]);
     const g = grid(w,box,{first:M.day(first[0]),last:M.day(last[0]),
-      area:C.priceFill && {points:series,fill:C.priceFill},
-      ...range(shown.map(p=>p[1]).concat(r.strike,r.ko,r.spot)),xticks:historyTicks(first[0],last[0])});
+      ...range(shown.map(p=>p[1]).concat(r.strike,r.ko,r.spot,plan ? [plan.sale,review.koPrice] : [],fair ? [fair.value] : [])),
+      intervals:plan ? 6 : 4, xticks:historyTicks(first[0],last[0])});
+    for (const d of earnings) {
+      const x = g.px(M.day(d));
+      w.line(x,box.y,x,box.y+box.height-7,C.grey,.28,[1,1.8]);
+      w.text('E',x,box.y+box.height-1.5,{size:11,bold:true,color:C.muted,align:'center'});
+    }
     g.level(r.ko,C.ko,[2,1]);
     g.level(r.strike,C.strike,[1.1,1.1]);
     g.level(r.spot,C.grey,[3,1]);
-    g.plot(series,C.nvda,.62);
-    for (const point of [high,low,last]) w.dot(g.px(M.day(point[0])),g.py(point[1]),C.nvda,1);
+    if (plan) g.level(plan.sale,C.paid,[4,1,1,1]);
+    if (fair) {
+      const x = g.px(M.day(fair.date)), y = g.py(fair.value);
+      w.line(x,y,box.x+box.width,y,C.teal,.6,[1,1]);
+      w.dot(x,y,C.teal,1.2);
+    }
+    g.plot(series,historyColor,.7);
+    for (const point of [high,low,last]) w.dot(g.px(M.day(point[0])),g.py(point[1]),historyColor,1);
     priceLevels(w,r,239);
     w.line(w.x,261,w.x+w.width,261);
+    if (plan) {
+      if (review.koDate >= first[0] && review.koDate <= last[0]) {
+        const x = g.px(M.day(review.koDate)), y = g.py(review.koPrice);
+        w.dot(x,y,C.white,2.5);
+        w.dot(x,y,C.ko,1.8);
+      }
+      w.metricStrip([
+        ['KO CLOSE',total(review.koPrice),date(review.koDate),C.ko],
+        ['ILLUSTRATIVE SALE',total(plan.sale),percent(plan.salePct)+' above KO level',C.paid]
+      ],267,31);
+      w.line(w.x+w.width-14,272,w.x+w.width-4,272,C.paid,.6,[4,1,1,1]);
+      w.text(fair ? (fair.provider || 'Analyst') + ' fair value  /  ' + total(fair.value) + ' on ' + date(fair.date)
+        : 'Prices shown are historical closes. The sale level is illustrative.',w.x,309,{size:14,bold:true,color:C.teal});
+      w.paragraph('Only observations after the trade date count. Earlier crossings had no effect on this note. The sale target uses the contractual KO level.',319,{size:14,color:C.ink});
+      const links = [[prices.label,prices.url],['Hub history',market.historyUrl]];
+      if (fair?.source && /^https:\/\//.test(fair.source)) links.push(['Analyst report',fair.source]);
+      w.links(links,342);
+      return;
+    }
     w.paragraph('The violet line tracks published daily closes. The dashed lines mark the strike, knock-out and spot used for this report.',271);
     w.links([[prices.label,prices.url],['Hub financials and history',market.historyUrl]],289);
   }
 
-  function valuationPage(w, v, prices, traded = false) {
+  function valuationPage(w, v, prices, traded = false, page = 3) {
     const C = w.colors;
     const top = traded ? 57 : 50;
     const hasRatios = Boolean(v?.pe && v?.pb);
     const height = !v?.quarters.length ? 212 : top+(hasRatios ? 375 : 282);
-    if (traded) w.begin(3,'Company profile','NVIDIA Corporation / Company profile',
+    if (traded) w.begin(page,'Company profile','NVIDIA Corporation / Company profile',
       'Nasdaq / NVDA   /   Semiconductors   /   NVIDIA designs accelerated computing platforms for data centres, gaming, professional graphics and automotive applications.',height);
     else w.begin(2,'Earnings and valuation','NVDA earnings, book and valuation',
       'Quarterly NVIDIA filings and daily Hub closing prices.',height);
@@ -582,7 +646,7 @@
     ],82);
     w.heading('Funding and delivery',127);
     w.table(132,[['Input or calculation',1],['Amount',.73]],[
-      ['Target budget',total(s.capital)],['Actual modelled funding',total(funded)],
+      [q.fundingMode === 'booked' ? 'Booked amount' : 'Target budget',total(s.capital)],['Actual modelled funding',total(funded)],
       ['Maximum share purchase cost',total(sim.committed)],['Modelled observation count',count(sim.days)],
       ['Full allocation',qty],['Cash outside the structure',total(reserve)],
       ['Portfolio cash basis for returns',total(basis)]
@@ -590,7 +654,8 @@
     const pricing = s.manual ? 'Manually entered terms' :
       [q.template ? 'Loaded trade template' : q.manualStrike ? 'Hub structure with manual strike' : 'Selected Hub pricing',q.asOf&&date(q.asOf)].filter(Boolean).join(' / ');
     let y=w.paragraph(pricing+'. '+(r.aboveTarget>0?'Modelled funding exceeds the target by '+total(r.aboveTarget)+'. ':'')+
-      (q.traded?'Daily shares round up. Invested capital equals daily shares x observation days x strike.':q.quantityWithinBudget?'Daily allocation is rounded down to whole shares.':'Sizing and payment rounding follow the simulator.'),221,{size:13.5})+3;
+      (q.fundingMode === 'booked' ? (q.dailyShares ? 'Daily quantity entered from the trade terms.' : 'Daily quantity estimated within the booking. Confirm against the trade terms.') :
+        q.traded?'Daily shares round up. Invested capital equals daily shares x observation days x strike.':q.quantityWithinBudget?'Daily allocation is rounded down to whole shares.':'Sizing and payment rounding follow the simulator.'),221,{size:13.5})+3;
     const chosen=r.selectedFlow;
     const simEvent=outName(sim,'Maturity');
     const selText=s.path+'. '+simEvent+' / '+shareCount(chosen.shares)+' / exit mark '+usd(sim.exit.price)+
@@ -663,11 +728,11 @@
       const cost=w.width*item.shareCost/r.basis;
       const release=w.width*item.unused/r.basis;
       const reserve=w.width*r.reserve/r.basis;
-      w.rect(13,y+3,cost,7,C.nvda);
+      w.rect(13,y+3,cost,7,C.accent ? C.muted : C.nvda);
       w.rect(13+cost,y+3,release,7,C.teal);
       w.rect(13+cost+release,y+3,reserve,7,C.reserve);
     });
-    w.key([['Share cost',C.nvda],['Released principal',C.teal],['Outside cash',C.reserve]],174);
+    w.key([['Share cost',C.accent ? C.muted : C.nvda],['Released principal',C.teal],['Outside cash',C.reserve]],174);
     w.heading('Cash and interest by outcome',189);
     w.table(195,[['Outcome',1.15],['Unused principal',1.03],...(r.withSofr?[['SOFR estimate',1],['Cash refunded',1.05]]:[]),['Optional FD',.9],['FD days',.7]],
       r.outcomes.map(o=>[o.label,total(o.unused),...(r.withSofr?[total(o.sofr),total(o.refunded)]:[]),total(o.fd),count(o.fdDays)]),
@@ -893,7 +958,13 @@
     pdf.setProperties({title:'NVDA '+report.type+' Accumulator | '+(report.review?'Trade Review':'Full Page'),author:'Market Intelligence Hub'});
     const stamp = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric'}).format(now);
     const w=writer(pdf,report,stamp,theme);
-    if (report.review) {
+    if (report.review?.koDate) {
+      window.AccumulatorKoPages.summary(w,report,sources.prices);
+      window.AccumulatorKoPages.plan(w,report);
+      pricePage(w,report,sources.prices,sources.financials,sources.fairValue);
+      ivPage(w,report,sources.prices,volatility);
+      valuationPage(w,sources.financials,sources.prices,true,5);
+    } else if (report.review) {
       reviewPage(w,report,sources.prices);
       ivPage(w,report,sources.prices,volatility);
       valuationPage(w,sources.financials,sources.prices,true);
