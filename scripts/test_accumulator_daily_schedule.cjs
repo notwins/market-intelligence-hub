@@ -217,7 +217,18 @@ async function testPdfStyles() {
     const draw = pdf.text;
     pdf.labels = [];
     pdf.text = function(text, ...rest) {
-      pdf.labels.push([pdf.getNumberOfPages(), text]);
+      const page = pdf.getNumberOfPages();
+      const {width, height} = pdf.internal.pageSize;
+      // Compare effective sizes at phone width, including any per-cell shrink.
+      const phoneSize = pdf.getFontSize() * 390 / (width * pdf.internal.scaleFactor);
+      if (page <= 17) {
+        assert(height > width, 'Portrait page ' + page);
+        if (Array.isArray(text)) {
+          const bottom = rest[1] + (text.length-1)*pdf.getFontSize()*1.24/pdf.internal.scaleFactor;
+          assert(bottom < height-14, 'Paragraph reached footer on page ' + page);
+        }
+      }
+      pdf.labels.push([page, text, phoneSize]);
       return draw.call(pdf, text, ...rest);
     };
     return pdf;
@@ -236,6 +247,17 @@ async function testPdfStyles() {
         assert(purple.labels.some(([page,text])=>page===i && text===i+' / '+fullPageCount));
       }
       assert.deepEqual(words(purple),words(classic));
+      for (const pdf of [classic,purple]) {
+        const labels = n => pdf.labels.filter(([page]) => page === n);
+        for (let n=5; n<=9; n++) {
+          const values = labels(n).filter(([,v]) => typeof v === 'string' && /^[+-]\$/.test(v));
+          assert(values.length >= 12 && values.every(([, ,size]) => size >= 10), 'Readable P&L on page '+n);
+          assert(labels(n).some(([,v,size]) => /^\$/.test(v) && size >= 17), 'Large cash figure on page '+n);
+        }
+        const prices = labels(16).filter(([,v]) => /^\d+\.\d{2}$/.test(v));
+        assert.equal(prices.length, (report.months+1)*report.paths.length);
+        assert(prices.every(([, ,size]) => size >= 9), 'Readable monthly price grid');
+      }
       assert.match(purple.output(), /Lato/);
       assert.doesNotMatch(classic.output(), /Lato/);
     }

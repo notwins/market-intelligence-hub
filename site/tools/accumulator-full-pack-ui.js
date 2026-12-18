@@ -423,6 +423,9 @@
         if (version !== previewVersion) return;
         await showPreview(pack);
         if (previewPack !== pack) return;
+        if (window.matchMedia('(max-width: 580px)').matches && view.querySelector('canvas')) {
+          preview.scrollIntoView({block:'start', behavior:'instant'});
+        }
       } else {
         const pdf = await documentFor(pack, theme);
         if (button === submit && version !== previewVersion) {

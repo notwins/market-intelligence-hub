@@ -157,6 +157,9 @@
   #full-page-pdf .heading > div { flex-basis: 100%; }
   .full-page-product fieldset { gap: 0 .7rem; }
   #full-page-download { width: 100%; }
+  #nvda-pack-report { scroll-margin-top: 5rem; }
+  /* The PDF already has page margins. Recover the outer card padding on phones. */
+  #nvda-pack-view { margin-inline: calc(50% - 50vw + 4px); }
   .pack-styles { max-width: none; }
   .pack-styles label { font-size: .84rem; gap: .3rem; }
   .full-page-level { grid-template-columns: repeat(2, minmax(0, 1fr)); }
