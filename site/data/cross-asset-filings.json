@@ -1,0 +1,293 @@
+{
+  "TSLA": {
+    "revenue": 103570,
+    "income": 3279,
+    "assets": 157517,
+    "liabilities": 67628,
+    "equity": 89889,
+    "balanceDate": "2026-09-30",
+    "period": "Oct 2025 – Sep 2026",
+    "currency": "USD",
+    "basis": "US GAAP consolidated net income and net assets. Total revenue. Net assets include parent equity of 89,289, ordinary noncontrolling interests of 546 and redeemable noncontrolling interests of 54.",
+    "arithmetic": "USD millions, FY 2025 + 9M 2026 − 9M 2025. Revenue 94827 + 78669 − 69926 = 103570. Net income 3855 + 2423 − 2999 = 3279.",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+        "label": "FY 2025 · SEC 10-K"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": ""
+  },
+  "JPM": {
+    "revenue": 203153,
+    "income": 65979,
+    "assets": 5091545,
+    "liabilities": 4719177,
+    "equity": 372368,
+    "balanceDate": "2026-09-30",
+    "period": "Oct 2025 – Sep 2026",
+    "currency": "USD",
+    "basis": "US GAAP consolidated net income and net assets. Reported bank net revenue after interest expense.",
+    "arithmetic": "USD millions, FY 2025 + 9M 2026 − 9M 2025. Revenue 182447 + 157355 − 136649 = 203153. Net income 57048 + 52954 − 44023 = 65979.",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm",
+        "label": "FY 2025 · SEC 10-K"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/jpm-20260930.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": ""
+  },
+  "BRK-B": {
+    "revenue": 395362,
+    "income": 77404,
+    "assets": 1303907,
+    "liabilities": 540279,
+    "equity": 763628,
+    "balanceDate": "2026-09-30",
+    "period": "Oct 2025 – Sep 2026",
+    "currency": "USD",
+    "basis": "US GAAP consolidated net income and net assets. Consolidated total revenue across all businesses. Investment gains and losses enter earnings separately.",
+    "arithmetic": "USD millions, FY 2025 + 9M 2026 − 9M 2025. Revenue 371444 + 301130 − 277212 = 395362. Net income 67260 + 58137 − 47993 = 77404.",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526083899/brka-20251231.htm",
+        "label": "FY 2025 · SEC 10-K"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": ""
+  },
+  "SPCX": {
+    "revenue": 32043,
+    "income": -2760,
+    "assets": 254045,
+    "liabilities": 77277,
+    "equity": 176768,
+    "balanceDate": "2026-09-30",
+    "period": "Oct 2025 – Sep 2026",
+    "currency": "USD",
+    "basis": "US GAAP consolidated net income and net assets. Prospectus includes xAI and X retrospectively. The 2026 results include Cursor from acquisition.",
+    "arithmetic": "USD millions, FY 2025 + 9M 2026 − 9M 2025. Revenue 18674 + 27083 − 13714 = 32043. Net income -4937 + (-413) − (-2590) = -2760.",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+        "label": "FY 2025 · SEC prospectus"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": ""
+  },
+  "XOM": {
+    "revenue": 388232,
+    "income": 41984,
+    "assets": 470917,
+    "liabilities": 198397,
+    "equity": 272520,
+    "balanceDate": "2026-09-30",
+    "period": "Oct 2025 – Sep 2026",
+    "currency": "USD",
+    "basis": "US GAAP consolidated net income and net assets. Sales and other operating revenue excludes affiliate and other income. Issuer succession in 2026.",
+    "arithmetic": "USD millions, FY 2025 + 9M 2026 − 9M 2025. Revenue 323905 + 308193 − 243866 = 388232. Net income 29764 + 35375 − 23155 = 41984.",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm",
+        "label": "FY 2025 · SEC 10-K"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": ""
+  },
+  "V": {
+    "revenue": 45903,
+    "income": 23504,
+    "assets": 94360,
+    "liabilities": 58249,
+    "equity": 36111,
+    "balanceDate": "2026-09-30",
+    "period": "FY2026 · 4 quarters to 30 Sep 2026",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm",
+        "label": "FY2026 10-K"
+      }
+    ],
+    "reason": "US GAAP, USD millions. FY2026 net revenue 45,903 and consolidated net income 23,504. Reported liabilities 58,249 + equity 36,111 = assets 94,360."
+  },
+  "WMT": {
+    "revenue": 745179,
+    "income": 21506,
+    "assets": 311615,
+    "liabilities": 204854,
+    "equity": 106761,
+    "balanceDate": "2026-10-31",
+    "period": "FY2026 Q4 to FY2027 Q3 · 31 Oct 2026",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031.htm",
+        "label": "FY2027 Q3 10-Q"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm",
+        "label": "FY2026 10-K"
+      }
+    ],
+    "reason": "US GAAP, USD millions. FY2026 + current nine months − prior nine months. Total revenue 713,163 + 554,523 − 522,507. Consolidated net income 22,270 + 17,114 − 17,878. Liabilities sum to 204,854. Net assets include shareholders’ equity of 106,468 and 293 of redeemable noncontrolling interest classified separately in the filing."
+  },
+  "COST": {
+    "revenue": 311614,
+    "income": 9739,
+    "assets": 95167,
+    "liabilities": 71301,
+    "equity": 23866,
+    "balanceDate": "2026-11-22",
+    "period": "FY2026 Q2 to FY2027 Q1 · 22 Nov 2026",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000185/cost-20261122.htm",
+        "label": "FY2027 Q1 10-Q"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm",
+        "label": "FY2026 10-K"
+      }
+    ],
+    "reason": "US GAAP, USD millions. FY2026 + current 12 weeks − prior-year 12 weeks. Total revenue including membership fees 303,154 + 75,767 − 67,307. Net income 9,226 + 2,514 − 2,001. Reported liabilities 71,301 + equity 23,866 = assets 95,167."
+  },
+  "MU": {
+    "revenue": 183158,
+    "income": 126940,
+    "assets": 265285,
+    "liabilities": 81088,
+    "equity": 184197,
+    "balanceDate": "2026-12-03",
+    "period": "FY2026 Q2 to FY2027 Q1 · 3 Dec 2026",
+    "sources": [
+      {
+        "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx",
+        "label": "FY2027 Q1 issuer results · 17 Dec"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+        "label": "FY2026 10-K"
+      }
+    ],
+    "reason": "US GAAP, USD millions. FY2026 + FY2027 Q1 − FY2026 Q1. Revenue 133,188 + 63,613 − 13,643. Net income 84,969 + 47,211 − 5,240. Unaudited Q1 liabilities 81,088 + equity 184,197 = assets 265,285."
+  },
+  "LLY": {
+    "revenue": 86462,
+    "income": 27580,
+    "assets": 148072,
+    "liabilities": 107801,
+    "equity": 40271,
+    "balanceDate": "2026-09-30",
+    "period": "2025-10-01 – 2026-09-30",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm",
+        "label": "FY 2025 · SEC 10-K"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/lly-20260930.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": "US GAAP, USD millions. FY 2025 + 9M 2026 − 9M 2025. Revenue 65179 + 67170 − 45887. Consolidated net income 20640 + 20942 − 14002. Liabilities by difference."
+  },
+  "JNJ": {
+    "revenue": 99335,
+    "income": 16095,
+    "assets": 197425,
+    "liabilities": 115896,
+    "equity": 81529,
+    "balanceDate": "2026-09-27",
+    "period": "2025-09-29 – 2026-09-27",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm",
+        "label": "FY 2025 · SEC 10-K"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000197/jnj-20260927.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": "US GAAP, USD millions. FY 2025 + 9M 2026 − 9M 2025. Revenue 94193 + 74771 − 69629. Consolidated net income 26804 + 10979 − 21688. Sales to customers."
+  },
+  "MA": {
+    "revenue": 36288,
+    "income": 16958,
+    "assets": 58149,
+    "liabilities": 51409,
+    "equity": 6740,
+    "balanceDate": "2026-09-30",
+    "period": "2025-10-01 – 2026-09-30",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000013/ma-20251231.htm",
+        "label": "FY 2025 · SEC 10-K"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000124/ma-20260930.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": "US GAAP, USD millions. FY 2025 + 9M 2026 − 9M 2025. Revenue 32791 + 27482 − 23985. Consolidated net income 14968 + 12898 − 10908. Net revenue."
+  },
+  "ABBV": {
+    "revenue": 66014,
+    "income": 10348,
+    "assets": 147680,
+    "liabilities": 152218,
+    "equity": -4538,
+    "balanceDate": "2026-09-30",
+    "period": "2025-10-01 – 2026-09-30",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000008/abbv-20251231.htm",
+        "label": "FY 2025 · SEC 10-K"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000037/abbv-20260930.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": "US GAAP, USD millions. FY 2025 + 9M 2026 − 9M 2025. Revenue 61160 + 49396 − 44542. Consolidated net income 4233 + 8533 − 2418. Liabilities by difference. Total deficit includes noncontrolling interest."
+  },
+  "CVX": {
+    "revenue": 225779,
+    "income": 27400,
+    "assets": 333786,
+    "liabilities": 133809,
+    "equity": 199977,
+    "balanceDate": "2026-09-30",
+    "period": "2025-10-01 – 2026-09-30",
+    "sources": [
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/cvx-20251231.htm",
+        "label": "FY 2025 · SEC 10-K"
+      },
+      {
+        "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000200/cvx-20260930.htm",
+        "label": "Q3 2026 · SEC 10-Q"
+      }
+    ],
+    "reason": "US GAAP, USD millions. FY 2025 + 9M 2026 − 9M 2025. Revenue 184432 + 179992 − 138645. Consolidated net income 12485 + 24555 − 9640. Sales and other operating revenues exclude affiliate and other income."
+  }
+}
