@@ -23,7 +23,7 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 .qa .shortcuts a:hover { border-color:#4e8f8c; box-shadow:0 3px 12px #123b4910; }
 .qa .shortcuts svg,.qa .shortcuts img { width:40px; height:40px; flex:none; border-radius:9px; padding:6px; background:#e2f2ec; color:#006451; object-fit:contain; }
 .qa .shortcuts img { background:#edf5e2; padding:3px; }
-.qa .shortcuts a.daily-pdfs { grid-column:1/-1; flex-direction:row; align-items:center; background:#f6fbfa; }
+.qa .shortcuts a.daily-pdfs,.qa .shortcuts a.returns { grid-column:1/-1; flex-direction:row; align-items:center; background:#f6fbfa; }
 .qa .shortcuts .daily-pdfs svg { background:var(--accent); color:white; }
 .qa .shortcuts a[href="tools/nvda-options.html"] svg { background:#e7eef9; color:#344f8c; }
 .qa .shortcuts a[href="tools/accumulator.html"] svg { background:#f6e9ef; color:var(--berry); }
