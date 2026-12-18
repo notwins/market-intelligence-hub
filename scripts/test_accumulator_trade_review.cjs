@@ -138,7 +138,7 @@ global.CompanyResearchPdf = require('../site/company-research-pdf.js');
 require('../site/tools/accumulator-company-pages.js');
 require('../site/tools/accumulator-ko-pages.js');
 require('../site/tools/accumulator-full-pack-pdf.js');
-const researchPages = CompanyResearchPdf.pagesFor('NVDA');
+const researchPages = CompanyResearchPdf.pagesFor('NVDA').filter(({id})=>id!=='earnings-book');
 const prices = {daily:history,iv:history.map(([d],i)=>[d,42+i]),label:'Daily',url:'https://example.org/'};
 for (const [review,pages,input=selection] of [[live,17],[closed,5],[gap,3],[firstDay,5],
   [bookedSI,5,pack.manualSelection({...booked,type:'SI'})],[settled,5,pack.manualSelection(proof)]]) {

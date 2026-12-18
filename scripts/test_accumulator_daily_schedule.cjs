@@ -185,7 +185,7 @@ require('../site/tools/accumulator-full-pack-market.js');
 global.CompanyResearchPdf = require('../site/company-research-pdf.js');
 require('../site/tools/accumulator-company-pages.js');
 require('../site/tools/accumulator-full-pack-pdf.js');
-const researchPages = CompanyResearchPdf.pagesFor('NVDA');
+const researchPages = CompanyResearchPdf.pagesFor('NVDA').filter(({id})=>!['earnings-book','volatility'].includes(id));
 assert(researchPages.length >= 3);
 const fullPageCount = 17 + researchPages.length;
 assert.equal(AccumulatorFullPackPdf.pageCount(),fullPageCount);

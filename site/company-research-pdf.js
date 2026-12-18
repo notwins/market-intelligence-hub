@@ -16,7 +16,10 @@
     october: sec + '000104581024000316/nvda-20241027.htm',
     prices: 'https://api.nasdaq.com/api/quote/NVDA/historical?assetclass=stocks&fromdate=2024-05-01&todate=2026-12-16&limit=1000',
     trailing: 'https://stockanalysis.com/stocks/nvda/financials/?p=trailing',
-    forward: 'https://stockanalysis.com/stocks/nvda/financials/ratios/?p=quarterly'
+    forward: 'https://stockanalysis.com/stocks/nvda/financials/ratios/?p=quarterly',
+    hub: 'https://notwins.github.io/market-intelligence-hub/nvda-history.html',
+    hubPrices: 'https://finance.yahoo.com/quote/NVDA/history/',
+    sigma: 'https://notwins.github.io/market-intelligence-hub/tools/nvda-two-year-chart.html'
   };
 
   // USD millions, except per-share amounts and multiples. Periods follow
@@ -74,7 +77,7 @@
     ['2026-12',[15667,15172,15057,13881,13087,12986,13282,12557,12753,12362,11922,12328]]
   ];
 
-  const forest = '#114B2C', muted = '#37494D', green = '#1A7444', prior = '#47685A';
+  const forest = '#114B2C', muted = '#37494D', green = '#1A7444';
   const ink = '#1F2224', line = '#DCEAE2', mint = '#F0F6F2', pale = '#F9FBFA';
   const white = '#FFFFFF', red = '#9C3146', pink = '#FAEDEF';
   const money = n => '$' + n.toFixed(2);
@@ -105,13 +108,17 @@
         doc.rect(x*unit,y*unit,w*unit,h*unit,'F');
       } else out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`);
     }
-    function path(points,color,width) {
+    function path(points,color,width,fill) {
       if (doc) {
         doc.setDrawColor(color);
         doc.setLineWidth(width*unit);
         const segments = points.slice(1).map(([x,y],i) => [(x-points[i][0])*unit,(y-points[i][1])*unit]);
-        doc.lines(segments,points[0][0]*unit,points[0][1]*unit,[1,1],'S',false);
-      } else out.push(`<polyline points="${points.map(p => p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}"/>`);
+        if (fill) doc.setFillColor(fill);
+        doc.lines(segments,points[0][0]*unit,points[0][1]*unit,[1,1],fill?'F':'S',Boolean(fill));
+      } else {
+        const tag = fill?'polygon':'polyline';
+        out.push(`<${tag} points="${points.map(p => p.join(',')).join(' ')}" fill="${fill||'none'}" stroke="${color}" stroke-width="${width}"/>`);
+      }
     }
     function dot(x,y,r,color) {
       if (doc) {
@@ -188,12 +195,12 @@
       text(x+19,y,label,14,ink,true);
       text(x+19,y+20,bn(value)+'    /    '+share(value),14,muted);
     });
-    text(38,389,'The five largest buyers accounted for 79% of U.S. sales and 82% of Taiwan sales. Dollar estimates use',14,ink);
-    text(38,408,'those rounded shares. The groups can overlap with the buyers NVIDIA reports separately worldwide.',14,ink);
+    text(38,391,'Top five buyers account for 79% of U.S. sales and 82% of Taiwan sales.',17,ink,true);
+    text(38,413,'NVIDIA reports rounded shares. The groups can overlap with its worldwide buyer disclosures.',14,muted);
 
     rect(38,429,724,1,line);
     text(38,458,'Partners NVIDIA names publicly',20,forest,true);
-    text(38,481,'NVIDIA does not identify the top five buyers in either market or assign sales to these partners.',14,muted);
+    text(38,481,'NVIDIA keeps top-five buyer identities and individual partner sales private.',15,muted);
     text(38,510,'Cloud, AI and systems',14,green,true);
     text(220,510,'Amazon (AWS), Anthropic, CoreWeave, Dell, Google Cloud, Meta,',14);
     text(220,529,'Microsoft Azure, OpenAI, Oracle Cloud and Nebius (Netherlands)',14);
@@ -201,19 +208,16 @@
     text(220,557,'Foxconn, Inventec, Pegatron, Quanta Cloud (QCT) and Wistron',14);
 
     rect(38,579,724,1,line);
-    text(38,610,'How export controls could affect sales',20,forest,true);
+    text(38,613,'Export controls',22,forest,true);
     const combined = tw - twFive + china;
     const discussion = [
-      'Other Taiwan buyers and China including Hong Kong account for '+bn(combined)+' ('+share(combined)+') by headquarters.',
-      'NVIDIA gives no total at risk. It is reviewing Taiwan deliveries of controlled products involving one buyer.',
-      'U.S. and European end users accounted for an estimated 76% of FY2026 Data Center sales to Taiwan buyers.',
-      'NVIDIA recorded a $400M H200 inventory and purchase obligation charge in the first nine months of FY2027.'
+      bn(combined)+' ('+share(combined)+') came from other Taiwan buyers and China incl. Hong Kong.',
+      'NVIDIA is reviewing controlled-product deliveries to one Taiwan customer.',
+      'U.S. and European end users drove an estimated 76% of FY2026 Taiwan Data Center sales.',
+      'H200 inventory and purchase obligations led to a $400M charge in 9M FY2027.'
     ];
-    discussion.forEach((s,i) => text(38,634+i*18,s,13.6));
-    rect(38,699,724,44,mint);
-    text(48,716,'Research view',13.7,forest,true);
-    text(158,716,'Compliant U.S. projects that use equipment domestically may face less disruption.',13.7,ink);
-    text(48,734,'Ownership, destination and end use still matter. Green shows the two groups of five customers.',13.7,ink);
+    discussion.forEach((s,i) => text(38,643+i*20,s,15));
+    text(38,730,'Restrictions depend on the product, destination and end use.',14,muted);
     text(38,763,'Hypothetical decline in regional sales',17,forest,true);
     text(762,763,'NO REPLACEMENT SALES',11.5,red,true,'right');
     rect(38,779,724,35,forest);
@@ -229,122 +233,279 @@
         text(443+j*153,y+25,bn(loss)+'  /  '+pct(100*loss/total,1),14,red,true,'right');
       });
     });
-    text(38,958,'Each cell shows lost sales and the share of worldwide revenue. These scenarios include every buyer in',13.5,muted);
-    text(38,977,'the affected market, including the top five. They do not estimate the probability or the effect on profit.',13.5,muted);
+    text(38,971,'Estimated sales loss and share of worldwide revenue. NVIDIA gives no total sales at risk.',14,muted);
     references(p,[['Q3 FY27 10-Q, p. 25','buyers',122],['FY26 10-K, p. 78','annual',105],
       ['Export controls','latest',91],['Earnings release','partners',101],['Taiwan partners','taiwan',104]]);
   }
 
-  function priceChart(p, start) {
-    const {rect,text,path,dot} = p;
-    const series = months.slice(months.findIndex(([month])=>month===start.month));
-    const values = series.flatMap(([,closes])=>closes).slice(start.skip);
-    const peak = Math.max(...values);
-    const x = i => 87+657*i/(values.length-1), y = v => 291-(v-8000)*.007;
-    const points = values.map((v,i)=>[x(i),y(v)]);
-    for (const n of [100,150,200,250]) {
-      rect(86,y(n*100),660,1,line);
-      text(75,y(n*100)+4,'$'+n,12.5,muted,false,'right');
-    }
-    let offset = -start.skip;
-    for (const [month,closes] of series) {
-      if (offset > 0 && /-(01|07)$/.test(month)) {
-        text(x(offset),308,(month.endsWith('01')?'Jan ':'Jul ')+month.slice(0,4),12,muted,false,'center');
-        rect(x(offset),173,1,117,line);
-      }
-      offset += closes.length;
-    }
-    path(points,green,1.85);
-    const high = points[values.indexOf(peak)];
-    for (const [pt,color] of [[points[0],prior],[points.at(-1),green],[high,green]]) dot(...pt,4.2,color);
-    text(38,152,values.length+' Nasdaq closes    /    USD per share',13,muted,true);
-    text(high[0],152,'Peak close   '+money(peak/100)+'   /   6 Oct 2026',13,green,true,'right');
-    text(108,225,money(values[0]/100),14,prior,true);
-    text(752,282,money(values.at(-1)/100),14,green,true,'right');
-    return [values[0]/100,values.at(-1)/100];
+  const violet = '#643C97', violetPale = '#F1EBF7';
+  const stackColors = {
+    profit: '#08796C', sales: '#A7DACE',
+    liability: '#7050A2', equity: '#D9CAEC'
+  };
+  const times = n => n.toFixed(2)+'×';
+  const datedCloses = start => months.slice(months.findIndex(([month])=>month===start.month))
+    .flatMap(([,closes])=>closes).slice(start.skip);
+  const signedPoints = n => (n >= 0 ? '+' : '-') + Math.abs(n).toFixed(2) + ' pp';
+
+  function legend(p, x, y, label, color) {
+    p.rect(x,y-13,16,13,color);
+    p.text(x+24,y,label,15,ink);
+  }
+
+  // The darker segment is part of the total above each stack.
+  function stack(p, {x,y,width,total,part,scale,colors}) {
+    const h = total * scale;
+    const ph = part * scale;
+    p.rect(x,y-h,width,h,colors[0]);
+    p.rect(x,y-ph,width,ph,colors[1]);
+  }
+
+  function table(p, {y, headers, rows, columns, height=44, tone=forest}) {
+    const {rect,text} = p;
+    rect(38,y,724,height,tone);
+    headers.forEach((label,i)=>text(columns[i],y+height*.63,label,15,white,true,i?'right':'left'));
+    rows.forEach((row,i)=>{
+      const top = y+(i+1)*height;
+      rect(38,top,724,height,i%2?white:tone===violet?violetPale:pale);
+      row.forEach((label,j)=>text(columns[j],top+height*.65,label,j===row.length-1?17:16,
+        tone===violet?violet:ink,j===0||j===row.length-1,j?'right':'left'));
+    });
+    return y+height*(rows.length+1);
+  }
+
+  function comparisonStacks(p,start,left,title,totalTitle,partTitle,totalKey,partKey,colors) {
+    const {rect,text} = p;
+    const top = 252, bottom = 433;
+    const chartScale = 102 / Math.max(start[totalKey],latest[totalKey]);
+    rect(left,top,354,181,pale);
+    text(left+14,top-12,title,20,forest,true);
+    text(left+14,top+22,totalTitle,13,muted,true);
+    legend(p,left+153,top+23,partTitle,colors[1]);
+    rect(left+18,bottom-20,317,1,line);
+    [start,latest].forEach((d,i)=>{
+      const x = left+64+157*i, base = bottom-20;
+      stack(p,{x:x-30,y:base,width:60,total:d[totalKey],part:d[partKey],scale:chartScale,colors});
+      text(x,base-d[totalKey]*chartScale-8,bn(d[totalKey]),15,forest,true,'center');
+      text(x+38,base-5,bn(d[partKey]),13,ink,true);
+      text(x,base+18,i?'2026':'2024',14,muted,true,'center');
+    });
   }
 
   function comparison(p, start) {
     const {text,rect} = p;
     const matched = start === december;
-    const title = matched ? 'Two years apart, same fiscal quarter' : 'Nearly the same price, higher earnings';
-    header(p,'PRICE AND EARNINGS    /    '+(matched?'DEC 2024':'JUL 2024')+' TO DEC 2026',title,
-      start.date+' vs '+latest.date+'   /   Results available on each date   /   USD');
-    const prices = priceChart(p, start);
-    // Keep the periods, units and scales aligned with the two interactive tables.
-    const bars = [
-      ['Share price', (_,i) => prices[i], money, 140],
-      ['Quarterly revenue', d => d.revenue, bn, 120000],
-      ['Quarterly net income', d => d.net, bn, 120000],
-      ['Gross margin', d => 100*d.gross/d.revenue, pct, 100, ['#FAC5CF','#9E5360']],
-      ['Operating margin', d => 100*d.operating/d.revenue, pct, 100, ['#8CD0CC','#00625C']],
-      ['Net margin', d => 100*d.net/d.revenue, pct, 100, ['#E9DBB2','#857136']],
-      ['Total assets', d => d.assets, bn, 400000],
-      ['Total liabilities', d => d.liabilities, bn, 400000],
-      ['Revenue, 12 months', d => d.sales12, bn, 400000],
-      ['Net income, 12 months', d => d.net12, bn, 400000],
-      ['Diluted EPS, 12 months', d => d.eps, money, 10],
-      ['Trailing P/E', (d,i) => prices[i]/d.eps, n => n.toFixed(2)+'×', 80],
-      ['Forward P/E (estimate)', d => d.forward, n => n.toFixed(2)+'×', 80]
-    ];
-    rect(38,320,724,40,forest);
-    text(49,345,'Measure',14,white,true);
-    for (const [x,heading,detail,align] of [
-      [228,'Before',start.date,'left'],[354,'After',latest.date,'left'],
-      [598,'Difference','After - before','right'],[749,'Multiple','After / before','right']
-    ]) {
-      text(x,337,heading,14,white,true,align);
-      text(x,352,detail,11.8,mint,false,align);
-    }
-    bars.forEach(([label,get,format,cap,marginColors],i) => {
-      const y = 360+i*34;
-      const a = get(start,0), b = get(latest,1);
-      const colors = marginColors || ['#98C0AB',green];
-      const difference = b-a, ratio = b/a, growth = 100*(ratio-1);
-      const sign = difference>0 ? '+' : difference<0 ? '-' : '';
-      const delta = sign + (marginColors ? Math.abs(difference).toFixed(2)+' pts' : format(Math.abs(difference)));
-      const places = Math.abs(ratio-1)<.005 ? 3 : 2;
-      rect(38,y,724,34,marginColors?'#FBF9F1':[1,2,8,9,10].includes(i)?mint:white);
-      rect(38,y+33.5,724,.5,line);
-      if (marginColors) rect(38,y,3,33.5,colors[1]);
-      text(49,y+21,label,13.7,marginColors?colors[1]:ink,Boolean(marginColors)||[0,1,2,10,11,12].includes(i));
-      for (const [j,value] of [a,b].entries()) {
-        const x = 228+j*126;
-        text(x,y+16,format(value),14,j ? (marginColors?colors[1]:forest) : muted,true);
-        rect(x,y+21,108,6,'#E5ECE7');
-        rect(x,y+21,108*value/cap,6,colors[j]);
-      }
-      text(598,y+22,delta,16.4,ink,true,'right');
-      text(749,y+15,ratio.toFixed(places)+'×',15,forest,true,'right');
-      text(749,y+28,sign+pct(Math.abs(growth),i===0||marginColors?2:1),11.6,muted,false,'right');
-    });
-    rect(38,802,724,1,line);
-    text(38,823,'Bars start at zero. Compare within each row. Margin differences use unrounded values, in percentage points.',12.8,muted);
-    text(38,839,'The last column shows the ratio and the relative change. For example, 4× means four times the earlier value.',12.8,muted);
-    text(38,864,matched?'What the matched dates show':'Why the earnings multiple fell',20,forest,true);
-    const notes = matched ? [
-      'Quarterly net income more than tripled while the share price fell 6.61%. The closing price on 16 Dec 2026',
-      'was 48.5% below the October peak. The chart excludes dividends and intraday moves.',
-      'The first nine months of FY2027 included $25.47B of net gains on equity securities before tax. These gains',
-      'can reverse. Fewer orders from large buyers or tighter export rules could also weigh on earnings.'
-    ] : [
-      'NVIDIA cited strong Blackwell Ultra demand and new Rubin systems. Data Center sales were $107.61B,',
-      '93% of quarterly revenue. Operating expenses fell from 13.4% to 7.9% of sales, lifting operating margin.',
-      'Trailing EPS rose to 5.44 times its 2024 level while the stock fell $0.26. Buyers paid $13.24 per dollar of',
-      'trailing profit, down from $72.25. The lower multiple depends on how much profit NVIDIA can sustain.'
-    ];
-    notes.forEach((s,i)=>text(38,885+i*18+(i>1?6:0),s,14));
-    text(38,968,'Quarter ends and balance sheet dates    /    '+start.quarter+' and '+latest.quarter+'.    B = billion.    EPS = earnings per share.',12.7,muted);
-    text(38,987,'Forward P/E uses '+start.forecast+' and '+latest.forecast+' estimates. The 2024 observation differs from the closing date.',12.7,muted);
+    const prices = [datedCloses(start)[0]/100,months.at(-1)[1].at(-1)/100];
+    const status = matched ? '6.6% lower' : 'Nearly unchanged';
+    const factor = (key)=>times(latest[key]/start[key]);
+    header(p,'PRICE AND EARNINGS',matched?'Two years apart, same fiscal quarter':'Nearly the same price, higher earnings',
+      start.date+' vs '+latest.date+'  /  USD');
+    rect(38,139,724,64,mint);
+    text(54,163,'Share price',15,green,true);
+    text(54,188,money(prices[0])+' to '+money(prices[1]),23,forest,true);
+    text(746,183,status,24,forest,true,'right');
+
+    comparisonStacks(p,start,38,'Quarterly earnings','Total revenue','Net income','revenue','net',[stackColors.sales,stackColors.profit]);
+    comparisonStacks(p,start,408,'Balance sheet','Total assets','Liabilities','assets','liabilities',[stackColors.equity,stackColors.liability]);
+
+    const columns = [52,416,569,747];
+    table(p,{y:453,headers:['USD unless noted','2024','2026','2026 / 2024'],columns,height:41,
+      rows:[
+        ['Quarterly revenue',bn(start.revenue),bn(latest.revenue),factor('revenue')],
+        ['Quarterly net income',bn(start.net),bn(latest.net),factor('net')],
+        ['Total assets',bn(start.assets),bn(latest.assets),factor('assets')],
+        ['Total liabilities',bn(start.liabilities),bn(latest.liabilities),factor('liabilities')],
+        ['Revenue, 12 months',bn(start.sales12),bn(latest.sales12),factor('sales12')],
+        ['Net income, 12 months',bn(start.net12),bn(latest.net12),factor('net12')],
+        ['Diluted EPS, 12 months',money(start.eps),money(latest.eps),factor('eps')],
+        ['Trailing P/E',times(prices[0]/start.eps),times(prices[1]/latest.eps),times((prices[1]/latest.eps)/(prices[0]/start.eps))],
+        ['Forward P/E (estimate)',times(start.forward),times(latest.forward),factor('forward')]
+      ]});
+    table(p,{y:873,headers:['Quarterly margins','2024','2026','Difference'],columns,height:26,tone:violet,
+      rows:[['Gross margin','gross'],['Operating margin','operating'],['Net margin','net']].map(([label,key])=>{
+        const a=100*start[key]/start.revenue, b=100*latest[key]/latest.revenue;
+        return [label,pct(a),pct(b),signedPoints(b-a)];
+      })});
+    text(38,992,'Quarter ends '+start.quarter+' and '+latest.quarter+'  /  Forward P/E estimates '+start.forecast+' and '+latest.forecast,12,muted);
     references(p,[['Nasdaq closes','prices',96],['Trailing results','trailing',92],['Forward P/E','forward',82],
       [matched?'Q3 FY25 10-Q':'Q1 FY25 10-Q',start.filing,94],['Q3 FY27 10-Q','latest',100]]);
+  }
+
+  // Dated 17 Dec close. Series and bands use the same valuation and volatility
+  // calculations as the Accumulator, with the latest data available by each session.
+  const finance = {
+    marks:[[9,"2025-01"],[69,"2025-04"],[131,"2025-07"],[195,"2025-10"],[259,"2026-01"],[320,"2026-04"],[382,"2026-07"],[446,"2026-10"]],
+    quarters:[["Q4 FY25",111601,32274,39331,22091],["Q1 FY26",125254,41411,44062,18775],["Q2 FY26",140740,40609,46743,26422],["Q3 FY26",161148,42251,57006,31910],["Q4 FY26",206803,49510,68127,42960],["Q1 FY27",259474,64000,81615,58321],["Q2 FY27",320272,91288,96221,59688],["Q3 FY27",372188,105522,115844,65287]],
+    pe:[
+      0,-114,22,331,712,754,732,508,545,299,607,1080,1460,748,745,423,218,105,449,244,561,801,1279,1291,938,
+      -918,-107,-513,-440,-791,-1053,-900,-426,-131,-42,244,185,58,376,649,691,678,745,310,-8,-288,68,-2030,-1714,-2434,
+      -2306,-2220,-2666,-2525,-2904,-2786,-2323,-2334,-1930,-2072,-2344,-2205,-2138,-2193,-1947,-1995,-2454,-2609,-2726,-2811,-2694,-2676,-3248,-3744,-3524,
+      -3612,-2417,-2865,-2642,-2657,-2558,-3069,-3268,-3572,-3441,-3187,-2941,-2637,-2788,-2769,-2775,-2597,-2405,-2450,-2469,-2235,-2215,-2263,-1841,-1382,
+      -1023,-1057,-1019,-1008,-1087,-1258,-1189,-1292,-1012,-1058,-1250,-1505,-1364,-1122,-1078,-1200,-1091,-1034,-950,-1021,-885,-1075,-904,-940,-855,
+      -957,-937,-702,-300,-255,-83,-68,-363,-115,17,-52,58,239,316,367,314,731,773,875,838,774,500,736,922,907,
+      1111,1033,1270,1182,921,1315,1206,1279,1364,1485,1445,1514,1415,1442,1344,1442,1041,1026,1000,1189,1303,1427,1416,3,-329,
+      -518,-527,-469,-727,-655,-519,-155,-163,-127,-131,-291,-545,-215,-191,194,-93,-175,-135,-107,96,359,396,487,417,301,
+      274,499,692,169,456,-5,-16,94,172,140,58,9,114,341,632,1161,1495,1265,1242,1486,1031,838,442,446,1051,
+      724,760,375,558,360,69,356,-1265,-1350,-1173,-1401,-1283,-1441,-1300,-1225,-1316,-1132,-1179,-1027,-1055,-1113,-1251,-1537,-1475,-1406,
+      -1734,-1579,-1248,-1117,-850,-879,-787,-898,-931,-982,-868,-903,-946,-855,-1052,-1061,-1057,-1015,-1144,-955,-995,-1389,-1135,-1062,-925,
+      -983,-884,-739,-691,-758,-1025,-1279,-1577,-1688,-1034,-810,-883,-810,-960,-1160,-1055,-910,-914,-821,-737,-674,-543,-2647,-2953,-2743,
+      -2839,-2720,-2708,-2928,-2736,-2652,-2601,-2716,-2831,-2713,-2764,-2825,-2899,-3132,-3015,-3032,-2894,-3190,-3338,-3431,-3064,-3010,-2945,-2935,-2917,
+      -2759,-2686,-2498,-2471,-2185,-2091,-2111,-1979,-1964,-2051,-1946,-2060,-1717,-1385,-1522,-1678,-2063,-2107,-2106,-2185,-1734,-1588,-1441,-1273,-1219,
+      -1019,-624,-1039,-1158,-1226,-1112,-3449,-3574,-3588,-3655,-3606,-3699,-3304,-3350,-3591,-3474,-3879,-3773,-3787,-4019,-3886,-3876,-3660,-3810,-3893,
+      -3712,-3773,-4030,-4061,-4158,-4254,-4181,-4029,-4104,-4186,-4164,-4123,-3908,-3948,-3704,-3926,-3679,-3658,-3810,-3947,-3933,-3814,-3671,-3770,-3827,
+      -4135,-4121,-4329,-4179,-4009,-3833,-3675,-3458,-3465,-3316,-3508,-3509,-3312,-3276,-3280,-3285,-3442,-3507,-3528,-3592,-3778,-3642,-3743,-4383,-4640,
+      -4561,-4643,-4471,-4372,-4325,-4439,-4489,-4620,-4622,-4803,-4773,-4730,-4596,-4524,-4398,-4361,-4444,-4467,-4455,-4362,-4402,-4373,-4312,-4236,-4114,
+      -4106,-4150,-4322,-4351,-4424,-4370,-4548,-4648,-4725,-4652,-4667,-4531,-4772,-4803,-4678,-4631,-4694,-4736,-4958,-5022,-4908,-5069,-5526,-5402,-5598,
+      -5839,-5720,-5906,-5988,-6153,-6170,-6840,-6944,-7372,-6545,-6748,-6875,-6850,-6807,-6721,-6824,-6848,-7094,-7261,-7282,-7220,-7372,-7331,-7412,-7504,
+      -7420,-7116
+    ],
+    pb:[
+      0,-114,22,331,712,754,732,508,545,299,607,1080,1460,748,745,423,218,105,449,244,561,801,1279,1291,938,
+      -918,-107,-513,-440,-791,-1053,-900,-426,-131,-42,244,185,58,376,649,691,678,745,310,-8,-288,68,-2355,-2051,-2742,
+      -2620,-2536,-2964,-2830,-3193,-3080,-2635,-2646,-2258,-2394,-2655,-2522,-2458,-2511,-2275,-2320,-2761,-2910,-3022,-3104,-2991,-2974,-3522,-3999,-3787,
+      -3872,-2725,-3155,-2941,-2955,-2861,-3351,-3542,-3834,-3708,-3465,-3228,-2936,-3081,-3063,-3069,-2898,-2714,-2758,-2775,-2551,-2532,-2578,-2173,-1733,
+      -1388,-1421,-1384,-1374,-1449,-1614,-1548,-1646,-1378,-1422,-1651,-1894,-1759,-1529,-1487,-1603,-1499,-1444,-1365,-1432,-1302,-1484,-1321,-1355,-1274,
+      -1371,-1352,-1128,-744,-701,-538,-523,-804,-568,-442,-508,-403,-230,-157,-107,-158,239,279,377,342,280,19,244,422,407,
+      602,528,753,669,420,797,693,762,843,959,921,987,893,918,824,918,536,521,496,677,786,903,893,-966,-1266,
+      -1437,-1445,-1393,-1625,-1561,-1438,-1108,-1116,-1084,-1087,-1231,-1461,-1163,-1141,-793,-1053,-1126,-1090,-1065,-882,-644,-611,-529,-592,-697,
+      -722,-518,-344,-816,-557,-973,-983,-884,-813,-842,-916,-960,-866,-661,-398,80,381,173,153,373,-37,-212,-569,-566,-19,
+      -315,-282,-630,-464,-643,-906,-647,-2385,-2459,-2305,-2504,-2401,-2539,-2415,-2351,-2429,-2270,-2310,-2178,-2203,-2253,-2373,-2622,-2568,-2508,
+      -2794,-2659,-2370,-2257,-2024,-2049,-1968,-2066,-2094,-2138,-2039,-2070,-2107,-2028,-2200,-2207,-2204,-2167,-2280,-2115,-2149,-2493,-2272,-2208,-2089,
+      -2139,-2053,-1926,-1885,-1943,-2176,-2398,-2657,-2754,-2184,-1989,-2052,-1988,-2120,-2294,-2203,-2076,-2079,-1998,-1925,-1870,-1756,-4109,-4354,-4186,
+      -4263,-4168,-4158,-4334,-4180,-4113,-4072,-4164,-4257,-4162,-4203,-4252,-4310,-4497,-4403,-4417,-4307,-4544,-4662,-4737,-4443,-4400,-4348,-4340,-4325,
+      -4198,-4140,-3990,-3968,-3738,-3663,-3680,-3574,-3562,-3631,-3548,-3639,-3364,-3098,-3208,-3333,-3641,-3677,-3676,-3739,-3378,-3261,-3143,-3008,-2965,
+      -2804,-2488,-2820,-2916,-2971,-2879,-4391,-4498,-4510,-4568,-4525,-4605,-4267,-4306,-4513,-4413,-4759,-4669,-4680,-4879,-4765,-4757,-4571,-4700,-4771,
+      -4616,-4669,-4889,-4915,-4998,-5080,-5018,-4887,-4951,-5022,-5003,-4968,-4784,-4819,-4609,-4799,-4588,-4570,-4700,-4818,-4806,-4703,-4581,-4666,-4715,
+      -4979,-4966,-5145,-5016,-4870,-4720,-4584,-4398,-4404,-4277,-4441,-4442,-4274,-4243,-4247,-4250,-4385,-4441,-4459,-4513,-4673,-4556,-4643,-5042,-5269,
+      -5199,-5271,-5120,-5032,-4991,-5091,-5136,-5251,-5253,-5412,-5386,-5348,-5230,-5166,-5055,-5023,-5096,-5116,-5106,-5023,-5059,-5034,-4980,-4912,-4805,
+      -4797,-4836,-4988,-5014,-5078,-5031,-5188,-5276,-5343,-5279,-5293,-5173,-5385,-5412,-5303,-5261,-5316,-5354,-5550,-5606,-5505,-5648,-6051,-5941,-6115,
+      -6327,-6222,-6386,-6459,-6605,-6619,-6717,-6825,-7270,-6411,-6621,-6753,-6727,-6683,-6593,-6701,-6726,-6981,-7154,-7176,-7112,-7663,-7627,-7700,-7782,
+      -7706,-7436
+    ],
+    bands:[[-62.400231,-41.016232,-19.632234,1.751765,23.135763],[-70.238601,-48.602417,-26.966233,-5.330049,16.306135]],
+    va:[51.31444313,14.7980666,-2.40973417,48.49236134,12.43187924,-2.19063529,9.31,11.0819931],
+    stats:[500,0,15,0.03240706,0.51444609],
+    cone:[[0,137.77,137.77,137.77,137.77],[7,126.4497,150.1037,116.0596,163.5416],[14,122.0376,155.5305,108.1018,175.5805],[21,118.7568,159.8272,102.3676,185.4159],[28,116.0596,163.5416,97.7704,194.1342],[35,113.7341,166.8856,93.8915,202.1543],[42,111.6718,169.9675,90.5174,209.6898],[49,109.8083,172.8519,87.5217,216.867],[56,108.1018,175.5805,84.8225,223.7681],[63,106.5232,178.1826,82.3633,230.4495],[70,105.0513,180.6791,80.1029,236.9524],[77,103.6702,183.0861,78.0106,243.3078],[84,102.3676,185.4159,76.0624,249.5394],[91,101.1336,187.6783,74.2397,255.6662],[98,99.9602,189.8813,72.527,261.7036],[105,98.841,192.0314,70.9119,267.6641],[112,97.7704,194.1342,69.3841,273.558],[119,96.7438,196.1942,67.9347,279.3943],[126,95.7573,198.2153,66.5564,285.1805],[133,94.8076,200.201,65.2426,290.923],[140,93.8915,202.1543,63.9879,296.6273],[147,93.0066,204.0776,62.7875,302.2985],[154,92.1506,205.9733,61.6371,307.9408],[161,91.3215,207.8434,60.5329,313.5581],[168,90.5174,209.6898,59.4716,319.1536],[175,89.7368,211.5139,58.4502,324.7306],[182,88.9781,213.3173,57.4661,330.2916],[189,88.2402,215.1013,56.5169,335.8392],[196,87.5217,216.867,55.6003,341.3756],[203,86.8217,218.6156,54.7144,346.9028],[210,86.139,220.3481,53.8574,352.4227],[217,85.4729,222.0653,53.0277,357.9371],[224,84.8225,223.7681,52.2237,363.4474],[231,84.187,225.4572,51.4441,368.9551],[238,83.5658,227.1334,50.6876,374.4615],[245,82.958,228.7973,49.9531,379.968],[252,82.3633,230.4495,49.2394,385.4756]],
+    endpoints:[[21,118.7568,159.8272,102.3676,185.4159],[63,106.5232,178.1826,82.3633,230.4495],[126,95.7573,198.2153,66.5564,285.1805],[252,82.3633,230.4495,49.2394,385.4756]],
+  };
+
+  const snapshotClose = 137.77;
+  const snapshotDate = '17 Dec 2026';
+  const history = [...datedCloses(december).slice(2), snapshotClose*100];
+  const labelMonth = new Intl.DateTimeFormat('en',{timeZone:'UTC',month:'short',year:'2-digit'});
+  const monthTick = month => labelMonth.format(new Date(month+'-01T00:00:00Z'));
+  const dollarRange = (low,high) => money(low)+' to '+money(high);
+
+  function metric(p, x, width, label, value, color = forest) {
+    p.rect(x,154,width,84,pale);
+    p.text(x+14,180,label,15,muted,true);
+    p.text(x+14,214,value,26,color,true);
+  }
+
+  function plot(p, {top,bottom,left=96,right=754, lo,hi,ticks,format}) {
+    const y = v => bottom-(v-lo)/(hi-lo)*(bottom-top);
+    ticks.forEach(value=>{
+      p.rect(left,y(value),right-left,1,line);
+      p.text(left-9,y(value)+5,format(value),14,muted,false,'right');
+    });
+    return y;
+  }
+
+  function earningsBook(p) {
+    const {rect,text,path} = p;
+    const [peFirst,peLast,peZ,pbFirst,pbLast,pbZ,eps,bvps] = finance.va;
+    header(p,'EARNINGS AND VALUATION','NVIDIA earnings, book and valuation',
+      'Quarterly filings and daily closes through '+snapshotDate);
+    metric(p,38,222,'Regular close',money(snapshotClose),green);
+    metric(p,278,222,'Trailing diluted EPS',money(eps));
+    metric(p,518,244,'Book value per share','$'+bvps.toFixed(4),violet);
+
+    text(38,279,'Quarterly results / USD billions',22,forest,true);
+    const y = plot(p,{top:309,bottom:492,lo:0,hi:400,ticks:[0,100,200,300,400],format:String});
+    finance.quarters.forEach(([label,assets,liabilities,revenue,profit],i)=>{
+      const x = 104+82*i;
+      stack(p,{x,y:y(0),width:28,total:assets/1000,part:liabilities/1000,scale:(y(0)-y(400))/400,
+        colors:[stackColors.equity,stackColors.liability]});
+      stack(p,{x:x+31,y:y(0),width:28,total:revenue/1000,part:profit/1000,scale:(y(0)-y(400))/400,
+        colors:[stackColors.sales,stackColors.profit]});
+      text(x+29,513,label,13,muted,true,'center');
+    });
+    [
+      [38,'Book equity',stackColors.equity],
+      [188,'Liabilities',stackColors.liability],
+      [334,'Net income',stackColors.profit],
+      [496,'Revenue less net income',stackColors.sales]
+    ].forEach(([x,label,color])=>legend(p,x,544,label,color));
+    const [,assets,liabilities,revenue,profit] = finance.quarters.at(-1);
+    table(p,{y:566,headers:['Q3 FY27','Assets','Liabilities','Book equity','Revenue','Net income'],
+      columns:[52,222,348,479,605,746],height:32,rows:[['Reported',...[
+        assets,liabilities,assets-liabilities,revenue,profit
+      ].map(bn)]]});
+
+    [[finance.pe,peFirst,peLast,peZ,'Trailing P/E',green,646],[finance.pb,pbFirst,pbLast,pbZ,'P/B',violet,814]].forEach(
+      ([values,first,last,z,label,color,top],k)=>{
+        text(38,top+16,label+'  '+times(first)+' to '+times(last),20,color,true);
+        text(762,top+16,z.toFixed(2)+' SD vs mean',15,muted,true,'right');
+        const valuesPct = values.map(v=>v/100);
+        const bands = finance.bands[k];
+        const rMin = Math.floor(Math.min(-50,...valuesPct,...bands)/25)*25;
+        const rMax = Math.ceil(Math.max(0,...valuesPct,...bands)/25)*25;
+        const yy=plot(p,{top:top+37,bottom:top+135,lo:rMin,hi:rMax,ticks:[-50,0],format:v=>pct(v,0)});
+        const xx=i=>96+658*i/(values.length-1);
+        bands.forEach((n,i)=>{
+          const bandColor = i===2 ? '#859990' : '#DDE6E2';
+          for(let x=96;x<754;x+=12) rect(x,yy(n),7,i===2?1.4:1,bandColor);
+        });
+        path(valuesPct.map((v,i)=>[xx(i),yy(v)]),color,2);
+        for(const [idx,month] of finance.marks.filter(([,m])=>/-(01|07)$/.test(m))) {
+          text(xx(idx+1),top+150,monthTick(month),13,muted,false,'center');
+        }
+      });
+    text(38,979,'Charts show change from first close. Dashed lines mark the mean and ±1 and ±2 SD.',12,muted);
+    text(38,993,'FY26 revenue $215.94B  /  Net income $120.07B.',12,muted);
+    references(p,[['Hub statements','hub',118],['NVIDIA 10-Q','latest',104],['Close history','hubPrices',109]]);
+  }
+
+  function volatility(p) {
+    const {text,rect,path,dot} = p;
+    const [returns,missing,two,dailySigma,annual] = finance.stats;
+    header(p,'VOLATILITY','Two-year NVIDIA volatility',
+      'Daily closes from 18 Dec 2024 to '+snapshotDate+'  /  USD per share');
+    metric(p,38,172,'Daily closes',String(history.length));
+    metric(p,223,172,'Annualised vol.',pct(annual*100),violet);
+    metric(p,408,172,'Moves of 2 SD+',String(two),violet);
+    metric(p,593,169,'Missing sessions',String(missing));
+    text(38,269,returns+' daily returns  /  Daily log-return SD '+pct(dailySigma*100)+'  /  Last close '+money(snapshotClose),15,ink);
+    legend(p,38,310,'Daily close',green);
+    legend(p,240,310,'1 SD range','#C5ABD9');
+    legend(p,456,310,'2 SD range','#E9DFF2');
+    const y = plot(p,{top:340,bottom:665,lo:0,hi:400,ticks:[0,100,200,300,400],format:v=>'$'+v});
+    const x=i=>96+658*i/(history.length-1+252);
+    const anchor = history.length-1;
+    for (const [lo,hi,fill] of [[3,4,'#E9DFF2'],[1,2,'#C5ABD9']]) {
+      const upper=finance.cone.map(row=>[x(anchor+row[0]),y(row[hi])]);
+      const lower=finance.cone.toReversed().map(row=>[x(anchor+row[0]),y(row[lo])]);
+      path(upper.concat(lower),fill,0,fill);
+    }
+    rect(x(anchor),340,1,325,'#859990');
+    path(history.map((v,i)=>[x(i),y(v/100)]),green,2.1);
+    dot(x(anchor),y(snapshotClose),4,green);
+    const pastTicks = finance.marks.filter(([,m])=>/-(01|07)$/.test(m));
+    [...pastTicks, [anchor+10,'2027-01'], [anchor+132,'2027-07']].forEach(([i,m])=>text(x(i),684,monthTick(m),14,muted,false,'center'));
+    text(38,733,'Forward price ranges',22,forest,true);
+    table(p,{y:750,headers:['Trading sessions','1 SD range','2 SD range'],columns:[52,458,746],height:41,
+      rows:finance.endpoints.map(([n,a,b,c,d])=>[String(n),dollarRange(a,b),dollarRange(c,d)])});
+    text(38,986,'Endpoint ranges use daily log returns, zero drift and constant volatility.',14,muted);
+    references(p,[['Hub close history','hubPrices',130],['Volatility methodology','sigma',150]]);
   }
 
   // The order here controls every host's page plan, outline and total.
   const pages = [
     {id:'buyers', title:'Customer revenue and export controls', render:customers},
     {id:'july-2024', title:'Price and earnings / '+july.date+' vs '+latest.date, render:p => comparison(p,july)},
-    {id:'december-2024', title:'Two-year comparison / '+december.date+' vs '+latest.date, render:p => comparison(p,december)}
+    {id:'december-2024', title:'Two-year comparison / '+december.date+' vs '+latest.date, render:p => comparison(p,december)},
+    {id:'earnings-book', title:'NVIDIA earnings, book and valuation', render:earningsBook},
+    {id:'volatility', title:'Two-year NVIDIA volatility', render:volatility}
   ];
   function pagesFor(symbol) {
     return symbol === 'NVDA' ? pages.map(({id,title})=>({id,title})) : [];
