@@ -76,6 +76,19 @@ class SiteMapTests(unittest.TestCase):
         nav = next(site.glob('Primary Navigation - Type JS*')).read_text(encoding='utf-8')
         self.assertIn("['Daily PDFs', 'daily-pdfs.html']", nav.split('const quickAccessLinks = [', 1)[1].split('];', 1)[0])
 
+    def test_cross_asset_returns_has_one_owner_destination(self):
+        site = ROOT / 'site'
+        href = 'https://market-returns-wada.winstonnggw.chatgpt.site/'
+        landing = (site / 'quick-access.html').read_text(encoding='utf-8')
+        tiles = landing.split('class="shortcuts"', 1)[1].split('</nav>', 1)[0]
+        self.assertEqual(sum(tag == 'a' and attrs.get('href') == href for tag, attrs in HTML(tiles).tags), 1)
+        self.assertIn('Cross-Asset Returns<small>Owner sign-in', tiles)
+        nav = next(site.glob('Primary Navigation - Type JS*')).read_text(encoding='utf-8')
+        menu = nav.split('const quickAccessLinks = [', 1)[1].split('];', 1)[0]
+        self.assertEqual(menu.count(f"['Cross-Asset Returns', '{href}']"), 1)
+        self.assertIn('Cross-Asset Returns (owner sign-in)', (site / 'site-map.html').read_text(encoding='utf-8'))
+        self.assertNotIn('cross-asset-returns.html', landing + nav)
+
     def test_destination_art_matches_shared_navigation(self):
         from xml.etree import ElementTree as ET
         artwork = ET.parse(ROOT / 'site/assets/navigation-atlas.svg')

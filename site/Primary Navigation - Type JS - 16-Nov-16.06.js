@@ -159,6 +159,7 @@
   ];
   const quickAccessLinks = [
     ['Daily PDFs', 'daily-pdfs.html'],
+    ['Cross-Asset Returns', 'https://market-returns-wada.winstonnggw.chatgpt.site/'],
     ['My Calls', 'my-calls.html'],
     ['Credit & Yields', 'credit-yields.html'],
     ['NVDA Historical', nvidiaHistory[1]],
@@ -351,6 +352,7 @@
   const destinationArt = {
     "credit-yields.html": "matrix",
     "daily-pdfs.html": "folio",
+    "https://market-returns-wada.winstonnggw.chatgpt.site/": "lock",
     "my-calls.html": "calls",
     "quick-access.html": "quick-access",
     "quick-access.html#holdings": "lock",
