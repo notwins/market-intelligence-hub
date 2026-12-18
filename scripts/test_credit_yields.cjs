@@ -7,6 +7,13 @@ assert.deepEqual(grid.tenors, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 assert.equal(grid.nearest('2045-01-01', '2026-01-01'), 20);
 assert.equal(grid.nearest('2115-01-01', '2026-01-01'), 50);
 assert.equal(grid.average([{ rate: 4.63 }, { rate: 4.61 }]), 4.62);
+const edges = [3, 4, 5, 5.5, 6, 7];
+assert.equal(new Set([0, ...edges].map((n) => grid.displayYield(n).colour)).size, 7);
+for (const edge of edges) {
+  assert.notEqual(grid.displayYield(edge - 0.01).colour, grid.displayYield(edge).colour);
+  assert.deepEqual(grid.displayYield(edge - 0.004), grid.displayYield(edge));
+}
+assert.equal(grid.displayYield(8.49).colour, grid.displayYield(7).colour);
 assert.deepEqual(
   groups.USD.map((g) => g[1].length),
   [10, 10, 5, 5],

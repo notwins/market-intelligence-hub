@@ -158,6 +158,20 @@ main.cy {
 .cy .bar {
   margin-bottom: 10px;
 }
+.cy .yieldKey {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+}
+.cy .yieldKey span {
+  min-width: 4.5em;
+  padding: 3px 5px;
+  border-bottom: 3px solid currentColor;
+}
 .cy button {
   cursor: pointer;
   border: 0;
@@ -369,6 +383,11 @@ dialog.cy p {
   font-weight: 650;
 }
 @media (max-width: 1150px) {
+  .cy .yieldKey {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
   .cy #sources a {
     display: block;
   }
@@ -444,6 +463,13 @@ dialog.cy p {
   .cy .issues th {
     padding: 8px;
     font-size: 13px;
+  }
+}
+@media (max-width: 560px) {
+  .cy .yieldKey {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px 6px;
   }
 }
 @media (max-width: 660px) {
