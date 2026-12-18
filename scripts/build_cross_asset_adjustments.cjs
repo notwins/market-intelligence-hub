@@ -77,6 +77,7 @@ async function run(cache,start='2025-12-31',end='2026-12-17') {
   await P.refresh(true);
   const series={},failed=[];
   for(const ticker of E.roster) {
+    if(E.holds[ticker]){console.log(ticker,E.holds[ticker]);continue;}
     const listing=await P.series(ticker), item=listing.item;
     if(item.ticker!==ticker||item.asset_type!=='equity'||item.provider!=='Yahoo Finance'||item.basis!=='source_close_not_total_return')
       throw Error('Unexpected Hub listing for '+ticker);

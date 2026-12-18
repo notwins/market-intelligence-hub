@@ -82,8 +82,9 @@ assert.equal(picks.length,38);
 for(const g of E.groups)picks=E.toggleGroup(picks,g.members);
 assert.deepEqual(picks,[]);
 const data=require('../site/data/cross-asset-adjustments.json');
-assert.deepEqual(Object.keys(data.series).sort(),[...E.roster].sort());
-for(const t of E.roster){
+const allowed=E.roster.filter(t=>!E.holds[t]);
+assert.deepEqual(Object.keys(data.series).sort(),[...allowed].sort());
+for(const t of allowed){
   const item=data.series[t],values=new Map(item.factors.map(([d])=>[d,100]));
   const raw={kind:'equity',basis:'price',ticker:t,exchange:item.exchange,currency:item.currency,values,latest:data.end};
   const q=E.adjusted(raw,data,data.end);
@@ -93,6 +94,16 @@ for(const t of E.roster){
 const px={kind:'equity',basis:'price',ticker:'AAPL',exchange:'NasdaqGS',currency:'USD',values:new Map([[dates[0],100],[dates[1],98],[dates[2],99]]),latest:dates[2]};
 const factors={...data,series:{AAPL:{...data.series.AAPL,factors:[[dates[0],.98],[dates[1],1]]}}};
 const reinvested=E.adjusted(px,factors,dates[2]);
+const tsm={...px,ticker:'TSM',exchange:'NYSE'};
+const stale={...data,series:{TSM:{...factors.series.AAPL,exchange:'NYSE',url:factors.series.AAPL.url.replace('/AAPL?','/TSM?')}}};
+for(const snapshot of [data,stale]){
+  const rejected=E.adjusted(tsm,snapshot,dates[2]);
+  assert.equal(rejected.values.size,0);
+  assert.match(E.issue(rejected,dates.slice(0,2),'total'),/ADR dividend basis/);
+  assert.equal(E.rank([rejected],dates,dates,'total')[0].ret,null);
+  assert.equal(E.volatility(rejected,dates,'total').value,null);
+  close(E.change(tsm,dates.slice(0,2),'price'),-.02);
+}
 close(E.change(reinvested,dates.slice(0,2),'total'),0);
 assert.equal(E.change(reinvested,dates.slice(1,3),'total'),null);
 assert.equal(E.change(reinvested,dates.slice(0,2),'price'),null);

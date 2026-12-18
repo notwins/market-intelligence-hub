@@ -161,8 +161,14 @@
     for(const t of members)if(remove)keep.delete(t);else keep.add(t);
     return [...keep];
   }
+  // A provider refresh cannot resolve depositary cash, FX or withholding.
+  // Release only after reconciling the ADR notices and adjustment basis.
+  const holds=Object.freeze({TSM:'ADR dividend basis under review · price only'});
   function adjusted(row,snapshot,cut) {
     if(row.kind!=='equity')return row;
+    if(holds[row.ticker])return {...row,basis:'total',values:new Map(),reason:holds[row.ticker],
+      source:'Citi · ADR notices',url:'https://depositaryreceipts.citi.com/adr/guides/pgm_dispaDivd.aspx?cusip=874039100&pageId=15&subpageID=113',
+      status:'Adjusted return withheld',latest:null};
     const s=snapshot?.series?.[row.ticker];
     const unavailable={...row,basis:'total',values:new Map(),latest:null,reason:'No verified adjustment'};
     if(!s||!row.latest||row.basis!=='price'||s.currency!==row.currency||s.exchange!==row.exchange||
@@ -182,7 +188,7 @@
     }
     return {...row,values,latest,basis:'total',source:'Yahoo · adjusted',url:s.url,reason:row.reason||(!latest?'No adjustment on date':'')};
   }
-  const api={roster,indices,completed,session,shift,month,end,boundaries,rates,usd,listing,issue,change,rank,volatility,decompose,dateOK,good,groups,key,toggleGroup,adjusted};
+  const api={roster,indices,completed,session,shift,month,end,boundaries,rates,usd,listing,issue,change,rank,volatility,decompose,dateOK,good,groups,key,toggleGroup,adjusted,holds};
   root.CrossAssetEngine=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
