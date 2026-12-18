@@ -153,6 +153,84 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/50290682622",
       "scheduled_sgt": "14:00"
+    },
+    "1800": {
+      "checked_at_sgt": "2026-12-19T00:05:45+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-18T12:09:16+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-12-17",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "3 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 188,
+          "refreshed_sgt": "2026-12-18T17:12:09.513774+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-17",
+          "quotes": 6,
+          "state": "passed",
+          "verified_on_sgt": "2026-12-18"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-18",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-18T07:09:03+08:00",
+          "id": "central-banks-policy-full-2026-12-18",
+          "recorded_sgt": "2026-12-18T11:07:43+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 18 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-18/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-18T18:10:00+08:00",
+          "id": "standalone-nvda-sales-and-valuation-2026-12-18",
+          "recorded_sgt": "2026-12-18T18:24:49+08:00",
+          "title": "NVIDIA at $123 · Earnings, customers and product prices",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-sales-and-valuation-2026-12-18/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/50333850861",
+      "scheduled_sgt": "18:00"
     }
   },
   "day": "2026-12-18",
