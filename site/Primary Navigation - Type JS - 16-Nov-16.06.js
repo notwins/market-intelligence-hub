@@ -164,7 +164,7 @@
     ['Credit & Yields', 'credit-yields.html'],
     ['NVDA Historical', nvidiaHistory[1]],
     ['NVDA Option', nvdaOptions[1]],
-    nvdaAccumulator,
+    ['NVDA Accumulator', accumulatorBeta[1]],
     ['NVDA Accu PDF', 'tools/accumulator-beta.html#full-page-pdf'],
     ['Shares SI Beta 2', 'si-beta2.html#si-library'],
     ...bondShortcuts
