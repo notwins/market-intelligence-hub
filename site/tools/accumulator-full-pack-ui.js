@@ -53,12 +53,156 @@
   let busy = false;
   let waitingForPrices = Boolean(market.historyReady);
 
+  const tradeFields = document.getElementById('trade-fields');
+  const tradeSource = document.getElementById('trade-source');
+  const tradeResult = document.getElementById('trade-result');
+  const resetSpot = document.getElementById('trade-reset');
+  let tradePrices, loadingTrade, usedOpen = false;
+  let normalCapital;
+  const opening = () => tradePrices?.opens.get(fields.tradeDate.value);
+
+  function describeSpot() {
+    const date = fields.tradeDate.value;
+    const open = opening();
+    resetSpot.disabled = !open;
+    fields.tradeDate.setCustomValidity('');
+    if (!tradePrices) {
+      tradeSource.textContent = 'Loading NVDA sessions…';
+      return;
+    }
+    const latest = tradePrices.daily.at(-1)[0];
+    if (!date) {
+      tradeSource.textContent = 'Choose a trading day through ' + latest + ' to load the opening price.';
+    } else if (date > latest || !window.NvdaSigmaChart.session(date)) {
+      const error = 'Select a trading day on or before ' + latest + '.';
+      fields.tradeDate.setCustomValidity(error);
+      tradeSource.textContent = error;
+    } else {
+      tradeSource.textContent = (open ? 'Stock Analysis open $' + format.format(open) +
+        (usedOpen ? ' · Edit if your fill differed.' : ' · Using your execution price.') :
+        'Open unavailable for this date. Enter your execution price.') + ' Closes through ' + latest + '.';
+    }
+  }
+
+  function fillOpen() {
+    usedOpen = Boolean(opening());
+    fields.executedSpot.value = opening() ?? '';
+    describeSpot();
+  }
+
+  function toggleTrade() {
+    const active = fields.traded.checked;
+    tradeFields.hidden = tradeFields.disabled = !active;
+    for (const key of ['spot','startDate','sizing']) {
+      fields[key].disabled = fields[key].closest('label').hidden = active;
+    }
+    if (active) {
+      fields.tradeSofr.checked = fields.product.value === 'SI';
+      normalCapital = fields.capital.value;
+      if (fields.product.value === 'SN' && fields.capital.value === String(linked?.capital)) fields.capital.value = 300000;
+      fields.tradeDate.focus({preventScroll:true});
+      describeSpot();
+      if (!tradePrices && !loadingTrade) {
+        loadingTrade = window.AccumulatorFullPackMarket.tradeData(market).then(prices => {
+          tradePrices = prices;
+          fields.tradeDate.max = prices.daily.at(-1)[0];
+          if (!fields.traded.checked) return;
+          if (!fields.executedSpot.value) fillOpen();
+          else describeSpot();
+          render();
+        }).catch(error => {
+          loadingTrade = null;
+          tradeSource.textContent = error.message + ' Switch Traded off and on to retry.';
+        });
+      }
+    } else {
+      fields.capital.value = normalCapital;
+      fields.tradeDate.value = fields.executedSpot.value = '';
+      usedOpen = false;
+    }
+    copy.textContent = active ? 'Exit review and use current pricing' : 'Use current pricing';
+    setStyle();
+  }
+
+  document.getElementById('trade-edit').addEventListener('click', () => {
+    fields.executedSpot.focus();
+    fields.executedSpot.select();
+  });
+  resetSpot.addEventListener('click', () => {
+    closePreview();
+    fillOpen();
+    status.textContent = '';
+    render();
+  });
+
+  function showReview(selection) {
+    const v = model.review(selection, tradePrices.daily, fields.rate.valueAsNumber);
+    const sim = selection.simulation;
+    const title = document.createElement('strong');
+    title.textContent = v.status + (v.koDate ? ' on ' + v.koDate + ' at ' + money.format(v.koPrice) :
+      v.missing ? ' · missing close on ' + v.missing : v.checked ? ' through ' + v.end : ' on ' + sim.observations[0]);
+    const lines = [
+      v.calendarDays + ' calendar days since trade · ' + v.sessions + ' trading sessions through ' + v.asOf +
+        ' · ' + v.checked + ' closes checked',
+      format.format(sim.dailyShares) + ' shares × ' + sim.days + ' days × $' + format.format(sim.strike) +
+        ' = ' + money.format(sim.committed) + ' invested',
+      v.eligible + (v.eligible === 1 ? ' eligible day × ' : ' eligible days × ') + format.format(sim.dailyShares) + (v.extra ? ' + ' + format.format(v.extra) + ' guaranteed' : '') +
+        ' = ' + format.format(v.shares) + ' shares' + (v.missing ? ' before gap' : '') +
+        ' · Cost ' + money.format(v.cost) + ' · Value ' + money.format(v.value) + ' at the ' + money.format(v.mark) + ' close' +
+        ' · Share P&L ' + money.format(v.pnl),
+      (v.koDate ? 'Estimated refund ' : 'Unallocated principal ') + money.format(v.principal) +
+        (v.interest !== null ? ' · Estimated SOFR ' + money.format(v.interest) : '') +
+        ' · Estimated delivered shares ' + format.format(v.delivered) + '. Check actual settlement with the issuer.'
+    ];
+    if (v.koDate) lines.push('At KO the shares were worth ' + money.format(v.koValue) +
+      '. Estimated release on ' + v.release + ' with ' + money.format(v.principal + (v.interest ?? 0)) + ' total cash.');
+    tradeResult.replaceChildren(title, ...lines.map(line => {
+      const p = document.createElement('p');
+      p.textContent = line;
+      return p;
+    }));
+    tradeResult.dataset.warning = String(Boolean(v.missing || v.koDate || !v.checked));
+    if (v.checked) {
+      const ledger = document.createElement('details');
+      const heading = document.createElement('summary');
+      const high = Math.max(...v.closes);
+      heading.textContent = 'Review daily closes · Highest ' + money.format(high) + ' on ' +
+        sim.observations[v.closes.indexOf(high)] + ' · KO $' + format.format(sim.ko);
+      ledger.append(heading);
+      ledger.addEventListener('toggle', () => {
+        if (!ledger.open || ledger.querySelector('table')) return;
+        const table = document.createElement('table');
+        const head = table.createTHead().insertRow();
+        for (const label of ['Date', 'Close', 'Event', 'New shares', 'Total shares']) {
+          const th = document.createElement('th');
+          th.textContent = label;
+          head.append(th);
+        }
+        const body = table.createTBody();
+        v.closes.forEach((price,i) => {
+          const row = body.insertRow();
+          const ko = sim.observations[i] === v.koDate;
+          const values = [sim.observations[i], money.format(price), ko ? 'KO' : 'Buy',
+            format.format(ko ? v.extra : sim.dailyShares), format.format(ko ? v.shares : (i+1)*sim.dailyShares)];
+          for (const value of values) row.insertCell().textContent = value;
+        });
+        const scroll = document.createElement('div');
+        scroll.className = 'tableScroll';
+        scroll.tabIndex = 0;
+        scroll.append(table);
+        ledger.append(scroll);
+      });
+      tradeResult.append(ledger);
+    }
+    tradeResult.hidden = false;
+  }
+
   function setStyle() {
     styles.forEach(input => { input.checked = input.value === style.id; });
-    submit.textContent = 'Download PDF — ' + style.label;
+    submit.textContent = (fields.traded.checked ? 'Download Trade Review — ' : 'Download PDF — ') + style.label;
     submit.dataset.pdfStyle = preview.dataset.pdfStyle = style.id;
-    currentButton.setAttribute('aria-label', 'Full Page (17-page PDF) — ' + style.label);
-    currentButton.title = 'Download Full Page PDF — ' + style.label;
+    currentButton.title = (fields.traded.checked ? 'Download Trade Review — ' : 'Download Full Page PDF — ') + style.label;
+    currentButton.setAttribute('aria-label', currentButton.title);
   }
 
   // Keep the price series, option values and model output together for both designs.
@@ -68,7 +212,8 @@
     if (previewPack?.key === key) return previewPack;
     if (recent?.key === key) return recent;
     const report = model.build(selection, rate);
-    const sources = await window.AccumulatorFullPackMarket.load(market);
+    const sources = await window.AccumulatorFullPackMarket.load(market, selection.quote.traded ? tradePrices : undefined);
+    if (selection.quote.traded) report.review = model.review(selection, sources.prices.daily, rate);
     recent = {key, snapshot: pdfBuilder.prepare(report, sources, now), pdfs:new Map()};
     return recent;
   }
@@ -105,7 +250,7 @@
     feedback.textContent = 'Loading report preview…';
     try {
       const [module, pdf] = await Promise.all([
-        import('./accumulator-full-pack-preview.mjs?v=20261215-styles'), documentFor(pack, theme)
+        import('./accumulator-full-pack-preview.mjs?v=20261218-traded'), documentFor(pack, theme)
       ]);
       if (version !== previewVersion) return;
       viewer ??= module.createPreview({view, feedback, picker:document.getElementById('nvda-pack-page'),
@@ -134,6 +279,11 @@
     const input = {type: values.product, startDate: values.startDate, sizing: values.sizing,
       strikeBasis: values.strikeBasis, koBasis: values.koBasis};
     for (const key of ['spot', 'capital', 'strike', 'ko', 'months', 'minimum']) input[key] = fields[key].valueAsNumber;
+    if (fields.traded.checked) {
+      if (!tradePrices) throw Error('Wait for NVDA closing prices before preparing the review.');
+      Object.assign(input, {traded:true, startDate:values.tradeDate, spot:fields.executedSpot.valueAsNumber,
+        opening:opening(), usedOpen, sizing:'daily', includeSofr:fields.tradeSofr.checked});
+    }
     return input;
   }
 
@@ -168,9 +318,13 @@
 
   function render() {
     const si = fields.product.value === 'SI';
-    simulate.hidden = !si || fields.months.valueAsNumber > 12 || fields.sizing.value !== 'monthly';
-    document.getElementById('full-page-rate-field').hidden = !si;
-    fields.rate.disabled = !si;
+    tradeResult.hidden = true;
+    simulate.hidden = fields.traded.checked || !si || fields.months.valueAsNumber > 12 || fields.sizing.value !== 'monthly';
+    const withSofr = fields.traded.checked ? fields.tradeSofr.checked : si;
+    document.getElementById('trade-sofr').hidden = !fields.traded.checked;
+    interest.hidden = fields.traded.checked;
+    document.getElementById('full-page-rate-field').hidden = !withSofr;
+    fields.rate.disabled = !withSofr;
     interest.value = 'With SOFR · ' + (si ? 'Yes' : 'No');
     interest.dataset.enabled = String(si);
     for (const key of ['strike', 'ko']) {
@@ -194,7 +348,7 @@
         ['Strike', '$' + format.format(simulation.strike)],
         ['Daily KO', '$' + format.format(simulation.ko)],
         ['Allocation', format.format(simulation.maximum) + (simulation.maximum === 1 ? ' share / ' : ' shares / ') + (simulation.dailyShares ? 'day' : 'month')],
-        ['Funded', money.format(funded)]
+        [quote.traded ? 'Invested capital' : 'Funded', money.format(funded)]
       ];
       if (quote.quantityWithinBudget) terms.push(['Outside cash', money.format(reserve)]);
       if (aboveTarget > 0) terms.push(['Above target', money.format(aboveTarget)]);
@@ -206,6 +360,7 @@
         return span;
       }));
       summary.hidden = false;
+      if (quote.traded) showReview(selection);
     } catch (error) {
       if (error.oneShareBudget) return showBudgetHelp(error.oneShareBudget);
       status.textContent = error.message;
@@ -217,6 +372,10 @@
     if (!selection) return;
     if (explicit || (previewPack && JSON.stringify(selection) !== JSON.stringify(linked))) closePreview();
     if (explicit) recent = undefined;
+    if (fields.traded.checked) {
+      fields.traded.checked = false;
+      toggleTrade();
+    }
     linked = selection;
     const {quote, spot, capital, startDate} = selection;
     fields.product.value = model.product(quote);
@@ -251,6 +410,7 @@
     currentButton.setAttribute('aria-busy', 'true');
     currentButton.disabled = submit.disabled = previewButton.disabled = true;
     feedback.textContent = 'Preparing ' + theme.label + '…';
+    let pageCount;
     try {
       const version = previewVersion;
       // An open preview is the authority for its download. Editing any input
@@ -263,12 +423,18 @@
         if (previewPack !== pack) return;
       } else {
         const pdf = await documentFor(pack, theme);
-        pdf.save(['NVDA', report.type, 'Accumulator', 'Full-Page', theme.filename, stamp.format(now)].join('-') + '.pdf');
+        if (button === submit && version !== previewVersion) {
+          feedback.textContent = 'Inputs changed during export. Review your terms and download again.';
+          return;
+        }
+        pageCount = pdf.getNumberOfPages();
+        const edition = report.review ? 'Trade-Review-' + report.selection.startDate : 'Full-Page';
+        pdf.save(['NVDA', report.type, 'Accumulator', edition, theme.filename, stamp.format(now)].join('-') + '.pdf');
       }
       feedback.textContent = [
-        previewOnly ? '' : '17-page PDF downloaded · ' + theme.label + '.',
-        sources.prices.fallback ? 'Using saved Hub closes dated ' + sources.prices.daily.at(-1)[0] + '.' : '',
-        sources.financials ? '' : 'NVIDIA filings were unavailable for page 2.'
+        previewOnly ? '' : pageCount + '-page PDF downloaded · ' + theme.label + '.',
+        sources.prices.fallback ? 'Using saved closes dated ' + sources.prices.daily.at(-1)[0] + '.' : '',
+        sources.financials ? '' : 'NVIDIA filings were unavailable for page ' + (report.review ? 3 : 2) + '.'
       ].filter(Boolean).join(' ');
     } catch (error) {
       feedback.textContent = error.message || 'Could not generate the full PDF. Try again.';
@@ -296,6 +462,13 @@
     if (event.target.name === 'packStyle') return;
     closePreview();
     if (event.target !== fields.rate) dirty = true;
+    if (event.target === fields.traded) toggleTrade();
+    if (event.target.name === 'product') fields.tradeSofr.checked = fields.product.value === 'SI';
+    if (event.target === fields.tradeDate) fillOpen();
+    if (event.target === fields.executedSpot) {
+      usedOpen = false;
+      describeSpot();
+    }
     status.textContent = '';
     render();
   });
@@ -312,7 +485,10 @@
     useForm(submit);
   });
   previewButton.addEventListener('click', () => preview.hidden ? useForm(previewButton) : closePreview());
-  currentButton.addEventListener('click', () => download(market.getClientSelection(), model.SOFR, currentButton, sheetStatus));
+  currentButton.addEventListener('click', () => {
+    if (fields.traded.checked) useForm(submit);
+    else download(market.getClientSelection(), model.SOFR, currentButton, sheetStatus);
+  });
   document.addEventListener('accumulator:chart-selection', () => {
     if (!dirty && !busy) queueMicrotask(() => loadCurrent());
   });

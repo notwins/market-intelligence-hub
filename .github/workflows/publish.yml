@@ -283,6 +283,7 @@ jobs:
           node scripts/test_stocks_beta.cjs
           node scripts/test_read_up_reader.cjs
           node scripts/test_accumulator_daily_schedule.cjs
+          node scripts/test_accumulator_trade_review.cjs
           node scripts/test_desk_ui.cjs
           node scripts/test_desk_release.cjs
           node scripts/test_company_dashboard.cjs
@@ -296,6 +297,8 @@ jobs:
         with:
           name: pending-publisher-patch
           path: pending-publisher.patch
+      - name: Refresh dated NVDA opens and implied volatility for trade reviews
+        run: python3 scripts/build_nvda_trade_market.py
       - name: Stage Pages without changing protected original bytes
         run: |
           python3 scripts/build_pages_artifact.py --output "$RUNNER_TEMP/mih-pages"

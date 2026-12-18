@@ -96,7 +96,6 @@ export function createPreview({view, picker, previous, next, feedback}) {
   picker.addEventListener('change', paint);
   previous.addEventListener('click', () => { picker.selectedIndex--; paint(); });
   next.addEventListener('click', () => { picker.selectedIndex++; paint(); });
-  for (let page = 1; page <= 17; page++) picker.add(new Option(page + ' / 17', page));
   let width = 0;
   new ResizeObserver(([entry]) => {
     const nextWidth = Math.round(entry.contentRect.width);
@@ -113,7 +112,7 @@ export function createPreview({view, picker, previous, next, feedback}) {
     previous.disabled = next.disabled = picker.disabled = true;
   }
 
-  function load(data) {
+  async function load(data) {
     picker.disabled = false;
     width = view.clientWidth;
     view.setAttribute('aria-busy', 'true');
@@ -123,6 +122,11 @@ export function createPreview({view, picker, previous, next, feedback}) {
       standardFontDataUrl: new URL('standard_fonts/', vendor).href,
       wasmUrl: new URL('wasm/', vendor).href
     });
+    const current = task;
+    const {numPages} = await current.promise;
+    if (task !== current) return;
+    picker.replaceChildren();
+    for (let page = 1; page <= numPages; page++) picker.add(new Option(page + ' / ' + numPages, page));
     return paint();
   }
   return {clear, load};

@@ -28,6 +28,8 @@
   const valueAt = (item, sale, strike) => item.shares * (sale - strike);
   const asReturn = (pnl, report) => signedPct(100 * pnl / report.basis);
 
+  const shortReview = r => r.review && (r.review.koDate || r.review.missing || !r.review.checked);
+
   function writer(doc, report, stamp, theme) {
     const C = theme.colors;
     let W, H, width;
@@ -93,7 +95,8 @@
       paragraph(detail, 39, {size:10.3});
       line(x, H-15, W-x, H-15);
       text('Market Intelligence Hub  /  USD  /  ' + stamp + ' SGT', x, H-9, {size:8, color:C.muted});
-      text(n + ' / 17', W-x, H-9, {size:8, color:C.muted, align:'right', max:20});
+      if (report.review && n >= 4) text(n === 4 ? 'TRADED / '+date(report.selection.startDate) : 'ILLUSTRATIVE SCENARIOS', W-38, H-9, {size:8,color:C.teal,align:'right',max:65});
+      text(n + (shortReview(report) ? ' / 3' : ' / 17'), W-x, H-9, {size:8, color:C.muted, align:'right', max:20});
     }
     function heading(value, y, left = x, max = width) {
       text(value, left, y, {size:13, bold:true, max});
@@ -207,6 +210,125 @@
   };
   const quarterTicks = (first,last) => window.NvdaSigmaChart.quarterTicks(first,last).map(d => [M.day(d),shortDate(d)]);
 
+  function tradeChart(w, box, rows, r, iv = false) {
+    const C = w.colors;
+    const start = r.selection.startDate;
+    const points = rows.map(([d,p]) => [M.day(d),p]);
+    const first = points[0][0], last = points.at(-1)[0], trade = M.day(start);
+    const values = rows.map(row => row[1]);
+    if (!iv) values.push(r.ko,r.strike,r.spot);
+    const ticks = [];
+    const steps = Math.min(7, rows.length-1);
+    for (let i=0; i<=steps; i++) {
+      const d = rows[Math.round(i*(rows.length-1)/steps)][0];
+      ticks.push([M.day(d),date(d).split(' ').slice(0,2).join(' ')]);
+    }
+    const boundary = Math.max(first,Math.min(last,trade));
+    const xx = box.x + box.width*(boundary-first)/(last-first);
+    if (trade <= last) w.rect(xx,box.y,box.x+box.width-xx,box.height,C.violet);
+    const g = grid(w,box,{first,last,...range(values),xticks:ticks,unit:n=>iv ? percent(n,1) : usd(n)});
+    if (!iv) {
+      g.level(r.ko,C.ko,[2,1]);
+      g.level(r.strike,C.strike,[1,1]);
+      g.level(r.spot,C.grey,[3,1]);
+    }
+    // A gap is not a straight-line price move, particularly around a barrier.
+    for (let i=1; i<rows.length; i++) {
+      const active = rows[i-1][0] >= start;
+      if (window.NvdaSigmaChart.nextSession(rows[i-1][0]) === rows[i][0]) {
+        g.plot([points[i-1],points[i]],active ? C.nvda : C.grey,active ? .85 : .4);
+      }
+    }
+    if (trade >= first && trade <= last) {
+      w.line(xx,box.y,xx,box.y+box.height,C.teal,.65);
+      const align = xx > box.x + box.width*.75 ? 'right' : 'left';
+      w.text('TRADE  /  '+date(start)+(iv ? '' : '  /  '+exact(r.spot)),xx,box.y-2,
+        {size:8.4,bold:true,color:C.teal,align});
+      const fixing = iv ? rows.find(([d]) => d === start)?.[1] : r.spot;
+      if (fixing !== undefined) {
+        w.dot(xx,g.py(fixing),C.white,2.5);
+        w.dot(xx,g.py(fixing),C.teal,1.8);
+      }
+    }
+    const end = points.at(-1);
+    if (!iv || last !== trade) w.dot(g.px(last),g.py(end[1]),C.nvda,1.25);
+    if (!iv && r.review.koDate) {
+      const x = g.px(M.day(r.review.koDate));
+      w.dot(x,g.py(r.review.koPrice),C.white,2.6);
+      w.dot(x,g.py(r.review.koPrice),C.ko,1.8);
+    }
+  }
+
+  function reviewPage(w,r,prices) {
+    const C = w.colors, v = r.review, s = r.selection;
+    const sim = s.simulation;
+    const title = v.koDate ? 'KO triggered on '+date(v.koDate)+' at '+exact(v.koPrice) :
+      v.missing ? 'KO unconfirmed / missing close on '+date(v.missing) :
+      !v.checked ? 'Awaiting the first observation' : v.status+' through '+date(v.end);
+    w.begin(1,'Trade review',title,
+      'Traded '+date(s.startDate)+'   /   '+v.calendarDays+' calendar days since trade   /   '+v.sessions+
+      ' trading sessions through '+date(v.asOf)+'   /   '+v.checked+' closes checked   /   '+r.months+'M tenor, '+s.quote.minimum+'M guarantee',true);
+    w.metricStrip([
+      ['EXECUTED SPOT',exact(r.spot),s.usedOpen ? 'NVDA regular-session open' : 'Manual fill'+(s.opening ? ' / open '+exact(s.opening) : ''),C.nvda,C.white],
+      ['INVESTED CAPITAL',total(r.funded),count(sim.dailyShares)+' per day x '+r.days+' days x '+exact(r.strike)],
+      ['LATEST CLOSE',exact(v.mark),date(v.asOf)+' / '+signedPct(100*(v.mark/r.spot-1))+' since entry',C.teal],
+      [v.koDate ? 'SHARES DUE AT KO' : v.missing ? 'SHARES BEFORE GAP' : 'SHARES ACCUMULATED',count(v.shares),
+        v.eligible+(v.eligible===1?' day x ':' days x ')+count(sim.dailyShares)+(v.extra ? ' + '+count(v.extra)+' guaranteed' : ' shares per day'),C.nvda]
+    ],45,18);
+    const index = prices.daily.findIndex(([d]) => d >= s.startDate);
+    const before = Math.max(12,Math.min(65,Math.ceil((prices.daily.length-index)/3)));
+    const rows = prices.daily.slice(Math.max(0,index-before));
+    if (rows.length > 1) tradeChart(w,plotBox(29,72,247,53),rows,r);
+    else w.callout('Price history unavailable','There are too few dated closing prices to plot a trade history.',76);
+    w.key([['Prior closes',C.grey],['Closes from trade',C.nvda],['Execution '+exact(r.spot),C.teal],
+      ['Strike '+exact(r.strike),C.strike,[1,1]],['KO '+exact(r.ko),C.ko,[2,1]]],136);
+    w.metricStrip([
+      ['SHARE COST',total(v.cost),shareCount(v.shares)+' at '+exact(r.strike)],
+      ['VALUE IF HELD',total(v.value),v.koDate ? 'At KO close '+total(v.koValue) : 'Marked at '+exact(v.mark)],
+      ['SHARE P&L',total(v.pnl),'Before costs and interest',v.pnl<0 ? C.strike : C.teal],
+      [v.koDate ? 'PRINCIPAL REFUND' : 'UNALLOCATED CAPITAL',total(v.principal),
+        r.withSofr ? 'Plus '+total(v.interest)+' est. SOFR at '+percent(r.rate) : 'Invested capital less share cost']
+    ],141,18);
+    const high = Math.max(...v.closes);
+    const peak = sim.observations[v.closes.indexOf(high)];
+    const basis = v.missing ? 'Only observations through '+date(v.end)+' count. A missing close prevents confirmation of the outcome.' :
+      v.koDate ? 'Day '+v.checked+' closed at or above '+exact(r.ko)+'. No ordinary purchase on the KO day. Estimated release on '+date(v.release)+
+        ' with '+total(v.principal+(v.interest ?? 0))+' cash.' :
+      !v.checked ? 'First observation on '+date(sim.observations[0])+'. No post-trade close is available yet.' :
+      'From '+date(sim.observations[0])+', the highest eligible close was '+exact(high)+' on '+date(peak)+', below the '+exact(r.ko)+' KO barrier.';
+    w.callout('Estimated delivery   /   '+shareCount(v.delivered)+' by '+date(v.asOf)+'   /   '+shareCount(v.shares-v.delivered)+' pending',
+      basis+' Confirm settlement with the issuer.',163,{size:9,color:v.missing ? C.strike : C.teal});
+    w.links(prices.url === market.openUrl ? [['Stock Analysis / NVDA opens and closes',market.openUrl]] :
+      [[prices.label,prices.url],['NVDA opening prices',market.openUrl]],189);
+  }
+
+  function ivPage(w,r,prices,s) {
+    const C = w.colors;
+    const rows = prices.iv ?? [];
+    const start = r.selection.startDate;
+    const open = rows.find(([d])=>d===start);
+    const latest = rows.at(-1);
+    w.begin(2,'Historical IV','NVDA historical implied volatility',
+      '30-day mean implied volatility from NVDA options / Trade date '+date(start)+
+      (latest ? ' / Available from '+date(rows[0][0])+' to '+date(latest[0]) : ''),true);
+    if (rows.length>1) {
+      w.metricStrip([
+        ['TRADE DATE IV',open ? percent(open[1]) : 'Unavailable',date(start)],
+        ['LATEST IV',percent(latest[1]),date(latest[0]),C.nvda,C.white],
+        ['CHANGE SINCE TRADE',open ? fixed(latest[1]-open[1])+' pts' : 'Unavailable','Percentage points'],
+        ['OBSERVED RANGE',percent(Math.min(...rows.map(p=>p[1])))+' to '+percent(Math.max(...rows.map(p=>p[1]))),count(rows.length)+' observations',C.teal]
+      ],47,20);
+      tradeChart(w,plotBox(29,78,247,61),rows,r,true);
+      w.key([['Before trade',C.grey],['From trade',C.nvda],...(open ? [['Trade date',C.teal]] : [])],150);
+    } else {
+      w.callout('IV history unavailable','The source returned too few dated NVDA option observations to plot this series.',51);
+    }
+    w.callout('Implied and realised volatility',
+      'Implied volatility reflects the size of moves priced into options. It does not predict direction.'+
+      (s ? ' For comparison, annualised realised volatility was '+percent(s.annual*100)+' from daily close returns over the available two-year window through '+date(s.end)+'.' : ''),158,{size:9.5});
+    w.links([['AlphaQuery / NVDA 30-day mean IV',market.ivUrl],[prices.label,prices.url]],188);
+  }
+
   function pricePage(w, r, prices) {
     const C = w.colors;
     const daily = prices.daily;
@@ -240,9 +362,11 @@
     w.links([[prices.label,prices.url],['Hub financials and history',market.historyUrl]],187);
   }
 
-  function valuationPage(w, v, prices) {
+  function valuationPage(w, v, prices, traded = false) {
     const C = w.colors;
-    w.begin(2,'Earnings and valuation','NVDA earnings, book and valuation',
+    if (traded) w.begin(3,'Company profile','NVIDIA Corporation / Company profile',
+      'Nasdaq / NVDA   /   Semiconductors   /   NVIDIA designs accelerated computing platforms for data centres, gaming, professional graphics and automotive applications.',true);
+    else w.begin(2,'Earnings and valuation','NVDA earnings, book and valuation',
       'Quarterly NVIDIA filings and daily Hub closing prices.', true);
     const latest = v?.daily.at(-1);
     if (!v?.quarters.length) {
@@ -366,7 +490,7 @@
     const strikePercent = q.strikePrice === undefined ? q.strike : 100*strike/spot;
     const koPercent = q.koPrice === undefined ? q.ko : 100*ko/spot;
     w.metricStrip([
-      ['SPOT',exact(spot),s.usingDatedSpot?'Hub regular-session close':'Entered reference price',C.nvda],
+      ['SPOT',exact(spot),q.traded?'Executed spot':s.usingDatedSpot?'Hub regular-session close':'Entered reference price',C.nvda],
       ['STRIKE',exact(strike),percent(strikePercent,4)+' of spot',C.strike],
       ['KNOCK-OUT',exact(ko),percent(koPercent,4)+' of spot',C.ko]
     ],50,24);
@@ -387,13 +511,16 @@
     const pricing = s.manual ? 'Manually entered terms' :
       [q.template ? 'Loaded trade template' : q.manualStrike ? 'Hub structure with manual strike' : 'Selected Hub pricing',q.asOf&&date(q.asOf)].filter(Boolean).join(' / ');
     w.paragraph(pricing+'. '+(r.aboveTarget>0?'Modelled funding exceeds the target by '+total(r.aboveTarget)+'. ':'')+
-      (q.quantityWithinBudget?'Daily allocation is rounded down to whole shares.':'Sizing and payment rounding follow the simulator.'),174);
+      (q.traded?'Daily shares round up. Invested capital equals daily shares x observation days x strike.':q.quantityWithinBudget?'Daily allocation is rounded down to whole shares.':'Sizing and payment rounding follow the simulator.'),174);
     const chosen=r.selectedFlow;
     const simEvent=outName(sim,'Maturity');
     const selText=s.path+'. '+simEvent+' / '+shareCount(chosen.shares)+' / exit mark '+usd(sim.exit.price)+
       ' / share P&L '+pnl(valueAt(chosen,sim.exit.price,strike))+' / cash refunded '+total(chosen.refunded)+
       (withSofr?' incl. '+total(chosen.sofr)+' SOFR':'')+'.';
-    w.callout('Selected price path',selText,191);
+    if (r.review) {
+      const v = r.review;
+      w.callout('Trade review through '+date(v.end),v.checked+' observations / '+shareCount(v.shares)+' accumulated / '+total(v.value)+' at the latest close. Pages 5-17 illustrate scenarios from inception.',191);
+    } else w.callout('Selected price path',selText,191);
     w.callout('Capital at risk',
       'A daily close at or above KO stops eligible future purchases, subject to the guarantee. Share purchases can continue above market when NVDA falls below the strike.',226,{color:C.strike});
     w.paragraph('Illustration before fees, tax, financing, FX and dividends. Confirm the final quote, trading dates and settlement terms.',258,{size:9});
@@ -507,7 +634,7 @@
       ['NO KO',shareCount(last.shares),'Share P&L '+pnl(valueAt(last,quiet,strike)),C.nvda]
     ],138);
     const sel=r.selection.simulation;
-    w.heading('Selected path from the pricing setup',175);
+    w.heading(r.review ? 'Illustrative path from inception' : 'Selected path from the pricing setup',175);
     const points = [spot,...sel.rows.map(row=>row.price)];
     const observations = (sel.daily ?? []).map((price,i)=>[eventMonth(sel,i+1),price]);
     const g=pathBox(w,r,points,plotBox(30,183,165,49),[],false,
@@ -670,6 +797,7 @@
     try {
       volatility = window.NvdaSigmaChart.analyse(sources.prices.daily, {reference:spot,strikePrice:strike,koPrice:ko});
     } catch { /* The report displays the existing unavailable state for page 3. */ }
+    if (shortReview(report)) return {report, sources, now, volatility};
     const {tree} = window.OptionsMath;
     const callMonths = Math.min(4, report.months);
     const premium = (type, level, months) => tree(spot, level, months/12, .04, 0, .5, type, true, M.OPTION_STEPS);
@@ -684,12 +812,19 @@
 
   function compose(pdf, snapshot, theme) {
     const {report, sources, now, volatility, options} = snapshot;
-    pdf.setProperties({title:'NVDA '+report.type+' Accumulator | Full Page',author:'Market Intelligence Hub'});
+    pdf.setProperties({title:'NVDA '+report.type+' Accumulator | '+(report.review?'Trade Review':'Full Page'),author:'Market Intelligence Hub'});
     const stamp = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric'}).format(now);
     const w=writer(pdf,report,stamp,theme);
-    pricePage(w,report,sources.prices);
-    valuationPage(w,sources.financials,sources.prices);
-    volatilityPage(w,report,sources.prices,volatility);
+    if (report.review) {
+      reviewPage(w,report,sources.prices);
+      ivPage(w,report,sources.prices,volatility);
+      valuationPage(w,sources.financials,sources.prices,true);
+      if (shortReview(report)) return pdf;
+    } else {
+      pricePage(w,report,sources.prices);
+      valuationPage(w,sources.financials,sources.prices);
+      volatilityPage(w,report,sources.prices,volatility);
+    }
     overview(w,report);
     report.outcomes.forEach((item,index)=>outcome(w,report,item,index));
     cash(w,report);
