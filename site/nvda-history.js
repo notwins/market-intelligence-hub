@@ -492,14 +492,8 @@
     loadCloses(false);
   }
 
-  function comparePeers() {
-    const period = $("nv-peer-period").value;
-    const month = $("nv-peer-month").value;
-    const peers = new Set(window.NvidiaPeerControls.peers($("nv-peer-group")));
-    const sort = $("nv-peer-sort").value;
-    const growthBasis = $("nv-peer-growth").value;
-    $("nv-peer-growth-label").textContent = "Revenue " + growthBasis;
-    const rows = companies.map((company, index) => ({
+  function peerTableRows(period,month,growthBasis) {
+    return companies.map((company, index) => ({
       company, index,
       end: endDate(period, index),
       source: actual(period, "Source document", index),
@@ -511,8 +505,34 @@
       growth: growth(period, "Revenue", growthBasis, "growth (%)", index),
       ...peerValuation(company, index, month),
     }));
+  }
+
+  function pdfPeerShareGroups() {
+    const period = $("nv-peer-period");
+    const all = peerTableRows(period.value,"daily",$("nv-peer-growth").value);
+    const sort = $("nv-peer-sort").value;
+    return Object.entries(quickGroups).map(([name,tickers])=>{
+      const ranked = sortedPeers(all,new Set(tickers),sort);
+      const rows = [all[0],...ranked];
+      return {name,rows,period:period.selectedOptions[0].text,quotes:peerPriceSummary(rows,"daily")};
+    });
+  }
+
+  function sortedPeers(rows,peers,sort) {
     const ranked = rows.slice(1).filter(row => peers.has(row.company.ticker));
     ranked.sort((a, b) => (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity) || a.company.name.localeCompare(b.company.name));
+    return ranked;
+  }
+
+  function comparePeers() {
+    const period = $("nv-peer-period").value;
+    const month = $("nv-peer-month").value;
+    const peers = new Set(window.NvidiaPeerControls.peers($("nv-peer-group")));
+    const sort = $("nv-peer-sort").value;
+    const growthBasis = $("nv-peer-growth").value;
+    $("nv-peer-growth-label").textContent = "Revenue " + growthBasis;
+    const rows = peerTableRows(period,month,growthBasis);
+    const ranked = sortedPeers(rows,peers,sort);
     const result = document.createDocumentFragment();
     const selected = [rows[0], ...ranked];
     for (const row of selected) {
@@ -736,7 +756,7 @@
     marketKpis();
     const peerLab = window.NvidiaPeerLab.mount({ financial, market, groups, defaultPeerGroup, companyCell, companyMark, usd, fmt, dollar, element, options });
     window.NvidiaStatementComparisons.mount({
-      financial, groups, defaultPeerGroup, companyCell, companyMark, usd, element, options, printFilings, preparePeerPrint: revenueComparison.preparePrint,
+      financial, groups, defaultPeerGroup, companyCell, companyMark, usd, element, options, printFilings, preparePeerPrint: revenueComparison.preparePrint, pdfPeerShareGroups,
       pdfRankings: {
         rankings: revenueComparison.pdfRankings,
         simulation: peerLab.pdfRankings,

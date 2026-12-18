@@ -52,8 +52,9 @@
       ["cash", "Peer cash flows"],
       ["rankings", "Financial peer rankings"],
       ["simulation", "What if NVDA trades at your selected price?"],
+      ...pages.filter(page=>page.dataset.printTopic?.startsWith("shares-")).map(page=>[page.dataset.printTopic,page.dataset.tocLabel]),
       ["market", "Market history"],
-      ["events", "NVDA price moves after each event"],
+      ...pages.filter(page=>page.dataset.printTopic?.startsWith("events-")).map(page=>[page.dataset.printTopic,page.dataset.tocLabel]),
       ["credit", "Credit"],
       ["sources", "Sources and notes"],
     ];
@@ -78,7 +79,7 @@
     report.firstElementChild.after(contents);
   }
 
-  function append(report, { picked, make, printFigure, printTable, printFilings, peerCards, overviewGroups }) {
+  function append(report, { picked, make, printFigure, printTable, printFilings, peerCards, overviewGroups, shareGroups, companyMark }) {
     function bubble(content, tone, label) {
       content.classList.add("nv-print-bubble");
       content.dataset.tone = tone;
@@ -209,6 +210,8 @@
     if (picked.has("rankings")) sheet("", "Financial peer rankings", "rankings");
     if (picked.has("simulation")) sheet("Valuation", "Is NVDA worth it now?", "simulation");
 
+    if (shareGroups.length) window.NvdaPdfComparisons.peerSections(make,sheet,shareGroups,companyMark);
+
     if (picked.has("market")) {
       const market = sheet("Market history", "Price & valuation", "market", choice("nv-market-range") + " · " + text("nv-market-detail"));
       const peerHistory = chart("nv-peer-chart", "Indexed peer price history", "100 at the first shared month · " + choice("nv-peer-range"), true);
@@ -229,28 +232,7 @@
         overlays.append(pair(...secondary));
       }
 
-      const moves = sheet("Market history", text("nv-market-returns-title"), "events",
-        "Split-adjusted USD per share · Excludes dividends");
-      moves.classList.add("nv-print-event-sheet");
-      const eventTable = printTable(document.querySelector(".nv-market-event-table"), "NVDA event price moves");
-      eventTable.classList.add("nv-print-events", "nv-market-event-table");
-      const events = new Map(window.NvdaMarketEvents.map(event => ["#" + event.id, event]));
-      for (const row of eventTable.tBodies[0].rows) {
-        const title = row.cells[1];
-        const event = events.get(title.querySelector("a")?.getAttribute("href"));
-        if (!event?.points) continue;
-        const source = make("a", "Source", "nv-print-event-source");
-        source.href = event.url;
-        source.title = event.source;
-        const points = make("ul", "", "nv-print-event-points");
-        points.append(...event.points.map(point => make("li", point)));
-        title.append(source, points);
-        for (const change of row.querySelectorAll("td[data-move]")) {
-          change.replaceChildren(make("span", change.textContent));
-        }
-      }
-      linkToDashboard(eventTable);
-      moves.append(eventTable);
+      window.NvdaPdfComparisons.eventSections(make,sheet,window.NvdaMarketEvents,window.NvdaMarketEventPrices.forEvent);
     }
 
     if (picked.has("credit")) {

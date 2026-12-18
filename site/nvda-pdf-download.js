@@ -127,32 +127,50 @@
         .nv-print-rank-reference { margin: 3mm 0 0; }
         .nv-print-rank-reference .nv-print-table { margin: 1mm 0; }
         .nv-print-rank-reference .nv-print-note { margin: 1mm 0; }
-        .nv-print-event-sheet {
-          --nv-group-ink: #28605a;
-          --nv-group-tint: #e4efea;
-          --nv-group-mark: var(--hist-curve);
+        .nv-print-move-scale, .nv-print-peer-series-note {
+          display: flex; justify-content: space-between; align-items: center;
+          color: #36495b; font-size: 9pt; margin: 1mm 0 3mm;
         }
-        .nv-print-toc [data-toc-topic="events"] { --nv-toc-mark: var(--hist-curve); }
-        .nv-print-event-sheet .nv-print-events { table-layout: fixed; }
-        .nv-print-event-sheet .nv-print-events thead th:first-child { width: 12%; }
-        .nv-print-event-sheet .nv-print-events thead th:nth-child(2) { width: 48%; }
-        .nv-print-event-sheet .nv-print-events :is(td, th) { padding: .55mm 1mm; vertical-align: top; }
-        .nv-print-event-sheet .nv-print-events tbody td:first-child { white-space: normal; }
-        .nv-print-event-sheet .nv-print-events td[data-move] { background: transparent; }
-        .nv-print-event-sheet .nv-print-events td[data-move] > span {
-          display: inline-block;
-          padding: .2mm .6mm;
-          border-radius: .65mm;
-          background: var(--move-bg, transparent);
+        .nv-print-move-scale span { display: flex; gap: 1mm; align-items: center; }
+        .nv-print-move-scale i { width: 4mm; height: 3mm; border-radius: .6mm; }
+        .nv-print-event-axis {
+          display: flex; justify-content: space-between;
+          padding: 0 23mm 0 15mm; font-size: 8.7pt; color: #36495b;
         }
-        .nv-print-event-source { margin-inline-start: 1.6mm; font-size: 7.3pt; font-weight: 600; }
-        .nv-print-event-points {
-          margin: .55mm 0 0;
-          padding-inline-start: 4mm;
-          list-style: disc;
-          color: #344454;
-          font: 400 8.3pt/1.2 var(--nv-sans);
+        .nv-print-event-title { display: block; margin: 1.8mm 0 .8mm; font-size: 11pt; }
+        .nv-print-event-series, .nv-print-peer-bar-row {
+          display: grid; gap: 2mm; align-items: center; min-height: 5.4mm; font-size: 10pt;
         }
+        .nv-print-event-series { grid-template-columns: 13mm 1fr 21mm; }
+        .nv-print-event-series b, .nv-print-peer-bar-row b { text-align: right; }
+        .nv-print-compare-track { position: relative; height: 3.2mm; background: #eef3f1; }
+        .nv-print-compare-track i { position: absolute; top: 0; height: 100%; }
+        .nv-print-compare-zero { z-index: 1; width: .25mm; background: #627772; }
+        .nv-print-event-notes {
+          display: grid; gap: 1.6mm; margin: 4mm 0 2mm; font-size: 10.6pt;
+        }
+        .nv-print-event-notes article { border-top: .22mm solid #d5e2dd; padding: 1.5mm 0 0; }
+        .nv-print-event-notes h3 { margin: 0 0 .6mm; font-size: 11pt; }
+        .nv-print-event-notes p { margin: 0 0 .6mm; }
+        .nv-print-event-notes a { font-size: 8pt; }
+        .nv-print-peer-series, .nv-print-peer-series-label {
+          display: grid; grid-template-columns: 27mm 1.3fr 1fr; gap: 3mm; align-items: center;
+          padding: 2.4mm 2mm; border-bottom: .22mm solid #d5e2dd; font-size: 11pt;
+        }
+        .nv-print-peer-series-label {
+          background: #e6f0e9; color: #124b33; font-weight: 700;
+        }
+        .nv-print-peer-series-note { margin: 1.6mm 2mm .5mm; }
+        .nv-print-peer-series-note span:nth-child(1) { color: #245e91; }
+        .nv-print-peer-series-note span:nth-child(2) { color: #a65011; }
+        .nv-print-peer-series-note span:nth-child(3) { color: #664199; }
+        .nv-print-peer-logo { display: flex; align-items: center; gap: 2mm; }
+        .nv-print-peer-logo img, .nv-print-peer-logo .nv-peer-mark {
+          width: 5.8mm; height: 5.8mm; object-fit: contain;
+        }
+        .nv-print-peer-bar-row { grid-template-columns: 1fr 21mm; }
+        .nv-print-peer-prices { margin: 5mm 0 2mm !important; width: 100%; }
+        .nv-print-peer-prices th, .nv-print-peer-prices td { white-space: nowrap; padding: 1.7mm .8mm; font-size: 10pt; }
       `;
       doc.head.append(printStyle);
       doc.body.className = "nvda-history-page nv-statement-printing";
@@ -227,34 +245,6 @@
     return Math.ceil(height) <= paperHeight * width / paperWidth && stage.report.scrollWidth <= Math.ceil(width);
   }
 
-  async function splitEventPages(sheet, stage) {
-    const rows = [...sheet.querySelector(".nv-print-events tbody").rows];
-    if (!rows.length) return [{ nodes: [sheet] }];
-    const frame = sheet.cloneNode(true);
-    frame.querySelector(".nv-print-events tbody").replaceChildren();
-    const pages = [];
-    for (let start = 0; start < rows.length;) {
-      const page = frame.cloneNode(true);
-      if (start > 0) {
-        page.removeAttribute("id");
-        page.querySelector("h2").append(" (continued)");
-      }
-      await showPage(stage, [page]);
-      const stagedBody = stage.report.querySelector(".nv-print-events tbody");
-      let end = start;
-      while (end < rows.length) {
-        const row = stage.doc.importNode(rows[end], true);
-        stagedBody.append(row);
-        if (end > start && !fitsPage(stage)) break;
-        end++;
-      }
-      page.querySelector(".nv-print-events tbody").append(...rows.slice(start, end).map(row => row.cloneNode(true)));
-      pages.push({ nodes: [page] });
-      start = end;
-    }
-    return pages;
-  }
-
   async function packChartPages(pages, stage) {
     const packed = [pages[0]];
     for (const page of pages.slice(1)) {
@@ -290,8 +280,7 @@
       const group = rankings[sheet.dataset.printTopic];
       if (!group?.length) {
         formatAmounts(sheet);
-        if (sheet.classList.contains("nv-print-event-sheet")) pages.push(...await splitEventPages(sheet, stage));
-        else pages.push({ nodes: [sheet] });
+        pages.push({ nodes: [sheet] });
         continue;
       }
       for (let i = 0; i < group.length;) {
