@@ -25,6 +25,12 @@ async function run(){
  await flush();
  const change=(id,value)=>holder.listeners.change({target:{id:'si-b2-q-'+id,value}}),count=()=>Number.parseInt(q.get('library-count').textContent);
  assert.equal(count(),references.length);assert.match(holder.innerHTML,/id="si-b2-q-share-1"/);assert.doesNotMatch(holder.innerHTML,/id="si-share-[1-4]"/,'Library IDs must not collide with the editor');
+ const search=q.get('library-search'),date=references.find(row=>row.source_date).source_date;
+ for(const value of [date,C.displayDate(date)]){
+  search.value=value;search.listeners.input();
+  assert.equal(count(),references.filter(row=>row.settlement_date===date||row.source_date===date).length);
+ }
+ search.value='';search.listeners.input();
  const writes=q.writes.length,editorCurrency=q.form.elements.currency.value,editorCoupon=q.form.elements.coupon.value;
  const countShares=predicate=>references.filter(r=>predicate(r.shares)).length;
  change('share-1','NVDA');assert.equal(count(),countShares(s=>s.includes('NVDA')));
