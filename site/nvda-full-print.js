@@ -43,39 +43,61 @@
 
   function addContents(report, make) {
     const pages = [...report.querySelectorAll(":scope > :is(.nv-print-sheet, .nv-print-card)")];
-    const entries = [
-      ...pages.filter(page => page.companyResearch).map(page => [page.dataset.printTopic, page.companyResearch.title]),
-      ["financials", "Financials"],
-      ["peers", "Peer comparisons"],
-      ["income", "Peer income statements"],
-      ["balance", "Peer balance sheets"],
-      ["cash", "Peer cash flows"],
-      ["rankings", "Financial peer rankings"],
-      ["simulation", "What if NVDA trades at your selected price?"],
-      ...pages.filter(page=>page.dataset.printTopic?.startsWith("shares-")).map(page=>[page.dataset.printTopic,page.dataset.tocLabel]),
-      ["market", "Market history"],
-      ...pages.filter(page=>page.dataset.printTopic?.startsWith("events-")).map(page=>[page.dataset.printTopic,page.dataset.tocLabel]),
-      ["credit", "Credit"],
-      ["sources", "Sources and notes"],
+    const topicEntries = (prefix, shorten) => pages
+      .filter(page => page.dataset.printTopic?.startsWith(prefix))
+      .map(({ dataset: { printTopic, tocLabel } }) => [printTopic, tocLabel, shorten(tocLabel)]);
+    const groups = [
+      ["NVIDIA research", pages.filter(page => page.companyResearch)
+        .map(page => [page.dataset.printTopic, page.companyResearch.title])],
+      ["Financial statements and rankings", [
+        ["financials", "Financials", "NVIDIA financial statements"],
+        ["peers", "Peer comparisons", "Peer financial overview"],
+        ["income", "Peer income statements", "Income statement comparisons"],
+        ["balance", "Peer balance sheets", "Balance sheet comparisons"],
+        ["cash", "Peer cash flows", "Cash flow comparisons"],
+        ["rankings", "Financial peer rankings", "Peer rankings"],
+      ]],
+      ["Peer prices and valuation", [
+        ["simulation", "What if NVDA trades at your selected price?"],
+        ...topicEntries("shares-", label => label.replace("Peer share prices · ", "")),
+      ]],
+      ["Market history and events", [
+        ["market", "Market history", "Price and valuation history"],
+        ...topicEntries("events-", label => label.replace("NVDA event moves · ", "Price moves after events ")),
+      ]],
+      ["Credit and references", [
+        ["credit", "Credit", "Credit and liquidity"],
+        ["sources", "Sources and notes"],
+      ]],
     ];
     const contents = make("nav", "", "nv-print-toc");
     contents.setAttribute("aria-label", "Table of contents");
-    contents.append(make("h2", "Contents"));
-    const list = make("ul");
-    entries.forEach(([key, label]) => {
-      const target = pages.find(page => page.dataset.printTopic === key || page.dataset.statementFamily === key);
-      if (!target) return;
-      target.id = "nv-pdf-" + key;
-      const item = make("li");
-      item.dataset.tocTopic = key;
-      const link = make("a");
-      link.href = "#" + target.id;
-      link.append(make("strong", label, "nv-print-toc-label"),
-        make("span", String(pages.indexOf(target) + 2), "nv-print-toc-page"));
-      item.append(link);
-      list.append(item);
-    });
-    contents.append(list);
+    const header = make("div", "", "nv-print-toc-header");
+    header.append(make("h2", "Contents"), make("span", "", "nv-print-toc-count"));
+    contents.append(header);
+    for (const [heading, entries] of groups) {
+      const list = make("ul");
+      for (const [key, bookmark, label = bookmark] of entries) {
+        const target = pages.find(page => page.dataset.printTopic === key || page.dataset.statementFamily === key);
+        if (!target) continue;
+        target.id = "nv-pdf-" + key;
+        const [name, context] = label.split(" / ");
+        const item = make("li");
+        const link = make("a");
+        link.href = "#" + target.id;
+        link.dataset.outlineTitle = bookmark;
+        const description = make("span", "", "nv-print-toc-description");
+        description.append(make("strong", name, "nv-print-toc-label"));
+        if (context) description.append(make("span", context, "nv-print-toc-context"));
+        link.append(description, make("span", "", "nv-print-toc-page"));
+        item.append(link);
+        list.append(item);
+      }
+      if (!list.childElementCount) continue;
+      const group = make("section", "", "nv-print-toc-group");
+      group.append(make("h3", heading), list);
+      contents.append(group);
+    }
     report.firstElementChild.after(contents);
   }
 

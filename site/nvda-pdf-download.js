@@ -74,7 +74,6 @@
           border-top: .25mm solid var(--nv-line);
         }
         .nv-print-intro > div { flex: 1; min-width: 0; }
-        .nv-print-toc::before, .nv-print-toc::after { display: none; }
         .nv-print-layout { display: grid; grid-template-columns: 1fr; gap: 3mm; }
         .nv-print-card .nv-print-figure > img { max-height: 55mm; }
         .nv-print-sheet .nv-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -317,14 +316,18 @@
     packed.forEach(({ nodes }, i) => {
       for (const section of nodes) if (section.id) destinations.set("#" + section.id, i + 1);
     });
-    for (const link of contents.querySelectorAll("a")) {
-      link.lastElementChild.textContent = destinations.get(link.getAttribute("href"));
-      if (link.getAttribute("href") === "#nv-pdf-simulation" && rankings.simulation?.[0]?.prices) {
-        link.firstElementChild.textContent = "What if NVDA is " + rankings.simulation[0].prices.whatIf + "?";
+    contents.querySelector(".nv-print-toc-count").textContent = packed.length + " pages";
+    const bookmarks = [...contents.querySelectorAll("a")].map(link => {
+      const href = link.getAttribute("href");
+      const pageNumber = destinations.get(href);
+      link.querySelector(".nv-print-toc-page").textContent = pageNumber;
+      let title = link.dataset.outlineTitle;
+      if (href === "#nv-pdf-simulation" && rankings.simulation?.[0]?.prices) {
+        title = "What if NVDA is " + rankings.simulation[0].prices.whatIf + "?";
+        link.querySelector(".nv-print-toc-label").textContent = title;
       }
-    }
-    const bookmarks = [...contents.querySelectorAll("a")].map(link =>
-      [link.querySelector(".nv-print-toc-label").textContent, destinations.get(link.getAttribute("href"))]);
+      return [title, pageNumber];
+    });
     return { pages: packed, destinations, bookmarks };
   }
 
