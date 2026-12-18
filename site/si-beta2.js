@@ -459,7 +459,8 @@ function renderLibrary(){
  const filtered=available.filter(row=>
   (!libraryCompany||row.shares.includes(libraryCompany))&&(!ccy||ccy==='All'||row.currency===ccy)&&
   (!libraryQuick||libraryQuick.matches(row))&&
-  [row.reference,...row.shares,row.source_date,row.settlement_date,...row.shares.map(code=>window.MarketPrices?.resolve(code)?.name)].join(' ').toLowerCase().includes(q)
+  [row.reference,...row.shares,row.source_date,row.settlement_date,C.displayDate(row.source_date),C.displayDate(row.settlement_date),
+   ...row.shares.map(code=>window.MarketPrices?.resolve(code)?.name)].join(' ').toLowerCase().includes(q)
  );
  $('si-library').classList.toggle('indicative-view',pricing);
  $('library-history-note').hidden=pricing;
