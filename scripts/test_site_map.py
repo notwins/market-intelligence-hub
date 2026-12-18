@@ -76,6 +76,21 @@ class SiteMapTests(unittest.TestCase):
         nav = next(site.glob('Primary Navigation - Type JS*')).read_text(encoding='utf-8')
         self.assertIn("['Daily PDFs', 'daily-pdfs.html']", nav.split('const quickAccessLinks = [', 1)[1].split('];', 1)[0])
 
+    def test_quick_access_nvda_accumulator_opens_beta(self):
+        site = ROOT / 'site'
+        landing = (site / 'quick-access.html').read_text(encoding='utf-8')
+        tiles = landing.split('class="shortcuts"', 1)[1].split('</nav>', 1)[0]
+        nav = next(site.glob('Primary Navigation - Type JS*')).read_text(encoding='utf-8')
+        menu = nav.split('const quickAccessLinks = [', 1)[1].split('];', 1)[0]
+        beta = 'tools/accumulator-beta.html'
+        self.assertIn(f"const accumulatorBeta = ['NVDA Accumulator Beta 2', '{beta}'", nav)
+        self.assertIn("['NVDA Accumulator', accumulatorBeta[1]]", menu)
+        self.assertIn(f"['NVDA Accu PDF', '{beta}#full-page-pdf']", menu)
+        links = [attrs['href'] for tag, attrs in HTML(tiles).tags if tag == 'a']
+        self.assertEqual(links.count(beta), 1)
+        self.assertEqual(links.count(beta + '#full-page-pdf'), 1)
+        self.assertNotIn('tools/accumulator.html', links)
+
     def test_cross_asset_returns_has_one_owner_destination(self):
         site = ROOT / 'site'
         href = 'https://market-returns-wada.winstonnggw.chatgpt.site/'
