@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const {day, iso} = window.AccumulatorFullPackModel;
+  const tradeUrl = new URL('accumulator-trade-market.json', document.currentScript.src).href;
+  const openUrl = 'https://stockanalysis.com/stocks/nvda/history/';
+  const ivUrl = 'https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean';
   const filingsUrl = new URL('../data/historical-statements/nvda.json', document.currentScript.src).href;
   const historyUrl = new URL('../nvda-history.html', document.currentScript.src).href;
   const priceUrl = 'https://finance.yahoo.com/quote/NVDA/history/';
@@ -96,14 +99,36 @@
       url: priceUrl, fallback: current.source !== 'Hub feed'};
   }
 
-  async function load(market) {
-    const [priced, financial] = await Promise.all([
+  // Keep the same immutable observation set for the form, preview and export.
+  async function tradeData(market) {
+    const [hub, snapshot] = await Promise.all([
       prices(market),
+      fetch(tradeUrl, {cache:'no-cache', signal:AbortSignal.timeout(8000)})
+        .then(r => r.ok ? r.json() : null).catch(() => null)
+    ]);
+    const valid = snapshot?.ticker === 'NVDA' && snapshot.currency === 'USD';
+    const rows = valid && Array.isArray(snapshot.prices) ? snapshot.prices : [];
+    const saved = rows.map(([date,,close]) => [date,close]);
+    const useSaved = saved.at(-1)?.[0] > hub.daily.at(-1)[0];
+    const priced = useSaved ? {daily:saved, label:'Stock Analysis / NVDA', url:openUrl, fallback:true} : hub;
+    const closes = new Map(priced.daily);
+    const opens = new Map();
+    for (const [date,open,close] of rows) {
+      if (Number.isFinite(open) && open > 0 && Math.abs(closes.get(date) - close) < .005) opens.set(date,open);
+    }
+    const iv = valid && Array.isArray(snapshot.iv30) ? snapshot.iv30.filter(([date,value]) =>
+      date <= priced.daily.at(-1)[0] && Number.isFinite(value) && value > 0) : [];
+    return {...priced, opens, iv};
+  }
+
+  async function load(market, fixedPrices) {
+    const [priced, financial] = await Promise.all([
+      fixedPrices ?? prices(market),
       fetch(filingsUrl, {cache: 'no-cache', signal: AbortSignal.timeout(8000)})
         .then(r => r.ok ? r.json() : null).catch(() => null)
     ]);
     return {prices: priced, financials: financial && valuation(financial, priced.daily, priced.daily.at(-1)[0])};
   }
 
-  window.AccumulatorFullPackMarket = {load, valuation, historyUrl, secUrl, lastShareFiling};
+  window.AccumulatorFullPackMarket = {load, tradeData, openUrl, ivUrl, valuation, historyUrl, secUrl, lastShareFiling};
 })();

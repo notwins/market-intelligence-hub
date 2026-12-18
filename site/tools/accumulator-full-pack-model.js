@@ -37,6 +37,9 @@
         !Number.isInteger(minimum) || minimum < 0 || minimum > months || !Number.isFinite(day(startDate))) {
       throw Error('Enter valid prices, funding, a start date and guarantee months within the tenor.');
     }
+    if (input.traded && !root.NvdaSigmaChart.session(startDate)) {
+      throw Error('Choose an NVDA trading day. Weekends and market holidays are excluded.');
+    }
     const strikePrice = along(strike, strikeBasis);
     const koPrice = along(ko, koBasis);
     const observations = [];
@@ -60,7 +63,7 @@
       knownMonthEnds: useQuoteSchedule ? linked.simulation.monthEnds : knownMonthEnds,
       strike: strikePrice / spot * 100, ko: koPrice / spot * 100,
       strikePrice, koPrice, precisePrices: true,
-      ...(sizing === 'daily' && {sizing: 'daily', quantityWithinBudget: true})
+      ...(input.traded ? {sizing:'daily', traded:true, includeSofr:input.includeSofr ?? (type === 'SI')} : sizing === 'daily' && {sizing: 'daily', quantityWithinBudget: true})
     };
     const {terms, monthlyPath, simulateDaily} = root.AccumulatorModel;
     terms(quote, spot, capital);
@@ -70,7 +73,8 @@
     const simulation = simulateDaily(quote, spot, capital, daily);
     simulation.daily = daily;
     simulation.observations = useQuoteSchedule ? linked.simulation.observations : observations;
-    return {quote, spot, capital, startDate, simulation, path: 'Dip, then recover', manual: true};
+    return {quote, spot, capital, startDate, simulation,
+      ...(input.traded && {opening:input.opening, usedOpen:input.usedOpen}), path: 'Dip, then recover', manual: true};
   }
 
   function resample(values, months, spot) {
@@ -88,13 +92,58 @@
     return {funded, basis, reserve:difference(basis, funded), aboveTarget:difference(funded, capital)};
   }
 
+  // Stop at the first gap. Neither a later breach nor a simulated path can
+  // establish what happened on an unobserved session.
+  function review(selection, daily, rate = root.AccumulatorModel.SOFR) {
+    const {quote, spot, capital, startDate, simulation} = selection;
+    const {observations, dailyShares, monthEnds, ko, days} = simulation;
+    const latest = daily.at(-1);
+    if (!quote.traded || !latest || latest[0] < startDate || !Number.isFinite(latest[1]) || latest[1] <= 0) {
+      throw Error('Choose a trade date on or before the latest available NVDA close.');
+    }
+    const [asOf, mark] = latest;
+    const byDate = new Map(daily);
+    const closes = [];
+    let missing = null;
+    for (const date of observations) {
+      if (date > asOf) break;
+      const price = byDate.get(date);
+      if (!Number.isFinite(price) || price <= 0) { missing = date; break; }
+      closes.push(price);
+      if (cents(price) >= ko) break;
+    }
+    const checked = closes.length;
+    const model = root.AccumulatorModel;
+    const run = checked ? model.simulateDaily(quote, spot, capital, closes, undefined, checked) : null;
+    const koDate = run?.koDay ? observations[run.koDay - 1] : null;
+    const eligible = checked - (koDate ? 1 : 0);
+    const extra = run?.exit.extra ?? 0;
+    const shares = eligible * dailyShares + extra;
+    const cost = run?.exit.spent ?? 0;
+    const principal = difference(simulation.committed, cost);
+    const interest = run ? model.applySofr(quote, run, {startDate, observations, rate}).sofr?.total : 0;
+    const end = observations[checked - 1] ?? startDate;
+    const release = koDate ? observations[Math.max(checked, simulation.guaranteeDay)-1] : null;
+    const settledDays = monthEnds.filter(day => day <= eligible).at(-1) ?? 0;
+    const delivered = release && release <= asOf ? shares : settledDays * dailyShares;
+    const value = cents(shares * cents(mark));
+    const koValue = koDate ? cents(shares * run.exit.price) : null;
+    const status = missing ? 'Incomplete history' : koDate ? 'KO triggered' :
+      !checked ? 'Awaiting first close' : checked === days ? 'Matured without KO' : 'No KO';
+    return {asOf, mark:cents(mark), status, calendarDays:elapsed(startDate, asOf),
+      sessions:daily.filter(([date]) => date > startDate && date <= asOf).length,
+      checked, closes:closes.map(cents), eligible, missing, end, shares, extra, delivered, cost, principal, value,
+      pnl:difference(value, cost), koDate, koPrice:koDate ? run.exit.price : null, koValue,
+      release, interest:quote.includeSofr ? interest : null};
+  }
+
   function build(selection, rate = root.AccumulatorModel.SOFR) {
     const {quote, simulation, spot, capital, startDate} = selection;
     const model = root.AccumulatorModel;
     const {strike, ko, days, monthEnds, observations} = simulation;
     const months = quote.months;
     const type = product(quote);
-    const withSofr = type === 'SI';
+    const withSofr = quote.traded ? quote.includeSofr : type === 'SI';
     const {funded, basis, reserve, aboveTarget} = funding(selection);
     const lastObservation = observations.at(-1);
     const trigger = Math.ceil(ko * 100 - 1e-8) / 100;
@@ -184,7 +233,7 @@
   }
 
   const api = {get SOFR() { return root.AccumulatorModel.SOFR; }, OPTION_STEPS, day, iso, product,
-    manualSelection, funding, build, optionComparison};
+    manualSelection, funding, review, build, optionComparison};
   root.AccumulatorFullPackModel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);

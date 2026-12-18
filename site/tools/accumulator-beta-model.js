@@ -54,8 +54,11 @@
     const lot = strikeUnits * (daily ? schedule.days : quote.months);
     const lots = numberInUnits(target, scale) / lot;
     const nearest = Math.round(lots);
-    const shares = daily ? (quote.dailyShares ??
-      (quote.quantityWithinBudget ? Math.floor(lots) : Math.max(1, nearest))) : nearest;
+    let shares = nearest;
+    if (daily) {
+      shares = quote.traded ? Math.ceil(lots) :
+        quote.dailyShares ?? (quote.quantityWithinBudget ? Math.floor(lots) : Math.max(1, nearest));
+    }
     if (!Number.isSafeInteger(shares) || shares < 1) {
       const error = Error(daily ? 'Enter at least one whole share per trading day.' :
         'Increase target capital to size at least one whole share per month.');
@@ -70,12 +73,13 @@
     if (!Number.isSafeInteger(committedUnits) || committedUnits > Number.MAX_SAFE_INTEGER - scale) {
       throw Error('Enter a smaller target capital.');
     }
-    const payment = Math.ceil(committedUnits / scale);
+    // An executed trade is funded at the exact whole-share commitment.
+    const payment = quote.traded ? committedUnits / scale : Math.ceil(committedUnits / scale);
     return {
       ...schedule, strike: strikeUnits / scale, ko: koUnits / scale,
       base: shares, maximum: shares, committed: committedUnits / scale,
       ...(daily && {dailyShares: shares}),
-      payment, roundingCash: (payment * scale - committedUnits) / scale
+      payment, roundingCash: quote.traded ? 0 : (payment * scale - committedUnits) / scale
     };
   }
 
@@ -123,7 +127,7 @@
     const closeUnits = dailyPrices.slice(0, lastDay).map(p => numberInCents(p) * (scale / 100));
     const strikeUnits = numberInUnits(t.strike, scale);
     const koUnits = numberInUnits(t.ko, scale);
-    const paymentUnits = t.payment * scale;
+    const paymentUnits = numberInUnits(t.payment, scale);
     let shares = 0;
     let released = 0;
     let koDay = 0;
@@ -199,7 +203,7 @@
   }
 
   function applySofr(quote, simulation, {startDate, observations, rate = SOFR, funded = simulation.payment}) {
-    if (!isSI(quote)) return simulation;
+    if (!(quote.traded ? quote.includeSofr : isSI(quote))) return simulation;
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
       throw Error('Enter an annual rate between 0% and 100%.');
     }

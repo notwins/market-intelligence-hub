@@ -162,3 +162,69 @@
   .full-page-level { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #client-sheet .report-actions button { padding-inline: .6rem; }
 }
+
+#full-page-form [hidden] { display: none; }
+.full-page-product .trade-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+#full-page-form .trade-toggle input {
+  appearance: none;
+  margin: 0;
+  width: 2.5rem;
+  height: 1.45rem;
+  min-height: 0;
+  border-radius: 2rem;
+  border: 2px solid transparent;
+  background: #64748b;
+  cursor: pointer;
+  padding: 0;
+}
+.trade-toggle input::before {
+  display: block;
+  content: "";
+  border-radius: 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  background: white;
+}
+#full-page-form .trade-toggle input:checked { background: var(--teal); }
+.trade-toggle input:checked::before { margin-left: auto; }
+#trade-fields, #trade-result {
+  min-width: 0;
+  margin: .8rem 0;
+  padding: .8rem 1rem;
+  background: #eff9f7;
+  border: 1px solid #91c3bd;
+  border-radius: 10px;
+  color: #163e40;
+}
+#trade-fields legend { font-weight: 750; padding: 0 .3rem; }
+.trade-entry { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+.trade-entry label { flex: 1 1 12rem; min-width: 0; }
+.trade-entry input, .trade-entry button { min-height: 44px; }
+.trade-entry input { width: 100%; min-width: 0; }
+.trade-entry input[name=executedSpot] {
+  font-weight: 750;
+  color: #115e59;
+  border: 2px solid #0f766e;
+  background: white;
+}
+#trade-fields p, #trade-result p { margin: .4rem 0 0; color: inherit; font-size: .9rem; }
+#trade-result[data-warning=true] { background: #fff7ed; border-color: #e5b778; color: #803b13; }
+#trade-result details { margin-top: .7rem; }
+#trade-result summary { cursor: pointer; font-size: .91rem; font-weight: 700; }
+#trade-result .tableScroll { max-height: 17rem; margin-top: .5rem; }
+#trade-result table { min-width: 31rem; }
+@media (min-width: 921px) {
+  .full-page-form:has([name=traded]:checked) .full-page-inputs {
+    grid-template-columns: repeat(2,minmax(0,1.45fr)) repeat(3,minmax(0,1fr));
+  }
+}
+@media (max-width: 580px) {
+  .trade-entry label { flex-basis: 100%; }
+  .trade-entry button { flex: 1; }
+}
