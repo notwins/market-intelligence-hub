@@ -1,0 +1,963 @@
+{
+  "2222.SR": [
+    {
+      "kind": "year",
+      "label": "FY 2021",
+      "start": "2021-01-01",
+      "end": "2021-12-31",
+      "currency": "SAR",
+      "revenue": 1346930000000,
+      "income": 412396000000,
+      "assets": 2162690000000,
+      "liabilities": 882022000000,
+      "equity": 1280668000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2022/q4---fy/saudi-aramco-fy-2022-full-financials-english.pdf",
+          "label": "FY 2022 · pp. 10–12"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2022",
+      "start": "2022-01-01",
+      "end": "2022-12-31",
+      "currency": "SAR",
+      "revenue": 2006955000000,
+      "income": 604005000000,
+      "assets": 2492924000000,
+      "liabilities": 826777000000,
+      "equity": 1666147000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2022/q4---fy/saudi-aramco-fy-2022-full-financials-english.pdf",
+          "label": "FY 2022 · pp. 10–12"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2023",
+      "start": "2023-01-01",
+      "end": "2023-12-31",
+      "currency": "SAR",
+      "revenue": 1653281000000,
+      "income": 454764000000,
+      "assets": 2477940000000,
+      "liabilities": 740848000000,
+      "equity": 1737092000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2024/fy/saudi-aramco-fy-2024-full-financials-english.pdf",
+          "label": "FY 2024 · pp. 12–14"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2024",
+      "start": "2024-01-01",
+      "end": "2024-12-31",
+      "currency": "SAR",
+      "revenue": 1637299000000,
+      "income": 398422000000,
+      "assets": 2423630000000,
+      "liabilities": 772275000000,
+      "equity": 1651355000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/fy/saudi-aramco-fy-2025-full-financials-english.pdf",
+          "label": "FY 2025 · pp. 14–16"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2025",
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "currency": "SAR",
+      "revenue": 1559342000000,
+      "income": 350210000000,
+      "assets": 2551964000000,
+      "liabilities": 830220000000,
+      "equity": 1721744000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/fy/saudi-aramco-fy-2025-full-financials-english.pdf",
+          "label": "FY 2025 · pp. 14–16"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2024",
+      "start": "2024-10-01",
+      "end": "2024-12-31",
+      "currency": "SAR",
+      "revenue": 392923000000,
+      "income": 83776000000,
+      "assets": 2423630000000,
+      "liabilities": 772275000000,
+      "equity": 1651355000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/fy/saudi-aramco-fy-2025-full-financials-english.pdf",
+          "label": "FY 2025 · pp. 14–16"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/q3/saudi-aramco-q3-2025-interim-report-english.pdf",
+          "label": "Q3 2025"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. FY 2024 less nine months to September 2024."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2025",
+      "start": "2025-01-01",
+      "end": "2025-03-31",
+      "currency": "SAR",
+      "revenue": 405646000000,
+      "income": 97543000000,
+      "assets": 2444802000000,
+      "liabilities": 777674000000,
+      "equity": 1667128000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/q1/saudi-aramco-q1-2025-interim-report-english.pdf",
+          "label": "Q1 2025"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2025",
+      "start": "2025-04-01",
+      "end": "2025-06-30",
+      "currency": "SAR",
+      "revenue": 378831000000,
+      "income": 85022000000,
+      "assets": 2471450000000,
+      "liabilities": 795334000000,
+      "equity": 1676116000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/h1/saudi-aramco-h1-2025-interim-report-english.pdf",
+          "label": "H1 2025"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2025",
+      "start": "2025-07-01",
+      "end": "2025-09-30",
+      "currency": "SAR",
+      "revenue": 386165000000,
+      "income": 101015000000,
+      "assets": 2516431000000,
+      "liabilities": 824803000000,
+      "equity": 1691628000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/q3/saudi-aramco-q3-2025-interim-report-english.pdf",
+          "label": "Q3 2025"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2025",
+      "start": "2025-10-01",
+      "end": "2025-12-31",
+      "currency": "SAR",
+      "revenue": 388700000000,
+      "income": 66630000000,
+      "assets": 2551964000000,
+      "liabilities": 830220000000,
+      "equity": 1721744000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/fy/saudi-aramco-fy-2025-full-financials-english.pdf",
+          "label": "FY 2025 · pp. 14–16"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2025/q3/saudi-aramco-q3-2025-interim-report-english.pdf",
+          "label": "Q3 2025"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. FY 2025 less nine months to September 2025."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2026",
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "currency": "SAR",
+      "revenue": 433101000000,
+      "income": 122008000000,
+      "assets": 2661959000000,
+      "liabilities": 903648000000,
+      "equity": 1758311000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2026/q1/saudi-aramco-q1-2026-interim-report-english.pdf",
+          "label": "Q1 2026"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2026",
+      "start": "2026-04-01",
+      "end": "2026-06-30",
+      "currency": "SAR",
+      "revenue": 450772000000,
+      "income": 122599000000,
+      "assets": 2679259000000,
+      "liabilities": 883428000000,
+      "equity": 1795831000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2026/h1/saudi-aramco-h1-2026-interim-report-english.pdf",
+          "label": "H1 2026"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2026",
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "currency": "SAR",
+      "revenue": 464330000000,
+      "income": 135944000000,
+      "assets": 2769253000000,
+      "liabilities": 911314000000,
+      "equity": 1857939000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2026/q3/saudi-aramco-q3-2026-interim-report-english.pdf",
+          "label": "Q3 2026"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    }
+  ],
+  "TCEHY": [
+    {
+      "kind": "year",
+      "label": "FY 2021",
+      "start": "2021-01-01",
+      "end": "2021-12-31",
+      "currency": "CNY",
+      "revenue": 560118000000,
+      "income": 227810000000,
+      "assets": 1612364000000,
+      "liabilities": 735671000000,
+      "equity": 876693000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+          "label": "Annual report 2025 · p. 4"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2022",
+      "start": "2022-01-01",
+      "end": "2022-12-31",
+      "currency": "CNY",
+      "revenue": 554552000000,
+      "income": 188709000000,
+      "assets": 1578131000000,
+      "liabilities": 795271000000,
+      "equity": 782860000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+          "label": "Annual report 2025 · p. 4"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2023",
+      "start": "2023-01-01",
+      "end": "2023-12-31",
+      "currency": "CNY",
+      "revenue": 609015000000,
+      "income": 118048000000,
+      "assets": 1577246000000,
+      "liabilities": 703565000000,
+      "equity": 873681000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0409/2026040901231.pdf",
+          "label": "Annual report 2025 · p. 4"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2024",
+      "start": "2024-01-01",
+      "end": "2024-12-31",
+      "currency": "CNY",
+      "revenue": 660257000000,
+      "income": 196467000000,
+      "assets": 1780995000000,
+      "liabilities": 727099000000,
+      "equity": 1053896000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0318/2026031800388.pdf",
+          "label": "FY 2025 · pp. 1–2, 27–28"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2025",
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "currency": "CNY",
+      "revenue": 751766000000,
+      "income": 229801000000,
+      "assets": 2038986000000,
+      "liabilities": 797921000000,
+      "equity": 1241065000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0318/2026031800388.pdf",
+          "label": "FY 2025 · pp. 1–2, 27–28"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2024",
+      "start": "2024-10-01",
+      "end": "2024-12-31",
+      "currency": "CNY",
+      "revenue": 172446000000,
+      "income": 51467000000,
+      "assets": 1780995000000,
+      "liabilities": 727099000000,
+      "equity": 1053896000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0318/2026031800388.pdf",
+          "label": "FY 2025 · pp. 1–2, 27–28"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2025",
+      "start": "2025-01-01",
+      "end": "2025-03-31",
+      "currency": "CNY",
+      "revenue": 180022000000,
+      "income": 49725000000,
+      "assets": 1918280000000,
+      "liabilities": 795342000000,
+      "equity": 1122938000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/0514/2025051400273.pdf",
+          "label": "Q1 2025"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2025",
+      "start": "2025-04-01",
+      "end": "2025-06-30",
+      "currency": "CNY",
+      "revenue": 184504000000,
+      "income": 56044000000,
+      "assets": 2013310000000,
+      "liabilities": 810461000000,
+      "equity": 1202849000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/0813/2025081300261.pdf",
+          "label": "H1 2025"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2025",
+      "start": "2025-07-01",
+      "end": "2025-09-30",
+      "currency": "CNY",
+      "revenue": 192869000000,
+      "income": 64943000000,
+      "assets": 2073272000000,
+      "liabilities": 812757000000,
+      "equity": 1260515000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2025/1113/2025111300286.pdf",
+          "label": "Q3 2025"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2025",
+      "start": "2025-10-01",
+      "end": "2025-12-31",
+      "currency": "CNY",
+      "revenue": 194371000000,
+      "income": 59089000000,
+      "assets": 2038986000000,
+      "liabilities": 797921000000,
+      "equity": 1241065000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0318/2026031800388.pdf",
+          "label": "FY 2025 · pp. 1–2, 27–28"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2026",
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "currency": "CNY",
+      "revenue": 196458000000,
+      "income": 59392000000,
+      "assets": 2051390000000,
+      "liabilities": 839763000000,
+      "equity": 1211627000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/0513/2026051300334.pdf",
+          "label": "Q1 2026"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2026",
+      "start": "2026-04-01",
+      "end": "2026-06-30",
+      "currency": "CNY",
+      "revenue": 204785000000,
+      "income": 57977000000,
+      "assets": 2159394000000,
+      "liabilities": 936881000000,
+      "equity": 1222513000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1118/2026111800448.pdf",
+          "label": "Q3 2026"
+        },
+        {
+          "url": "https://www.tencent.com/wp-content/uploads/2026/10/c700_Joshua-PS-Publication-Announcement.pdf",
+          "label": "Offering document · p. 144"
+        }
+      ],
+      "note": "IFRS profit for the period. June quarter flows from the Q3 comparative column. June balances from the issuer’s October offering document."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2026",
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "currency": "CNY",
+      "revenue": 207336000000,
+      "income": 65139000000,
+      "assets": 2346717000000,
+      "liabilities": 1048773000000,
+      "equity": 1297944000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1118/2026111800448.pdf",
+          "label": "Q3 2026"
+        }
+      ],
+      "note": "IFRS profit for the period."
+    }
+  ],
+  "601939.SS": [
+    {
+      "kind": "year",
+      "label": "FY 2023",
+      "start": "2023-01-01",
+      "end": "2023-12-31",
+      "currency": "CNY",
+      "revenue": 745615000000,
+      "income": 332460000000,
+      "assets": 38324826000000,
+      "liabilities": 35152752000000,
+      "equity": 3172074000000,
+      "sources": [
+        {
+          "url": "https://en.ccb.com/eng/attachDir/2026/04/2026042717182397306.pdf",
+          "label": "FY 2025 · pp. 24, 185"
+        },
+        {
+          "url": "https://jp.ccb.com/eng/attachDir/2025/09/2025092616504458077.pdf",
+          "label": "H1 2025"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2024",
+      "start": "2024-01-01",
+      "end": "2024-12-31",
+      "currency": "CNY",
+      "revenue": 728570000000,
+      "income": 336282000000,
+      "assets": 40571149000000,
+      "liabilities": 37227184000000,
+      "equity": 3343965000000,
+      "sources": [
+        {
+          "url": "https://en.ccb.com/eng/attachDir/2026/04/2026042717182397306.pdf",
+          "label": "FY 2025 · pp. 24, 185"
+        },
+        {
+          "url": "https://en.ccb.com/eng/attachDir/2025/10/2025103018043032630.pdf",
+          "label": "Q3 2025"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2025",
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "currency": "CNY",
+      "revenue": 740871000000,
+      "income": 339790000000,
+      "assets": 45631818000000,
+      "liabilities": 41945741000000,
+      "equity": 3686077000000,
+      "sources": [
+        {
+          "url": "https://en.ccb.com/eng/attachDir/2026/04/2026042717182397306.pdf",
+          "label": "FY 2025 · pp. 24, 185"
+        },
+        {
+          "url": "https://ebank1.ccb.com/eng/attachDir/2026/10/2026103017360842922.pdf",
+          "label": "Q3 2026"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2024",
+      "start": "2024-10-01",
+      "end": "2024-12-31",
+      "currency": "CNY",
+      "revenue": 176223000000,
+      "income": 79170000000,
+      "assets": 40571149000000,
+      "liabilities": 37227184000000,
+      "equity": 3343965000000,
+      "sources": [
+        {
+          "url": "https://en.ccb.com/eng/attachDir/2026/04/2026042717182397306.pdf",
+          "label": "FY 2025 · pp. 24, 185"
+        },
+        {
+          "url": "https://en.ccb.com/eng/attachDir/2025/10/2025103018043032630.pdf",
+          "label": "Q3 2025"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. FY 2024 less nine months to September 2024."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2025",
+      "start": "2025-01-01",
+      "end": "2025-03-31",
+      "currency": "CNY",
+      "revenue": 185990000000,
+      "income": 83742000000,
+      "assets": 42794715000000,
+      "liabilities": 39383387000000,
+      "equity": 3411328000000,
+      "sources": [
+        {
+          "url": "https://www1.ccb.com/eng/attachDir/2025/04/2025042914232012479.pdf",
+          "label": "Q1 2025"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Liabilities equal total assets less total equity."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2025",
+      "start": "2025-04-01",
+      "end": "2025-06-30",
+      "currency": "CNY",
+      "revenue": 199915000000,
+      "income": 78896000000,
+      "assets": 44432848000000,
+      "liabilities": 40847989000000,
+      "equity": 3584859000000,
+      "sources": [
+        {
+          "url": "https://jp.ccb.com/eng/attachDir/2025/09/2025092616504458077.pdf",
+          "label": "H1 2025"
+        },
+        {
+          "url": "https://www1.ccb.com/eng/attachDir/2025/04/2025042914232012479.pdf",
+          "label": "Q1 2025"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. First half less first quarter."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2025",
+      "start": "2025-07-01",
+      "end": "2025-09-30",
+      "currency": "CNY",
+      "revenue": 174376000000,
+      "income": 95808000000,
+      "assets": 45369094000000,
+      "liabilities": 41712953000000,
+      "equity": 3656141000000,
+      "sources": [
+        {
+          "url": "https://en.ccb.com/eng/attachDir/2025/10/2025103018043032630.pdf",
+          "label": "Q3 2025"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2025",
+      "start": "2025-10-01",
+      "end": "2025-12-31",
+      "currency": "CNY",
+      "revenue": 180590000000,
+      "income": 81344000000,
+      "assets": 45631818000000,
+      "liabilities": 41945741000000,
+      "equity": 3686077000000,
+      "sources": [
+        {
+          "url": "https://en.ccb.com/eng/attachDir/2026/04/2026042717182397306.pdf",
+          "label": "FY 2025 · pp. 24, 185"
+        },
+        {
+          "url": "https://en.ccb.com/eng/attachDir/2025/10/2025103018043032630.pdf",
+          "label": "Q3 2025"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. FY 2025 less nine months to September 2025."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2026",
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "currency": "CNY",
+      "revenue": 206415000000,
+      "income": 86821000000,
+      "assets": 47133062000000,
+      "liabilities": 43362757000000,
+      "equity": 3770305000000,
+      "sources": [
+        {
+          "url": "https://ccb.com/eng/attachDir/2026/04/2026042917330757733.pdf",
+          "label": "Q1 2026"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2026",
+      "start": "2026-04-01",
+      "end": "2026-06-30",
+      "currency": "CNY",
+      "revenue": 219918000000,
+      "income": 84856000000,
+      "assets": 47328244000000,
+      "liabilities": 43494418000000,
+      "equity": 3833826000000,
+      "sources": [
+        {
+          "url": "https://us.ccb.com/eng/attachDir/2026/09/2026092817481924749.pdf",
+          "label": "H1 2026"
+        },
+        {
+          "url": "https://ccb.com/eng/attachDir/2026/04/2026042917330757733.pdf",
+          "label": "Q1 2026"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. First half less first quarter."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2026",
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "currency": "CNY",
+      "revenue": 197225000000,
+      "income": 103946000000,
+      "assets": 48725437000000,
+      "liabilities": 44756028000000,
+      "equity": 3969409000000,
+      "sources": [
+        {
+          "url": "https://ebank1.ccb.com/eng/attachDir/2026/10/2026103017360842922.pdf",
+          "label": "Q3 2026"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    }
+  ],
+  "688825.SS": [
+    {
+      "kind": "year",
+      "label": "FY 2023",
+      "start": "2023-01-01",
+      "end": "2023-12-31",
+      "currency": "CNY",
+      "revenue": 9087147184.13,
+      "income": -19224886331.75,
+      "assets": 192756332790.52,
+      "liabilities": 127642949977.86,
+      "equity": 65113382812.66,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-07-22/1225435990.PDF",
+          "label": "IPO prospectus · pp. 208–209, 304"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2024",
+      "start": "2024-01-01",
+      "end": "2024-12-31",
+      "currency": "CNY",
+      "revenue": 24178248674.03,
+      "income": -9051000437.19,
+      "assets": 271598831026.52,
+      "liabilities": 167341953553.94,
+      "equity": 104256877472.58,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-07-22/1225435990.PDF",
+          "label": "IPO prospectus · pp. 208–209, 304"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2025",
+      "start": "2025-01-01",
+      "end": "2025-12-31",
+      "currency": "CNY",
+      "revenue": 61799321546.81,
+      "income": 7144237147.99,
+      "assets": 336784922216.18,
+      "liabilities": 182684982794.1,
+      "equity": 154099939422.08,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-07-22/1225435990.PDF",
+          "label": "IPO prospectus · pp. 208–209, 304"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2025",
+      "start": "2025-01-01",
+      "end": "2025-03-31",
+      "currency": "CNY",
+      "revenue": 6201690500,
+      "income": -2825243700,
+      "assets": null,
+      "liabilities": null,
+      "equity": null,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-07-22/1225435990.PDF",
+          "label": "IPO prospectus · pp. 208–209, 304"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. Comparative Q1 figures reported to the nearest CNY 100. March balances unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2025",
+      "start": "2025-04-01",
+      "end": "2025-06-30",
+      "currency": "CNY",
+      "revenue": 9236234111.51,
+      "income": -1262274875.98,
+      "assets": null,
+      "liabilities": null,
+      "equity": null,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225529543.PDF",
+          "label": "H1 2026 · pp. 63–67"
+        },
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-07-22/1225435990.PDF",
+          "label": "IPO prospectus · pp. 208–209, 304"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. First half less the rounded Q1 comparative, to about CNY 100. June balances unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2025",
+      "start": "2025-07-01",
+      "end": "2025-09-30",
+      "currency": "CNY",
+      "revenue": 16645743491.73,
+      "income": -1892743383.43,
+      "assets": null,
+      "liabilities": null,
+      "equity": null,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649723.PDF",
+          "label": "Q3 2026 · pp. 1, 7–10"
+        },
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225529543.PDF",
+          "label": "H1 2026 · pp. 63–67"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. Nine months less the first half, both 2025 comparatives. September balances unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2025",
+      "start": "2025-10-01",
+      "end": "2025-12-31",
+      "currency": "CNY",
+      "revenue": 29715653443.57,
+      "income": 13124499107.4,
+      "assets": 336784922216.18,
+      "liabilities": 182684982794.1,
+      "equity": 154099939422.08,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-07-22/1225435990.PDF",
+          "label": "IPO prospectus · pp. 208–209, 304"
+        },
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649723.PDF",
+          "label": "Q3 2026 · pp. 1, 7–10"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. FY 2025 less nine months to September 2025."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2026",
+      "start": "2026-01-01",
+      "end": "2026-03-31",
+      "currency": "CNY",
+      "revenue": 50800145500,
+      "income": 33011525100,
+      "assets": 388166148700,
+      "liabilities": 196561226800,
+      "equity": 191604921900,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-07-22/1225435990.PDF",
+          "label": "IPO prospectus · pp. 208–209, 304"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. Reviewed Q1 figures in the prospectus, reported to the nearest CNY 100."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2026",
+      "start": "2026-04-01",
+      "end": "2026-06-30",
+      "currency": "CNY",
+      "revenue": 99509931258,
+      "income": 74538066003.65,
+      "assets": 468077863007.24,
+      "liabilities": 197328796624.96,
+      "equity": 270749066382.28,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225529543.PDF",
+          "label": "H1 2026 · pp. 63–67"
+        },
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-07-22/1225435990.PDF",
+          "label": "IPO prospectus · pp. 208–209, 304"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. First half less the rounded Q1 figures, to about CNY 100."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2026",
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "currency": "CNY",
+      "revenue": 118714029752.18,
+      "income": 88982697734.03,
+      "assets": 672535210198.62,
+      "liabilities": 244385126458.98,
+      "equity": 428150083739.64,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649723.PDF",
+          "label": "Q3 2026 · pp. 1, 7–10"
+        },
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225529543.PDF",
+          "label": "H1 2026 · pp. 63–67"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. Quarterly revenue as reported. Profit equals nine months less the first half."
+    }
+  ]
+}
