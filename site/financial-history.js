@@ -6,9 +6,17 @@
   const aliases={GOOG:'googl','005930.KS':'005930','000660.KS':'skhy'};
   const names={'2222.SR':'Saudi Aramco','601939.SS':'China Construction Bank','688825.SS':'CXMT',TCEHY:'Tencent'};
   const currency={TSM:'TWD','005930.KS':'KRW','000660.KS':'KRW',ASML:'EUR','2222.SR':'SAR','601939.SS':'CNY','688825.SS':'CNY',TCEHY:'CNY'};
+  // Opening dates from the linked 10-K / 10-Q for the first statement in
+  // each short archive. A 52/53-week year need not begin on January 1.
+  const firstStarts={
+    AAPL:{'FY 2017':'2016-09-25','Q1 2017':'2016-09-25'},NVDA:{'FY 2017':'2016-02-01'},
+    MSFT:{'FY 2017':'2016-07-01','Q2 2017':'2016-10-01'},MU:{'FY 2017':'2016-09-02','Q1 2017':'2016-09-02'},
+    GOOG:{'FY 2016':'2016-01-01'},AMZN:{'FY 2016':'2016-01-01'},META:{'FY 2016':'2016-01-01'},
+    AVGO:{'FY 2016':'2015-11-02'},AMD:{'FY 2016':'2015-12-27'}
+  };
   const approved=source=>{
     try{const u=new URL(source.url);return u.protocol==='https:'&&!u.username&&!u.password&&
-      /(^|\.)(sec\.gov|nvidia\.com|tsmc\.com|samsung\.com|fss\.or\.kr|micron\.com|aramco\.com|ccb\.com|cninfo\.com\.cn|hkexnews\.hk|tencent\.com|costco\.com|walmart\.com|visa\.com|tesla\.com|berkshirehathaway\.com|lilly\.com|jpmorganchase\.com|jnj\.com|mastercard\.com|chevron\.com|abbvie\.com|exxonmobil\.com|spacex\.com|broadcom\.com)$/.test(u.hostname);
+      /(^|\.)(sec\.gov|nvidia\.com|tsmc\.com|samsung\.com|skhynix\.com|sse\.com\.cn|fss\.or\.kr|micron\.com|aramco\.com|ccb\.com|cninfo\.com\.cn|hkexnews\.hk|tencent\.com|costco\.com|walmart\.com|visa\.com|tesla\.com|berkshirehathaway\.com|lilly\.com|jpmorganchase\.com|jnj\.com|mastercard\.com|chevron\.com|abbvie\.com|exxonmobil\.com|spacex\.com|broadcom\.com)$/.test(u.hostname);
     }catch{return false;}
   };
   const number=(s,cc,...patterns)=>{
@@ -45,9 +53,10 @@
         }
         const prior=[...set.income,...(kind==='quarter'?[...annualBalances.values()]:[])].find(i=>i.end<end&&
           i.end>=E.shift(end,kind==='quarter'?-110:-380)&&i.end<=E.shift(end,kind==='quarter'?-72:-350));
-        const start=prior?E.shift(prior.end,1):kind==='year'&&cc!=='USD'&&end.endsWith('-12-31')?end.slice(0,4)+'-01-01':null;
+        const start=prior?E.shift(prior.end,1):kind==='year'&&cc!=='USD'&&end.endsWith('-12-31')?
+          end.slice(0,4)+'-01-01':firstStarts[t]?.[s?.label]??null;
         const sources=[s,b].filter(Boolean).map(o=>({url:o.url,label:(o.form||'Filing')+' · '+o.label}));
-        out.push({kind,label:(s||balance.get(end)).label,start,end,currency:cc,revenue,income:profit,assets,liabilities,equity,sources,note:note.join(' ')});
+        out.push({kind,label:(s||balance.get(end)).label,start,end,currency:cc,revenue,income:profit,assets,liabilities,sources,note:note.join(' ')});
       }
     }
     return out;
@@ -75,14 +84,14 @@
     if(t==='V')list.push({...common,kind:'year',label:'FY 2026',start:'2025-10-01',revenue:45903e6,income:23504e6});
     return list;
   }
-  // A fiscal year is grouped by its actual ending year. Reporting weeks can
-  // spill into the next quarter, so use the nearest calendar quarter end.
-  function bucket(end,kind,ticker){
-    if(kind==='year')return +end.slice(0,4);
+  // A 52/53-week year can end in early January. Honour the issuer's
+  // fiscal label, otherwise two JNJ annual reports can occupy the same slot.
+  function bucket(end,kind,ticker,label=''){
+    if(kind==='year')return +(label.match(/^FY\s+(\d{4})$/)?.[1]||end.slice(0,4));
     const y=+end.slice(0,4),m=+end.slice(5,7),q=Math.floor((m-1)/3);
     // Costco's February and May reports can both be nearest to March.
     // Align the 12/12/12/16-week fiscal sequence to the August/September year end.
-    if(ticker==='COST'&&m===5)return 4*y+1;
+    if(ticker==='COST'&&[2,5].includes(m))return 4*y+q;
     const previous=Date.UTC(y,q*3,0),next=Date.UTC(y,q*3+3,0);
     return 4*y+q-(Date.parse(end)-previous<next-Date.parse(end)?1:0);
   }
@@ -118,8 +127,8 @@
     const revenue=usd(r.revenue,flow),income=usd(r.income,flow);
     const assets=usd(r.assets,stock),liabilities=usd(r.liabilities,stock);
     return {...r,sources,fxNote,revenue,income,assets,liabilities,
-      equity:valid(assets)&&valid(liabilities)?assets-liabilities:null,
-      remainder:valid(revenue)&&valid(income)?revenue-income:null,slot:bucket(r.end,r.kind,r.ticker)};
+      equity:valid(assets)&&valid(liabilities)?assets-liabilities:usd(r.equity,stock),
+      remainder:valid(revenue)&&valid(income)?revenue-income:null,slot:bucket(r.end,r.kind,r.ticker,r.label)};
   }
   function combine(t,rows,fx){
     const map=new Map();
@@ -130,11 +139,14 @@
       const target=map.get(key)||{ticker:t,kind:r.kind,label:r.label,end:r.end,currency:r.currency,sources:[],note:'',start:null};
       if(E.dateOK(r.start)){
         const length=(Date.parse(r.end)-Date.parse(r.start))/86400000+1;
-        if(r.kind==='year'?length<350||length>380:length<70||length>115)continue;
+        const maxQuarter=t==='COST'&&r.label.startsWith('Q4 ')?119:115;
+        if(r.kind==='year'?length<350||length>380:length<70||length>maxQuarter)continue;
         target.start=r.start;
       }
       if(valid(r.revenue)&&valid(r.income)){target.revenue=r.revenue;target.income=r.income;}
-      if(E.good(r.assets)&&valid(r.liabilities)&&r.liabilities>=0){target.assets=r.assets;target.liabilities=r.liabilities;}
+      if(E.good(r.assets))target.assets=r.assets;
+      if(valid(r.liabilities)&&r.liabilities>=0)target.liabilities=r.liabilities;
+      if(valid(r.equity))target.equity=r.equity;
       if(r.note&&!target.note.includes(r.note))target.note+=(target.note?' ':'')+r.note;
       for(const s of r.sources)if(!target.sources.some(a=>a.url===s.url))target.sources.push({url:s.url,label:s.label||r.label});
       map.set(key,target);
@@ -143,13 +155,24 @@
   }
   async function load(read){
     const get=path=>read(path).catch(()=>null);
-    const [weekly,peers,latest,sec,issuers]=await Promise.all(['fred-weekly-fx','nvda-peer-latest','cross-asset-filings','cross-asset-sec-periods','cross-asset-issuer-periods'].map(get));
+    const [weekly,peers,latest,...books]=await Promise.all(['fred-weekly-fx','nvda-peer-latest','cross-asset-filings',
+      'cross-asset-sec-periods','cross-asset-issuer-periods','cross-asset-decade-us','cross-asset-decade-tencent',
+      'cross-asset-decade-bank-oil','cross-asset-decade-core','cross-asset-decade-ipo'].map(get));
     const fx=fxTable(weekly);
     return Promise.all(E.roster.map(async ticker=>{
       const doc=names[ticker]?null:await get('historical-statements/'+(aliases[ticker]||ticker.toLowerCase()));
       // Matched statement extracts take priority over shorter comparative
       // rows, which sometimes use a different definition of revenue.
-      const reviewed=[...(sec?.[ticker]||[]),...(issuers?.[ticker]||[])];
+      const reviewedByEnd=new Map();
+      for(const row of books.flatMap(book=>book?.[ticker]||[])){
+        const key=row.kind+row.end;
+        // Replace a partial comparison only when the new extract preserves its figures.
+        const prior=reviewedByEnd.get(key);
+        if(row.sources?.length&&row.sources.every(approved)&&(!prior||
+          ['revenue','income','assets','liabilities','equity'].every(k=>!valid(prior[k])||valid(row[k]))))
+          reviewedByEnd.set(key,row);
+      }
+      const reviewed=[...reviewedByEnd.values()];
       const complete=new Set(reviewed.filter(r=>[r.revenue,r.income,r.assets,r.liabilities].every(valid)&&
         r.sources?.length&&r.sources.every(approved)).map(r=>r.kind+r.end));
       const fallback=[...archived(ticker,doc),...supplements(ticker,latest,peers)];

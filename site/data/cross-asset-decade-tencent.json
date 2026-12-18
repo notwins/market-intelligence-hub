@@ -1,0 +1,707 @@
+{
+  "TCEHY": [
+    {
+      "kind": "quarter",
+      "label": "Q4 2016",
+      "start": "2016-10-01",
+      "end": "2016-12-31",
+      "currency": "CNY",
+      "revenue": 43864000000,
+      "income": 10523000000,
+      "assets": 395899000000,
+      "liabilities": 209652000000,
+      "equity": 186247000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/3d55d78a578884f2d86500c1079bfab9.pdf",
+          "label": "Tencent earnings release · Q4 2016"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2016",
+      "start": "2016-01-01",
+      "end": "2016-12-31",
+      "currency": "CNY",
+      "revenue": 151938000000,
+      "income": 41447000000,
+      "assets": 395899000000,
+      "liabilities": 209652000000,
+      "equity": 186247000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/3d55d78a578884f2d86500c1079bfab9.pdf",
+          "label": "Tencent earnings release · FY 2016"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2017",
+      "start": "2017-01-01",
+      "end": "2017-03-31",
+      "currency": "CNY",
+      "revenue": 49552000000,
+      "income": 14548000000,
+      "assets": 435738000000,
+      "liabilities": 230051000000,
+      "equity": 205687000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/b3a0fac09c74a5291c28968dc58017a9.pdf",
+          "label": "Tencent earnings release · Q1 2017"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2017",
+      "start": "2017-04-01",
+      "end": "2017-06-30",
+      "currency": "CNY",
+      "revenue": 56606000000,
+      "income": 18254000000,
+      "assets": 465513000000,
+      "liabilities": 239115000000,
+      "equity": 226398000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/bfb827aa2e0964ee26ec57530f62040a.pdf",
+          "label": "Tencent earnings release · Q2 2017"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2017",
+      "start": "2017-07-01",
+      "end": "2017-09-30",
+      "currency": "CNY",
+      "revenue": 65210000000,
+      "income": 18047000000,
+      "assets": 513618000000,
+      "liabilities": 268713000000,
+      "equity": 244905000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/e4113369976d7623501b97da19d1fd52.pdf",
+          "label": "Tencent earnings release · Q3 2017"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2017",
+      "start": "2017-10-01",
+      "end": "2017-12-31",
+      "currency": "CNY",
+      "revenue": 66392000000,
+      "income": 21622000000,
+      "assets": 554672000000,
+      "liabilities": 277579000000,
+      "equity": 277093000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/06bc86c6e61c63aafcb129347819d0d4.pdf",
+          "label": "Tencent earnings release · Q4 2017"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2017",
+      "start": "2017-01-01",
+      "end": "2017-12-31",
+      "currency": "CNY",
+      "revenue": 237760000000,
+      "income": 72471000000,
+      "assets": 554672000000,
+      "liabilities": 277579000000,
+      "equity": 277093000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/06bc86c6e61c63aafcb129347819d0d4.pdf",
+          "label": "Tencent earnings release · FY 2017"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2018",
+      "start": "2018-01-01",
+      "end": "2018-03-31",
+      "currency": "CNY",
+      "revenue": 73528000000,
+      "income": 23973000000,
+      "assets": 614182000000,
+      "liabilities": 313127000000,
+      "equity": 301055000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/3e68a59c9f2568245fd0532efa0d7f78.pdf",
+          "label": "Tencent earnings release · Q1 2018"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2018",
+      "start": "2018-04-01",
+      "end": "2018-06-30",
+      "currency": "CNY",
+      "revenue": 73675000000,
+      "income": 18580000000,
+      "assets": 646808000000,
+      "liabilities": 326066000000,
+      "equity": 320742000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/cb5b5b762f655737be7c6712ac060175.pdf",
+          "label": "Tencent earnings release · Q2 2018"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2018",
+      "start": "2018-07-01",
+      "end": "2018-09-30",
+      "currency": "CNY",
+      "revenue": 80595000000,
+      "income": 23405000000,
+      "assets": 690926000000,
+      "liabilities": 348164000000,
+      "equity": 342762000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/64dc64f73f12bdc40bdf5c74861a3b72.pdf",
+          "label": "Tencent earnings release · Q3 2018"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2018",
+      "start": "2018-10-01",
+      "end": "2018-12-31",
+      "currency": "CNY",
+      "revenue": 84896000000,
+      "income": 14026000000,
+      "assets": 723521000000,
+      "liabilities": 367314000000,
+      "equity": 356207000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/07a7fcd8a2494c502a6edd21d4b8eb66.pdf",
+          "label": "Tencent earnings release · Q4 2018"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2018",
+      "start": "2018-01-01",
+      "end": "2018-12-31",
+      "currency": "CNY",
+      "revenue": 312694000000,
+      "income": 79984000000,
+      "assets": 723521000000,
+      "liabilities": 367314000000,
+      "equity": 356207000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/07a7fcd8a2494c502a6edd21d4b8eb66.pdf",
+          "label": "Tencent earnings release · FY 2018"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2019",
+      "start": "2019-01-01",
+      "end": "2019-03-31",
+      "currency": "CNY",
+      "revenue": 85465000000,
+      "income": 27856000000,
+      "assets": 780747000000,
+      "liabilities": 382444000000,
+      "equity": 398303000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2019/0515/ltn20190515369.pdf",
+          "label": "HKEX results · Q1 2019"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2019",
+      "start": "2019-04-01",
+      "end": "2019-06-30",
+      "currency": "CNY",
+      "revenue": 88821000000,
+      "income": 24684000000,
+      "assets": 816864000000,
+      "liabilities": 395832000000,
+      "equity": 421032000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/storage/uploads/2019/11/09/77248c95e2a3295269c2875c8c908f86.pdf",
+          "label": "Tencent earnings release · Q2 2019"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2019",
+      "start": "2019-07-01",
+      "end": "2019-09-30",
+      "currency": "CNY",
+      "revenue": 97236000000,
+      "income": 20976000000,
+      "assets": 856222000000,
+      "liabilities": 414685000000,
+      "equity": 441537000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2019/11/13/8b98062831f2f28d9cb4616222a4d3c3.pdf",
+          "label": "Tencent earnings release · Q3 2019"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2019",
+      "start": "2019-10-01",
+      "end": "2019-12-31",
+      "currency": "CNY",
+      "revenue": 105767000000,
+      "income": 22372000000,
+      "assets": 953986000000,
+      "liabilities": 465162000000,
+      "equity": 488824000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2020/03/18/7fceaf3d1b264debc61342fc1a27dd18.pdf",
+          "label": "Tencent earnings release · Q4 2019"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2019",
+      "start": "2019-01-01",
+      "end": "2019-12-31",
+      "currency": "CNY",
+      "revenue": 377289000000,
+      "income": 95888000000,
+      "assets": 953986000000,
+      "liabilities": 465162000000,
+      "equity": 488824000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2020/03/18/7fceaf3d1b264debc61342fc1a27dd18.pdf",
+          "label": "Tencent earnings release · FY 2019"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2020",
+      "start": "2020-01-01",
+      "end": "2020-03-31",
+      "currency": "CNY",
+      "revenue": 108065000000,
+      "income": 29403000000,
+      "assets": 1014945000000,
+      "liabilities": 501402000000,
+      "equity": 513543000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2020/05/18/13009f73ecab16501df9062e43e47e67.pdf",
+          "label": "Tencent earnings release · Q1 2020"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2020",
+      "start": "2020-04-01",
+      "end": "2020-06-30",
+      "currency": "CNY",
+      "revenue": 114883000000,
+      "income": 32454000000,
+      "assets": 1159544000000,
+      "liabilities": 553271000000,
+      "equity": 606273000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2020/08/12/00e999c23314aa085c0b48c533d4d393.pdf",
+          "label": "Tencent earnings release · Q2 2020"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2020",
+      "start": "2020-07-01",
+      "end": "2020-09-30",
+      "currency": "CNY",
+      "revenue": 125447000000,
+      "income": 38899000000,
+      "assets": 1190029000000,
+      "liabilities": 543532000000,
+      "equity": 646497000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2020/11/12/4c2090d5f6f00fd90ddc9bbd9a1415d1.pdf",
+          "label": "Tencent earnings release · Q3 2020"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2020",
+      "start": "2020-10-01",
+      "end": "2020-12-31",
+      "currency": "CNY",
+      "revenue": 133669000000,
+      "income": 59369000000,
+      "assets": 1333425000000,
+      "liabilities": 555382000000,
+      "equity": 778043000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2021/03/24/b83f5784d0579b51cf8515cf560b4256.pdf",
+          "label": "Tencent earnings release · Q4 2020"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2020",
+      "start": "2020-01-01",
+      "end": "2020-12-31",
+      "currency": "CNY",
+      "revenue": 482064000000,
+      "income": 160125000000,
+      "assets": 1333425000000,
+      "liabilities": 555382000000,
+      "equity": 778043000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2021/03/24/b83f5784d0579b51cf8515cf560b4256.pdf",
+          "label": "Tencent earnings release · FY 2020"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2021",
+      "start": "2021-01-01",
+      "end": "2021-03-31",
+      "currency": "CNY",
+      "revenue": 135303000000,
+      "income": 49008000000,
+      "assets": 1423133000000,
+      "liabilities": 577987000000,
+      "equity": 845146000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2021/05/20/269facaab659f690ab4e262b4c0bd01d.pdf",
+          "label": "Tencent earnings release · Q1 2021"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2021",
+      "start": "2021-04-01",
+      "end": "2021-06-30",
+      "currency": "CNY",
+      "revenue": 138259000000,
+      "income": 43022000000,
+      "assets": 1517772000000,
+      "liabilities": 590801000000,
+      "equity": 926971000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2021/08/18/0809a8338c6baeec3897b74a839b94b7.pdf",
+          "label": "Tencent earnings release · Q2 2021"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2021",
+      "start": "2021-07-01",
+      "end": "2021-09-30",
+      "currency": "CNY",
+      "revenue": 142368000000,
+      "income": 40075000000,
+      "assets": 1567584000000,
+      "liabilities": 636208000000,
+      "equity": 931376000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2021/11/10/57d32da50c1d7abe221d7f9ca9ec3dcb.pdf",
+          "label": "Tencent earnings release · Q3 2021"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2021",
+      "start": "2021-10-01",
+      "end": "2021-12-31",
+      "currency": "CNY",
+      "revenue": 144188000000,
+      "income": 95705000000,
+      "assets": 1612364000000,
+      "liabilities": 735671000000,
+      "equity": 876693000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2022/03/23/b107f5a267bf6a7d00fd8373cd841558.pdf",
+          "label": "Tencent earnings release · Q4 2021"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2022",
+      "start": "2022-01-01",
+      "end": "2022-03-31",
+      "currency": "CNY",
+      "revenue": 135471000000,
+      "income": 23733000000,
+      "assets": 1494158000000,
+      "liabilities": 648881000000,
+      "equity": 845277000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2022/05/18/f403326038a641b20465a17eff3567ce.pdf",
+          "label": "Tencent earnings release · Q1 2022"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2022",
+      "start": "2022-04-01",
+      "end": "2022-06-30",
+      "currency": "CNY",
+      "revenue": 134034000000,
+      "income": 19230000000,
+      "assets": 1459669000000,
+      "liabilities": 655788000000,
+      "equity": 803881000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2022/08/17/a1a39b69021bb7e4bf7f8dd238070079.pdf",
+          "label": "Tencent earnings release · Q2 2022"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2022",
+      "start": "2022-07-01",
+      "end": "2022-09-30",
+      "currency": "CNY",
+      "revenue": 140093000000,
+      "income": 38842000000,
+      "assets": 1478143000000,
+      "liabilities": 659737000000,
+      "equity": 818406000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2022/1116/2022111600375.pdf",
+          "label": "HKEX results · Q3 2022"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2022",
+      "start": "2022-10-01",
+      "end": "2022-12-31",
+      "currency": "CNY",
+      "revenue": 144954000000,
+      "income": 106904000000,
+      "assets": 1578131000000,
+      "liabilities": 795271000000,
+      "equity": 782860000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2023/03/22/3b5431187fdc8a053d9fee3a4c031aa6.pdf",
+          "label": "Tencent earnings release · Q4 2022"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2023",
+      "start": "2023-01-01",
+      "end": "2023-03-31",
+      "currency": "CNY",
+      "revenue": 149986000000,
+      "income": 26394000000,
+      "assets": 1517206000000,
+      "liabilities": 675833000000,
+      "equity": 841373000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2023/05/17/7b07c1a2b0befc1a89a6fc4219ed6cae.pdf",
+          "label": "Tencent earnings release · Q1 2023"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2023",
+      "start": "2023-04-01",
+      "end": "2023-06-30",
+      "currency": "CNY",
+      "revenue": 149208000000,
+      "income": 27023000000,
+      "assets": 1537503000000,
+      "liabilities": 696687000000,
+      "equity": 840816000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2023/08/16/f283f2dfd05151ae7659e7a8e3d667ef.pdf",
+          "label": "Tencent earnings release · Q2 2023"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2023",
+      "start": "2023-07-01",
+      "end": "2023-09-30",
+      "currency": "CNY",
+      "revenue": 154625000000,
+      "income": 36781000000,
+      "assets": 1541233000000,
+      "liabilities": 710288000000,
+      "equity": 830945000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2023/11/15/9e4da3187104bbdf04e2cbe491b75147.pdf",
+          "label": "Tencent earnings release · Q3 2023"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2023",
+      "start": "2023-10-01",
+      "end": "2023-12-31",
+      "currency": "CNY",
+      "revenue": 155196000000,
+      "income": 27850000000,
+      "assets": 1577246000000,
+      "liabilities": 703565000000,
+      "equity": 873681000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2024/03/20/fe50310bf15caaab4b05dd9e8e49d316.pdf",
+          "label": "Tencent earnings release · Q4 2023"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2024",
+      "start": "2024-01-01",
+      "end": "2024-03-31",
+      "currency": "CNY",
+      "revenue": 159501000000,
+      "income": 42651000000,
+      "assets": 1646677000000,
+      "liabilities": 729908000000,
+      "equity": 916769000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2024/05/14/207c400f3d6e2d9894c0b9b778507cf1.pdf",
+          "label": "Tencent earnings release · Q1 2024"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2024",
+      "start": "2024-04-01",
+      "end": "2024-06-30",
+      "currency": "CNY",
+      "revenue": 161117000000,
+      "income": 48366000000,
+      "assets": 1654970000000,
+      "liabilities": 727373000000,
+      "equity": 927597000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2024/08/14/027889ef78b4ed2b83337dd4a7c2ffef.pdf",
+          "label": "Tencent earnings release · Q2 2024"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2024",
+      "start": "2024-07-01",
+      "end": "2024-09-30",
+      "currency": "CNY",
+      "revenue": 167193000000,
+      "income": 53983000000,
+      "assets": 1723357000000,
+      "liabilities": 742850000000,
+      "equity": 980507000000,
+      "sources": [
+        {
+          "url": "https://static.www.tencent.com/uploads/2024/11/13/fc23e847ab5be9093587be6b7b01c115.pdf",
+          "label": "Tencent earnings release · Q3 2024"
+        }
+      ],
+      "note": "Consolidated IFRS profit for the period."
+    }
+  ]
+}

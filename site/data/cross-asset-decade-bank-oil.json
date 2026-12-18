@@ -1,0 +1,1497 @@
+{
+  "2222.SR": [
+    {
+      "kind": "year",
+      "label": "FY 2016",
+      "start": "2016-01-01",
+      "end": "2016-12-31",
+      "currency": "SAR",
+      "revenue": 504596000000,
+      "income": 49721000000,
+      "assets": 940703000000,
+      "liabilities": 205357000000,
+      "equity": 735346000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/bonds/2019-gmtn-prospectus.pdf",
+          "label": "2019 bond prospectus · 2016–18"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Royalties reduced revenue before the 2017 accounting change."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2017",
+      "start": "2017-01-01",
+      "end": "2017-12-31",
+      "currency": "SAR",
+      "revenue": 835983000000,
+      "income": 284619000000,
+      "assets": 1102553000000,
+      "liabilities": 276239000000,
+      "equity": 826314000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/bonds/2019-gmtn-prospectus.pdf",
+          "label": "2019 bond prospectus · 2016–18"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2018",
+      "start": "2018-01-01",
+      "end": "2018-12-31",
+      "currency": "SAR",
+      "revenue": 1182137000000,
+      "income": 416518000000,
+      "assets": 1346168000000,
+      "liabilities": 317733000000,
+      "equity": 1028435000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/bonds/2019-gmtn-prospectus.pdf",
+          "label": "2019 bond prospectus · 2016–18"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. 2018 as originally reported, before the 2019 reclassification."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2019",
+      "start": "2019-01-01",
+      "end": "2019-12-31",
+      "currency": "SAR",
+      "revenue": 1105696000000,
+      "income": 330693000000,
+      "assets": 1494126000000,
+      "liabilities": 447891000000,
+      "equity": 1046235000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2019/q4---fy/saudi-aramco-fy-2019-full-financials-english.pdf",
+          "label": "FY 2019"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2020",
+      "start": "2020-01-01",
+      "end": "2020-12-31",
+      "currency": "SAR",
+      "revenue": 768109000000,
+      "income": 183763000000,
+      "assets": 1914261000000,
+      "liabilities": 813167000000,
+      "equity": 1101094000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q4---fy/saudi-aramco-fy-2020-full-financials-english.pdf",
+          "label": "FY 2020"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2016",
+      "start": "2016-10-01",
+      "end": "2016-12-31",
+      "currency": "SAR",
+      "revenue": null,
+      "income": null,
+      "assets": 940703000000,
+      "liabilities": 205357000000,
+      "equity": 735346000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/bonds/2019-gmtn-prospectus.pdf",
+          "label": "2019 bond prospectus · 2016–18"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. December balances come from the annual statement. Standalone fourth-quarter revenue and net income could not be verified. Royalties reduced revenue before the 2017 accounting change."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2017",
+      "start": "2017-10-01",
+      "end": "2017-12-31",
+      "currency": "SAR",
+      "revenue": null,
+      "income": null,
+      "assets": 1102553000000,
+      "liabilities": 276239000000,
+      "equity": 826314000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/bonds/2019-gmtn-prospectus.pdf",
+          "label": "2019 bond prospectus · 2016–18"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. December balances come from the annual statement. Standalone fourth-quarter revenue and net income could not be verified."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2018",
+      "start": "2018-01-01",
+      "end": "2018-03-31",
+      "currency": "SAR",
+      "revenue": 257853000000,
+      "income": 91932000000,
+      "assets": null,
+      "liabilities": null,
+      "equity": 844852000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/images/investors/saudi-aramco-prospectus-en-051219.pdf?hash=956359C5A7B69CBFC6CE9E99F5DD56D590CFB99D&la=en",
+          "label": "2019 IPO prospectus · 2018 comparatives"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q1/saudi-aramco-q1-2020-interim-report-en.pdf",
+          "label": "Q1 2020 · capital employed"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Quarterly flows equal first-half totals less Q2. Equity is the opening balance for the year to March 2019. 2018 as originally reported, before the 2019 reclassification. Quarter-end assets and liabilities could not be verified."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2018",
+      "start": "2018-04-01",
+      "end": "2018-06-30",
+      "currency": "SAR",
+      "revenue": 300017000000,
+      "income": 106888000000,
+      "assets": null,
+      "liabilities": null,
+      "equity": 908341000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/images/investors/saudi-aramco-prospectus-en-051219.pdf?hash=956359C5A7B69CBFC6CE9E99F5DD56D590CFB99D&la=en",
+          "label": "2019 IPO prospectus · 2018 comparatives"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. 2018 as originally reported, before the 2019 reclassification. Quarter-end assets and liabilities could not be verified."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2018",
+      "start": "2018-07-01",
+      "end": "2018-09-30",
+      "currency": "SAR",
+      "revenue": 316838000000,
+      "income": 113637000000,
+      "assets": null,
+      "liabilities": null,
+      "equity": 973892000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/images/investors/saudi-aramco-prospectus-en-051219.pdf?hash=956359C5A7B69CBFC6CE9E99F5DD56D590CFB99D&la=en",
+          "label": "2019 IPO prospectus · 2018 comparatives"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q3/saudi-aramco-q3-2020-interim-report-english.pdf",
+          "label": "Q3 2020 · capital employed"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Equity is the opening balance for the year to September 2019. 2018 as originally reported, before the 2019 reclassification. Quarter-end assets and liabilities could not be verified."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2018",
+      "start": "2018-10-01",
+      "end": "2018-12-31",
+      "currency": "SAR",
+      "revenue": 307429000000,
+      "income": 104061000000,
+      "assets": 1346168000000,
+      "liabilities": 317733000000,
+      "equity": 1028435000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/bonds/2019-gmtn-prospectus.pdf",
+          "label": "2019 bond prospectus · 2016–18"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/images/investors/saudi-aramco-prospectus-en-051219.pdf?hash=956359C5A7B69CBFC6CE9E99F5DD56D590CFB99D&la=en",
+          "label": "2019 IPO prospectus · 2018 comparatives"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Quarterly flows equal the full year less the first nine months. 2018 as originally reported, before the 2019 reclassification."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2019",
+      "start": "2019-01-01",
+      "end": "2019-03-31",
+      "currency": "SAR",
+      "revenue": 269296000000,
+      "income": 83286000000,
+      "assets": null,
+      "liabilities": null,
+      "equity": 985630000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q1/saudi-aramco-q1-2020-interim-report-en.pdf",
+          "label": "Q1 2020"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Uses 2019 flows reclassified in the 2020 interim report. Quarter-end assets and liabilities could not be verified."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2019",
+      "start": "2019-04-01",
+      "end": "2019-06-30",
+      "currency": "SAR",
+      "revenue": 286809000000,
+      "income": 92585000000,
+      "assets": 1424431000000,
+      "liabilities": 400304000000,
+      "equity": 1024127000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q2---h1/saudi-aramco-q2-2020-interim-report-english.pdf",
+          "label": "H1 2020"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2019/q2---h1/saudi-aramco-h1-2019-half-yearly-report-english.pdf",
+          "label": "H1 2019"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Uses 2019 flows reclassified in the 2020 interim report."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2019",
+      "start": "2019-07-01",
+      "end": "2019-09-30",
+      "currency": "SAR",
+      "revenue": 266038000000,
+      "income": 79839000000,
+      "assets": 1457412000000,
+      "liabilities": 407966000000,
+      "equity": 1049446000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q3/saudi-aramco-q3-2020-interim-report-english.pdf",
+          "label": "Q3 2020"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2019/q3/saudi-aramco-9m-2019-summary-financials.pdf",
+          "label": "Q3 2019"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Uses 2019 flows reclassified in the 2020 interim report."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2019",
+      "start": "2019-10-01",
+      "end": "2019-12-31",
+      "currency": "SAR",
+      "revenue": 283553000000,
+      "income": 74983000000,
+      "assets": 1494126000000,
+      "liabilities": 447891000000,
+      "equity": 1046235000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2019/q4---fy/saudi-aramco-fy-2019-full-financials-english.pdf",
+          "label": "FY 2019"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q3/saudi-aramco-q3-2020-interim-report-english.pdf",
+          "label": "Q3 2020"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Quarterly flows equal the full year less the first nine months. Uses 2019 flows reclassified in the 2020 interim report."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2020",
+      "start": "2020-01-01",
+      "end": "2020-03-31",
+      "currency": "SAR",
+      "revenue": 225567000000,
+      "income": 62478000000,
+      "assets": 1474218000000,
+      "liabilities": 394679000000,
+      "equity": 1079539000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q1/saudi-aramco-q1-2020-interim-report-en.pdf",
+          "label": "Q1 2020"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2020",
+      "start": "2020-04-01",
+      "end": "2020-06-30",
+      "currency": "SAR",
+      "revenue": 123231000000,
+      "income": 24621000000,
+      "assets": 1859159000000,
+      "liabilities": 726639000000,
+      "equity": 1132520000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q2---h1/saudi-aramco-q2-2020-interim-report-english.pdf",
+          "label": "H1 2020"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2020",
+      "start": "2020-07-01",
+      "end": "2020-09-30",
+      "currency": "SAR",
+      "revenue": 200059000000,
+      "income": 44209000000,
+      "assets": 1880291000000,
+      "liabilities": 766554000000,
+      "equity": 1113737000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q3/saudi-aramco-q3-2020-interim-report-english.pdf",
+          "label": "Q3 2020"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2020",
+      "start": "2020-10-01",
+      "end": "2020-12-31",
+      "currency": "SAR",
+      "revenue": 219252000000,
+      "income": 52455000000,
+      "assets": 1914261000000,
+      "liabilities": 813167000000,
+      "equity": 1101094000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q4---fy/saudi-aramco-fy-2020-full-financials-english.pdf",
+          "label": "FY 2020"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2020/q3/saudi-aramco-q3-2020-interim-report-english.pdf",
+          "label": "Q3 2020"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2021",
+      "start": "2021-01-01",
+      "end": "2021-03-31",
+      "currency": "SAR",
+      "revenue": 272072000000,
+      "income": 81440000000,
+      "assets": 1951492000000,
+      "liabilities": 827983000000,
+      "equity": 1123509000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2021/q1/saudi-aramco-q1-2021-interim-report-english.pdf",
+          "label": "Q1 2021"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2021",
+      "start": "2021-04-01",
+      "end": "2021-06-30",
+      "currency": "SAR",
+      "revenue": 312353000000,
+      "income": 95465000000,
+      "assets": 2046821000000,
+      "liabilities": 857428000000,
+      "equity": 1189393000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2021/q2---h1/saudi-aramco-q2-2021-interim-report-english.pdf",
+          "label": "H1 2021"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2021",
+      "start": "2021-07-01",
+      "end": "2021-09-30",
+      "currency": "SAR",
+      "revenue": 359092000000,
+      "income": 114093000000,
+      "assets": 2112642000000,
+      "liabilities": 881238000000,
+      "equity": 1231404000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2021/q3/saudi-aramco-q3-2021-interim-report-english.pdf",
+          "label": "Q3 2021"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2021",
+      "start": "2021-10-01",
+      "end": "2021-12-31",
+      "currency": "SAR",
+      "revenue": 403413000000,
+      "income": 121398000000,
+      "assets": 2162690000000,
+      "liabilities": 882022000000,
+      "equity": 1280668000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2022/q4---fy/saudi-aramco-fy-2022-full-financials-english.pdf",
+          "label": "FY 2022"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2021/q3/saudi-aramco-q3-2021-interim-report-english.pdf",
+          "label": "Q3 2021"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2022",
+      "start": "2022-01-01",
+      "end": "2022-03-31",
+      "currency": "SAR",
+      "revenue": 467003000000,
+      "income": 148026000000,
+      "assets": 2341405000000,
+      "liabilities": 914559000000,
+      "equity": 1426846000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2022/q1/saudi-aramco-q1-2022-interim-report-english.pdf",
+          "label": "Q1 2022"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2022",
+      "start": "2022-04-01",
+      "end": "2022-06-30",
+      "currency": "SAR",
+      "revenue": 562068000000,
+      "income": 181643000000,
+      "assets": 2385740000000,
+      "liabilities": 854917000000,
+      "equity": 1530823000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2022/q2---h1/saudi-aramco-h1-2022-interim-report-english.pdf",
+          "label": "H1 2022"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2022",
+      "start": "2022-07-01",
+      "end": "2022-09-30",
+      "currency": "SAR",
+      "revenue": 543712000000,
+      "income": 159115000000,
+      "assets": 2456584000000,
+      "liabilities": 838372000000,
+      "equity": 1618212000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2022/q3/saudi-aramco-q3-2022-interim-report-english.pdf",
+          "label": "Q3 2022"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2022",
+      "start": "2022-10-01",
+      "end": "2022-12-31",
+      "currency": "SAR",
+      "revenue": 434172000000,
+      "income": 115221000000,
+      "assets": 2492924000000,
+      "liabilities": 826777000000,
+      "equity": 1666147000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2022/q4---fy/saudi-aramco-fy-2022-full-financials-english.pdf",
+          "label": "FY 2022"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2022/q3/saudi-aramco-q3-2022-interim-report-english.pdf",
+          "label": "Q3 2022"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2023",
+      "start": "2023-01-01",
+      "end": "2023-03-31",
+      "currency": "SAR",
+      "revenue": 417460000000,
+      "income": 119542000000,
+      "assets": 2481161000000,
+      "liabilities": 774341000000,
+      "equity": 1706820000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2023/q1/saudi-aramco-q1-2023-interim-report-english.pdf",
+          "label": "Q1 2023"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2023",
+      "start": "2023-04-01",
+      "end": "2023-06-30",
+      "currency": "SAR",
+      "revenue": 402564000000,
+      "income": 112810000000,
+      "assets": 2447881000000,
+      "liabilities": 705999000000,
+      "equity": 1741882000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2023/q2---h1/saudi-aramco-h1-2023-interim-report-english.pdf",
+          "label": "H1 2023"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2023",
+      "start": "2023-07-01",
+      "end": "2023-09-30",
+      "currency": "SAR",
+      "revenue": 424095000000,
+      "income": 122188000000,
+      "assets": 2515523000000,
+      "liabilities": 761010000000,
+      "equity": 1754513000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2023/q3/saudi-aramco-q3-2023-interim-report-english.pdf",
+          "label": "Q3 2023"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2023",
+      "start": "2023-10-01",
+      "end": "2023-12-31",
+      "currency": "SAR",
+      "revenue": 409162000000,
+      "income": 100224000000,
+      "assets": 2477940000000,
+      "liabilities": 740848000000,
+      "equity": 1737092000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2024/fy/saudi-aramco-fy-2024-full-financials-english.pdf",
+          "label": "FY 2024"
+        },
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2023/q3/saudi-aramco-q3-2023-interim-report-english.pdf",
+          "label": "Q3 2023"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2024",
+      "start": "2024-01-01",
+      "end": "2024-03-31",
+      "currency": "SAR",
+      "revenue": 402037000000,
+      "income": 102271000000,
+      "assets": 2481139000000,
+      "liabilities": 758764000000,
+      "equity": 1722375000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2024/q1/saudi-aramco-q1-2024-interim-report-english.pdf",
+          "label": "Q1 2024"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2024",
+      "start": "2024-04-01",
+      "end": "2024-06-30",
+      "currency": "SAR",
+      "revenue": 425711000000,
+      "income": 109010000000,
+      "assets": 2445525000000,
+      "liabilities": 740221000000,
+      "equity": 1705304000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2024/h1/saudi-aramco-h1-2024-interim-report-english.pdf",
+          "label": "H1 2024"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2024",
+      "start": "2024-07-01",
+      "end": "2024-09-30",
+      "currency": "SAR",
+      "revenue": 416628000000,
+      "income": 103365000000,
+      "assets": 2446190000000,
+      "liabilities": 755327000000,
+      "equity": 1690863000000,
+      "sources": [
+        {
+          "url": "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2024/q3/saudi-aramco-q3-2024-interim-report-english.pdf",
+          "label": "Q3 2024"
+        }
+      ],
+      "note": "Revenue excludes other sales-related income."
+    }
+  ],
+  "601939.SS": [
+    {
+      "kind": "year",
+      "label": "FY 2016",
+      "start": "2016-01-01",
+      "end": "2016-12-31",
+      "currency": "CNY",
+      "revenue": 559860000000,
+      "income": 232389000000,
+      "assets": 20963705000000,
+      "liabilities": 19374051000000,
+      "equity": 1589654000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2019/0429/ltn201904291813.pdf",
+          "label": "FY 2018 · financial summary"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2017",
+      "start": "2017-01-01",
+      "end": "2017-12-31",
+      "currency": "CNY",
+      "revenue": 594031000000,
+      "income": 243615000000,
+      "assets": 22124383000000,
+      "liabilities": 20328556000000,
+      "equity": 1795827000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2019/0429/ltn201904291813.pdf",
+          "label": "FY 2018 · financial summary"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2018",
+      "start": "2018-01-01",
+      "end": "2018-12-31",
+      "currency": "CNY",
+      "revenue": 633772000000,
+      "income": 255626000000,
+      "assets": 23222693000000,
+      "liabilities": 21231099000000,
+      "equity": 1991594000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2019/0429/ltn201904291813.pdf",
+          "label": "FY 2018 · financial summary"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2019",
+      "start": "2019-01-01",
+      "end": "2019-12-31",
+      "currency": "CNY",
+      "revenue": 678001000000,
+      "income": 269222000000,
+      "assets": 25436261000000,
+      "liabilities": 23201134000000,
+      "equity": 2235127000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0328/2024032802486.pdf",
+          "label": "FY 2023 · financial summary"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2020",
+      "start": "2020-01-01",
+      "end": "2020-12-31",
+      "currency": "CNY",
+      "revenue": 714224000000,
+      "income": 273579000000,
+      "assets": 28132254000000,
+      "liabilities": 25742901000000,
+      "equity": 2389353000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0328/2024032802486.pdf",
+          "label": "FY 2023 · financial summary"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2021",
+      "start": "2021-01-01",
+      "end": "2021-12-31",
+      "currency": "CNY",
+      "revenue": 764706000000,
+      "income": 303928000000,
+      "assets": 30253979000000,
+      "liabilities": 27639857000000,
+      "equity": 2614122000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0328/2024032802486.pdf",
+          "label": "FY 2023 · financial summary"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2022",
+      "start": "2022-01-01",
+      "end": "2022-12-31",
+      "currency": "CNY",
+      "revenue": 758155000000,
+      "income": 323166000000,
+      "assets": 34601917000000,
+      "liabilities": 31723157000000,
+      "equity": 2878760000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0328/2024032802486.pdf",
+          "label": "FY 2023 · financial summary"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. 2022 as originally reported, before the IFRS 17 restatement."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2016",
+      "start": "2016-10-01",
+      "end": "2016-12-31",
+      "currency": "CNY",
+      "revenue": 131378000000,
+      "income": 37719000000,
+      "assets": 20963705000000,
+      "liabilities": 19374051000000,
+      "equity": 1589654000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2019/0429/ltn201904291813.pdf",
+          "label": "FY 2018 · financial summary"
+        },
+        {
+          "url": "https://www.ccb.com/en/newinvestor/upload/20161027_1477558739/20161027165732019687.pdf",
+          "label": "Q3 2016"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2017",
+      "start": "2017-01-01",
+      "end": "2017-03-31",
+      "currency": "CNY",
+      "revenue": 159038000000,
+      "income": 70231000000,
+      "assets": 21695204000000,
+      "liabilities": 20044597000000,
+      "equity": 1650607000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2017/0427/ltn201704272900.pdf",
+          "label": "Q1 2017"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Liabilities equal total assets less total equity."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2017",
+      "start": "2017-04-01",
+      "end": "2017-06-30",
+      "currency": "CNY",
+      "revenue": 144095000000,
+      "income": 68778000000,
+      "assets": 21692067000000,
+      "liabilities": 20047465000000,
+      "equity": 1644602000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2017/0928/ltn20170928628.pdf",
+          "label": "H1 2017"
+        },
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2017/0427/ltn201704272900.pdf",
+          "label": "Q1 2017"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal first-half totals less Q1."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2017",
+      "start": "2017-07-01",
+      "end": "2017-09-30",
+      "currency": "CNY",
+      "revenue": 145189000000,
+      "income": 63264000000,
+      "assets": 22053943000000,
+      "liabilities": 20345317000000,
+      "equity": 1708626000000,
+      "sources": [
+        {
+          "url": "https://www.ccb.com/en/newinvestor/upload/20171026_1509016033/20171026190457082593.pdf",
+          "label": "Q3 2017"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2017",
+      "start": "2017-10-01",
+      "end": "2017-12-31",
+      "currency": "CNY",
+      "revenue": 145709000000,
+      "income": 41342000000,
+      "assets": 22124383000000,
+      "liabilities": 20328556000000,
+      "equity": 1795827000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2019/0429/ltn201904291813.pdf",
+          "label": "FY 2018 · financial summary"
+        },
+        {
+          "url": "https://www.ccb.com/en/newinvestor/upload/20171026_1509016033/20171026190457082593.pdf",
+          "label": "Q3 2017"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2018",
+      "start": "2018-01-01",
+      "end": "2018-03-31",
+      "currency": "CNY",
+      "revenue": 164918000000,
+      "income": 74076000000,
+      "assets": 22848740000000,
+      "liabilities": 20995124000000,
+      "equity": 1853616000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2018/0426/ltn201804262078.pdf",
+          "label": "Q1 2018"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2018",
+      "start": "2018-04-01",
+      "end": "2018-06-30",
+      "currency": "CNY",
+      "revenue": 157811000000,
+      "income": 73389000000,
+      "assets": 22805182000000,
+      "liabilities": 20940605000000,
+      "equity": 1864577000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2018/0927/ltn20180927369.pdf",
+          "label": "H1 2018"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2018/0426/ltn201804262078.pdf",
+          "label": "Q1 2018"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal first-half totals less Q1."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2018",
+      "start": "2018-07-01",
+      "end": "2018-09-30",
+      "currency": "CNY",
+      "revenue": 156336000000,
+      "income": 67391000000,
+      "assets": 23354078000000,
+      "liabilities": 21415229000000,
+      "equity": 1938849000000,
+      "sources": [
+        {
+          "url": "https://www.ccb.com/en/newinvestor/upload/20181023_1540294875/20181023194134686245.pdf",
+          "label": "Q3 2018"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2018",
+      "start": "2018-10-01",
+      "end": "2018-12-31",
+      "currency": "CNY",
+      "revenue": 154707000000,
+      "income": 40770000000,
+      "assets": 23222693000000,
+      "liabilities": 21231099000000,
+      "equity": 1991594000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2019/0429/ltn201904291813.pdf",
+          "label": "FY 2018 · financial summary"
+        },
+        {
+          "url": "https://www.ccb.com/en/newinvestor/upload/20181023_1540294875/20181023194134686245.pdf",
+          "label": "Q3 2018"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2019",
+      "start": "2019-01-01",
+      "end": "2019-03-31",
+      "currency": "CNY",
+      "revenue": 178825000000,
+      "income": 77925000000,
+      "assets": 24190914000000,
+      "liabilities": 22121891000000,
+      "equity": 2069023000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2019/0429/ltn201904292334.pdf",
+          "label": "Q1 2019"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2019",
+      "start": "2019-04-01",
+      "end": "2019-06-30",
+      "currency": "CNY",
+      "revenue": 165562000000,
+      "income": 77783000000,
+      "assets": 24383151000000,
+      "liabilities": 22311113000000,
+      "equity": 2072038000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2019/0927/2019092700770.pdf",
+          "label": "H1 2019"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2019/0429/ltn201904292334.pdf",
+          "label": "Q1 2019"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal first-half totals less Q1."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2019",
+      "start": "2019-07-01",
+      "end": "2019-09-30",
+      "currency": "CNY",
+      "revenue": 167146000000,
+      "income": 71674000000,
+      "assets": 24517730000000,
+      "liabilities": 22364764000000,
+      "equity": 2152966000000,
+      "sources": [
+        {
+          "url": "https://www.ccb.com/en/newinvestor/upload/20191030_1572438928/20191030203528190186.pdf",
+          "label": "Q3 2019"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2019",
+      "start": "2019-10-01",
+      "end": "2019-12-31",
+      "currency": "CNY",
+      "revenue": 166468000000,
+      "income": 41840000000,
+      "assets": 25436261000000,
+      "liabilities": 23201134000000,
+      "equity": 2235127000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0328/2024032802486.pdf",
+          "label": "FY 2023 · financial summary"
+        },
+        {
+          "url": "https://www.ccb.com/en/newinvestor/upload/20191030_1572438928/20191030203528190186.pdf",
+          "label": "Q3 2019"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2020",
+      "start": "2020-01-01",
+      "end": "2020-03-31",
+      "currency": "CNY",
+      "revenue": 186405000000,
+      "income": 80981000000,
+      "assets": 27110165000000,
+      "liabilities": 24775110000000,
+      "equity": 2335055000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2020/0428/2020042803095.pdf",
+          "label": "Q1 2020"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2020",
+      "start": "2020-04-01",
+      "end": "2020-06-30",
+      "currency": "CNY",
+      "revenue": 173519000000,
+      "income": 57958000000,
+      "assets": 27655247000000,
+      "liabilities": 25353930000000,
+      "equity": 2301317000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2020/0925/2020092500674.pdf",
+          "label": "H1 2020"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2020/0428/2020042803095.pdf",
+          "label": "Q1 2020"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal first-half totals less Q1."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2020",
+      "start": "2020-07-01",
+      "end": "2020-09-30",
+      "currency": "CNY",
+      "revenue": 176030000000,
+      "income": 68670000000,
+      "assets": 28298121000000,
+      "liabilities": 25952251000000,
+      "equity": 2345870000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2020/1029/2020102901223.pdf",
+          "label": "Q3 2020"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2020",
+      "start": "2020-10-01",
+      "end": "2020-12-31",
+      "currency": "CNY",
+      "revenue": 178270000000,
+      "income": 65970000000,
+      "assets": 28132254000000,
+      "liabilities": 25742901000000,
+      "equity": 2389353000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0328/2024032802486.pdf",
+          "label": "FY 2023 · financial summary"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2020/1029/2020102901223.pdf",
+          "label": "Q3 2020"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2021",
+      "start": "2021-01-01",
+      "end": "2021-03-31",
+      "currency": "CNY",
+      "revenue": 195350000000,
+      "income": 83020000000,
+      "assets": 29378083000000,
+      "liabilities": 26908834000000,
+      "equity": 2469249000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2021/0428/2021042802556.pdf",
+          "label": "Q1 2021"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2021",
+      "start": "2021-04-01",
+      "end": "2021-06-30",
+      "currency": "CNY",
+      "revenue": 185557000000,
+      "income": 71086000000,
+      "assets": 29833188000000,
+      "liabilities": 27370847000000,
+      "equity": 2462341000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2021/0929/2021092900443.pdf",
+          "label": "H1 2021"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2021/0428/2021042802556.pdf",
+          "label": "Q1 2021"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal first-half totals less Q1."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2021",
+      "start": "2021-07-01",
+      "end": "2021-09-30",
+      "currency": "CNY",
+      "revenue": 191632000000,
+      "income": 79067000000,
+      "assets": 30135551000000,
+      "liabilities": 27587342000000,
+      "equity": 2548209000000,
+      "sources": [
+        {
+          "url": "https://www.ccb.com/en/newinvestor/upload/20211029_1635512171/20211029205209387022.pdf",
+          "label": "Q3 2021"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2021",
+      "start": "2021-10-01",
+      "end": "2021-12-31",
+      "currency": "CNY",
+      "revenue": 192167000000,
+      "income": 70755000000,
+      "assets": 30253979000000,
+      "liabilities": 27639857000000,
+      "equity": 2614122000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0328/2024032802486.pdf",
+          "label": "FY 2023 · financial summary"
+        },
+        {
+          "url": "https://www.ccb.com/en/newinvestor/upload/20211029_1635512171/20211029205209387022.pdf",
+          "label": "Q3 2021"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2022",
+      "start": "2022-01-01",
+      "end": "2022-03-31",
+      "currency": "CNY",
+      "revenue": 200229000000,
+      "income": 87818000000,
+      "assets": 32012252000000,
+      "liabilities": 29314072000000,
+      "equity": 2698180000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2022/0429/2022042901058.pdf",
+          "label": "Q1 2022"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. 2022 as originally reported, before the IFRS 17 restatement."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2022",
+      "start": "2022-04-01",
+      "end": "2022-06-30",
+      "currency": "CNY",
+      "revenue": 190132000000,
+      "income": 73912000000,
+      "assets": 33689078000000,
+      "liabilities": 31007226000000,
+      "equity": 2681852000000,
+      "sources": [
+        {
+          "url": "https://www.hkexnews.hk/listedco/listconews/sehk/2022/0929/2022092900693.pdf",
+          "label": "H1 2022"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2022/0429/2022042901058.pdf",
+          "label": "Q1 2022"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal first-half totals less Q1. 2022 as originally reported, before the IFRS 17 restatement."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2022",
+      "start": "2022-07-01",
+      "end": "2022-09-30",
+      "currency": "CNY",
+      "revenue": 186604000000,
+      "income": 84994000000,
+      "assets": 34299695000000,
+      "liabilities": 31486358000000,
+      "equity": 2813337000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2022/1028/2022102801493.pdf",
+          "label": "Q3 2022"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. 2022 as originally reported, before the IFRS 17 restatement."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2022",
+      "start": "2022-10-01",
+      "end": "2022-12-31",
+      "currency": "CNY",
+      "revenue": 181190000000,
+      "income": 76442000000,
+      "assets": 34601917000000,
+      "liabilities": 31723157000000,
+      "equity": 2878760000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0328/2024032802486.pdf",
+          "label": "FY 2023 · financial summary"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2022/1028/2022102801493.pdf",
+          "label": "Q3 2022"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal the full year less the first nine months. 2022 as originally reported, before the IFRS 17 restatement."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2023",
+      "start": "2023-01-01",
+      "end": "2023-03-31",
+      "currency": "CNY",
+      "revenue": 200948000000,
+      "income": 89147000000,
+      "assets": 36941947000000,
+      "liabilities": 33978267000000,
+      "equity": 2963680000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0428/2023042801564.pdf",
+          "label": "Q1 2023"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2023",
+      "start": "2023-04-01",
+      "end": "2023-06-30",
+      "currency": "CNY",
+      "revenue": 187207000000,
+      "income": 78148000000,
+      "assets": 38254706000000,
+      "liabilities": 35298478000000,
+      "equity": 2956228000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0823/2023082300640.pdf",
+          "label": "H1 2023"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2023/0428/2023042801564.pdf",
+          "label": "Q1 2023"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal first-half totals less Q1."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2023",
+      "start": "2023-07-01",
+      "end": "2023-09-30",
+      "currency": "CNY",
+      "revenue": 182471000000,
+      "income": 88145000000,
+      "assets": 37845287000000,
+      "liabilities": 34748165000000,
+      "equity": 3097122000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2023/1026/2023102600399.pdf",
+          "label": "Q3 2023"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2023",
+      "start": "2023-10-01",
+      "end": "2023-12-31",
+      "currency": "CNY",
+      "revenue": 174989000000,
+      "income": 77020000000,
+      "assets": 38324826000000,
+      "liabilities": 35152752000000,
+      "equity": 3172074000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0328/2024032802486.pdf",
+          "label": "FY 2023 · financial summary"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2023/1026/2023102600399.pdf",
+          "label": "Q3 2023"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal the full year less the first nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2024",
+      "start": "2024-01-01",
+      "end": "2024-03-31",
+      "currency": "CNY",
+      "revenue": 195284000000,
+      "income": 86907000000,
+      "assets": 39729281000000,
+      "liabilities": 36466753000000,
+      "equity": 3262528000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0429/2024042904158.pdf",
+          "label": "Q1 2024"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2024",
+      "start": "2024-04-01",
+      "end": "2024-06-30",
+      "currency": "CNY",
+      "revenue": 179547000000,
+      "income": 78132000000,
+      "assets": 40294387000000,
+      "liabilities": 37038911000000,
+      "equity": 3255476000000,
+      "sources": [
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0926/2024092601405.pdf",
+          "label": "H1 2024"
+        },
+        {
+          "url": "https://www1.hkexnews.hk/listedco/listconews/sehk/2024/0429/2024042904158.pdf",
+          "label": "Q1 2024"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment. Quarterly flows equal first-half totals less Q1."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2024",
+      "start": "2024-07-01",
+      "end": "2024-09-30",
+      "currency": "CNY",
+      "revenue": 177516000000,
+      "income": 92073000000,
+      "assets": 40923042000000,
+      "liabilities": 37579717000000,
+      "equity": 3343325000000,
+      "sources": [
+        {
+          "url": "https://ccb.com/eng/attachDir/2024/10/2024103017420038518.pdf",
+          "label": "Q3 2024"
+        }
+      ],
+      "note": "Bank operating income before expenses and impairment."
+    }
+  ]
+}

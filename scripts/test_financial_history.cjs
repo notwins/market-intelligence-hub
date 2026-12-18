@@ -13,6 +13,15 @@ const sample={kind:'quarter',start:'2026-01-01',end:'2026-03-31',label:'Q1 2026'
   const rows=t=>dataset.find(d=>d.ticker===t).rows;
   const find=(ticker,kind,end)=>rows(ticker).find(r=>r.kind===kind&&r.end===end);
   const ok=Number.isFinite;
+  const fx=H.fxTable(await get('fred-weekly-fx'));
+  // Reconcile the local statements before conversion. A whole-year FX
+  // average usually differs from the four quarterly FX averages.
+  const original=(r,k)=>{
+    if(r.currency==='USD')return r[k];
+    if(r.currency==='SAR')return r[k]*3.75;
+    const points=fx[r.currency].points.filter(p=>p.date>=r.start&&p.date<=r.end);
+    return r[k]*points.length/points.reduce((sum,p)=>sum+p.rate,0);
+  };
   let quarters=0,years=0,matched=0,checked=0;
   for(const {ticker,rows:list} of dataset){
     const slots=new Set();
@@ -23,17 +32,19 @@ const sample={kind:'quarter',start:'2026-01-01',end:'2026-03-31',label:'Q1 2026'
       assert(!slots.has(k),ticker+' duplicate '+k);
       slots.add(k);
       if(r.kind==='quarter')quarters++;else years++;
-      assert(E.dateOK(r.end)&&r.label&&r.sources.length&&r.sources.every(s=>s.url.startsWith('https://')&&s.label));
+      assert(E.dateOK(r.start)&&E.dateOK(r.end)&&r.label&&r.sources.length&&r.sources.every(s=>s.url.startsWith('https://')&&s.label));
       assert(r.fxNote);
       if(ok(r.remainder))close(r.income+r.remainder,r.revenue);
-      if(ok(r.equity))close(r.liabilities+r.equity,r.assets);
-      if(ok(r.remainder)&&ok(r.equity))matched++;
+      if(ok(r.assets)&&ok(r.liabilities))close(r.liabilities+r.equity,r.assets);
+      if([r.remainder,r.liabilities,r.assets,r.equity].every(ok))matched++;
       assert(ok(r.remainder)||ok(r.equity));
-      if(r.kind!=='year'||!r.start||r.currency!=='USD')continue;
+      if(r.kind!=='year'||!ok(r.income))continue;
       const qs=list.filter(q=>q.kind==='quarter'&&q.end>=r.start&&q.end<=r.end&&ok(q.income));
       if(qs.length===4){
-        // Some filing tables are rounded to USD millions.
-        for(const key of ['revenue','income'])close(qs.reduce((v,q)=>v+q[key],0),r[key],.00201);
+        for(const key of ['revenue','income']){
+          const total=original(r,key);
+          close(qs.reduce((v,q)=>v+original(q,key),0),total,Math.max(.00201,Math.abs(total)*.00001));
+        }
         checked++;
       }
     }
@@ -50,7 +61,34 @@ const sample={kind:'quarter',start:'2026-01-01',end:'2026-03-31',label:'Q1 2026'
   assert(find('000660.KS','quarter','2026-06-30').remainder<0);
   assert.equal(find('XOM','quarter','2026-09-30').revenue,110.503);
   assert(!find('XOM','quarter','2026-09-30').note.includes('Revenue includes other income'));
-  const fx=H.fxTable(await get('fred-weekly-fx'));
+  const covered=r=>r&&[r.remainder,r.assets,r.liabilities,r.equity].every(ok);
+  for(const [kind,first,count,minimum] of [['quarter',8067,40,1122],['year',2016,10,286]]){
+    let total=0;
+    for(const t of E.roster){
+      const window=rows(t).filter(r=>r.kind===kind&&r.slot>=first&&r.slot<first+count);
+      const full=window.filter(covered).length;
+      total+=full;
+      if(!['SPCX','688825.SS'].includes(t)&&(kind==='year'||t!=='2222.SR'))assert.equal(full,count,t+' '+kind);
+    }
+    assert(total>=minimum,kind+' coverage '+total);
+  }
+  assert.equal(find('JNJ','year','2017-01-01').slot,2016);
+  assert.equal(find('COST','quarter','2023-09-03').start,'2023-05-08');
+  assert(covered(find('000660.KS','quarter','2016-12-31')));
+  assert(covered(find('AVGO','quarter','2016-10-30')));
+  assert(covered(find('TSM','quarter','2019-03-31')));
+  close(original(find('TSM','year','2020-12-31'),'income'),518.158082);
+  for(const d of ['2025-06-30','2025-09-30']){
+    const r=find('688825.SS','quarter',d);
+    assert(covered(r)&&r.sources.some(s=>s.url.startsWith('https://static.sse.com.cn/')));
+    assert(!r.note.includes('unavailable'));
+  }
+  assert.equal(find('688825.SS','quarter','2025-03-31').assets,null);
+  assert.equal(find('SPCX','year','2023-12-31').equity,11.943);
+  assert.equal(find('SPCX','quarter','2025-06-30').equity,30.303);
+  assert.equal(find('SPCX','quarter','2024-12-31').income,null);
+  assert.equal(find('SPCX','quarter','2024-12-31').assets,57.062);
+  assert.equal(find('2222.SR','quarter','2018-03-31').liabilities,null);
   const loss=H.combine('AAPL',[sample],fx)[0];
   assert.equal(loss.remainder,3);assert.equal(loss.equity,-1);
   assert.equal(H.combine('AAPL',[{...sample,kind:'year'}],fx).length,0);
@@ -65,6 +103,6 @@ const sample={kind:'quarter',start:'2026-01-01',end:'2026-03-31',label:'Q1 2026'
   assert.equal(H.combine('TSM',[{...sample,currency:'TWD'}],{TWD:{points:pts.slice(0,-3)}}).length,0);
   const zero=H.combine('AAPL',[{...sample,income:0,liabilities:0}],fx)[0];
   assert.equal(zero.income,0);assert.equal(zero.equity,3);
-  assert(checked>40);
+  assert(checked>=258);
   console.log('Financial history passed',{quarters,years,matched,checked});
 })().catch(e=>{console.error(e);process.exitCode=1;});
