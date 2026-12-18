@@ -619,24 +619,26 @@ html.hub-archive-page .bottom-nav.hub-primary {transform:none}
 
 .hub-bonds-live > .hub-nav-icon { background: #f5dce1; border-radius: .3rem; outline: 1px solid #b76878; outline-offset: 1px; box-shadow: 0 0 0 3px #a73a511a; }
 
-@media(min-width:761px) {
-  .hub-primary .hub-primary-scroll { scroll-padding-inline-end:7.5rem; }
-  .hub-primary .hub-primary-group[data-nav-art="tools"] {
-    position:sticky; right:0; margin-inline-start:auto; z-index:1;
-    box-shadow:-5px 0 0 #fff;
+/* Keep Home, Quick Access and Tools together in the phone dock. */
+@media(max-width:510px) {
+  .bottom-nav.hub-primary .hub-primary-scroll { gap:2px; }
+  .hub-primary .hub-primary-group:is([data-nav-art="home"],[data-nav-art="quick-access"],[data-nav-art="tools"]) {
+    box-sizing:border-box; flex-basis:calc(29% - 2px);
+  }
+  .hub-primary .hub-primary-group[data-nav-art="quick-access"] { flex-basis:calc(42% - 3px); }
+  .hub-primary .hub-primary-group:is([data-nav-art="home"],[data-nav-art="quick-access"],[data-nav-art="tools"]) .hub-primary-link {
+    flex:1 0 auto; flex-direction:column; gap:2px; padding:4px 1px!important;
   }
 }
-/* Keep Home and the Quick Access chevron visible together on phone screens. */
 @media(max-width:410px) {
   .bottom-nav.hub-primary > .hub-primary-more .hub-nav-icon { display:none; }
   .bottom-nav.hub-primary > .hub-primary-more { padding-inline:6px!important; }
-  .hub-primary .hub-primary-scroll { gap:2px; }
 }
-@media(max-width:369px) {
-  .hub-primary .hub-primary-group[data-nav-art="home"] .hub-nav-icon { display:none; }
-}
-@media(max-width:339px) {
+@media(max-width:370px) {
+  .hub-primary .hub-primary-group[data-nav-art="quick-access"] { flex-basis:38%; }
   .hub-primary .hub-primary-group[data-nav-art="quick-access"] .hub-primary-link {
-    max-width:5.6rem; white-space:normal;
+    flex-basis:0; white-space:normal; text-align:center;
   }
+  .hub-primary .hub-primary-group[data-nav-art="quick-access"] .hub-primary-link .hub-nav-icon { display:none; }
+  .bottom-nav.hub-primary .hub-primary-scroll .hub-primary-toggle { min-width:24px; }
 }
