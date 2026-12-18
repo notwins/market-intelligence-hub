@@ -1,5 +1,20 @@
 'use strict';
 const tenors = [...Array.from({ length: 15 }, (_, i) => i + 1), 20, 25, 30, 40, 50];
+const yieldBands = [
+  { below: 3, colour: '#5932a0' },
+  { below: 4, colour: '#1d4db5' },
+  { below: 5, colour: '#006880' },
+  { below: 5.5, colour: '#087049' },
+  { below: 6, colour: '#855700' },
+  { below: 7, colour: '#b23c08' },
+  { below: Infinity, colour: '#b11542' },
+];
+function displayYield(rate) {
+  // Match the visible precision at band edges without rounding the underlying quotes.
+  const text = rate.toFixed(2);
+  const { colour } = yieldBands.find(({ below }) => Number(text) < below);
+  return { text, colour };
+}
 function nearest(end, asOf) {
   const years = (Date.parse(end) - Date.parse(asOf)) / 31556952000;
   return tenors.reduce((a, b) => (Math.abs(b - years) < Math.abs(a - years) ? b : a));
@@ -10,7 +25,7 @@ function average(rows) {
 function byCoupon(a, b) {
   return a.coupon - b.coupon || a.end.localeCompare(b.end) || a.isin.localeCompare(b.isin);
 }
-if (typeof module !== 'undefined') module.exports = { tenors, nearest, average, byCoupon };
+if (typeof module !== 'undefined') module.exports = { tenors, nearest, average, byCoupon, displayYield };
 else start();
 
 async function start() {
@@ -21,7 +36,17 @@ async function start() {
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;');
-  const pct = (n) => n.toFixed(2) + '%';
+  const yieldKey =
+    '<div class="yieldKey"><b>Yield (%)</b>' +
+    yieldBands
+      .map(({ below, colour }, i) => {
+        const lower = yieldBands[i - 1]?.below;
+        const label =
+          i === 0 ? '&lt;' + below : below === Infinity ? '≥' + lower : lower + '–' + (below - 0.01).toFixed(2);
+        return '<span style="color:' + colour + '">' + label + '</span>';
+      })
+      .join('') +
+    '</div>';
   const coupon = (n) => Number(n.toFixed(4)) + '%';
   const date = (d) =>
     new Date(d).toLocaleDateString('en-GB', {
@@ -137,7 +162,9 @@ async function start() {
       f = feeds[k],
       basis = perp ? 'YTC' : k === 'UST' ? 'Asked yield' : k === 'SIGB' ? 'Bid yield' : 'YTM';
     $('kicker').textContent = c + '   /   ' + t + '   /   ' + y + 'Y ' + (perp ? 'to call' : 'to maturity');
-    $('title').textContent = name(t) + ' · ' + pct(average(list));
+    const mean = displayYield(average(list));
+    $('title').innerHTML =
+      esc(name(t)) + ' · <b class="rate" style="--yield:' + mean.colour + '">' + mean.text + '%</b>';
     $('title').style.color = tone(t);
     $('description').textContent =
       list.length +
@@ -160,6 +187,7 @@ async function start() {
         basis +
         '</th></tr></thead><tbody>';
     for (const b of list.slice().sort(byCoupon)) {
+      const rate = displayYield(b.rate);
       const band = Math.floor(b.coupon);
       if (band !== last)
         html +=
@@ -191,11 +219,13 @@ async function start() {
         (k === 'SIGB' ? 'Bid' : 'Ask') +
         '">' +
         b.price.toFixed(2) +
-        '</td><td class="rate" data-field="' +
+        '</td><td class="rate" style="--yield:' +
+        rate.colour +
+        '" data-field="' +
         basis +
         '">' +
-        pct(b.rate) +
-        '</td></tr>';
+        rate.text +
+        '%</td></tr>';
     }
     popup.querySelector('.issues').innerHTML = html + '</tbody></table>';
     $('action').textContent =
@@ -246,20 +276,22 @@ async function start() {
               const issues = list.filter((b) => nearest(b.end, feeds[k].date) === y);
               if (!issues.length) return '<td>–</td>';
               const i = buttons.push(() => open(c, k, t, y, issues)) - 1,
-                rate = pct(average(issues));
+                rate = displayYield(average(issues));
               return (
                 '<td><button data-cell="' +
                 i +
+                '" style="--yield:' +
+                rate.colour +
                 '" aria-label="' +
                 t +
                 ' ' +
                 y +
                 ' years ' +
-                rate +
-                ', ' +
+                rate.text +
+                '%, ' +
                 issues.length +
                 ' bonds">' +
-                rate.slice(0, -1) +
+                rate.text +
                 (issues.length > 1 ? '<sup>' + issues.length + '</sup>' : '') +
                 '</button></td>'
               );
@@ -297,7 +329,9 @@ async function start() {
         count +
         ' bonds · ' +
         size(c) +
-        ' nominal</small></div><div class="jump"><button>1–10Y</button><button>11–50Y</button></div></div>' +
+        ' nominal</small></div>' +
+        yieldKey +
+        '<div class="jump"><button>1–10Y</button><button>11–50Y</button></div></div>' +
         (!n ? '<p>No matching issuer. The government benchmark stays visible.</p>' : '') +
         '<div class="matrix" tabindex="0" role="region" aria-label="' +
         c +
