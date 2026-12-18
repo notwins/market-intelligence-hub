@@ -47,7 +47,7 @@ class SiteMapTests(unittest.TestCase):
             'quick-access.html#sgd', 'quick-access.html#usd', 'nvda-history.html',
             'tools/nvda-options.html', 'tools/nvda-options.html#nvda-sn-pricing', 'si-beta2.html#si-library',
         })
-        self.assertEqual(len(current), 116)
+        self.assertEqual(len(current), 117)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):
@@ -91,18 +91,33 @@ class SiteMapTests(unittest.TestCase):
         self.assertEqual(links.count(beta + '#full-page-pdf'), 1)
         self.assertNotIn('tools/accumulator.html', links)
 
-    def test_cross_asset_returns_has_one_owner_destination(self):
+    def test_cross_asset_returns_has_one_hub_destination(self):
+        from build_site_search import navigation_entries
         site = ROOT / 'site'
-        href = 'https://market-returns-wada.winstonnggw.chatgpt.site/'
+        href = 'cross-asset-returns.html'
+        title = 'Cross-Asset Returns'
         landing = (site / 'quick-access.html').read_text(encoding='utf-8')
         tiles = landing.split('class="shortcuts"', 1)[1].split('</nav>', 1)[0]
-        self.assertEqual(sum(tag == 'a' and attrs.get('href') == href for tag, attrs in HTML(tiles).tags), 1)
-        self.assertIn('Cross-Asset Returns<small>Owner sign-in', tiles)
+        links = [attrs for tag, attrs in HTML(tiles).tags if tag == 'a' and attrs.get('href') == href]
+        self.assertEqual(len(links), 1)
+        self.assertNotIn('target', links[0])
+        self.assertIn(f'{title}<small>', tiles)
         nav = next(site.glob('Primary Navigation - Type JS*')).read_text(encoding='utf-8')
         menu = nav.split('const quickAccessLinks = [', 1)[1].split('];', 1)[0]
-        self.assertEqual(menu.count(f"['Cross-Asset Returns', '{href}']"), 1)
-        self.assertIn('Cross-Asset Returns (owner sign-in)', (site / 'site-map.html').read_text(encoding='utf-8'))
-        self.assertNotIn('cross-asset-returns.html', landing + nav)
+        self.assertIn(f"const crossAssetReturns = ['{title}', '{href}']", nav)
+        self.assertEqual(menu.count("crossAssetReturns"), 1)
+        tools = nav.split("const subsections = new Map([", 1)[1].split("['Tools', [", 1)[1].split("]]", 1)[0]
+        self.assertEqual(tools.count("crossAssetReturns"), 1)
+        cards = (site / 'v4.html').read_text(encoding='utf-8').split('function toolsCards()', 1)[1].split('</div>`;', 1)[0]
+        self.assertEqual(cards.count(f'href="{href}"'), 1)
+        self.assertIn(f'<strong>{title}</strong>', cards)
+        home = self.html.split('id="map-home"', 1)[1].split('</details>', 1)[0]
+        self.assertEqual(home.count(f'href="{href}"'), 1)
+        self.assertNotIn('market-returns-wada.', landing + nav + self.html)
+        self.assertNotIn('Cross-Asset Returns (owner sign-in)', self.html)
+        self.assertNotIn('Cross-Asset Returns<small>Owner sign-in', tiles)
+        entries = [item for item in navigation_entries(site) if item['href'] == href]
+        self.assertEqual([(item['kind'], item['title']) for item in entries], [('Dashboard', title)])
 
     def test_destination_art_matches_shared_navigation(self):
         from xml.etree import ElementTree as ET
