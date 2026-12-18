@@ -83,11 +83,31 @@
   const money = n => '$' + n.toFixed(2);
   const bn = n => money(n / 1000) + 'B';
   const pct = (n, decimals = 2) => n.toFixed(decimals) + '%';
+  const times = n => n.toFixed(2)+'×';
+  const signedPoints = n => (n >= 0 ? '+' : '-') + Math.abs(n).toFixed(2) + ' pp';
+  const wholeDollars = n => '$'+Math.round(n).toLocaleString('en-US');
+  const formats = {
+    standard: {
+      price:money, pct, times, signedPoints,
+      range:(low,high)=>money(low)+' to '+money(high),
+      book:n=>'$'+n.toFixed(4),
+      deviation:n=>n.toFixed(2)
+    },
+    accumulator: {
+      price:wholeDollars,
+      pct:n=>pct(n,1),
+      times:n=>n.toFixed(1)+'×',
+      signedPoints:n=>(n >= 0 ? '+' : '-') + Math.abs(n).toFixed(1) + ' pp',
+      range:(low,high)=>wholeDollars(Math.round(low/10)*10)+' to '+wholeDollars(Math.round(high/10)*10),
+      book:wholeDollars,
+      deviation:n=>n.toFixed(1)
+    }
+  };
   const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
   // Use one 800 x 1132 coordinate space. jsPDF emits searchable text and
   // vector paths. SI uses the same drawing commands for SVG preview and PDF.
-  function surface(doc, links = []) {
+  function surface(doc, links = [], format = formats.standard) {
     const out = [];
     const unit = doc ? doc.internal.pageSize.getWidth() / 800 : 1;
     const font = doc?.getFontList().Lato ? 'Lato' : 'helvetica';
@@ -144,7 +164,7 @@
       if (doc) doc.addImage(uri,'PNG',left*unit,top*unit,width*unit,height*unit);
       else out.push(`<image x="${left}" y="${top}" width="${width}" height="${height}" href="${uri}"/>`);
     }
-    return {out, text, rect, path, dot, link, logo};
+    return {out, text, rect, path, dot, link, logo, format};
   }
 
   function header({rect,text}, section, title, subtitle) {
@@ -174,6 +194,7 @@
     const us = 196742, tw = 69286, china = 23480, other = 4173;
     const total = us + tw + china + other;
     const usFive = us * .79, twFive = tw * .82, top = usFive + twFive;
+    const {pct} = p.format;
     const share = n => pct(100 * n / total);
     header(p, 'CUSTOMER REVENUE    /    FY2027', 'Where NVIDIA earns its revenue',
       'Nine months ended 25 Oct 2026   /   Direct customer headquarters   /   USD billions');
@@ -203,7 +224,7 @@
       text(x+19,y,label,14,ink,true);
       text(x+19,y+20,bn(value)+'    /    '+share(value),14,muted);
     });
-    text(38,391,'Top five buyers account for 79% of U.S. sales and 82% of Taiwan sales.',17,ink,true);
+    text(38,391,'Top five buyers account for '+pct(79,0)+' of U.S. sales and '+pct(82,0)+' of Taiwan sales.',17,ink,true);
     text(38,413,'NVIDIA reports rounded shares. The groups can overlap with its worldwide buyer disclosures.',14,muted);
 
     rect(38,429,724,1,line);
@@ -227,7 +248,7 @@
     const combined = tw - twFive + china;
     const discussion = [
       bn(combined)+' ('+share(combined)+') came from other Taiwan buyers and China incl. Hong Kong.',
-      'U.S. and European end users drove an estimated 76% of FY2026 Data Center sales to Taiwan buyers.'
+      'U.S. and European end users drove an estimated '+pct(76,0)+' of FY2026 Data Center sales to Taiwan buyers.'
     ];
     discussion.forEach((s,i) => text(38,727+i*17,s,14));
     text(38,763,'Hypothetical decline in regional sales',17,forest,true);
@@ -255,10 +276,8 @@
     profit: '#08796C', sales: '#A7DACE',
     liability: '#7050A2', equity: '#D9CAEC'
   };
-  const times = n => n.toFixed(2)+'×';
   const datedCloses = start => months.slice(months.findIndex(([month])=>month===start.month))
     .flatMap(([,closes])=>closes).slice(start.skip);
-  const signedPoints = n => (n >= 0 ? '+' : '-') + Math.abs(n).toFixed(2) + ' pp';
 
   function legend(p, x, y, label, color) {
     p.rect(x,y-13,16,13,color);
@@ -305,6 +324,7 @@
   }
 
   function comparison(p, start) {
+    const {price, pct, times, signedPoints} = p.format;
     const {text,rect} = p;
     const matched = start === december;
     const prices = [datedCloses(start)[0]/100,months.at(-1)[1].at(-1)/100];
@@ -314,7 +334,7 @@
       start.date+' vs '+latest.date+'  /  USD');
     rect(38,139,724,64,mint);
     text(54,163,'Share price',15,green,true);
-    text(54,188,money(prices[0])+' to '+money(prices[1]),23,forest,true);
+    text(54,188,price(prices[0])+(p.format === formats.accumulator ? ' vs ' : ' to ')+price(prices[1]),23,forest,true);
     text(746,183,status,24,forest,true,'right');
 
     comparisonStacks(p,start,38,'Quarterly earnings','Total revenue','Net income','revenue','net',[stackColors.sales,stackColors.profit]);
@@ -329,7 +349,7 @@
         ['Total liabilities',bn(start.liabilities),bn(latest.liabilities),factor('liabilities')],
         ['Revenue, 12 months',bn(start.sales12),bn(latest.sales12),factor('sales12')],
         ['Net income, 12 months',bn(start.net12),bn(latest.net12),factor('net12')],
-        ['Diluted EPS, 12 months',money(start.eps),money(latest.eps),factor('eps')],
+        ['Diluted EPS, 12 months',price(start.eps),price(latest.eps),factor('eps')],
         ['Trailing P/E',times(prices[0]/start.eps),times(prices[1]/latest.eps),times((prices[1]/latest.eps)/(prices[0]/start.eps))],
         ['Forward P/E (estimate)',times(start.forward),times(latest.forward),factor('forward')]
       ]});
@@ -406,7 +426,6 @@
   const history = [...datedCloses(december).slice(2), snapshotClose*100];
   const labelMonth = new Intl.DateTimeFormat('en',{timeZone:'UTC',month:'short',year:'2-digit'});
   const monthTick = month => labelMonth.format(new Date(month+'-01T00:00:00Z'));
-  const dollarRange = (low,high) => money(low)+' to '+money(high);
 
   function metric(p, x, width, label, value, color = forest) {
     p.rect(x,154,width,84,pale);
@@ -424,13 +443,14 @@
   }
 
   function earningsBook(p) {
+    const {price, book, pct, times, deviation} = p.format;
     const {rect,text,path} = p;
     const [peFirst,peLast,peZ,pbFirst,pbLast,pbZ,eps,bvps] = finance.va;
     header(p,'EARNINGS AND VALUATION','NVIDIA earnings, book and valuation',
       'Quarterly filings and daily closes through '+snapshotDate);
-    metric(p,38,222,'Regular close',money(snapshotClose),green);
-    metric(p,278,222,'Trailing diluted EPS',money(eps));
-    metric(p,518,244,'Book value per share','$'+bvps.toFixed(4),violet);
+    metric(p,38,222,'Regular close',price(snapshotClose),green);
+    metric(p,278,222,'Trailing diluted EPS',price(eps));
+    metric(p,518,244,'Book value per share',book(bvps),violet);
 
     text(38,279,'Quarterly results / USD billions',22,forest,true);
     const y = plot(p,{top:309,bottom:492,lo:0,hi:400,ticks:[0,100,200,300,400],format:String});
@@ -457,7 +477,7 @@
     [[finance.pe,peFirst,peLast,peZ,'Trailing P/E',green,646],[finance.pb,pbFirst,pbLast,pbZ,'P/B',violet,814]].forEach(
       ([values,first,last,z,label,color,top],k)=>{
         text(38,top+16,label+'  '+times(first)+' to '+times(last),20,color,true);
-        text(762,top+16,z.toFixed(2)+' SD vs mean',15,muted,true,'right');
+        text(762,top+16,deviation(z)+' SD vs mean',15,muted,true,'right');
         const valuesPct = values.map(v=>v/100);
         const bands = finance.bands[k];
         const rMin = Math.floor(Math.min(-50,...valuesPct,...bands)/25)*25;
@@ -479,6 +499,7 @@
   }
 
   function volatility(p) {
+    const {pct, range} = p.format;
     const {text,rect,path,dot} = p;
     const [returns,missing,two,dailySigma,annual] = finance.stats;
     header(p,'VOLATILITY','Two-year NVIDIA volatility',
@@ -487,7 +508,7 @@
     metric(p,223,172,'Annualised vol.',pct(annual*100),violet);
     metric(p,408,172,'Moves of 2 SD+',String(two),violet);
     metric(p,593,169,'Missing sessions',String(missing));
-    text(38,269,returns+' daily returns  /  Daily log-return SD '+pct(dailySigma*100)+'  /  Last close '+money(snapshotClose),15,ink);
+    text(38,269,returns+' daily returns  /  Daily log-return SD '+pct(dailySigma*100)+'  /  Last close '+p.format.price(snapshotClose),15,ink);
     legend(p,38,310,'Daily close',green);
     legend(p,240,310,'1 SD range','#C5ABD9');
     legend(p,456,310,'2 SD range','#E9DFF2');
@@ -506,7 +527,7 @@
     [...pastTicks, [anchor+10,'2027-01'], [anchor+132,'2027-07']].forEach(([i,m])=>text(x(i),684,monthTick(m),14,muted,false,'center'));
     text(38,733,'Forward price ranges',22,forest,true);
     table(p,{y:750,headers:['Trading sessions','1 SD range','2 SD range'],columns:[52,458,746],height:41,
-      rows:finance.endpoints.map(([n,a,b,c,d])=>[String(n),dollarRange(a,b),dollarRange(c,d)])});
+      rows:finance.endpoints.map(([n,a,b,c,d])=>[String(n),range(a,b),range(c,d)])});
     text(38,986,'Endpoint ranges use daily log returns, zero drift and constant volatility.',14,muted);
     references(p,[['Hub close history','hubPrices',130],['Volatility methodology','sigma',150]]);
   }
@@ -527,9 +548,9 @@
     if (!page) throw Error('Unknown NVIDIA company research page.');
     page.render(p);
   }
-  function draw(doc,entry) {
+  function draw(doc,entry,{accumulator = false} = {}) {
     doc.saveGraphicsState();
-    try { paint(surface(doc),entry); }
+    try { paint(surface(doc,[],accumulator ? formats.accumulator : formats.standard),entry); }
     finally { doc.restoreGraphicsState(); }
   }
   function svg(entry,{number,total,links} = {}) {

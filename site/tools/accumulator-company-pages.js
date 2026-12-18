@@ -8,13 +8,13 @@
     return pages.filter(entry => !exclude.includes(entry.id));
   }
 
-  function append(doc, footer, exclude) {
+  function append(doc, footer, exclude, options) {
     if (!pages.length) throw Error('NVIDIA research did not load. Reload the page and try again.');
     for (const entry of selected(exclude)) {
       doc.addPage('a4', 'portrait');
       const pageNumber = doc.getNumberOfPages();
       doc.outline.add(null, pageNumber + ' | ' + entry.title, {pageNumber});
-      research.draw(doc, entry);
+      research.draw(doc, entry, options);
       footer?.(pageNumber);
     }
   }

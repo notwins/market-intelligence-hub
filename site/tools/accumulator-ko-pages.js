@@ -10,11 +10,10 @@
     minimumFractionDigits:minimum, maximumFractionDigits:places
   });
   const count = n => fixed(n, 0);
-  const usd = (n, places = 2) => (n < 0 ? '-$' : '$') + fixed(Math.abs(n), places, 2);
-  const level = n => usd(n, 6);
+  const usd = n => (n < 0 ? '-$' : '$') + fixed(Math.abs(n), 0);
   const money = n => (n > 0 ? '+' : '') + usd(n);
-  const pct = n => fixed(n, 2, 0) + '%';
-  const change = n => n == null ? 'N/A' : (n > 0 ? '+' : '') + fixed(n) + '%';
+  const pct = n => fixed(n, 1) + '%';
+  const change = n => n == null ? 'N/A' : (n > 0 ? '+' : '') + pct(n);
   const tone = (C, n) => n > 0 ? C.ko : n < 0 ? C.strike : C.figure;
   const shares = n => count(n) + (n === 1 ? ' share' : ' shares');
   const days = n => count(n) + (n === 1 ? ' day' : ' days');
@@ -51,11 +50,11 @@
     const y = value => bottom - (value-min)/(max-min) * (bottom-top);
     const x = i => rows.length === 1 ? right : left + i*(right-left)/(rows.length-1);
     const base = 10 ** Math.floor(Math.log10((max-min)/4));
-    const step = [1,2,2.5,5,10].map(n => n*base).find(n => n >= (max-min)/4) ?? 10*base;
+    const step = Math.max(1,[1,2,2.5,5,10].map(n => n*base).find(n => n >= (max-min)/4) ?? 10*base);
     for (let i=Math.ceil(min/step); i<=Math.floor(max/step); i++) {
       const value = i*step;
       w.line(left, y(value), right, y(value), C.line);
-      w.text('$'+fixed(value, 4, 0), left-2, y(value)+1.5, {size:12, color:C.muted, max:21, align:'right'});
+      w.text(usd(value), left-2, y(value)+1.5, {size:12, color:C.muted, max:21, align:'right'});
     }
     const levels = [
       ['Fixing',report.spot,C.muted,[3,1.3]],
@@ -66,7 +65,8 @@
       w.line(left, y(price), right, y(price), color, .45, dash);
       const xx = w.x+i*w.width/3;
       w.line(xx, bottom+15, xx+8, bottom+15, color, .7, dash);
-      w.text(label+' '+level(price), xx+10, bottom+16.7, {size:13.5, bold:true, color, max:w.width/3-11});
+      const amount = label === 'Strike' ? w.exactStrike(price) : usd(price);
+      w.text(label+' '+amount, xx+10, bottom+16.7, {size:13.5, bold:true, color, max:w.width/3-11});
     });
     const points = rows.map(([,value], i) => [x(i),y(value)]);
     w.trace(points, C.blue, .85);
@@ -83,16 +83,16 @@
     }
   }
 
-  function summary(w, r, prices) {
+  function summary(w, r, prices, target) {
     const C = w.colors, v = r.review, p = v.plan;
     const {startDate, quote, simulation:sim} = r.selection;
     const over = !p.confirmed && r.aboveTarget > 0;
     const sofr = Number.isFinite(v.interest);
     const end = 319 + (over ? 10 : 0) + (sofr ? 10 : 0);
     const excess = Number((v.koPrice-r.ko).toFixed(6));
-    const spread = excess === 0 ? 'at' : (excess < .01 ? level(excess) : usd(excess))+' above';
+    const spread = excess === 0 ? 'at' : (excess < 1 ? 'less than $1' : usd(excess))+' above';
     w.begin(1,'Trade review','Knock-out on '+date(v.koDate),
-      'NVDA closed at '+usd(v.koPrice)+', '+spread+' the '+level(r.ko)+' barrier.', end+23);
+      'NVDA closed at '+usd(v.koPrice)+', '+spread+' the '+usd(r.ko)+' barrier.', end+69);
     const left = w.x, right = w.x+w.width;
     const funding = quote.fundingMode === 'booked' ? 'Booked amount' : 'Modelled funding';
     const origin = p.confirmed ? 'Issuer settlement' : 'Est. release';
@@ -123,7 +123,7 @@
     y += 44;
     const terms = [
       [funding, usd(p.capital), 'Share cost', usd(p.cost)],
-      ['Fixing',level(r.spot), 'Value at KO',usd(v.koValue)],
+      ['Fixing',usd(r.spot), 'Value at KO',usd(v.koValue)],
       ['Strike',pct(100*r.strike/r.spot), 'KO level',pct(100*r.ko/r.spot)],
       ['Tenor',r.months+'M', 'Guarantee', quote.minimum+'M'],
     ];
@@ -165,8 +165,12 @@
     if (!p.confirmed) w.text(days(v.eligible)+' x '+count(sim.dailyShares)+' per day + '+shares(v.extra)+' under the guarantee = '+shares(p.shares)+'.',
       left,y+16,{size:12.5,color:C.muted});
     const open = window.AccumulatorFullPackMarket.openUrl;
-    w.links(prices.url === open ? [['Stock Analysis / NVDA opens and closes',open]] :
-      [[prices.label,prices.url],['NVDA opening prices',open]],end);
+    w.metricStrip(w.marketCards(w,prices.daily,target),end);
+    w.text(w.roundNote,left,end+40,{size:13,color:C.muted});
+    const links = prices.url === open ? [['Stock Analysis / NVDA opens and closes',open]] :
+      [[prices.label,prices.url],['NVDA opening prices',open]];
+    if (target?.source) links.push(['Target source',target.source]);
+    w.links(links,end+48);
   }
 
   function ladder(w, p, y) {
@@ -193,7 +197,7 @@
         w.rect(w.x,top,w.width,10,target ? C.positiveWash : C.tealWash);
         w.rect(w.x,top,1.2,10,target ? C.ko : C.teal);
       } else if (!(i%2)) w.rect(w.x,top,w.width,10,C.white);
-      row([label, level(price), change(returnPct), money(gain)],top,false,target || close,gain);
+      row([label, usd(price), change(returnPct), money(gain)],top,false,target || close,gain);
       w.line(w.x,top+10,w.x+w.width,top+10);
     });
   }
@@ -211,7 +215,7 @@
 
     const step = w.width/3;
     const timeline = [
-      ['TRADE', date(r.selection.startDate),level(r.spot)+' fixing',C.blue],
+      ['TRADE', date(r.selection.startDate),usd(r.spot)+' fixing',C.blue],
       ['KNOCK-OUT', date(v.koDate),usd(v.koPrice)+' close',C.ko],
       [expected,date(v.release),p.confirmed ? 'Issuer figures' : 'Confirm with issuer',C.paid]
     ];
@@ -242,7 +246,7 @@
     };
     if (sell) {
       action(130,v.mark >= p.sale ? '1   /   Sale level reached' : '1   /   If NVDA rises','Target '+usd(p.sale),C.teal);
-      w.text('Sale after delivery at '+pct(p.salePct)+' above the '+level(r.ko)+' KO barrier, rounded up to a cent.',left,139,
+      w.text('Sale after delivery at '+pct(p.salePct)+' above the '+usd(r.ko)+' KO barrier.',left,139,
         {size:14.5});
       w.text('From the '+usd(v.koPrice)+' KO close    '+money(p.rise)+' ('+change(p.risePct)+')    /    From strike    '+
         money(p.perShare)+' ('+change(p.saleReturn)+')',left,148,{size:14.5,bold:true});
@@ -256,8 +260,8 @@
       w.text('Review the settlement details before reinvesting any released cash.',left,140,{size:14.5});
     }
     const y = sell ? 195 : 157;
-    action(y,(sell ? '2   /   ' : '')+'Rollover on a dip','Review near '+level(p.rollover),C.blue);
-    w.text('At '+level(p.rollover)+', NVDA would be '+pct(p.rolloverDiscount)+' below the previous KO level.',left,y+9,{size:14.5});
+    action(y,(sell ? '2   /   ' : '')+'Rollover on a dip','Review near '+usd(p.rollover),C.blue);
+    w.text('At '+usd(p.rollover)+', NVDA would be '+pct(p.rolloverDiscount)+' below the previous KO level.',left,y+9,{size:14.5});
     w.text('Request a new quote. Check the strike, KO and total commitment before reinvesting.',left,y+17,{size:14});
     if (sell) {
       w.text('Allow for any NVDA shares you keep when deciding how much to invest.',left,y+25,{size:14});
@@ -269,7 +273,7 @@
     w.text(sell ? 'The scenarios are illustrative. Gains and losses remain on paper until you sell.' :
       'The new entry price is an example. A new trade requires a fresh quote.',left,height-33,
       {size:13.5,bold:true,color:C.muted});
-    w.text('Returns use '+level(r.strike)+' per share or '+usd(p.capital)+' of capital and exclude costs and interest.',
+    w.text('Returns use '+usd(r.strike)+' per share or '+usd(p.capital)+' of capital and exclude costs and interest.',
       left,height-24,{size:13,color:C.muted});
   }
 
