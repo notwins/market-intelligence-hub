@@ -4,9 +4,13 @@
   const research = window.CompanyResearchPdf;
   const pages = research?.pagesFor('NVDA') ?? [];
 
-  function append(doc, footer) {
+  function selected(exclude = []) {
+    return pages.filter(entry => !exclude.includes(entry.id));
+  }
+
+  function append(doc, footer, exclude) {
     if (!pages.length) throw Error('NVIDIA research did not load. Reload the page and try again.');
-    for (const entry of pages) {
+    for (const entry of selected(exclude)) {
       doc.addPage('a4', 'portrait');
       const pageNumber = doc.getNumberOfPages();
       doc.outline.add(null, pageNumber + ' | ' + entry.title, {pageNumber});
@@ -15,5 +19,5 @@
     }
   }
 
-  window.AccumulatorCompanyPages = {count:pages.length, append};
+  window.AccumulatorCompanyPages = {count:pages.length, selected, append};
 })();

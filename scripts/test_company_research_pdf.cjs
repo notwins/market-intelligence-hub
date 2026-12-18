@@ -12,13 +12,14 @@ const checks = {
   buyers: ['$293.68B','$212.24B','72.27%','$81.44B','27.73%','$35.95B','12.24%',
     '$155.43B','$56.81B','$41.32B','$12.47B','$23.48B','$4.17B','79%','82%',
     '$6.93B','$17.32B','$34.64B','$2.35B','$5.87B','$11.74B','$9.28B','$23.19B','$46.38B'],
-  'july-2024': ['-$0.26','0.998×','+$89.80B','4.45×','+$50.41B','4.39×','+$7.60','5.44×','+$183.66B','5.31×',
-    '605 Nasdaq closes','$123.54','$123.28','$239.24','-0.21%','+344.8%','+338.7%',
-    '78.35%','74.82%','+1.99 pts','-0.78 pts','$77.07B','$27.93B','$79.77B','$42.60B',
-    '$1.71','72.25×','38.52×','28 Jul 2024','+353.5%','+431.1%','+444.4%'],
-  'december-2024': ['502 Nasdaq closes','$132.00','$123.28','-6.61%','+230.2%','+238.1%',
-    '$35.08B','$19.31B','$96.01B','$30.11B','$113.27B','$63.07B','$2.53','52.17×','41.66×','27 Oct 2024',
-    '+219.4%','+258.7%','+268.0%']
+  'july-2024': ['Nearly unchanged','$123.54 to $123.28','4.45×','4.39×','5.44×','5.31×',
+    '78.35%','74.82%','+1.99 pp','-0.78 pp','$77.07B','$27.93B','$79.77B','$42.60B',
+    '$1.71','72.25×','38.52×','28 Jul 2024','4.54×'],
+  'december-2024': ['$132.00 to $123.28','6.6% lower','3.30×','3.38×','3.68×',
+    '$35.08B','$19.31B','$96.01B','$30.11B','$113.27B','$63.07B','$2.53','52.17×','41.66×','27 Oct 2024'],
+  'earnings-book': ['$137.77','$9.31','$11.0820','51.31× to 14.80×','48.49× to 12.43×','-2.41 SD','-2.19 SD',
+    '$372.19B','$105.52B','$266.67B','$115.84B','$65.29B'],
+  volatility: ['501','500 daily returns','51.44%','3.24%','15','$137.77','$118.76 to $159.83','$49.24 to $385.48']
 };
 for (const [id, expected] of Object.entries(checks)) {
   const entry = pages.find(page => page.id === id);
@@ -26,11 +27,13 @@ for (const [id, expected] of Object.entries(checks)) {
   const links = [];
   const svg = research.svg(entry,{number:5,total:10,links});
   assert(svg.includes('5 OF 10'));
-  if (id !== 'buyers') {
-    for (const tone of ['#9E5360','#00625C','#857136']) assert(svg.includes(tone));
-    expected.push('Before','After','Difference','Multiple');
+  const comparison = id === 'july-2024' || id === 'december-2024';
+  if (comparison) {
+    for (const tone of ['#643C97','#08796C','#7050A2']) assert(svg.includes(tone));
+    expected.push('Quarterly margins','2026 / 2024','Difference');
+    assert(!svg.includes('<polyline') && !svg.includes('Nasdaq closes    /'));
   }
-  assert(links.length >= 5 && links.every(link => research.isSource(link.url)));
+  assert(links.length >= (comparison || id === 'buyers' ? 6 : 3) && links.every(link => research.isSource(link.url)));
   const doc = new jsPDF({unit:'mm',format:'a4'});
   const labels = [], text = doc.text;
   doc.text = function(label,x,y,options) {
@@ -43,7 +46,7 @@ for (const [id, expected] of Object.entries(checks)) {
   research.draw(doc,entry);
   assert.equal(doc.getNumberOfPages(),1);
   assert.deepEqual(doc.internal.getPageInfo(1).pageContext.annotations.map(a=>a.options.url),links.map(a=>a.url));
-  if (id !== 'buyers') expected.push('$115.84B','$65.29B','$372.19B','$105.52B','$361.81B','$226.26B','$9.31','13.24×','8.55×');
+  if (comparison) expected.push('$115.84B','$65.29B','$372.19B','$105.52B','$361.81B','$226.26B','$9.31','13.24×','8.55×');
   for (const term of expected) assert(svg.includes(term) && labels.some(label=>label.includes(term)), id+' missing '+term);
 }
 console.log('PASS shared company research values, page dimensions, links and listing scope');

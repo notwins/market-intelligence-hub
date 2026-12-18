@@ -30,7 +30,10 @@
 
   const shortReview = r => r.review && (r.review.koDate || r.review.missing || !r.review.checked);
   const corePages = report => report.review?.koDate ? 5 : shortReview(report) ? 3 : 17;
-  const pageCount = (report = {}) => corePages(report) + window.AccumulatorCompanyPages.count;
+  // Full Page already renders valuation and the terms-specific volatility cone.
+  // The trade review has implied volatility and uses the appendix for the historical cone.
+  const coveredResearch = report => report.review ? ['earnings-book'] : ['earnings-book','volatility'];
+  const pageCount = (report = {}) => corePages(report) + window.AccumulatorCompanyPages.selected(coveredResearch(report)).length;
 
   function writer(doc, report, stamp, theme) {
     const C = theme.colors;
@@ -986,7 +989,7 @@
       w.fit(compare,report,options);
     }
     // Keep all existing strategy page references stable, including the option comparison on p.17.
-    window.AccumulatorCompanyPages.append(pdf, w.footer);
+    window.AccumulatorCompanyPages.append(pdf, w.footer, coveredResearch(report));
     return pdf;
   }
 
