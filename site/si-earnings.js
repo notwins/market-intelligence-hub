@@ -48,18 +48,60 @@
   }
   return result;
  }
+ const positive=value=>Number.isFinite(value)&&value>0;
+ function forwardEstimates(listing,history,editions){
+  const points=new Map(),record=history?.record;
+  if(record?.bbTicker===listing.instrumentId&&record.currency===listing.currency&&record.compareEligible!==false&&record.currentEligible!==false){
+   const isBOS=point=>point.currency===listing.currency&&point.sourceId?.startsWith('bos:');
+   const key=point=>[point.sourceId,point.reportDate,point.date].join('|');
+   const prices=new Map((history.metrics?.sourcePrice||[]).filter(isBOS).map(point=>[key(point),point.value]));
+   for(const point of (history.metrics?.pe||[]).filter(isBOS)){
+    const price=prices.get(key(point));
+    if(positive(price)&&positive(point.value))points.set(point.reportDate,{date:point.reportDate,priceDate:point.date,price,pe:point.value});
+   }
+  }
+  for(const {row,reportDate} of editions){
+   if(row?.instrumentId===listing.instrumentId&&row.currency===listing.currency&&positive(row.price)&&positive(row.pe)){
+    points.set(reportDate,{date:reportDate,priceDate:row.priceAsOf,price:row.price,pe:row.pe});
+   }
+  }
+  return [...points.values()];
+ }
+ const dayMs=86400000,maxEstimateDays=35;
+ const validDay=date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
+ function forwardValue(date,close,closes,estimates){
+  const unavailable=reason=>({forward:null,forwardEps:null,forwardAsOf:null,forwardReason:reason});
+  if(!positive(close))return unavailable('Results-day close unavailable.');
+  const estimate=estimates.find(point=>point.date<=date);
+  if(!estimate)return unavailable('No BOS forward estimate available as of results day.');
+  const snapshotAge=(Date.parse(date)-Date.parse(estimate.priceDate))/dayMs;
+  if(snapshotAge>maxEstimateDays)return unavailable('Last BOS estimate is outside the 35-day reference window.');
+  // Some archive price dates were published on a market holiday.
+  const priceClose=closes.get(estimate.priceDate)??Array.from({length:4},(_,i)=>{
+   return closes.get(new Date(Date.parse(estimate.priceDate)-(i+1)*dayMs).toISOString().slice(0,10));
+  }).find(positive);
+  if(!positive(priceClose)||Math.abs(priceClose/estimate.price-1)>.01){
+   return unavailable('The BOS reference price could not be matched to the close on the same share basis.');
+  }
+  const forwardEps=estimate.price/estimate.pe,forward=close/forwardEps;
+  if(!positive(forwardEps)||!positive(forward))return unavailable('BOS forward EPS unavailable.');
+  return {forward,forwardEps,forwardAsOf:estimate.date,forwardReason:''};
+ }
  function rows(events,daily,forward){
-  const closes=new Map(daily),estimates=new Map((forward||[]).map(o=>[o.date,o.value]));
+  const closes=new Map(daily);
+  const estimates=(forward||[]).filter(point=>validDay(point.date)&&validDay(point.priceDate)&&
+   point.priceDate<=point.date&&positive(point.price)&&positive(point.pe))
+   .sort((a,b)=>b.date.localeCompare(a.date));
   const ordered=[...new Map(events.map(row=>[row[0],row])).values()].sort((a,b)=>a[0].localeCompare(b[0]));
   return ordered.map(([date,eps,source],i)=>{
    const four=ordered.slice(Math.max(0,i-3),i+1);
    const consecutive=four.length===4&&four.every(([day],j)=>{
-    const days=j?(Date.parse(day)-Date.parse(four[j-1][0]))/86400000:90;
+    const days=j?(Date.parse(day)-Date.parse(four[j-1][0]))/dayMs:90;
     return days>=60&&days<=125;
    });
    const trailing=consecutive?four.reduce((sum,row)=>sum+row[1],0):null;
    const close=closes.get(date);
-   return {date,eps,source,close,pe:close>0&&trailing>0?close/trailing:null,forward:estimates.get(date)};
+   return {date,eps,source,close,pe:positive(close)&&trailing>0?close/trailing:null,...forwardValue(date,close,closes,estimates)};
   });
  }
  // Match only known US fiscal labels to the public quarterly statement columns.
@@ -74,6 +116,6 @@
   });
   return {...report,rows:[[0,'Diluted EPS',values],...report.rows.filter(row=>row!==actual)]};
  }
- const api={load,rows,releases,fillDiluted};root.SIEarnings=api;
+ const api={load,rows,releases,fillDiluted,forwardEstimates};root.SIEarnings=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

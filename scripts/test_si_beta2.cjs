@@ -11,7 +11,7 @@ assert.equal(C.fromReference(si006).step,null,'A missing source value remains bl
 
 assert.equal(C.reference({...p,date:'2026-11-01'},{fixing:null},{daily:[['2026-10-30',20]],quote:{close:30,date:'2026-11-02'}}).value,null);
 assert.equal(C.reference(p,{fixing:null},{quote:{close:30,date:'2026-11-02'}}).value,30);
-const svg=C.svg({...p,issuer:'<script>alert(1)</script>',notes:'<img onerror=alert(1)>',shares:[{symbol:'TEST',fixing:null,name:'A & B',description:''}]});assert(!svg.includes('<script>'));assert(!svg.includes('<img'));assert(svg.includes('A &amp; B'));assert(svg.includes('Price history unavailable'));assert(svg.includes('88.06%'));assert(C.svg({...p,date:'2026-11-12'}).includes('Reference: 2026-11-12'));assert(svg.includes('Capital is at risk'));assert(!svg.includes('NaN'));assert(!svg.includes('Bloomberg'));
+const svg=C.svg({...p,issuer:'<script>alert(1)</script>',notes:'<img onerror=alert(1)>',shares:[{symbol:'TEST',fixing:null,name:'A & B',description:''}]});assert(!svg.includes('<script>'));assert(!svg.includes('<img'));assert(svg.includes('A &amp; B'));assert(svg.includes('Price history unavailable'));assert(svg.includes('88.06%'));assert(C.svg({...p,date:'2026-11-12'}).includes('Reference: 12-Nov-26'));assert(svg.includes('Capital is at risk'));assert(!svg.includes('NaN'));assert(!svg.includes('Bloomberg'));
 const quotes=require('../site/si-beta2-indicative-pricing.js').rows;
 assert.equal(quotes.length,87);
 assert.equal(new Set(quotes.map(row=>row.reference)).size,quotes.length);
@@ -40,14 +40,15 @@ for(const values of [[62.5,258.2],[.0001,.0004],[100,100],[100000,10000000],[100
  if(max>min)assert(high-low<=(max-min)*1.071,'The axis uses only tight padding around its plotted range');
 }
 assert.equal(C.monthLabel(Date.parse('2026-11-13T12:00Z')),'Nov-2026');
-const chart=C.svg(p,{TEST:{points:[['2025-11-01',100],['2026-11-01',110]]}});assert(chart.includes('Final KO'));
-assert.match(chart,/class="si-price-extrema"[^>]*>[\s\S]*?>High: 110<\/text>[\s\S]*?>Low: 100<\/text>/);
+const chart=C.svg(p,{TEST:{points:[['2025-11-01',50],['2026-04-30',180],['2026-05-01',100],['2026-11-01',110]]}});assert(chart.includes('Final KO'));
+assert.match(chart,/class="si-price-extrema"[^>]*>[\s\S]*?>6M High: 110\.0<\/text>[\s\S]*?>6M Low: 100\.0<\/text>/);
 const grid=chart.match(/class="si-price-grid">([^<]*(?:<line[^>]+>[^<]*)*)<\/g>/)?.[1];
 assert.equal((grid.match(/<line/g)||[]).length,5);
-assert(!chart.includes('Shown high / low'),'Only one set of displayed extrema');
+assert(!chart.includes('si-quarter-flag'),'Only the trailing six-month extremes are annotated');
+assert.match(chart,/<title>6M Low · 01-May-26 · 100\.0<\/title>/);
 assert.equal((chart.match(/class="si-price-extreme"/g)||[]).length,2);
 const flat=C.svg(p,{TEST:{points:[['2025-11-01',.00091],['2026-11-01',.00091]]}});
-assert.match(flat,/>High \/ Low: 0\.0<\/text>/);
+assert.match(flat,/>6M High \/ Low: 0\.0<\/text>/);
 assert.equal((flat.match(/class="si-price-extreme"/g)||[]).length,1);
 assert(chart.includes('7%PA'));assert(!chart.includes('2025-11-01</text>'));
 for(const positions of [[50,50,50,50],[0,1,2,3],[98,99,100,100],[90,10,50,51]]){const labels=C.barrierLabels(positions,5,95);assert.deepEqual(labels.map(x=>x.target),positions);const sorted=labels.map(x=>x.y).sort((a,b)=>a-b);assert(sorted[0]>=5&&sorted.at(-1)<=95);for(let i=1;i<sorted.length;i++)assert(sorted[i]-sorted[i-1]>=11);}
@@ -126,12 +127,12 @@ assert.equal(data.pe.length,3);
 assert.equal(data.pb.length,2,'Nonpositive multiples and wrong currencies are excluded');
 assert.equal(data.target[0].date,'2026-11-19','Publication dates, rather than price snapshot dates, place research points');
 assert.deepEqual(C.valuationPoints(listing,{...hist,record:{...hist.record,bbTicker:'OTHER US'}},[]).pe,[]);
-const sample={points:[['2018-12-31',20],['2025-09-30',90],['2026-11-18',105]],quote:{close:105,date:'2026-11-18'},currency:'USD',overlays:data};
+const sample={points:[['2018-12-31',20],['2025-09-30',90],['2026-06-01',80],['2026-11-18',105]],quote:{close:105,date:'2026-11-18'},currency:'USD',overlays:data};
 const windowData=C.chartWindow(sample,settings);
 assert.equal(windowData.from,'2018-11-19');
 assert.equal(windowData.incompatibleArchive,1,'An older share basis does not enter the price scale');
 assert.deepEqual(windowData.series.archive.map(p=>p.value),[100]);
-assert.deepEqual(C.chartWindow(sample,C.chartOptions()).prices,[['2025-09-30',90],['2026-11-18',105]]);
+assert.deepEqual(C.chartWindow(sample,C.chartOptions()).prices,[['2025-09-30',90],['2026-06-01',80],['2026-11-18',105]]);
 const overlaySvg=C.svg(p,{TEST:sample},1,1,{chart:settings});
 assert(overlaySvg.includes('8-year price history'));
 assert(overlaySvg.includes('class="si-price-area"'));
@@ -142,7 +143,7 @@ assert.equal([...leftAxis.matchAll(/fill="#122b43"[^>]*>[\d,]+<\/text>/g)].lengt
 const rightAxis=overlaySvg.match(/<g class="si-ratio-axis">([\s\S]*?)<\/g>/)[1];
 assert.match(rightAxis,/fill="#14532d"[^>]*>[\d.]+<\/text>/,'P/E tick labels are dark green');
 const extrema=overlaySvg.match(/<g class="si-price-extrema"[^>]*>([\s\S]*?)<\/g>/)[1];
-assert.match(extrema,/>High: \$105<\/text>[\s\S]*>Low: \$20<\/text>/);
+assert.match(extrema,/>6M High: \$105\.0<\/text>[\s\S]*>6M Low: \$80\.0<\/text>/);
 const guides=[...extrema.matchAll(/<line x1="([^"]+)"[^>]* x2="([^"]+)"[^>]*stroke-dasharray="2 2"/g)];
 assert(guides.length>=2&&guides.every(([,start,end])=>Number(end)-Number(start)<=18),'Extrema guides are local to the marker');
 assert(!overlaySvg.includes('class="si-overlay si-overlay-pe"'),'Long observation gaps are rendered as separate points');
@@ -159,7 +160,7 @@ const sourced={...sample,provider:'Yahoo Finance',sourceUrl:'https://finance.yah
 const compactSvg=C.svg(compactPage,{TEST:sourced,TEST2:sourced,TEST3:sourced},1,1,{chart:{years:8,pe:true}});
 assert.equal((compactSvg.match(/height="18" fill="#122b43" stroke="#122b43"/g)||[]).length,3);
 assert(!/Yahoo Finance|finance\.yahoo\.com|Observations · P\/E:/.test(compactSvg));
-assert.match(compactSvg,/BOS metrics · 2026-11-20/);
+assert.match(compactSvg,/BOS metrics · 20-Nov-26/);
 
 const marginPage={...p,shares:[{...p.shares[0],moaPct:0}]};
 const localMargin={TEST:{moaPct:37.125,moaSource:'Local snapshot'}};
