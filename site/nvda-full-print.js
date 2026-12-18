@@ -170,8 +170,10 @@
         const tableRows = [...overview.tBodies[0].rows].filter(row => !tickers || row.dataset.company === "NVDA" || tickers.includes(row.dataset.company));
         if (tickers && tableRows.length <= 1) continue;
         overview.tBodies[0].replaceChildren(...tableRows);
-        overview.tHead.rows[0].deleteCell(1);
-        for (const row of tableRows) row.deleteCell(1);
+        // Preserve the dated quote and omit the separate filing-end column.
+        const filing = overview.querySelector("[data-peer-filing]").cellIndex;
+        overview.tHead.rows[0].deleteCell(filing);
+        for (const row of tableRows) row.deleteCell(filing);
         overview.classList.add("nv-print-peer-overview");
         if (tickers) peers.append(make("h3", group));
         peers.append(overview);

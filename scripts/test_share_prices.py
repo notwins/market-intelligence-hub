@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from unittest.mock import patch
+import share_prices
 from pathlib import Path
 from share_prices import write_snapshot, publish_manifest, load, merge, read_ref, validate_feed, upload, update, yahoo, import_events, UnverifiedProviderIdentity
 
@@ -21,6 +22,20 @@ class PriceFeedTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_supplement_keeps_distinct_listings_and_currencies(self):
+        meta = {'instrumentType': 'EQUITY', 'exchangeTimezoneName': 'UTC'}
+        with patch.object(share_prices, 'SUPPLEMENTS', [('ASML', 'ASML', 'ASML')]), \
+             patch.object(share_prices, 'LOCAL_SUPPLEMENTS', [('ASML.AS', 'ASML', 'ASML', 'EUR')]), \
+             patch.object(share_prices, 'yahoo', return_value=([['2026-11-12', 100]], meta)) as source:
+            self.assertEqual(share_prices.supplement(self.root, self.now)['added'], 2)
+            self.assertEqual(share_prices.supplement(self.root, self.now)['added'], 0)
+            self.assertEqual(source.call_count, 2)
+        manifest = validate_feed(self.root)
+        entries = read_ref(self.root, manifest['register'])['instruments']
+        self.assertEqual([(r['id'], r['ticker'], r['currency']) for r in entries[1:]], [
+            ('asml', 'ASML', 'USD'), ('asml-as', 'ASML.AS', 'EUR')])
+        self.assertEqual(entries[2]['unit'], 'EUR per share')
 
     def test_append_rerun_and_failed_fetch_preserve_date(self):
         result = merge(self.root, {'a': [['2026-11-12', 100], ['2026-11-13', 95]]}, {'a': 'provider_checked'}, self.now)

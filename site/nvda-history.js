@@ -385,7 +385,113 @@
     return result;
   }
 
-  let peerScenarios, scenarioMonth;
+  const quickGroups = {
+    "AI chips": ["AMD", "AVGO", "INTC", "MRVL", "ARM"],
+    "Chip supply": ["TSM", "ASML", "MU", "SKHY", "005930"],
+    "Cloud": ["MSFT", "AMZN", "GOOGL", "META", "ORCL"],
+  };
+  const priceMonth = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+  const closePrice = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let peerScenarios, scenarioMonth, fetchingCloses = true;
+
+  function peerValuation(company, index, period) {
+    const daily = period === "daily";
+    const month = daily ? monthKeys.at(-1) : period;
+    const read = key => mkt(month, key, index);
+    const price = read("Close As Traded"), date = read("Close Date");
+    const [cap, pe, pb, dividend] = valuationKeys.map(read);
+    const base = { price, date, cap, pe, pb, yield: dividend };
+    if (!daily) return base;
+
+    // Use the exact traded listing. The short ticker may point to another
+    // currency or exchange (e.g. ASML in Amsterdam versus the US listing).
+    const listing = window.MarketPrices?.resolve(company.symbol);
+    const quote = listing?.ticker === company.symbol && listing.currency === company.quoteCurrency
+      ? window.MarketPrices.rawQuote(company.symbol) : null;
+    const day = Date.parse(quote?.date + "T00:00:00Z");
+    if (!Number.isFinite(quote?.close) || quote.close <= 0 || !Number.isFinite(day)
+        || day > Date.now() || quote.date < date) return { ...base, archived: true };
+    const factor = price > 0 ? quote.close / price : null;
+    const scaled = value => factor && Number.isFinite(value) ? value * factor : null;
+    const retained = ["basis_review", "fetch_failed", "source_unverified"].includes(quote.status);
+    return {
+      price: quote.close, date: quote.date, retained, stale: Date.now() - day > 5 * 864e5,
+      cap: scaled(cap), pe: scaled(pe), pb: scaled(pb),
+      yield: factor && Number.isFinite(dividend) ? dividend / factor : null,
+    };
+  }
+
+  function peerPriceSummary(rows, period) {
+    if (period !== "daily") return $("nv-peer-month").selectedOptions[0].text + " closes";
+    const dates = rows.filter(r => !r.archived).map(r => r.date).sort();
+    if (!dates.length) return fetchingCloses ? "Checking daily closes…" : "Daily feed unavailable · Showing archived closes";
+    const count = rows.length - dates.length;
+    const retained = rows.filter(r => r.stale || r.retained).length;
+    const label = fetchingCloses ? "Checking daily closes…" : "Daily closes";
+    const range = " · " + charts.date(dates[0])
+      + (dates[0] !== dates.at(-1) ? " – " + charts.date(dates.at(-1)) : "");
+    return label + range + (count ? " · " + count + " archived" : "")
+      + (retained ? " · " + retained + " retained" : "");
+  }
+
+  function mountPeerPrices() {
+    const group = $("nv-peer-group"), month = $("nv-peer-month"), mirror = $("nv-scenario-month");
+    const quick = Object.entries(quickGroups);
+    options(group, [...Object.keys(groups).map(name => [name, name]),
+      ...quick.map(([name, tickers]) => [name, name, tickers]), ["all", "All 31 companies"]], defaultPeerGroup);
+    const periods = [["daily", "Latest daily close"], ...[...monthKeys].reverse()
+      .map(key => [key, priceMonth.format(new Date(key + "-01T00:00Z"))])];
+    options(month, periods, "daily");
+    options(mirror, periods, "daily");
+    // A different universe changes the height of the table above the simulator.
+    // Keep the price controls under the user's pointer when that happens.
+    const change = (select, value, origin) => {
+      const panel = origin.closest("#nv-peer-price-scenarios");
+      const before = panel?.getBoundingClientRect().top;
+      select.value = value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      if (panel) scrollBy({ top: panel.getBoundingClientRect().top - before, behavior: "instant" });
+    };
+    mirror.onchange = () => change(month, mirror.value, mirror);
+    for (const host of document.querySelectorAll("#peers .nv-quick-groups")) {
+      host.replaceChildren(element("span", "Quick groups"));
+      for (const [name, members] of [...quick, ["all", []]]) {
+        const button = element("button", name === "all" ? "All 31" : name);
+        button.type = "button";
+        button.value = name;
+        if (members.length) {
+          const preview = element("span", "", "nv-quick-logos");
+          preview.setAttribute("aria-hidden", "true");
+          preview.append(...members.map(t => companyMark(companies.find(c => c.ticker === t))));
+          button.append(preview);
+          button.title = ["NVDA", ...members].join(" · ");
+          button.setAttribute("aria-label", name + " · " + button.title);
+        }
+        button.onclick = () => {
+          for (const input of $("nv-universe-more").querySelectorAll("input")) input.checked = false;
+          $("nv-universe-more").open = false;
+          change(group, name, host);
+        };
+        host.append(button);
+      }
+    }
+    const refresh = $("nv-peer-refresh");
+    const redraw = () => { if (month.value === "daily") comparePeers(); };
+    document.addEventListener("market-prices-updated", redraw);
+    async function loadCloses(force) {
+      fetchingCloses = refresh.disabled = true;
+      if (force) redraw();
+      try { await window.MarketPrices?.refresh(force); }
+      catch { /* The dated price remains available if the service is offline. */ }
+      finally {
+        fetchingCloses = refresh.disabled = false;
+        redraw();
+      }
+    }
+    refresh.onclick = () => loadCloses(true);
+    loadCloses(false);
+  }
+
   function comparePeers() {
     const period = $("nv-peer-period").value;
     const month = $("nv-peer-month").value;
@@ -403,13 +509,13 @@
       ...peerLiabilities(period, index),
       margin: actual(period, "Ratios and growth / Gross margin %", index),
       growth: growth(period, "Revenue", growthBasis, "growth (%)", index),
-      cap: mkt(month, valuationKeys[0], index), pe: mkt(month, valuationKeys[1], index),
-      pb: mkt(month, valuationKeys[2], index), yield: mkt(month, valuationKeys[3], index),
+      ...peerValuation(company, index, month),
     }));
     const ranked = rows.slice(1).filter(row => peers.has(row.company.ticker));
     ranked.sort((a, b) => (b[sort] ?? -Infinity) - (a[sort] ?? -Infinity) || a.company.name.localeCompare(b.company.name));
     const result = document.createDocumentFragment();
-    for (const row of [rows[0], ...ranked]) {
+    const selected = [rows[0], ...ranked];
+    for (const row of selected) {
       const tr = element("tr", "", row.index === 0 ? "nv-focus" : "");
       tr.dataset.company = row.company.ticker;
       const date = charts.date(row.end);
@@ -428,24 +534,32 @@
         liabilityCell.title = "Calculated from the " + charts.date(row.end) + " filing as assets less total equity.";
         liabilityCell.setAttribute("aria-label", fmt(row.liabilities) + " billion US dollars, calculated as assets less total equity");
       }
-      tr.append(companyCell(row.company), dateCell, td(fmt(row.revenue)), td(fmt(row.income)),
+      const currency = row.company.quoteCurrency;
+      const close = td(row.price > 0 ? currency + " " + (currency === "KRW" ? fmt(row.price, 0) : closePrice.format(row.price)) : "—");
+      close.className = "nv-peer-close";
+      const note = row.archived ? "Archive · " : row.stale || row.retained ? "Retained · " : "";
+      if (row.date) close.append(element("small", note + charts.date(row.date), note ? "nv-old-price" : ""));
+      tr.append(companyCell(row.company), close, dateCell, td(fmt(row.revenue)), td(fmt(row.income)),
         td(fmt(row.assets)), liabilityCell, td(withUnit(row.margin, "%")),
         td(signed(row.growth, n => withUnit(n, "%")), "change", row.growth),
         td(fmt(row.cap)), td(withUnit(row.pe, "×")), td(withUnit(row.pb, "×")), td(withUnit(row.yield, "%")));
       result.append(tr);
     }
     $("nv-peer-rows").replaceChildren(result);
-    $("nv-peer-detail").textContent = $("nv-peer-period").selectedOptions[0].text
-      + " · " + charts.date(month) + " market observations · " + ranked.length + " peers";
+    const summary = $("nv-peer-period").selectedOptions[0].text + " · " + peerPriceSummary(selected, month);
+    $("nv-peer-detail").textContent = summary + " · " + ranked.length + " peers";
+    $("nv-scenario-month").value = month;
+    $("nv-peer-refresh").hidden = month !== "daily";
+    const group = $("nv-peer-group").value;
+    for (const button of document.querySelectorAll("#peers .nv-quick-groups button")) {
+      const exact = button.value === "all" || quickGroups[button.value].length === peers.size;
+      button.setAttribute("aria-pressed", String(button.value === group && exact));
+    }
 
     if (window.NvidiaPriceScenarios) {
       peerScenarios ??= window.NvidiaPriceScenarios.mount($("nv-peer-price-scenarios"), companyMark);
-      const monthLabel = new Date(month + "-01T00:00Z").toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
-      $("nv-scenario-period").textContent = $("nv-peer-period").selectedOptions[0].text + " · " + monthLabel
-        + " closes · Drag a slider or enter a price in the listing currency.";
-      peerScenarios.setRows([rows[0], ...ranked].map(row => ({
-        ...row, price: mkt(month, "Close As Traded", row.index), date: mkt(month, "Close Date", row.index),
-      })), month !== scenarioMonth);
+      $("nv-scenario-period").textContent = summary + " · Drag a slider or enter a price.";
+      peerScenarios.setRows(selected, month !== scenarioMonth);
       scenarioMonth = month;
     }
   }
@@ -592,10 +706,9 @@
       events: window.NvdaMarketEvents, months: monthKeys, quarters: nvidiaPeriods.quarterly, actual, mkt, usd, dollar, marketFormat, element, refresh: marketPlot,
     });
     const historical = keys.filter(period => !period.startsWith("Latest")).sort((a, b) => b.split(" ")[1].localeCompare(a.split(" ")[1]));
-    options($("nv-peer-period"), [["Latest quarterly", "Latest available quarterly"], ["Latest annual", "Latest available annual"],
+    options($("nv-peer-period"), [["Latest quarterly", "Latest quarter"], ["Latest annual", "Latest year"],
       ...historical.map(period => [period, period])], "Latest quarterly");
-    options($("nv-peer-group"), Object.keys(groups).map(group => [group, group]), defaultPeerGroup);
-    options($("nv-peer-month"), [...monthKeys].reverse().map(month => [month, charts.date(month)]), monthKeys.at(-1));
+    mountPeerPrices();
     options($("nv-line-peer"), companies.slice(1).map(company => [company.ticker, company.name + " · " + company.ticker]), "AMD");
     for (const [controls, render] of [
       [["nv-frequency", "nv-fin-metric", "nv-fin-mode"], financialPlot],

@@ -103,7 +103,15 @@
     }
     prev.onclick = () => scroll(-1);
     next.onclick = () => scroll(1);
-    rail.addEventListener("scroll", page, { passive: true });
+    rail.addEventListener("scroll", () => {
+      page();
+      if (!cards.length) return;
+      const stride = cards[0].el.getBoundingClientRect().width + 10;
+      const start = Math.round(rail.scrollLeft / stride);
+      const last = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1;
+      const leading = cards[last ? cards.length - 1 : start];
+      if (leading) leading.follow();
+    }, { passive: true });
     new ResizeObserver(page).observe(rail);
 
     function makeCard(row) {
@@ -198,6 +206,7 @@
           multiples.scrollTop = top - (multiples.clientHeight - line.offsetHeight) / 2;
         }
       }
+      card.follow = follow;
       input.onfocus = slider.onfocus = follow;
       input.oninput = () => {
         edits.set(ticker, { text: input.value, price: input.valueAsNumber });
@@ -213,11 +222,12 @@
     }
 
     function reference(c) {
-      const { price, date, stale, archived } = c.row;
+      const { price, date, stale, archived, retained } = c.row;
       const ready = positive(price);
       c.input.disabled = c.slider.disabled = !ready;
       c.line.querySelector("button").disabled = c.column.querySelector("button").disabled = !ready;
-      c.quote.textContent = ready ? (archived ? "Archive" : "Close") + " " +
+      c.quote.classList.toggle("nv-old-price", Boolean(archived || retained || stale));
+      c.quote.textContent = ready ? (archived ? "Archive" : retained ? "Retained" : "Close") + " " +
         (c.decimals ? fmt(price) : amount(price)) + " · " + day(date) + (stale ? " · stale" : "") : "No close this month";
       c.input.value = ready ? edits.get(c.ticker)?.text ?? price.toFixed(c.decimals) : "";
     }

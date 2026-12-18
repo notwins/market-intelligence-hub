@@ -29,7 +29,7 @@
 <script defer src="nvda-peer-geography.js?v=20261214.1"></script>
 <script defer src="nvda-peer-pairs.js?v=20261214.peer-groups"></script>
 <script type="module" src="nvda-peer-research.js?v=6"></script>
-<script defer src="nvda-full-print.js?v=20261202.pdf-events"></script>
+<script defer src="nvda-full-print.js?v=20261218.daily"></script>
 <script defer src="nvda-pdf-download.js?v=20261202.pdf-events"></script>
 <script defer src="nvda-statement-print.js?v=20261214.peer-financials"></script>
 <script defer src="nvda-peer-financials.js?v=20261214"></script>
@@ -41,9 +41,9 @@
 <script defer src="nvda-market-timeline.js?v=9"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
 <script defer src="nvda-customer-report.js?v=1"></script>
-<link rel="stylesheet" href="nvda-price-scenarios.css?v=20261217">
-<script defer src="nvda-price-scenarios.js?v=20261217"></script>
-<script defer src="nvda-history.js?v=20261217.scenarios"></script>
+<link rel="stylesheet" href="nvda-price-scenarios.css?v=20261218.daily">
+<script defer src="nvda-price-scenarios.js?v=20261218.daily"></script>
+<script defer src="nvda-history.js?v=20261218.daily"></script>
 <script defer src="nvda-financial-focus.js?v=4"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
@@ -410,35 +410,42 @@
 <section class="nv-section nv-shell" id="peers">
   <div class="nv-section-head nv-reveal"><div><p class="nv-label">30 comparison companies</p><h2>Peers across the AI supply chain</h2></div><p>Compare NVIDIA with chip designers, manufacturers, cloud platforms and infrastructure suppliers. Each company retains its own fiscal period end.</p></div>
   <article class="nv-panel nv-reveal">
-    <div class="nv-panel-head"><div><h3>Compare actuals and valuation</h3><p class="nv-muted" id="nv-peer-detail"></p><a class="nv-scenario-link" href="#nv-peer-price-scenarios">Test share prices ↓</a></div>
+    <div class="nv-panel-head">
+      <div><h3>Compare actuals and valuation</h3><p class="nv-muted" id="nv-peer-detail"></p></div>
+      <a class="nv-scenario-link" href="#nv-peer-price-scenarios">Test share prices ↓</a>
+    </div>
+    <div class="nv-quick-groups" role="group" aria-label="Quick company groups"></div>
       <div class="nv-controls">
         <label>Universe<select id="nv-peer-group" data-peer-select="group" data-peer-more="nv-universe-more"></select></label>
         <label>Filing period<select id="nv-peer-period"></select></label>
-        <label>Market month<select id="nv-peer-month"></select></label>
+        <label>Share prices<select id="nv-peer-month"></select></label>
         <label>Revenue growth<select id="nv-peer-growth"><option value="YoY">YoY</option><option value="QoQ">QoQ</option></select></label>
         <label>Sort by<select id="nv-peer-sort"><option value="revenue">Revenue</option><option value="income">Net income</option><option value="assets">Assets</option><option value="liabilities">Liabilities</option><option value="margin">Gross margin</option><option value="growth">Revenue growth</option><option value="cap">Market cap</option><option value="pe">Trailing P/E</option><option value="pb">P/B</option><option value="yield">Dividend yield</option></select></label>
       </div>
-    </div>
     <details id="nv-universe-more" hidden></details>
     <p class="nv-horizontal-note" id="nv-peer-scroll-note">Scroll sideways for more metrics <span aria-hidden="true">↔</span></p>
     <div class="nv-table-scroll nv-peer-scroll" role="region" aria-label="Peer company comparison" aria-describedby="nv-peer-scroll-note" tabindex="0"><table class="nv-table nv-peer-table">
-      <thead><tr><th scope="col">Company</th><th scope="col">Filing end</th><th scope="col">Revenue<br><small>USD bn</small></th><th scope="col">Net income<br><small>USD bn</small></th><th scope="col">Assets<br><small>USD bn</small></th><th scope="col">Liabilities<br><small>USD bn</small></th><th scope="col">Gross margin</th><th scope="col" id="nv-peer-growth-label">Revenue YoY</th><th scope="col">Market cap<br><small>USD bn</small></th><th scope="col">P/E TTM</th><th scope="col">P/B</th><th scope="col">Yield TTM</th></tr></thead><tbody id="nv-peer-rows"></tbody>
+      <thead><tr><th scope="col">Company</th><th scope="col">Close<br><small>Local currency</small></th><th scope="col" data-peer-filing>Filing end</th><th scope="col">Revenue<br><small>USD bn</small></th><th scope="col">Net income<br><small>USD bn</small></th><th scope="col">Assets<br><small>USD bn</small></th><th scope="col">Liabilities<br><small>USD bn</small></th><th scope="col">Gross margin</th><th scope="col" id="nv-peer-growth-label">Revenue YoY</th><th scope="col">Market cap<br><small>USD bn</small></th><th scope="col">P/E TTM</th><th scope="col">P/B</th><th scope="col">Yield TTM</th></tr></thead><tbody id="nv-peer-rows"></tbody>
     </table></div>
   </article>
   <article id="nv-peer-price-scenarios" class="nv-panel nv-scenarios" aria-labelledby="nv-peer-scenario-heading">
     <div class="nvs-head">
       <h3 id="nv-peer-scenario-heading">Peer share prices</h3>
       <div class="nvs-actions">
-        <a href="#peers">Companies &amp; dates ↑</a>
+        <a href="#peers">Peer table ↑</a>
+        <select id="nv-scenario-month" aria-label="Share prices for peer scenarios"></select>
+        <button type="button" id="nv-peer-refresh">Refresh closes</button>
         <button type="button" data-scenario-reset>Reset prices</button>
       </div>
     </div>
-    <p class="nvs-caption" id="nv-scenario-period">Loading the selected peer comparison…</p>
+    <div class="nv-quick-groups" role="group" aria-label="Quick company groups for price scenarios"></div>
+    <p class="nvs-caption" id="nv-scenario-period" role="status">Loading the selected peer comparison…</p>
     <div class="nvs-body"></div>
     <details class="nvs-method">
       <summary>How the comparison works</summary>
-      <p>Each price starts at the selected market month’s close in the listing currency. Market cap and trailing P/E scale with the price, holding shares, earnings and FX fixed. Revenue and net income come from the filing period above. Filing and market dates can differ.</p>
-      <p>Changing the market month resets prices. A dash means data is missing. N/M means a positive trailing P/E is unavailable.</p>
+      <p>Daily prices use each listing’s last available close. Trading dates can vary by exchange. If a matching close is unavailable, the card shows a dated archive price. Select a month to use its recorded close instead.</p>
+      <p>Daily market cap, trailing P/E and P/B scale with the share price from the last monthly observation. Dividend yield moves inversely. Shares, earnings, book value, dividends and FX stay fixed. Revenue and net income follow the selected filing period. The table shows reference values while the bars reflect your edits.</p>
+      <p>Changing the price date resets your edits. A dash means data is missing. N/M means a positive trailing P/E is unavailable.</p>
     </details>
   </article>
   <article class="nv-panel nv-reveal nv-peer-chart-box">

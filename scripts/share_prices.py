@@ -37,6 +37,16 @@ SUPPLEMENTS = [
     ('COIN', 'Coinbase', 'Coinbase'), ('JD', 'JD.com ADR', 'JD.com'),
     ('KR', 'Kroger', 'Kroger'), ('NVO', 'Novo Nordisk ADR', 'Novo Nordisk'),
     ('OXY', 'Occidental Petroleum', 'Occidental'),
+    ('CBRS', 'Cerebras Systems', 'Cerebras'), ('ALAB', 'Astera Labs', 'Astera'),
+    ('VRT', 'Vertiv', 'Vertiv'), ('SNPS', 'Synopsys', 'Synopsys'),
+]
+
+# The NVIDIA comparison uses these primary listings, including the Amsterdam
+# share alongside the separately registered US listing of ASML.
+LOCAL_SUPPLEMENTS = [
+    ('ASML.AS', 'ASML Holding', 'ASML', 'EUR'),
+    ('688256.SS', 'Cambricon Technologies', 'Cambricon', 'CNY'),
+    ('6082.HK', 'Biren Technology', 'Biren', 'HKD'),
 ]
 
 
@@ -138,6 +148,7 @@ class UnverifiedProviderIdentity(ValueError):
 REVIEWED_OVERLAPS = {
     ('ndx', '2026-11-17'): (27001.78515625, 27001.779296875),
     ('tcehy', '2026-11-16'): (49.52000045776367, 49.529998779296875),
+    ('mrvl', '2026-12-17'): (176.68499755859375, 176.69000244140625),
 }
 
 
@@ -223,11 +234,12 @@ def initial(root, source, now, supplement=False):
 
 def add_supplements(root, instruments, latest, now):
     cutoff = now.astimezone(SGT).date()
-    for ticker, name, expected in SUPPLEMENTS:
+    listings = [(*entry, 'USD') for entry in SUPPLEMENTS] + LOCAL_SUPPLEMENTS
+    for ticker, name, expected, currency in listings:
         if any(x['ticker'] == ticker for x in instruments):
             continue
-        record = {'id': ticker.lower(), 'ticker': ticker, 'name': name, 'identity_name': expected,
-                  'currency': 'USD', 'unit': 'USD per share', 'asset_type': 'equity', 'provider': 'Yahoo Finance',
+        record = {'id': ticker.lower().replace('.', '-'), 'ticker': ticker, 'name': name, 'identity_name': expected,
+                  'currency': currency, 'unit': f'{currency} per share', 'asset_type': 'equity', 'provider': 'Yahoo Finance',
                   'history_url': f'https://finance.yahoo.com/quote/{ticker}/history/', 'basis': BASELINE_BASIS, 'automatic': True, 'aliases': []}
         points, meta = yahoo(record, (cutoff - dt.timedelta(days=366*5)).isoformat(), now)
         record['exchange'] = meta.get('fullExchangeName', meta.get('exchangeName', ''))
