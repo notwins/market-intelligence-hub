@@ -194,6 +194,7 @@
   const sections = [
     ['Home', 'desk.html', 'home', 'blue'],
     ['Quick Access', 'quick-access.html', 'quick-access', 'blue'],
+    ['Tools', 'v4.html#tools', 'tools', 'blue'],
     [nvidiaGoldSection, nvidiaGoldRoute, 'gold', 'green'],
     ['News', 'v4.html#overview', 'news', 'orange'],
     ['Shares', 'stocks-beta.html', 'shares', 'green'],
@@ -202,11 +203,11 @@
     ['Master Pivot', 'v4.html#master/pivot', 'pivot', 'blue'],
     ['Historical charts', 'cross-market-history.html', 'history', 'rose'],
     ['My Blog', 'market-understanding/', 'book', 'orange'],
-    ['Markets', 'desk.html#markets', 'markets', 'blue'],
-    ['Tools', 'v4.html#tools', 'tools', 'blue']
+    ['Markets', 'desk.html#markets', 'markets', 'blue']
   ];
   const moreLinks = [
     ['Quick Access', quickAccessLinks, 'blue', 'quick-access'],
+    ['Tools', [...optionsTools, pdfMerge, japaneseColors, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
     ['News and research', [
       ...newsLinks, ['Hourly news', 'v4.html#hourly'], ['Research archive', 'archive.html'],
       ['Research editions', 'research-editions.html'], ['Search library', 'search.html']
@@ -216,7 +217,6 @@
       treasury, ['SI pricing', 'v4.html#history/si'], ['SI BETA 2', 'si-beta2.html'],
       ['Security master', 'v4.html#master/explore'], ['Saved securities', 'saved-securities.html']
     ], 'green', 'shares'],
-    ['Tools', [...optionsTools, pdfMerge, japaneseColors, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
     [nvidiaGoldSection, [[nvidiaGoldSection, nvidiaGoldRoute], ...nvidiaGoldLinks], 'green', 'gold'],
     ['Historical charts', [
       ['Cross-market history', 'cross-market-history.html'], ['Cross-Market History Beta 2', 'cross-market-history-beta2.html'],
@@ -241,7 +241,7 @@
   const subsections = new Map([
     ['Quick Access', quickAccessLinks],
     ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Daily publication status', 'automation-dashboard.html'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
-    ['Tools', [['All tools & simulators', 'v4.html#tools'], ...optionsTools, pdfMerge, japaneseColors]],
+    ['Tools', [...optionsTools, pdfMerge, japaneseColors, ...financeToolLinks]],
     [nvidiaGoldSection, nvidiaGoldLinks],
     ['News', newsLinks],
     ['Shares', [
@@ -265,10 +265,6 @@
     ["Home", [
       ["Company news", "desk.html#reading"],
       ["Version 2", "v2.html"],
-    ]],
-    ["Tools", [
-      ["CPF LIFE & RA Modelling", "tools/cpf-life-ra.html"],
-      ...financeToolLinks,
     ]],
     ["News", [
       ["Scheduled reports", "v4.html#reports"],
@@ -680,13 +676,6 @@
   const primaryLinks = new Map();
   let openMenu;
 
-  // On desktop the last group stays pinned beside Jump to as the row scrolls.
-  function visibleRow(item) {
-    const {left, right} = scroll.getBoundingClientRect();
-    const tools = primaryLinks.get('Tools').parentElement;
-    return {left, right: mobileDock.matches || item === tools ? right : tools.getBoundingClientRect().left};
-  }
-
   function closeMenu() {
     if (!openMenu) return;
     if (openMenu.panel.hasAttribute('popover')) openMenu.panel.hidePopover?.();
@@ -698,7 +687,7 @@
   function positionMenu() {
     if (!openMenu) return;
     const {group, panel} = openMenu;
-    const anchor = group.getBoundingClientRect(), viewport = visibleRow(group);
+    const anchor = group.getBoundingClientRect(), viewport = scroll.getBoundingClientRect();
     if (anchor.right <= viewport.left || anchor.left >= viewport.right) {
       closeMenu();
       return;
@@ -1181,7 +1170,7 @@
       if (name === key) {
         a.setAttribute('aria-current', 'page');
         const item = a.parentElement === scroll ? a : a.parentElement;
-        const bounds = item.getBoundingClientRect(), viewport = visibleRow(item);
+        const bounds = item.getBoundingClientRect(), viewport = scroll.getBoundingClientRect();
         if (bounds.left < viewport.left) scroll.scrollLeft += bounds.left - viewport.left;
         else if (bounds.right > viewport.right) scroll.scrollLeft += bounds.right - viewport.right;
       }

@@ -619,13 +619,6 @@ html.hub-archive-page .bottom-nav.hub-primary {transform:none}
 
 .hub-bonds-live > .hub-nav-icon { background: #f5dce1; border-radius: .3rem; outline: 1px solid #b76878; outline-offset: 1px; box-shadow: 0 0 0 3px #a73a511a; }
 
-@media(min-width:761px) {
-  .hub-primary .hub-primary-scroll { scroll-padding-inline-end:7.5rem; }
-  .hub-primary .hub-primary-group[data-nav-art="tools"] {
-    position:sticky; right:0; margin-inline-start:auto; z-index:1;
-    box-shadow:-5px 0 0 #fff;
-  }
-}
 /* Keep Home and the Quick Access chevron visible together on phone screens. */
 @media(max-width:410px) {
   .bottom-nav.hub-primary > .hub-primary-more .hub-nav-icon { display:none; }
