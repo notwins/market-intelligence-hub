@@ -1,7 +1,3 @@
-#overview .scenario-header {
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 385px);
-}
-#client-sheet .report-actions button { min-height: 44px; }
 #sheet-full { font-weight: 750; }
 #sheet-full-status:empty, #full-page-status:empty { display: none; }
 
@@ -18,7 +14,6 @@
   padding: 0;
   border: 0;
 }
-#client-sheet .pack-styles { margin-top: .5rem; }
 .pack-styles legend { padding: 0 0 .3rem; font-size: .875rem; font-weight: 700; }
 .pack-styles label {
   --tone: #193b60;
@@ -147,7 +142,6 @@
 .full-page-form .error { padding: 0; }
 
 @media (max-width: 920px) {
-  #overview .scenario-header { grid-template-columns: 1fr; }
   .full-page-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 580px) {
@@ -162,7 +156,6 @@
   .pack-styles { max-width: none; }
   .pack-styles label { font-size: .84rem; gap: .3rem; }
   .full-page-level { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #client-sheet .report-actions button { padding-inline: .6rem; }
 }
 
 #full-page-form [hidden] { display: none; }

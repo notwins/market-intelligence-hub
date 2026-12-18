@@ -43,6 +43,73 @@
 .beta-chart-capital > *,
 .beta-overview-grid > * { min-width: 0; }
 
+#client-sheet {
+  display: grid;
+  gap: .55rem 1.25rem;
+  align-items: center;
+  margin: .55rem 0 .75rem;
+  padding: .55rem .75rem;
+  background: var(--beta-subtle);
+  border-block: 1px solid var(--line);
+  scroll-margin-top: 110px;
+}
+#overview #clientSheetTitle { margin: 0 0 .35rem; font-size: 1.04rem; }
+.sheet-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .9rem;
+  margin: 0;
+}
+.sheet-terms[hidden] { display: none; }
+.sheet-terms dt { color: var(--muted); font-size: .8rem; line-height: 1.2; }
+.sheet-terms dd {
+  margin: .12rem 0 0;
+  font-size: .95rem;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-dates { color: var(--beta-secondary); }
+.sheet-spot { color: var(--beta-deep); }
+.sheet-strike { color: var(--ochre); }
+.sheet-ko { color: var(--lav); }
+.sheet-shares { color: var(--beta-shares); }
+.sheet-tenor { color: var(--beta-refund); }
+#client-sheet .report-actions { gap: .35rem; margin: 0; }
+#client-sheet .report-actions button { min-height: 36px; padding: .28rem .62rem; }
+#client-sheet .pack-styles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem .7rem;
+  max-width: none;
+  margin: .2rem 0 0;
+}
+#client-sheet .pack-styles legend { float: left; margin-right: .7rem; padding: .47rem 0 0; }
+#client-sheet .pack-styles label {
+  min-height: 32px;
+  padding: .14rem 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--tone);
+}
+#client-sheet .pack-styles input { margin: 0; }
+#client-sheet .small { margin: .3rem 0 0; }
+#client-sheet [role="status"]:empty { display: none; }
+@media (min-width: 1000px) {
+  #client-sheet { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+#overviewPlot .overview-history-shade { fill: var(--beta-panel); }
+#overviewPlot .overview-start-line { stroke: var(--beta-secondary); }
+#overviewPlot .overview-history-date { fill: var(--beta-secondary); }
+#overviewPlot :is(.overview-start-date, .overview-month-date, .overview-price-label),
+#overviewAxis .overview-price-axis { fill: var(--beta-deep); }
+#overviewPlot .overview-month-index { fill: var(--beta-shares); }
+#overviewPlot :is(.overview-history-date, .overview-start-date, .overview-month-date, .overview-month-index),
+#overviewAxis .overview-price-axis { font-weight: 700; }
+
 #overview .beta-share-ledger { margin: 12px 0 0; }
 #overview .beta-share-ledger th { white-space: normal; }
 #overview .beta-share-ledger table { min-width: 46rem; }
@@ -285,18 +352,12 @@
   .beta-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
   .beta-chart-capital {
-    grid-template-columns: minmax(0, 1fr) clamp(344px, 30vw, 540px);
+    grid-template-columns: minmax(0, 1fr) clamp(258px, 22.5vw, 405px);
     column-gap: clamp(14px, 1.35vw, 25px);
-    align-items: stretch;
   }
-  .monthly-cash-tranches {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    min-height: 0;
-    overflow: auto;
-  }
-  .monthly-cash { contain: size; }
+  .monthly-cash-tranches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 700px) {
