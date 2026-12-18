@@ -40,6 +40,7 @@ async function download(page, label) {
     page.on('pageerror', error => errors.push(error.message));
     // The report should work even when the optional embedded article is offline.
     await page.route('**/standalone-nvda-customer-revenue-*/**', route => route.abort());
+    await page.route('**/standalone-nvda-sales-and-valuation-*/**', route => route.abort());
     if (process.env.MARKET_PRICES_ROOT) {
       for (const suffix of ['2026-11-27/monthly.json', '2026-11-27-r2/financials.json']) {
         await page.route('**/market-prices/nvda-history/' + suffix, route => route.fulfill({
@@ -50,6 +51,16 @@ async function download(page, label) {
     }
     await page.goto(url.href, { waitUntil: 'domcontentloaded' });
     await page.locator('body[data-nvda-history=ready]').waitFor();
+    const linked = page.locator('#pdf-reports [data-nvdr-book]');
+    assert.equal(await linked.count(), 2);
+    for (const [key, pages] of [['valuation',3], ['products',17]]) {
+      const card = page.locator('#pdf-reports [data-nvdr-book="' + key + '"]');
+      assert.equal(Number(await card.getAttribute('data-count')), pages);
+      const url = await card.locator('a[download]').getAttribute('href');
+      assert(url.endsWith('.pdf'));
+      assert.equal(await card.locator('.nvdr-open').getAttribute('href'), url+'#page=1');
+      assert(await card.locator('.nvdr-read').isVisible());
+    }
     const titles = await page.evaluate(() => CompanyResearchPdf.pagesFor('NVDA').map(entry => entry.title));
     assert(titles.length >= 3);
     const research = titles.map((title, i) => ({ title, page: i + 2 }));

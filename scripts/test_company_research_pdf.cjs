@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const { jsPDF } = require('../site/vendor/jspdf-4.2.0.umd.min.js');
 const research = require('../site/company-research-pdf.js');
 const pages = research.pagesFor('NVDA');
+assert.equal(research.edition, '18 Dec 2026');
+assert(research.isSource('https://notwins.github.io/market-intelligence-content/research/standalone-nvda-sales-and-valuation-2026-12-18/index.html'));
 assert.equal(new Set(pages.map(page => page.id)).size, pages.length);
 for (const symbol of ['AMD','GLD','NVDA.MX','NVDL','']) assert.deepEqual(research.pagesFor(symbol), []);
 
@@ -10,7 +12,8 @@ const checks = {
   buyers: ['$293.68B','$212.24B','72.27%','$81.44B','27.73%','$35.95B','12.24%',
     '$155.43B','$56.81B','$41.32B','$12.47B','$23.48B','$4.17B','79%','82%',
     '$6.93B','$17.32B','$34.64B','$2.35B','$5.87B','$11.74B','$9.28B','$23.19B','$46.38B'],
-  'july-2024': ['605 Nasdaq closes','$123.54','$123.28','$239.24','-0.21%','+344.8%','+338.7%',
+  'july-2024': ['-$0.26','0.998×','+$89.80B','4.45×','+$50.41B','4.39×','+$7.60','5.44×','+$183.66B','5.31×',
+    '605 Nasdaq closes','$123.54','$123.28','$239.24','-0.21%','+344.8%','+338.7%',
     '78.35%','74.82%','+1.99 pts','-0.78 pts','$77.07B','$27.93B','$79.77B','$42.60B',
     '$1.71','72.25×','38.52×','28 Jul 2024','+353.5%','+431.1%','+444.4%'],
   'december-2024': ['502 Nasdaq closes','$132.00','$123.28','-6.61%','+230.2%','+238.1%',
@@ -23,6 +26,10 @@ for (const [id, expected] of Object.entries(checks)) {
   const links = [];
   const svg = research.svg(entry,{number:5,total:10,links});
   assert(svg.includes('5 OF 10'));
+  if (id !== 'buyers') {
+    for (const tone of ['#9E5360','#00625C','#857136']) assert(svg.includes(tone));
+    expected.push('Before','After','Difference','Multiple');
+  }
   assert(links.length >= 5 && links.every(link => research.isSource(link.url)));
   const doc = new jsPDF({unit:'mm',format:'a4'});
   const labels = [], text = doc.text;

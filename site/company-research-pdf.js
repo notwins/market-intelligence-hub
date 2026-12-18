@@ -3,10 +3,10 @@
 // simulator price or the current quote for a historical observation.
 ((root) => {
   'use strict';
-  const edition = '17 Dec 2026';
+  const edition = '18 Dec 2026';
   const sec = 'https://www.sec.gov/Archives/edgar/data/1045810/';
   const sources = {
-    report: 'https://notwins.github.io/market-intelligence-content/research/standalone-nvda-customer-revenue-2026-12-17/index.html',
+    report: 'https://notwins.github.io/market-intelligence-content/research/standalone-nvda-sales-and-valuation-2026-12-18/index.html',
     annual: sec + '000104581026000021/nvda-20260125.htm#i82ea215a7c1f4862b6518f1348ddc832_3370',
     latest: sec + '000104581026000101/nvda-20261025.htm',
     buyers: sec + '000104581026000101/nvda-20261025.htm#i21abf01582744bba980807a9ae36001b_229',
@@ -74,8 +74,8 @@
     ['2026-12',[15667,15172,15057,13881,13087,12986,13282,12557,12753,12362,11922,12328]]
   ];
 
-  const navy = '#132F40', muted = '#465F70', teal = '#006C60', blue = '#355D93';
-  const ink = '#1D3747', line = '#D3E0E3', mint = '#E4F4EF', pale = '#F1F6F8';
+  const forest = '#114B2C', muted = '#37494D', green = '#1A7444', prior = '#47685A';
+  const ink = '#1F2224', line = '#DCEAE2', mint = '#F0F6F2', pale = '#F9FBFA';
   const white = '#FFFFFF', red = '#9C3146', pink = '#FAEDEF';
   const money = n => '$' + n.toFixed(2);
   const bn = n => money(n / 1000) + 'B';
@@ -122,7 +122,7 @@
     function link(x,y,width,label,key) {
       const url = sources[key];
       if (!doc) out.push(`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">`);
-      text(x,y,label,12,teal,true);
+      text(x,y,label,12,green,true);
       if (doc) doc.link(x*unit,(y-13)*unit,width*unit,17*unit,{url});
       else {
         out.push('</a>');
@@ -134,11 +134,11 @@
 
   function header({rect,text}, section, title, subtitle) {
     rect(0,0,800,1062,white);
-    rect(38,28,7,15,teal);
-    text(56,41,'NVDA   /   NVIDIA CORPORATION',13,navy,true);
+    rect(38,28,7,15,green);
+    text(56,41,'NVDA   /   NVIDIA CORPORATION',13,forest,true);
     text(762,41,section,12,muted,true,'right');
-    rect(38,54,724,1.4,navy);
-    text(38,91,title,30,navy,true);
+    rect(38,54,724,1.4,forest);
+    text(38,91,title,30,forest,true);
     text(38,117,subtitle,15,muted);
   }
 
@@ -165,23 +165,23 @@
     rect(38,139,724,78,pale);
     rect(278,139,250,78,mint);
     for (const [x,label,value,color] of [
-      [53,'Worldwide sales',bn(total),navy],
-      [293,'U.S. and Taiwan top five each',bn(top)+'  /  '+share(top),teal],
-      [543,'All other buyers',bn(total-top)+'  /  '+share(total-top),navy]
+      [53,'Worldwide sales',bn(total),forest],
+      [293,'U.S. and Taiwan top five each',bn(top)+'  /  '+share(top),green],
+      [543,'All other buyers',bn(total-top)+'  /  '+share(total-top),forest]
     ]) {
       text(x,162,label,13.5,muted,true);
       text(x,195,value,21,color,true);
     }
     const groups = [
-      ['U.S. top five',usFive,teal], ['Taiwan top five',twFive,'#51B99B'],
-      ['Other U.S.',us-usFive,'#8FB2CC'], ['Other Taiwan',tw-twFive,'#E99369'],
+      ['U.S. top five',usFive,green], ['Taiwan top five',twFive,'#91C7A7'],
+      ['Other U.S.',us-usFive,'#C9DADA'], ['Other Taiwan',tw-twFive,'#DD7880'],
       ['China incl. Hong Kong',china,red], ['Other regions',other,'#6D7887']
     ];
     let left = 38;
     groups.forEach(([label,value,color],i) => {
       const w = 724 * value / total;
       rect(left,229,w-1,34,color);
-      if (i < 3) text(left+w/2,251,share(value),15,i===0?white:navy,true,'center');
+      if (i < 3) text(left+w/2,251,share(value),15,i===0?white:forest,true,'center');
       left += w;
       const x = 38 + (i%3)*246, y = 290 + Math.floor(i/3)*50;
       rect(x,y-11,11,11,color);
@@ -192,35 +192,38 @@
     text(38,408,'those rounded shares. The groups can overlap with the buyers NVIDIA reports separately worldwide.',14,ink);
 
     rect(38,429,724,1,line);
-    text(38,458,'Partners NVIDIA names publicly',20,navy,true);
+    text(38,458,'Partners NVIDIA names publicly',20,forest,true);
     text(38,481,'NVIDIA does not identify the top five buyers in either market or assign sales to these partners.',14,muted);
-    text(38,510,'Cloud, AI and systems',14,teal,true);
+    text(38,510,'Cloud, AI and systems',14,green,true);
     text(220,510,'Amazon (AWS), Anthropic, CoreWeave, Dell, Google Cloud, Meta,',14);
     text(220,529,'Microsoft Azure, OpenAI, Oracle Cloud and Nebius (Netherlands)',14);
-    text(38,557,'Taiwan manufacturing',14,teal,true);
+    text(38,557,'Taiwan manufacturing',14,green,true);
     text(220,557,'Foxconn, Inventec, Pegatron, Quanta Cloud (QCT) and Wistron',14);
 
     rect(38,579,724,1,line);
-    text(38,610,'How export controls could affect sales',20,navy,true);
+    text(38,610,'How export controls could affect sales',20,forest,true);
     const combined = tw - twFive + china;
     const discussion = [
-      'Other Taiwan buyers and China including Hong Kong represent '+bn(combined)+' ('+share(combined)+'). That figure',
-      'groups customers by headquarters. NVIDIA gives no total for sales at risk. Restrictions also depend on',
-      'the product and its end use. NVIDIA reported reviewing deliveries involving one unnamed Taiwan buyer.',
-      'U.S. and European end users accounted for an estimated 76% of FY2026 Data Center sales to Taiwan',
-      'buyers. NVIDIA’s H200 inventory and purchase charge was $400M in the first nine months of FY2027.'
+      'Other Taiwan buyers and China including Hong Kong account for '+bn(combined)+' ('+share(combined)+') by headquarters.',
+      'NVIDIA gives no total at risk. It is reviewing Taiwan deliveries of controlled products involving one buyer.',
+      'U.S. and European end users accounted for an estimated 76% of FY2026 Data Center sales to Taiwan buyers.',
+      'NVIDIA recorded a $400M H200 inventory and purchase obligation charge in the first nine months of FY2027.'
     ];
-    discussion.forEach((s,i) => text(38,636+i*19+(i>2?9:0),s,14));
-    text(38,763,'Hypothetical decline in regional sales',17,navy,true);
+    discussion.forEach((s,i) => text(38,634+i*18,s,13.6));
+    rect(38,699,724,44,mint);
+    text(48,716,'Research view',13.7,forest,true);
+    text(158,716,'Compliant U.S. projects that use equipment domestically may face less disruption.',13.7,ink);
+    text(48,734,'Ownership, destination and end use still matter. Green shows the two groups of five customers.',13.7,ink);
+    text(38,763,'Hypothetical decline in regional sales',17,forest,true);
     text(762,763,'NO REPLACEMENT SALES',11.5,red,true,'right');
-    rect(38,779,724,35,navy);
+    rect(38,779,724,35,forest);
     text(50,802,'Affected markets',14,white,true);
     const cuts = [.10,.25,.50];
     cuts.forEach((cut,i) => text(443+i*153,802,pct(cut*100,0)+' decline',14,white,true,'right'));
     [['Taiwan',tw],['China incl. Hong Kong',china],['Taiwan and China incl. HK',tw+china]].forEach(([name,value],i) => {
       const y = 814+i*39;
       rect(38,y,724,39,i===2?pink:i===0?pale:white);
-      text(50,y+25,name,14,navy,true);
+      text(50,y+25,name,14,forest,true);
       cuts.forEach((cut,j) => {
         const loss = cut * value;
         text(443+j*153,y+25,bn(loss)+'  /  '+pct(100*loss/total,1),14,red,true,'right');
@@ -251,13 +254,13 @@
       }
       offset += closes.length;
     }
-    path(points,teal,1.85);
+    path(points,green,1.85);
     const high = points[values.indexOf(peak)];
-    for (const [pt,color] of [[points[0],blue],[points.at(-1),teal],[high,teal]]) dot(...pt,4.2,color);
+    for (const [pt,color] of [[points[0],prior],[points.at(-1),green],[high,green]]) dot(...pt,4.2,color);
     text(38,152,values.length+' Nasdaq closes    /    USD per share',13,muted,true);
-    text(high[0],152,'Peak close   '+money(peak/100)+'   /   6 Oct 2026',13,teal,true,'right');
-    text(108,225,money(values[0]/100),14,blue,true);
-    text(752,282,money(values.at(-1)/100),14,teal,true,'right');
+    text(high[0],152,'Peak close   '+money(peak/100)+'   /   6 Oct 2026',13,green,true,'right');
+    text(108,225,money(values[0]/100),14,prior,true);
+    text(752,282,money(values.at(-1)/100),14,green,true,'right');
     return [values[0]/100,values.at(-1)/100];
   }
 
@@ -268,57 +271,69 @@
     header(p,'PRICE AND EARNINGS    /    '+(matched?'DEC 2024':'JUL 2024')+' TO DEC 2026',title,
       start.date+' vs '+latest.date+'   /   Results available on each date   /   USD');
     const prices = priceChart(p, start);
-    const rows = [
-      ['Share price', (_,i) => prices[i], money],
-      ['Quarterly revenue', d => d.revenue, bn],
-      ['Quarterly net income', d => d.net, bn],
-      ['Gross margin', d => 100*d.gross/d.revenue, pct],
-      ['Operating margin', d => 100*d.operating/d.revenue, pct],
-      ['Net margin', d => 100*d.net/d.revenue, pct],
-      ['Total assets', d => d.assets, bn],
-      ['Total liabilities', d => d.liabilities, bn],
-      ['Revenue, 12 months', d => d.sales12, bn],
-      ['Net income, 12 months', d => d.net12, bn],
-      ['Diluted EPS, 12 months', d => d.eps, money],
-      ['Trailing P/E', (d,i) => prices[i]/d.eps, n => n.toFixed(2)+'×'],
-      ['Forward P/E (estimate)', d => d.forward, n => n.toFixed(2)+'×']
+    // Keep the periods, units and scales aligned with the two interactive tables.
+    const bars = [
+      ['Share price', (_,i) => prices[i], money, 140],
+      ['Quarterly revenue', d => d.revenue, bn, 120000],
+      ['Quarterly net income', d => d.net, bn, 120000],
+      ['Gross margin', d => 100*d.gross/d.revenue, pct, 100, ['#FAC5CF','#9E5360']],
+      ['Operating margin', d => 100*d.operating/d.revenue, pct, 100, ['#8CD0CC','#00625C']],
+      ['Net margin', d => 100*d.net/d.revenue, pct, 100, ['#E9DBB2','#857136']],
+      ['Total assets', d => d.assets, bn, 400000],
+      ['Total liabilities', d => d.liabilities, bn, 400000],
+      ['Revenue, 12 months', d => d.sales12, bn, 400000],
+      ['Net income, 12 months', d => d.net12, bn, 400000],
+      ['Diluted EPS, 12 months', d => d.eps, money, 10],
+      ['Trailing P/E', (d,i) => prices[i]/d.eps, n => n.toFixed(2)+'×', 80],
+      ['Forward P/E (estimate)', d => d.forward, n => n.toFixed(2)+'×', 80]
     ];
-    rect(38,326,724,34,navy);
-    text(50,348,'Metric',14,white,true);
-    for (const [x,label,color] of [[230,start.date,'#A5BFE7'],[407,latest.date,'#66D4B7']]) {
-      rect(x,338,18,9,color);
-      text(x+27,348,label,14,white,true);
+    rect(38,320,724,40,forest);
+    text(49,345,'Measure',14,white,true);
+    for (const [x,heading,detail,align] of [
+      [228,'Before',start.date,'left'],[354,'After',latest.date,'left'],
+      [598,'Difference','After - before','right'],[749,'Multiple','After / before','right']
+    ]) {
+      text(x,337,heading,14,white,true,align);
+      text(x,352,detail,11.8,mint,false,align);
     }
-    text(749,348,'Change',14,white,true,'right');
-    rows.forEach(([label,get,format],i) => {
+    bars.forEach(([label,get,format,cap,marginColors],i) => {
       const y = 360+i*34;
       const a = get(start,0), b = get(latest,1);
-      const change = format===pct ? b-a : (b/a-1)*100;
-      const delta = (change>0?'+':'')+(format===pct ? change.toFixed(2)+' pts' : pct(change,i===0?2:1));
-      rect(38,y,724,34,[1,2,10].includes(i)?mint:i%2?pale:white);
-      text(50,y+22,label,14,navy,[0,1,2,10,11,12].includes(i));
-      for (const [value,color,j] of [[a,blue,0],[b,teal,1]]) {
-        const width = 278*value/Math.max(a,b);
-        rect(230,y+6+j*12,width,9,color);
-        text(237+width,y+14+j*12,format(value),12.5,color,true);
+      const colors = marginColors || ['#98C0AB',green];
+      const difference = b-a, ratio = b/a, growth = 100*(ratio-1);
+      const sign = difference>0 ? '+' : difference<0 ? '-' : '';
+      const delta = sign + (marginColors ? Math.abs(difference).toFixed(2)+' pts' : format(Math.abs(difference)));
+      const places = Math.abs(ratio-1)<.005 ? 3 : 2;
+      rect(38,y,724,34,marginColors?'#FBF9F1':[1,2,8,9,10].includes(i)?mint:white);
+      rect(38,y+33.5,724,.5,line);
+      if (marginColors) rect(38,y,3,33.5,colors[1]);
+      text(49,y+21,label,13.7,marginColors?colors[1]:ink,Boolean(marginColors)||[0,1,2,10,11,12].includes(i));
+      for (const [j,value] of [a,b].entries()) {
+        const x = 228+j*126;
+        text(x,y+16,format(value),14,j ? (marginColors?colors[1]:forest) : muted,true);
+        rect(x,y+21,108,6,'#E5ECE7');
+        rect(x,y+21,108*value/cap,6,colors[j]);
       }
-      text(749,y+22,delta,14,navy,true,'right');
+      text(598,y+22,delta,16.4,ink,true,'right');
+      text(749,y+15,ratio.toFixed(places)+'×',15,forest,true,'right');
+      text(749,y+28,sign+pct(Math.abs(growth),i===0||marginColors?2:1),11.6,muted,false,'right');
     });
     rect(38,802,724,1,line);
-    text(38,823,'Bars start at zero. Compare within each row. Margin changes use percentage points and unrounded inputs.',13,muted);
-    text(38,857,matched?'What the matched dates show':'Why the earnings multiple fell',20,navy,true);
+    text(38,823,'Bars start at zero. Compare within each row. Margin differences use unrounded values, in percentage points.',12.8,muted);
+    text(38,839,'The last column shows the ratio and the relative change. For example, 4× means four times the earlier value.',12.8,muted);
+    text(38,864,matched?'What the matched dates show':'Why the earnings multiple fell',20,forest,true);
     const notes = matched ? [
       'Quarterly net income more than tripled while the share price fell 6.61%. The closing price on 16 Dec 2026',
       'was 48.5% below the October peak. The chart excludes dividends and intraday moves.',
       'The first nine months of FY2027 included $25.47B of net gains on equity securities before tax. These gains',
       'can reverse. Fewer orders from large buyers or tighter export rules could also weigh on earnings.'
     ] : [
-      'NVIDIA attributed growth to demand for Blackwell systems. Data Center sales reached $107.61B, about',
+      'NVIDIA cited strong Blackwell Ultra demand and new Rubin systems. Data Center sales were $107.61B,',
       '93% of quarterly revenue. Operating expenses fell from 13.4% to 7.9% of sales, lifting operating margin.',
       'Trailing EPS rose to 5.44 times its 2024 level while the stock fell $0.26. Buyers paid $13.24 per dollar of',
       'trailing profit, down from $72.25. The lower multiple depends on how much profit NVIDIA can sustain.'
     ];
-    notes.forEach((s,i)=>text(38,882+i*18+(i>1?6:0),s,14));
+    notes.forEach((s,i)=>text(38,885+i*18+(i>1?6:0),s,14));
     text(38,968,'Quarter ends and balance sheet dates    /    '+start.quarter+' and '+latest.quarter+'.    B = billion.    EPS = earnings per share.',12.7,muted);
     text(38,987,'Forward P/E uses '+start.forecast+' and '+latest.forecast+' estimates. The 2024 observation differs from the closing date.',12.7,muted);
     references(p,[['Nasdaq closes','prices',96],['Trailing results','trailing',92],['Forward P/E','forward',82],

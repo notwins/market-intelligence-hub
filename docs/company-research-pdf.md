@@ -1,6 +1,8 @@
 # Shared NVIDIA research pages
 
-The dashboard, Accumulator and SI Company Details use the same page list and drawing functions in `site/company-research-pdf.js`. The research is a dated view of the [17 December 2026 edition](https://notwins.github.io/market-intelligence-content/research/standalone-nvda-customer-revenue-2026-12-17/index.html). Generating it requires neither a downloaded PDF nor access to the embedded article. A simulator price never changes this historical comparison.
+The dashboard, Accumulator and SI Company Details use the same page list and drawing functions in `site/company-research-pdf.js`. The research is a dated view of the [18 December 2026 edition](https://notwins.github.io/market-intelligence-content/research/standalone-nvda-sales-and-valuation-2026-12-18/index.html). Generating it requires neither a downloaded PDF nor access to the embedded article. A simulator price never changes this historical comparison.
+
+The green bars show the two reporting dates. Gross, operating and net margins have distinct colours. The difference is after minus before, in percentage points for margins. The multiple is after divided by before. Use unrounded amounts for both calculations. Reconstruct trailing results from the preceding annual filing, adding current year-to-date figures and subtracting the prior-year period. This avoids rounding errors from adding four individual quarters.
 
 ## Add or revise a page
 
