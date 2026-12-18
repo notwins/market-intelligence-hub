@@ -286,6 +286,7 @@
     $('audit').innerHTML=panel(`<table class="evidence"><thead><tr><th>Listing</th><th>Market &amp; source</th><th>Last date</th><th>Provider status</th><th>Currency / FX</th><th>Monthly</th><th>Cumulative</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No sources match.</td></tr>'}</tbody></table>`,'Source details and exclusions');
   }
   function drawFinancials() {
+    if(state.loaded)window.dispatchEvent(new CustomEvent('cross-asset-companies',{detail:state.wanted}));
     if(!state.financials.length)return;
     const key=$('finOrder').value;
     const all=state.financials.filter(r=>E.roster.includes(r.ticker));
