@@ -27,6 +27,10 @@ for (const [id, expected] of Object.entries(checks)) {
   const links = [];
   const svg = research.svg(entry,{number:5,total:10,links});
   assert(svg.includes('5 OF 10'));
+  if (id === 'buyers') {
+    assert.equal((svg.match(/<image\b/g) || []).length,15);
+    for (const partner of ['Anthropic','Nebius (Netherlands)','Foxconn','Quanta Cloud (QCT)']) assert(svg.includes(partner));
+  }
   const comparison = id === 'july-2024' || id === 'december-2024';
   if (comparison) {
     for (const tone of ['#643C97','#08796C','#7050A2']) assert(svg.includes(tone));

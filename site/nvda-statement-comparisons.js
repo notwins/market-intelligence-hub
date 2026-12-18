@@ -202,7 +202,7 @@
     host.hidden = false;
   }
 
-  function mount({ financial, groups, defaultPeerGroup, usd, companyCell, companyMark, element, options, printFilings, preparePeerPrint, pdfRankings }) {
+  function mount({ financial, groups, defaultPeerGroup, usd, companyCell, companyMark, element, options, printFilings, preparePeerPrint, pdfRankings, pdfPeerShareGroups }) {
     const hosts = new Map();
     const companies = financial.companies;
     const periods = Object.keys(financial.periods);
@@ -745,7 +745,7 @@
         asOf: financial.reviewedOn || financial.asOf,
         printFilings,
       };
-    }, { pdfRankings, companyMark, presenterValue });
+    }, { pdfRankings, companyMark, presenterValue, pdfPeerShareGroups });
   }
 
   window.NvidiaStatementComparisons = { mount };

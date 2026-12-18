@@ -70,6 +70,15 @@ async function download(page, label) {
     const full = await download(page, 'nvda-default');
     assert.deepEqual(full.bookmarks.slice(0, titles.length), research);
     assert.deepEqual(full.bookmarks[titles.length], { title: 'Financials', page: titles.length + 2 });
+    const extras = full.bookmarks.map(item=>item.title).filter(title=>title.startsWith('Peer share prices')||title.startsWith('NVDA event moves'));
+    assert.deepEqual(extras, ['Peer share prices · AI chips','Peer share prices · Chip supply','Peer share prices · Cloud',
+      'NVDA event moves · 1–5','NVDA event moves · 6–10','NVDA event moves · 11–15']);
+    const ranked = await page.evaluate(() => {
+      const rows = NvdaPdfComparisons.rankedEvents(NvdaMarketEvents, NvdaMarketEventPrices.forEvent);
+      return {count:rows.length, mixed:rows.some(row=>row.rates.some(rate=>rate < 0)),
+        ordered:rows.every((row,i)=>i===0 || rows[i-1].max>=row.max)};
+    });
+    assert.deepEqual(ranked,{count:15,mixed:true,ordered:true});
     await page.locator('[data-nv-pdf-download]').last().click();
     for (const box of await page.locator('#nv-pdf-form input:not([value=customer-revenue])').all()) await box.uncheck();
     const selected = await download(page, 'nvda-research');

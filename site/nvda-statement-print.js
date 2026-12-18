@@ -317,7 +317,7 @@
     });
   }
 
-  function mount(selection, { pdfRankings, companyMark, presenterValue }) {
+  function mount(selection, { pdfRankings, companyMark, presenterValue, pdfPeerShareGroups }) {
     const printButton = document.getElementById("nv-statement-peer-print");
     const downloadButtons = [...document.querySelectorAll("[data-nv-pdf-download]")];
     const statuses = [...document.querySelectorAll("[data-nv-pdf-status]")];
@@ -354,7 +354,8 @@
       target.replaceChildren(intro);
       if (full) {
         const peerCards = peerSets((sets, label) => groupedPeerPages(sets, label, filing, presenterValue));
-        window.NvdaFullPrint.append(target, { picked, make, printFigure, printTable, printFilings, peerCards, overviewGroups });
+        window.NvdaFullPrint.append(target, { picked, make, printFigure, printTable, printFilings, peerCards, overviewGroups,
+          shareGroups: picked.has("peer-shares") ? pdfPeerShareGroups() : [], companyMark });
       } else {
         target.append(...groups.flatMap(([key, section]) =>
           Array.from(section.querySelectorAll(".nv-statement-peer-card"), card => printCard(card, statements[key], full))));
@@ -400,6 +401,7 @@
       status("Preparing PDF…");
       try {
         await artworkReady;
+        if (picked.has("market")) await window.NvdaMarketEventPrices.refreshFor(window.NvdaMarketEvents.at(-1).date);
         const exportReport = make("main", "", "nv-statement-print");
         const asOf = prepare(exportReport, picked);
         const rankings = Object.fromEntries(Object.entries(pdfRankings)
