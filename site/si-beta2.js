@@ -187,6 +187,7 @@ function renderPDFPage(entry,data,number,total,watermarks,links=[]){
  if(kind==='charts')return renderPage({...page,shares:entry.shares},data,number,total,watermarks,links,true);
  if(kind==='si')return renderPage(page,data,number,total,watermarks,links);
  if(kind==='terms')return window.SIEquityPages.termsSvg(page,data,number,total);
+ if(kind==='research')return window.CompanyResearchPdf.svg(entry.research,{number,total,links});
  return window.SIEquityPages.svg(share,data[share.symbol]||{},number,total,
   {showWatermarks:watermarks,links,source:page.source?.reference});
 }
@@ -205,8 +206,13 @@ function buttons(){const p=active(),selection=combinedPages();
  $('include-equity').disabled=busy;
  $('include-terms').checked=includeTerms;
  $('include-terms').disabled=busy;
- const extra=[p?.shares.length===4?'two cone pages':'one cone page',includeEquity&&'one page per share',includeTerms&&'one SI schedule page'].filter(Boolean).join(' + ');
- $('equity-pages-note').textContent=extra&&p?`${pdfCount([p])} A4 pages · main page + ${extra}`:'Add appendices to the selected PDF.';
+ const plan=p?pdfPlan([p]):[];
+ const research=plan.filter(entry=>entry.kind==='research');
+ const symbols=[...new Set(research.map(entry=>entry.share.symbol))].join(', ');
+ const extra=[p?.shares.length===4?'two cone pages':'one cone page',includeEquity&&'one profile per share',
+  research.length&&`${research.length} ${symbols} research page${research.length===1?'':'s'}`,
+  includeTerms&&'one SI schedule page'].filter(Boolean).join(' + ');
+ $('equity-pages-note').textContent=p?`${plan.length} A4 pages · main page + ${extra}`:'Add appendices to the selected PDF.';
  $('logo-watermark').setAttribute('aria-pressed',String(showWatermarks));
  $('logo-watermark-state').textContent=showWatermarks?'On':'Off';
 $('pdf-one').disabled=!p||dirty||busy||bosWorking||loading.has(p?.id);$('pdf-all').disabled=!selection.length||dirty||busy||bosWorking||selection.some(page=>loading.has(page.id));for(const k of ['duplicate-page','remove-page','refresh-page'])$(k).disabled=!p||dirty||busy||(k==='refresh-page'&&loading.has(p?.id));for(const k of ['apply-page','apply-pending','discard-pending','new-page','undo-remove','backup-pages','restore-pages'])$(k).disabled=busy;$('pending-edits').hidden=!dirty;$('apply-pending').textContent=p?'Apply changes':'Create one-pager';$('page-count').textContent=pages.length;$('pdf-all').textContent=busy?'Creating PDF…':`Combined PDF${pages.length?' ('+pdfCount(selection)+')':''}`;}

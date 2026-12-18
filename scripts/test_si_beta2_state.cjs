@@ -13,6 +13,7 @@ function harness(references,settings={},marketOverrides={},coneSources){
  if(references){context.window.document=context.document;context.window.MarketPrices.currentQuote=()=>null;context.window.MarketSI.records=()=>references;context.window.MarketSI.stepDown=()=>null;vm.runInNewContext(fs.readFileSync('site/si-quick-filter.js','utf8'),context);}
  context.URLSearchParams=URLSearchParams;
  context.window.SIEquityPages=require('../site/si-equity-pages.js');
+ context.window.CompanyResearchPdf=require('../site/company-research-pdf.js');
  context.window.SIBetaCore={...C,loadReferences:async()=>({rows:references||[]})};
  vm.runInNewContext(fs.readFileSync('site/si-reference-table.js','utf8'),context);
  vm.runInNewContext(fs.readFileSync('site/si-beta2.js','utf8'),context);
@@ -78,6 +79,18 @@ async function run(){
  selection.get('pdf-select-all').click();
  assert.match(selection.get('pdf-selection-summary').textContent,/2 of 2 selected · 6 PDF pages/);
  assert.equal(selection.get('pdf-ready').hidden,true,'Changing the selection invalidates the old PDF');
+ const nvda=harness(),researchCount=require('../site/company-research-pdf.js').pagesFor('NVDA').length;
+ nvda.refresh.resolve();await flush();await flush();
+ nvda.form.elements.share0.value='NVDA US';nvda.form.requestSubmit();await flush();
+ nvda.get('equity-preview').open=true;
+ nvda.get('include-equity').checked=true;nvda.get('include-equity').listeners.change();
+ assert(nvda.get('equity-pages-note').textContent.includes(`${researchCount} NVDA research`));
+ assert.equal((nvda.get('equity-preview-pages').innerHTML.match(/<svg\b/g)||[]).length,2+researchCount);
+ nvda.get('duplicate-page').click();await flush();
+ assert(nvda.get('pdf-selection-summary').textContent.includes(`${2*(3+researchCount)} PDF pages`));
+ nvda.get('include-equity').checked=false;nvda.get('include-equity').listeners.change();
+ assert.equal((nvda.get('equity-preview-pages').innerHTML.match(/<svg\b/g)||[]).length,1);
+ assert.match(nvda.get('pdf-selection-summary').textContent,/4 PDF pages/);
  h.form.listeners.input();assert.equal(h.get('pdf-ready').hidden,true);assert.equal(h.get('download-pdf').href,undefined);assert(h.revoked.length>0,'Edits invalidate the prior file');
  const slow=harness();[...slow.timers.values()].find(t=>t.ms===20000).fn();await flush();await flush();assert.equal(slow.get('pdf-one').disabled,false,'Initial feed timeout falls back to explicit missing data');
  const datedItem={ticker:'TEST',currency:'USD',provider:'Yahoo Finance',name:'Test'};

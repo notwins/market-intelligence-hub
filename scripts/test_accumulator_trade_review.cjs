@@ -64,12 +64,23 @@ global.window = global;
 global.jspdf = require('../site/vendor/jspdf-4.2.0.umd.min.js');
 global.document = {currentScript:{src:'https://example.org/tools/accumulator-full-pack-market.js'}};
 require('../site/tools/accumulator-full-pack-market.js');
+global.CompanyResearchPdf = require('../site/company-research-pdf.js');
+require('../site/tools/accumulator-company-pages.js');
 require('../site/tools/accumulator-full-pack-pdf.js');
+const researchPages = CompanyResearchPdf.pagesFor('NVDA');
 const prices = {daily:history,iv:history.map(([d],i)=>[d,42+i]),label:'Daily',url:'https://example.org/'};
 for (const [review,pages] of [[live,17],[closed,3],[gap,3]]) {
   const report = {...pack.build(selection),review};
   const pdf = AccumulatorFullPackPdf.create(report,{prices:{...prices,daily:history.filter(([d])=>d<=review.asOf)},financials:null},new Date());
-  assert.equal(pdf.getNumberOfPages(),pages);
+  assert.equal(pdf.getNumberOfPages(),pages+researchPages.length);
+  assert.equal(AccumulatorFullPackPdf.pageCount(report),pdf.getNumberOfPages());
+  assert(pdf.internal.getPageInfo(3).pageContext.annotations.some(link=>link.options?.pageNumber===pages+1));
+  assert.deepEqual(pdf.outline.root.children.slice(pages).map(item=>item.title),
+    researchPages.map((item,i)=>(pages+i+1)+' | '+item.title));
+  for (let i=pages+1;i<=pdf.getNumberOfPages();i++) {
+    pdf.setPage(i);
+    assert(pdf.internal.pageSize.getHeight()>pdf.internal.pageSize.getWidth(), 'Portrait research appendix');
+  }
   assert.deepEqual(pdf.outline.root.children.slice(0,3).map(c=>c.title),
     ['1 | Trade review','2 | Historical IV','3 | Company profile']);
 }

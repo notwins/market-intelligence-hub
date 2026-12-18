@@ -42,7 +42,9 @@
   }
 
   function addContents(report, make) {
+    const pages = [...report.querySelectorAll(":scope > :is(.nv-print-sheet, .nv-print-card)")];
     const entries = [
+      ...pages.filter(page => page.companyResearch).map(page => [page.dataset.printTopic, page.companyResearch.title]),
       ["financials", "Financials"],
       ["peers", "Peer comparisons"],
       ["income", "Peer income statements"],
@@ -59,7 +61,6 @@
     contents.setAttribute("aria-label", "Table of contents");
     contents.append(make("h2", "Contents"));
     const list = make("ul");
-    const pages = [...report.querySelectorAll(":scope > :is(.nv-print-sheet, .nv-print-card)")];
     entries.forEach(([key, label]) => {
       const target = pages.find(page => page.dataset.printTopic === key || page.dataset.statementFamily === key);
       if (!target) return;
@@ -124,6 +125,16 @@
       const grid = make("div", "", "nv-print-pair");
       grid.append(...blocks);
       return grid;
+    }
+
+    if (picked.has("customer-revenue")) {
+      // These sheets reserve destinations in the contents. The PDF writer draws
+      // the shared company pages directly, independent of the lazy article iframe.
+      const research = window.CompanyResearchPdf?.pagesFor("NVDA");
+      if (!research?.length) throw new Error("NVIDIA company research did not load.");
+      for (const entry of research) {
+        sheet("Company research", entry.title, "research-" + entry.id).companyResearch = entry;
+      }
     }
 
     if (picked.has("financials")) {

@@ -144,7 +144,11 @@ function plan(pages,includeEquity,includeTerms=false){
  return pages.flatMap(page=>[{kind:'si',page},
   ...(page.shares.length===4?[page.shares.slice(0,2),page.shares.slice(2)]:[page.shares])
    .map(shares=>({kind:'charts',page,shares})),
-  ...(includeEquity?page.shares.map(share=>({kind:'equity',page,share})):[]),
+  ...(includeEquity?page.shares.flatMap(share=>[
+   {kind:'equity',page,share},
+   ...(root.CompanyResearchPdf?.pagesFor(C.symbol(share.symbol))||[])
+    .map(research=>({kind:'research',page,share,research}))
+  ]):[]),
   ...(includeTerms?[{kind:'terms',page}]:[])]);
 }
 function paper(links=[]){

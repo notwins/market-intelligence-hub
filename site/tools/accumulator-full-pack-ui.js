@@ -17,6 +17,8 @@
   const interest = document.getElementById('full-page-interest');
   const themes = window.AccumulatorFullPackThemes;
   const pdfBuilder = window.AccumulatorFullPackPdf;
+  const fullPageLength = pdfBuilder.pageCount() + '-page ';
+  document.getElementById('full-page-length').textContent = fullPageLength;
   const storage = window.AccumulatorBetaStorage;
   const styles = document.querySelectorAll('.pack-styles input');
   const sheetStatus = document.getElementById('sheet-full-status');
@@ -201,7 +203,7 @@
     styles.forEach(input => { input.checked = input.value === style.id; });
     submit.textContent = (fields.traded.checked ? 'Download Trade Review — ' : 'Download PDF — ') + style.label;
     submit.dataset.pdfStyle = preview.dataset.pdfStyle = style.id;
-    currentButton.title = (fields.traded.checked ? 'Download Trade Review — ' : 'Download Full Page PDF — ') + style.label;
+    currentButton.title = (fields.traded.checked ? 'Download Trade Review — ' : 'Download ' + fullPageLength + 'Full Page PDF — ') + style.label;
     currentButton.setAttribute('aria-label', currentButton.title);
   }
 

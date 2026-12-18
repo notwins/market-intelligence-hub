@@ -221,8 +221,8 @@
   <label><input type="radio" name="sheetStyle" value="classic-ivory" checked>Classic Ivory</label>
   <label><input type="radio" name="sheetStyle" value="clean-purple">Clean Purple</label>
 </fieldset>
-<div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing" aria-label="Download 1-page PDF" disabled>1-page PDF</button><button type="button" id="sheet-research" aria-label="Download 2-page PDF with research" disabled>2-page PDF</button><button type="button" id="sheet-full" aria-label="Full Page (17-page PDF)" disabled>Full Page</button></div>
-<p class="small" id="sheet-selection">Full Page adds NVDA history, five payoff outcomes and six strategy comparisons.</p>
+<div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing" aria-label="Download 1-page PDF" disabled>1-page PDF</button><button type="button" id="sheet-research" disabled>With research</button><button type="button" id="sheet-full" disabled>Full Page</button></div>
+<p class="small" id="sheet-selection"></p>
 <p class="small" id="sheet-status" role="status"></p>
 <p class="small" id="sheet-full-status" role="status"></p>
 </aside>
@@ -372,7 +372,7 @@
   <div class="heading">
     <div>
       <h2 id="full-page-title">Full Page PDF</h2>
-      <p>Build the 17-page NVDA report or turn on Traded to review an executed accumulator.</p>
+      <p>Build the <span id="full-page-length"></span>NVDA report with company research or turn on Traded to review an executed accumulator.</p>
     </div>
     <button type="button" id="full-page-copy" disabled>Use current pricing</button>
   </div>
@@ -997,7 +997,7 @@ window.AccumulatorMarket.getBosTarget=nvdaContext.loadTarget;
 document.addEventListener('DOMContentLoaded',nvdaContext.loadTarget,{once:true});
 function updateClientSheet(){
   el('sheet-selection').textContent=simulation
-    ? 'Full Page adds NVDA history, five payoff outcomes and six strategy comparisons.'
+    ? 'Research covers NVDA customers, earnings and valuation. Full Page adds history, five payoff outcomes and six strategy comparisons.'
     : 'Enter valid pricing inputs under Pricing & capital to prepare the sheet.';
   el('sheet-pricing').disabled=el('sheet-research').disabled=!simulation;
   el('sheet-full').disabled=!simulation||el('sheet-full').hasAttribute('aria-busy');
@@ -1911,13 +1911,15 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-comparison.js?v=20261214-si-sofr"></script>
 <script src="accumulator-guide.js?v=20261124" defer></script>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
+<script src="../company-research-pdf.js?v=20261218.1" defer></script>
+<script src="accumulator-company-pages.js?v=20261218.1" defer></script>
 <script src="options-lab/calculator.js?v=1" defer></script>
 <script src="accumulator-full-pack-model.js?v=20261218-traded" defer></script>
 <script src="accumulator-full-pack-market.js?v=20261218-traded" defer></script>
 <script src="accumulator-full-pack-themes.js?v=20261215-styles" defer></script>
-<script src="accumulator-full-pack-pdf.js?v=20261218-traded" defer></script>
-<script src="accumulator-full-pack-ui.js?v=20261218-traded" defer></script>
-<script src="accumulator-beta-report.js?v=20261207-sn" defer></script>
+<script src="accumulator-full-pack-pdf.js?v=20261218.1" defer></script>
+<script src="accumulator-full-pack-ui.js?v=20261218.1" defer></script>
+<script src="accumulator-beta-report.js?v=20261218.1" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>
 <script src="accumulator-beta-stress-fundamentals.js?v=20261127-ratio-colours" defer></script>
@@ -1930,7 +1932,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../stocks-beta3-quarterly-charts.js?v=20261127.revenue-labels" defer></script>
 <script src="accumulator-beta-nvda-analysis.js?v=20261214-peer-financials" defer></script>
 <script src="accumulator-beta-pdf-graphics.js?v=20261130-scenario" defer></script>
-<script src="accumulator-client-sheet.js?v=20261214-si-sofr" defer></script>
+<script src="accumulator-client-sheet.js?v=20261218.1" defer></script>
 <script src="accumulator-beta-trade-templates.js?v=20261209" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">
@@ -2002,5 +2004,5 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-quick-brief.js?v=20261130-history-range" defer></script>
 <script src="accumulator-beta-pdf-editions.js?v=20261203-pdf-stamp" defer></script>
 <script src="accumulator-beta-pdf-research.js?v=20261127-test-price" defer></script>
-<script src="accumulator-beta-quick-pdf.js?v=20261211-full-page" defer></script>
+<script src="accumulator-beta-quick-pdf.js?v=20261218.1" defer></script>
 </body></html>

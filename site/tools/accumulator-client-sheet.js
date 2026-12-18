@@ -3,6 +3,8 @@
   'use strict';
   const profile = window.AccumulatorBetaProfile;
   const symbol = profile?.symbol ?? 'NVDA';
+  const companyPages = profile ? null : window.AccumulatorCompanyPages;
+  const researchCount = 2 + (companyPages?.count ?? 0);
   const fmt = window.AccumulatorFormat;
   const figures = window.FinancialDisplay;
   const navy = '#122B43', ink = '#25374B', muted = '#526477', teal = '#276976';
@@ -146,7 +148,7 @@
     const koNote = q.koPrice === undefined ? fmt.quote(q.ko)+' of reference' : 'Template USD per share';
     const doc = new window.jspdf.jsPDF({format:'a4',unit:'mm',compress:true,putOnlyUsedFonts:true});
     doc.setProperties({title:symbol + ' accumulator | Client pricing and payoffs',author:'Market Intelligence Hub'});
-    const sheetCount = withResearch ? 2 : 1;
+    const sheetCount = withResearch ? researchCount : 1;
 
     function type(size, bold, color) {
       doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); doc.setTextColor(color);
@@ -175,6 +177,9 @@
       doc.setFont('times','bold'); doc.setFontSize(27); doc.setTextColor(navy);
       doc.text(title,15,33);
       mark(symbol,181,23,14,12);
+      footer(page);
+    }
+    function footer(page) {
       rule(15,279,195,279);
       text(symbol + ' accumulator   /   USD',15,285,8.5,muted);
       text('Generated ' + stamp + ' SGT',105,285,8.5,muted,false,'center');
@@ -384,6 +389,8 @@
       doc.link(18,245,38,7,{url:new URL(profile.history,location.href).href});
       return doc;
     }
+    doc.outline.add(null,'1 | Pricing and payoffs',{pageNumber:1});
+    doc.outline.add(null,'2 | NVIDIA investment profile',{pageNumber:2});
     header('NVIDIA investment profile',2);
     const f=window.AccumulatorNvdaFinancialData;
     if (!f) throw Error('Financial statements are unavailable. The one-page pricing sheet is available.');
@@ -472,6 +479,7 @@
       doc.textWithLink(label,sourceX,269,{url});
       sourceX+=doc.getTextWidth(label)+6;
     }
+    companyPages.append(doc,footer);
     return doc;
   }
 
@@ -507,7 +515,7 @@
         detail: terms, edition: selection.quote.asOf, editionType: 'Quote'
       }, generatedAt) ?? fallback;
       pdf.save(filename);
-      status.textContent=withResearch?'Two-page client PDF downloaded.':'One-page client PDF downloaded.';
+      status.textContent=pdf.getNumberOfPages()+'-page client PDF downloaded.';
     } catch(error) {
       status.textContent=error.message;
     } finally {
@@ -516,5 +524,12 @@
     }
   }
   document.getElementById('sheet-pricing').addEventListener('click',()=>download(false));
-  document.getElementById('sheet-research').addEventListener('click',()=>download(true));
+  const researchButton=document.getElementById('sheet-research');
+  if (companyPages?.count) {
+    const label='Download '+researchCount+'-page PDF with research';
+    researchButton.setAttribute('aria-label',label);
+    researchButton.textContent=document.getElementById('client-sheet').hasAttribute('data-scenario-export')?
+      researchCount+'-page PDF' : label;
+  }
+  researchButton.addEventListener('click',()=>download(true));
 })();

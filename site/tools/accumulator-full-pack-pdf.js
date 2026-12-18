@@ -1,4 +1,4 @@
-/* Vector charts and text for the 17-page NVDA accumulator report. */
+/* Vector charts and text for the NVDA accumulator report. */
 (() => {
   'use strict';
 
@@ -29,6 +29,8 @@
   const asReturn = (pnl, report) => signedPct(100 * pnl / report.basis);
 
   const shortReview = r => r.review && (r.review.koDate || r.review.missing || !r.review.checked);
+  const corePages = report => shortReview(report) ? 3 : 17;
+  const pageCount = (report = {}) => corePages(report) + window.AccumulatorCompanyPages.count;
 
   function writer(doc, report, stamp, theme) {
     const C = theme.colors;
@@ -93,10 +95,24 @@
       text(title, x, 31, {size:24, face:theme.titleFont, weight:theme.titleWeight});
       if (C.accent) line(x, 33.5, x+width*.33, 33.5, C.accent, .5);
       paragraph(detail, 39, {size:10.3});
+      footer(n);
+    }
+    function footer(n) {
+      const W = doc.internal.pageSize.getWidth();
+      const H = doc.internal.pageSize.getHeight();
       line(x, H-15, W-x, H-15);
       text('Market Intelligence Hub  /  USD  /  ' + stamp + ' SGT', x, H-9, {size:8, color:C.muted});
-      if (report.review && n >= 4) text(n === 4 ? 'TRADED / '+date(report.selection.startDate) : 'ILLUSTRATIVE SCENARIOS', W-38, H-9, {size:8,color:C.teal,align:'right',max:65});
-      text(n + (shortReview(report) ? ' / 3' : ' / 17'), W-x, H-9, {size:8, color:C.muted, align:'right', max:20});
+      if (report.review && n >= 4 && n <= corePages(report)) text(n === 4 ? 'TRADED / '+date(report.selection.startDate) : 'ILLUSTRATIVE SCENARIOS', W-38, H-9, {size:8,color:C.teal,align:'right',max:65});
+      text(n + ' / ' + pageCount(report), W-x, H-9, {size:8, color:C.muted, align:'right', max:20});
+    }
+    function researchLink() {
+      const first = corePages(report) + 1;
+      const last = pageCount(report);
+      const label = first === last ? 'Page ' + first : 'Pages ' + first + '-' + last;
+      const left = W-x-77;
+      rect(left, 22, 77, 11, C.tealWash, 1.8);
+      text('Customer revenue and earnings  /  '+label, left+38.5, 28.7, {size:9.5, color:C.teal, bold:true, align:'center', max:72});
+      doc.link(left, 22, 77, 11, {pageNumber:first});
     }
     function heading(value, y, left = x, max = width) {
       text(value, left, y, {size:13, bold:true, max});
@@ -169,7 +185,7 @@
       });
     }
     return {
-      begin, text, paragraph, line, rect, trace, dot, heading, metricStrip, callout, table, links, key, x, colors:C,
+      begin, footer, researchLink, text, paragraph, line, rect, trace, dot, heading, metricStrip, callout, table, links, key, x, colors:C,
       get width() { return width; }
     };
   }
@@ -368,6 +384,7 @@
       'Nasdaq / NVDA   /   Semiconductors   /   NVIDIA designs accelerated computing platforms for data centres, gaming, professional graphics and automotive applications.',true);
     else w.begin(2,'Earnings and valuation','NVDA earnings, book and valuation',
       'Quarterly NVIDIA filings and daily Hub closing prices.', true);
+    w.researchLink();
     const latest = v?.daily.at(-1);
     if (!v?.quarters.length) {
       w.callout('Financial data unavailable','The Market Intel statement feed could not be read for this report.',52);
@@ -819,22 +836,25 @@
       reviewPage(w,report,sources.prices);
       ivPage(w,report,sources.prices,volatility);
       valuationPage(w,sources.financials,sources.prices,true);
-      if (shortReview(report)) return pdf;
     } else {
       pricePage(w,report,sources.prices);
       valuationPage(w,sources.financials,sources.prices);
       volatilityPage(w,report,sources.prices,volatility);
     }
-    overview(w,report);
-    report.outcomes.forEach((item,index)=>outcome(w,report,item,index));
-    cash(w,report);
-    pathPage(w,report);
-    profitPage(w,report);
-    strategies(w,report);
-    executive(w,report);
-    compare(w,report,null);
-    workings(w,report);
-    compare(w,report,options);
+    if (!shortReview(report)) {
+      overview(w,report);
+      report.outcomes.forEach((item,index)=>outcome(w,report,item,index));
+      cash(w,report);
+      pathPage(w,report);
+      profitPage(w,report);
+      strategies(w,report);
+      executive(w,report);
+      compare(w,report,null);
+      workings(w,report);
+      compare(w,report,options);
+    }
+    // Keep all existing strategy page references stable, including the option comparison on p.17.
+    window.AccumulatorCompanyPages.append(pdf, w.footer);
     return pdf;
   }
 
@@ -849,5 +869,5 @@
     return compose(pdf, snapshot, theme);
   }
 
-  window.AccumulatorFullPackPdf = {prepare, create, render};
+  window.AccumulatorFullPackPdf = {prepare, create, render, pageCount};
 })();

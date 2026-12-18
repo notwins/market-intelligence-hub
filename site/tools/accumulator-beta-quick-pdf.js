@@ -27,7 +27,7 @@
     brief: {title:symbol + ' Accumulator ' + editionLabel + ' - Quick PDF', suffix:'',
       help:'Create a short client brief from the selected sections and current figures.'},
     equity: {title:'NVIDIA Equity Report', suffix:'NVIDIA-Equity-Report',
-      help:'Review the business, reported results, three statements, valuation and downside.'},
+      help:'Review the business, customer revenue, export risks, reported results, valuation and downside.'},
     competitors: {title:'NVIDIA Competitor Analysis', suffix:'Competitor-Analysis',
       help:'Compare NVIDIA, AMD, Broadcom and Intel, with a look at cloud-designed chips.'},
     pack: {title:symbol + ' Accumulator - All-in-One Pack', suffix:'All-in-One-Pack',
@@ -414,6 +414,10 @@
     if (needsResearch && (mode === 'equity' || mode === 'pack')) {
       packBookmark('NVIDIA equity report');
       window.AccumulatorPdfResearch.equity(writer, research, market, stress);
+    }
+    // The section brief includes research only when the user selects NVIDIA fundamentals.
+    if (!profile && (mode === 'equity' || mode === 'pack' || (mode === 'brief' && view.stress))) {
+      window.AccumulatorCompanyPages.append(doc);
     }
     if (needsResearch && (mode === 'competitors' || mode === 'pack')) {
       packBookmark('Competitor analysis');

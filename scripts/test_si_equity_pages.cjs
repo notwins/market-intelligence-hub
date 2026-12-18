@@ -7,6 +7,17 @@ assert.deepEqual(A.plan(pages,true).map(p=>p.share?.symbol||p.page.id),['a','a',
 assert.equal(A.plan(pages.slice(0,1),true).length,5);
 assert.deepEqual(A.plan(pages.slice(0,1),true,true).map(p=>p.kind),['si','charts','equity','equity','equity','terms']);
 assert.deepEqual(A.plan(pages.slice(0,1),false,true).map(p=>p.kind),['si','charts','terms']);
+{
+ const research=require('../site/company-research-pdf.js').pagesFor('NVDA');
+ const mixed={id:'mixed',shares:['NVDA.MX','NVDA US','NVDL','AMD'].map(symbol=>({symbol}))};
+ assert(research.length>0);
+ const selected=A.plan([mixed],true,true);
+ assert.deepEqual(selected.map(entry=>entry.research?.id||entry.share?.symbol||entry.kind),
+  ['si','charts','charts','NVDA.MX','NVDA US',...research.map(page=>page.id),'NVDL','AMD','terms']);
+ assert.deepEqual(A.plan([mixed],false,true).map(entry=>entry.kind),['si','charts','charts','terms']);
+ const combined=A.plan([mixed,...pages,mixed],true,true);
+ assert.equal(combined.filter(entry=>entry.kind==='research').length,2*research.length);
+}
 const report={currency:'TWD',fiscalEnd:'December',periods:['Q4 2026','Q3 2026','Q2 2026','Q1 2026','Q4 2025','Q4 2023','2025','TTM'],rows:[
  [0,'Total Revenue',[null,4e6,3e6,2e6,1e6,90e6,92e6,99e6]],
  [0,'Net Income',[null,2e6,null,-1e6,0,80e6,92e6,99e6]],

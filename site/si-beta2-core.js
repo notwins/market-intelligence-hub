@@ -811,6 +811,7 @@ function pdfLinkUrl(raw){
  try{
   const url=new URL(raw);
   if(url.username||url.password||url.protocol!=='https:')return '';
+  if(root.CompanyResearchPdf?.isSource(url.href))return url.href;
   const publicStatement=url.origin==='https://notwins.github.io'&&
    url.pathname==='/market-intelligence-hub/stocks-beta2.html'&&!url.hash&&[...url.searchParams].length===2&&
    url.searchParams.get('research')==='1'&&/^[A-Z0-9./-]+ [A-Z]{2}$/.test(url.searchParams.get('ticker')||'');

@@ -22,7 +22,8 @@
     const all = state.notes.map((note,index) => ({...note, index, letter:String.fromCharCode(65+index)}));
     const rows = Object.fromEntries(state.rows.map(row => [row.id,row]));
     const batchSize = 5;
-    const numberOfPages = Math.ceil(all.length / batchSize) * 5 + 1;
+    const companyPages = window.AccumulatorCompanyPages;
+    const numberOfPages = Math.ceil(all.length / batchSize) * 5 + 1 + companyPages.count;
     let page = 0;
     let group;
 
@@ -55,11 +56,14 @@
       rule(margin,19,195,19);
       text(title,margin,34,24,navy,true);
       const y=wrap(subtitle,margin,43,width,10.5,muted,false,5.1);
+      footer(page);
+      return y+4;
+    }
+    function footer(number) {
       rule(margin,279,195,279);
       text('USD   |   Report generated '+date+' SGT',margin,285,8.2,muted);
       const scope=group ? 'Notes '+group.map(n=>n.letter).join(', ') : 'Shared NVDA context';
-      text(scope+'    /    '+page+' of '+numberOfPages,195,285,8.2,muted,false,'right');
-      return y+4;
+      text(scope+'    /    '+number+' of '+numberOfPages,195,285,8.2,muted,false,'right');
     }
     function heading(label,y) {
       text(label,margin,y,14,navy,true);
@@ -383,6 +387,7 @@
       overview();outcomes();payouts();paths();maturity();
     }
     downsideEvidence();
+    companyPages.append(doc,footer);
     return doc;
   }
 
