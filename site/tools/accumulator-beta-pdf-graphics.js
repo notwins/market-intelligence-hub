@@ -12,6 +12,8 @@
     copy.setAttribute('height', height);
     copy.setAttribute('viewBox', viewBox.width ? source.getAttribute('viewBox') : `0 0 ${width} ${height}`);
     copy.removeAttribute('style');
+    // A chart export uses the entire canvas, regardless of the on-screen scroll.
+    copy.querySelectorAll('[data-overview-clipped]').forEach(tick => tick.removeAttribute('visibility'));
     const parts = copy.querySelectorAll('*');
     source.querySelectorAll('*').forEach((original, index) => {
       const style = getComputedStyle(original);

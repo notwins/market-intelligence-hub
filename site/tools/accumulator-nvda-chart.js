@@ -27,13 +27,15 @@
     return ([1, 2, 5, 10].find(n => n * power >= raw) || 10) * power;
   }
 
-  function priceScale(values, locked) {
+  function priceScale(values, locked, fitData = false) {
     const minimum = Math.min(...values);
-    const preferredBottom = locked?.bottom ?? 100;
+    const preferredBottom = locked?.bottom ?? (fitData ? minimum : 100);
     const maximum = Math.max(...values);
     const span = Math.max(1, maximum - Math.min(minimum, preferredBottom));
     const step = locked?.step ?? niceStep(span);
-    const bottom = Math.max(0, preferredBottom - Math.max(0, Math.ceil((preferredBottom - minimum) / step)) * step);
+    const bottom = fitData && !locked
+      ? Math.max(Math.min(1, minimum), Math.floor((minimum - span * .06) / step) * step)
+      : Math.max(0, preferredBottom - Math.max(0, Math.ceil((preferredBottom - minimum) / step)) * step);
     const top = locked?.top ?? bottom + Math.ceil((maximum - bottom + span * .06) / step) * step;
     return {bottom, top, step};
   }

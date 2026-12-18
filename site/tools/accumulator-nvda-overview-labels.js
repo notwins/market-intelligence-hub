@@ -17,6 +17,36 @@
     return [x,y0+(y1-y0)*(x-x0)/(x1-x0 || 1)];
   }
 
+  const overlaps = (a,b) => a.x<b.x+b.width+5 && a.x+a.width+5>b.x &&
+    a.y<b.y+b.height+3 && a.y+a.height+3>b.y;
+
+  function placeValues(svg, {top,bottom}) {
+    const right = Number(svg.getAttribute('width'))-5;
+    const occupied = [...svg.querySelectorAll('[data-price-handle] > circle:not(.handle-hit)')]
+      .map(dot=>dot.getBBox());
+
+    for (const kind of ['price','event','shares']) {
+      for (const label of svg.querySelectorAll(`[data-overview-value="${kind}"]`)) {
+        const x = Number(label.getAttribute('x'));
+        const y = Number(label.getAttribute('y'));
+        const bounds = label.getBBox();
+        const boxX = Math.max(5,Math.min(right-bounds.width,bounds.x));
+        label.setAttribute('x',x+boxX-bounds.x);
+
+        const offset = [0,-18,18,-36,36,-54,54,-72,72].find(dy=>{
+          const box = {x:boxX,y:bounds.y+dy,width:bounds.width,height:bounds.height};
+          return box.y>=top && box.y+box.height<=bottom && !occupied.some(other=>overlaps(box,other));
+        });
+        if (offset === undefined) {
+          label.setAttribute('display','none');
+          continue;
+        }
+        label.setAttribute('y',y+offset);
+        occupied.push({x:boxX,y:bounds.y+offset,width:bounds.width,height:bounds.height});
+      }
+    }
+  }
+
   function mount(scroll) {
     let svg, chart, pending;
 
@@ -29,11 +59,12 @@
       const watermarks = svg.querySelector('.overview-watermarks');
       layer.replaceChildren();
       watermarks.replaceChildren();
-      for (const tick of svg.querySelectorAll('[data-overview-tick]')) {
+      for (const tick of svg.querySelectorAll('[data-overview-tick]:not([display="none"])')) {
         const {x,width} = tick.getBBox();
-        tick.style.visibility = x>=left && x+width<=right ? '' : 'hidden';
+        tick.toggleAttribute('data-overview-clipped',x<left||x+width>right);
+        tick.setAttribute('visibility',tick.hasAttribute('data-overview-clipped')?'hidden':'visible');
       }
-      const occupied = [...svg.querySelectorAll('text')].map(text=>text.getBBox())
+      const occupied = [...svg.querySelectorAll('text:not([data-overview-clipped], [display="none"])')].map(text=>text.getBBox())
         .filter(box=>box.x+box.width>=left && box.x<=right);
       const fits = (x,y,w,h) => x>=left && x+w<=right && y>=top && y+h<=bottom &&
         !occupied.some(box=>x<box.x+box.width+6 && x+w+6>box.x && y<box.y+box.height+5 && y+h+5>box.y);
@@ -107,6 +138,7 @@
       render(plot, geometry) {
         svg = plot;
         chart = geometry;
+        placeValues(svg,chart);
         svg.append(element('g',{class:'overview-line-labels'}));
         update();
       }
