@@ -21,10 +21,12 @@
 
   // USD millions, except per-share amounts and multiples. Periods follow
   // data/historical-statements/nvda.json and the two dated Hub comparisons.
+  // Use the edition's trailing figures (annual + current YTD - prior YTD).
+  // Adding four separately rounded quarters can change growth by 0.1 pp.
   const july = {
     date:'22 Jul 2024', month:'2024-07', skip:0, quarter:'28 Apr 2024', filing:'april', forecast:'28 Jul 2024',
     revenue:26044, gross:20406, operating:16909, net:14881, assets:77072, liabilities:27930,
-    sales12:79774, net12:42597, eps:1.71, forward:38.52
+    sales12:79774, net12:42598, eps:1.71, forward:38.52
   };
   const december = {
     date:'16 Dec 2024', month:'2024-12', skip:10, quarter:'27 Oct 2024', filing:'october', forecast:'27 Oct 2024',
@@ -34,7 +36,7 @@
   const latest = {
     date:'16 Dec 2026', quarter:'25 Oct 2026', forecast:'16 Dec 2026',
     revenue:115844, gross:86676, operating:77520, net:65287, assets:372188, liabilities:105522,
-    sales12:361807, net12:226256, eps:9.31, forward:8.55
+    sales12:361808, net12:226257, eps:9.31, forward:8.55
   };
 
   // Plot data for the site's #history0 and #history1, in trading order.
