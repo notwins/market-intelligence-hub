@@ -39,7 +39,7 @@
   cursor: pointer;
 }
 .pack-styles label:first-of-type { font-family: Georgia, serif; }
-.pack-styles label:last-of-type { --tone: #6525c9; --tint: #f6f2ff; }
+.pack-styles label:last-of-type { --tone: #6525c9; --tint: #fff; color: #202d31; }
 .pack-styles label:has(:checked) {
   border-color: var(--tone);
   box-shadow: inset 0 0 0 1px var(--tone);
@@ -54,11 +54,10 @@
   padding: 0;
   accent-color: var(--tone);
 }
-#full-page-download[data-pdf-style="clean-purple"] { background: #6324cb; border-color: #6324cb; color: #fff; }
-#full-page-download[data-pdf-style="clean-purple"]:hover { background: #50209f; }
+#full-page-download[data-pdf-style="clean-purple"] { box-shadow: inset 0 -3px #bca5eb; }
 #full-page-preview, #full-page-download { min-height: 44px; }
 .nvda-pack-report { margin-top: 1rem; min-width: 0; }
-.nvda-pack-report[data-pdf-style="clean-purple"] #nvda-pack-edition { color: #6324cb; }
+.nvda-pack-report[data-pdf-style="clean-purple"] #nvda-pack-edition { border-left: 3px solid #6324cb; padding-left: .65rem; }
 .nvda-pack-navigation, .nvda-pack-pages {
   display: flex;
   align-items: center;
@@ -206,6 +205,26 @@
   color: #163e40;
 }
 #trade-fields legend { font-weight: 750; padding: 0 .3rem; }
+.trade-funding, .trade-plan-grid, .ko-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .7rem;
+  align-items: end;
+  margin-top: .7rem;
+}
+.trade-funding { grid-template-columns: minmax(13rem, 1fr) 2fr; align-items: center; }
+#trade-plan-details { margin-top: .9rem; border-top: 1px solid #b7d8d3; padding-top: .6rem; }
+#trade-plan-details summary { font-weight: 700; cursor: pointer; line-height: 1.5; }
+#trade-settlement { margin-top: 1rem; }
+.trade-plan-grid label, .trade-funding label { min-width: 0; }
+.trade-plan-grid input, .trade-funding select { width: 100%; min-height: 44px; min-inline-size: 0; background: white; }
+.ko-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; margin-bottom: .65rem; }
+.ko-figures > div { background: #fff; border-radius: .4rem; padding: .6rem .7rem; font-size: .85rem; }
+.ko-figures > div:first-child { border-left: 4px solid var(--teal); }
+.ko-figures b { display: block; font-size: clamp(1rem, 1.6vw, 1.3rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 880px) { .ko-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .trade-funding, .ko-figures { grid-template-columns: 1fr; } }
+@media (max-width: 580px) { .ko-figures > div { display:flex; justify-content:space-between; gap:.4rem; flex-wrap:wrap; align-items:center; } }
 .trade-entry { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
 .trade-entry label { flex: 1 1 12rem; min-width: 0; }
 .trade-entry input, .trade-entry button { min-height: 44px; }

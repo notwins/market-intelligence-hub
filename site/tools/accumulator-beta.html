@@ -137,7 +137,7 @@
 <link rel="stylesheet" href="../stocks-beta3-quarterly-charts.css?v=20261127.revenue-labels">
 <link rel="stylesheet" href="accumulator-beta-nvda-analysis.css?v=20261214-peer-financials">
 <link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261207-sn">
-<link rel="stylesheet" href="accumulator-full-pack.css?v=20261218-mobile">
+<link rel="stylesheet" href="accumulator-full-pack.css?v=20261218-ko-plan">
 <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261127.atlas2"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
@@ -372,7 +372,7 @@
   <div class="heading">
     <div>
       <h2 id="full-page-title">Full Page PDF</h2>
-      <p>Build the <span id="full-page-length"></span>NVDA report with company research or turn on Traded to review an executed accumulator.</p>
+      <p id="full-page-mode" aria-live="polite">Build the <span id="full-page-length"></span>NVDA report with company research or turn on Traded to review an executed accumulator.</p>
     </div>
     <button type="button" id="full-page-copy" disabled>Use current pricing</button>
   </div>
@@ -399,7 +399,32 @@
         <button type="button" id="trade-reset" disabled>Use open</button>
       </div>
       <p id="trade-source" class="small" role="status"></p>
-      <p class="small">Check the strike, KO and guarantee against your trade confirmation. The first observation is the next trading day. Daily shares round up to reach the target.</p>
+      <p class="small">Check the terms against the trade confirmation. The first observation is the next trading day.</p>
+      <div class="trade-funding">
+        <label>Funding basis
+          <select name="fundingMode" aria-describedby="trade-basis-note">
+            <option value="booked">Booked amount</option>
+            <option value="target">Target budget · round up</option>
+          </select>
+        </label>
+        <p id="trade-basis-note" class="small"></p>
+      </div>
+      <details id="trade-plan-details">
+        <summary>Daily shares, KO plan and issuer settlement</summary>
+        <div class="trade-plan-grid">
+          <label>Shares per day<input name="dailyShares" type="number" min="1" max="1000000000" step="1" placeholder="Estimate from booking"></label>
+          <label>Sale above KO · %<input name="salePct" type="number" min="0.01" max="1000" step="0.01" value="5" required></label>
+          <label>Rollover below KO · USD<input name="rollover" type="number" min="0.01" step="0.01" placeholder="1% below KO"></label>
+        </div>
+        <div id="trade-settlement">
+          <p class="small">If the issuer has confirmed settlement, enter all three figures below. Otherwise leave them blank for an estimate.</p>
+          <div class="trade-plan-grid">
+            <label>Confirmed shares<input name="settledShares" type="number" min="0" max="1000000000" step="1"></label>
+            <label>Principal refund · USD<input name="refund" type="number" min="0" max="1000000000" step="0.01" placeholder="Excludes interest"></label>
+            <label>Settlement date<input name="settlementDate" type="date"></label>
+          </div>
+        </div>
+      </details>
     </fieldset>
     <div class="full-page-inputs">
       <label>Spot · USD <input name="spot" type="number" min="0.01" max="100000" step="0.01" required></label>
@@ -413,7 +438,7 @@
       </div>
       <label>Guaranteed months (GM) <input name="minimum" type="number" min="0" max="24" step="1" required></label>
       <label>Total months <input name="months" type="number" min="1" max="24" step="1" required></label>
-      <label>Target budget · USD <input name="capital" aria-describedby="full-page-budget-note" type="number" min="0.01" max="1000000000" step="0.01" required></label>
+      <label><span id="full-page-capital-label">Target budget · USD</span> <input name="capital" aria-describedby="full-page-budget-note" type="number" min="0.01" max="1000000000" step="0.01" required></label>
       <label>Trade start <input name="startDate" type="date" min="0001-01-01" max="9997-12-31" required></label>
       <label>Share sizing
         <select name="sizing">
@@ -899,7 +924,7 @@
 <script src="accumulator-nvda-chart.js?v=20261209-trade-templates"></script>
 <script src="accumulator-nvda-overview-labels.js?v=20261203"></script>
 <script src="accumulator-benchmark.js?v=1"></script>
-<script src="accumulator-beta-model.js?v=20261218-traded"></script>
+<script src="accumulator-beta-model.js?v=20261218-ko-plan"></script>
 <script src="accumulator-saved-pricing-schedule.js?v=20261209-manual-terms"></script>
 <script src="accumulator-beta-ledger-workings.js?v=20261214-si-sofr"></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
@@ -1914,11 +1939,12 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../company-research-pdf.js?v=20261218.2" defer></script>
 <script src="accumulator-company-pages.js?v=20261218.1" defer></script>
 <script src="options-lab/calculator.js?v=1" defer></script>
-<script src="accumulator-full-pack-model.js?v=20261218-traded" defer></script>
+<script src="accumulator-full-pack-model.js?v=20261218-ko-plan" defer></script>
 <script src="accumulator-full-pack-market.js?v=20261218-traded" defer></script>
-<script src="accumulator-full-pack-themes.js?v=20261215-styles" defer></script>
-<script src="accumulator-full-pack-pdf.js?v=20261218-mobile" defer></script>
-<script src="accumulator-full-pack-ui.js?v=20261218-mobile" defer></script>
+<script src="accumulator-full-pack-themes.js?v=20261218-ko-plan" defer></script>
+<script src="accumulator-ko-pages.js?v=20261218-ko-plan" defer></script>
+<script src="accumulator-full-pack-pdf.js?v=20261218-ko-plan" defer></script>
+<script src="accumulator-full-pack-ui.js?v=20261218-ko-plan" defer></script>
 <script src="accumulator-beta-report.js?v=20261218.1" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>

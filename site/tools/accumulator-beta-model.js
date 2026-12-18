@@ -52,14 +52,20 @@
     }
     const daily = quote.sizing === 'daily';
     const lot = strikeUnits * (daily ? schedule.days : quote.months);
-    const lots = numberInUnits(target, scale) / lot;
+    const targetUnits = numberInUnits(target, scale);
+    const lots = targetUnits / lot;
+    const booked = daily && quote.traded && quote.fundingMode === 'booked';
     const nearest = Math.round(lots);
     let shares = nearest;
     if (daily) {
-      shares = quote.traded ? Math.ceil(lots) :
-        quote.dailyShares ?? (quote.quantityWithinBudget ? Math.floor(lots) : Math.max(1, nearest));
+      // A target rounds up to reach the requested exposure. A booked note
+      // already has fixed principal and cannot be resized by a rounding gap.
+      if (booked) shares = quote.dailyShares ?? Math.floor(lots);
+      else if (quote.traded) shares = Math.ceil(lots);
+      else shares = quote.dailyShares ?? (quote.quantityWithinBudget ? Math.floor(lots) : Math.max(1, nearest));
     }
     if (!Number.isSafeInteger(shares) || shares < 1) {
+      if (booked) throw Error('Check the booked amount and strike. The booking must cover at least one whole share per trading day.');
       const error = Error(daily ? 'Enter at least one whole share per trading day.' :
         'Increase target capital to size at least one whole share per month.');
       if (shares === 0 && (!daily || quote.quantityWithinBudget)) {
@@ -73,13 +79,16 @@
     if (!Number.isSafeInteger(committedUnits) || committedUnits > Number.MAX_SAFE_INTEGER - scale) {
       throw Error('Enter a smaller target capital.');
     }
-    // An executed trade is funded at the exact whole-share commitment.
-    const payment = quote.traded ? committedUnits / scale : Math.ceil(committedUnits / scale);
+    if (booked && (!Number.isSafeInteger(targetUnits) || committedUnits > targetUnits)) {
+      throw Error('Daily shares x trading days x strike cannot exceed the booked amount.');
+    }
+    // Any residual cash in a fully funded booking remains in the note.
+    const paymentUnits = booked ? targetUnits : quote.traded ? committedUnits : Math.ceil(committedUnits / scale) * scale;
     return {
       ...schedule, strike: strikeUnits / scale, ko: koUnits / scale,
       base: shares, maximum: shares, committed: committedUnits / scale,
       ...(daily && {dailyShares: shares}),
-      payment, roundingCash: quote.traded ? 0 : (payment * scale - committedUnits) / scale
+      payment: paymentUnits / scale, roundingCash: (paymentUnits - committedUnits) / scale
     };
   }
 
