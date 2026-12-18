@@ -8,6 +8,11 @@
 #financial-history button[aria-pressed=true]{background:var(--sea);color:white;border-color:var(--sea)}
 #financial-history button[aria-pressed=mixed]{background:var(--mist);border-color:var(--sea)}
 #fhStatus{font-size:13px;margin:7px 0 12px;color:var(--muted)}
+#fhDecade{font-size:13px;font-weight:bold;border-color:var(--sea);color:var(--sea)}
+#fhGaps{margin-top:10px;border:1px solid #dbcab3;border-radius:8px;background:#fcf8f1;padding:0 12px;font-size:12px}
+#fhGaps summary{color:#764525}
+#fhMissing>div{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap;border-top:1px solid #e4d9c8;padding:8px 0}
+#fhMissing .fh-ident{min-width:110px}
 #financial-history .fh-controls{align-items:end;border-top:1px solid var(--line);padding-top:13px}
 #financial-history .fh-controls label{font-size:12px;font-weight:bold;display:grid;gap:4px}
 #financial-history .fh-controls select{font-size:13px;font-weight:400;color:var(--ink)}
@@ -57,7 +62,7 @@
 #financial-history .fh-stick{display:block}
 #financial-history .fh-mark{background:var(--ink)}
 #financial-history .fh-total{white-space:nowrap;line-height:1.3;font-size:12px;color:var(--ink)}
-#financial-history .fh-na{color:var(--muted)}
+#financial-history .fh-na{color:var(--muted);font-size:10px;white-space:nowrap}
 #financial-history .fh-time,#financial-history .fh-name{display:flex;justify-content:center;align-items:center}
 #financial-history .fh-time{background:var(--mist);color:#254b54}
 #financial-history .fh-name{font-size:11px;gap:4px}

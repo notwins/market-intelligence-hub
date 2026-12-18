@@ -1,0 +1,310 @@
+{
+  "AVGO": [
+    {
+      "kind": "quarter",
+      "label": "Q4 2016",
+      "start": "2016-08-01",
+      "end": "2016-10-30",
+      "currency": "USD",
+      "revenue": 4136000000,
+      "income": -668000000,
+      "assets": 49966000000,
+      "liabilities": 28090000000,
+      "equity": 21876000000,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1649338/000164933816000151/avgo-10302016x10k.htm",
+          "label": "SEC 10-K · quarterly data"
+        }
+      ],
+      "note": "Consolidated loss before attribution."
+    }
+  ],
+  "ASML": [
+    {
+      "kind": "quarter",
+      "label": "Q4 2016",
+      "start": "2016-10-03",
+      "end": "2016-12-31",
+      "currency": "EUR",
+      "revenue": 1907400000,
+      "income": 524200000,
+      "assets": 17205961000,
+      "liabilities": 7385480000,
+      "equity": 9820481000,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/937966/000093796617000010/financialstatementsusgaapq.htm",
+          "label": "US GAAP · five-quarter summary"
+        },
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/937966/000093796617000007/a20-fasml2016.htm",
+          "label": "SEC 20-F · year-end balance"
+        }
+      ],
+      "note": "Q4 revenue and income reported to €0.1 million."
+    }
+  ],
+  "005930.KS": [
+    {
+      "kind": "quarter",
+      "label": "Q4 2016",
+      "start": "2016-10-01",
+      "end": "2016-12-31",
+      "currency": "KRW",
+      "revenue": 53331740000000,
+      "income": 7088041000000,
+      "assets": 262174324000000,
+      "liabilities": 69211291000000,
+      "equity": 192963033000000,
+      "sources": [
+        {
+          "url": "https://images.samsung.com/is/content/samsung/p5/global/ir/docs/2017_con_quarter04_soi.pdf",
+          "label": "Consolidated annual results"
+        },
+        {
+          "url": "https://images.samsung.com/is/content/samsung/p5/global/ir/docs/2017_con_quarter03_soi.pdf",
+          "label": "Nine-month comparative"
+        },
+        {
+          "url": "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/170331_2016_Business_Report_vF.pdf",
+          "label": "Annual balance sheet"
+        }
+      ],
+      "note": "Full year less the first nine months, as presented in 2017 comparatives."
+    }
+  ],
+  "000660.KS": [
+    {
+      "kind": "quarter",
+      "label": "Q4 2016",
+      "start": "2016-10-01",
+      "end": "2016-12-31",
+      "currency": "KRW",
+      "revenue": 5400000000000,
+      "income": 1630000000000,
+      "assets": 32216026000000,
+      "liabilities": 8192496000000,
+      "equity": 24023530000000,
+      "sources": [
+        {
+          "url": "https://news.skhynix.com/en/sk-hynix-inc-reports-fiscal-year-2016-and-fourth-quarter-results/",
+          "label": "SK hynix · Q4 release"
+        },
+        {
+          "url": "https://dart.fss.or.kr/pdf/download/pdf.do?rcp_no=20170331004537&dcm_no=5540377",
+          "label": "2016 DART annual report"
+        }
+      ],
+      "note": "Issuer’s preliminary consolidated results, rounded to KRW 0.1 trillion for sales and KRW 0.01 trillion for income. Audited closing balances."
+    }
+  ],
+  "TSM": [
+    {
+      "kind": "year",
+      "label": "FY 2016",
+      "start": "2016-01-01",
+      "end": "2016-12-31",
+      "currency": "TWD",
+      "revenue": 947938344000,
+      "income": 334338236000,
+      "assets": 1886455302000,
+      "liabilities": 496404176000,
+      "equity": 1390051126000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2016/2016Q4-E-consolidated.pdf",
+          "label": "FY 2016 · consolidated"
+        }
+      ],
+      "note": "Taiwan consolidated statements for consistency with the interim basis."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2016",
+      "start": "2016-10-01",
+      "end": "2016-12-31",
+      "currency": "TWD",
+      "revenue": 262227252000,
+      "income": 100228247000,
+      "assets": 1886455302000,
+      "liabilities": 496404176000,
+      "equity": 1390051126000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2016/2016Q4-E-consolidated.pdf",
+          "label": "FY 2016 · consolidated"
+        },
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2016/2016Q3-E-consolidated.pdf",
+          "label": "Q3 2016 · nine months"
+        }
+      ],
+      "note": "Taiwan consolidated statements. Full year less nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2019",
+      "start": "2019-01-01",
+      "end": "2019-03-31",
+      "currency": "TWD",
+      "revenue": 218704469000,
+      "income": 61387310000,
+      "assets": 2187436785000,
+      "liabilities": 443919183000,
+      "equity": 1743517602000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2019/2019Q1-E-consolidated.pdf",
+          "label": "Q1 2019 · pp. 3–4"
+        },
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2019/2019Q2-E-consolidated.pdf",
+          "label": "H1 2019 · comparative check"
+        }
+      ],
+      "note": "Consolidated amounts from the original scanned statements."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2019",
+      "start": "2019-01-01",
+      "end": "2019-12-31",
+      "currency": "TWD",
+      "revenue": 1069985448000,
+      "income": 345343809000,
+      "assets": 2264805032000,
+      "liabilities": 642709606000,
+      "equity": 1622095426000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2020/TSMC%202020Q4%20%E8%8B%B1%E6%96%87%E5%90%88%E4%BD%B5.pdf",
+          "label": "FY 2019 · consolidated comparative"
+        }
+      ],
+      "note": "Taiwan consolidated statements for consistency with the interim basis."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2019",
+      "start": "2019-10-01",
+      "end": "2019-12-31",
+      "currency": "TWD",
+      "revenue": 317237065000,
+      "income": 116078194000,
+      "assets": 2264805032000,
+      "liabilities": 642709606000,
+      "equity": 1622095426000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2020/TSMC%202020Q4%20%E8%8B%B1%E6%96%87%E5%90%88%E4%BD%B5.pdf",
+          "label": "FY 2019 · consolidated comparative"
+        },
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2019/2019Q3-E-consolidated.pdf",
+          "label": "Q3 2019 · nine months"
+        }
+      ],
+      "note": "Taiwan consolidated statements. Full year less nine months."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2020",
+      "start": "2020-01-01",
+      "end": "2020-03-31",
+      "currency": "TWD",
+      "revenue": 310597183000,
+      "income": 117062893000,
+      "assets": 2343295696000,
+      "liabilities": 666267165000,
+      "equity": 1677028531000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2021/TSMC%202021Q1%20Consolidated%20Financial%20Statements_E.pdf",
+          "label": "Q1 2020 · consolidated comparative"
+        }
+      ],
+      "note": "Taiwan consolidated statements for consistency with the interim basis."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2020",
+      "start": "2020-04-01",
+      "end": "2020-06-30",
+      "currency": "TWD",
+      "revenue": 310698367000,
+      "income": 120892514000,
+      "assets": 2448664522000,
+      "liabilities": 727451140000,
+      "equity": 1721213382000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2021/TSMC%202021Q2%20Consolidated%20Financial%20Statements_E.pdf",
+          "label": "Q2 2020 · consolidated comparative"
+        }
+      ],
+      "note": "Taiwan consolidated statements for consistency with the interim basis."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2020",
+      "start": "2020-07-01",
+      "end": "2020-09-30",
+      "currency": "TWD",
+      "revenue": 356426204000,
+      "income": 137378151000,
+      "assets": 2635572214000,
+      "liabilities": 847305839000,
+      "equity": 1788266375000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2021/TSMC%202021Q3%20Consolidated%20Financial%20Statements_E.pdf",
+          "label": "Q3 2020 · consolidated comparative"
+        }
+      ],
+      "note": "Taiwan consolidated statements for consistency with the interim basis."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2020",
+      "start": "2020-01-01",
+      "end": "2020-12-31",
+      "currency": "TWD",
+      "revenue": 1339254811000,
+      "income": 518158082000,
+      "assets": 2760711405000,
+      "liabilities": 910089406000,
+      "equity": 1850621999000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2020/TSMC%202020Q4%20%E8%8B%B1%E6%96%87%E5%90%88%E4%BD%B5.pdf",
+          "label": "FY 2020 · consolidated statements"
+        }
+      ],
+      "note": "Taiwan consolidated statements for consistency with the interim basis."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2020",
+      "start": "2020-10-01",
+      "end": "2020-12-31",
+      "currency": "TWD",
+      "revenue": 361533057000,
+      "income": 142824524000,
+      "assets": 2760711405000,
+      "liabilities": 910089406000,
+      "equity": 1850621999000,
+      "sources": [
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2020/TSMC%202020Q4%20%E8%8B%B1%E6%96%87%E5%90%88%E4%BD%B5.pdf",
+          "label": "FY 2020 · consolidated statements"
+        },
+        {
+          "url": "https://investor.tsmc.com/sites/ir/financial-report/2021/TSMC%202021Q3%20Consolidated%20Financial%20Statements_E.pdf",
+          "label": "Nine months 2020 · consolidated comparative"
+        }
+      ],
+      "note": "Taiwan consolidated statements for consistency with the interim basis. Full year less nine months."
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "688825.SS": [
+    {
+      "kind": "year",
+      "label": "FY 2022",
+      "start": "2022-01-01",
+      "end": "2022-12-31",
+      "currency": "CNY",
+      "revenue": 8286544724.63,
+      "income": -9171085833.59,
+      "assets": 147693939179.29,
+      "liabilities": 83477602778.77,
+      "equity": 64216336400.52,
+      "sources": [
+        {
+          "label": "Shanghai IPO prospectus · p. 168",
+          "url": "https://static.sse.com.cn/stock/disclosure/announcement/c/202512/002170_20251230_B8QS.pdf#page=168"
+        },
+        {
+          "label": "Shanghai IPO prospectus · p. 170",
+          "url": "https://static.sse.com.cn/stock/disclosure/announcement/c/202512/002170_20251230_B8QS.pdf#page=170"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2024",
+      "start": "2024-07-01",
+      "end": "2024-09-30",
+      "currency": "CNY",
+      "revenue": 6690379400,
+      "income": -2427122100,
+      "assets": null,
+      "liabilities": null,
+      "equity": null,
+      "sources": [
+        {
+          "label": "Shanghai IPO prospectus · p. 266",
+          "url": "https://static.sse.com.cn/stock/disclosure/announcement/c/202512/002170_20251230_B8QS.pdf#page=266"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. Comparative figures rounded to CNY 100. September balances unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2024",
+      "start": "2024-10-01",
+      "end": "2024-12-31",
+      "currency": "CNY",
+      "revenue": 7956864174.03,
+      "income": -2212156337.19,
+      "assets": 271598831026.52,
+      "liabilities": 167341953553.94,
+      "equity": 104256877472.58,
+      "sources": [
+        {
+          "label": "Shanghai IPO prospectus · p. 168",
+          "url": "https://static.sse.com.cn/stock/disclosure/announcement/c/202512/002170_20251230_B8QS.pdf#page=168"
+        },
+        {
+          "label": "Shanghai IPO prospectus · p. 170",
+          "url": "https://static.sse.com.cn/stock/disclosure/announcement/c/202512/002170_20251230_B8QS.pdf#page=170"
+        },
+        {
+          "label": "Shanghai IPO prospectus · p. 265",
+          "url": "https://static.sse.com.cn/stock/disclosure/announcement/c/202512/002170_20251230_B8QS.pdf#page=265"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. Full year less nine months. Nine-month comparatives rounded to CNY 100."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2025",
+      "start": "2025-04-01",
+      "end": "2025-06-30",
+      "currency": "CNY",
+      "revenue": 9236234111.51,
+      "income": -1262274875.98,
+      "assets": 289902470198.46,
+      "liabilities": 167118921456.75,
+      "equity": 122783548741.71,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225529543.PDF",
+          "label": "H1 2026 · pp. 63–67"
+        },
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-07-22/1225435990.PDF",
+          "label": "IPO prospectus · pp. 208–209, 304"
+        },
+        {
+          "label": "Shanghai IPO prospectus · p. 168",
+          "url": "https://static.sse.com.cn/stock/disclosure/announcement/c/202512/002170_20251230_B8QS.pdf#page=168"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. First half less Q1, rounded to about CNY 100."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2025",
+      "start": "2025-07-01",
+      "end": "2025-09-30",
+      "currency": "CNY",
+      "revenue": 16645743491.73,
+      "income": -1892743383.43,
+      "assets": 302873971800,
+      "liabilities": 172804977800,
+      "equity": 130068994000,
+      "sources": [
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-10-31/1225649723.PDF",
+          "label": "Q3 2026 · pp. 1, 7–10"
+        },
+        {
+          "url": "https://static.cninfo.com.cn/finalpage/2026-08-29/1225529543.PDF",
+          "label": "H1 2026 · pp. 63–67"
+        },
+        {
+          "label": "Shanghai IPO prospectus · p. 265",
+          "url": "https://static.sse.com.cn/stock/disclosure/announcement/c/202512/002170_20251230_B8QS.pdf#page=265"
+        }
+      ],
+      "note": "Consolidated net profit includes noncontrolling interests. Nine months less the first half. Reviewed September balances rounded to CNY 100."
+    }
+  ],
+  "SPCX": [
+    {
+      "kind": "year",
+      "label": "FY 2022",
+      "start": "2022-01-01",
+      "end": "2022-12-31",
+      "currency": "USD",
+      "revenue": null,
+      "income": null,
+      "assets": null,
+      "liabilities": null,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+          "label": "SEC prospectus · F-8"
+        }
+      ],
+      "equity": 15022000000,
+      "note": "Net assets from shareholders’ equity plus separately classified redeemable preferred stock. Assets and liabilities unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2022",
+      "start": "2022-10-01",
+      "end": "2022-12-31",
+      "currency": "USD",
+      "revenue": null,
+      "income": null,
+      "assets": null,
+      "liabilities": null,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+          "label": "SEC prospectus · F-8"
+        }
+      ],
+      "equity": 15022000000,
+      "note": "Net assets from shareholders’ equity plus separately classified redeemable preferred stock. Assets and liabilities unavailable."
+    },
+    {
+      "kind": "year",
+      "label": "FY 2023",
+      "start": "2023-01-01",
+      "end": "2023-12-31",
+      "currency": "USD",
+      "revenue": 10387000000,
+      "income": -4628000000,
+      "assets": null,
+      "liabilities": null,
+      "equity": 11943000000,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+          "label": "SEC prospectus · F-8"
+        }
+      ],
+      "note": "Consolidated profit. Net assets from shareholders’ equity plus separately classified redeemable preferred stock. Assets and liabilities unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2023",
+      "start": "2023-10-01",
+      "end": "2023-12-31",
+      "currency": "USD",
+      "revenue": null,
+      "income": null,
+      "assets": null,
+      "liabilities": null,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+          "label": "SEC prospectus · F-8"
+        }
+      ],
+      "equity": 11943000000,
+      "note": "Net assets from shareholders’ equity plus separately classified redeemable preferred stock. Assets and liabilities unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q4 2024",
+      "start": "2024-10-01",
+      "end": "2024-12-31",
+      "currency": "USD",
+      "revenue": null,
+      "income": null,
+      "assets": 57062000000,
+      "liabilities": 31258000000,
+      "equity": 25804000000,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+          "label": "FY 2025 · SEC prospectus"
+        }
+      ],
+      "note": "Fiscal year-end balance sheet. Standalone fourth-quarter results unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q1 2025",
+      "start": "2025-01-01",
+      "end": "2025-03-31",
+      "currency": "USD",
+      "revenue": 4067000000,
+      "income": -528000000,
+      "assets": null,
+      "liabilities": null,
+      "equity": 26259000000,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+          "label": "Prospectus"
+        },
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026052535/spcx-20260630.htm",
+          "label": "SEC 10-Q · p. 8"
+        }
+      ],
+      "note": "Consolidated profit. Net assets from shareholders’ equity plus separately classified redeemable preferred stock. Assets and liabilities unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q2 2025",
+      "start": "2025-04-01",
+      "end": "2025-06-30",
+      "currency": "USD",
+      "revenue": 4071000000,
+      "income": -1008000000,
+      "assets": null,
+      "liabilities": null,
+      "equity": 30303000000,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026052535/spcx-20260630.htm",
+          "label": "SEC 10-Q · p. 8"
+        }
+      ],
+      "note": "Consolidated profit. Net assets from shareholders’ equity plus separately classified redeemable preferred stock. Assets and liabilities unavailable."
+    },
+    {
+      "kind": "quarter",
+      "label": "Q3 2025",
+      "start": "2025-07-01",
+      "end": "2025-09-30",
+      "currency": "USD",
+      "revenue": 5576000000,
+      "income": -1054000000,
+      "assets": null,
+      "liabilities": null,
+      "equity": 29983000000,
+      "sources": [
+        {
+          "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm",
+          "label": "SEC 10-Q · p. 8"
+        }
+      ],
+      "note": "Consolidated profit. Net assets from shareholders’ equity plus separately classified redeemable preferred stock. Assets and liabilities unavailable."
+    }
+  ]
+}

@@ -5,12 +5,17 @@
   if(!box)return;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const valid=Number.isFinite;
-  const fmt=(v,d=2)=>valid(v)?v.toLocaleString('en-US',{maximumFractionDigits:Math.abs(v)<.01&&v!==0?5:d}):'—';
-  const when=d=>E.dateOK(d)?new Date(d+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—';
+  const numbers=Array.from({length:6},(_,maximumFractionDigits)=>new Intl.NumberFormat('en-US',{maximumFractionDigits}));
+  const dates=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const fmt=(v,d=2)=>valid(v)?numbers[Math.abs(v)<.01&&v!==0?5:d].format(v):'—';
+  const when=d=>E.dateOK(d)?dates.format(new Date(d+'T12:00Z')):'—';
   const icon=t=>'<img src="assets/company-logos/'+encodeURIComponent(t)+'.webp" alt="" width="20" height="20">';
   const pick=t=>'<span class="fh-ident">'+icon(t)+esc(t)+'</span>';
   const opt=(v,t)=>'<option value="'+v+'">'+esc(t)+'</option>';
   const state={kind:'quarter',horizontal:false,follow:true,chosen:['NVDA','AAPL','MSFT'],chart:['NVDA','AAPL','MSFT'],data:[],periods:[],cells:[]};
+  // Ten completed calendar years and the 40 completed calendar quarters at
+  // the December 2026 filing review. Keep later filings in the latest view.
+  const decadeBounds=()=>state.kind==='year'?[2016,2025]:[2016*4+3,2026*4+2];
   const label=slot=>state.kind==='year'?'FY '+slot:'Q'+(slot%4+1)+' '+Math.floor(slot/4);
   const groups=[0,10,20].map(i=>E.roster.slice(i,i+10));
   const defs=[
@@ -25,11 +30,12 @@
     '<div id="fhContent" hidden><div class="fh-controls">'+
     '<label>Show<select id="fhCount"></select></label><label>From<select id="fhFrom"></select></label><label>Through<select id="fhTo"></select></label>'+
     '<label>Direction<select id="fhDirection"><option value="up">Upward ↑</option><option value="right">Time on Y →</option></select></label>'+
+    '<button id="fhDecade" aria-pressed="false">10 years</button>'+
     '<label class="fh-sync"><input type="checkbox" id="fhFollow" checked> Follow performance selection</label></div>'+
     '<div class="fh-actions"><div id="fhPicks"></div><details id="fhChoose"><summary>Choose companies</summary><div class="fh-list">'+
     '<div id="fhGroups">'+groups.map((g,i)=>'<button data-set="'+i+'">Companies '+(i*10+1)+'–'+(i*10+10)+'</button>').join('')+
     '<button data-set="all">All 30</button><button data-set="clear">Clear</button></div><div id="fhOptions"></div></div></details></div>'+
-    '<p class="note" id="fhBasis"></p><div id="fhCharts"></div>'+
+    '<p class="note" id="fhBasis"></p><details id="fhGaps" hidden><summary id="fhGapTitle"></summary><div id="fhMissing"></div></details><div id="fhCharts"></div>'+
     '<details id="fhEvidence"><summary>Figures, fiscal dates and source filings</summary><div id="fhTable"></div></details></div>'+
     '<dialog id="fhDialog" aria-labelledby="fhTitle"><form method="dialog"><button>Close</button></form><div id="fhInspect"></div></dialog>';
   box.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.hidden=true;},true);
@@ -71,9 +77,14 @@
   };
   function periods(reset){
     const yearly=state.kind==='year',rows=state.chosen.flatMap(t=>data(t)?.rows||[]).filter(r=>r.kind===state.kind);
-    const keys=rows.map(x=>x.slot),low=Math.min(...keys),high=Math.max(...keys);
+    const keys=rows.map(x=>x.slot),low=Math.min(...keys,...decadeBounds()),high=Math.max(...keys,...decadeBounds());
     const slots=state.periods=keys.length?Array.from({length:high-low+1},(_,i)=>low+i):[];
-    if(reset)by('fhCount').innerHTML=(yearly?[3,5,10]:[4,8,12]).map(n=>opt(n,'Last '+n+(yearly?' years':' quarters'))).join('')+opt('all','All periods')+opt('custom','Custom');
+    if(reset){
+      const decade=by('fhCount').value==='decade';
+      by('fhCount').innerHTML=(yearly?[3,5,10]:[4,8,12]).map(n=>opt(n,'Last '+n+(yearly?' years':' quarters'))).join('')+
+        opt('decade',yearly?'FY 2016–2025':'40 quarters')+opt('all','All periods')+opt('custom','Custom');
+      if(decade)by('fhCount').value='decade';
+    }
     const options=slots.map(k=>opt(k,label(k))).join('');
     for(const id of ['fhFrom','fhTo']){
       const prior=Number(by(id).value);by(id).innerHTML=options;
@@ -84,7 +95,10 @@
   }
   function preset(){
     const span=by('fhCount').value,slots=state.periods;
-    if(span!=='custom'&&slots.length){
+    if(span==='decade'&&slots.length){
+      const bounds=decadeBounds();
+      by('fhFrom').value=bounds[0];by('fhTo').value=bounds[1];
+    }else if(span!=='custom'&&slots.length){
       by('fhTo').value=slots.at(-1);
       by('fhFrom').value=span==='all'?slots[0]:slots.at(-Number(span))??slots[0];
     }
@@ -97,6 +111,7 @@
     periods(true);
   };
   by('fhCount').onchange=preset;
+  by('fhDecade').onclick=()=>{by('fhCount').value=by('fhCount').value==='decade'?by('fhCount').options[0].value:'decade';preset();};
   for(const id of ['fhFrom','fhTo'])by(id).onchange=()=>{
     by('fhCount').value='custom';
     if(+by('fhFrom').value>+by('fhTo').value)by(id==='fhFrom'?'fhTo':'fhFrom').value=by(id).value;
@@ -121,7 +136,8 @@
   const line=(cell,i)=>{
     const def=defs[i],p=shape(cell.row,def);
     return cell.ticker+' · '+label(cell.slot)+(cell.row?' · '+when(cell.row.end):'')+' · '+
-      (p?def.total+' '+fmt(p.total)+' · '+def.a+' '+fmt(p.a)+' · '+def.b+' '+fmt(p.b)+' · USD billions':'No reported pair');
+      (p?def.total+' '+fmt(p.total)+' · '+def.a+' '+fmt(p.a)+' · '+def.b+' '+fmt(p.b)+' · USD billions':
+        i===1&&valid(cell.row?.equity)?'Net assets only · '+fmt(cell.row.equity)+' USD billion · Balance sheet incomplete':'No reported pair');
   };
   function chart(i,slots){
     const def=defs[i],side=state.horizontal;
@@ -136,7 +152,8 @@
       const drawing=p?segment(p.a,0,'first')+segment(p.b,p.a*p.b>0?p.a:0,'second')+
         '<i class="fh-mark" style="--p:'+pct(p.total)+'%"></i>'+
         '<b class="fh-total" style="--p:'+pct(p.hi)+'%">'+num(p.total)+'</b>':
-        '<span class="fh-na" style="--p:'+pct(0)+'%">—</span>';
+        '<span class="fh-na" style="--p:'+pct(0)+'%">'+
+        (i===1&&valid(cell.row?.equity)?'Net '+num(cell.row.equity):'—')+'</span>';
       const desc=esc(line(cell,i));
       return '<button class="fh-bar" data-cell="'+cell.id+'" data-plot="'+i+'" aria-label="'+desc+'" title="'+desc+'">'+
         '<span class="fh-stick">'+drawing+'</span><span class="fh-name">'+icon(cell.ticker)+'<span>'+esc(cell.ticker)+'</span></span></button>';
@@ -156,12 +173,39 @@
   }
   const fields=['revenue','remainder','income','assets','liabilities','equity'];
   const titles=['Revenue','Net costs','Net income','Assets','Liabilities','Net assets'];
+  const reason=(ticker,slot)=>{
+    const dates=data(ticker)?.rows.filter(r=>r.kind===state.kind).map(r=>r.slot)||[];
+    if(!dates.length)return 'No statements available for this frequency.';
+    if(slot<Math.min(...dates))return 'The verified series starts in '+label(Math.min(...dates))+'.';
+    if(slot>Math.max(...dates))return 'Latest verified period is '+label(Math.max(...dates))+'.';
+    return 'No verified statement for this period.';
+  };
+  function gaps(){
+    const descriptions=[];
+    for(const ticker of state.chosen){
+      const cells=state.cells.filter(c=>c.ticker===ticker),notes=[];
+      for(const [i,d] of defs.entries()){
+        const missing=cells.filter(c=>!shape(c.row,d)).map(c=>c.slot);
+        if(!missing.length)continue;
+        const ranges=[];
+        for(const slot of missing){
+          if(ranges.length&&ranges.at(-1)[1]===slot-1)ranges.at(-1)[1]=slot;
+          else ranges.push([slot,slot]);
+        }
+        notes.push((i?'Balance sheet':'Income statement')+' · '+ranges.map(([a,b])=>a===b?label(a):label(a)+' – '+label(b)).join(', '));
+      }
+      if(notes.length)descriptions.push('<div>'+pick(ticker)+'<span>'+esc(notes.join(' / '))+'</span></div>');
+    }
+    by('fhGaps').hidden=!descriptions.length;
+    by('fhGapTitle').textContent='Missing figures · '+descriptions.length+(descriptions.length===1?' company':' companies');
+    by('fhMissing').innerHTML=descriptions.join('');
+  }
   function evidence(){
     return '<div role="region" class="scroller" tabindex="0" aria-label="Historical statements"><table class="fh-table"><caption>USD billions · original reporting periods</caption><thead><tr><th>Period</th><th>Company</th><th>Issuer period</th><th>End</th>'+
       titles.map(t=>'<th>'+t+'</th>').join('')+'<th>Currency and source</th></tr></thead><tbody>'+
       state.cells.map(({ticker,slot,row:r})=>'<tr><th scope="row">'+label(slot)+'</th><td>'+esc(ticker)+'</td><td>'+esc(r?.label||'—')+'</td><td>'+when(r?.end)+'</td>'+
         fields.map(k=>'<td class="'+(r?.[k]<0?'loss':'')+'">'+fmt(r?.[k],3)+'</td>').join('')+
-        '<td>'+(r?esc(r.currency)+' · '+links(r)+'<small>'+esc(r.fxNote)+' '+esc(r.note)+'</small>':'No filing for this period')+'</td></tr>').join('')+'</tbody></table></div>';
+        '<td>'+(r?esc(r.currency)+' · '+links(r)+'<small>'+esc(r.fxNote)+' '+esc(r.note)+'</small>':esc(reason(ticker,slot)))+'</td></tr>').join('')+'</tbody></table></div>';
   }
   function render(){
     const slots=state.periods.filter(k=>k>=+by('fhFrom').value&&k<=+by('fhTo').value);
@@ -172,10 +216,13 @@
       state.cells.push({ticker,slot,row:rows.length===1?rows[0]:null,id:state.cells.length});
     }
     const complete=state.cells.filter(x=>shape(x.row,defs[0])&&shape(x.row,defs[1])).length;
-    by('fhStatus').textContent=state.chosen.length+(state.chosen.length===1?' company':' companies')+' · '+slots.length+(slots.length===1?' period':' periods')+' · Both charts available for '+complete+' of '+state.cells.length;
-    by('fhBasis').textContent=(yearly?'Full fiscal years grouped by ending year.':'Standalone quarters grouped by nearest calendar quarter-end.'+
-      (state.chosen.includes('COST')?' Costco follows its fiscal sequence, with its May quarter in Q2.':''))+
-      ' Same company order in both charts. Select a bar for figures and filings. A dash means unavailable.';
+    by('fhStatus').textContent=state.chosen.length+(state.chosen.length===1?' company':' companies')+' · '+slots.length+(slots.length===1?' period':' periods')+' · Both charts available for '+fmt(complete,0)+' of '+fmt(state.cells.length,0);
+    by('fhDecade').setAttribute('aria-pressed',String(by('fhCount').value==='decade'));
+    gaps();
+    by('fhBasis').textContent=(yearly?'Full years grouped by the company’s fiscal year.':'Standalone quarters grouped by nearest calendar quarter-end.'+
+      (state.chosen.includes('COST')?' Costco follows its fiscal sequence, with February in Q1 and May in Q2.':''))+
+      ' Same company order in both charts. Select a bar for figures and filings. A dash means unavailable.'+
+      (state.cells.some(c=>valid(c.row?.equity)&&!shape(c.row,defs[1]))?' “Net” alone shows net assets when the full balance sheet is unavailable.':'');
     by('fhTable').innerHTML='';
     by('fhEvidence').hidden=!state.cells.length;
     if(!state.cells.length){
@@ -210,7 +257,7 @@
       (r?'<p class="note">'+esc(r.label)+' · '+(r.start?when(r.start)+' – ':'Ended ')+when(r.end)+'</p><strong>USD billions</strong><dl>'+
         fields.map((k,i)=>'<dt>'+titles[i]+'</dt><dd class="'+(r[k]<0?'loss':'')+'">'+fmt(r[k],3)+'</dd>').join('')+
         '</dl><p class="note">'+esc(defs[0].note)+' '+esc(r.note)+'</p><p>'+esc(r.currency)+' · '+esc(r.fxNote)+'</p><p>'+links(r)+'</p>':
-        '<p class="note">No matched filing for this period.</p>');
+        '<p class="note">'+esc(reason(t,slot))+'</p>');
     by('fhDialog').showModal();
   };
   async function start(){
