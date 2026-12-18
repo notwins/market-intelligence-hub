@@ -5,12 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Daily PDFs · Market Intel</title>
-  <meta name="description" content="Read your Daily Market Intel PDFs by edition, turn pages and download the originals on your device.">
+  <meta name="description" content="Read the original PDFs from your scheduled Daily Market Intel emails by date and Singapore edition time.">
+  <script>
+    // Clear private activation fragments before any other scripts run.
+    if (location.hash.startsWith('#key=')) {
+      const access = location.hash.slice(5);
+      history.replaceState(null, '', location.pathname + location.search);
+      window.takeDailyAccess = () => { delete window.takeDailyAccess; return access; };
+    }
+  </script>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261218.pdf1">
-  <link rel="stylesheet" href="daily-pdfs.css?v=1">
+  <link rel="stylesheet" href="daily-pdfs.css?v=2">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261218.pdf1"></script>
-  <script type="module" src="daily-pdfs.js?v=1"></script>
+  <script type="module" src="daily-pdfs.js?v=2"></script>
 </head>
 <body>
 <main id="main" class="library">
@@ -18,7 +26,7 @@
     <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
     <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
-    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 18V5h7l3 3h9v3M2 19l3-8h17l-3 8z"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
     <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
     <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v17h18M6 14l5-6 4 4 6-8"/></symbol>
@@ -33,30 +41,28 @@
     <div>
       <a href="quick-access.html" class="back"><svg><use href="#prev"/></svg>Quick Access</a>
       <div class="heading"><h1>Daily PDFs</h1><span class="badge"><svg><use href="#lock"/></svg>Private</span></div>
+      <p class="schedule"><svg><use href="#mail"/></svg>Daily Market Intel <span>09:00 · 13:00 · 19:00 SGT</span></p>
     </div>
     <div class="actions">
       <span id="totals"></span>
       <button id="refresh" hidden><svg><use href="#again"/></svg>Refresh</button>
-      <button id="manage" aria-controls="connect" aria-expanded="true" hidden>Library</button>
+      <button id="lock-device" hidden title="Remove access from this browser"><svg><use href="#lock"/></svg>Lock</button>
     </div>
   </header>
-  <section id="connect" aria-labelledby="connect-title">
-    <div class="papers" aria-hidden="true"><svg><use href="#chart"/></svg></div>
+  <section id="connect" aria-labelledby="connect-title" hidden>
+    <div class="papers" aria-hidden="true"><svg><use href="#mail"/></svg></div>
     <div>
-      <h2 id="connect-title">Open your Daily PDFs folder</h2>
-      <p id="instructions">Choose the folder containing your dated editions, or select the PDFs from an email. Your files stay on this device.</p>
+      <h2 id="connect-title">Your scheduled email editions</h2>
+      <p>Open the private link in <strong>Open Daily PDFs.html</strong> once on this device, or use the access code inside it. New email attachments will appear here automatically.</p>
       <div class="actions">
-        <button class="primary" id="resume" hidden>Reconnect folder</button>
-        <button class="primary" id="pick"><svg><use href="#folder"/></svg>Open folder</button>
-        <button id="files">Choose PDFs</button>
-        <button id="forget" hidden>Forget folder</button>
-        <input id="directory" type="file" webkitdirectory multiple hidden>
-        <input id="uploads" type="file" accept=".pdf,application/pdf" multiple hidden>
+        <input id="access" type="password" placeholder="Private access code" aria-label="Private access code" autocomplete="off" spellcheck="false" maxlength="43">
+        <button class="primary" id="unlock"><svg><use href="#lock"/></svg>Unlock</button>
       </div>
-      <label id="remember-label" hidden><input id="remember" type="checkbox" checked> Remember this folder in this browser</label>
+      <label id="remember-label"><input id="remember" type="checkbox" checked> Remember this browser</label>
     </div>
   </section>
-  <p id="notice" role="status" hidden></p>
+  <p id="activity" role="status">Checking for email editions…</p>
+  <p id="notice" role="alert" hidden></p>
   <noscript>Enable JavaScript to read PDFs in these cards.</noscript>
   <div id="collection" hidden>
     <section class="editions" aria-label="Email edition">

@@ -3,19 +3,10 @@ const vendor = new URL('./tools/pdf-merge/vendor/', import.meta.url).href;
 const dateFormat = new Intl.DateTimeFormat('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
 const kinds = ['Market', 'Accumulator', 'FCN', 'SI', 'Other'];
 const viewer = $('viewer');
-let current, library, folder, savedFolder, engine;
+let current, library, engine;
 let kind = 'All';
 let readers = [];
 let expanded;
-
-function identify(file, path = '') {
-  const name = file.name;
-  const edition = (path + '/' + name).match(/\d{4}-\d\d-\d\d/)?.[0];
-  const date = edition && Number.isFinite(Date.parse(edition)) ? edition : '';
-  const hour = (path + '/' + name).match(/(?:^|[ \/-])((?:[01]\d|2[0-3])[0-5]\d)(?=-?SGT|\/)/i);
-  const slot = hour?.[1] || (date && /^Daily[- ]Market[- ]Intel/i.test(name) ? '1900' : '');
-  return {file, name, date, slot};
-}
 
 function describe({name}) {
   const plain = name.replace(/\.pdf$/i, '');
@@ -55,7 +46,7 @@ function createReader(entry) {
   const paper = find('.paper'), progress = find('.progress'), pageInput = find('input');
   const previous = find('.previous'), next = find('.next'), enlarge = find('.enlarge');
   const download = find('.download');
-  const file = entry.file || new File([Uint8Array.from(atob(entry.data), c => c.charCodeAt(0))], entry.name, {type:'application/pdf'});
+  const file = entry.file;
   const url = URL.createObjectURL(file);
   const label = title+' · '+detail;
   article.setAttribute('aria-label', label);
@@ -240,16 +231,19 @@ function clearReaders() {
   for (const reader of readers) reader.destroy();
   readers = [];
 }
-function show(edition) {
+function display(edition) {
+  $('connect').hidden = true;
+  $('collection').hidden = false;
+  $('refresh').hidden = $('lock-device').hidden = !!offline;
   clearReaders();
   current = edition;
   const {date,slot,items} = edition;
   $('date').value = date;
   $('older').disabled = $('date').selectedIndex === $('date').length-1;
   $('newer').disabled = $('date').selectedIndex === 0;
-  $('latest').disabled = current === library[0];
+  $('latest').disabled = date === library[0].date && slot === library[0].slot;
   $('slots').replaceChildren(...library.filter(item => item.date === date).reverse().map(item =>
-    choice(item.slot ? item.slot.slice(0,2)+':'+item.slot.slice(2) : 'Other PDFs', () => show(item), item.slot === slot)));
+    choice(time(item.slot), () => loadEdition(item), item.slot === slot)));
   $('zone').hidden = !slot;
   const groups = ['All',...kinds].filter(key => key === 'All' || items.some(item => item.info[0] === key));
   $('kinds').replaceChildren(...groups.map(key => {
@@ -264,152 +258,219 @@ function show(edition) {
 function changeDate(index) {
   const date = $('date').options[index].value;
   const options = library.filter(item => item.date === date);
-  show(options.find(item => item.slot === current.slot) || options[0]);
+  loadEdition(options.find(item => item.slot === current.slot) || options[0]);
 }
 $('date').onchange = () => changeDate($('date').selectedIndex);
 $('older').onclick = () => changeDate($('date').selectedIndex+1);
 $('newer').onclick = () => changeDate($('date').selectedIndex-1);
-$('latest').onclick = () => show(library[0]);
+$('latest').onclick = () => loadEdition(library[0]);
 
 function notice(message = '') {
   $('notice').hidden = !message;
   $('notice').textContent = message;
 }
-function togglePanel(open) {
-  $('connect').hidden = !open;
-  $('manage').setAttribute('aria-expanded', open);
-}
-$('manage').onclick = () => togglePanel($('connect').hidden);
-function populate(entries, handle = null) {
-  if (!entries.length) {
-    notice('No PDFs found. Choose the Daily PDFs folder or select individual PDFs.');
-    return false;
-  }
-  const byTime = new Map();
-  for (const entry of entries) {
-    entry.info = describe(entry);
-    const {date, slot} = entry;
-    const key = date+'/'+slot;
-    if (!byTime.has(key)) byTime.set(key, {date, slot, items:[]});
-    byTime.get(key).items.push(entry);
-  }
-  library = [...byTime.keys()].sort().reverse().map(key => byTime.get(key));
-  for (const {items} of library) items.sort((a,b) =>
-    kinds.indexOf(a.info[0])-kinds.indexOf(b.info[0]) || a.info[2].localeCompare(b.info[2]) || a.info[3].localeCompare(b.info[3]));
-  const dates = [...new Set(library.map(item => item.date))];
-  $('date').replaceChildren(...dates.map(date => new Option(date ? dateFormat.format(new Date(date)) : 'Undated', date)));
-  $('totals').textContent = library.length+' edition'+(library.length === 1 ? '' : 's')+' · '+entries.length+' PDF'+(entries.length === 1 ? '' : 's');
-  $('collection').hidden = false;
-  $('manage').hidden = !!$('offline-library');
-  $('refresh').hidden = !handle;
-  folder = handle;
-  togglePanel(false);
-  notice();
-  show(library[0]);
-  return true;
+const archive = 'https://market-intel-daily-editions.vercel.app/';
+const offline = $('offline-library');
+const slots = ['0900','1300','1900'];
+const time = slot => slot.slice(0,2)+':'+slot.slice(2);
+let accessKey, activeRequest, lastCheck = 0;
+
+function activity(message = '') {
+  $('activity').hidden = !message;
+  $('activity').textContent = message;
 }
 
-// Persist only a user-selected, read-only folder handle. Files never leave the browser.
-async function storedFolder(action, handle) {
+async function accessStore(action, key) {
   const db = await new Promise((resolve,reject) => {
-    const request = indexedDB.open('daily-pdf-library',1);
-    request.onupgradeneeded = () => request.result.createObjectStore('folders');
+    const request = indexedDB.open('daily-email-editions',1);
+    request.onupgradeneeded = () => request.result.createObjectStore('access');
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
   try {
     return await new Promise((resolve,reject) => {
-      const tx = db.transaction('folders',action === 'get' ? 'readonly' : 'readwrite');
-      const table = tx.objectStore('folders');
-      const op = action === 'put' ? table.put(handle,'library') : table[action]('library');
-      tx.oncomplete = () => resolve(op.result);
+      const tx = db.transaction('access',action === 'get' ? 'readonly' : 'readwrite');
+      const store = tx.objectStore('access');
+      const request = action === 'put' ? store.put(key,'key') : store[action]('key');
+      tx.oncomplete = () => resolve(request.result);
       tx.onabort = () => reject(tx.error);
     });
   } finally { db.close(); }
 }
-function remember(handle) {
-  savedFolder = handle;
-  $('forget').hidden = !handle;
-  $('resume').hidden = !handle || folder === handle;
-}
-async function collect(handle, path = '') {
-  const entries = [];
-  for await (const item of handle.values()) {
-    if (item.kind === 'file' && /\.pdf$/i.test(item.name)) {
-      entries.push(identify(await item.getFile(),path));
-    } else if (item.kind === 'directory' && /^(?:\d{4}-\d\d-\d\d|\d{4})$/.test(item.name) && path.split('/').length < 3) {
-      entries.push(...await collect(item, path+'/'+item.name));
-    }
-  }
-  return entries;
-}
-async function openFolder(handle, save) {
-  try {
-    notice('Checking editions…');
-    if (!populate(await collect(handle),handle)) return;
-    if (save !== undefined) {
-      try {
-        await storedFolder(save ? 'put' : 'delete', handle);
-        remember(save ? handle : null);
-      } catch { notice('Folder open for this visit. Your browser could not save the folder preference.'); }
-    } else remember(savedFolder);
-  } catch {
-    notice('Cannot read the folder. Reopen it or choose the PDFs directly.');
-    togglePanel(true);
-  }
-}
-async function reconnect(handle) {
-  try {
-    if (await handle.requestPermission({mode:'read'}) === 'granted') return openFolder(handle);
-  } catch { /* The directory may no longer exist. */ }
-  notice('Folder access is unavailable. Choose the folder again or open individual files.');
-  togglePanel(true);
-}
-$('refresh').onclick = () => reconnect(folder);
-$('resume').onclick = () => reconnect(savedFolder);
-$('forget').onclick = async () => {
-  try { await storedFolder('delete'); }
-  catch { notice('Could not clear the saved folder. Check browser storage settings.'); return; }
-  remember(null);
-  folder = current = library = null;
-  clearReaders();
-  $('collection').hidden = $('refresh').hidden = $('manage').hidden = true;
-  $('totals').textContent = '';
-  notice('Folder forgotten. All original files are unchanged.');
-};
-$('pick').onclick = async () => {
-  if (!window.showDirectoryPicker) return $('directory').click();
-  try {
-    const handle = await window.showDirectoryPicker({mode:'read', id:'daily-pdfs'});
-    await openFolder(handle,$('remember').checked);
-  } catch (error) {
-    if (error.name !== 'AbortError') notice('Folder selection is unavailable. Use Choose PDFs instead.');
-  }
-};
-$('files').onclick = () => $('uploads').click();
-for (const input of [$('uploads'),$('directory')]) {
-  input.onchange = () => {
-    const entries = [...input.files].filter(file => /\.pdf$/i.test(file.name))
-      .map(file => identify(file,file.webkitRelativePath));
-    if (populate(entries)) remember(savedFolder);
-    input.value = '';
-  };
+
+async function readObject(file, key, signal, label) {
+  const response = await fetch(archive+file, {
+    cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer', signal
+  });
+  if (!response.ok) throw Error('Unavailable');
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length < 29 || bytes.length > (label ? 64000028 : 2000000)) throw Error('Invalid length');
+  const algorithm = {name:'AES-GCM',iv:bytes.subarray(0,12)};
+  if (label) algorithm.additionalData = new TextEncoder().encode(label);
+  const raw = await crypto.subtle.decrypt(algorithm, key, bytes.subarray(12));
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
 }
 
-async function start() {
-  const offline = $('offline-library');
+async function readIndex(key, signal) {
+  const {version, editions} = await readObject('index.bin',key,signal);
+  if (version !== 1 || !Array.isArray(editions) || !editions.length) throw Error('Invalid index');
+  const seen = new Set();
+  for (const {date,slot,file,count} of editions) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(date) || new Date(date).toISOString().slice(0,10) !== date ||
+        !slots.includes(slot) || !/^[0-9a-f]{64}\.bin$/.test(file) ||
+        !Number.isSafeInteger(count) || count < 1 || seen.has(date+slot)) throw Error('Invalid edition');
+    seen.add(date+slot);
+  }
+  return editions.sort((a,b) => (b.date+b.slot).localeCompare(a.date+a.slot));
+}
+
+function listEditions(editions) {
+  library = editions;
+  const dates = [...new Set(library.map(item=>item.date))];
+  $('date').replaceChildren(...dates.map(date => new Option(dateFormat.format(new Date(date)),date)));
+  const count = library.reduce((sum,e)=>sum+e.count,0);
+  $('totals').textContent = library.length+' edition'+(library.length===1?'':'s')+' · '+count+' PDF'+(count===1?'':'s');
+}
+
+function prepare(items) {
+  for (const item of items) {
+    if (typeof item.name !== 'string' || !/^[^/\\\x00-\x1f]+\.pdf$/i.test(item.name) ||
+        typeof item.data !== 'string' || !item.data.startsWith('JVBERi0')) throw Error('Invalid PDF');
+    const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(item.data) :
+      Uint8Array.from(atob(item.data), c=>c.charCodeAt(0));
+    item.file = new File([bytes],item.name,{type:'application/pdf'});
+    item.info = describe(item);
+    delete item.data;
+  }
+  return items.sort((a,b) => kinds.indexOf(a.info[0])-kinds.indexOf(b.info[0]) ||
+    a.info[2].localeCompare(b.info[2]) || a.info[3].localeCompare(b.info[3]));
+}
+
+async function loadEdition(target, key = accessKey, remember = null, background = false) {
   if (offline) {
-    populate(JSON.parse(offline.textContent));
-    offline.remove();
+    if (!target.items[0].file) prepare(target.items);
+    display(target);
     return;
   }
-  if (!window.showDirectoryPicker) return;
-  $('remember-label').hidden = false;
+  activeRequest?.abort();
+  const request = activeRequest = new AbortController();
+  const timer = setTimeout(()=>request.abort(),30000);
+  const signal = request.signal;
+  $('refresh').disabled = $('unlock').disabled = true;
+  if (!background) activity(target ? 'Opening '+time(target.slot)+' SGT…' : 'Checking for email editions…');
+  notice();
   try {
-    const handle = await storedFolder('get');
-    if (!handle || library) return;
-    remember(handle);
-    if (await handle.queryPermission({mode:'read'}) === 'granted') await openFolder(handle);
-  } catch { /* A fresh selection remains available when browser storage is blocked. */ }
+    const next = target ? library : await readIndex(key,signal);
+    if (activeRequest !== request) return;
+    const edition = target || next[0];
+    // A background check must never interrupt a reader or replace the selected date.
+    if (background || (current?.file === edition.file && key === accessKey)) {
+      if (!library || next[0].file !== library[0].file) {
+        if (background) notice('A newer email edition is available. Select Refresh to read it.');
+      }
+      lastCheck = Date.now();
+      return;
+    }
+    const items = await readObject(edition.file,key,signal,edition.date+'/'+edition.slot);
+    if (activeRequest !== request) return;
+    if (!Array.isArray(items) || items.length !== edition.count) throw Error('Missing attachments');
+    prepare(items);
+    if (remember !== null) {
+      try { await accessStore(remember ? 'put' : 'delete',key); }
+      catch { notice('Access is available for this visit. Your browser could not save the preference.'); }
+    }
+    if (activeRequest !== request) return;
+    accessKey = key;
+    if (!target) {
+      listEditions(next);
+      lastCheck = Date.now();
+    }
+    display({...edition,items});
+  } catch (error) {
+    if (activeRequest !== request) return;
+    if (current) {
+      $('date').value = current.date;
+      notice('The requested email edition could not be verified. Your current PDFs are still open. Try Refresh.');
+    } else {
+      $('connect').hidden = false;
+      $('refresh').hidden = !accessKey;
+      notice(error.name==='OperationError' ? 'Could not unlock the editions. Check your private access code.' :
+        'Email editions are unavailable. Check your connection and try again.');
+    }
+  } finally {
+    clearTimeout(timer);
+    if (activeRequest === request) {
+      activeRequest = null;
+      $('unlock').disabled = $('refresh').disabled = false;
+      activity();
+    }
+  }
 }
-start();
+
+async function unlock(code, remember) {
+  $('access').value = '';
+  if (!/^[A-Za-z0-9_-]{43}$/.test(code)) {
+    activity();
+    $('connect').hidden = false;
+    notice('Enter the private access code from Open Daily PDFs.html.');
+    return;
+  }
+  const raw = Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='), c=>c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  raw.fill(0);
+  return loadEdition(null,key,remember);
+}
+$('unlock').onclick = () => unlock($('access').value.trim(),$('remember').checked);
+$('access').onkeydown = event => { if (event.key==='Enter') $('unlock').click(); };
+$('refresh').onclick = () => loadEdition();
+$('lock-device').onclick = async () => {
+  activeRequest?.abort();
+  activeRequest = null;
+  clearReaders();
+  current = library = accessKey = null;
+  $('date').replaceChildren();
+  $('slots').replaceChildren();
+  $('kinds').replaceChildren();
+  $('totals').textContent = $('search').value = '';
+  $('collection').hidden = $('lock-device').hidden = $('refresh').hidden = true;
+  $('unlock').disabled = false;
+  $('connect').hidden = false;
+  activity();
+  notice();
+  try { await accessStore('delete'); }
+  catch { notice('Close this tab and clear site data to remove saved access from this browser.'); }
+};
+function checkForMail() {
+  if (accessKey && !document.hidden && !activeRequest && Date.now()-lastCheck >= 60000) {
+    loadEdition(null, accessKey, null, true);
+  }
+}
+async function start() {
+  if (offline) {
+    const byTime = new Map();
+    for (const entry of JSON.parse(offline.textContent)) {
+      const {date,slot} = entry, id = date+slot;
+      if (!byTime.has(id)) byTime.set(id,{date,slot,count:0,items:[]});
+      const edition = byTime.get(id);
+      edition.items.push(entry);
+      edition.count++;
+    }
+    offline.remove();
+    listEditions([...byTime.keys()].sort().reverse().map(id=>byTime.get(id)));
+    activity();
+    return loadEdition(library[0]);
+  }
+  document.addEventListener('visibilitychange',checkForMail);
+  setInterval(checkForMail,180000);
+  const code = window.takeDailyAccess?.();
+  if (code) return unlock(code,true);
+  try { accessKey = await accessStore('get'); } catch { /* Browsing without persistence is supported. */ }
+  if (accessKey) return loadEdition();
+  activity();
+  $('connect').hidden = false;
+}
+start().catch(()=>{
+  activity();
+  $('connect').hidden = false;
+  notice('Could not open your email editions in this browser. Please try again.');
+});

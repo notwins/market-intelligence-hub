@@ -19,6 +19,12 @@ body { margin:0; background:#f3f6f8; color:#153548; font:15px/1.45 "Segoe UI",sy
 .library :is(.topline,.editions,.actions,.filters,#kinds) { flex-wrap:wrap; }
 .library :is(.topline,.filters) { justify-content:space-between; }
 .library .topline { margin-bottom:18px; }
+.library .schedule { margin-top:6px; color:var(--muted); font-size:14px; display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.library .schedule span { color:var(--teal); font-weight:650; margin-left:3px; }
+.library .schedule svg { width:16px; }
+.library #access { padding:9px 12px; max-width:100%; border:1px solid #b8ccd6; background:white; border-radius:8px; }
+.library #activity { color:var(--teal); padding:10px 0; font-size:14px; }
+.library #connect>div:last-child { max-width:100%; }
 .library .back { color:#316376; font-size:13px; font-weight:650; gap:2px; margin-bottom:4px; }
 .library .back:hover { text-decoration:underline; }
 .library .back svg { width:14px; }
@@ -114,6 +120,9 @@ body:has(#viewer[open]) { overflow:hidden; }
   .library #viewer .paper { padding:6px; }
 }
 @media(max-width:390px) {
+  .library .schedule { font-size:13px; }
+  .library .schedule span { margin-left:0; }
+  .library #totals { width:100%; }
   .library #slots button,.library #latest { padding-inline:6px; }
   .library .controls,.library .reader header { padding-inline:7px; gap:4px; }
   .library #kinds { gap:2px; }
