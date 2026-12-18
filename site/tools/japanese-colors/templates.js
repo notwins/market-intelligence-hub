@@ -269,8 +269,13 @@
     }
   }
   document.getElementById('export').addEventListener('click',()=>copy(css(current()),current().name+' CSS'));
-  document.getElementById('reference').addEventListener('click',e=>{
+  document.querySelector('.iro').addEventListener('click',e=>{
     const el=e.target.closest('[data-copy]');
     if(el) copy(el.dataset.copy,el.dataset.copy);
+    if(e.target.closest('#share-view')) copy(location.href,'link');
+  });
+  document.getElementById('wada-css').addEventListener('click', e=>{
+    const {css, name} = e.currentTarget.dataset;
+    if(css) copy(css, name+' CSS');
   });
 })();

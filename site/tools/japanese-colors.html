@@ -5,29 +5,96 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Japanese Color Templates | Market Intel</title>
-  <meta name="description" content="Compare three Japanese-inspired financial palettes. Copy hex codes, chart and heat map colors, or download the four-page font and color guide.">
+  <meta name="description" content="Compare Japanese templates, explore Wada report themes and look up light and dark colours for companies, tickers and market terms. Copy HEX or CSS and download the guides.">
   <link rel="stylesheet" href="japanese-colors/palette.css">
-  <script defer src="japanese-colors/templates.js"></script>
+  <link rel="stylesheet" href="japanese-colors/library.css">
+  <script defer src="japanese-colors/templates.js?v=20261218"></script>
+  <script defer src="japanese-colors/library.js"></script>
 </head>
 <body>
   <main class="iro report-sheet">
     <header class="intro">
       <div>
-        <a href="../v4.html" class="eyebrow">Market Intel &nbsp; / &nbsp; Tools</a>
+        <a href="../v4.html#tools" class="eyebrow">Market Intel &nbsp; / &nbsp; Tools</a>
         <h1>Japanese Color Templates</h1>
       </div>
       <div class="actions">
-        <a class="save" href="japanese-colors/japanese-color-templates.pdf" download="Japanese-Color-Templates.pdf">
-          <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
-          Download PDF
-        </a>
-        <button id="export" type="button">Copy CSS</button>
+        <button id="share-view" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 14l4-4m-7 1-2 2a4.25 4.25 0 0 0 6 6l2-2M11 7l2-2a4.25 4.25 0 0 1 6 6l-2 2"/></svg>
+          Copy link
+        </button>
+        <details class="guides">
+          <summary>Guides &amp; downloads</summary>
+          <div>
+            <a href="japanese-colors/japanese-color-templates.pdf" download="Japanese-Color-Templates.pdf">Japanese templates · PDF</a>
+            <a href="../colour-templates-v3/downloads/Colour_Standard_V3_Visual_Guide.pdf" download>Wada visual guide · PDF</a>
+            <a href="../colour-templates-v3/downloads/Colour_Standard_V3_Wada_Master.xlsx" download>Wada themes &amp; tags · Excel</a>
+            <a href="../colour-templates-v3/downloads/Sanzo_Wada_Inspired_10_Palettes_150_HEX.txt" download>150 Wada swatches · TXT</a>
+            <a href="../colour-templates-v3/#downloads">All reference files ↗</a>
+          </div>
+        </details>
       </div>
     </header>
-    <nav class="chooser" aria-label="Choose a color template"></nav>
-    <noscript>Open the PDF above to see the three palettes. Enable JavaScript to copy colors here.</noscript>
-    <div id="reference"></div>
-    <footer class="end">The examples use illustrative figures. &nbsp; <a href="japanese-colors/fonts/licenses.txt">Font credits and licenses</a></footer>
+    <nav class="collections screen" aria-label="Colour collections">
+      <a data-set="classic" href="#indigo" aria-current="page"><b>Japanese</b><span>3 templates</span></a>
+      <a data-set="wada" href="#wada-01"><b>Wada <small>V3</small></b><span>10 themes</span></a>
+      <a data-set="tags" href="#tags"><b>Tags <small>V1.2</small></b><span>437 labels</span></a>
+    </nav>
+    <noscript>Open Guides &amp; downloads for the PDF and Excel references. Enable JavaScript to browse and copy colours here.</noscript>
+    <div id="classic-panel">
+      <div class="collection-bar screen">
+        <p><strong>Choose a look for charts and tables.</strong> Use Wada for research layouts and Tags for fixed company and keyword colours.</p>
+        <div class="actions">
+          <a class="save" href="japanese-colors/japanese-color-templates.pdf" download="Japanese-Color-Templates.pdf">Download PDF</a>
+          <button id="export" type="button">Copy CSS</button>
+        </div>
+      </div>
+      <nav class="chooser" aria-label="Choose a color template"></nav>
+      <div id="reference"></div>
+    </div>
+    <div class="screen" id="load-status" role="status" hidden></div>
+    <section class="screen" id="wada-panel" aria-label="Wada themes" hidden>
+      <div class="collection-bar">
+        <p><strong>Choose a theme for the report’s main subject.</strong> Keep the same tag colours when the layout changes.</p>
+        <div class="actions">
+          <a class="save" href="../colour-templates-v3/downloads/Colour_Standard_V3_Visual_Guide.pdf" download>Wada PDF</a>
+          <button type="button" id="wada-css">Copy CSS</button>
+        </div>
+      </div>
+      <nav class="theme-list" aria-label="Choose a Wada theme"></nav>
+      <div id="theme-detail"></div>
+    </section>
+    <section class="screen" id="tags-panel" aria-label="Tag colours" hidden>
+      <div class="collection-bar">
+        <p><strong>Find a fixed colour by name, ticker or HEX.</strong> The 437 tags include 212 companies. Tap a code to copy it.</p>
+        <div class="actions"><a class="save" href="../colour-templates-v3/downloads/Colour_Standard_V3_Wada_Master.xlsx" download>Download Excel</a></div>
+      </div>
+      <div class="lookup">
+        <div class="fields">
+          <label>Search <input type="search" id="tag-query" autocomplete="off" spellcheck="false" placeholder="Try NVDA, USD/SGD or #6D28D9"></label>
+          <label>Browse <select id="tag-kind"><option value="">All tags</option><option value="palettes">31 named palettes</option></select></label>
+        </div>
+        <div class="quick" aria-label="Example searches">
+          <button type="button">NVDA</button><button type="button">XAU</button><button type="button">USD/SGD</button><button type="button">UST</button><button type="button">MAS</button><button type="button">OCBC</button>
+          <button type="button" id="reset-tags">Reset</button>
+        </div>
+      </div>
+      <div class="results-meta"><strong id="tag-count" role="status"></strong><a href="../colour-templates-v3/#tagging">Matching rules ↗</a></div>
+      <p id="tag-note" hidden></p>
+      <div id="tag-results"></div>
+      <button type="button" id="more-tags">Show more</button>
+    </section>
+    <footer class="end">
+      <div class="screen"><a href="../colour-templates-v3/#subject-guide">Wada V3.0 · Subject guide</a>
+      <a href="../colour-templates-v3/#keywords">V1.2 Merged · Tag reference</a>
+      <a href="japanese-colors/fonts/licenses.txt">Font credits and licenses</a></div>
+      <details class="comparison">
+        <summary>Do the three collections use the same colours?</summary>
+        <p>The Japanese templates have 104 distinct HEX codes across chart and table roles, heat maps and shade families. None matches a Wada swatch or a V1.2 text or fill colour. Two background codes also appear in Wada’s page and card settings.</p>
+        <p>For example, <a href="#tags?q=NVDA">NVDA keeps its AI Violet label</a> whether the report uses <a href="#wada-07">Colourful Modernism</a> for semiconductors or <a href="#wada-03">Earth &amp; Slate</a> for bonds.</p>
+      </details>
+      <p>Template figures are illustrative. Wada V3.0 · 7 Nov 2026 &nbsp; / &nbsp; Tag colours V1.2 Merged · 5 Nov 2026</p>
+    </footer>
     <div id="notice" role="status" aria-live="polite"></div>
     <dialog id="manual">
       <form method="dialog"><label for="copyText">Select and copy the text below</label><textarea id="copyText" rows="7" readonly></textarea><button>Done</button></form>
