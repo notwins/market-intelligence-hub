@@ -42,3 +42,37 @@ vm.createContext(context);vm.runInContext(code,context);const app=context.window
  x.start='2000-01-01';x.end='2100-01-01';x.history.series.find(s=>s.id===x.historyA).points=[];x.scenario=25;assert.doesNotThrow(()=>app.historyView());
  console.log('PASS independent yield comparison, shared period, full-width single card, named sourced markers, unique controls, source switching, FX preservation and empty-series scenario');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// The top comparison has independent MAS, UST and FX publication dates.
+{
+  const {compare,fxRates,spreadOf}=require('../site/sgs-ust-comparison.js');
+  const mas={tenors:[{label:'1Y'}], observations:[
+    {date:'2026-12-17',values:[2]}, {date:'2026-12-16',values:[1.98]},
+    {date:'2026-12-15',values:[1.97]}]};
+  const fed={series:[
+    {id:'UST 1Y',points:[['2026-12-16',4.69],['2026-12-15',4.71],['2026-11-30',4.64]]},
+    {id:'USD/SGD',points:[['2026-12-11',1.2969],['2026-12-16',null],['2026-12-15',0],['2026-12-14',-1],['2026-11-27',1.2917],['2026-10-22',1.27]]}]};
+  const monthly={result:{records:[{DataSeries:'Government Securities - 1-Year Treasury Bills Yield','2026Nov':'1.86'}]}};
+  const result=compare(monthly,mas,fed)['1Y'];
+  assert.deepEqual(result.sgs,{date:'2026-12-17',value:2});
+  assert.deepEqual(result.ust,{date:'2026-12-16',value:4.69});
+  assert.equal(result.daily.date,'2026-12-16');
+  assert.equal(Math.round(spreadOf(result.daily)),271);
+  assert.deepEqual(result.history,[{date:'2026-11-30',usDate:'2026-11-30',sgs:1.86,ust:4.64}]);
+  const fx=fxRates('USD/SGD',fed);
+  assert.deepEqual(fx.latest,{date:'2026-12-11',value:1.2969});
+  assert.deepEqual(fx.months.get('2026-11'),{date:'2026-11-27',value:1.2917});
+  assert(!fx.months.has('2026-10') && !fx.months.has('2026-12'));
+  assert(!fxRates('EUR/USD',fed).latest);
+  const saved={'1Y':{history:result.history,daily:{date:'2026-11-25',ust:4.6,sgs:1.9}}};
+  const fallback=compare(null,mas,fed,saved)['1Y'];
+  assert(fallback.savedHistory);
+  assert.deepEqual(fallback.daily,result.daily);
+  assert.deepEqual(fallback.history,result.history);
+  const latest={series:[{id:'UST 1Y',date:'2026-12-16',value:4.69},{id:'USD/SGD',date:'2026-12-11',value:1.2969}]};
+  assert.deepEqual(compare(null,mas,null,saved,latest)['1Y'].daily,result.daily);
+  assert.deepEqual(fxRates('USD/SGD',null,latest).latest,fx.latest);
+  assert.equal(compare(null,null,fed,saved)['1Y'].daily,undefined);
+  assert.equal(compare(null,mas,null,saved)['1Y'].daily,undefined);
+  console.log('PASS distinct MAS, FRED and FX dates, shared spread, month-end limits and independent fallback');
+}
