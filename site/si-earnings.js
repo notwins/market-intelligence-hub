@@ -31,12 +31,15 @@
   return requests.get(path);
  }
  async function load(id,currency){
-  const known=currency==='USD'?releases[id]||[]:[];
   const [index,history]=await Promise.all([read('historical-statements/index'),read('earnings-history')]);
   const slug=index?.listings?.[id];
-  if(!slug||!/^[a-z0-9.-]+$/i.test(slug))return known;
+  if(!slug||!/^[a-z0-9.-]+$/i.test(slug))return confirmedReleases(id,currency);
   const file=await read('historical-statements/'+slug);
   const reports=history?.companies?.find(c=>c.ticker===slug.toUpperCase())?.history||[];
+  return confirmedReleases(id,currency,file,reports);
+ }
+ function confirmedReleases(id,currency,file,reports=[]){
+  const known=currency==='USD'?releases[id]||[]:[];
   const result=[...known];
   for(const item of file?.quarterly?.income||[]){
    // Submission dates can be days after the announcement. Require a release.
@@ -116,6 +119,6 @@
   });
   return {...report,rows:[[0,'Diluted EPS',values],...report.rows.filter(row=>row!==actual)]};
  }
- const api={load,rows,releases,fillDiluted,forwardEstimates};root.SIEarnings=api;
+ const api={load,confirmedReleases,rows,releases,fillDiluted,forwardEstimates};root.SIEarnings=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

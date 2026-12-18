@@ -3,9 +3,7 @@
 (() => {
   'use strict';
 
-  const date = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', {
-    day:'numeric', month:'short', year:'numeric', timeZone:'UTC'
-  });
+  const date = window.AccumulatorFullPackMarket.dateLabel;
   const fixed = (n, places = 2, minimum = places) => n.toLocaleString('en-US', {
     minimumFractionDigits:minimum, maximumFractionDigits:places
   });
@@ -64,7 +62,7 @@
       w.line(left, y(price), right, y(price), color, .45, dash);
       const xx = w.x+i*w.width/3;
       w.line(xx, bottom+15, xx+8, bottom+15, color, .7, dash);
-      const amount = label === 'Fixing' ? usd(price) : w.tradePrice(price);
+      const amount = label === 'Fixing' ? w.sharePrice(price) : w.tradePrice(price);
       w.text(label+' '+amount, xx+10, bottom+16.7, {size:13.5, bold:true, color, max:w.width/3-11});
     });
     const points = rows.map(([,value], i) => [x(i),y(value)]);
@@ -76,7 +74,7 @@
     const ticks = Math.min(last,4);
     for (let i=0; i<=ticks; i++) {
       const j = ticks ? Math.round(i*last/ticks) : last;
-      w.text(date(rows[j][0]).slice(0,-5), x(j), bottom+7, {
+      w.text(date(rows[j][0]), x(j), bottom+7, {
         size:12.5, color:C.muted, align:j === last ? 'right' : 'center', max:24
       });
     }
@@ -124,7 +122,7 @@
     y += 44;
     const terms = [
       [funding, usd(p.capital), 'Share cost', usd(p.cost)],
-      ['Fixing',usd(r.spot), 'Value at KO',usd(v.koValue)],
+      ['Fixing',w.sharePrice(r.spot), 'Value at KO',usd(v.koValue)],
       ['Strike',pct(100*r.strike/r.spot), 'KO level',pct(100*r.ko/r.spot)],
       ['Tenor',r.months+'M', 'Guarantee', quote.minimum+'M'],
     ];
@@ -148,14 +146,14 @@
     if (p.shares) {
       const atKO = v.asOf === v.koDate;
       const result = atKO ? money(p.koGain/p.shares)+' per share' : money(p.currentGain)+' P&L';
-      w.text((atKO ? 'Latest close' : 'If held')+' on '+date(v.asOf)+' at '+usd(v.mark),left+4,y+5,
+      w.text((atKO ? 'Latest close' : 'If held')+' on '+date(v.asOf)+' at '+w.sharePrice(v.mark),left+4,y+5,
         {size:14,bold:true,max:105});
       w.text(result,right-4,y+5,{size:15,bold:true,color:tone(C,p.currentGain),align:'right',max:w.width-116});
       w.text(shares(p.shares)+' worth '+usd(v.value)+'  /  Share returns exclude interest and costs.',left+4,y+15,
         {size:13.5,color:C.muted,max:w.width-8});
     } else {
       w.text('No shares due at knock-out',left+4,y+5,{size:15,bold:true});
-      w.text('The latest close of '+usd(v.mark)+' on '+date(v.asOf)+' does not affect the refund.',left+4,y+15,
+      w.text('The latest close of '+w.sharePrice(v.mark)+' on '+date(v.asOf)+' does not affect the refund.',left+4,y+15,
         {size:13.5,color:C.muted,max:w.width-8});
     }
     y += 33;
@@ -198,7 +196,7 @@
         w.rect(w.x,top,w.width,10,target ? C.positiveWash : C.tealWash);
         w.rect(w.x,top,1.2,10,target ? C.ko : C.teal);
       } else if (!(i%2)) w.rect(w.x,top,w.width,10,C.white);
-      row([label, ['Strike','KO level','KO close'].includes(label) ? w.tradePrice(price) : usd(price), change(returnPct), money(gain)],top,false,target || close,gain);
+      row([label, ['Strike','KO level','KO close'].includes(label) ? w.tradePrice(price) : w.sharePrice(price), change(returnPct), money(gain)],top,false,target || close,gain);
       w.line(w.x,top+10,w.x+w.width,top+10);
     });
   }
@@ -218,7 +216,7 @@
 
     const step = w.width/3;
     const timeline = [
-      ['TRADE', date(r.selection.startDate),usd(r.spot)+' fixing',C.blue],
+      ['TRADE', date(r.selection.startDate),w.sharePrice(r.spot)+' fixing',C.blue],
       ['KNOCK-OUT', date(v.koDate),w.tradePrice(v.koPrice)+' close',C.ko],
       [expected,date(v.release),p.confirmed ? 'Issuer figures' : 'Confirm with issuer',C.paid]
     ];
@@ -248,7 +246,7 @@
       w.text(value,right,y,{size:19,bold:true,color,align:'right',max:w.width-100});
     };
     if (sell) {
-      action(130,v.mark >= p.sale ? '1   /   Sale level reached' : '1   /   If NVDA rises','Target '+usd(p.sale),C.teal);
+      action(130,v.mark >= p.sale ? '1   /   Sale level reached' : '1   /   If NVDA rises','Target '+w.sharePrice(p.sale),C.teal);
       w.text('Sale after delivery at '+pct(p.salePct)+' above the '+w.tradePrice(r.ko)+' KO barrier.',left,139,
         {size:14.5});
       w.text('From the '+w.tradePrice(v.koPrice)+' KO close    '+money(p.rise)+' ('+change(p.risePct)+')    /    From strike    '+
@@ -263,8 +261,8 @@
       w.text('Review the settlement details before reinvesting any released cash.',left,140,{size:14.5});
     }
     const y = sell ? 195 : 157;
-    action(y,(sell ? '2   /   ' : '')+'Rollover on a dip','Review near '+usd(p.rollover),C.blue);
-    w.text('At '+usd(p.rollover)+', NVDA would be '+pct(p.rolloverDiscount)+' below the previous KO level.',left,y+9,{size:14.5});
+    action(y,(sell ? '2   /   ' : '')+'Rollover on a dip','Review near '+w.sharePrice(p.rollover),C.blue);
+    w.text('At '+w.sharePrice(p.rollover)+', NVDA would be '+pct(p.rolloverDiscount)+' below the previous KO level.',left,y+9,{size:14.5});
     w.text('Request a new quote. Check the strike, KO and total commitment before reinvesting.',left,y+17,{size:14});
     if (sell) {
       w.text('Allow for any NVDA shares you keep when deciding how much to invest.',left,y+25,{size:14});

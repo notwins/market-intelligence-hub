@@ -92,13 +92,13 @@
   }).format(new Date(date+'T12:00:00Z')) : 'Unavailable';
   const formats = {
     standard: {
-      price:money, pct, times, signedPoints,
+      price:money, eps:money, date:snapshotDateLabel, pct, times, signedPoints,
       range:(low,high)=>money(low)+' to '+money(high),
       book:n=>'$'+n.toFixed(4),
       deviation:n=>n.toFixed(2)
     },
-    accumulator: number => ({
-      price:wholeDollars,
+    accumulator: (number, date) => ({
+      price:n=>'$'+n.toFixed(1), eps:money, date,
       pct:n=>number(n)+'%',
       times:n=>n > 0 && number(n) === '0' ? '<1×' : number(n)+'×',
       signedPoints:n=>(n >= 0 ? '+' : '-') + number(Math.abs(n)) + ' pp',
@@ -182,7 +182,7 @@
     text(38,117,subtitle,15,muted);
   }
 
-  function references({rect,text,link}, items) {
+  function references({rect,text,link,format}, items) {
     rect(38,1002,724,1,line);
     text(38,1025,'SOURCES',11,muted,true);
     let x = 112;
@@ -191,7 +191,7 @@
       x += width + 14;
     }
     link(38,1052,242,'Open the full research and charts', 'report');
-    text(762,1052,'MARKET INTELLIGENCE HUB    /    '+edition.toUpperCase(),11.5,muted,true,'right');
+    text(762,1052,'MARKET INTELLIGENCE HUB    /    '+format.date('2026-12-18').toUpperCase(),11.5,muted,true,'right');
   }
 
   function customers(p) {
@@ -203,7 +203,7 @@
     const bn = p.billions;
     const share = n => pct(100 * n / total);
     header(p, 'CUSTOMER REVENUE    /    FY2027', 'Where NVIDIA earns its revenue',
-      'Nine months ended 25 Oct 2026   /   Direct customer headquarters   /   USD billions');
+      'Nine months ended '+p.format.date('2026-10-25')+'   /   Direct customer headquarters   /   USD billions');
     rect(38,139,724,78,pale);
     rect(278,139,250,78,mint);
     for (const [x,label,value,color] of [
@@ -335,7 +335,7 @@
   }
 
   function comparison(p, start) {
-    const {price, pct, times, signedPoints} = p.format;
+    const {price, eps, date:dateLabel, pct, times, signedPoints} = p.format;
     const {text,rect,billions,comparisonData} = p;
     const matched = start === december;
     const update = Boolean(comparisonData);
@@ -350,7 +350,7 @@
     const earlier = update ? inMillions(comparisonData[matched ? 'twoYearsAgo' : 'july']) : start;
     const current = update ? inMillions(comparisonData.latest) : latest;
     const prices = update ? [earlier.price,current.price] : [datedCloses(start)[0]/100,months.at(-1)[1].at(-1)/100];
-    const when = update ? [snapshotDateLabel(earlier.date),snapshotDateLabel(current.date)] : [earlier.date,current.date];
+    const when = update ? [earlier.date?dateLabel(earlier.date):'Unavailable',dateLabel(current.date)] : [earlier.date,current.date];
     const years = update ? [earlier.date?.slice(0,4) || 'Earlier',current.date.slice(0,4)] : ['2024','2026'];
     const ratio = (n,d) => Number.isFinite(n) && d > 0 ? n/d : null;
     const share = n => Number.isFinite(n) ? price(n) : 'Unavailable';
@@ -380,7 +380,7 @@
         ...[['Quarterly revenue','revenue'],['Quarterly net income','net'],['Total assets','assets'],
           ['Total liabilities','liabilities'],['Revenue, 12 months','sales12'],['Net income, 12 months','net12']]
           .map(([label,key])=>[label,billions(earlier[key]),billions(current[key]),factor(key)]),
-        ['Diluted EPS, 12 months',share(earlier.eps),share(current.eps),factor('eps')],
+        ['Diluted EPS, 12 months',...records.map(row=>Number.isFinite(row.eps)?eps(row.eps):'Unavailable'),factor('eps')],
         ['Trailing P/E',multiple(pe[0]),multiple(pe[1]),multiple(ratio(pe[1],pe[0]))],
         [update?'Forward P/E (BOS estimate)':'Forward P/E (estimate)',multiple(earlier.forward),multiple(current.forward),factor('forward')]
       ]});
@@ -391,7 +391,7 @@
           a===null || b===null?'Unavailable':signedPoints(100*(b-a))];
       })});
     if (update) {
-      const period = key => records.map(row => snapshotDateLabel(row[key])).join(' / ');
+      const period = key => records.map(row => row[key]?dateLabel(row[key]):'Unavailable').join(' / ');
       text(38,983,'Quarter ends '+period('quarter')+'  |  BOS forecast editions '+period('forecast'),12,muted);
       text(38,995,'Trailing amounts use four filed quarters. P/E uses the selected closing prices.',12,muted);
       references(p,[['NVDA close feed','hubPrices',115],['Hub financials','hub',106],['BOS estimates','bos',95]]);
@@ -461,7 +461,7 @@
   };
 
   const snapshotClose = 137.77;
-  const snapshotDate = '17 Dec 2026';
+  const snapshotDate = '2026-12-17';
   const history = [...datedCloses(december).slice(2), snapshotClose*100];
   const labelMonth = new Intl.DateTimeFormat('en',{timeZone:'UTC',month:'short',year:'2-digit'});
   const monthTick = month => labelMonth.format(new Date(month+'-01T00:00:00Z'));
@@ -482,13 +482,13 @@
   }
 
   function earningsBook(p) {
-    const {price, book, pct, times, deviation} = p.format;
+    const {price, book, pct, times, deviation, eps:earningsPrice} = p.format;
     const {rect,text,path} = p;
     const [peFirst,peLast,peZ,pbFirst,pbLast,pbZ,eps,bvps] = finance.va;
     header(p,'EARNINGS AND VALUATION','NVIDIA earnings, book and valuation',
-      'Quarterly filings and daily closes through '+snapshotDate);
+      'Quarterly filings and daily closes through '+p.format.date(snapshotDate));
     metric(p,38,222,'Regular close',price(snapshotClose),green);
-    metric(p,278,222,'Trailing diluted EPS',price(eps));
+    metric(p,278,222,'Trailing diluted EPS',earningsPrice(eps));
     metric(p,518,244,'Book value per share',book(bvps),violet);
 
     text(38,279,'Quarterly results / USD billions',22,forest,true);
@@ -542,7 +542,7 @@
     const {text,rect,path,dot} = p;
     const [returns,missing,two,dailySigma,annual] = finance.stats;
     header(p,'VOLATILITY','Two-year NVIDIA volatility',
-      'Daily closes from 18 Dec 2024 to '+snapshotDate+'  /  USD per share');
+      'Daily closes from '+p.format.date('2024-12-18')+' to '+p.format.date(snapshotDate)+'  /  USD per share');
     metric(p,38,172,'Daily closes',String(history.length));
     metric(p,223,172,'Annualised vol.',pct(annual*100),violet);
     metric(p,408,172,'Moves of 2 SD+',String(two),violet);
@@ -589,9 +589,9 @@
     if (!page) throw Error('Unknown NVIDIA company research page.');
     page.render(p);
   }
-  function draw(doc,entry,{accumulator = false, comparison, number = n=>n.toFixed(1)} = {}) {
+  function draw(doc,entry,{accumulator = false, comparison, number = n=>n.toFixed(1), date = snapshotDateLabel} = {}) {
     doc.saveGraphicsState();
-    try { paint(surface(doc,[],accumulator ? formats.accumulator(number) : formats.standard,
+    try { paint(surface(doc,[],accumulator ? formats.accumulator(number,date) : formats.standard,
       comparison,accumulator ? number : null),entry); }
     finally { doc.restoreGraphicsState(); }
   }
