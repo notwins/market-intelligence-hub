@@ -208,3 +208,58 @@
   });
   selectView();
 })();
+
+// Use the existing local brand register only when the reader opens the guide.
+(() => {
+  const guide = document.getElementById('font-guide');
+  if (!guide) return;
+  const query = document.getElementById('brand-query');
+  const count = document.getElementById('brand-count');
+  const grid = document.getElementById('brand-grid');
+  const base = '../assets/company-logos/';
+  let records, busy = false;
+  function show() {
+    if (!records) return;
+    const q = query.value.trim().toLowerCase();
+    const found = records.filter(r => r.terms.includes(q));
+    count.textContent = found.length + ' of ' + records.length + ' logos';
+    const list = document.createDocumentFragment();
+    for (const r of found) {
+      const link = document.createElement('a');
+      link.href = base + encodeURIComponent(r.file);
+      const icon = document.createElement('img');
+      icon.loading = 'lazy';
+      icon.alt = '';
+      icon.src = link.href;
+      const text = document.createElement('span');
+      text.textContent = r.name;
+      const ticker = document.createElement('small');
+      ticker.textContent = r.ticker;
+      text.append(ticker);
+      link.append(icon, text);
+      list.append(link);
+    }
+    grid.replaceChildren(list);
+  }
+  query.addEventListener('input', show);
+  guide.addEventListener('toggle', async () => {
+    if (!guide.open || records || busy) return;
+    busy = true;
+    count.textContent = 'Loading logos…';
+    try {
+      const response = await fetch(base + 'company-logos.json');
+      if (!response.ok) throw new Error('Logo register unavailable');
+      const data = await response.json();
+      const aliases = Object.entries(data.aliases || {});
+      records = data.companies.map(r => ({
+        ...r, terms: [r.name, r.ticker, ...(r.names || []), ...(r.aliases || []),
+          ...aliases.filter(([, ticker]) => ticker === r.ticker).map(([label]) => label)].join(' ').toLowerCase()
+      })).sort((a,b) => a.name.localeCompare(b.name,'en'));
+      show();
+    } catch {
+      records = null;
+      count.textContent = 'Logos unavailable. Reopen this panel to retry.';
+    } finally { busy = false; }
+  });
+})();
+

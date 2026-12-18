@@ -124,6 +124,29 @@
 .iro .comparison { max-width:710px; margin:12px auto; }
 .iro .comparison summary { cursor:pointer; font-weight:700; color:var(--accent); padding:6px; }
 .iro .comparison p { text-align:left; margin:6px auto; line-height:1.7; }
+
+/* Shared access to the four reference pages, outside the printable templates. */
+.iro .reference-links { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 22px; padding:12px 4px 0; font:400 14px/1.6 var(--main); color:var(--accent); }
+.iro .reference-links a { text-underline-offset:3px; }
+.iro .reference-links summary { cursor:pointer; font-weight:700; }
+.iro .reference-links>details[open] { flex:1 0 100%; min-width:0; }
+.iro .reference-body { padding:18px; margin-top:8px; background:white; border:1px solid var(--edge); border-radius:9px; }
+.iro .reference-body dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); gap:12px; padding-bottom:16px; border-bottom:1px solid var(--edge); }
+.iro .reference-body :is(dt,label) { font-weight:700; }
+.iro .reference-body dd { margin:2px 0; color:var(--quiet); }
+.iro #brand-query { margin:4px 10px; padding:8px; font:inherit; color:inherit; background:white; border:1px solid var(--edge); border-radius:5px; width:min(280px,92%); }
+.iro #brand-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr)); gap:6px; max-height:310px; overflow:auto; margin:10px 0; }
+.iro #brand-grid a { display:flex; align-items:center; gap:8px; padding:9px; text-decoration:none; font-size:13px; border:1px solid #dbe3e9; border-radius:5px; overflow-wrap:anywhere; }
+.iro #brand-grid a:hover { text-decoration:underline; }
+.iro #brand-grid a:focus-visible { outline-offset:-3px; }
+.iro #brand-grid img { width:34px; height:34px; object-fit:contain; flex:none; }
+.iro #brand-grid small { display:block; font:500 12px var(--mono); color:var(--quiet); }
+@media (max-width:600px) {
+  .iro .reference-links { gap:4px 14px; font-size:13px; }
+  .iro .reference-links>strong { flex-basis:100%; }
+  .iro #brand-query { display:block; margin:5px 0; width:100%; }
+}
+@media print { .iro .reference-links { display:none!important; } }
 @media print {
   .iro #wada-panel:not([hidden]),.iro #tags-panel:not([hidden]) { display:block!important; padding:20px; }
   .iro :is(.theme-list,.lookup,.collection-bar .actions,#more-tags,.results-meta a,.theme-heading a) { display:none!important; }

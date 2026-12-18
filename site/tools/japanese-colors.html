@@ -7,9 +7,9 @@
   <title>Japanese Color Templates | Market Intel</title>
   <meta name="description" content="Compare Japanese templates, explore Wada report themes and look up light and dark colours for companies, tickers and market terms. Copy HEX or CSS and download the guides.">
   <link rel="stylesheet" href="japanese-colors/palette.css">
-  <link rel="stylesheet" href="japanese-colors/library.css">
+  <link rel="stylesheet" href="japanese-colors/library.css?v=20261218b">
   <script defer src="japanese-colors/templates.js?v=20261218"></script>
-  <script defer src="japanese-colors/library.js"></script>
+  <script defer src="japanese-colors/library.js?v=20261218b"></script>
 </head>
 <body>
   <main class="iro report-sheet">
@@ -38,7 +38,30 @@
     <nav class="collections screen" aria-label="Colour collections">
       <a data-set="classic" href="#indigo" aria-current="page"><b>Japanese</b><span>3 templates</span></a>
       <a data-set="wada" href="#wada-01"><b>Wada <small>V3</small></b><span>10 themes</span></a>
-      <a data-set="tags" href="#tags"><b>Tags <small>V1.2</small></b><span>437 labels</span></a>
+      <a id="tags" data-set="tags" href="#tags"><b>Tags <small>V1.2</small></b><span>437 labels</span></a>
+    </nav>
+    <nav class="reference-links screen" aria-label="Market Intel reference library">
+      <strong>Reference library</strong>
+      <a href="../tag-map.html">Tag &amp; event tree</a>
+      <a href="../legal/editorial-policy.html#colour-formatting-guide">Editorial guide (draft)</a>
+      <a href="../colour-reference.html">Legacy V1 comparison</a>
+      <details id="font-guide">
+        <summary>Fonts &amp; company logos</summary>
+        <div class="reference-body">
+          <p><strong>Fonts follow the template.</strong> Company and keyword colours stay fixed across templates. Use IBM Plex Mono for HEX codes in this tool.</p>
+          <dl>
+            <div><dt>Indigo &amp; Washi</dt><dd>Shippori Mincho headings<br>Zen Kaku Gothic New body</dd></div>
+            <div><dt>Sakura &amp; Plum</dt><dd>Zen Maru Gothic headings<br>Noto Sans JP body</dd></div>
+            <div><dt>Sumi &amp; Gold</dt><dd>Zen Kaku Gothic New headings<br>Noto Sans JP body</dd></div>
+            <div><dt>Wada &amp; Tags lookup</dt><dd>Shippori Mincho headings<br>Noto Sans JP body</dd></div>
+          </dl>
+          <label for="brand-query">Company logos</label>
+          <input id="brand-query" type="search" placeholder="Name or ticker, e.g. OCBC" autocomplete="off">
+          <span id="brand-count" role="status"></span>
+          <div id="brand-grid"></div>
+          <p>Logos retain their original colours. <a href="../assets/company-logos/company-logos.json">CompaniesMarketCap / CompaniesLogo source list</a></p>
+        </div>
+      </details>
     </nav>
     <noscript>Open Guides &amp; downloads for the PDF and Excel references. Enable JavaScript to browse and copy colours here.</noscript>
     <div id="classic-panel">
