@@ -17,6 +17,7 @@
     prices: 'https://api.nasdaq.com/api/quote/NVDA/historical?assetclass=stocks&fromdate=2024-05-01&todate=2026-12-16&limit=1000',
     trailing: 'https://stockanalysis.com/stocks/nvda/financials/?p=trailing',
     forward: 'https://stockanalysis.com/stocks/nvda/financials/ratios/?p=quarterly',
+    bos: 'https://notwins.github.io/market-intelligence-hub/stocks-beta2.html',
     hub: 'https://notwins.github.io/market-intelligence-hub/nvda-history.html',
     hubPrices: 'https://finance.yahoo.com/quote/NVDA/history/',
     sigma: 'https://notwins.github.io/market-intelligence-hub/tools/nvda-two-year-chart.html'
@@ -81,11 +82,14 @@
   const ink = '#1F2224', line = '#DCEAE2', mint = '#F0F6F2', pale = '#F9FBFA';
   const white = '#FFFFFF', red = '#9C3146', pink = '#FAEDEF';
   const money = n => '$' + n.toFixed(2);
-  const bn = n => money(n / 1000) + 'B';
+  const companyBillions = n => money(n / 1000) + 'B';
   const pct = (n, decimals = 2) => n.toFixed(decimals) + '%';
   const times = n => n.toFixed(2)+'×';
   const signedPoints = n => (n >= 0 ? '+' : '-') + Math.abs(n).toFixed(2) + ' pp';
   const wholeDollars = n => '$'+Math.round(n).toLocaleString('en-US');
+  const snapshotDateLabel = date => date ? new Intl.DateTimeFormat('en-GB', {
+    day:'numeric',month:'short',year:'numeric',timeZone:'UTC'
+  }).format(new Date(date+'T12:00:00Z')) : 'Unavailable';
   const formats = {
     standard: {
       price:money, pct, times, signedPoints,
@@ -93,21 +97,21 @@
       book:n=>'$'+n.toFixed(4),
       deviation:n=>n.toFixed(2)
     },
-    accumulator: {
+    accumulator: number => ({
       price:wholeDollars,
-      pct:n=>pct(n,1),
-      times:n=>n.toFixed(1)+'×',
-      signedPoints:n=>(n >= 0 ? '+' : '-') + Math.abs(n).toFixed(1) + ' pp',
+      pct:n=>number(n)+'%',
+      times:n=>n > 0 && number(n) === '0' ? '<1×' : number(n)+'×',
+      signedPoints:n=>(n >= 0 ? '+' : '-') + number(Math.abs(n)) + ' pp',
       range:(low,high)=>wholeDollars(Math.round(low/10)*10)+' to '+wholeDollars(Math.round(high/10)*10),
       book:wholeDollars,
-      deviation:n=>n.toFixed(1)
-    }
+      deviation:number
+    })
   };
   const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
   // Use one 800 x 1132 coordinate space. jsPDF emits searchable text and
   // vector paths. SI uses the same drawing commands for SVG preview and PDF.
-  function surface(doc, links = [], format = formats.standard) {
+  function surface(doc, links = [], format = formats.standard, comparisonData = null, number = null) {
     const out = [];
     const unit = doc ? doc.internal.pageSize.getWidth() / 800 : 1;
     const font = doc?.getFontList().Lato ? 'Lato' : 'helvetica';
@@ -164,7 +168,8 @@
       if (doc) doc.addImage(uri,'PNG',left*unit,top*unit,width*unit,height*unit);
       else out.push(`<image x="${left}" y="${top}" width="${width}" height="${height}" href="${uri}"/>`);
     }
-    return {out, text, rect, path, dot, link, logo, format};
+    const billions = n => !Number.isFinite(n) ? 'Unavailable' : number ? '$'+number(n/1000)+'B' : companyBillions(n);
+    return {out, text, rect, path, dot, link, logo, format, comparisonData, billions};
   }
 
   function header({rect,text}, section, title, subtitle) {
@@ -195,6 +200,7 @@
     const total = us + tw + china + other;
     const usFive = us * .79, twFive = tw * .82, top = usFive + twFive;
     const {pct} = p.format;
+    const bn = p.billions;
     const share = n => pct(100 * n / total);
     header(p, 'CUSTOMER REVENUE    /    FY2027', 'Where NVIDIA earns its revenue',
       'Nine months ended 25 Oct 2026   /   Direct customer headquarters   /   USD billions');
@@ -305,62 +311,95 @@
     return y+height*(rows.length+1);
   }
 
-  function comparisonStacks(p,start,left,title,totalTitle,partTitle,totalKey,partKey,colors) {
-    const {rect,text} = p;
+  function comparisonStacks(p, records, years, left, title, totalTitle, partTitle, totalKey, partKey, colors) {
+    const {rect,text,billions} = p;
     const top = 252, bottom = 433;
-    const chartScale = 102 / Math.max(start[totalKey],latest[totalKey]);
+    const chartScale = 102 / (Math.max(...records.map(row=>row?.[totalKey] || 0)) || 1);
     rect(left,top,354,181,pale);
     text(left+14,top-12,title,20,forest,true);
     text(left+14,top+22,totalTitle,13,muted,true);
     legend(p,left+153,top+23,partTitle,colors[1]);
     rect(left+18,bottom-20,317,1,line);
-    [start,latest].forEach((d,i)=>{
+    records.forEach((record,i)=>{
       const x = left+64+157*i, base = bottom-20;
-      stack(p,{x:x-30,y:base,width:60,total:d[totalKey],part:d[partKey],scale:chartScale,colors});
-      text(x,base-d[totalKey]*chartScale-8,bn(d[totalKey]),15,forest,true,'center');
-      text(x+38,base-5,bn(d[partKey]),13,ink,true);
-      text(x,base+18,i?'2026':'2024',14,muted,true,'center');
+      const total = record?.[totalKey], part = record?.[partKey];
+      if (Number.isFinite(total) && Number.isFinite(part)) {
+        stack(p,{x:x-30,y:base,width:60,total,part,scale:chartScale,colors});
+        text(x,base-total*chartScale-8,billions(total),15,forest,true,'center');
+        text(x+38,base-5,billions(part),13,ink,true);
+      } else {
+        text(x,base-17,'Unavailable',14,muted,false,'center');
+      }
+      text(x,base+18,years[i],14,muted,true,'center');
     });
   }
 
   function comparison(p, start) {
     const {price, pct, times, signedPoints} = p.format;
-    const {text,rect} = p;
+    const {text,rect,billions,comparisonData} = p;
     const matched = start === december;
-    const prices = [datedCloses(start)[0]/100,months.at(-1)[1].at(-1)/100];
-    const status = matched ? '6.6% lower' : 'Nearly unchanged';
-    const factor = (key)=>times(latest[key]/start[key]);
-    header(p,'PRICE AND EARNINGS',matched?'Two years apart, same fiscal quarter':'Nearly the same price, higher earnings',
-      start.date+' vs '+latest.date+'  /  USD');
+    const update = Boolean(comparisonData);
+    function inMillions(snapshot) {
+      if (!snapshot) return {};
+      const result = {...snapshot};
+      for (const key of ['revenue','net','gross','operating','assets','liabilities','sales12','net12']) {
+        result[key] = Number.isFinite(snapshot[key]) ? snapshot[key]/1e6 : null;
+      }
+      return result;
+    }
+    const earlier = update ? inMillions(comparisonData[matched ? 'twoYearsAgo' : 'july']) : start;
+    const current = update ? inMillions(comparisonData.latest) : latest;
+    const prices = update ? [earlier.price,current.price] : [datedCloses(start)[0]/100,months.at(-1)[1].at(-1)/100];
+    const when = update ? [snapshotDateLabel(earlier.date),snapshotDateLabel(current.date)] : [earlier.date,current.date];
+    const years = update ? [earlier.date?.slice(0,4) || 'Earlier',current.date.slice(0,4)] : ['2024','2026'];
+    const ratio = (n,d) => Number.isFinite(n) && d > 0 ? n/d : null;
+    const share = n => Number.isFinite(n) ? price(n) : 'Unavailable';
+    const multiple = n => Number.isFinite(n) ? times(n) : 'Unavailable';
+    const delta = ratio(prices[1],prices[0]);
+    const change = delta === null ? null : 100*(delta-1);
+    const status = !update ? (matched ? '6.6% lower' : 'Nearly unchanged') :
+      change === null ? 'Earlier close unavailable' :
+      Math.abs(change)<.3 ? 'Nearly unchanged' : pct(Math.abs(change))+(change>0?' higher':' lower');
+    const factor = key => multiple(ratio(current[key],earlier[key]));
+    const title = update ? (matched ? 'NVDA two years apart' : 'July 2024 vs latest NVDA close') :
+      (matched ? 'Two years apart, same fiscal quarter' : 'Nearly the same price, higher earnings');
+    header(p,'PRICE AND EARNINGS',title,when.join(' vs ')+'  /  USD');
     rect(38,139,724,64,mint);
-    text(54,163,'Share price',15,green,true);
-    text(54,188,price(prices[0])+(p.format === formats.accumulator ? ' vs ' : ' to ')+price(prices[1]),23,forest,true);
+    text(54,163,update?'Regular-session close':'Share price',15,green,true);
+    text(54,188,share(prices[0])+(update?' vs ':' to ')+share(prices[1]),23,forest,true);
     text(746,183,status,24,forest,true,'right');
 
-    comparisonStacks(p,start,38,'Quarterly earnings','Total revenue','Net income','revenue','net',[stackColors.sales,stackColors.profit]);
-    comparisonStacks(p,start,408,'Balance sheet','Total assets','Liabilities','assets','liabilities',[stackColors.equity,stackColors.liability]);
+    const records = [earlier,current];
+    comparisonStacks(p,records,years,38,'Quarterly earnings','Total revenue','Net income','revenue','net',[stackColors.sales,stackColors.profit]);
+    comparisonStacks(p,records,years,408,'Balance sheet','Total assets','Liabilities','assets','liabilities',[stackColors.equity,stackColors.liability]);
 
     const columns = [52,416,569,747];
-    table(p,{y:453,headers:['USD unless noted','2024','2026','2026 / 2024'],columns,height:41,
+    const pe = [ratio(prices[0],earlier.eps),ratio(prices[1],current.eps)];
+    table(p,{y:453,headers:['USD unless noted',...years,years[1]+' / '+years[0]],columns,height:41,
       rows:[
-        ['Quarterly revenue',bn(start.revenue),bn(latest.revenue),factor('revenue')],
-        ['Quarterly net income',bn(start.net),bn(latest.net),factor('net')],
-        ['Total assets',bn(start.assets),bn(latest.assets),factor('assets')],
-        ['Total liabilities',bn(start.liabilities),bn(latest.liabilities),factor('liabilities')],
-        ['Revenue, 12 months',bn(start.sales12),bn(latest.sales12),factor('sales12')],
-        ['Net income, 12 months',bn(start.net12),bn(latest.net12),factor('net12')],
-        ['Diluted EPS, 12 months',price(start.eps),price(latest.eps),factor('eps')],
-        ['Trailing P/E',times(prices[0]/start.eps),times(prices[1]/latest.eps),times((prices[1]/latest.eps)/(prices[0]/start.eps))],
-        ['Forward P/E (estimate)',times(start.forward),times(latest.forward),factor('forward')]
+        ...[['Quarterly revenue','revenue'],['Quarterly net income','net'],['Total assets','assets'],
+          ['Total liabilities','liabilities'],['Revenue, 12 months','sales12'],['Net income, 12 months','net12']]
+          .map(([label,key])=>[label,billions(earlier[key]),billions(current[key]),factor(key)]),
+        ['Diluted EPS, 12 months',share(earlier.eps),share(current.eps),factor('eps')],
+        ['Trailing P/E',multiple(pe[0]),multiple(pe[1]),multiple(ratio(pe[1],pe[0]))],
+        [update?'Forward P/E (BOS estimate)':'Forward P/E (estimate)',multiple(earlier.forward),multiple(current.forward),factor('forward')]
       ]});
-    table(p,{y:873,headers:['Quarterly margins','2024','2026','Difference'],columns,height:26,tone:violet,
+    table(p,{y:873,headers:['Quarterly margins',...years,'Difference'],columns,height:26,tone:violet,
       rows:[['Gross margin','gross'],['Operating margin','operating'],['Net margin','net']].map(([label,key])=>{
-        const a=100*start[key]/start.revenue, b=100*latest[key]/latest.revenue;
-        return [label,pct(a),pct(b),signedPoints(b-a)];
+        const a=ratio(earlier[key],earlier.revenue), b=ratio(current[key],current.revenue);
+        return [label,a===null?'Unavailable':pct(100*a),b===null?'Unavailable':pct(100*b),
+          a===null || b===null?'Unavailable':signedPoints(100*(b-a))];
       })});
-    text(38,992,'Quarter ends '+start.quarter+' and '+latest.quarter+'  /  Forward P/E estimates '+start.forecast+' and '+latest.forecast,12,muted);
-    references(p,[['Nasdaq closes','prices',96],['Trailing results','trailing',92],['Forward P/E','forward',82],
-      [matched?'Q3 FY25 10-Q':'Q1 FY25 10-Q',start.filing,94],['Q3 FY27 10-Q','latest',100]]);
+    if (update) {
+      const period = key => records.map(row => snapshotDateLabel(row[key])).join(' / ');
+      text(38,983,'Quarter ends '+period('quarter')+'  |  BOS forecast editions '+period('forecast'),12,muted);
+      text(38,995,'Trailing amounts use four filed quarters. P/E uses the selected closing prices.',12,muted);
+      references(p,[['NVDA close feed','hubPrices',115],['Hub financials','hub',106],['BOS estimates','bos',95]]);
+    } else {
+      text(38,992,'Quarter ends '+start.quarter+' and '+latest.quarter+'  /  Forward P/E estimates '+start.forecast+' and '+latest.forecast,12,muted);
+      references(p,[['Nasdaq closes','prices',96],['Trailing results','trailing',92],['Forward P/E','forward',82],
+        [matched?'Q3 FY25 10-Q':'Q1 FY25 10-Q',start.filing,94],['Q3 FY27 10-Q','latest',100]]);
+    }
   }
 
   // Dated 17 Dec close. Series and bands use the same valuation and volatility
@@ -472,7 +511,7 @@
     table(p,{y:566,headers:['Q3 FY27','Assets','Liabilities','Book equity','Revenue','Net income'],
       columns:[52,222,348,479,605,746],height:32,rows:[['Reported',...[
         assets,liabilities,assets-liabilities,revenue,profit
-      ].map(bn)]]});
+      ].map(p.billions)]]});
 
     [[finance.pe,peFirst,peLast,peZ,'Trailing P/E',green,646],[finance.pb,pbFirst,pbLast,pbZ,'P/B',violet,814]].forEach(
       ([values,first,last,z,label,color,top],k)=>{
@@ -494,7 +533,7 @@
         }
       });
     text(38,979,'Charts show change from first close. Dashed lines mark the mean and ±1 and ±2 SD.',12,muted);
-    text(38,993,'FY26 revenue $215.94B  /  Net income $120.07B.',12,muted);
+    text(38,993,'FY26 revenue '+p.billions(215938)+'  /  Net income '+p.billions(120067)+'.',12,muted);
     references(p,[['Hub statements','hub',118],['NVIDIA 10-Q','latest',104],['Close history','hubPrices',109]]);
   }
 
@@ -540,17 +579,20 @@
     {id:'earnings-book', title:'NVIDIA earnings, book and valuation', render:earningsBook},
     {id:'volatility', title:'Two-year NVIDIA volatility', render:volatility}
   ];
-  function pagesFor(symbol) {
-    return symbol === 'NVDA' ? pages.map(({id,title})=>({id,title})) : [];
+  function pagesFor(symbol, {comparison = false} = {}) {
+    if (symbol !== 'NVDA') return [];
+    return pages.map(({id,title})=>({id,title:comparison && id==='july-2024' ? 'July 2024 vs latest NVDA close' :
+      comparison && id==='december-2024' ? 'NVDA two years apart' : title}));
   }
   function paint(p,entry) {
     const page = pages.find(page=>page.id===entry.id);
     if (!page) throw Error('Unknown NVIDIA company research page.');
     page.render(p);
   }
-  function draw(doc,entry,{accumulator = false} = {}) {
+  function draw(doc,entry,{accumulator = false, comparison, number = n=>n.toFixed(1)} = {}) {
     doc.saveGraphicsState();
-    try { paint(surface(doc,[],accumulator ? formats.accumulator : formats.standard),entry); }
+    try { paint(surface(doc,[],accumulator ? formats.accumulator(number) : formats.standard,
+      comparison,accumulator ? number : null),entry); }
     finally { doc.restoreGraphicsState(); }
   }
   function svg(entry,{number,total,links} = {}) {

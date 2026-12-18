@@ -12,8 +12,7 @@
   const count = n => fixed(n, 0);
   const usd = n => (n < 0 ? '-$' : '$') + fixed(Math.abs(n), 0);
   const money = n => (n > 0 ? '+' : '') + usd(n);
-  const pct = n => fixed(n, 1) + '%';
-  const change = n => n == null ? 'N/A' : (n > 0 ? '+' : '') + pct(n);
+
   const tone = (C, n) => n > 0 ? C.ko : n < 0 ? C.strike : C.figure;
   const shares = n => count(n) + (n === 1 ? ' share' : ' shares');
   const days = n => count(n) + (n === 1 ? ' day' : ' days');
@@ -65,7 +64,7 @@
       w.line(left, y(price), right, y(price), color, .45, dash);
       const xx = w.x+i*w.width/3;
       w.line(xx, bottom+15, xx+8, bottom+15, color, .7, dash);
-      const amount = label === 'Strike' ? w.exactStrike(price) : usd(price);
+      const amount = label === 'Fixing' ? usd(price) : w.tradePrice(price);
       w.text(label+' '+amount, xx+10, bottom+16.7, {size:13.5, bold:true, color, max:w.width/3-11});
     });
     const points = rows.map(([,value], i) => [x(i),y(value)]);
@@ -85,6 +84,8 @@
 
   function summary(w, r, prices, target) {
     const C = w.colors, v = r.review, p = v.plan;
+    const pct = n => w.reportNumber(n)+'%';
+    const change = n => n == null ? 'N/A' : (n > 0 ? '+' : '') + pct(n);
     const {startDate, quote, simulation:sim} = r.selection;
     const over = !p.confirmed && r.aboveTarget > 0;
     const sofr = Number.isFinite(v.interest);
@@ -92,7 +93,7 @@
     const excess = Number((v.koPrice-r.ko).toFixed(6));
     const spread = excess === 0 ? 'at' : (excess < 1 ? 'less than $1' : usd(excess))+' above';
     w.begin(1,'Trade review','Knock-out on '+date(v.koDate),
-      'NVDA closed at '+usd(v.koPrice)+', '+spread+' the '+usd(r.ko)+' barrier.', end+69);
+      'NVDA closed at '+w.tradePrice(v.koPrice)+', '+spread+' the '+w.tradePrice(r.ko)+' barrier.', end+69);
     const left = w.x, right = w.x+w.width;
     const funding = quote.fundingMode === 'booked' ? 'Booked amount' : 'Modelled funding';
     const origin = p.confirmed ? 'Issuer settlement' : 'Est. release';
@@ -173,7 +174,7 @@
     w.links(links,end+48);
   }
 
-  function ladder(w, p, y) {
+  function ladder(w, p, y, change) {
     const C = w.colors;
     const head = ['Price level','NVDA','On cost','Share P&L'];
     const widths = [.25,.22,.21,.32];
@@ -197,13 +198,15 @@
         w.rect(w.x,top,w.width,10,target ? C.positiveWash : C.tealWash);
         w.rect(w.x,top,1.2,10,target ? C.ko : C.teal);
       } else if (!(i%2)) w.rect(w.x,top,w.width,10,C.white);
-      row([label, usd(price), change(returnPct), money(gain)],top,false,target || close,gain);
+      row([label, ['Strike','KO level','KO close'].includes(label) ? w.tradePrice(price) : usd(price), change(returnPct), money(gain)],top,false,target || close,gain);
       w.line(w.x,top+10,w.x+w.width,top+10);
     });
   }
 
   function plan(w, r) {
     const C = w.colors, v = r.review, p = v.plan;
+    const pct = n => w.reportNumber(n)+'%';
+    const change = n => n == null ? 'N/A' : (n > 0 ? '+' : '') + pct(n);
     const left = w.x, right = left+w.width;
     const expected = p.confirmed ? 'SETTLEMENT' : 'EST. RELEASE';
     const title = p.confirmed ? 'PRINCIPAL REFUND' : 'EST. PRINCIPAL REFUND';
@@ -216,7 +219,7 @@
     const step = w.width/3;
     const timeline = [
       ['TRADE', date(r.selection.startDate),usd(r.spot)+' fixing',C.blue],
-      ['KNOCK-OUT', date(v.koDate),usd(v.koPrice)+' close',C.ko],
+      ['KNOCK-OUT', date(v.koDate),w.tradePrice(v.koPrice)+' close',C.ko],
       [expected,date(v.release),p.confirmed ? 'Issuer figures' : 'Confirm with issuer',C.paid]
     ];
     timeline.forEach(([label,when,detail,color],i) => {
@@ -246,9 +249,9 @@
     };
     if (sell) {
       action(130,v.mark >= p.sale ? '1   /   Sale level reached' : '1   /   If NVDA rises','Target '+usd(p.sale),C.teal);
-      w.text('Sale after delivery at '+pct(p.salePct)+' above the '+usd(r.ko)+' KO barrier.',left,139,
+      w.text('Sale after delivery at '+pct(p.salePct)+' above the '+w.tradePrice(r.ko)+' KO barrier.',left,139,
         {size:14.5});
-      w.text('From the '+usd(v.koPrice)+' KO close    '+money(p.rise)+' ('+change(p.risePct)+')    /    From strike    '+
+      w.text('From the '+w.tradePrice(v.koPrice)+' KO close    '+money(p.rise)+' ('+change(p.risePct)+')    /    From strike    '+
         money(p.perShare)+' ('+change(p.saleReturn)+')',left,148,{size:14.5,bold:true});
       metrics(w,154,[
         ['PROCEEDS / '+shares(p.shares).toUpperCase(),usd(p.proceeds)],
@@ -268,12 +271,12 @@
       w.line(left,y+31,right,y+31);
       w.text('If you hold '+shares(p.shares),left,y+43,{size:18,bold:true,max:102});
       w.text('$10 move  /  '+usd(10*p.shares)+' change',right,y+43,{size:14,color:C.muted,align:'right',max:w.width-105});
-      ladder(w,p,y+49);
+      ladder(w,p,y+49,change);
     }
     w.text(sell ? 'The scenarios are illustrative. Gains and losses remain on paper until you sell.' :
       'The new entry price is an example. A new trade requires a fresh quote.',left,height-33,
       {size:13.5,bold:true,color:C.muted});
-    w.text('Returns use '+usd(r.strike)+' per share or '+usd(p.capital)+' of capital and exclude costs and interest.',
+    w.text('Returns use '+w.tradePrice(r.strike)+' per share or '+usd(p.capital)+' of capital and exclude costs and interest.',
       left,height-24,{size:13,color:C.muted});
   }
 

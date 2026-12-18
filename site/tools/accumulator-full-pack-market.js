@@ -6,6 +6,8 @@
   const openUrl = 'https://stockanalysis.com/stocks/nvda/history/';
   const ivUrl = 'https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean';
   const filingsUrl = new URL('../data/historical-statements/nvda.json', document.currentScript.src).href;
+  const bosUrl = new URL('../data/stocks-beta2-monthly-history.json?v=20261121', document.currentScript.src).href;
+  const bosHistoryUrl = new URL('../stocks-beta2.html', document.currentScript.src).href;
   const historyUrl = new URL('../nvda-history.html', document.currentScript.src).href;
   const priceUrl = 'https://finance.yahoo.com/quote/NVDA/history/';
   const secUrl = 'https://www.sec.gov/edgar/browse/?CIK=1045810';
@@ -34,6 +36,35 @@
   const closeEnough = data => data?.daily?.length > 2 && data.daily.at(-1)?.[0];
   const afterClose = (date, session) => Boolean(date && date < session);
 
+  function comparisonCloses(daily) {
+    const latest = daily.at(-1);
+    const [year, month, dayOfMonth] = latest[0].split('-').map(Number);
+    const compareYear = year - 2;
+    const lastDay = new Date(Date.UTC(compareYear, month, 0)).getUTCDate();
+    const anniversary = iso(Date.UTC(compareYear, month-1, Math.min(dayOfMonth,lastDay)));
+    function atOrBefore(target) {
+      const row = daily.findLast(([date]) => date <= target);
+      return row && day(target)-day(row[0]) <= 7*86400000 ? row : null;
+    }
+    return {latest, july:atOrBefore('2024-07-22'), twoYearsAgo:atOrBefore(anniversary)};
+  }
+
+  function forwardEstimate(bos, date, price) {
+    if (!Array.isArray(bos?.metrics) || !Array.isArray(bos.securities) || !Array.isArray(bos.months)) return null;
+    const epsIndex = bos.metrics.findIndex(([key]) => key === 'implied_forward_eps')+1;
+    const nvda = bos.securities.find(row => row.ticker === 'NVDA US' && row.currency === 'USD');
+    const row = epsIndex && nvda?.observations.findLast(item =>
+      bos.months[item[0]]?.[1] <= date && item[epsIndex] > 0);
+    return row ? {forward:price/row[epsIndex], forecast:bos.months[row[0]][1]} : null;
+  }
+
+  function comparisonData(prices, financials, bos) {
+    const closes = comparisonCloses(prices.daily);
+    return Object.fromEntries(Object.entries(closes).map(([key,row]) =>
+      [key,row && {date:row[0], price:row[1], ...financials?.snapshots[key],
+        ...forwardEstimate(bos,row[0],row[1])}]));
+  }
+
   function valuation(payload, closes, latest) {
     const quarterly = byEnd(payload.quarterly.income);
     const balance = byEnd(payload.quarterly.balance);
@@ -46,6 +77,7 @@
         end: row.end, label: row.label.replace(/ (20)(\d{2})$/, ' FY$2'), published: row.filed,
         bookPublished: shareFiled[row.end] ?? book?.filed,
         revenue: finite(row, /^revenue$/i), profit: finite(row, /^net income(?: to parent)?$/i),
+        gross: finite(row, /^gross profit$/i), operating: finite(row, /^operating (?:income|profit)$/i),
         equity: equity(book), assets: finite(book, /^total assets$/i),
         liabilities: finite(book, /^total liabilities$/i), eps: earnings(row), shares
       };
@@ -73,7 +105,22 @@
         bands: [-2,-1,0,1,2].map(k => change(mean + k * sd)),
         points: rows.map(row => [day(row.date), change(row[key])])};
     }
-    return {quarters: output.slice(-8), daily, pe: ratio('pe'), pb: ratio('pb'),
+    function snapshot(close) {
+      if (!close) return null;
+      const [date, price] = close;
+      const known = output.filter(row => afterClose(row.published,date)).slice(-4);
+      const last = known.at(-1);
+      if (!last) return null;
+      const book = output.findLast(row => row.shares > 0 && afterClose(row.bookPublished,date));
+      const trailing = key => known.length === 4 && known.every(row => Number.isFinite(row[key]))
+        ? known.reduce((sum, row) => sum + row[key], 0) : null;
+      return {quarter:last.end, revenue:last.revenue, net:last.profit, gross:last.gross,
+        operating:last.operating, assets:last.assets, liabilities:last.liabilities,
+        sales12:trailing('revenue'), net12:trailing('profit'), eps:trailing('eps'),
+        marketCap:book ? price*book.shares : null};
+    }
+    const snapshots = Object.fromEntries(Object.entries(comparisonCloses(closes)).map(([key,row]) => [key,snapshot(row)]));
+    return {quarters: output.slice(-8), daily, pe: ratio('pe'), pb: ratio('pb'), snapshots,
       annual: latestAnnual && {end: latestAnnual.end, label: latestAnnual.label,
         revenue: finite(latestAnnual, /^revenue$/i), profit: finite(latestAnnual, /^net income(?: to parent)?$/i)}};
   }
@@ -122,13 +169,16 @@
   }
 
   async function load(market, fixedPrices) {
-    const [priced, financial] = await Promise.all([
+    const [priced, financial, bos] = await Promise.all([
       fixedPrices ?? prices(market),
       fetch(filingsUrl, {cache: 'no-cache', signal: AbortSignal.timeout(8000)})
+        .then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(bosUrl, {signal:AbortSignal.timeout(6000)})
         .then(r => r.ok ? r.json() : null).catch(() => null)
     ]);
-    return {prices: priced, financials: financial && valuation(financial, priced.daily, priced.daily.at(-1)[0])};
+    return {prices: priced, financials: financial && valuation(financial, priced.daily, priced.daily.at(-1)[0]), bos};
   }
 
-  window.AccumulatorFullPackMarket = {load, tradeData, openUrl, ivUrl, valuation, historyUrl, secUrl, lastShareFiling};
+  window.AccumulatorFullPackMarket = {load, tradeData, openUrl, ivUrl, valuation, comparisonData, bosHistoryUrl,
+    historyUrl, secUrl, lastShareFiling};
 })();
