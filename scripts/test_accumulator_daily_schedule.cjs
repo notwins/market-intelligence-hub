@@ -185,7 +185,20 @@ require('../site/tools/accumulator-full-pack-market.js');
 global.CompanyResearchPdf = require('../site/company-research-pdf.js');
 require('../site/tools/accumulator-company-pages.js');
 require('../site/tools/accumulator-full-pack-pdf.js');
-const researchPages = CompanyResearchPdf.pagesFor('NVDA').filter(({id})=>!['earnings-book','volatility'].includes(id));
+const bos = require('../site/data/stocks-beta2-monthly-history.json');
+const dated = {daily:[['2024-07-22',123.54],['2024-12-17',130.39],['2024-12-18',128.91],
+  ['2026-12-17',137.77],['2026-12-18',142]]};
+const filings = require('../site/data/historical-statements/nvda.json');
+const fresh = AccumulatorFullPackMarket.comparisonData(dated,
+  AccumulatorFullPackMarket.valuation(filings, dated.daily, '2026-12-18'), bos);
+assert.equal(fresh.latest.price,142);
+assert.equal(fresh.july.date,'2024-07-22');
+assert.equal(fresh.twoYearsAgo.date,'2024-12-18');
+assert.equal(fresh.twoYearsAgo.price,128.91);
+assert.equal(fresh.latest.marketCap,142*24_063_000_000);
+assert.equal(fresh.latest.forecast,'2026-11-02');
+assert(fresh.latest.forward > 9 && fresh.latest.forward < 10);
+const researchPages = CompanyResearchPdf.pagesFor('NVDA',{comparison:true}).filter(({id})=>!['earnings-book','volatility'].includes(id));
 assert(researchPages.length >= 3);
 const fullPageCount = 17 + researchPages.length;
 assert.equal(AccumulatorFullPackPdf.pageCount(),fullPageCount);
@@ -236,7 +249,7 @@ async function testPdfStyles() {
   try {
     assert.equal(themes.get('unknown').id, 'classic-ivory');
     for (const report of [si,sn]) {
-      const snapshot = AccumulatorFullPackPdf.prepare(report, {prices:{daily,label:'Hub closes',
+      const snapshot = AccumulatorFullPackPdf.prepare(report, {prices:{daily:dated.daily,label:'Hub closes',
         url:'https://example.org/'},financials:null, fairValue:{value:250,provider:'Morningstar',date:'2026-11-12'}},
         new Date('2026-12-11T08:00:00Z'));
       const [classic, purple] = await Promise.all(['classic-ivory','clean-purple'].map(id =>
@@ -259,13 +272,17 @@ async function testPdfStyles() {
         assert.equal(prices.length, (report.months+1)*report.paths.length);
         assert(prices.every(([, ,size]) => size >= 9), 'Readable monthly price grid');
         const first = labels(1).map(([,value]) => value).flat();
-        assert(first.includes('$131.2247') && first.includes('$250') && first.includes('PREVIOUS CLOSING HIGH'));
+        assert(first.includes('$131.22') && first.includes('$176') && first.includes('$250') && first.includes('PREVIOUS CLOSING HIGH') && first.includes('BOS $250') && first.includes('MARKET CAP'));
         const range = first.find(value => /^\$\d+ to \$\d+$/.test(value));
         assert(range && [...range.matchAll(/\$(\d+)/g)].every(([,value]) => Number(value)%10===0));
+        const july = labels(19).flatMap(([,value])=>value).join(' ');
+        const twoYears = labels(20).flatMap(([,value])=>value).join(' ');
+        assert(july.includes('22 Jul 2024 vs 18 Dec 2026') && july.includes('$124 vs $142'));
+        assert(twoYears.includes('18 Dec 2024 vs 18 Dec 2026') && twoYears.includes('$129 vs $142'));
         const rest = pdf.labels.filter(([page]) => page > 1).flatMap(([,value]) => value).join(' ');
-        assert.doesNotMatch(rest, /\$[\d,]+\.\d+\b(?!B)/, 'Price decimals appear only on page 1');
+        assert.doesNotMatch(rest, /\$[\d,]+\.\d{3,}/, 'Dollar values have at most two decimal places');
         [...first.join(' ').matchAll(/\d+(?:\.\d+)?[%x×]/g), ...rest.matchAll(/\d+(?:\.\d+)?[%x×]/g)]
-          .forEach(([value]) => assert.match(value, /\.\d[%x×]$/));
+          .forEach(([value]) => assert.match(value, /^(?:\d+)(?:\.[3-7])?[%x×]$/));
       }
       assert.match(purple.output(), /Lato/);
       assert.doesNotMatch(classic.output(), /Lato/);

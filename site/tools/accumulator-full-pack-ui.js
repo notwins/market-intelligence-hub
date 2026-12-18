@@ -273,7 +273,7 @@
   // Keep the price series, option values and model output together for both designs.
   async function prepare(selection, rate) {
     const now = new Date();
-    const key = JSON.stringify([selection, rate, market.getState().latest, stamp.format(now)]);
+    const key = JSON.stringify([selection, rate, market.getState().latest, window.MarketPrices?.version?.(), stamp.format(now)]);
     if (previewPack?.key === key) return previewPack;
     if (recent?.key === key) return recent;
     const report = model.build(selection, rate);
