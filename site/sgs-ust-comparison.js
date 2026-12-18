@@ -8,6 +8,7 @@
   const masHistory = 'https://data.gov.sg/datasets/d_5fe5a4bb4a1ecc4d8a56a095832e2b24/view';
   const masDaily = 'https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx';
   const treasury = 'https://www.federalreserve.gov/releases/h15/';
+  const defaultFx = 'USD/SGD';
   const historyApi = 'https://data.gov.sg/api/action/datastore_search?resource_id=d_5fe5a4bb4a1ecc4d8a56a095832e2b24&limit=20';
   const events = [
     ['2008-11-25', 'Fed QE1', 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20081125b.htm'],
@@ -36,10 +37,9 @@
 
   function loadMonthly(payload, tenor) {
     const label = tenor === '1Y' ? 'Government Securities - 1-Year Treasury Bills Yield' : 'Government Securities - 10-Year Bond Yield';
-    const record = payload.result?.records.find(row => row.DataSeries === label);
-    if (!record) throw new Error('Missing MAS benchmark series');
+    const record = payload?.result?.records?.find?.(row => row.DataSeries === label);
     const result = new Map();
-    for (const [key, value] of Object.entries(record)) {
+    for (const [key, value] of Object.entries(record || {})) {
       const match = /^(\d{4})([A-Z][a-z]{2})$/.exec(key);
       if (!match || value === '' || value == null || !valid(Number(value))) continue;
       const month = months.indexOf(match[2]);
@@ -48,28 +48,64 @@
     return result;
   }
 
-  function compare(masMonth, masCloses, fed) {
+  const isDate = date => /^\d{4}-\d{2}-\d{2}$/.test(date) && valid(Date.parse(date));
+  const latestPoint = entries => {
+    let last;
+    for (const [date, value] of entries) {
+      if (!last || date > last.date) last = {date, value};
+    }
+    return last;
+  };
+
+  // Published daily series can arrive at different times. The compact feed also
+  // supplies the latest quotes while the full histories are downloading.
+  function fredPoints(id, fed, latest, allow = valid) {
+    const series = fed?.series?.find(s => s.id === id);
+    const quote = latest?.series?.find(s => s.id === id);
+    const points = new Map((series?.points || []).filter(([date,value]) => allow(value) && isDate(date)));
+    if (allow(quote?.value) && isDate(quote.date) && !points.has(quote.date)) points.set(quote.date, quote.value);
+    return points;
+  }
+
+  function monthEnds(points) {
+    const result = new Map();
+    for (const [date, value] of points) {
+      const period = date.slice(0, 7);
+      if (Date.parse(periodEnd(period)) - Date.parse(date) > 5 * day) continue;
+      if (!result.has(period) || date > result.get(period).date) result.set(period, {date, value});
+    }
+    return result;
+  }
+
+  function fxRates(id, fed, latest) {
+    const points = fredPoints(id, fed, latest, value => valid(value) && value > 0);
+    const series = (fed || latest)?.series?.find(s => s.id === id);
+    return {latest:latestPoint(points), months:monthEnds(points), derived:!!series?.derived};
+  }
+
+  function compare(masMonth, masCloses, fed, saved, latest) {
     return Object.fromEntries(tenors.map(tenor => {
-      const monthly = loadMonthly(masMonth, tenor);
-      const points = fed.series.find(series => series.id === 'UST ' + tenor)?.points || [];
-      const treasuryByDate = new Map(points.filter(([,value]) => valid(value)));
-      const latestByMonth = new Map();
-      for (const [date, value] of treasuryByDate) {
-        const period = date.slice(0, 7);
-        if (Date.parse(periodEnd(period)) - Date.parse(date) > 5 * day) continue;
-        const prior = latestByMonth.get(period);
-        if (!prior || date > prior[0]) latestByMonth.set(period, [date,value]);
-      }
-      const history = Array.from(monthly, ([period, sgs]) => {
-        const us = latestByMonth.get(period);
-        return us && {date:periodEnd(period), usDate:us[0], ust:us[1], sgs};
+      const treasuryByDate = fredPoints('UST ' + tenor, fed, latest);
+      const usEnds = monthEnds(treasuryByDate);
+      const monthly = loadMonthly(fed && masMonth, tenor);
+      const paired = Array.from(monthly, ([period, sgs]) => {
+        const us = usEnds.get(period);
+        return us && {date:periodEnd(period), usDate:us.date, ust:us.value, sgs};
       }).filter(Boolean).sort((a,b) => a.date.localeCompare(b.date));
-      const index = masCloses.tenors.findIndex(item => item.label === tenor);
-      const daily = masCloses.observations.filter(({date, values}) => valid(values[index]) && treasuryByDate.has(date))
-        .map(({date,values}) => ({date, ust:treasuryByDate.get(date), sgs:values[index]}))
-        .sort((a,b) => a.date.localeCompare(b.date)).at(-1);
-      if (!history.length) throw new Error('No paired month-end observations');
-      return [tenor, {history, daily}];
+      const backup = saved?.[tenor]?.history || [];
+      const savedHistory = !paired.length || paired.at(-1).date < backup.at(-1)?.date;
+      const history = savedHistory ? backup : paired;
+      const index = masCloses?.tenors?.findIndex(item => item.label === tenor);
+      const closes = new Map();
+      let daily;
+      for (const {date, values} of masCloses?.observations || []) {
+        if (!valid(values?.[index]) || !isDate(date)) continue;
+        closes.set(date, values[index]);
+        if (treasuryByDate.has(date) && (!daily || date > daily.date)) {
+          daily = {date, ust:treasuryByDate.get(date), sgs:values[index]};
+        }
+      }
+      return [tenor, {history, savedHistory, daily, ust:latestPoint(treasuryByDate), sgs:latestPoint(closes)}];
     }));
   }
 
@@ -177,33 +213,44 @@
   }
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = {compare, axis, dateTicks, pathSegments, spreadOf};
+    module.exports = {compare, fxRates, axis, dateTicks, pathSegments, spreadOf};
     return;
   }
 
   window.SgsUstChartTools = {axis, legacyEvents};
   const scriptUrl = document.currentScript?.src;
   const assetBase = new URL('.', scriptUrl || location.href);
-  const marketBase = assetBase.hostname === hubData.hostname ? new URL('data/', assetBase) : hubData;
+  const marketBase = assetBase.hostname === hubData.hostname || ['localhost','127.0.0.1'].includes(assetBase.hostname)
+    ? new URL('data/', assetBase) : hubData;
   const getJson = async url => {
-    const response = await fetch(url, {signal:globalThis.AbortSignal?.timeout?.(12000)});
+    const response = await fetch(url, {cache:'no-cache', signal:globalThis.AbortSignal?.timeout?.(45000)});
     if (!response.ok) throw new Error('Market data request failed');
     return response.json();
   };
-  const snapshot = () => window.SgsUstComparisonSnapshot ? Promise.resolve(window.SgsUstComparisonSnapshot) :
-    getJson(new URL('sgs-ust-comparison-snapshot.json', assetBase));
-  let initialData;
-  let updatedData;
+
+  // The host can recreate the component during navigation. Share in-flight
+  // requests, but revalidate the feeds on later visits to this view.
+  let requests;
   function refresh() {
-    if (location.protocol === 'file:') return snapshot();
-    if (!updatedData) {
-      const month = getJson(historyApi);
-      const closes = getJson(new URL('sgs-daily-snapshot.json', marketBase));
-      const fed = getJson(new URL('fred-daily.json', marketBase));
-      updatedData = Promise.all([month,closes,fed]).then(data => compare(...data));
-      updatedData.catch(() => { updatedData = undefined; });
+    if (requests && Date.now() - requests.started < 300000) return requests;
+    const state = {started:Date.now(), pending:new Set(), listeners:new Set()};
+    requests = state;
+    function load(key, promise) {
+      state.pending.add(key);
+      promise.then(data => { state[key] = data; }, () => {}).finally(() => {
+        state.pending.delete(key);
+        for (const listener of state.listeners) listener();
+      });
     }
-    return updatedData;
+    load('saved', window.SgsUstComparisonSnapshot ? Promise.resolve(window.SgsUstComparisonSnapshot) :
+      getJson(new URL('sgs-ust-comparison-snapshot.json', assetBase)));
+    if (location.protocol !== 'file:') {
+      load('latest', getJson(new URL('fred-latest.json', marketBase)));
+      load('closes', getJson(new URL('sgs-daily-snapshot.json', marketBase)));
+      load('fed', getJson(new URL('fred-daily.json', marketBase)));
+      load('month', getJson(historyApi));
+    }
+    return state;
   }
 
   customElements.define('sgs-ust-comparison', class extends HTMLElement {
@@ -211,22 +258,26 @@
       if (!this.initialized) {
         this.initialized = true;
         this.innerHTML = '<section class="sgsc-card" aria-label="SGS and U.S. Treasury yield comparison">' +
-          '<h3>Compare SGS &amp; U.S. Treasury yields</h3>' +
+          '<h3>Compare SGS &amp; U.S. Treasury yields with FX</h3>' +
           '<div class="sgsc-controls"><div class="sgsc-tenors" role="group" aria-label="Bond maturity">' +
           '<button type="button" data-tenor="1Y" aria-pressed="false">Compare 1Y</button>' +
           '<button type="button" data-tenor="10Y" aria-pressed="true">Compare 10Y</button></div>' +
-          '<label>History window <select><option value="1">Last 1 year</option><option value="5">Last 5 years</option>' +
+          '<label>History window <select data-window><option value="1">Last 1 year</option><option value="5">Last 5 years</option>' +
           '<option value="10" selected>Last 10 years</option><option value="0">All available</option></select></label>' +
+          '<label>FX pair <select data-fx><option>USD/SGD</option></select></label>' +
           '<label><input type="checkbox" data-spread checked> Show spread chart</label>' +
           '<label><input type="checkbox" data-events checked> Show events</label></div>' +
           '<p class="sgsc-status" role="status">Loading SGS and U.S. Treasury observations…</p>' +
-          '<div class="sgsc-summary" aria-live="polite"></div><div class="sgsc-plots"></div>' +
+          '<div class="sgsc-summary" aria-live="polite"></div><p class="sgsc-basis"></p>' +
+          '<p class="sgsc-warning" role="status" hidden></p><div class="sgsc-plots"></div>' +
           '<div class="sgsc-event-list"></div><details class="sgsc-data"><summary>Month-end observations</summary><div></div></details>' +
-          '<p class="sgsc-sources">Monthly SGS values are official end-of-period yields. UST uses the last available H.15 reading within five days of month-end. ' +
-          'The daily spread uses the latest date published by both markets. Positive spreads mean UST yields more than SGS. ' +
+          '<p class="sgsc-sources">Monthly SGS yields are official end-of-period figures. UST and FX each use the last observation within five days of month-end. ' +
+          'The spread uses the latest day with both yields. A positive spread means UST yields more. FX shows units of the second currency per unit of the first. ' +
           '<a href="' + masHistory + '" target="_blank" rel="noopener">MAS month-end</a> · ' +
           '<a href="' + masDaily + '" target="_blank" rel="noopener">MAS daily</a> · ' +
-          '<a href="' + treasury + '" target="_blank" rel="noopener">Federal Reserve H.15</a></p></section>';
+          '<a href="' + treasury + '" target="_blank" rel="noopener">Federal Reserve H.15</a> · ' +
+          '<a href="https://www.federalreserve.gov/releases/h10/" target="_blank" rel="noopener">Fed H.10</a> · ' +
+          '<a href="https://notwins.github.io/market-intelligence-hub/fred-feed.html" target="_blank" rel="noopener">FRED yields &amp; FX</a></p></section>';
         this.tenor = '10Y';
         this.addEventListener('click', event => {
           const button = event.target.closest('button[data-tenor]');
@@ -243,17 +294,20 @@
           this.resize = new ResizeObserver(() => this.draw());
           this.resize.observe(this.querySelector('.sgsc-plots'));
         }
-        const show = data => {
-          if (!this.isConnected || this.data === data) return;
-          this.data = data;
+        this.feeds = refresh();
+        this.update = () => {
+          const {month, closes, fed, saved, latest} = this.feeds;
+          this.data = compare(month, closes, fed, saved, latest);
+          const picker = this.querySelector('[data-fx]');
+          const pairs = (fed?.series || latest?.series || []).filter(s =>
+            s.family === 'fx' && /^[A-Z]{3}\/[A-Z]{3}$/.test(s.id)).map(s => s.id);
+          for (const pair of pairs) {
+            if (![...picker.options].some(option => option.value === pair)) picker.add(new Option(pair, pair));
+          }
           this.render();
         };
-        const latest = refresh();
-        initialData ||= snapshot();
-        Promise.any([initialData, latest]).then(show).catch(() => {
-          this.querySelector('.sgsc-status').textContent = 'Yield history is temporarily unavailable. Reload to try again.';
-        });
-        latest.then(show).catch(() => {});
+        this.feeds.listeners.add(this.update);
+        this.update();
       };
       if (typeof IntersectionObserver === 'function') {
         this.observer = new IntersectionObserver(entries => {
@@ -266,13 +320,49 @@
     disconnectedCallback() {
       this.observer?.disconnect();
       this.resize?.disconnect();
+      this.feeds?.listeners.delete(this.update);
     }
 
     render() {
       if (!this.data) return;
-      const {daily, history} = this.data[this.tenor];
-      const years = Number(this.querySelector('select').value);
+      const {daily, history, sgs, ust, savedHistory} = this.data[this.tenor];
+      const {fed, latest, pending} = this.feeds;
+      const pair = this.querySelector('[data-fx]').value;
+      const fx = fxRates(pair, fed, latest);
+      const years = Number(this.querySelector('[data-window]').value);
       const last = history.at(-1);
+      const waitingFred = pending.has('fed') || pending.has('latest');
+      const card = (label, value, date, waiting) =>
+        '<p><strong>' + label + '</strong><b>' + (value || '—') + '</b><small>' +
+        (date ? displayDate(date) : waiting ? 'Loading…' : 'Unavailable') + '</small></p>';
+      this.querySelector('.sgsc-status').textContent = this.tenor === '1Y' ?
+        '1-year U.S. Treasury vs. 1-year Singapore Treasury bill' : '10-year U.S. Treasury vs. 10-year Singapore Government bond';
+      this.querySelector('.sgsc-summary').innerHTML =
+        card('UST ' + this.tenor + ' · FRED', ust && ust.value.toFixed(2) + '%', ust?.date, waitingFred) +
+        card('SGS ' + this.tenor + ' · MAS', sgs && sgs.value.toFixed(2) + '%', sgs?.date, pending.has('closes')) +
+        card('UST − SGS', daily && signed(spreadOf(daily)) + ' bp', daily?.date, waitingFred || pending.has('closes')) +
+        card(pair + (fx.derived ? ' · Cross' : ' · FRED'), fx.latest?.value.toFixed(4), fx.latest?.date, waitingFred);
+      this.querySelector('.sgsc-basis').textContent = (daily ?
+        'Spread on ' + displayDate(daily.date) + ' uses ' + daily.ust.toFixed(2) + '% UST and ' + daily.sgs.toFixed(2) + '% SGS. ' : '') +
+        'The Fed publishes daily FX rates weekly.' + (fx.derived ? ' This cross uses same-day FRED rates.' : '');
+      const notices = [];
+      if (savedHistory && last) notices.push((pending.has('month') || pending.has('fed') ?
+        'Checking for updates. Saved history through ' : 'Showing saved month-end history through ') + displayMonth(last.date) + '.');
+      if (!pending.has('fed') && !fed) notices.push('Daily FRED history unavailable. Dashes indicate unavailable observations.');
+      if (!pending.has('closes') && !sgs) notices.push('MAS daily yields unavailable.');
+      if (!pending.size && sgs && ust && !daily) notices.push('No shared trading date for the spread.');
+      const warning = this.querySelector('.sgsc-warning');
+      warning.hidden = !notices.length;
+      warning.textContent = notices.join(' ');
+      const details = this.querySelector('.sgsc-data');
+      details.hidden = !last;
+      if (!last) {
+        this.points = this.drawnPoints = null;
+        this.querySelector('.sgsc-event-list').replaceChildren();
+        details.querySelector('div').replaceChildren();
+        this.querySelector('.sgsc-plots').textContent = pending.size ? 'Loading monthly observations…' : 'Monthly observations unavailable. Reload to retry.';
+        return;
+      }
       const end = Date.parse(last.date);
       const firstYear = Number(last.date.slice(0,4)) - years;
       const cutoff = Date.UTC(firstYear, Number(last.date.slice(5,7)), 1);
@@ -284,26 +374,21 @@
       this.marks = this.querySelector('[data-events]').checked ?
         events.filter(([date]) => Date.parse(date) >= start && Date.parse(date) <= end) : [];
       this.showSpread = this.querySelector('[data-spread]').checked;
-      this.querySelector('.sgsc-status').textContent = this.tenor === '1Y' ?
-        '1-year U.S. Treasury vs. 1-year Singapore Treasury bill' : '10-year U.S. Treasury vs. 10-year Singapore Government bond';
-      const quote = daily || last;
-      this.querySelector('.sgsc-summary').innerHTML =
-        '<p><strong>UST ' + this.tenor + '</strong><b>' + quote.ust.toFixed(2) + '%</b></p>' +
-        '<p><strong>SGS ' + this.tenor + '</strong><b>' + quote.sgs.toFixed(2) + '%</b></p>' +
-        '<p><strong>UST − SGS</strong><b>' + signed(spreadOf(quote)) + ' bp</b></p>' +
-        '<small>' + (daily ? 'Latest shared trading date · ' + displayDate(quote.date) :
-          'Latest shared month · ' + displayMonth(quote.date)) + '</small>';
       this.querySelector('.sgsc-event-list').innerHTML = this.marks.length ?
         '<ul aria-label="Historical events">' + this.marks.map(([date,label,url], index) =>
           '<li><a href="' + url + '" target="_blank" rel="noopener"><span>' + (index + 1) +
           '</span> ' + label + ' · ' + displayDate(date) + '</a></li>').join('') + '</ul>' :
         (this.querySelector('[data-events]').checked ? '<p>No selected events in this history window.</p>' : '');
-      this.querySelector('.sgsc-data > div').innerHTML = '<div class="sgsc-observations" role="table" aria-label="Month-end observations">' +
-        '<div role="row">' + ['Month','UST date','UST','SGS','UST − SGS'].map(label => '<strong role="columnheader">' + label + '</strong>').join('') + '</div>' +
-        [...points].reverse().map(point => '<div role="row">' +
-          '<strong role="rowheader">' + displayMonth(point.date) + '</strong>' +
-          [displayDate(point.usDate), point.ust.toFixed(2) + '%', point.sgs.toFixed(2) + '%', signed(spreadOf(point)) + ' bp']
-            .map(value => '<span role="cell">' + value + '</span>').join('') + '</div>').join('') + '</div>';
+      details.querySelector('summary').textContent = 'Month-end observations · ' + pair + ' · through ' + displayMonth(last.date);
+      details.querySelector('div').innerHTML = '<div class="sgsc-observations" role="table" aria-label="Month-end yields and FX">' +
+        '<div role="row">' + ['Month','UST date','UST','SGS','<span class="sgsc-wide">UST − SGS</span><span class="sgsc-narrow">Spread</span>',pair,'FX date'].map(label => '<strong role="columnheader">' + label + '</strong>').join('') + '</div>' +
+        [...points].reverse().map(point => {
+          const rate = fx.months.get(point.date.slice(0,7));
+          return '<div role="row"><strong role="rowheader">' + displayMonth(point.date) + '</strong>' +
+            [displayDate(point.usDate), point.ust.toFixed(2) + '%', point.sgs.toFixed(2) + '%', signed(spreadOf(point)) + ' bp',
+              rate ? rate.value.toFixed(4) : '—', rate ? displayDate(rate.date) : '—']
+              .map(value => '<span role="cell">' + value + '</span>').join('') + '</div>';
+        }).join('') + '</div>';
       this.draw();
     }
 
