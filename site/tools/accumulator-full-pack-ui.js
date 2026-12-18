@@ -280,10 +280,10 @@
     const sources = await window.AccumulatorFullPackMarket.load(market, selection.quote.traded ? tradePrices : undefined);
     if (selection.quote.traded) report.review = model.review(selection, sources.prices.daily, rate);
     // Reuse the dated price-chart overlay and freeze it with the preview.
-    if (report.review?.koDate && market.getBosTarget) {
+    if (market.getBosTarget) {
       const fair = await Promise.race([market.getBosTarget().catch(() => null),
         new Promise(resolve => setTimeout(resolve, 2500))]);
-      if (fair?.value > 0 && fair.date <= report.review.asOf) sources.fairValue = {...fair};
+      if (fair?.value > 0 && fair.date <= (report.review?.asOf ?? sources.prices.daily.at(-1)?.[0])) sources.fairValue = {...fair};
     }
     recent = {key, snapshot: pdfBuilder.prepare(report, sources, now), pdfs:new Map()};
     return recent;

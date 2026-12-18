@@ -237,7 +237,8 @@ async function testPdfStyles() {
     assert.equal(themes.get('unknown').id, 'classic-ivory');
     for (const report of [si,sn]) {
       const snapshot = AccumulatorFullPackPdf.prepare(report, {prices:{daily,label:'Hub closes',
-        url:'https://example.org/'},financials:null},new Date('2026-12-11T08:00:00Z'));
+        url:'https://example.org/'},financials:null, fairValue:{value:250,provider:'Morningstar',date:'2026-11-12'}},
+        new Date('2026-12-11T08:00:00Z'));
       const [classic, purple] = await Promise.all(['classic-ivory','clean-purple'].map(id =>
         AccumulatorFullPackPdf.render(snapshot, themes.get(id))));
       const words = pdf => Array.from({length:fullPageCount}, (_,i) => pdf.labels
@@ -254,9 +255,17 @@ async function testPdfStyles() {
           assert(values.length >= 12 && values.every(([, ,size]) => size >= 10), 'Readable P&L on page '+n);
           assert(labels(n).some(([,v,size]) => /^\$/.test(v) && size >= 17), 'Large cash figure on page '+n);
         }
-        const prices = labels(16).filter(([,v]) => /^\d+\.\d{2}$/.test(v));
+        const prices = labels(16).filter(([,v]) => /^\d[\d,]*$/.test(v));
         assert.equal(prices.length, (report.months+1)*report.paths.length);
         assert(prices.every(([, ,size]) => size >= 9), 'Readable monthly price grid');
+        const first = labels(1).map(([,value]) => value).flat();
+        assert(first.includes('$131.2247') && first.includes('$250') && first.includes('PREVIOUS CLOSING HIGH'));
+        const range = first.find(value => /^\$\d+ to \$\d+$/.test(value));
+        assert(range && [...range.matchAll(/\$(\d+)/g)].every(([,value]) => Number(value)%10===0));
+        const rest = pdf.labels.filter(([page]) => page > 1).flatMap(([,value]) => value).join(' ');
+        assert.doesNotMatch(rest, /\$[\d,]+\.\d+\b(?!B)/, 'Price decimals appear only on page 1');
+        [...first.join(' ').matchAll(/\d+(?:\.\d+)?[%x×]/g), ...rest.matchAll(/\d+(?:\.\d+)?[%x×]/g)]
+          .forEach(([value]) => assert.match(value, /\.\d[%x×]$/));
       }
       assert.match(purple.output(), /Lato/);
       assert.doesNotMatch(classic.output(), /Lato/);
