@@ -42,9 +42,12 @@ for (const filename of walk(root).filter(p => p.toLowerCase().endsWith('.html'))
     assets += '<script defer data-mih-pdf-names src="' + addPath('pdf-download-names.js') + pdfNamesVersion + '"></script>';
   }
   if (!privateTradeVault && !retired) {
+    const hasCompanyResearch = content.includes('company-research-pdf.js');
     content = content.replace(/(<script\b[^>]*\bsrc=")([^"?]+)(?:\?[^"]*)?"/g, (original, opening, source) => {
       const asset = path.posix.normalize(path.posix.join(directory, source));
-      return pdfExportScripts.has(asset) ? opening + source + (asset === 'bond-cashflow/studio.js' ? '?v=20261216.credit' : pdfNamesVersion) + '"' : original;
+      // Keep each company report's explicit cache key when it ships a newer writer.
+      if (!pdfExportScripts.has(asset) || (hasCompanyResearch && original.includes('?v='))) return original;
+      return opening + source + (asset === 'bond-cashflow/studio.js' ? '?v=20261216.credit' : pdfNamesVersion) + '"';
     });
   }
   // The article reader has its own compact toolbar and reading pane.

@@ -182,12 +182,21 @@ global.window = global;
 global.document = {currentScript:{src:'https://example.org/tools/accumulator-full-pack-market.js'}};
 global.jspdf = {jsPDF:function(options) { return new jsPDF({...options,compress:false}); }};
 require('../site/tools/accumulator-full-pack-market.js');
+global.CompanyResearchPdf = require('../site/company-research-pdf.js');
+require('../site/tools/accumulator-company-pages.js');
 require('../site/tools/accumulator-full-pack-pdf.js');
+const researchPages = CompanyResearchPdf.pagesFor('NVDA');
+assert(researchPages.length >= 3);
+const fullPageCount = 17 + researchPages.length;
+assert.equal(AccumulatorFullPackPdf.pageCount(),fullPageCount);
 const daily = sigma.projectedSessions('2026-12-02',5).map((date,i)=>[date,120+i*(i%2?1:-1)]);
 for(const report of [si,sn]){
   const pdf=AccumulatorFullPackPdf.create(report,{prices:{daily,label:'Hub closes',url:'https://example.org/'},financials:null},
     new Date('2026-12-11T08:00:00Z'));
-  assert.equal(pdf.getNumberOfPages(),17);
+  assert.equal(pdf.getNumberOfPages(),fullPageCount);
+  assert(pdf.internal.getPageInfo(2).pageContext.annotations.some(link=>link.options?.pageNumber===18));
+  assert.deepEqual(pdf.outline.root.children.slice(17).map(item=>item.title),
+    researchPages.map((item,i)=>(18+i)+' | '+item.title));
   assert.equal(/\bSOFR\b/.test(pdf.output()),report.withSofr);
 }
 // Capture the strings at the point of drawing. Embedded Lato and built-in
@@ -220,15 +229,18 @@ async function testPdfStyles() {
         url:'https://example.org/'},financials:null},new Date('2026-12-11T08:00:00Z'));
       const [classic, purple] = await Promise.all(['classic-ivory','clean-purple'].map(id =>
         AccumulatorFullPackPdf.render(snapshot, themes.get(id))));
-      const words = pdf => Array.from({length:17}, (_,i) => pdf.labels
+      const words = pdf => Array.from({length:fullPageCount}, (_,i) => pdf.labels
         .filter(([page]) => page === i+1).map(([,text]) => text).flat().join('').replace(/\s/g,''));
-      assert.equal(purple.getNumberOfPages(),17);
+      assert.equal(purple.getNumberOfPages(),fullPageCount);
+      for (let i=1;i<=fullPageCount;i++) {
+        assert(purple.labels.some(([page,text])=>page===i && text===i+' / '+fullPageCount));
+      }
       assert.deepEqual(words(purple),words(classic));
       assert.match(purple.output(), /Lato/);
       assert.doesNotMatch(classic.output(), /Lato/);
     }
     assert.deepEqual(fonts.sort(), ['Lato-Black.ttf','Lato-Bold.ttf','Lato-Regular.ttf']);
-    console.log('PASS both 17-page styles, shared SI and SN figures, embedded and cached Lato fonts');
+    console.log('PASS both styles, NVDA research, shared SI and SN figures, embedded and cached Lato fonts');
   } finally {
     global.fetch = originalFetch;
     delete global.window;

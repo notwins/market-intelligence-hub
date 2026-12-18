@@ -278,9 +278,15 @@
   async function plan(report, rankings, companyMark, stage) {
     markFinancialValues(report);
     const [intro, contents, ...sheets] = [...report.children];
-    intro.querySelector("div > p:last-child").append(" · bil = billion");
+    const caption = intro.querySelector("div > p:last-child");
+    if (sheets.some(sheet => sheet.companyResearch)) caption.append(" · Research " + window.CompanyResearchPdf.edition);
+    caption.append(" · bil = billion");
     const pages = [{ nodes: [intro, contents] }];
     for (const sheet of sheets) {
+      if (sheet.companyResearch) {
+        pages.push({ nodes: [sheet], research: sheet.companyResearch });
+        continue;
+      }
       const group = rankings[sheet.dataset.printTopic];
       if (!group?.length) {
         formatAmounts(sheet);
@@ -542,7 +548,8 @@
       for (const [i, page] of pages.entries()) {
         if (i) pdf.addPage();
         status("Preparing PDF · " + (i + 1) + " of " + pages.length + " pages");
-        await addReportPage(pdf, stage, page.nodes, destinations, imageTools, fontEmbedCSS);
+        if (page.research) await window.CompanyResearchPdf.draw(pdf, page.research);
+        else await addReportPage(pdf, stage, page.nodes, destinations, imageTools, fontEmbedCSS);
         text(pdf, "NVDA  /  MARKET INTELLIGENCE HUB", margin, pageHeight - 5, { size: 7, color: muted });
         text(pdf, i + 1, pageWidth - margin, pageHeight - 5, { size: 8, color: muted, align: "right" });
       }

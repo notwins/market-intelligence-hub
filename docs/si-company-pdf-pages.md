@@ -2,8 +2,13 @@
 
 The main SI preview now follows the export controls directly. Company fundamentals
 are no longer expanded above it. The optional **Include equity research & financials**
-checkbox adds one A4 portrait page for each underlying, after its main SI page.
-The company previews sit in a collapsed disclosure below the main preview.
+checkbox adds one A4 portrait profile for each underlying after the SI summary
+and cone charts. Each profile is followed by the research pages registered for
+that ticker in `CompanyResearchPdf`. For NVDA these cover customer revenue,
+export risks and the two 2024 comparisons. The page plan supplies the count,
+collapsed preview, selected PDF and combined PDF. Each SI includes its own
+appendices so that it can be read independently. The PDF preserves clickable
+links to the registered research sources.
 
 With **Include SI terms & KO schedule**, the export adds one A4 page after the
 company pages. It shows the local-currency reference and barrier levels, the

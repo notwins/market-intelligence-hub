@@ -179,8 +179,8 @@
 <section class="panel" aria-labelledby="after"><div class="heading"><h2 id="after">If you receive shares below strike</h2></div><p>Your purchase price is the strike. After delivery you own NVIDIA shares. The price can recover or fall further. Decide how much stock you want to keep and what sale price you would accept.</p><div class="aftergrid"><article><h3>Keep the shares</h3><p>You retain the full effect of later price moves. A fall below the strike is a loss at today’s valuation, even if you continue to hold.</p></article><article><h3>Write a covered call</h3><p>A call premium can offset part of the loss. You keep the stock downside and may have to sell at the call strike if assigned, giving up a larger rebound on those shares.</p></article><article><h3>Consider a decumulator</h3><p>A separate sale note can sell share-equivalent quantities at an agreed price over time. You may sell below a rising market. Check funding, remaining exposure and issuer risk.</p></article></div><p class="risk"><strong>Capital is at risk.</strong> If the normal note runs to maturity, the investor purchases the full scheduled share quantity. A falling share price reduces its value, and worthless shares can mean losing the amount invested in them. Issuer default can cause a total loss. Early exit can return less than the capital committed.</p></section>
 <section class="panel" id="client-sheet" aria-labelledby="clientSheetTitle">
 <div class="heading"><div><h2 id="clientSheetTitle">Client pricing &amp; payoff sheet</h2><p id="sheet-selection"></p></div></div>
-<p>Page one shows your selected terms, capital required, and what you could gain or lose. Add a second page for NVDA price and valuation history, financial results and peer comparisons.</p>
-<div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing">Download 1-page PDF</button><button type="button" id="sheet-research">Download 2-page PDF with research</button></div>
+<p>Page one shows your selected terms, capital required, and what you could gain or lose. The research edition adds NVDA customer revenue, earnings, price and valuation history, and peer comparisons.</p>
+<div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing">Download 1-page PDF</button><button type="button" id="sheet-research">Download PDF with research</button></div>
 <p id="sheet-status" role="status"></p></section>
 <section class="panel" id="pricing-archive"><h2>Pricing archive</h2>
 <details id="pricing-2026-12-03"><summary>3 December 2026 · JPM SN indicative strikes</summary>
@@ -893,11 +893,13 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-comparison.js?v=20261207-sn"></script>
 <script src="accumulator-guide.js?v=20261124" defer></script>
 <script src="../vendor/jspdf-4.2.0.umd.min.js" defer></script>
-<script src="accumulator-report.js?v=20261207-sn" defer></script>
+<script src="../company-research-pdf.js?v=20261218.1" defer></script>
+<script src="accumulator-company-pages.js?v=20261218.1" defer></script>
+<script src="accumulator-report.js?v=20261218.1" defer></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings" defer></script>
 <script src="accumulator-history-risk.js?v=1" defer></script>
 <script src="accumulator-nvda-context.js?v=20261126-notes" defer></script>
 <script src="../financial-display.js" defer></script>
 <script src="../stocks-beta2-charts.js?v=20261122.figures1" defer></script>
-<script src="accumulator-client-sheet.js?v=20261203-pdf-stamp" defer></script>
+<script src="accumulator-client-sheet.js?v=20261218.1" defer></script>
 </body></html>

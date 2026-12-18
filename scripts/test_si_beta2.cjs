@@ -82,12 +82,16 @@ assert(!C.svg(p).includes('BOS research'),'No research fields are invented for a
 
 async function checkPDFLinks(){
  const pixel=Buffer.from(png.split(',')[1],'base64');
+ const research=require('../site/company-research-pdf.js'),links=[];
+ assert.match(html,/company-research-pdf\.js[^>]*>[\s\S]*si-equity-pages\.js[\s\S]*si-beta2\.js/);
+ for(const entry of research.pagesFor('NVDA'))research.svg(entry,{number:4,total:6,links});
+ assert(links.some(link=>!link.url.startsWith('https://www.sec.gov/')),'Include the registered research sources beyond SEC filings');
  const publicUrl='https://notwins.github.io/market-intelligence-hub/stocks-beta2.html?ticker=AAPL%20US&research=1';
  const annotation={left:255,top:1097,right:406,bottom:1111};
- const bytes=await C.pdfFromImages([pixel,pixel],PDFLib,[[],[
+ const bytes=await C.pdfFromImages([pixel,pixel,pixel],PDFLib,[[],[
   ...researchLinks,{...annotation,url:publicUrl},
   {...annotation,url:publicUrl+'&extra=1'},{...annotation,url:publicUrl.replace('stocks-beta2.html','si-beta2.html')}
- ]]);
+ ],[...links,{...annotation,url:'https://notwins.github.io/other/report.html'}]]);
  const pdf=await PDFLib.PDFDocument.load(bytes),key=PDFLib.PDFName.of;
  assert.equal(pdf.getPage(0).node.Annots()?.size()??0,0);
  const annotations=pdf.getPage(1).node.Annots();
@@ -101,6 +105,8 @@ async function checkPDFLinks(){
  assert(left>400&&right>left&&top>bottom&&top<842,'The call has a usable rectangle on its PDF page');
  const statementLink=pdf.context.lookup(annotations.get(1));
  assert.equal(statementLink.get(key('A')).get(key('URI')).decodeText(),publicUrl);
+ const sources=pdf.getPage(2).node.Annots().asArray().map(ref=>pdf.context.lookup(ref).get(key('A')).get(key('URI')).decodeText());
+ assert.deepEqual(sources,links.map(link=>new URL(link.url).href),'Keep registered links and reject unlisted destinations');
 }
 checkPDFLinks().catch(error=>{console.error(error);process.exitCode=1;});
 const settings=C.chartOptions({years:8,pe:true,pb:true,target:true});
