@@ -351,7 +351,7 @@
     return [
       ['6-MONTH CLOSING HIGH',sharePrice(high[1]),date(high[0]),w.colors.teal],
       ['BOS CALL TARGET',target ? usd(target.value) : 'Unavailable',
-        target ? target.provider+' via BOS / '+date(target.date) : 'No dated target available',w.colors.teal]
+        target ? target.provider+' via BOS' : 'No target available',w.colors.teal]
     ];
   }
 
@@ -479,8 +479,7 @@
       ['Diluted EPS',row=>Number.isFinite(row.eps) ? earningsPrice(row.eps) : '-'],
       ['Close',row=>Number.isFinite(row.close) ? sharePrice(row.close) : '-'],
       ['P/E (TTM)',row=>ratio(row.pe)],
-      ['Forward P/E',row=>ratio(row.forward)],
-      ['BOS as of',row=>row.forwardAsOf ? date(row.forwardAsOf) : '-']
+      ['Forward P/E',row=>ratio(row.forward)]
     ];
     fields.forEach(([label,value],index)=>{
       const y = top+index*rowHeight;
@@ -512,7 +511,7 @@
     const fair = fairValue?.date >= first[0] && fairValue.date <= last[0] &&
       Number.isFinite(fairValue.value) && fairValue.value > 0 ? fairValue : null;
     const results = earnings.filter(row=>row.date>=first[0] && row.date<=last[0]).slice(-8);
-    const resultsSpace = results.length ? (results.some(row=>!Number.isFinite(row.forward)) ? 85 : 78) : 0;
+    const resultsSpace = results.length ? (results.some(row=>!Number.isFinite(row.forward)) ? 77 : 70) : 0;
     const historyColor = C.blue;
     w.begin(plan ? 3 : 1,'Price history','NVDA price history and accumulator levels',
       date(first[0]) + ' to ' + date(last[0]) + ' / ' + count(shown.length) + ' split-adjusted daily closes / USD per share',
@@ -533,7 +532,7 @@
       ['MARKET CAP',marketCap(firm.marketCap),'Est. / Latest close'],
       ['REVENUE',billions(firm.sales12),quarter],
       ['NET INCOME',billions(firm.net12),quarter],
-      ['FORWARD P/E',multiple(firm.forward),firm.forecast ? 'BOS / '+date(firm.forecast) : 'BOS consensus']
+      ['FORWARD P/E',multiple(firm.forward),'BOS consensus']
     ],127,28,w.x+3,w.width-6);
     w.key([['NVDA daily close',historyColor],
       ...(fair ? [['BOS target',C.target,[4,2]]] : []),
@@ -570,6 +569,17 @@
       const baseline = Math.min(box.y+box.height-2,y+5);
       w.text(label+' '+sharePrice(point[1]),x+(nearEdge?-3:3),baseline,
         {size:12,bold:true,color,align:nearEdge?'right':'left'});
+    }
+    const strikeY = g.py(r.strike), koY = g.py(r.ko);
+    const labelWidth = 34;
+    // Use different horizontal positions when the two levels are close.
+    const koLeft = box.x+2+(Math.abs(koY-strikeY)<6 ? labelWidth+2 : 0);
+    for (const [name,price,left,y,color] of [
+      ['Strike',r.strike,box.x+2,strikeY,C.strike],
+      ['KO',r.ko,koLeft,koY,C.ko]
+    ]) {
+      w.rect(left,y-2.8,labelWidth,5.6,C.paper,.7);
+      w.text(name+' '+tradePrice(price),left+2,y+1.35,{size:12,bold:true,color,max:labelWidth-4});
     }
     w.dot(g.px(M.day(last[0])),g.py(last[1]),historyColor,1.4);
     if (results.length) resultsTable(w,results,287);
