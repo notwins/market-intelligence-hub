@@ -289,6 +289,8 @@ async function testPdfStyles() {
         assert(prices.every(([, ,size]) => size >= 9), 'Readable monthly price grid');
         const first = labels(1).map(([,value]) => value).flat();
         assert(first.includes('$131.22') && first.includes('$176') && first.includes('$250') && first.includes('6-MONTH CLOSING HIGH') && first.includes('6-MONTH CLOSING LOW') && first.includes('BOS $250') && first.includes('MARKET CAP'));
+        assert(first.includes('Strike $131.22') && first.includes('KO $176'));
+        assert(!first.includes('BOS as of') && !first.includes('02-Nov-26'));
         assert(first.includes('17-Nov-26') && first.includes('$2.70') && first.includes('$155.5') && first.includes('11x'));
         const july = labels(19).flatMap(([,value])=>value).join(' ');
         const twoYears = labels(20).flatMap(([,value])=>value).join(' ');
