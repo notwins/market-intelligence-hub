@@ -72,7 +72,7 @@ async function loadWeekly(){
   return parts.flat().map(s=>adapt({...s,id:'WEEKLY:'+s.id,name:s.id+' · weekly',
     source:s.source_url||s.source_urls?.[0],group:'Weekly FX / Treasury',adjustment:s.basis}));
 }
-async function load(){if(!pending)pending=(async()=>{const [catalog,events,fed,sgs,shareStatus,extra,weekly]=await Promise.all([root.FredArchive.catalog(),json('data/historical-fred-events.json'),json('data/history-fed.json'),json('data/history-v3.json'),root.ShareLabData.load(),Promise.allSettled([json('data/watchlist/latest.json'),json('data/watchlist/identities.json'),json('data/spx/history.json'),root.MarketPrices?.refresh(),root.BOSEquity?.refresh()]),loadWeekly()]);const mon=await json(root.FredArchive.resolve(catalog.monitor_url)),series={};for(const [id,s] of Object.entries(mon.series)) {
+async function load(){if(!pending)pending=(async()=>{const [catalog,events,fed,sgs,shareStatus,extra,weekly]=await Promise.all([root.FredArchive.catalog(),json('data/historical-fred-events.json'),json('data/fed-monthly.json').catch(()=>json('data/history-fed.json')),json('data/history-v3.json'),root.ShareLabData.load(),Promise.allSettled([json('data/watchlist/latest.json'),json('data/watchlist/identities.json'),json('data/spx/history.json'),root.MarketPrices?.refresh(),root.BOSEquity?.refresh()]),loadWeekly()]);const mon=await json(root.FredArchive.resolve(catalog.monitor_url)),series={};await root.FredArchive.withMarkets?.(mon);for(const [id,s] of Object.entries(mon.series)) {
   series[id]=adapt(s,catalog.datasets.find(x=>x.id===id));
   if (id in benchmarkNames) Object.assign(series[id], {
     kind: 'price', responseUnit: '%', transform: 'Price index close via FRED'

@@ -175,7 +175,7 @@ window.BondCashflowMarket = (() => {
         'FRED chart history',
         Promise.all(['yields', 'fx'].map(family => FredWeekly.load(family)))
           .then(([yields, fx]) => ({ points: weeklyHistory(yields.data, fx.data), frequency: 'weekly' }))
-          .catch(() => json('data/history-fed.json').then(payload => ({ points: monthlyHistory(payload), frequency: 'monthly' })))
+          .catch(() => json('data/fed-monthly.json').then(payload => ({ points: monthlyHistory(payload), frequency: 'monthly' })))
       ],
       ['Historical event labels', json('bond-cashflow/events.json')]
     ];

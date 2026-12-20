@@ -97,7 +97,20 @@ function render(el){
 async function load(){
  if(state.loading)return state.loading;
  state.error='';
- state.loading=(async()=>{try{const a=await fetch('data/ust-curves-daily.json',{cache:'no-store'});if(!a.ok)throw Error('Historical daily curves could not be loaded.');let data=await a.json();if(data.history_files){if(!Array.isArray(data.history_files)||data.history_files.length>100||data.history_files.some(f=>!/^ust-curves-history\/\d{4}\.json$/.test(f.path)))throw Error('Historical file index is invalid.');const years=await Promise.all(data.history_files.map(async f=>{const r=await fetch('data/'+f.path);if(!r.ok)throw Error('Historical year '+f.year+' could not be loaded.');const rows=(await r.json()).observations;if(!Array.isArray(rows)||rows.length!==f.count||rows.some(row=>!row.date.startsWith(String(f.year)+'-')))throw Error('Historical year '+f.year+' failed validation.');return rows;}));const observations=years.flat().sort((a,b)=>a.date.localeCompare(b.date));if(observations.length!==data.observation_count)throw Error('Historical observation count is incomplete.');data={...data,observations};}let market=null;try{const r=await fetch('data/market.json',{cache:'no-store'});if(r.ok)market=await r.json();}catch{}
+ state.loading=(async()=>{try{
+ if(window.FredWeekly?.dailyCurve){
+  const [feed,events]=await Promise.all(['fred-daily','ust-curves-events'].map(async name=>{
+   const result=await fetch('data/'+name+'.json',{cache:'no-cache'});
+   if(!result.ok)throw Error('Unable to load '+name);
+   return result.json();
+  }));
+  const data=window.FredWeekly.dailyCurve(feed,events);
+  state.model=buildModel(data,null);
+  state.model.warning='Federal Reserve H.15 constant maturities. Individual WSJ asked yields are shown separately.';
+  state.selected=state.selected.filter(d=>state.model.rows.some(r=>r.date===d)&&d!==state.model.current.date);
+  return;
+ }
+ const a=await fetch('data/ust-curves-daily.json',{cache:'no-store'});if(!a.ok)throw Error('Historical daily curves could not be loaded.');let data=await a.json();if(data.history_files){if(!Array.isArray(data.history_files)||data.history_files.length>100||data.history_files.some(f=>!/^ust-curves-history\/\d{4}\.json$/.test(f.path)))throw Error('Historical file index is invalid.');const years=await Promise.all(data.history_files.map(async f=>{const r=await fetch('data/'+f.path);if(!r.ok)throw Error('Historical year '+f.year+' could not be loaded.');const rows=(await r.json()).observations;if(!Array.isArray(rows)||rows.length!==f.count||rows.some(row=>!row.date.startsWith(String(f.year)+'-')))throw Error('Historical year '+f.year+' failed validation.');return rows;}));const observations=years.flat().sort((a,b)=>a.date.localeCompare(b.date));if(observations.length!==data.observation_count)throw Error('Historical observation count is incomplete.');data={...data,observations};}let market=null;try{const r=await fetch('data/market.json',{cache:'no-store'});if(r.ok)market=await r.json();}catch{}
  state.model=buildModel(data,market);state.selected=state.selected.filter(d=>state.model.rows.some(r=>r.date===d)&&d!==state.model.current.date);
  }catch(e){state.error='Daily comparison unavailable: '+e.message+' Existing bond data is unchanged.';}finally{state.loading=null;const el=document.getElementById('ust-curves');if(el)render(el);}})();return state.loading;
 }

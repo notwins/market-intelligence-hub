@@ -214,12 +214,22 @@
   async function loadHistory() {
     try {
       const fetchJSON = async (name) => {
-        const res = await fetch("data/" + name + ".json");
+        const res = await fetch("data/" + name + ".json", { cache: "no-cache" });
         if (!res.ok) throw Error(name);
         return res.json();
       };
-      const swiss = await fetchJSON("swiss-government-yields");
-      const rows = swiss.rows;
+      const [swiss, status] = await Promise.all([
+        fetchJSON("swiss-government-yields"),
+        fetchJSON("swiss-government-yields-status").catch(() => null),
+      ]);
+      if (status?.status === "failed") {
+        $("swissStatus").textContent = "Latest check failed. Showing the last verified month.";
+      } else if (status?.status === "awaiting_release") {
+        $("swissStatus").textContent = "Awaiting the " + monthLabel(status.target_month) + " release. Checked daily until published.";
+      } else if (status?.last_success) {
+        $("swissStatus").textContent = "Monthly refresh · last verified " + status.last_success.slice(0, 10) + ".";
+      }
+      const rows = swiss.rows.slice(-120);
       if (
         rows.length !== 120 ||
         !rows.every(
@@ -230,7 +240,7 @@
       )
         throw Error("Invalid Swiss data");
       $("swissSummary").textContent =
-        monthLabel(swiss.from) +
+        monthLabel(rows[0].month) +
         " – " +
         monthLabel(swiss.through) +
         " · " +
@@ -492,9 +502,9 @@
       const term = id === "ch" && i === 0 ? "3M proxy for 1M" : terms[i];
       $(id + "sub").textContent =
         id === "fx"
-          ? "Federal Reserve via FRED · CHF per USD"
+          ? "Federal Reserve H.10 · CHF per USD"
           : (id === "us"
-              ? "US Treasury via FRED"
+              ? "US Treasury · H.15"
               : i < 2
                 ? "Swiss bills via FFA"
                 : "Swiss Confederation · SNB") +

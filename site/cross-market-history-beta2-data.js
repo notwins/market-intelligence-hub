@@ -56,13 +56,13 @@
   }
 
   async function marketData() {
-    const [gold, spx, fred, sgsDaily, sgsMonthly, usdsgd, fredWeekly] = await Promise.all([
+    const [gold, spx, fred, sgsDaily, sgsMonthly, fxWeekly, fredWeekly] = await Promise.all([
       read('data/metals/xau-spot.csv', 'text'),
       read('data/spx/history.json'),
       read('data/fred-daily.json'),
       read('data/sgs-daily-snapshot.json'),
       read('data/cross-market-sgs-month-end.json'),
-      read('data/metals/dexsius.csv', 'text'),
+      read('data/fred-weekly-fx.json'),
       read('data/fred-weekly-yields.json')
     ]);
     function fredSeries(id, lookup, unit, group, currency) {
@@ -88,8 +88,11 @@
       return series;
     });
     const fx = fredSeries('USDSGD', 'USD/SGD', 'percent', 'Foreign exchange', 'SGD');
-    const fxPoints = positiveCsvPoints(usdsgd, 'sgd_per_usd');
-    if (fxPoints.length) fx.points = points([...fx.points, ...fxPoints]);
+    const fxIndex = fxWeekly?.columns?.findIndex(row => row.id === 'USD/SGD') ?? -1;
+    if (fxIndex >= 0) fx.alternates = [{ frequency: 'Weekly',
+      points: points(fxWeekly.observations.map(row=>[row.date,row.values[fxIndex]])),
+      source: fxWeekly.columns[fxIndex].source_url, sourceLabel: 'Federal Reserve H.10' }];
+    if (!fx.points.length) fx.points = positiveCsvPoints(await read('data/metals/dexsius.csv','text'), 'sgd_per_usd');
     fx.source ||= 'https://fred.stlouisfed.org/series/DEXSIUS';
     const singapore = tenors.map(tenor => {
       const key = tenor + 'Y';

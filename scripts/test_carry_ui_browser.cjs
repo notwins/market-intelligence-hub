@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const library = require("../site/data/colour-templates-v3.json");
 const swiss = require("../site/data/swiss-government-yields.json");
+const recent = swiss.rows.slice(-120);
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_BIN || "/usr/bin/chromium",
@@ -24,8 +25,11 @@ const swiss = require("../site/data/swiss-government-yields.json");
     const find = (selector) => page.locator(selector);
     await find("#month option").first().waitFor({ state: "attached" });
     assert.equal(await find(".graph svg").count(), 3);
-    assert.equal(await find("#observationRows tr").count(), swiss.rows.length);
-    assert.equal(await find("#swissRows tr").count(), swiss.rows.length);
+    assert.equal(recent.length, 120);
+    assert.equal(await find("#month option").count(), 120);
+    assert.match(await find("#swissStatus").textContent(), /verified|Awaiting|Latest check/);
+    assert.equal(await find("#observationRows tr").count(), recent.length);
+    assert.equal(await find("#swissRows tr").count(), recent.length);
     for (const id of ["08", "03", "05"]) {
       await find('[data-theme="' + id + '"]').click();
       const theme = library.themes.find((t) => t.id === id);
@@ -53,13 +57,13 @@ const swiss = require("../site/data/swiss-government-yields.json");
     assert.equal(await find("#fxnum").inputValue(), "0.8500");
     assert.equal(await find("#usnum").inputValue(), "4.50");
     await find("#chchoices button").nth(1).click();
-    const missing = swiss.rows.findIndex((r) => r["6M"] === null);
+    const missing = recent.findIndex((r) => r["6M"] === null);
     if (missing >= 0) {
       await find("#month").selectOption(String(missing));
       assert.equal(await find("#apply").isDisabled(), true);
       assert.equal(await find("#chnum").inputValue(), "0.70");
     }
-    const tiny = swiss.rows.findIndex(
+    const tiny = recent.findIndex(
       (r) => r["6M"] !== null && r["6M"] !== 0 && Math.abs(r["6M"]) < 0.005,
     );
     if (tiny >= 0) {
@@ -71,11 +75,11 @@ const swiss = require("../site/data/swiss-government-yields.json");
       await find("#chref button").click();
       assert.equal(
         Number(await find("#ch").inputValue()),
-        swiss.rows[tiny]["6M"],
+        recent[tiny]["6M"],
       );
       assert.equal(
         parseFloat(await find("#chplot .badge").textContent()),
-        swiss.rows[tiny]["6M"],
+        recent[tiny]["6M"],
       );
       assert.match(await find("#chNote").textContent(), /matches/);
     }

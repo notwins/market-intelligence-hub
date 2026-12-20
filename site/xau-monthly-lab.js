@@ -40,12 +40,25 @@
     if(txt!=null)e.textContent=txt;
     return e;
   }
-  function dataset(file) {
+  function dataset(file,monthly) {
     if(file.schema!==1||!Array.isArray(file.columns)||!Array.isArray(file.rows)||!file.rows.length)throw Error('Invalid monthly chart data.');
     const lookup=new Map(file.columns.map((name,i)=>[name,i+1]));
     const required=new Set([goldMonthly,goldAnnual, ...Object.values(profiles).map(p=>p.field), ...physical.map(p=>p.field)]);
     if([...required].some(k=>!lookup.has(k)))throw Error('Monthly chart data lacks a required series.');
-    return {dates:file.rows.map(r=>r[0]), values:name=>file.rows.map(r=>r[lookup.get(name)])};
+    const values = new Map();
+    // Recalculate the two rates-sensitive columns from the same monthly
+    // averages used by the other charts. Never bridge a missing month.
+    for(const [id,field] of [['DEXCHUS',profiles.cny.field],['DFII10',profiles.real.field]]){
+      const points=monthly?.series?.find(s=>s.provider_series===id)?.points;
+      if(!points?.length)continue;
+      const levels=new Map(points.map(([d,v])=>[d.slice(0,7),v]));
+      values.set(field,file.rows.map(([month],i)=>{
+        const a=levels.get(file.rows[i-1]?.[0]),b=levels.get(month);
+        if(!Number.isFinite(a)||!Number.isFinite(b))return null;
+        return id==='DEXCHUS'?(b/a-1)*100:(b-a)*100;
+      }));
+    }
+    return {dates:file.rows.map(r=>r[0]), values:name=>values.get(name)??file.rows.map(r=>r[lookup.get(name)])};
   }
   function pearson(rows) {
     if(rows.length<3)return null;
@@ -184,12 +197,15 @@
 
   async function init() {
     const el=id=>document.getElementById(id);
-    const response=await fetch('data/metals/xau-monthly-lab.json?v=1');
+    const [response,monthly]=await Promise.all([
+      fetch('data/metals/xau-monthly-lab.json?v=1'),
+      fetch('data/fed-monthly.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)
+    ]);
     if(!response.ok)throw Error('The compiled monthly extract could not load. Reload to try again.');
-    const file=await response.json(), data=dataset(file);
+    const file=await response.json(), data=dataset(file,monthly);
     const {dates}=data, first=dates[0],last=dates.at(-1);
     el('xm-content').hidden=false;
-    el('xm-status').textContent=dates.length+' complete calendar months · '+labelMonth(first)+' to '+labelMonth(last)+' · source snapshot '+file.asOf;
+    el('xm-status').textContent=dates.length+' complete calendar months · '+labelMonth(first)+' to '+labelMonth(last)+' · source snapshot '+file.asOf+(monthly?' · USD/CNY and real yields from shared Fed history':'');
     const from=el('xm-from'),to=el('xm-to'),slider=el('xm-month');
     for(const input of [from,to]){input.min=first;input.max=last;}
     let key='real', range='10y', visible=[], active, charts=[];

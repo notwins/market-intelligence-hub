@@ -33,7 +33,7 @@
     </nav>
     <div class="section-head">
       <h2>Bonds &amp; FX</h2>
-      <div><a href="carry-trade.html#swiss-data">Swiss yields</a><a href="credit-yields.html">Credit &amp; Yields · USD / SGD</a><a href="bonds-beta.html">Bond charts</a><a href="v4.html#master/pivot">Master Pivot</a></div>
+      <div><a href="carry-trade.html#swiss-data">Swiss yields</a><a href="fred-feed.html">50Y Treasury &amp; FX history</a><a href="credit-yields.html">Credit &amp; Yields · USD / SGD</a><a href="bonds-beta.html">Bond charts</a><a href="v4.html#master/pivot">Master Pivot</a></div>
     </div>
     <nav class="views" aria-label="Bond lists">
       <a href="#holdings">Client bonds &amp; FX <span id="count-holdings">Private</span></a>
@@ -80,7 +80,7 @@
       <p>Temasek and U.S. Treasury prices come from the bond watchlist. Bid and ask are quoted per 100 of face value. The yield basis appears below each yield. A retained price is the most recent saved observation after an unsuccessful check.</p>
       <p>The SGD and USD lists use the bond categories in Master Pivot. A file date identifies the source file. Individual Master Pivot prices have no quote time and may include matured issues. Fixed AR is the advance rate in the file. A dash means unavailable.</p>
       <p>Client bonds match quotes by exact ISIN and currency. Provisional issues have no confirmed ISIN. Review rows have only unresolved quantities and are excluded from the held count. Position currencies include other asset classes. Booked FX pairs show trading history and do not establish current exposure.</p>
-      <p>FX references use the Hub’s weekly Federal Reserve H.10 series via FRED. Rates show units of the second currency per unit of the first. Cross rates use both USD legs on the same date.</p>
+      <p>FX references use the Hub’s Friday-ending Federal Reserve H.10 data, checked daily. <a href="fred-feed.html">History and CSV downloads</a>. Rates show units of the second currency per unit of the first. Cross rates use both USD legs on the same date.</p>
     </details>
     <noscript>Enable JavaScript to open the bond lists.</noscript>
   </main>

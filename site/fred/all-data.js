@@ -157,16 +157,18 @@
     $('dataset-detail').hidden=false;
     text('detail-id',`${entry.id} · ${entry.provider} · ${entry.group}`);
     text('detail-title',entry.name || entry.title);text('detail-description',entry.title);
-    text('detail-provenance',`Observation coverage: ${entry.first || 'unavailable'} to ${entry.last || 'unavailable'} · ${entry.frequency || 'As published'} · ${entry.adjustment || 'As published'}. Source update: ${entry.source_updated || 'not supplied'}. Retrieved: ${entry.retrieved_at || 'not supplied'}. Last check: ${entry.last_checked_at || entry.retrieved_at || 'not supplied'} · ${entry.refresh_status || 'saved'}.`);
+    text('detail-provenance',entry.sharedHistory ?
+      `Chart from the shared Federal Reserve history · ${entry.sharedHistory.first} to ${entry.sharedHistory.last} · ${entry.frequency} · retrieved ${entry.sharedHistory.retrieved}. Native downloads preserve the archive through ${entry.last}.` :
+      `Observation coverage: ${entry.first || 'unavailable'} to ${entry.last || 'unavailable'} · ${entry.frequency || 'As published'} · ${entry.adjustment || 'As published'}. Source update: ${entry.source_updated || 'not supplied'}. Retrieved: ${entry.retrieved_at || 'not supplied'}. Last check: ${entry.last_checked_at || entry.retrieved_at || 'not supplied'} · ${entry.refresh_status || 'saved'}.`);
     const sourceNotes=Array.isArray(entry.notes)?entry.notes.join(' '):entry.notes || '';
     $('detail-source-notes').innerHTML=`${E(sourceNotes)}${entry.quality_dates?.length?` <span class="sigma-badge unavailable">Source quality flags: ${E(entry.quality_dates.join(', '))}</span> Flagged observations and any growth calculation using them as a year-ago base are excluded from heat and sigma baselines. Their original native values remain available.`:''}`;
-    $('detail-links').innerHTML=`<a class="button" href="${E(FredArchive.resolve(entry.csv_url))}" download>Native CSV ↓</a><a class="button secondary" href="${E(FredArchive.resolve(entry.json_url))}">Native JSON</a>${safeSource(entry.source_url)?`<a class="button secondary" href="${E(safeSource(entry.source_url))}" target="_blank" rel="noopener noreferrer">Original source ↗</a>`:''}<button class="button secondary" data-cite="${E(entry.id)}" type="button">Copy citation</button>`;
+    $('detail-links').innerHTML=(entry.sharedHistory?'<a class="button" href="../fred-feed.html">Shared market history ↗</a>':'')+`<a class="button" href="${E(FredArchive.resolve(entry.csv_url))}" download>Native CSV ↓</a><a class="button secondary" href="${E(FredArchive.resolve(entry.json_url))}">Native JSON</a>${safeSource(entry.source_url)?`<a class="button secondary" href="${E(safeSource(entry.source_url))}" target="_blank" rel="noopener noreferrer">Original source ↗</a>`:''}<button class="button secondary" data-cite="${E(entry.id)}" type="button">Copy citation</button>`;
     $('detail-series').innerHTML='<option>Loading series…</option>';$('detail-field').innerHTML='';$('detail-series-search').value='';$('detail-transform').value='recommended';$('detail-baseline').value=$('overview-baseline').value;
     $('detail-summary').innerHTML='';$('detail-chart').innerHTML='';$('series-record-rows').innerHTML='';$('series-pagination').innerHTML='';text('detail-note','');text('native-status','');$('native-rows').innerHTML='';$('native-head').innerHTML='';$('native-pagination').innerHTML='';
     setTab('series');text('detail-status','Loading this dataset’s series and measures…');renderOverview();
     if(focus){$('dataset-detail').scrollIntoView({behavior:'auto',block:'start'});$('dataset-detail').focus({preventScroll:true});}
     try {
-      const groups=entry.groups_url?await loadJSON(entry.groups_url):{metrics:entry.metrics,default_field:entry.default_field,default_group:entry.default_group,groups:[{...entry.default_series,points:{[entry.default_field]:entry.default_series?.points || []}}]};
+      const groups=entry.groups_url&&!entry.sharedHistory?await loadJSON(entry.groups_url):{metrics:entry.metrics,default_field:entry.default_field,default_group:entry.default_group,groups:[{...entry.default_series,points:{[entry.default_field]:entry.default_series?.points || []}}]};
       if(token!==state.selectionToken) return;
       state.groups=groups;
       const choices=groups.groups || [];
@@ -311,6 +313,7 @@
     if(!catalog.analytics_url)throw Error('This snapshot has no analytical index');
     const index=await loadJSON(catalog.analytics_url);
     if(index.schema_version!==1 || !Array.isArray(index.datasets))throw Error('Unsupported analytical index');
+    await FredArchive.withMarkets?.(index);
     state.entries=index.datasets.map(entry=>({...entry,main_group:FredOverview.mainGroup(entry)}));
     text('snapshot-date',index.snapshot || catalog.snapshot);
     const total=index.record_count ?? state.entries.reduce((sum,entry)=>sum+(entry.rows || 0),0),providers=new Set(state.entries.map(entry=>entry.provider));

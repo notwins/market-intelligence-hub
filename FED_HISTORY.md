@@ -1,4 +1,10 @@
-The V4 FX and Treasury history checks Federal Reserve monthly observations via FRED every Saturday at 06:17 UTC. GitHub scheduled jobs can be delayed. A manual workflow dispatch also refreshes history. The first publication initializes the feed. This updates monthly history, not daily market quotes or individual-bond yields.
+# Federal Reserve market history
+
+The active charts use [shared daily, Friday-ending and monthly history](docs/fred-daily-feed.md) starting in December 1976 where available. The publisher checks FRED daily at 08:00 Singapore time, with an official Federal Reserve Board fallback. Quick Access links to the charts and downloads. Swiss rates refresh monthly in the same publisher. MAS supplies SGS through its separate daily job.
+
+## Original monthly archive and chronology
+
+The existing Saturday 06:17 UTC check retains the native FRED monthly release and recession indicator. The details below describe that archive. The current charts compute monthly means of daily observations and daily cross rates.
 
 The original `site/data/history-v3.json` is unchanged and remains selectable, including its Singapore SGS observations. Its workbook uses monthly Board H.10 FX and H.15 constant-maturity series. All 8,234 overlapping Fed/cross observations matched the first validated FRED retrieval. The newer workbook named “part 2” was locked by Excel and has not been used. SGS is not supplied by this Fed connection.
 

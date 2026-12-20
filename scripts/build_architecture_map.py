@@ -216,9 +216,13 @@ def build_graph(root=ROOT):
         'research-feed.json':('Research cards & full-report links','Complete report records, source dates and matching quick reads.','content'),
         'hourly-news.json':('Reuters news editions','Versioned stories, actual source cutoffs and explicit coverage gaps.','content'),
         'news.json':('Reuters headline metadata','Metadata/RSS discovery is distinct from a completed detailed source report.','hub'),
+        'fred-daily.json':('Daily FX and Treasury history','Daily H.10 and H.15 observations from December 1976 where available. All SGD crosses use DEXSIUS on the same date.','hub'),
+        'fed-monthly.json':('Monthly averages','Completed calendar months from the same daily observations as the weekly charts.','hub'),
+        'fed-history-coverage.json':('Federal Reserve history checks','Source, date coverage, Friday-ending observations, daily check outcome and receipt hashes.','hub'),
+        'swiss-government-yields.json':('Swiss government rates','SNB Confederation spot rates and Federal Finance Administration bill auctions. Updated monthly after release.','hub'),
         'history-fed.json':('Fed FX & benchmark history','Monthly exchange-rate and Treasury benchmark history; original observation dates are retained.','hub'),
-        'fred-weekly-yields.json':('Weekly Treasury yields','Thirty years of Friday-ending FRED observations for nominal Treasury and inflation-indexed constant maturities.','hub'),
-        'fred-weekly-fx.json':('Weekly FRED FX','Thirty years of weekly H.10 reference rates and same-date derived crosses.','hub'),
+        'fred-weekly-yields.json':('Weekly Treasury yields','Friday-ending observations from December 1976 where available for nominal Treasury and inflation-indexed constant maturities.','hub'),
+        'fred-weekly-fx.json':('Weekly FRED FX','Friday-ending H.10 rates since December 1976 and same-date SGD crosses from 1981 where available.','hub'),
         'sgs-daily-snapshot.json':('MAS SGS yield & clean-price history','Source-dated 6M/1Y bills and benchmark bonds; missing observations remain missing.','hub'),
         'wsj-treasury-dashboard.json':('Saved WSJ Treasury curve','Dated asked yields on individually quoted securities. The daily 07:00 SGT WSJ refresh retains the last accepted observation when the source is unavailable.','hub'),
         'earnings-history.json':('Verified company earnings history','Issuer figures and takeaways. Saved research is distinct from current market prices.','hub'),
@@ -240,6 +244,8 @@ def build_graph(root=ROOT):
     node('data:prices','Current share prices','data','data',url='https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/manifest.json',description='Separate market-prices branch: hashed latest quotes and dated history. Provider failure retains the last verified close and date.',evidence=['site/share-prices.js','.github/workflows/share-prices.yml'],parent='group:data')
     node('data:bos','Current BOS prices & valuations','data','data',url='https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/bos/manifest.json',description='Separate BOS data feed: exact listing/currency matching, as-of dates and reviewed valuations.',evidence=['site/bos-equity.js','docs/bos-daily-data.md'],parent='group:data')
     providers=[('bloomberg','Supplied Bloomberg equity snapshot','', 'Dated historical total-return and scoped credit snapshot; separate from current BOS prices.'),('reuters','Reuters reporting','https://www.reuters.com/markets/','Original public reporting, verified before a detailed story is imported.'),('issuer','Issuer filings & primary documents','', 'Company earnings releases, filings and original research sources.'),('mas','MAS SGS Closing Levels','https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx','Singapore benchmark yields, daily closing clean prices and source issue identities.'),('fred','FRED / Federal Reserve','https://fred.stlouisfed.org/','FX and Treasury benchmark observations; data frequency is kept explicit.'),('yahoo','Yahoo Finance','https://finance.yahoo.com/','Completed market closes used by the data-only price workflow.'),('bos','Bank of Singapore','', 'Supplied dated BOS source documents. Source import is separate from public page editing.'),('wsj','WSJ Treasury quote table','https://www.wsj.com/market-data/bonds/treasuries','Source for the daily Treasury watchlist prices and asked yields.')]
+    providers.extend([('snb','Swiss National Bank','https://data.snb.ch/','Swiss Confederation month-end spot rates.'),
+                      ('ffa','Swiss Federal Finance Administration','https://www.efv.admin.ch/en/data-publications','Confederation money market bill auctions.')])
     for id,title,url,desc in providers: node('source:'+id,title,'source','providers',url=url,description=desc,parent='group:providers',evidence=['Source references in public scripts/data'])
     node('source:rss','Google News RSS · Reuters discovery','source','providers',url='https://news.google.com/',description='Headline metadata discovery used by update_news.py. It is not full Reuters wire coverage or a completed detailed report.',parent='group:providers',evidence=['scripts/update_news.py'])
     jobs=[
@@ -300,6 +306,13 @@ def build_graph(root=ROOT):
         ('data:hourly-news.json','route:hourly'),('data:hourly-news.json','page:desk.html'),('data:news.json','route:headlines'),('data:news.json','page:desk.html'),
         ('data:sgs-daily-snapshot.json','page:desk.html'),('data:sgs-daily-snapshot.json','route:history/curves'),('data:sgs-daily-snapshot.json','route:history/yield'),
         ('data:history-fed.json','route:history/yield'),('data:history-fed.json','route:history/fx'),('data:wsj-treasury-dashboard.json','page:desk.html'),
+        ('source:snb','job:hub-build'),('source:ffa','job:hub-build'),
+        ('job:hub-build','data:swiss-government-yields.json'),('job:hub-build','data:fred-daily.json'),
+        ('job:hub-build','data:fed-monthly.json'),('job:hub-build','data:fed-history-coverage.json'),
+        ('data:swiss-government-yields.json','page:carry-trade.html'),('data:fred-daily.json','page:carry-trade.html'),
+        ('data:fed-monthly.json','page:fred-feed.html'),('data:fed-history-coverage.json','page:fred-feed.html'),
+        ('data:fred-weekly-yields.json','route:history/yield'),('data:fred-weekly-fx.json','route:history/fx'),
+        ('data:fred-daily.json','route:history/curves'),('data:fred-daily.json','page:fred-feed.html'),
         ('job:hub-build','data:fred-weekly-yields.json'),('job:hub-build','data:fred-weekly-fx.json'),
         ('job:hub-build','data:wsj-treasury-dashboard.json'),('data:fred-weekly-fx.json','page:desk.html'),
         ('data:fred-weekly-yields.json','page:bonds-beta.html'),

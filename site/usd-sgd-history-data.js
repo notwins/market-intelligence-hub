@@ -90,9 +90,9 @@
   async function load() {
     const catalogue = read('data/fred/catalog.json').then(catalog =>
       catalog?.monitor_url ? read('data/fred/' + catalog.monitor_url) : null);
-    const [daily, fxCsv, spx, sgsDaily, sgsMonthly, monitor, reportData, marketEvents, singapore] = await Promise.all([
+    const [daily, spx, sgsDaily, sgsMonthly, monitor, reportData, marketEvents, singapore] = await Promise.all([
       read('data/fred-daily.json'),
-      read('data/metals/dexsius.csv', 'text'),
+
       read('data/spx/history.json'),
       read('data/sgs-daily-snapshot.json'),
       read('data/cross-market-sgs-month-end.json'),
@@ -102,13 +102,14 @@
       loadSingapore()
     ]);
     const dailySeries = new Map((daily?.series || []).map(series => [series.id, series.points]));
+    const fxCsv = dailySeries.get('USD/SGD')?.length ? '' : await read('data/metals/dexsius.csv', 'text');
     const csv = (fxCsv || '').trim().split(/\r?\n/).slice(1).flatMap(line => {
       const [date, value] = line.split(',');
       const price = Number(value);
       return price > 0 ? [[date, price]] : [];
     });
-    // Match the Cross-Market History Beta 2 source precedence on overlapping days.
-    const fx = points([...(dailySeries.get('USD/SGD') || []), ...csv]).filter(([, rate]) => rate > 0);
+    // The older metals CSV is an offline fallback only. Do not mix vintages.
+    const fx = points(dailySeries.get('USD/SGD')?.length ? dailySeries.get('USD/SGD') : csv).filter(([, rate]) => rate > 0);
     const sgs = tenorLabels.map(tenor => {
       const index = sgsDaily?.tenors?.findIndex(row => row.label === tenor) ?? -1;
       return {

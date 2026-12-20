@@ -14,7 +14,7 @@ class CarryHistoryTests(unittest.TestCase):
         rows = data["rows"]
         with (DATA / "swiss-government-yields.csv").open() as file:
             export = list(csv.DictReader(file))
-        self.assertEqual(len(rows), 120)
+        self.assertGreaterEqual(len(rows), 120)
         self.assertEqual(len(export), len(rows))
         self.assertEqual(rows[0]["month"], data["from"])
         self.assertEqual(rows[-1]["month"], data["through"])

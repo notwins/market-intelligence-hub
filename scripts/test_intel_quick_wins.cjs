@@ -68,7 +68,7 @@ async function mountFreshness(fail){
  const calls=[],slot={hidden:false,innerHTML:''},data={
   'data/news.json':{generated_at:prepared},'data/status.json':{status:'ok',last_attempt:checked},
   'data/hourly-news.json':{editions:[{report_at:prepared}]},'data/watchlist/latest.json':watchData,'data/watchlist/status.json':partial,
-  'data/history-fed.json':{retrieved_at:prepared},'data/history-fed-status.json':{status:'success',last_attempt:checked},'data/earnings-history.json':{verified_at:prepared}
+  'data/fred-latest.json':{retrieved_at:prepared},'data/fred-daily-status.json':{status:'success',last_attempt:checked},'data/earnings-history.json':{verified_at:prepared}
  };
  const document={getElementById:()=>slot},fetch=async(path,options)=>{calls.push({path,options});if(fail[path]==='reject')throw Error('Simulated fetch failure');return {ok:fail[path]!=='http',json:async()=>{if(fail[path]==='json')throw Error('Invalid JSON');return data[path];}};};
  const context={window:{SearchMetadata:M,document},document,fetch,Map,Promise,Date};vm.runInNewContext(freshnessCode,context);context.window.FeedFreshness.mount('overview');await new Promise(resolve=>setImmediate(resolve));

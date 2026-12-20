@@ -70,7 +70,7 @@ async function loadCurves(){
  $('#dashboard-curves').innerHTML=wsjCurveCard(wsj.value,watch.value)+sgsCard();
 }
 async function loadFX(){try{
- const d=await loadJSON('data/fred-weekly-fx.json').catch(()=>loadJSON('data/fred-daily.json')).catch(()=>loadJSON('data/history-fed.json'));$('#dashboard-fx').innerHTML=['USD/SGD','CHF/SGD'].map(id=>{
+ const d=await loadJSON('data/fred-weekly-fx.json').catch(()=>loadJSON('data/fred-daily.json')).catch(()=>loadJSON('data/fed-monthly.json'));$('#dashboard-fx').innerHTML=['USD/SGD','CHF/SGD'].map(id=>{
   if(d.frequency==='weekly'){
    const i=d.columns.findIndex(column=>column.id===id),s=d.columns[i];
    const rows=d.observations.slice(-260).filter(row=>Number.isFinite(row.values[i]));

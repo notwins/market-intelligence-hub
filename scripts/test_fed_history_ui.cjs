@@ -61,11 +61,11 @@ function setup(published=sample,status={status:'success',last_success:new Date()
  })});
  await weeklyApp._test.loadHistory();
  const series=weeklyApp._test.getState().history.series;
- assert.equal(series.filter(s=>s.family==='fx').length,27);
+ assert.equal(series.filter(s=>s.family==='fx').length,47);
  assert.equal(series.filter(s=>s.family==='ust').length,11);
  weeklyApp.applyRoute('history','fx');
  const weeklyLines=weeklyApp._test.timeData().lines;
- assert(weeklyLines[0].points.length>=1500);
+ assert(weeklyLines[0].points.length>=2300);
  assert([...weeklyApp._test.lineChart(weeklyLines).matchAll(/<polyline points="([^"]*)"/g)]
   .some(([, points])=>points.split(' ').length>50));
  assert.match(weeklyApp.historyView(),/Weekly observations/);

@@ -20,15 +20,16 @@ class WeeklyFREDTests(unittest.TestCase):
         self.assertIsNone(values['SGD/JPY'])
 
     def test_public_csv_matches_source_date_and_values(self):
-        for family, count in [('yields', 16), ('fx', 27)]:
+        for family, count in [('yields', 16), ('fx', 47)]:
             path = Path(DATA) / f'fred-weekly-{family}.json'
             data = read_json(path)
             iso_dates = {row['week_ending']: row for row in data['observations']}
             with path.with_suffix('.csv').open(encoding='utf-8', newline='') as handle:
                 header, *rows = csv.reader(handle)
             self.assertEqual(len(header), count + 2)
-            self.assertGreaterEqual(len(rows), 1500)
-            self.assertLessEqual(len(rows), 1567)
+            self.assertGreaterEqual(len(rows), 2600)
+            self.assertEqual(rows[0][0], '1976-12-24')
+            self.assertEqual(len(rows),len(iso_dates))
             for week, day, *values in rows:
                 self.assertEqual(date.fromisoformat(week).weekday(), 4)
                 self.assertEqual(iso_dates[week]['date'], day)

@@ -7,7 +7,7 @@
     <title>Bond Cashflow Studio · Market Intel</title>
     <meta
       name="description"
-      content="Compare bond interest, capital and exchange-rate outcomes across two years, with history from 1995 and A4 PDF reports."
+      content="Compare bond interest, capital and exchange-rate outcomes across two years, with history from December 1976 where available and A4 PDF reports."
     />
     <link rel="icon" href="favicon.ico" />
     <link rel="stylesheet" href="bond-cashflow/studio.css?v=20261202.inline1" />
@@ -345,7 +345,7 @@
                     <option value="20">Past 20 years</option>
                     <option value="30">Past 30 years</option>
                     <option value="99" selected>
-                      All supplied history · from 1995
+                      All history · from Dec 1976 where available
                     </option>
                   </select></label
                 >
@@ -514,7 +514,7 @@
             <div id="historyControls" class="history-controls" hidden>
               <label for="historyWindow">History shown</label>
               <select id="historyWindow">
-                <option value="99">All supplied history · 1995 onwards</option>
+                <option value="99">All history · from Dec 1976 where available</option>
                 <option value="30">Past 30 years</option>
                 <option value="20">Past 20 years</option>
                 <option value="10">Past 10 years</option>
@@ -571,7 +571,7 @@
     <script src="bond-cashflow/favourites.js"></script>
     <script src="bond-cashflow/report.js?v=20261202.inline1"></script>
     <script src="vendor/jspdf-4.2.0.umd.min.js"></script>
-    <script src="fred-weekly.js?v=20261122.weekly-charts"></script><script src="bond-cashflow/market-data.js?v=20261122.weekly-charts"></script>
+    <script src="fred-weekly.js?v=20261122.weekly-charts&amp;fedHistory=20261220"></script><script src="bond-cashflow/market-data.js?v=20261122.weekly-charts&amp;fedHistory=20261220"></script>
     <script src="bond-cashflow/price-chart.js?v=20261122.usd1"></script>
     <script src="bond-cashflow/studio.js?v=20261202.inline1"></script>
   </body>

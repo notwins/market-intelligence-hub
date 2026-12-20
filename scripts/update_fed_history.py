@@ -13,7 +13,7 @@ import sys
 import time
 from datetime import date, datetime, timezone
 from urllib.parse import urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'site' / 'data'
@@ -193,7 +193,7 @@ def download_group(codes):
     url = CSV_BASE + urlencode({'id': ','.join(codes)}, safe=',')
     for attempt in range(3):
         try:
-            with urlopen(url, timeout=30) as response:
+            with urlopen(Request(url, headers={"User-Agent":"MarketIntel/1.0 (+https://notwins.github.io/market-intelligence-hub/)"}), timeout=30) as response:
                 payload = response.read(4_000_001)
             if len(payload) > 4_000_000:
                 raise ValueError('FRED response exceeded size limit')
@@ -290,13 +290,14 @@ def refresh(data_dir=DATA, fetch=download, now=None, recession_fetch=None):
 
 if __name__ == '__main__':
     failed = False
-    try:
-        from update_fred_daily import refresh as refresh_daily
-        daily = refresh_daily()
-        print('Validated', len(daily['series']), 'daily FRED FX/yield series')
-    except Exception as error:
-        failed = True
-        print('Daily FRED update failed:', type(error).__name__, str(error), file=sys.stderr)
+    if '--monthly-only' not in sys.argv:
+        try:
+            from refresh_market_history import refresh as refresh_daily
+            receipt = refresh_daily()
+            print('Validated daily and Friday-ending observations', receipt['retrieval_route'])
+        except Exception as error:
+            failed = True
+            print('Daily FRED update failed:', type(error).__name__, str(error), file=sys.stderr)
     try:
         dataset = refresh(recession_fetch=lambda: download_group(['USREC']))
         print('Validated', len(dataset['series']), 'monthly series;', dataset['revision_count_this_refresh'], 'revisions')

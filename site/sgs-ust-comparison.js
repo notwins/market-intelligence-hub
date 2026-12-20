@@ -92,7 +92,11 @@
         const us = usEnds.get(period);
         return us && {date:periodEnd(period), usDate:us.date, ust:us.value, sgs};
       }).filter(Boolean).sort((a,b) => a.date.localeCompare(b.date));
-      const backup = saved?.[tenor]?.history || [];
+      const backup = (saved?.[tenor]?.history || []).flatMap(row => {
+        if (!fed) return [row];
+        const us = usEnds.get(row.date.slice(0,7));
+        return us ? [{...row, usDate:us.date, ust:us.value}] : [];
+      });
       const savedHistory = !paired.length || paired.at(-1).date < backup.at(-1)?.date;
       const history = savedHistory ? backup : paired;
       const index = masCloses?.tenors?.findIndex(item => item.label === tenor);

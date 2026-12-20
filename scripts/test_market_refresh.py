@@ -1,0 +1,161 @@
+"""Offline checks for the live data routes, coverage, clocks and safe failures."""
+from datetime import datetime, timezone
+import csv
+from io import BytesIO
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from zipfile import ZipFile
+
+import board_releases
+import refresh_market_history as market
+import refresh_swiss_monthly as swiss
+from update_fed_history import atomic_json, read_json
+
+NOW = datetime(2026, 12, 20, tzinfo=timezone.utc)
+DATA = Path(__file__).resolve().parents[1]/'site'/'data'
+
+
+class SharedMarketTests(unittest.TestCase):
+    def test_all_39_codes_use_fred_csv_directly_when_available(self):
+        def mock_csv(codes):
+            return ('observation_date,'+','.join(codes)+'\n2026-12-11,'+
+                    ','.join('1.2345' for _ in codes)+'\n')
+        raw, receipts, route = market.from_fred(NOW, mock_csv)
+        self.assertEqual(route,'FRED')
+        self.assertEqual(set(raw),set(board_releases.MAPPING.values()))
+        self.assertEqual(len(raw),39)
+        self.assertEqual([s for group in receipts for s in group['series']],market.CODES)
+        self.assertTrue(all(r=={'2026-12-11':1.2345} for r in raw.values()))
+
+    def test_official_fallback_maps_sdmx_and_preserves_gaps(self):
+        def package(name, value='1.29'):
+            buf=BytesIO()
+            with ZipFile(buf,'w') as folder:
+                folder.writestr('H10_data.xml',f"""<Root xmlns="urn:sdmx">
+                <Series SERIES_NAME="{name}" FREQ="9">
+                  <Obs TIME_PERIOD="2026-12-10" OBS_STATUS="A" OBS_VALUE="{value}"/>
+                  <Obs TIME_PERIOD="2026-12-11" OBS_STATUS="ND" OBS_VALUE="0"/>
+                  <Obs TIME_PERIOD="2027-01-21" OBS_STATUS="A" OBS_VALUE="1"/>
+                </Series></Root>""")
+            return buf.getvalue()
+        def extract(name,value):
+            return board_releases.extract('H10','1976-12-20',NOW.date(),lambda rel:package(name,value))
+        raw,receipt=extract('RXI_N.B.SI','1.29')
+        self.assertEqual(raw,{'DEXSIUS':{'2026-12-10':1.29,'2026-12-11':None}})
+        self.assertEqual(len(receipt['sha256']),64)
+        self.assertIn('DEXUSAL',extract('RXI$US_N.B.AL','0.68')[0])
+        for bad in ['0','-1','nan','inf']:
+            with self.assertRaises(ValueError):
+                extract('RXI_N.B.SZ',bad)
+
+    def test_double_failure_preserves_previous_financial_files_and_success_time(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in market.FILES:
+                (root/name).write_text('{}\n')
+            atomic_json(root/'market.json',{'history':[{'date':'2026-11-10','values':[1,2,3,4]}]})
+            for name in [market.STATUS,'fred-daily-status.json']:
+                atomic_json(root/name,{'last_success':'last-good'})
+            prior={name:(root/name).read_bytes() for name in market.FILES if 'status' not in name and name != 'market.json'}
+            def failed(now): raise OSError('Offline')
+            def incomplete(now): return ({},[], 'Incomplete')
+            with self.assertRaises(RuntimeError):
+                market.refresh(root,NOW,primary=failed,fallback=incomplete)
+            self.assertEqual({k:(root/k).read_bytes() for k in prior},prior)
+            self.assertEqual(read_json(root/'market.json')['history'][0]['values'],[1,2,3,4])
+            for name in [market.STATUS,'fred-daily-status.json']:
+                status=read_json(root/name)
+                self.assertEqual(status['status'],'failed')
+                self.assertEqual(status['last_success'],'last-good')
+
+    def test_weekly_daily_latest_monthly_and_consumers_agree(self):
+        d=read_json(DATA/'fred-daily.json')
+        weekly={name:read_json(DATA/f'fred-weekly-{name}.json') for name in ['fx','yields']}
+        status=read_json(DATA/market.STATUS)
+        self.assertEqual(d['id'],status['daily_dataset_id'])
+        self.assertEqual(len(d['series']),63)
+        self.assertEqual(d['retrieval_route'],status['retrieval_route'])
+        self.assertEqual(read_json(DATA/'fred-latest.json')['id'],d['id'])
+        monthly=read_json(DATA/'fed-monthly.json')
+        self.assertEqual(monthly,market.monthly_projection(d,datetime.fromisoformat(d['retrieved_at'])))
+        self.assertEqual(min(s['points'][0][0] for s in monthly['series']),'1977-01-01')
+        daily={s['id']:dict(s['points']) for s in d['series']}
+        self.assertEqual(min(daily['USD/SGD']),'1981-01-02')
+        self.assertEqual(min(daily['UST 10Y']),'1976-12-20')
+        self.assertEqual(min(daily['UST 1M']),'2001-07-31')
+        for family,file in weekly.items():
+            self.assertEqual(file['retrieval_route'],d['retrieval_route'])
+            info=status['families'][family]
+            self.assertEqual(info['weeks'],len(file['observations']))
+            self.assertEqual(info['first_week'],'1976-12-24')
+            self.assertEqual(info['observation_date'],file['observations'][-1]['date'])
+            keys=[c['id'] for c in file['columns']]
+            for row in file['observations']:
+                self.assertEqual(row['values'],[daily[k].get(row['date']) for k in keys])
+        desk=read_json(DATA/'market.json')
+        self.assertEqual(desk['daily_dataset_id'],d['id'])
+        self.assertEqual(len(desk['history']),30)
+        for row in desk['history']:
+            self.assertEqual(row['values'],[daily['UST '+key][row['date']] for key in desk['labels']])
+        with (DATA/'metals/dexsius.csv').open() as handle:
+            self.assertEqual({r['date']:float(r['sgd_per_usd']) for r in csv.DictReader(handle)},daily['USD/SGD'])
+        with (DATA/'metals/xau-spot.csv').open() as handle:
+            for row in csv.DictReader(handle):
+                self.assertEqual(float(row['sgd_per_usd']) if row['sgd_per_usd'] else None,daily['USD/SGD'].get(row['date']))
+
+    def test_monthly_average_excludes_open_and_unconfirmed_months(self):
+        data={'id':'test','source_file':'file','retrieval_route':'test','retrieved_at':NOW.isoformat(),
+              'series':[{'id':'CHF/SGD','derived':True,'latest_observation':'2026-11-27',
+                         'points':[['1976-12-22',1.2],['2026-10-02',1.2],['2026-10-30',1.4],['2026-11-27',1.6]]}]}
+        result=market.monthly_projection(data,NOW)['series'][0]
+        self.assertEqual(len(result['points']),1)
+        self.assertEqual(result['points'][0][0],'2026-10-01')
+        self.assertAlmostEqual(result['points'][0][1],1.3)
+        self.assertIn('same-date',result['aggregation'])
+
+
+class SwissMonthlyTests(unittest.TestCase):
+    def test_closed_month_retries_and_preserves_prior_months(self):
+        def row(month, six=0.07):
+            return {'month':month,'3M':-0.05,'6M':six,'12M':0.15,'2Y':0.22,'5Y':0.3,'10Y':0.51}
+        old={'from':'2026-08','through':'2026-10','rows':[row('2026-08'),row('2026-09'),row('2026-10')]}
+        new={'from':'2026-09','through':'2026-11','rows':[row('2026-09'),row('2026-10'),row('2026-11',None)]}
+        def source(url):
+            if url==swiss.FFA:
+                return b'<a href="https://bad.example/resultate-gmbf.xlsx"></a><a href="https://www.efv.admin.ch/official/resultate-gmbf.xlsx"></a>'
+            self.assertNotIn('bad.example',url)
+            return b'test'
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            path=root/(swiss.BASE+'.json')
+            atomic_json(path,old)
+            with patch.object(swiss,'collect',side_effect=[old,new]) as get:
+                self.assertEqual(swiss.refresh(root,NOW,source)['status'],'awaiting_release')
+                self.assertEqual(swiss.refresh(root,NOW,source)['status'],'ok')
+                self.assertEqual(get.call_args.args[-1],'2026-11')
+                self.assertEqual(read_json(path)['rows'],old['rows']+[row('2026-11',None)])
+                self.assertEqual(swiss.refresh(root,NOW,lambda url:self.fail('Month already loaded'))['months'],4)
+            before=path.read_bytes()
+            with self.assertRaises(ValueError):
+                swiss.refresh(root,datetime(2027,1,1,tzinfo=timezone.utc),lambda url:b'blank')
+            self.assertEqual(path.read_bytes(),before)
+            self.assertEqual(read_json(root/swiss.STATUS)['status'],'failed')
+        with self.assertRaises(ValueError):
+            swiss.combined(old,new,'2026-10')
+        with self.assertRaises(ValueError):
+            swiss.combined(old,{**new,'rows':[row('2026-10',None)]},'2026-11')
+
+    def test_swiss_health_tracks_latest_closed_month(self):
+        details=read_json(DATA/swiss.STATUS)
+        saved=read_json(DATA/(swiss.BASE+'.json'))
+        self.assertEqual(details['through'],saved['through'])
+        self.assertEqual(details['months'],len(saved['rows']))
+        self.assertLess(saved['through'],details['last_attempt'][:7])
+        self.assertTrue(details['auction_url'].startswith('https://'))
+        self.assertNotIn('1M',saved['rows'][0])
+
+
+if __name__=='__main__':
+    unittest.main()

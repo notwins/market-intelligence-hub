@@ -33,12 +33,16 @@ async function loadHistory(){
  const weekly=window.FredWeekly && Promise.all(['yields','fx'].map(async family=>{
   try{return (await window.FredWeekly.load(family)).series;}catch{return [];}
  }));
- const [local,workbook,published,status,weeklyParts]=await Promise.all([stored('history'),get('history-v3'),get('history-fed'),get('history-fed-status'),weekly]);
- historyStatus=status;
+ const [local,workbook,archive,status,weeklyParts,monthly,health]=await Promise.all([
+  stored('history'),get('history-v3'),get('history-fed'),get('history-fed-status'),weekly,get('fed-monthly'),get('fred-daily-status')
+ ]);
+ const published=monthly?.daily_dataset_id?{...monthly,series:monthly.series.filter(s=>s.family!=='tips'),
+  recession_context:archive?.recession_context, revision_count_this_refresh:health?.revision_count}:archive;
+ historyStatus=monthly?.daily_dataset_id?health:status;
  for(const [key,value] of Object.entries({local,workbook,published})){if(value)try{historySets[key]=C.validateHistory(value);}catch{}}
  if(historySets.published&&historySets.workbook){const sgs=historySets.workbook.series.filter(s=>s.family==='sgs');if(sgs.length)historySets.combined={...historySets.published,id:'history-combined',status:'mixed_source_snapshot',verified_provider_refresh:false,series:[...historySets.published.series,...sgs.map(s=>({...s,source_file:historySets.workbook.source_file,source_kind:'supplied_sgs',latest_observation:s.points.at(-1)?.[0]}))]};}
  if(weeklyParts?.every(part=>part.length))historySets.weekly=C.validateHistory({schemaVersion:1,
-  source_file:'Federal Reserve via FRED · Friday-ending weekly history',series:weeklyParts.flat().filter(s=>s.family!=='tips')});
+  source_file:'Federal Reserve · Friday-ending weekly history',series:weeklyParts.flat().filter(s=>s.family!=='tips')});
  const selected=historySets.weekly?'weekly':historySets.combined?'combined':historySets.published?'published':historySets.local?'local':'workbook';
  if(!historySets[selected])throw Error('No validated history snapshot available.');
  chooseHistory(selected);
@@ -67,10 +71,11 @@ function historySourceControl(){
 }
 function historyControls({includeSelector=true}={}){
  let html=includeSelector?'<div class="tool-controls">'+historySourceControl()+'</div>':'';
- if(historyMode==='weekly')return html+notice('The last available observation in each Friday-ending week. Charts show the actual FRED observation date. Refreshes Wednesday at 7:30 am Singapore time.')+
-  '<p class="source-line"><a href="data/fred-weekly-yields.csv" download>Download weekly Treasury yields</a> · <a href="data/fred-weekly-fx.csv" download>Download weekly FX</a></p>';
+ if(historyMode==='weekly')return html+notice('The last available observation in each Friday-ending week. Charts show the actual Federal Reserve observation date. Checked daily at 08:00 Singapore time. Each series starts when observations become available. USD/SGD and its crosses start in 1981 or later.')+
+  (historyStatus?.status==='failed'?notice('Latest refresh failed. The last verified observations remain available.'):'')+
+  '<p class="source-line"><a href="fred-feed.html">Source, checks and coverage</a> · <a href="data/fred-weekly-yields.csv" download>Download weekly Treasury yields</a> · <a href="data/fred-weekly-fx.csv" download>Download weekly FX</a></p>';
  if(historyMode==='combined')html+=notice('Federal Reserve monthly history plus <strong>Singapore SGS</strong> from the supplied MAS-labelled workbook. SGS is a preserved snapshot, not a live MAS feed. Latest SGS month: <time class="history-date">'+e(historySets.workbook.series.filter(s=>s.family==='sgs').flatMap(s=>s.points.map(p=>p[0])).sort().at(-1)?.slice(0,7))+'</time>.');
- else if(historyMode==='published')html+=notice(e('Monthly Fed observations. Checked weekly on Saturday at 06:17 UTC. Only completed months are published. SGS yields remain in the original workbook.'));
+ else if(historyMode==='published')html+=notice(e('Completed monthly averages of the daily Federal Reserve observations. Each SGD cross is calculated before averaging. SGS yields remain in the original workbook.'));
  else html+=notice(e('Supplied monthly observations. Aggregation is unverified. This selected snapshot is separate from the published Fed feed.'));
  if(historyStatus?.status==='failed')html+=notice(e('Latest Fed refresh failed at '+historyStatus.last_attempt+'. Previous published observations are retained.'));
  else if(historyStatus?.last_success)html+='<p class="source-line">Last successful Fed retrieval: <time class="history-date">'+e(historyStatus.last_success)+'</time></p>';
@@ -364,7 +369,7 @@ function historySource(s,comparison){
   (v.formula?' · '+e(v.formula):'')+(v.note?' '+e(v.note):'')+'</p>').join('')+'</div>';
  const provider=historyMode==='published'||historyMode==='combined';
  const rows=sources.map(v=>{if(!provider||v.family==='sgs')return '<p><strong>'+e(v.family==='sgs'?v.id.replace('SGD ','SGS ')+' · SGD':v.id)+'</strong> / '+e(v.source_file||X.history.source_file)+' / '+e(v.source_sheet||'')+' / Supplied snapshot; monthly aggregation unverified. Latest observation month: <time class="history-date">'+e(v.points.at(-1)?.[0].slice(0,7))+'</time>. '+(v.family==='sgs'?link('https://eservices.mas.gov.sg/statistics/fdanet/BenchmarkPricesAndYields.aspx','MAS benchmark source reference')+' '+link('https://www.mas.gov.sg/terms-of-use','MAS dataset licence')+' Original retrieval date not recorded. This link identifies the provider; this workbook has not been revalidated against a current MAS download.':'')+'</p>';return '<p><strong>'+e(v.id)+'</strong> / '+e(v.source)+' / '+e(v.provider_series||v.formula)+' / '+e(v.unit)+' / '+e(v.aggregation)+'. Latest observation month: <time class="history-date">'+e(v.latest_observation?.slice(0,7))+'</time>. Missing periods: '+e((v.missing_periods||[]).length)+'. '+(v.source_url?link(v.source_url,'Provider series'):(v.source_urls||[]).map(u=>link(u,'Component source')).join(' '))+'</p>';});
- return '<div class="source-line">'+rows.join('')+'<p>Dates identify observation months, not current daily quotes. Missing data remain gaps; no zero or forward fill.'+(provider?' Revisions this Fed refresh: '+e(historySets.published?.revision_count_this_refresh||0)+'. '+link('data/'+historySets.published.archive_path,'Versioned Fed observations and revisions')+' '+link('data/history-fed.json','Download current Fed history'):'')+'</p></div>';
+ return '<div class="source-line">'+rows.join('')+'<p>Dates identify observation months, not current daily quotes. Missing data remain gaps; no zero or forward fill.'+(provider?' Revisions this Fed refresh: '+e(historySets.published?.revision_count_this_refresh||0)+'. '+link('data/'+historySets.published.archive_path,'Download monthly observations')+' '+link('data/fred-daily-status.json','Daily source checks and revisions'):'')+'</p></div>';
 }
 
 function eventsSource(){const rc=recessionContext();return '<details class="section"><summary>Event and recession sources</summary><ol>'+events.map(ev=>'<li>'+e(ev.date)+' / '+link(ev.url,ev.label)+'</li>').join('')+'</ol><p>Events provide context, not proof of causation. They identify announcement dates, not exact monthly market turning points.</p>'+(rc?'<p>'+e(rc.source)+'. '+e(rc.convention)+' Latest indicator month: '+e(rc.latest_observation.slice(0,7))+'. '+link(rc.source_url,'USREC source and method')+' '+link(rc.chronology_url,'NBER chronology')+'. Copyright: Federal Reserve Bank of St. Louis, citation required.</p><ul>'+rc.periods.map(p=>'<li>'+e(p.start.slice(0,7))+' through '+e(addMonths(p.end_exclusive,-1).slice(0,7))+'</li>').join('')+'</ul>':'<p>Recession indicator data are unavailable; no recession shading is inferred.</p>')+'</details>';}

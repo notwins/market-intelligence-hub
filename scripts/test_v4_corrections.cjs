@@ -6,7 +6,7 @@ assert.equal(a.matchingRows(news,['banks','','',/Fed/],now).length,1);assert.equ
 for(const stamp of [null,'bad','2026-11-11T00:00:00Z'])assert.equal(a.snapshotWindow({generated_at:stamp},now),null);
 assert.equal(a.matchingRows({generated_at:'bad',items:news.items},['','','',/Fed/],now).length,0);
 const old=a.snapshotWindow({generated_at:'2026-10-01T00:00:00Z'},now);assert.equal(old.end,Date.parse('2026-10-01T00:00:00Z'));
-const feeds=JSON.parse(fs.readFileSync(path.join(root,'data/feeds-v3.json')));for(const id of ['treasury-history','fed-fx-history']){const x=feeds.connections.find(x=>x.id===id);assert.equal(x.state,'published_provider_snapshot');assert.equal(x.latest_observation_period,'2026-10-01');assert(x.status_url.includes('history-fed-status'));assert(x.note.includes('not a live feed'));}
+const feeds=JSON.parse(fs.readFileSync(path.join(root,'data/feeds-v3.json')));for(const id of ['treasury-history','fed-fx-history']){const x=feeds.connections.find(x=>x.id===id);assert.equal(x.state,'published_provider_snapshot');const weekly=JSON.parse(fs.readFileSync(path.join(root,x.dataset)));assert.equal(x.latest_observation_period,weekly.observations.at(-1).date);assert.equal(x.refresh_frequency,'daily');assert(x.status_url.includes('fed-history-coverage'));assert(x.note.includes('not a live feed'));}
 for(const id of ['mas-sgs-history','wsj-ust-prices'])assert.equal(feeds.connections.find(x=>x.id===id).state,'prepared_not_connected');
 // Exercise the actual settings rendering/open/close functions with a minimal node lifecycle.
 const source=fs.readFileSync(path.join(root,'v4-display.js'),'utf8'),snippet=source.slice(source.indexOf(' function renderSettings(){'),source.indexOf(' function init(){'));

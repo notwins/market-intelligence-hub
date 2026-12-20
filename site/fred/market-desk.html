@@ -114,7 +114,7 @@ dialog{border:1px solid var(--line);border-radius:14px;max-width:min(1100px,94vw
 }
 
 .fred-hub-links{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;padding:7px 14px;background:#e8eeeb;border-bottom:1px solid #d6e0dc;font:12px/1.45 system-ui;color:#284652}.fred-hub-links a{color:inherit;padding:5px 7px;border-radius:4px}.fred-hub-links a[aria-current]{background:#cbdbd2;font-weight:700}.fred-load-error{padding:30px;max-width:760px;margin:20px auto;background:#fbecdf;color:#6b4029;border:1px solid #ceab88;border-radius:8px}</style>
-<script src="data-client.js"></script><script defer src="snapshot.js"></script><link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261121.layout1"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261121.layout1"></script><link rel="stylesheet" href="../table-controls.css?v=20261121.layout1"><script defer src="../table-controls.js?v=20261121.layout1"></script><link rel="stylesheet" href="desk-family.css?v=20261127.1"></head>
+<script src="data-client.js?fedHistory=20261220"></script><script defer src="snapshot.js"></script><link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261121.layout1"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261121.layout1"></script><link rel="stylesheet" href="../table-controls.css?v=20261121.layout1"><script defer src="../table-controls.js?v=20261121.layout1"></script><link rel="stylesheet" href="desk-family.css?v=20261127.1"></head>
 <body><nav class="fred-hub-links" aria-label="FRED navigation"><a href="../desk.html">← Market Intel</a><a href="index.html">Federal Reserve Economic Data (DASHBOARD)</a><a href="market-desk.html" aria-current="page">V1 Market Desk</a><a href="risk-observatory.html">V2 Risk Observatory</a><a href="signal-review.html">V3 Signal Review</a><a href="cross-market-replay.html">V4 Cross-Market Replay</a><a href="data.html">All datasets &amp; records · σ</a></nav>
   <a class="skip-link" href="#main">Skip to the market desk</a>
   <header class="masthead">
@@ -159,7 +159,7 @@ dialog{border:1px solid var(--line);border-radius:14px;max-width:min(1100px,94vw
     <footer class="page-footer"><div><span class="footer-badge">FRED OBSERVATORY</span><span id="coverage"></span></div><span>Heat = absolute standard-deviation distance · source units & labelled transforms</span></footer>
   </main>
 
-  <script>(async()=>{try{const catalog=await FredArchive.catalog();if(catalog.schema_version!==1||!catalog.monitor_url||catalog.monitor_url.includes('..'))throw Error('Invalid archive catalogue');const response=await fetch(FredArchive.resolve(catalog.monitor_url));if(!response.ok)throw Error('Data HTTP '+response.status);const DATA=await response.json();if(DATA.snapshot!==catalog.snapshot||DATA.fredIds.length!==catalog.fred_count)throw Error('Unexpected archive snapshot');
+  <script>(async()=>{try{const catalog=await FredArchive.catalog();if(catalog.schema_version!==1||!catalog.monitor_url||catalog.monitor_url.includes('..'))throw Error('Invalid archive catalogue');const response=await fetch(FredArchive.resolve(catalog.monitor_url));if(!response.ok)throw Error('Data HTTP '+response.status);const DATA=await response.json();if(DATA.snapshot!==catalog.snapshot||DATA.fredIds.length!==catalog.fred_count)throw Error('Unexpected archive snapshot');await FredArchive.withMarkets?.(DATA);
 /* Shared chart engine. Original observations come from the dated archive. */
 const S=DATA.series;
 const DAY=86400000, COLORS=['#517d92','#b17066','#8a7cb0','#559189','#b09056','#6b7893'];
@@ -295,7 +295,7 @@ function buildLines(view){
  if(view.gap){let g=transform('GDP','yoy'),groups={};valid('DGS10').forEach(([d,v])=>{let key=d.slice(0,4)+'-'+String(Math.floor((+d.slice(5,7)-1)/3)*3+1).padStart(2,'0')+'-01';(groups[key]??=[]).push(v)});return[{id:'GDP',name:'10Y yield − nominal growth',points:g.map(([d,v])=>[d,v!=null&&groups[d]?groups[d].reduce((a,b)=>a+b,0)/groups[d].length-v:null])}]}
  let lines=view.ids.map(id=>({id,name:shortName(id),points:transform(id,view.kind)}));
  if(view.kind==='index'){
-   const start=ago(DATA.snapshot,state.range);
+   const start=ago(DATA.marketThrough||DATA.snapshot,state.range);
    const maps=lines.map(line=>new Map(line.points.filter(([date,value])=>Number.isFinite(value)&&value>0&&date>=start)));
    const shared=[...maps[0].keys()].find(date=>maps.every(map=>map.has(date)));
    if(!shared)return lines.map(line=>({...line,points:[]}));
@@ -307,7 +307,7 @@ function thin(points,max=400){if(points.length<=max)return points;let step=Math.
 function bandStats(points){let p=points.filter(q=>Number.isFinite(q[1])),last=p.at(-1);if(!last)return null;let a=p.filter(q=>q[0]>=ago(last[0],state.baseline)&&q[0]<last[0]);if(a.length<12||a.every(q=>q[1]===a[0][1]))return null;let mean=a.reduce((s,q)=>s+q[1],0)/a.length,sd=Math.sqrt(a.reduce((s,q)=>s+(q[1]-mean)**2,0)/(a.length-1));return Number.isFinite(sd)&&sd>0?{mean,sd,n:a.length}:null}
 function chartSVG(lines,view,{large=false,bands=false}={}){
  let W=large?1080:520,H=large?330:178,L=48,R=12,T=14,B=25;
- let from=time(ago(DATA.snapshot,state.range)),to=time(DATA.snapshot),all=lines.flatMap(l=>l.points.filter(p=>p[1]!=null&&time(p[0])>=from).map(p=>p[1]));
+ let from=time(ago(DATA.marketThrough||DATA.snapshot,state.range)),to=time(DATA.marketThrough||DATA.snapshot),all=lines.flatMap(l=>l.points.filter(p=>p[1]!=null&&time(p[0])>=from).map(p=>p[1]));
  let band=bands&&lines.length===1?bandStats(lines[0].points):null;
  if(!all.length)return '<p class="no-data">No observations in this range.</p>';
  if(view.ref!=null)all.push(view.ref);if(band)all.push(band.mean-2*band.sd,band.mean+2*band.sd);

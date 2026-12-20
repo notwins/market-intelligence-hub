@@ -1,4 +1,4 @@
-name: Market data, weekly Fed history and Pages
+name: Market data, daily Fed history and Pages
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ on:
   schedule:
     # Daily MAS SGS closing levels: 19:00 Asia/Singapore. GitHub may delay starts.
     - cron: '0 11 * * *'
-    # Midnight UTC is 08:00 Asia/Singapore. GitHub may delay scheduled jobs.
+    # 08:00 Singapore. Daily US yields and FX, plus Swiss releases when a new month is due.
     - cron: '0 0 * * *'
     # Daily bond shortlist: 07:00 Asia/Singapore. GitHub may delay starts.
     - cron: '0 23 * * *'
@@ -39,6 +39,7 @@ jobs:
       update_outcome: ${{ steps.update.outcome }}
       history_outcome: ${{ steps.history.outcome }}
       weekly_outcome: ${{ steps.fred_weekly.outcome }}
+      swiss_outcome: ${{ steps.swiss_history.outcome }}
       bond_outcome: ${{ steps.bonds.outcome }}
       treasury_catalogue_outcome: ${{ steps.treasury_catalogue.outcome }}
       sgs_failed: ${{ steps.sgs.outputs.source_failed }}
@@ -173,18 +174,24 @@ jobs:
         if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.prices_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *')
         continue-on-error: true
         run: python3 scripts/update_news.py
-      - name: Refresh weekly Fed FX and Treasury benchmark history
+      - name: Refresh separate monthly Federal Reserve averages
         id: history
         if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '17 6 * * 6' || hashFiles('site/data/history-fed.json') == '')
         continue-on-error: true
         timeout-minutes: 8
-        run: python3 scripts/update_fed_history.py
-      - name: Refresh 30 years of Friday-ending FRED yields and FX
+        run: python3 scripts/update_fed_history.py --monthly-only
+      - name: Refresh daily and Friday-ending FRED yields and FX since December 1976
         id: fred_weekly
-        if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '30 23 * * 2')
+        if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *' || github.event.schedule == '30 23 * * 2')
         continue-on-error: true
         timeout-minutes: 8
-        run: python3 scripts/update_fred_weekly.py
+        run: python3 scripts/refresh_market_history.py
+      - name: Check completed Swiss month and retry pending SNB releases
+        id: swiss_history
+        if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *')
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python3 scripts/refresh_swiss_monthly.py
       - name: Refresh and save daily MAS SGS closing levels
         id: sgs
         if: steps.sgs_mode.outputs.enabled == 'true' || inputs.prices_only
@@ -345,7 +352,7 @@ jobs:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: python3 scripts/verify_sgs_daily.py --base-url "$PAGES_URL"
       - name: Flag feed failure after publishing visible health status
-        if: needs.build.outputs.update_outcome == 'failure' || needs.build.outputs.history_outcome == 'failure' || needs.build.outputs.weekly_outcome == 'failure' || needs.build.outputs.bond_outcome == 'failure' || needs.build.outputs.treasury_catalogue_outcome == 'failure' || needs.build.outputs.sgs_failed == 'true'
+        if: needs.build.outputs.update_outcome == 'failure' || needs.build.outputs.history_outcome == 'failure' || needs.build.outputs.weekly_outcome == 'failure' || needs.build.outputs.swiss_outcome == 'failure' || needs.build.outputs.bond_outcome == 'failure' || needs.build.outputs.treasury_catalogue_outcome == 'failure' || needs.build.outputs.sgs_failed == 'true'
         run: |
           echo 'A feed failed. Previous valid data and visible failure status were published.'
           exit 1

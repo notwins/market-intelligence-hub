@@ -71,7 +71,34 @@
     return requests.get(dataset);
   }
 
-  const api = { series, load };
+  // One date-preserving reader for the exact-date UST curve and the
+  // Market Snapshot. Both use the daily inputs underlying the weekly series.
+  function dailyCurve(feed, events = []) {
+    if (feed?.contractVersion !== 'fred-daily/1.0.0') throw Error('Missing Fed history');
+    const yields = feed.series.filter(s => s.family === 'ust' && /^UST \d+[MY]$/.test(s.id));
+    if (yields.length < 4) throw Error('Incomplete Treasury history');
+    const tenors = yields.map(s => {
+      const label = s.id.slice(4);
+      return {id:s.provider_series, label, years:parseInt(label,10)/(label.endsWith('M')?12:1), source_url:s.source_url};
+    });
+    const dates = new Map();
+    yields.forEach((s,i) => {
+      for (const [day, rate] of s.points) {
+        if (!Number.isFinite(rate)) continue;
+        if (!dates.has(day)) dates.set(day, Array(yields.length).fill(null));
+        dates.get(day)[i] = rate;
+      }
+    });
+    const observations = Array.from(dates, ([date,values])=>({date,values}))
+      .filter(r=>r.values.filter(Number.isFinite).length>=2).sort((a,b)=>a.date.localeCompare(b.date));
+    const observed = new Set(observations.map(r=>r.date));
+    return {schema_version:1, frequency:'daily', tenors, observations,
+      events:events.filter(e=>observed.has(e.date)).map(e=>({...e,source_url:e.source_url||e.sourceUrl})),
+      source:'Federal Reserve H.15 · '+(feed.retrieval_route||'FRED'),
+      source_url:'https://www.federalreserve.gov/releases/h15/', retrieved_at:feed.retrieved_at,
+      basis:'Exact-date Treasury constant maturities from the daily observations underlying the Friday-ending series.'};
+  }
+  const api = { series, load, dailyCurve };
   root.FredWeekly = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);

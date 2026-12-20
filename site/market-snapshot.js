@@ -40,8 +40,8 @@ function buildRows(data){const result=[];
   result.push({id,name:'Derived currency cross',asset:'fx',kind:'fx',unit:id.split('/')[1]+' per '+id.split('/')[0],value:last?.[1]??null,date:last?.[0],frequency:'monthly',basis:'Derived from identical-month '+aId+' and '+bId+' monthly averages; not daily or live cross rates',source:a.source,points:ps});
  }
  for(const s of data.fredDaily?.series||[]){
-  if(!['fx','ust'].includes(s.family)||s.frequency!=='daily')continue;const a=points(s.points),last=a.at(-1),i=result.findIndex(r=>r.id===s.id);if(!last||i<0||(s.family==='ust'&&result[i].date>last[0]))continue;
-  result[i]={id:s.id,name:s.derived?'Derived daily currency cross':s.family==='fx'?'Foreign exchange · daily reference':'US Treasury '+s.id.slice(4),asset:s.family,kind:s.family==='fx'?'fx':'yield',unit:s.unit,value:last[1],date:last[0],frequency:'daily',basis:s.basis+(s.formula?'; '+s.formula:'')+'; retrieved '+data.fredDaily.retrieved_at,source:s.source_url||s.source_urls?.[0],points:a,calendar:[...new Set([...a.map(p=>p[0]),...(s.missing_periods||[])])].sort()};
+  if(!['fx','ust'].includes(s.family)||s.frequency!=='daily')continue;const a=points(s.points),last=a.at(-1),i=result.findIndex(r=>r.id===s.id);if(!last||(i<0&&s.family!=='fx'))continue;
+  result[i<0?result.length:i]={id:s.id,name:s.derived?'Derived daily currency cross':s.family==='fx'?'Foreign exchange · daily reference':'US Treasury '+s.id.slice(4),asset:s.family,kind:s.family==='fx'?'fx':'yield',unit:s.unit,value:last[1],date:last[0],frequency:'daily',basis:s.basis+(s.formula?'; '+s.formula:'')+'; retrieved '+data.fredDaily.retrieved_at,source:s.source_url||s.source_urls?.[0],points:a,calendar:[...new Set([...a.map(p=>p[0]),...(s.missing_periods||[])])].sort()};
  }
  for(const row of result){if(row.asset==='equities'&&data.sharedPrices?.[row.id])Object.assign(row,data.sharedPrices[row.id]);}
  return result;
@@ -124,7 +124,9 @@ async function mount(force=false){
  if(force)cache={dataset:cache.dataset};
  paint();
  try{
-  const [watchlist,fed,uploaded,ust,sgs,fredDaily]=await Promise.all([...['data/watchlist/latest.json','data/history-fed.json','data/history-v3.json','data/ust-curves-daily.json','data/sgs-daily-snapshot.json'].map(get),get('data/fred-daily.json').catch(()=>null)]);
+  const [watchlist,fed,uploaded,sgs,fredDaily]=await Promise.all([get('data/watchlist/latest.json'),get('data/fed-monthly.json').catch(()=>get('data/history-fed.json')),get('data/history-v3.json'),get('data/sgs-daily-snapshot.json'),get('data/fred-daily.json').catch(()=>null)]);
+  const fromFeed=fredDaily && root.FredWeekly?.dailyCurve;
+  const ust=fromFeed?fromFeed(fredDaily):await get('data/ust-curves-daily.json');
   if(!Array.isArray(watchlist?.rows)||!Array.isArray(fed?.series)||!Array.isArray(uploaded?.series)||!Array.isArray(ust?.tenors)||!Array.isArray(sgs?.tenors)||!Array.isArray(sgs?.observations))throw Error('Invalid saved dataset');
   const file=(ust.history_files||[]).slice().sort((a,b)=>a.year-b.year).at(-1);
   const includeYears=state.group==='years'||state.curveOverlays.some(k=>/[my]$/.test(k));
@@ -134,7 +136,7 @@ async function mount(force=false){
   const d={watchlist,fed,uploaded,ust,sgs,fredDaily:fredDaily?.contractVersion==='fred-daily/1.0.0'?fredDaily:null,ustRows:chunks.flatMap(c=>c.observations).sort((a,b)=>a.date.localeCompare(b.date))};
   const rows=buildRows(d);
   // Commit one complete saved dataset; failure retains displayed rows and dates.
-  cache.dataset=d;state.rows=rows;state.loaded=true;state.yearsLoaded=includeYears;state.error='';
+  cache.dataset=d;state.rows=rows;state.loaded=true;state.yearsLoaded=!!fromFeed||includeYears;state.error='';
  }catch{
   state.error=state.loaded?'Refresh failed; showing last successful saved data with its original dates. Retry with Refresh saved data.':'Saved market files unavailable. Retry with Refresh saved data; no missing values have been filled.';
  }finally{state.loading=false;paint();}

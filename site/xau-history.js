@@ -529,16 +529,24 @@
       ['gold and silver mining equities',csv('data/metals/xau-index.csv','close')],
       ['S&P 500',json('data/spx/history.json')],
       ['FRED daily FX and yields',json('data/fred-daily.json')],
+      ['Federal Reserve monthly averages',json('data/fed-monthly.json')],
       ['Raw- GOLD research catalogue',json('data/metals/xau-library.json')],
       ['historical dollar and equity benchmarks',json('data/metals/xau-regime-context.json')],
       ['historical jobs and risk',json('data/metals/xau-open-macro.json?v=1')],
     ];
     const loaded=await Promise.allSettled(sources.map(pair=>pair[1]));
-    const [snapshot,spot=[],gld=[],miningEquities=[],spx,daily,library,older={},openMacro]=loaded.map((r,i)=>{
+    const [snapshot,spot=[],gld=[],miningEquities=[],spx,daily,monthly,library,older={},openMacro]=loaded.map((r,i)=>{
       if(r.status==='fulfilled')return r.value;
       dataMissing.push(sources[i][0]);return undefined;
     });
     if(!snapshot)throw Error('The gold research dataset could not load. Reload to try again.');
+    // All active yield comparisons, including historical regimes, share the
+    // Hub feed. Preserve the early native GS10 data before its first full month.
+    for (const [id,feed,code] of [['GS10',monthly,'DGS10'],['DFII10',daily,'DFII10']]) {
+      const points=feed?.series?.find(s=>s.provider_series===code)?.points;
+      if (points?.length) snapshot.fred[id]=[
+        ...(snapshot.fred[id]||[]).filter(([day])=>day<points[0][0]),...points];
+    }
     dataset=snapshot;catalogue=library;regimeContext=older;
     try {
       XauOpenHistory.mount({snapshot,older,spx,macro:openMacro,library});

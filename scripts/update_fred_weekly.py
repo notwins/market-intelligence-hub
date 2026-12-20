@@ -7,17 +7,11 @@ import os
 from pathlib import Path
 
 from update_fed_history import atomic_json, download_group, read_json
-from update_fred_daily import CROSSES, DATA, FX, START, YIELDS, parse_group
+from update_fred_daily import sgd_crosses, DATA, FX, START, YIELDS, TIPS, parse_group
 
 SOURCE = 'Board of Governors of the Federal Reserve System (US), via FRED, Federal Reserve Bank of St. Louis'
-TIPS = {f'TIPS {years}Y': f'DFII{years}' for years in (5, 7, 10, 20, 30)}
-FX_PAIRS = dict(sorted({
-    **FX, 'USD/BRL': 'DEXBZUS', 'USD/CAD': 'DEXCAUS', 'USD/DKK': 'DEXDNUS',
-    'USD/INR': 'DEXINUS', 'USD/MXN': 'DEXMXUS', 'USD/NOK': 'DEXNOUS',
-    'USD/ZAR': 'DEXSFUS', 'USD/KRW': 'DEXKOUS', 'USD/LKR': 'DEXSLUS',
-    'USD/SEK': 'DEXSDUS', 'USD/TWD': 'DEXTAUS', 'USD/THB': 'DEXTHUS',
-    'USD/VES': 'DEXVZUS',
-}.items()))
+FX_PAIRS = dict(sorted(FX.items()))
+CROSSES = sgd_crosses(FX_PAIRS)
 
 
 def series_url(code):
@@ -50,7 +44,13 @@ def observations(family, raw, first, end):
     anchor = 'DGS10' if family == 'yields' else 'DEXSIUS'
     first_friday = first + timedelta(days=(4 - first.weekday()) % 7)
     fridays = {}
-    for observed, value in sorted(raw[anchor].items()):
+    calendar = dict(raw[anchor])
+    if family == 'fx':
+        # DEXSIUS starts in 1981. Use the available USD/CHF calendar only
+        # before then. Do not mix source dates or invent a pre-1981 SGD rate.
+        onset = min((d for d,v in calendar.items() if v is not None), default='1981-01-02')
+        calendar.update({d:v for d,v in raw['DEXSZUS'].items() if d < onset})
+    for observed, value in sorted(calendar.items()):
         if value is None:
             continue
         day = date.fromisoformat(observed)
@@ -71,47 +71,53 @@ def observations(family, raw, first, end):
 
 
 def validate(rows, old, first, end, specs):
-    if len(rows) < 1500 or (end - date.fromisoformat(rows[-1]['week_ending'])).days > 7:
-        raise ValueError('FRED history is incomplete or more than one week behind')
+    if len(rows) < 2590 or (end - date.fromisoformat(rows[-1]['week_ending'])).days > 14:
+        raise ValueError('FRED history is incomplete or more than two weeks behind')
     for i, spec in enumerate(specs):
         available = [row for row in rows if row['values'][i] is not None]
         if len(available) < 25 or (end - date.fromisoformat(available[-1]['week_ending'])).days > 14:
             raise ValueError(f'Insufficient or stale weekly history for {spec["id"]}')
     by_week = {row['week_ending']: row for row in rows}
+    old_cols = {c['id']:i for i,c in enumerate((old or {}).get('columns',[]))}
+    new_cols = {c['id']:i for i,c in enumerate(specs)}
+    if not old_cols.keys() <= new_cols.keys():
+        raise ValueError('Weekly column removed')
     for prior in (old or {}).get('observations', []):
         if prior['date'] < first.isoformat():
             continue
         current = by_week.get(prior['week_ending'])
         if current is None or current['date'] < prior['date'] or any(
-            before is not None and after is None
-            for before, after in zip(prior['values'], current['values'])
+            prior['values'][i] is not None and current['values'][new_cols[key]] is None
+            for key,i in old_cols.items()
         ):
             raise ValueError('FRED coverage regressed on ' + prior['week_ending'])
 
 
-def refresh(family, output, today, fetch=download_group):
-    anniversary = today - timedelta(days=1) if (today.month, today.day) == (2, 29) else today
-    first = anniversary.replace(year=today.year - 30)
-    # Bonds BETA also serves older matured issues whose chart already starts in 1995.
-    chart_start = min(first, date.fromisoformat(START)) if family == 'yields' else first
+def refresh(family, output, today, fetch=download_group, *, prepared=None):
+    first = chart_start = date.fromisoformat(START)
     previous_day = today - timedelta(days=1)
     end = previous_day - timedelta(days=(previous_day.weekday() - 4) % 7)
     specs = columns(family)
     codes = [column['provider_series'] for column in specs if 'provider_series' in column]
     groups = [codes[i:i + 5] for i in range(0, len(codes), 5)]
-    raw = {}
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        for group, payload in zip(groups, pool.map(fetch, groups)):
-            raw.update(parse_group(payload, group, today, fx_codes=FX_PAIRS.values()))
+    route = 'FRED'
+    if prepared:
+        raw, _, route = prepared
+    else:
+        raw = {}
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            for group, payload in zip(groups, pool.map(fetch, groups)):
+                raw.update(parse_group(payload, group, today, fx_codes=FX_PAIRS.values()))
     rows = observations(family, raw, chart_start, end)
     path = output / f'fred-weekly-{family}.json'
     old = read_json(path)
     validate(rows, old, chart_start, end, specs)
     result = {
-        'schema_version': 1, 'frequency': 'weekly', 'source': SOURCE,
+        'schema_version': 1, 'frequency': 'weekly', 'source': SOURCE if route=='FRED' else 'Federal Reserve Board, direct release using FRED series identifiers',
+        'retrieval_route': route, 'history_start': START,
         'release': 'H.15 Selected Interest Rates' if family == 'yields' else 'H.10 Foreign Exchange Rates',
         'basis': 'Last available benchmark observation in each Friday-ending week. All values in a row share one source date. Empty cells are unavailable.',
-        'anchor': 'DGS10' if family == 'yields' else 'DEXSIUS',
+        'anchor': 'DGS10' if family == 'yields' else 'DEXSIUS (DEXSZUS before 1981)',
         'columns': specs, 'observations': rows,
     }
     if family == 'fx':
@@ -138,6 +144,10 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, default=DATA)
     parser.add_argument('--as-of', type=date.fromisoformat, default=datetime.now(timezone.utc).date())
     args = parser.parse_args()
+    if args.output.resolve() == DATA.resolve():
+        from refresh_market_history import refresh as refresh_market
+        refresh_market(args.output)
+        raise SystemExit(0)
     failures = []
     for name in ('yields', 'fx'):
         try:

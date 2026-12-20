@@ -94,16 +94,6 @@ def fetch_bytes(url):
     if len(raw)>2_000_000: raise ValueError('Source exceeds size limit')
     return raw
 
-def refresh_treasury(now):
-    try:
-        raw=fetch_bytes('https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2,DGS5,DGS10,DGS30&cosd='+ (now-timedelta(days=60)).date().isoformat())
-        write_json(ROOT/'market.json',parse_treasury_csv(raw,now))
-    except Exception as error:
-        previous=read_json(ROOT/'market.json',{})
-        previous.update(status='error',last_attempt=now.astimezone(SGT).isoformat(timespec='seconds'),message='Treasury refresh failed; last verified observations retained.')
-        write_json(ROOT/'market.json',previous)
-        print(f'Treasury refresh: {type(error).__name__}; previous data retained.',file=sys.stderr)
-
 def persist(items, now, root=ROOT):
     stamp = now.astimezone(SGT).isoformat(timespec='seconds')
     if not items: raise ValueError('No recent Reuters-attributed items passed validation')
@@ -128,7 +118,7 @@ def run_url():
 
 def main():
     now = datetime.now(timezone.utc)
-    refresh_treasury(now)
+    # market.json is now produced by the shared H.15 importer, independently of news.
     try:
         for attempt in range(3):
             try:

@@ -14,7 +14,7 @@ FFA = 'https://www.efv.admin.ch/en/data-publications'
 TENORS = {'1J':'12M', '2J':'2Y', '5J':'5Y', '10J':'10Y'}
 
 
-def collect(monthly, workbook):
+def collect(monthly, workbook, through=None):
     rows = {}
     with open(monthly, encoding='utf-8-sig') as file:
         for r in csv.reader(file, delimiter=';'):
@@ -22,7 +22,7 @@ def collect(monthly, workbook):
                 continue
             row = rows.setdefault(r[0], {'month': r[0], '3M': None, '6M': None})
             row[TENORS[r[2]]] = float(r[3])
-    months = sorted(rows)[-120:]
+    months = sorted(m for m in rows if not through or m <= through)[-120:]
     if len(months) != 120:
         raise ValueError('Need ten years of SNB data')
     for i, month in enumerate(months):
@@ -42,7 +42,7 @@ def collect(monthly, workbook):
                 idx = r.index('Yield p.a.')
             if not isinstance(r[0], date) or not isinstance(r[3], int):
                 continue
-            day = r[0].date().isoformat()
+            day = r[0].isoformat()[:10]
             month = day[:7]
             if month not in months or not 80 <= r[3] <= 195:
                 continue
@@ -74,11 +74,13 @@ def collect(monthly, workbook):
             'rows':records}
 
 
-if __name__ == '__main__':
-    result = collect(*sys.argv[1:])
-    target = Path('site/data/swiss-government-yields')
+def write_exports(result, target):
     target.with_suffix('.json').write_text(json.dumps(result, indent=2)+'\n')
     with target.with_suffix('.csv').open('w', newline='') as out:
         writer = csv.DictWriter(out, fieldnames=['month','3M','3MDate','3MDays','6M','6MDate','6MDays',*TENORS.values()],lineterminator='\n')
         writer.writeheader()
         writer.writerows(result['rows'])
+
+
+if __name__ == '__main__':
+    write_exports(collect(*sys.argv[1:]), Path('site/data/swiss-government-yields'))

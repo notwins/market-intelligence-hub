@@ -6,7 +6,7 @@ const feeds=[
  {id:'headlines',label:'Reuters headlines',href:'#headlines',file:'data/news.json',field:'generated_at',basis:'Updated at',views:['overview','headlines','credit'],statusFile:'data/status.json',statusField:'status',checkedField:'last_attempt',ok:'ok'},
  {id:'hourly',label:'Hourly reports',href:'#hourly',file:'data/hourly-news.json',field:'editions.0.report_at',basis:'Report updated at',views:['overview','hourly']},
  {id:'watchlist',label:'Shares watchlist',href:'#watchlist',file:'data/watchlist/latest.json',field:'generated_at',basis:'Prepared at',views:['overview','watchlist'],statusFile:'data/watchlist/status.json',statusField:'state',checkedField:'checked_at',ok:'scheduled_publication_verified',successLabel:'Publication verified'},
- {id:'history',label:'Fed FX & yields',href:'#history',file:'data/history-fed.json',field:'retrieved_at',basis:'Retrieved at',views:['overview','history','ust'],statusFile:'data/history-fed-status.json',statusField:'status',checkedField:'last_attempt',ok:'success'},
+ {id:'history',label:'Fed FX & yields',href:'#history',file:'data/fred-latest.json',field:'retrieved_at',basis:'Retrieved at',views:['overview','history','ust'],statusFile:'data/fred-daily-status.json',statusField:'status',checkedField:'last_attempt',ok:'success'},
  {id:'earnings',label:'Earnings history',href:'#earnings',file:'data/earnings-history.json',field:'verified_at',basis:'Verified at',views:['overview','earnings']}
 ];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

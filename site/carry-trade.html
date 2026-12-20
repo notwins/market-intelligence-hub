@@ -15,7 +15,7 @@
       defer
       src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261220.carry1"
     ></script>
-    <script defer src="carry-trade.js?v=20261220.2"></script>
+    <script defer src="carry-trade.js?v=20261220.2&amp;fedHistory=20261220"></script>
   </head>
   <body>
     <main id="main" class="carry">
@@ -301,6 +301,11 @@
           </div>
         </div>
         <p id="swissSummary" class="muted"></p>
+        <p class="muted">
+          <span id="swissStatus">Updated monthly after release.</span>
+          <a href="data/swiss-government-yields-status.json">Swiss refresh status</a> ·
+          <a href="fred-feed.html">50-year US yields and FX</a>
+        </p>
         <details class="sources">
           <summary>Sources, dates and limitations</summary>
           <p>
@@ -318,7 +323,7 @@
           </p>
           <p>
             Market Intel’s
-            <a href="historical-fred.html">FRED history</a> supplies USD/CHF
+            <a href="fred-feed.html">Federal Reserve history</a> supplies USD/CHF
             (H.10, DEXSZUS) and US Treasury constant maturities (H.15, DGS1MO,
             DGS6MO, DGS1, DGS2, DGS5, DGS10). Each month uses the last available
             observation per series. Observation dates and yield conventions can

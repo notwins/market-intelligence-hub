@@ -42,7 +42,7 @@ class DailyFeedTests(unittest.TestCase):
         self.assertEqual(series['UST 1M']['provider_series'], 'DGS1MO')
         self.assertEqual(series['UST 6M']['provider_series'], 'DGS6MO')
         self.assertIn('not a bill discount yield', series['UST 6M']['basis'])
-        self.assertEqual(len(series), 25)
+        self.assertEqual(len(series), 63)
 
     def test_missing_cross_leg_is_not_filled_or_multiplied_as_zero(self):
         missing = '2026-10-05'

@@ -121,7 +121,7 @@
   }
   function visibleEvents() {
     let list = state.scope === 'active' ? state.active : state.events;
-    if (state.scope === 'recent') list = list.filter(e=>e.period.end>=B.offset(state.index.snapshot,-90));
+    if (state.scope === 'recent') list = list.filter(e=>e.period.end>=B.offset(state.index.marketThrough||state.index.snapshot,-90));
     return list.filter(e=>(state.level==='all'||e.threshold===Number(state.level))&&(!state.group||state.byId.get(e.id).mainGroup===state.group));
   }
   function renderTimeline() {
@@ -145,7 +145,7 @@
     const context = lead.crossing ? (familyMarkets[group] || defaultMarkets).slice(0,3).flatMap(id=>{
       const series=state.markets.find(m=>m.id===id);
       if(!series)return [];
-      const move=B.marketWindow(series,lead.crossing.period,'period',state.index.snapshot);
+      const move=B.marketWindow(series,lead.crossing.period,'period',state.index.marketThrough||state.index.snapshot);
       return Number.isFinite(move.change)?[`${series.name} ${signed(move.change)}${marketUnit(series)}`]:[];
     }) : [];
     const rows = items.map(item=>{
@@ -269,13 +269,13 @@
     if(own!==state.marketToken)return;
     for(const id of state.charts.keys())if(id.startsWith('market-'))state.charts.delete(id);
     const printed=[];
-    const window=B.marketWindow({points:[]},event.period,state.window,state.index.snapshot);
+    const window=B.marketWindow({points:[]},event.period,state.window,state.index.marketThrough||state.index.snapshot);
     const related=state.historicalEvents.filter(e=>e.date>=window.start&&e.date<=window.end&&link(e.url)).slice(0,5);
     get('market-chronology').innerHTML=related.length
       ? '<p><strong>Dated developments in this window</strong> '+related.map(e=>`<a href="${E(link(e.url))}">${E(e.date)} · ${E(e.label)} ↗</a>`).join(' · ')+'</p>'
       : '';
     target.innerHTML=chosen.length?chosen.map((series,i)=>{
-      const interval=B.marketWindow(series,event.period,state.window,state.index.snapshot);
+      const interval=B.marketWindow(series,event.period,state.window,state.index.marketThrough||state.index.snapshot);
       const change=Number.isFinite(interval.change)?signed(interval.change)+marketUnit(series):'Change unavailable';
       if(Number.isFinite(interval.change))printed.push(series.name+' '+change+' ('+interval.before[0]+' → '+interval.after[0]+')');
       const endpoints=[interval.before,interval.after].filter(Boolean);
@@ -323,6 +323,7 @@
     const catalog=await archive.catalog();
     state.index=await json(archive.resolve(catalog.analytics_url));
     if(state.index.archive_version!==catalog.archive_version)throw Error('Archive version mismatch');
+    await archive.withMarkets?.(state.index);
     state.markets=state.index.datasets.filter(e=>Object.hasOwn(marketNames,e.id)).map(market);
     const [spx,chronology,sgs]=await Promise.all(['spx/history.json','historical-fred-events.json','sgs-daily-snapshot.json'].map(file=>local(file).catch(()=>null)));
     state.historicalEvents=[...(Array.isArray(chronology?.events)?chronology.events:[]),...researchDates]

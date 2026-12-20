@@ -14,7 +14,7 @@ from decimal import Decimal
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parents[1] / 'site/data/metals'
-FRED = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXSIUS'
+
 SPOT = 'https://data.forexsb.com/datafeed/data/dukascopy/XAUUSD30.lb.gz'
 CHART = 'https://query1.finance.yahoo.com/v8/finance/chart/'
 OHLC = ['open', 'high', 'low', 'close']
@@ -91,6 +91,28 @@ def merged(name, columns, additions, preserve=True):
     return stream.getvalue().encode()
 
 
+def usdsgd(dataset):
+    if dataset.get('contractVersion') != 'fred-daily/1.0.0':
+        raise ValueError('Shared daily history unavailable')
+    source = next(s for s in dataset['series'] if s['provider_series']=='DEXSIUS')
+    # Preserve the published DEXSIUS four-decimal precision in the CSV.
+    return {day:Decimal(str(rate)).quantize(Decimal('0.0001')) for day,rate in source['points']}
+
+
+def project_currency(folder, dataset):
+    rates = usdsgd(dataset)
+    spot = list(table((folder/'xau-spot.csv').read_bytes()))
+    columns = [k for k in spot[0] if k!='date']
+    for row in spot:
+        rate = rates.get(row['date'])
+        row['sgd_per_usd'] = rate if rate is not None else ''
+        row['sgd_per_oz'] = Decimal(row['usd_per_oz'])*rate if rate is not None else ''
+    atomic(folder/'dexsius.csv', merged('dexsius.csv',['sgd_per_usd'],
+           {d:[r] for d,r in rates.items()},preserve=False))
+    atomic(folder/'xau-spot.csv',merged('xau-spot.csv',columns,
+           {r['date']:[r[k] for k in columns] for r in spot},preserve=False))
+
+
 def bullion(folder, cutoff):
     rows = {}
     for row in table((folder / 'XAU-XAG-daily-20-years-with-SGD.csv').read_bytes()):
@@ -144,15 +166,14 @@ def refresh(folder):
     gld = market_series(fetch(CHART + 'GLD?range=20y&interval=1d', 'GLD.json', folder), 'GLD', cutoff)
     if len(gld) < 4900 or date.fromisoformat(min(gld)) > cutoff - timedelta(days=7250):
         raise ValueError('GLD feed returned an incomplete twenty-year window')
-    fx = {r['observation_date']: price(r['DEXSIUS']) for r in table(fetch(FRED, 'DEXSIUS.csv', folder))
-          if r['DEXSIUS'] not in ('', '.') and r['observation_date'] < cutoff.isoformat()}
+    fx = usdsgd(json.loads((PUBLIC.parent/'fred-daily.json').read_bytes()))
     spot = bullion(folder, cutoff)
     if not spot or not fx or not (spot.keys() & fx.keys()):
         raise ValueError('Missing overlapping spot and FX observations')
     outputs = {
         'xau-index.csv': merged('xau-index.csv', OHLC, seed),
         'gld.csv': merged('gld.csv', OHLC + ['volume'], gld),
-        'dexsius.csv': merged('dexsius.csv', ['sgd_per_usd'], {d: [r] for d, r in fx.items()}),
+        'dexsius.csv': merged('dexsius.csv', ['sgd_per_usd'], {d: [r] for d, r in fx.items()}, preserve=False),
     }
     # Rejoin all preserved observations, including FRED releases arriving after the gold close.
     fx = {r['date']: price(r['sgd_per_usd']) for r in table(outputs['dexsius.csv'])}

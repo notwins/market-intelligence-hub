@@ -3,14 +3,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const read=f=>JSON.parse(fs.readFileSync(path.join(__dirname,'../site/data',f),'utf8'));
 const F=require('../site/fred-feed.js'),M=require('../site/market-snapshot.js');
 const daily=F.validate(read('fred-daily.json')),latest=read('fred-latest.json');
-assert.equal(daily.series.length,25);
+assert.equal(daily.series.length,63);
 for(const s of daily.series){
  const last=s.points.at(-1),v=latest.series.find(r=>r.id===s.id);
  assert.equal(v.date,last[0]);assert.equal(v.value,last[1]);assert.equal(v.unit,s.unit);
  assert.match(s.source_url||s.source_urls[0],/^https:\/\/fred\.stlouisfed\.org\/series\/[A-Z0-9]+$/);
  if(!s.derived)continue;
  const [a,b]=s.provider_series.map(code=>daily.series.find(r=>r.provider_series===code)),ap=new Map(a.points),bp=new Map(b.points);
- for(const [d,v]of s.points)assert.equal(v,s.id==='AUD/SGD'?ap.get(d)*bp.get(d):ap.get(d)/bp.get(d));
+ for(const [d,v]of s.points)assert.equal(v,s.formula.includes(' multiplied by ')?ap.get(d)*bp.get(d):ap.get(d)/bp.get(d));
  for(const d of s.missing_periods)assert.ok(!ap.has(d)||!bp.has(d));
 }
 const data={fed:read('history-fed.json'),uploaded:read('history-v3.json'),fredDaily:daily,ust:{tenors:[{label:'10Y'}]},ustRows:[{date:'2020-01-02',values:[1]}]},rows=M.buildRows(data);
