@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-carry-theme="08">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,51 +10,62 @@
       rel="stylesheet"
       href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261216.quick3"
     />
-    <link rel="stylesheet" href="carry-trade.css" />
+    <link rel="stylesheet" href="carry-trade.css?v=20261220.2" />
     <script
       defer
       src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261220.carry1"
     ></script>
-    <script defer src="carry-trade.js"></script>
+    <script defer src="carry-trade.js?v=20261220.2"></script>
   </head>
   <body>
-    <header class="carryTop">
-      <div>
-        <div class="brand">
-          <svg viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="9" fill="#102b43" />
-            <path
-              d="M7 12h17l-5-5M25 20H8l5 5"
-              stroke="#73e3c4"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            /></svg
-          ><a href="quick-access.html">Quick Access</a>
-          <span class="pair">USD / CHF</span>
+    <main id="main" class="carry">
+      <div class="row toolbar">
+        <div class="breadcrumbs">
+          <a href="quick-access.html">Quick Access</a>
+          <span aria-hidden="true">/</span> <b>Carry trade</b>
         </div>
-        <button id="download">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
+        <div class="actions">
+          <button
+            id="reset"
+            type="button"
+            title="Restore the original trade and chart settings"
           >
-            <path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6" /></svg
-          >Export CSV
-        </button>
+            ↺ Reset
+          </button>
+          <button id="download" type="button">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6" /></svg
+            >Export CSV
+          </button>
+        </div>
       </div>
-    </header>
-    <main id="main">
       <div class="row title">
         <div>
-          <h1>USD/CHF carry trade</h1>
+          <h1><span class="fxText">USD/CHF</span> carry trade</h1>
           <p class="muted">
-            Borrow in CHF, invest in USD and compare closing the trade with
-            holding it longer.
+            Compare closing the loan with holding it for another year.
           </p>
         </div>
-        <button id="reset">↺ &nbsp;Reset</button>
+        <div class="themes">
+          <span class="paletteTitle">Colour palette</span>
+          <div class="palette" role="group" aria-label="Page colour palette">
+            <button type="button" data-theme="08" aria-pressed="true">
+              <i aria-hidden="true"></i>Lavender &amp; Rose
+            </button>
+            <button type="button" data-theme="03" aria-pressed="false">
+              <i aria-hidden="true"></i>Earth &amp; Slate
+            </button>
+            <button type="button" data-theme="05" aria-pressed="false">
+              <i aria-hidden="true"></i>Deep Vintage
+            </button>
+          </div>
+        </div>
       </div>
       <div class="position panel">
         <label
@@ -88,7 +99,7 @@
         >
       </div>
       <section class="strip" id="stats" aria-live="polite"></section>
-      <div id="warning" hidden></div>
+      <div id="warning" role="status" hidden></div>
       <section class="history row" aria-label="Historical comparison">
         <div>
           <h2>Market history</h2>
@@ -108,29 +119,61 @@
             <option value="curve">Yield curves</option>
           </select>
           <select id="month" aria-label="Reference month" disabled></select
-          ><button id="apply" disabled>Use month</button>
+          ><button id="apply" disabled>Apply month</button>
         </div>
       </section>
-      <div class="cards" id="cards"></div>
-      <div class="row caption muted">
-        <span
-          ><i class="dash"></i>Scenario level &nbsp; · &nbsp; Select a tenor to
-          chart it. “Use month” sets all three sliders.</span
-        ><span
-          >* Swiss 1M uses 3M bills. Dots mark available 6M auctions. &nbsp;<a
-            href="#swiss-data"
-            id="source"
-            >Sources &amp; assumptions</a
-          ></span
+      <div class="legend">
+        <span><i class="dash"></i>Scenario</span
+        ><span><i class="point"></i>Selected observation</span
+        ><span id="reading"
+          >Select a month on any chart, then apply its rates to the
+          sliders.</span
         >
       </div>
+      <div class="cards" id="cards"></div>
+      <div class="caption muted">
+        <span
+          >* Swiss 1M uses the 3M bill as a proxy. A dash means no 6M auction
+          was recorded.</span
+        >
+        <a href="#swiss-data" id="source">Data sources</a>
+      </div>
+      <details class="panel exact" id="observations" hidden>
+        <summary>
+          Monthly chart data <span id="observationLabel"></span>
+        </summary>
+        <p class="muted">
+          Last available value per month for each selected maturity. Rates are
+          annual percentages. Changes compare consecutive months in basis points
+          (bp). A dash means there is no observation or no prior month to
+          compare.
+        </p>
+        <div
+          class="scroll"
+          role="region"
+          tabindex="0"
+          aria-label="Monthly chart values and changes"
+        >
+          <table aria-label="Exact chart observations">
+            <thead>
+              <tr id="observationHead"></tr>
+            </thead>
+            <tbody id="observationRows"></tbody>
+          </table>
+        </div>
+      </details>
       <section class="cash panel">
         <div class="row cashHead">
           <div>
             <h2>Projected cash flows</h2>
             <p class="muted" id="basis"></p>
           </div>
-          <div class="seg" id="periods">
+          <div
+            class="seg"
+            id="periods"
+            role="group"
+            aria-label="Cash flow frequency"
+          >
             <button value="1">Monthly</button><button value="6">6 months</button
             ><button value="12">Yearly</button>
           </div>
@@ -140,7 +183,7 @@
           tabindex="0"
           aria-label="Projected cash flows in US dollars"
         >
-          <table>
+          <table aria-label="Projected cash flows in USD">
             <thead>
               <tr id="head"></tr>
             </thead>
@@ -163,7 +206,7 @@
               >USD yield (%)<input
                 id="nextus"
                 type="number"
-                step="0.001"
+                step="0.000001"
                 min="-10"
                 max="25"
                 required /></label
@@ -171,7 +214,7 @@
               >CHF cost (%)<input
                 id="nextch"
                 type="number"
-                step="0.001"
+                step="0.000001"
                 min="-10"
                 max="25"
                 required /></label
@@ -186,8 +229,15 @@
           </p>
         </details>
       </section>
-      <details id="method">
-        <summary>Model assumptions &amp; market data</summary>
+      <details class="panel" id="method">
+        <summary>Model assumptions &amp; rounding</summary>
+        <p>
+          <b>Display precision.</b> FX uses four decimals and yields normally
+          use two. Small values use more digits. Scenario inputs and
+          calculations retain the applied rate. Tables show cash flows to cents,
+          so rounded periods may differ slightly from totals. One basis point
+          equals 0.01 percentage points.
+        </p>
         <p>
           <b>Position.</b> Own capital and the loan proceeds both earn the
           selected USD rate. Entry FX equals CHF principal divided by the
@@ -228,46 +278,72 @@
         <div class="row">
           <h2>Swiss government yields</h2>
           <div class="actions">
+            <div
+              id="precision"
+              class="seg"
+              role="group"
+              aria-label="Swiss yield display"
+            >
+              <button
+                type="button"
+                value="round"
+                aria-pressed="true"
+                class="active"
+              >
+                Rounded
+              </button>
+              <button type="button" value="exact" aria-pressed="false">
+                Exact
+              </button>
+            </div>
             <a download href="data/swiss-government-yields.csv">Download CSV</a
             ><a href="data/swiss-government-yields.json">JSON</a>
           </div>
         </div>
-        <p id="swissSummary"></p>
-        <p>
-          <a href="https://data.snb.ch/en/topics/ziredev/cube/rendeiduebm"
-            >Swiss National Bank</a
-          >
-          month-end Confederation spot rates cover 12M, 2Y, 5Y and 10Y. Short
-          rates use the last
-          <a href="https://www.efv.admin.ch/en/data-publications"
-            >Federal Finance Administration</a
-          >
-          bill auction in each month. No 1M bill was found. The chart labels the
-          3M proxy and the downloads store its true tenor. A blank 6M month
-          means no auction yield was observed.
-        </p>
-        <p>
-          Market Intel’s
-          <a href="historical-fred.html">FRED history</a> supplies USD/CHF
-          (H.10, DEXSZUS) and US Treasury constant maturities (H.15, DGS1MO,
-          DGS6MO, DGS1, DGS2, DGS5, DGS10). Each month uses the last available
-          observation per series. Observation dates and yield conventions can
-          differ. WSJ quotes on individual securities are separate. These
-          benchmarks are historical references, not executable loan rates.
-        </p>
-        <div class="scroll">
-          <table>
+        <p id="swissSummary" class="muted"></p>
+        <details class="sources">
+          <summary>Sources, dates and limitations</summary>
+          <p>
+            <a href="https://data.snb.ch/en/topics/ziredev/cube/rendeiduebm"
+              >Swiss National Bank</a
+            >
+            month-end Confederation spot rates cover 12M, 2Y, 5Y and 10Y. Short
+            rates use the last
+            <a href="https://www.efv.admin.ch/en/data-publications"
+              >Federal Finance Administration</a
+            >
+            bill auction in each month. No 1M bill was found. The chart labels
+            the 3M proxy and the downloads store its true tenor. A dash in the
+            6M column means no auction yield was observed.
+          </p>
+          <p>
+            Market Intel’s
+            <a href="historical-fred.html">FRED history</a> supplies USD/CHF
+            (H.10, DEXSZUS) and US Treasury constant maturities (H.15, DGS1MO,
+            DGS6MO, DGS1, DGS2, DGS5, DGS10). Each month uses the last available
+            observation per series. Observation dates and yield conventions can
+            differ. WSJ quotes on individual securities are separate. These
+            benchmarks may differ from available loan rates.
+          </p>
+        </details>
+        <div
+          class="scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Swiss government yields"
+        >
+          <table aria-label="Swiss government yields and bill auctions">
             <thead>
               <tr>
-                <th>Month</th>
-                <th>3M bill</th>
-                <th>Auction</th>
-                <th>6M bill</th>
-                <th>Auction</th>
-                <th>12M</th>
-                <th>2Y</th>
-                <th>5Y</th>
-                <th>10Y</th>
+                <th scope="col">Month</th>
+                <th scope="col">3M bill</th>
+                <th scope="col">3M auction</th>
+                <th scope="col">6M bill</th>
+                <th scope="col">6M auction</th>
+                <th scope="col">12M</th>
+                <th scope="col">2Y</th>
+                <th scope="col">5Y</th>
+                <th scope="col">10Y</th>
               </tr>
             </thead>
             <tbody id="swissRows"></tbody>
