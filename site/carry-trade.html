@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>USD/CHF Carry Trade · Market Intel</title>
+    <link rel="icon" href="favicon.ico" />
+    <link
+      rel="stylesheet"
+      href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261216.quick3"
+    />
+    <link rel="stylesheet" href="carry-trade.css" />
+    <script
+      defer
+      src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261220.carry1"
+    ></script>
+    <script defer src="carry-trade.js"></script>
+  </head>
+  <body>
+    <header class="carryTop">
+      <div>
+        <div class="brand">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="9" fill="#102b43" />
+            <path
+              d="M7 12h17l-5-5M25 20H8l5 5"
+              stroke="#73e3c4"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          ><a href="quick-access.html">Quick Access</a>
+          <span class="pair">USD / CHF</span>
+        </div>
+        <button id="download">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6" /></svg
+          >Export CSV
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <div class="row title">
+        <div>
+          <h1>USD/CHF carry trade</h1>
+          <p class="muted">
+            Borrow in CHF, invest in USD and compare closing the trade with
+            holding it longer.
+          </p>
+        </div>
+        <button id="reset">↺ &nbsp;Reset</button>
+      </div>
+      <div class="position panel">
+        <label
+          >Own capital
+          <div class="field">
+            USD<input id="capital" inputmode="decimal" value="200,000" /></div
+        ></label>
+        <label
+          >Loan-funded investment
+          <div class="field">
+            USD<input id="funded" inputmode="decimal" value="1,000,000" /></div
+        ></label>
+        <label
+          >Loan principal
+          <div class="field">
+            CHF<input id="loan" inputmode="decimal" value="850,000" /></div
+        ></label>
+        <label
+          >Implied entry FX
+          <div class="field">CHF/$<input id="entry" readonly /></div
+        ></label>
+        <label
+          >Holding period<select id="years">
+            <option value=".5">6 months</option>
+            <option value="1" selected>1 year</option>
+            <option value="2">2 years</option>
+            <option value="3">3 years</option>
+            <option value="5">5 years</option>
+            <option value="10">10 years</option>
+          </select></label
+        >
+      </div>
+      <section class="strip" id="stats" aria-live="polite"></section>
+      <div id="warning" hidden></div>
+      <section class="history row" aria-label="Historical comparison">
+        <div>
+          <h2>Market history</h2>
+          <p class="muted" id="coverage" role="status">
+            Loading Market Intel data…
+          </p>
+        </div>
+        <div class="actions">
+          <select id="window" aria-label="Chart period">
+            <option value="120">10 years</option>
+            <option value="60">5 years</option>
+            <option value="36">3 years</option>
+            <option value="12">1 year</option>
+          </select>
+          <select id="plotMode" aria-label="Yield display">
+            <option value="history">Monthly history</option>
+            <option value="curve">Yield curves</option>
+          </select>
+          <select id="month" aria-label="Reference month" disabled></select
+          ><button id="apply" disabled>Use month</button>
+        </div>
+      </section>
+      <div class="cards" id="cards"></div>
+      <div class="row caption muted">
+        <span
+          ><i class="dash"></i>Scenario level &nbsp; · &nbsp; Select a tenor to
+          chart it. “Use month” sets all three sliders.</span
+        ><span
+          >* Swiss 1M uses 3M bills. Dots mark available 6M auctions. &nbsp;<a
+            href="#swiss-data"
+            id="source"
+            >Sources &amp; assumptions</a
+          ></span
+        >
+      </div>
+      <section class="cash panel">
+        <div class="row cashHead">
+          <div>
+            <h2>Projected cash flows</h2>
+            <p class="muted" id="basis"></p>
+          </div>
+          <div class="seg" id="periods">
+            <button value="1">Monthly</button><button value="6">6 months</button
+            ><button value="12">Yearly</button>
+          </div>
+        </div>
+        <div
+          class="scroll"
+          tabindex="0"
+          aria-label="Projected cash flows in US dollars"
+        >
+          <table>
+            <thead>
+              <tr id="head"></tr>
+            </thead>
+            <tbody id="flows"></tbody>
+          </table>
+        </div>
+        <div class="note" id="hold"></div>
+        <details class="renew" id="renew">
+          <summary>Test different rates for one more year</summary>
+          <div class="row">
+            <label
+              >Next USD/CHF<input
+                id="nextfx"
+                type="number"
+                step="0.0001"
+                min="0.1"
+                max="5"
+                required /></label
+            ><label
+              >USD yield (%)<input
+                id="nextus"
+                type="number"
+                step="0.001"
+                min="-10"
+                max="25"
+                required /></label
+            ><label
+              >CHF cost (%)<input
+                id="nextch"
+                type="number"
+                step="0.001"
+                min="-10"
+                max="25"
+                required /></label
+            ><button id="match">Use slider values</button>
+          </div>
+          <output id="rolled"></output>
+          <p>
+            Past carry stays in USD. The new FX rate applies to the extra year’s
+            CHF interest and final repayment. The comparison assumes you keep
+            the same principal and hold earlier income as cash. It excludes any
+            return on proceeds from closing early.
+          </p>
+        </details>
+      </section>
+      <details id="method">
+        <summary>Model assumptions &amp; market data</summary>
+        <p>
+          <b>Position.</b> Own capital and the loan proceeds both earn the
+          selected USD rate. Entry FX equals CHF principal divided by the
+          loan-funded USD amount. The USD/CHF slider sets a constant scenario in
+          CHF per USD for all interest conversions and repayment. A lower quote
+          means a stronger franc and a more expensive loan to repay.
+        </p>
+        <p>
+          <b>Cash flows.</b> Simple interest accrues evenly with no
+          reinvestment. Periods group accruals, including a short final period
+          where needed. CSV exports also include the CHF interest flow in
+          francs, the USD cost of principal repayment and the breakdown of
+          period income. Actual bond coupons, bill discounts and loan payment
+          dates can differ. Loan interest in USD equals CHF principal × CHF rate
+          × years ÷ scenario FX. Net income includes earnings on own capital.
+          Cumulative carry excludes own capital earnings so it measures only the
+          borrowed position.
+        </p>
+        <p>
+          <b>Closing the trade.</b> FX profit or loss equals loan-funded USD
+          minus CHF principal ÷ scenario FX. Trade P/L adds cumulative carry to
+          that FX result, compared with investing only your own capital. Exit
+          equity is own capital plus cumulative net income and FX profit or
+          loss, assuming all income is retained in cash and the loan is repaid
+          once at that date. Break-even FX is the quote where trade P/L equals
+          zero.
+        </p>
+        <p>
+          <b>Holding longer.</b> The extra year assumes full renewal on
+          unchanged terms. Further FX moves, funding resets, bond price changes,
+          margin calls or an inability to refinance can force a loss. The model
+          excludes tax, fees, spreads, collateral requirements and hedging. It
+          assumes USD investments are redeemable at par. Government yields are
+          references, not personal borrowing quotes.
+        </p>
+      </details>
+      <section id="swiss-data" class="panel">
+        <div class="row">
+          <h2>Swiss government yields</h2>
+          <div class="actions">
+            <a download href="data/swiss-government-yields.csv">Download CSV</a
+            ><a href="data/swiss-government-yields.json">JSON</a>
+          </div>
+        </div>
+        <p id="swissSummary"></p>
+        <p>
+          <a href="https://data.snb.ch/en/topics/ziredev/cube/rendeiduebm"
+            >Swiss National Bank</a
+          >
+          month-end Confederation spot rates cover 12M, 2Y, 5Y and 10Y. Short
+          rates use the last
+          <a href="https://www.efv.admin.ch/en/data-publications"
+            >Federal Finance Administration</a
+          >
+          bill auction in each month. No 1M bill was found. The chart labels the
+          3M proxy and the downloads store its true tenor. A blank 6M month
+          means no auction yield was observed.
+        </p>
+        <p>
+          Market Intel’s
+          <a href="historical-fred.html">FRED history</a> supplies USD/CHF
+          (H.10, DEXSZUS) and US Treasury constant maturities (H.15, DGS1MO,
+          DGS6MO, DGS1, DGS2, DGS5, DGS10). Each month uses the last available
+          observation per series. Observation dates and yield conventions can
+          differ. WSJ quotes on individual securities are separate. These
+          benchmarks are historical references, not executable loan rates.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>3M bill</th>
+                <th>Auction</th>
+                <th>6M bill</th>
+                <th>Auction</th>
+                <th>12M</th>
+                <th>2Y</th>
+                <th>5Y</th>
+                <th>10Y</th>
+              </tr>
+            </thead>
+            <tbody id="swissRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
