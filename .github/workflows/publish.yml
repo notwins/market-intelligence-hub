@@ -9,6 +9,11 @@ on:
         type: boolean
         required: false
         default: false
+      history_only:
+        description: 'Refresh only shared US rates and FX, and any pending Swiss month'
+        type: boolean
+        required: false
+        default: false
       prices_only:
         description: 'Refresh market prices and yields without collecting news'
         type: boolean
@@ -152,31 +157,31 @@ jobs:
         run: python3 "scripts/Bond Prices Tests - Type Test - 16-Nov-03.10.py"
       - name: Refresh watched bond prices and yields
         id: bonds
-        if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 23 * * *')
+        if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.history_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 23 * * *')
         continue-on-error: true
         run: python3 "scripts/Bond Prices - Type Script - 16-Nov-03.10.py"
       - name: Validate saved bond quotes and history
         run: python3 "scripts/Bond Prices - Type Script - 16-Nov-03.10.py" --validate
       - name: Refresh TreasuryDirect fixed-rate Treasury terms
         id: treasury_catalogue
-        if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 23 * * *')
+        if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.history_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 23 * * *')
         continue-on-error: true
         timeout-minutes: 3
         run: python3 scripts/refresh_treasury_catalogue.py
       - name: Refresh credit and yield tables with the daily prices
-        if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *' || github.event.schedule == '0 23 * * *')
+        if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.history_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *' || github.event.schedule == '0 23 * * *')
         timeout-minutes: 5
         run: |
           command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
           python3 scripts/credit_yields.py
       - name: Refresh Reuters headline metadata
         id: update
-        if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.prices_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *')
+        if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.history_only && !inputs.prices_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *')
         continue-on-error: true
         run: python3 scripts/update_news.py
       - name: Refresh separate monthly Federal Reserve averages
         id: history
-        if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '17 6 * * 6' || hashFiles('site/data/history-fed.json') == '')
+        if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.history_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '17 6 * * 6' || hashFiles('site/data/history-fed.json') == '')
         continue-on-error: true
         timeout-minutes: 8
         run: python3 scripts/update_fed_history.py --monthly-only
@@ -346,6 +351,11 @@ jobs:
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: python3 scripts/verify_research_destinations.py --base-url "$PAGES_URL"
+      - name: Verify the published US and Swiss rates files
+        if: needs.build.outputs.weekly_outcome == 'success' || needs.build.outputs.swiss_outcome == 'success'
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 scripts/verify_market_history.py --base-url "$PAGES_URL"
       - name: Verify live SGS data and historical chart readers
         if: needs.build.outputs.sgs_requested == 'true'
         env:

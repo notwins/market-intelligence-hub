@@ -5,7 +5,7 @@ outage the identical Board releases can be retrieved directly, with a distinct
 receipt. There is no interpolation, forward fill or synthetic pre-series data.
 """
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import math
 from pathlib import Path
@@ -28,17 +28,41 @@ SCHEDULE = 'Daily at 00:00 UTC (08:00 Singapore), subject to GitHub scheduling d
 CODES = [*weekly.FX_PAIRS.values(), *daily.YIELDS.values(), *weekly.TIPS.values()]
 
 
-def from_fred(now, fetch=download_group):
+def from_fred(now, fetch=download_group, *, prior=None):
+    # Request a complete history on first use and after an official fallback.
+    # Regular daily FRED runs recheck the last 90 days, preserving older data.
+    since = None
+    if prior and prior.get('retrieval_route') == 'FRED':
+        latest = min(s['latest_observation'] for s in prior['series'] if not s['derived'])
+        since = (date.fromisoformat(latest) - timedelta(days=90)).isoformat()
+    def request(group):
+        return fetch(group,start=since) if since else fetch(group)
+
     groups = [CODES[i:i+5] for i in range(0, len(CODES), 5)]
     raw, receipts = {}, []
     # Check one group before issuing parallel requests during outages.
     def accept(group, payload):
         raw.update(daily.parse_group(payload, group, now.date(), fx_codes=weekly.FX_PAIRS.values()))
         receipts.append({'series': group, 'sha256': hashlib.sha256(payload.encode('utf8')).hexdigest()})
-    accept(groups[0], fetch(groups[0]))
+    accept(groups[0], request(groups[0]))
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for group, payload in zip(groups[1:], pool.map(fetch, groups[1:])):
+        for group, payload in zip(groups[1:], pool.map(request, groups[1:])):
             accept(group, payload)
+    if since:
+        # The overlapping part is entirely from the new download, including
+        # declared gaps. The normal regression checks still apply to all dates.
+        for entry in prior['series']:
+            if entry['derived']:
+                continue
+            code = entry['provider_series']
+            older = {d:v for d,v in entry['points'] if d<since}
+            older.update({d:None for d in entry.get('missing_periods',[]) if d<since})
+            recent = {d:v for d,v in raw[code].items() if d>=since}
+            if not any(d<=entry['latest_observation'] and v is not None for d,v in recent.items()):
+                raise ValueError('No overlapping FRED observations for '+code)
+            raw[code] = {**older,**recent}
+        for receipt in receipts:
+            receipt.update(overlap_from=since,base_dataset=prior['id'])
     return raw, receipts, 'FRED'
 
 
@@ -168,7 +192,10 @@ def refresh(output=DATA, now=None, primary=from_fred, fallback=from_board):
     errors = []
     for source in (primary, fallback):
         try:
-            prepared = source(now)
+            if source is from_fred:
+                prepared = source(now, prior=read_json(output/'fred-daily.json'))
+            else:
+                prepared = source(now)
             with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
                 tmp = Path(tmp)
                 names = FILES + [name for name in OPTIONAL if (output/name).is_file()]

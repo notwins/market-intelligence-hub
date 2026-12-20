@@ -189,8 +189,11 @@ def download():
     return output.getvalue()
 
 
-def download_group(codes):
-    url = CSV_BASE + urlencode({'id': ','.join(codes)}, safe=',')
+def download_group(codes, start=None):
+    params = {'id': ','.join(codes)}
+    if start is not None:
+        params['cosd'] = date.fromisoformat(start).isoformat()
+    url = CSV_BASE + urlencode(params, safe=',')
     for attempt in range(3):
         try:
             with urlopen(Request(url, headers={"User-Agent":"MarketIntel/1.0 (+https://notwins.github.io/market-intelligence-hub/)"}), timeout=30) as response:

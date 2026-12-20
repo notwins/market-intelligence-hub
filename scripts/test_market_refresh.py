@@ -9,6 +9,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import board_releases
+import verify_market_history
 import refresh_market_history as market
 import refresh_swiss_monthly as swiss
 from update_fed_history import atomic_json, read_json
@@ -18,6 +19,19 @@ DATA = Path(__file__).resolve().parents[1]/'site'/'data'
 
 
 class SharedMarketTests(unittest.TestCase):
+    def test_publisher_daily_and_monthly_routes_stay_isolated(self):
+        text = (DATA.parents[1]/'.github'/'workflows'/'publish.yml').read_text()
+        steps = text.split('      - name: ')
+        for path in ['refresh_market_history.py','refresh_swiss_monthly.py']:
+            step=next(s for s in steps if 'scripts/'+path in s)
+            self.assertIn("github.event.schedule == '0 0 * * *'",step)
+            self.assertIn("steps.sgs_mode.outputs.enabled != 'true'",step)
+            self.assertNotIn('!inputs.history_only',step)
+        for path in ['update_news.py','credit_yields.py','update_fed_history.py','refresh_treasury_catalogue.py']:
+            self.assertIn('!inputs.history_only',next(s for s in steps if 'scripts/'+path in s))
+        self.assertIn("cron: '0 11 * * *'",text)
+        self.assertIn('scripts/verify_market_history.py --base-url',text)
+
     def test_all_39_codes_use_fred_csv_directly_when_available(self):
         def mock_csv(codes):
             return ('observation_date,'+','.join(codes)+'\n2026-12-11,'+
@@ -28,6 +42,30 @@ class SharedMarketTests(unittest.TestCase):
         self.assertEqual(len(raw),39)
         self.assertEqual([s for group in receipts for s in group['series']],market.CODES)
         self.assertTrue(all(r=={'2026-12-11':1.2345} for r in raw.values()))
+
+    def test_incremental_fred_preserves_early_history_and_rechecks_overlap(self):
+        old={'retrieval_route':'FRED','id':'saved-series','series':[
+            {'provider_series':code,'derived':False,'latest_observation':'2026-12-11',
+             'points':[['1981-01-02',1.02],['2026-12-11',1.21]],
+             'missing_periods':['1990-01-01']} for code in market.CODES]}
+        def response(codes,start=None):
+            self.assertEqual(start,'2026-09-12')
+            return ('observation_date,'+','.join(codes)+'\n2026-12-11,'+
+                    ','.join(['1.24']*len(codes))+'\n2026-12-14,'+','.join(['1.26']*len(codes))+'\n')
+        raw,receipts,_=market.from_fred(NOW,response,prior=old)
+        self.assertEqual(raw['DEXSIUS'],{'1981-01-02':1.02,'1990-01-01':None,
+                                         '2026-12-11':1.24,'2026-12-14':1.26})
+        self.assertEqual(receipts[0]['base_dataset'],old['id'])
+        with self.assertRaises(ValueError):
+            market.from_fred(NOW,lambda codes,start:response(codes,start).replace(
+                '2026-12-11','2026-12-13'),prior=old)
+
+    def test_live_verifier_rejects_stale_files(self):
+        def fetch(path):
+            return (DATA.parent/path).read_bytes()
+        self.assertEqual(verify_market_history.verify(fetch)['verified_files'],13)
+        with self.assertRaisesRegex(ValueError,'fred-weekly-fx.csv'):
+            verify_market_history.verify(lambda path: b'old' if path.endswith('fred-weekly-fx.csv') else fetch(path))
 
     def test_official_fallback_maps_sdmx_and_preserves_gaps(self):
         def package(name, value='1.29'):

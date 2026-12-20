@@ -86,10 +86,12 @@ def validate(rows, old, first, end, specs):
         if prior['date'] < first.isoformat():
             continue
         current = by_week.get(prior['week_ending'])
-        if current is None or current['date'] < prior['date'] or any(
+        # A newly released Friday can replace a preliminary Thursday for
+        # the entire row. Preserve true Friday gaps, never borrow Thursday's rate.
+        if current is None or current['date'] < prior['date'] or (current['date']==prior['date'] and any(
             prior['values'][i] is not None and current['values'][new_cols[key]] is None
             for key,i in old_cols.items()
-        ):
+        )):
             raise ValueError('FRED coverage regressed on ' + prior['week_ending'])
 
 
