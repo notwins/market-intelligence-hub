@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "171677f966384b130817684af7b7b969e4abb090",
-  "built_at": "2026-12-20T04:30:18.188229+00:00",
+  "source_commit": "505161d98eff24c7dc95a074d2eae69aad6fa96c",
+  "built_at": "2026-12-20T08:14:45.636112+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -1942,9 +1942,7 @@
           "additional_review": true
         }
       ],
-      "news_ids": [
-        "17accb3b2ec473bfe7b6"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=AAPL"
     },
     {
@@ -8652,9 +8650,8 @@
         "9e19ca60da7392b417b7",
         "242d70a02843d9102e83",
         "ff20ab88efbcf9c5b142",
-        "73a262e4e858e2edf613",
-        "7c457bb5d29e4bac5f59",
-        "7494dcb709db58338634"
+        "710c46c5dd8b870fc1ae",
+        "73a262e4e858e2edf613"
       ],
       "research_href": "search.html?q=NVDA"
     },
@@ -11789,9 +11786,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "bf612b8b7763687cadbd"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=GOOGL"
     },
     {
@@ -30915,42 +30910,18 @@
     {
       "id": "ust-2y",
       "label": "US Treasury 2Y",
-      "value": 4.78,
+      "value": 4.81,
       "unit": "%",
-      "as_of": "2026-12-09",
-      "status": "error",
-      "message": "Treasury refresh failed; last verified observations retained.",
+      "as_of": "2026-12-17",
+      "status": "ok",
+      "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
-      "source": "Federal Reserve H.15, retrieved via FRED",
+      "source": "Federal Reserve H.15 · Federal Reserve Board H.10/H.15",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-19T12:44:04+08:00",
+      "checked_at": "2026-12-20T07:57:02.275295Z",
+      "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-27",
-          "value": 4.7
-        },
-        {
-          "date": "2026-10-28",
-          "value": 4.67
-        },
-        {
-          "date": "2026-10-29",
-          "value": 4.61
-        },
-        {
-          "date": "2026-10-30",
-          "value": 4.56
-        },
-        {
-          "date": "2026-11-02",
-          "value": 4.59
-        },
-        {
-          "date": "2026-11-03",
-          "value": 4.61
-        },
         {
           "date": "2026-11-04",
           "value": 4.58
@@ -31046,48 +31017,48 @@
         {
           "date": "2026-12-09",
           "value": 4.78
+        },
+        {
+          "date": "2026-12-10",
+          "value": 4.78
+        },
+        {
+          "date": "2026-12-11",
+          "value": 4.74
+        },
+        {
+          "date": "2026-12-14",
+          "value": 4.72
+        },
+        {
+          "date": "2026-12-15",
+          "value": 4.67
+        },
+        {
+          "date": "2026-12-16",
+          "value": 4.71
+        },
+        {
+          "date": "2026-12-17",
+          "value": 4.81
         }
       ]
     },
     {
       "id": "ust-5y",
       "label": "US Treasury 5Y",
-      "value": 4.78,
+      "value": 4.82,
       "unit": "%",
-      "as_of": "2026-12-09",
-      "status": "error",
-      "message": "Treasury refresh failed; last verified observations retained.",
+      "as_of": "2026-12-17",
+      "status": "ok",
+      "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
-      "source": "Federal Reserve H.15, retrieved via FRED",
+      "source": "Federal Reserve H.15 · Federal Reserve Board H.10/H.15",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-19T12:44:04+08:00",
+      "checked_at": "2026-12-20T07:57:02.275295Z",
+      "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-27",
-          "value": 4.82
-        },
-        {
-          "date": "2026-10-28",
-          "value": 4.85
-        },
-        {
-          "date": "2026-10-29",
-          "value": 4.78
-        },
-        {
-          "date": "2026-10-30",
-          "value": 4.71
-        },
-        {
-          "date": "2026-11-02",
-          "value": 4.7
-        },
-        {
-          "date": "2026-11-03",
-          "value": 4.74
-        },
         {
           "date": "2026-11-04",
           "value": 4.69
@@ -31183,48 +31154,48 @@
         {
           "date": "2026-12-09",
           "value": 4.78
+        },
+        {
+          "date": "2026-12-10",
+          "value": 4.78
+        },
+        {
+          "date": "2026-12-11",
+          "value": 4.73
+        },
+        {
+          "date": "2026-12-14",
+          "value": 4.7
+        },
+        {
+          "date": "2026-12-15",
+          "value": 4.66
+        },
+        {
+          "date": "2026-12-16",
+          "value": 4.73
+        },
+        {
+          "date": "2026-12-17",
+          "value": 4.82
         }
       ]
     },
     {
       "id": "ust-10y",
       "label": "US Treasury 10Y",
-      "value": 4.92,
+      "value": 4.99,
       "unit": "%",
-      "as_of": "2026-12-09",
-      "status": "error",
-      "message": "Treasury refresh failed; last verified observations retained.",
+      "as_of": "2026-12-17",
+      "status": "ok",
+      "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
-      "source": "Federal Reserve H.15, retrieved via FRED",
+      "source": "Federal Reserve H.15 · Federal Reserve Board H.10/H.15",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-19T12:44:04+08:00",
+      "checked_at": "2026-12-20T07:57:02.275295Z",
+      "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-27",
-          "value": 4.99
-        },
-        {
-          "date": "2026-10-28",
-          "value": 5.05
-        },
-        {
-          "date": "2026-10-29",
-          "value": 4.98
-        },
-        {
-          "date": "2026-10-30",
-          "value": 4.94
-        },
-        {
-          "date": "2026-11-02",
-          "value": 4.91
-        },
-        {
-          "date": "2026-11-03",
-          "value": 4.95
-        },
         {
           "date": "2026-11-04",
           "value": 4.9
@@ -31320,48 +31291,48 @@
         {
           "date": "2026-12-09",
           "value": 4.92
+        },
+        {
+          "date": "2026-12-10",
+          "value": 4.93
+        },
+        {
+          "date": "2026-12-11",
+          "value": 4.88
+        },
+        {
+          "date": "2026-12-14",
+          "value": 4.86
+        },
+        {
+          "date": "2026-12-15",
+          "value": 4.84
+        },
+        {
+          "date": "2026-12-16",
+          "value": 4.9
+        },
+        {
+          "date": "2026-12-17",
+          "value": 4.99
         }
       ]
     },
     {
       "id": "ust-30y",
       "label": "US Treasury 30Y",
-      "value": 5.31,
+      "value": 5.38,
       "unit": "%",
-      "as_of": "2026-12-09",
-      "status": "error",
-      "message": "Treasury refresh failed; last verified observations retained.",
+      "as_of": "2026-12-17",
+      "status": "ok",
+      "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
-      "source": "Federal Reserve H.15, retrieved via FRED",
+      "source": "Federal Reserve H.15 · Federal Reserve Board H.10/H.15",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-11T22:36:49+08:00",
-      "last_attempt": "2026-12-19T12:44:04+08:00",
+      "checked_at": "2026-12-20T07:57:02.275295Z",
+      "last_attempt": null,
       "history": [
-        {
-          "date": "2026-10-27",
-          "value": 5.3
-        },
-        {
-          "date": "2026-10-28",
-          "value": 5.37
-        },
-        {
-          "date": "2026-10-29",
-          "value": 5.32
-        },
-        {
-          "date": "2026-10-30",
-          "value": 5.31
-        },
-        {
-          "date": "2026-11-02",
-          "value": 5.28
-        },
-        {
-          "date": "2026-11-03",
-          "value": 5.32
-        },
         {
           "date": "2026-11-04",
           "value": 5.28
@@ -31457,6 +31428,30 @@
         {
           "date": "2026-12-09",
           "value": 5.31
+        },
+        {
+          "date": "2026-12-10",
+          "value": 5.3
+        },
+        {
+          "date": "2026-12-11",
+          "value": 5.26
+        },
+        {
+          "date": "2026-12-14",
+          "value": 5.24
+        },
+        {
+          "date": "2026-12-15",
+          "value": 5.24
+        },
+        {
+          "date": "2026-12-16",
+          "value": 5.3
+        },
+        {
+          "date": "2026-12-17",
+          "value": 5.38
         }
       ]
     },
@@ -31806,7 +31801,7 @@
       "id": "cb94e56e015e12100adc",
       "title": "Nvidia board consulted US national security officials before Huang's return",
       "href": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPZ2J2X3lSUzFUUGRYT1d5U1ZuTGx1YjJEMWJvV3VqNThaYzloZ0pEbUVUV2dndDdodUVqQnlRZXJhTzB1TWZuTnU0bTg3ZWlKZVBmTzRlUzE5c1l4dXFLWHJ2cmh4ZDdDSktWR0dFMVFCeHpVN3NHMmM4TVluVzA4QnMtSC1MUjJhUVFJdEo3WWM3bnZGY1NGUDNrTUUwWll3WjF5WWJab0w2bWJDX2VRYzVWQXg5VU84VDdqUFJpNA?oc=5",
-      "published_at": "2026-12-18T23:27:40+00:00",
+      "published_at": "2026-12-18T23:25:00+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31851,6 +31846,18 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
+      "id": "710c46c5dd8b870fc1ae",
+      "title": "EXCLUSIVE: US Senate panel threatens to compel Nvidia board to testify on China chip exports",
+      "href": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNdzdJaUdCUWV3VDJLTjQ3NVFTZGh6MGd0S2gwX2F6ejlDbUk3RzB0bS1fQ0NsNzhLT3RyTlREeG1qZ0Z4WktIc25lcFNqemh0SU0yWUpIWXF3RG5nYW50aGVWdHZ4ZFpxS3F1TWtfUkJ6V25wb0lYVEhWWHdJMlRQbXdDWHRQdzI2Zk1kOEpBZWFXVkNsRC1kNzFYTkNIWG95UEV4SDBVMEt4YUNJUll6LWdkX0s?oc=5",
+      "published_at": "2026-12-17T19:33:33+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
       "id": "73a262e4e858e2edf613",
       "title": "Nvidia shares jump as Lutnick defends China chip controls",
       "href": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxONmJLemlPaE03SzVpaGVvSWNBaGZ3SDZ4MXZMa09fc2pjVW9FZ292WGl5aEZlQ3hQNHVOSTB6REdoNUl3MGIwMFNXN2diZG16eFM0WHdMV3ZMWGhMd3FydU9VWTJlR3VUTVA1SVhHSmVfOHRCYWJyRUloWHgwdE5ZSkQ1T0NhRk16RzgtZEJvNlhaZFpzYmlWM0RkcXZzOFE2N2dBb2xfSVQ?oc=5",
@@ -31885,57 +31892,9 @@
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "17accb3b2ec473bfe7b6",
-      "title": "Breakingviews - COMMENTARY: Apple’s iPhone gift will give another $2.5 trln",
-      "href": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPbGlFOWI2dHBva25qdWNabjR6VHNkdlc3cGVwanJ3eTJCY2FMeGNpRmNfTllLT21wejdtaEdjWi1LSjBHREpiSVRlU3N5ZEdzRE5uNmFYOUtNRXk3MkdlRnZrT1NpQ3N4VEZFZ2xYMHFDQXNGTE0ycVJIbWlVWUZIc0NxTGtfUnladjY0V0hlVkIxakZQY29jU19PSFBJLWVhSnROd016ZnM?oc=5",
-      "published_at": "2026-12-17T07:03:08+00:00",
-      "tickers": [
-        "AAPL"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "7c457bb5d29e4bac5f59",
-      "title": "Anthropic in talks for $17 billion financing to buy Nvidia chips, source says",
-      "href": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPY1VaeFg4RjUwaDBiQ3I1TTl2VGFXNzh0enBhbk03Vm1EUEFIcXkxazE5aG5xNnN2VmkxY19mOGh6MHVJdjU1T08wckpVek1sQ3ZHb1pWUG0xdDZPYTFMMWMyNU90MldvTHZsMFJ2b2k2VTQwc3pELUh5M3VyQTh4TWE2V2FMSjQ3a2RCYjRxTVR5UzZwU1lHYkJTNnFzNGxrTUR2SDBkTXZkekJoYnJ4MjF5aDZRUmJBaklWa2FZTnRFRjJrcHg4a3NGZS1FdDJrN1E?oc=5",
-      "published_at": "2026-12-16T22:58:44+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "bf612b8b7763687cadbd",
-      "title": "EXCLUSIVE: Google to pay $1 billion, let schools opt out of AI mode in FTC settlement",
-      "href": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQMTFXUjJ6Rk5iaE5mZURmWVdrNnZDMm14XzB1UDVwak11YUM2cXFpd1RiQ2tVMGNsay1VdThYSks0RU1xeWx2TVVGakxrQmhaQVFiNklfa1kyV1pXUWhVQmhmNVh0R1VoeVVUSDRSU3Nmb2I4aXg0WFA0c19KenVlMmZnOUtFN1g1VURBdFVudkV3cWdoeHFjVzZPLTdLdDVXMHBxaUxDQ1QwZjZK?oc=5",
-      "published_at": "2026-12-16T22:11:43+00:00",
-      "tickers": [
-        "GOOGL"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "7494dcb709db58338634",
-      "title": "California police nab more than $200 million in stolen Nvidia chips",
-      "href": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPRl9SbEFObUd1dldtMy1kenYwY0F0X1pscUI0dnlYbUxnWDBuaEloeTJvVnRUNHVsWHUySGxnMUJqRS03OVpURXllNjROSnJVaVhwWjFuM1FDT2NuT2NpWUFSYTZ4dUViSTB0QUhuQXV5RTd1b1F3TFQtcFM4VmR6em5SX285YkxOQjBFa3Q0NC1idjJjcEFjZjdvSFFJd3RlUHVqYjUxU3E5S2tC?oc=5",
-      "published_at": "2026-12-16T21:14:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-19T12:44:04+08:00",
+  "news_generated_at": "2026-12-20T12:32:56+08:00",
   "news_status": "ok",
   "calls": [
     {
