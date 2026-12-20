@@ -100,7 +100,25 @@ body:has(.yield-history-page) { background: #f4f7fa; }
   background: var(--yield-card);
   border-color: var(--yield-rule);
 }
-.yield-chart-chapter .history-comparison > .source-line { padding-inline: var(--yield-inset); }
+.yield-chart-chapter .history-comparison > .source-line,
+.yield-chart-chapter #history-analysis > .source-line {
+  margin: .85rem var(--yield-inset) 0;
+  padding: .75rem 1rem;
+  border: 1px solid var(--yield-rule);
+  border-radius: 8px;
+  background: var(--yield-card);
+  color: var(--yield-ink);
+  font-variant-numeric: tabular-nums;
+}
+.yield-chart-chapter .history-comparison > .source-line p { margin: .25rem 0; }
+.yield-chart-chapter .history-comparison > .source-line a,
+.yield-chart-chapter #history-analysis > .source-line a {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--yield-blue);
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
 .yield-history-page .history-yield-comparison :is(.chart-panel,.v4-history-side) { color: var(--yield-ink); }
 .yield-history-page .history-yield-comparison .chart-panel { background: var(--yield-card); }
 .yield-history-page .history-yield-comparison .chart-description { color: var(--yield-muted); }

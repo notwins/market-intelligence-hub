@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const C=require('../site/v3-core.js');
-const code=fs.readFileSync(require('node:path').join(__dirname,'../site/v4-tools.js'),'utf8').replace('return{routeSuffix,','return{_test:{loadHistory,chooseHistory,timeData,lineChart,historyControls,toggleEventGroup,chosenEvents,contextControls,getState:()=>X},routeSuffix,');
+const code=fs.readFileSync(require('node:path').join(__dirname,'../site/v4-tools.js'),'utf8').replace('return{routeSuffix,','return{_test:{loadHistory,chooseHistory,timeData,lineChart,historyControls,showHistoryTable,historyPivots,toggleEventGroup,chosenEvents,contextControls,getState:()=>X},routeSuffix,');
 const workbook=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../site/data/history-v3.json')));
 const sample={schemaVersion:1,status:'provider_snapshot',verified_provider_refresh:true,source_file:'Fed via FRED',archive_path:'history-fed-archive/test.json',series:['USD/SGD','CHF/SGD','UST 10Y','UST 5Y'].map((id,i)=>({id,family:id.includes('/')?'fx':'ust',unit:id.includes('/')?'SGD per unit':'% p.a.',points:[['2020-01-01',1+i],['2020-03-01',2+i],['2020-04-01',3+i]],missing_periods:['2020-02-01'],latest_observation:'2020-04-01',source:'Fed via FRED',source_url:'https://fred.stlouisfed.org/series/GS10'})),recession_context:{periods:[{start:'2020-03-01',end_exclusive:'2020-05-01'}],source:'St. Louis Fed / NBER',source_url:'https://fred.stlouisfed.org/series/USREC',chronology_url:'https://www.nber.org/research/business-cycle-dating',latest_observation:'2020-04-01',convention:'Month following peak through trough'}};
 function setup(published=sample,status={status:'success',last_success:new Date().toISOString()},weekly){
@@ -68,7 +68,44 @@ function setup(published=sample,status={status:'success',last_success:new Date()
  assert(weeklyLines[0].points.length>=2300);
  assert([...weeklyApp._test.lineChart(weeklyLines).matchAll(/<polyline points="([^"]*)"/g)]
   .some(([, points])=>points.split(' ').length>50));
- assert.match(weeklyApp.historyView(),/Weekly observations/);
+ const fxPage=weeklyApp.historyView();
+ assert.match(fxPage,/Weekly observations/);
+ assert.match(fxPage,/data-history-values="1"/);
+ assert.ok(!fxPage.includes('<td>'+weeklyLines[0].points[0][0]+'</td>'),'the closed table does not pre-render weekly rows');
+ function readValues(instance) {
+  const target={firstElementChild:null,innerHTML:''};
+  const details={dataset:{historyValues:'1'},isConnected:true,querySelector:()=>target};
+  instance._test.showHistoryTable(details);
+  const html=target.innerHTML;
+  target.firstElementChild={};
+  target.innerHTML='previous table with filters';
+  instance._test.showHistoryTable(details);
+  assert.equal(target.innerHTML,'previous table with filters');
+  return html;
+ }
+ const entries=readValues(weeklyApp);
+ assert.equal((entries.match(/<tr><td>/g)||[]).length,new Set(weeklyLines.flatMap(line=>line.points.map(p=>p[0]))).size);
+ assert.ok(entries.includes('<td>'+weeklyLines[0].points[0][0]+'</td><td>100.0000</td>'));
+ weeklyApp.applyRoute('history','yield');
+ weeklyApp.historyView();
+ const yieldTable=readValues(weeklyApp);
+ const tenYear=series.find(s=>s.id==='UST 10Y');
+ assert.equal((yieldTable.match(/<tr><td>/g)||[]).length,tenYear.points.length);
+ for(const [day,rate] of [tenYear.points[0],tenYear.points.at(-1)]){
+  assert.ok(yieldTable.includes('<td>'+day+'</td><td>'+rate.toFixed(2)+'</td>'));
+ }
+ const pivot=weeklyApp._test.historyPivots.get('history-table-pivot-1');
+ assert.equal(pivot.grain,'weekly observations');
+ assert.equal(pivot.sourceRows.length,tenYear.points.length);
+ assert.equal(pivot.detailFields[0].label,'Observation date');
+ const monthly=setup();
+ await monthly._test.loadHistory();
+ monthly._test.chooseHistory('published');
+ monthly.applyRoute('history','yield');
+ monthly.historyView();
+ const monthlyTable=readValues(monthly);
+ assert.ok(monthlyTable.includes('<td>2020-02</td><td>—</td>'),'preserve missing months');
+ assert.equal(monthly._test.historyPivots.get('history-table-pivot-1').grain,'monthly observations');
  weeklyApp.applyRoute('history','curves');
  assert.match(weeklyApp.historyView(),/USD UST · \d{4}-\d{2}-\d{2}/);
  console.log('PASS weekly source selection, latest dates, original history retention, gap-safe rebasing, recession toggle and failure fallback');

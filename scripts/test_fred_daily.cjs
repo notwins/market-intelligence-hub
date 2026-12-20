@@ -58,6 +58,24 @@ assert.equal(filled.absolute,1.3-1.25);
 assert.equal(rows.find(r=>r.id==='UST 10Y').source,'https://fred.stlouisfed.org/series/DGS10');
 const sample={id:'CHF/SGD',family:'fx',points:[['2026-01-01',1.2],['2026-01-03',1.4]],missing_periods:['2026-01-02']};
 assert.equal((F.chart(sample,'2026-01-01','2026-01-03').match(/<polyline/g)||[]).length,2,'area chart must break across provider missing dates');
+assert.match(F.rangeSummary(sample,sample.points),/CHF\/SGD rose 16.67%, from 1.2000 to 1.4000.*one CHF buys more SGD/);
+const nominal={id:'UST 10Y',family:'ust'};
+for(const s of daily.series){
+ const values=s.points.map(p=>p[1]);
+ for(const part of [values,values.slice(-90),values.slice(-1)]){
+  const lo=Math.min(...part),hi=Math.max(...part);
+  const scale=F.chartScale(s,lo,hi);
+  assert.ok(scale.min<=lo&&scale.max>=hi&&scale.step>0,s.id);
+  if(lo>0&&s.family==='fx')assert.ok(scale.min>=0,s.id);
+  assert.ok(scale.ticks.length>=2&&scale.ticks.every(Number.isFinite));
+ }
+}
+assert.equal(F.chartScale(nominal,.55,15.68).min,0);
+assert.match(F.rangeSummary(nominal,[['start',6.84],['end',4.99]]),/fell 185 basis points/);
+assert.match(F.rangeSummary(nominal,[['start',0],['end',0.01]]),/rose 1 basis point,/);
+assert.match(F.rangeSummary(nominal,[['start',4],['end',4]]),/started and ended at 4.00%/);
+assert.equal(F.rangeSummary(nominal,[['start',4]]),'');
+assert.match(F.rangeSummary({...sample,id:'VES/SGD'},sample.points),/denominations changed/);
 const csv=F.csv(sample,'2026-01-02','2026-01-03','2026-01-04T00:00:00Z');assert.ok(csv.includes('2026-01-03'));assert.ok(!csv.includes('2026-01-01'));
 assert.throws(()=>F.validate({...daily,series:[daily.series[0],daily.series[0]]}));
 assert.throws(()=>F.validate({...daily,series:[{...daily.series[0],points:[['2026-01-01',0]]}]}));

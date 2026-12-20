@@ -71,7 +71,8 @@ function historySourceControl(){
 }
 function historyControls({includeSelector=true}={}){
  let html=includeSelector?'<div class="tool-controls">'+historySourceControl()+'</div>':'';
- if(historyMode==='weekly')return html+notice('The last available observation in each Friday-ending week. Charts show the actual Federal Reserve observation date. Checked daily at 08:00 Singapore time. Each series starts when observations become available. USD/SGD and its crosses start in 1981 or later.')+
+ if(historyMode==='weekly')return html+notice('The last available observation in each Friday-ending week. Charts show actual observation dates. The daily check is scheduled for 08:00 Singapore time. USD/SGD and its crosses start in 1981 or later.'+
+   (historyStatus?.retrieval_route&&historyStatus?.last_success?' Last verified '+e(historyStatus.last_success.slice(0,10))+' UTC via '+e(historyStatus.retrieval_route)+'.':''))+
   (historyStatus?.status==='failed'?notice('Latest refresh failed. The last verified observations remain available.'):'')+
   '<p class="source-line"><a href="fred-feed.html">Source, checks and coverage</a> · <a href="data/fred-weekly-yields.csv" download>Download weekly Treasury yields</a> · <a href="data/fred-weekly-fx.csv" download>Download weekly FX</a></p>';
  if(historyMode==='combined')html+=notice('Federal Reserve monthly history plus <strong>Singapore SGS</strong> from the supplied MAS-labelled workbook. SGS is a preserved snapshot, not a live MAS feed. Latest SGS month: <time class="history-date">'+e(historySets.workbook.series.filter(s=>s.family==='sgs').flatMap(s=>s.points.map(p=>p[0])).sort().at(-1)?.slice(0,7))+'</time>.');
@@ -149,7 +150,13 @@ function lineChart(lines,{title='',unit='%',curve=false,scenario=null,fullWidth=
 }
 function timeData(second=false){const fx=X.historyTab==='fx',a=X.history.series.find(s=>s.id===(fx?X.fxA:second?X.historyA2:X.historyA));let b=X.history.series.find(s=>s.id===(fx?X.fxB:second?X.historyB2:X.historyB));if(!a)return{a:null,lines:[]};if(b?.family!==a.family&&!(b?.family!=='fx'&&a.family!=='fx'))b=null;
  const cut=s=>[...s.points,...(s.missing_periods||[]).map(day=>[day,null])].filter(p=>p[0]>=X.start&&p[0]<=X.end).sort((a,b)=>a[0].localeCompare(b[0]));let sets=[a,...(b&&b.id!==a.id?[b]:[])].map(s=>({name:s.id,points:cut(s)}));
- if(fx&&X.fxMode==='index'){const common=sets.length>1?sets[0].points.filter(p=>C.finite(p[1])&&sets[1].points.some(q=>q[0]===p[0]&&C.finite(q[1])))[0]?.[0]:sets[0].points.find(p=>C.finite(p[1]))?.[0];sets=sets.map(s=>{const base=s.points.find(p=>p[0]===common)?.[1];return{...s,points:base?s.points.filter(p=>p[0]>=common).map(p=>[p[0],C.finite(p[1])?p[1]/base*100:null]):[]};});}
+ if(fx&&X.fxMode==='index'){const other=sets[1]&&new Map(sets[1].points);
+  const common=sets[0].points.find(([day,value])=>C.finite(value)&&(!other||C.finite(other.get(day))))?.[0];
+  sets=sets.map(s=>{
+   const base=s.points.find(p=>p[0]===common)?.[1];
+   return {...s,points:base?s.points.filter(p=>p[0]>=common).map(p=>[p[0],C.finite(p[1])?p[1]/base*100:null]):[]};
+  });
+ }
  return{a,b,lines:sets};
 }
 function historyChapterJump(id,label){
@@ -350,15 +357,46 @@ function historyChartPeriod(){const pool=X.history.series.filter(s=>X.historyTab
 function timeView(){const fx=X.historyTab==='fx';return historyPeriodControls(fx)+(!fx?`<div class="tools-row history-comparison-toolbar"><p class="caption">${e(t('One period for both charts. Choose each chart’s yields independently.','两张图共用日期区间；每张图可独立选择收益率。','兩張圖共用日期區間；每張圖可獨立選擇收益率。'))}</p>${!X.historySecond?button(t('Add one more','再加一张','再加一張'),'data-tool="history-add" id="history-add" aria-controls="history-comparison-2"'):''}</div>`:'')+timePanel(false)+(!fx&&X.historySecond?timePanel(true):'')+(fx?'':eventsSource());}
 function fxCaption(lines,primary){return X.fxMode==='index'?t('Common first observation = 100.','共同起始观测值 = 100。','共同起始觀測值 = 100。')+' '+t('Summary above shows '+primary.id+' levels.','上方摘要显示 '+primary.id+' 的原始汇率。','上方摘要顯示 '+primary.id+' 的原始匯率。'):lines.map(s=>s.name+' = '+s.name.split('/')[1]+' per '+s.name.split('/')[0]).join('; ');}
 function registerHistoryPivot(second,a,b){
- const series=[a,b].filter(Boolean),key='monthly-'+X.historyTab+'-'+(second?'2':'1'),id='history-table-pivot-'+(second?'2':'1');
- const dates=[...new Set(series.flatMap(s=>s.points.map(p=>p[0])))].sort(),source=dates.map(date=>({date,year:date.slice(0,4),month:date.slice(5,7),...Object.fromEntries(series.map((s,i)=>['series'+i,s.points.find(p=>p[0]===date)?.[1]??null]))}));
- historyPivots.set(id,{key,label:(X.historyTab==='fx'?'FX':'Yield')+' monthly source observations',version:historyMode+'|'+series.map(s=>s.id).join('|')+'|'+JSON.stringify(source),sourceRows:source,rows:source.filter(r=>r.date>=X.start&&r.date<=X.end),rowId:r=>r.date,defaultY:'year',defaultX:'__all__',grain:'monthly observations',fields:[{key:'year',label:'Calendar year',sourceFieldId:'date'},{key:'month',label:'Calendar month',sourceFieldId:'date'},...series.map((s,i)=>({key:'series'+i,label:s.id+' · source level',type:'number'}))],detailFields:[{key:'date',label:'Observation month'},...series.map((s,i)=>({key:'series'+i,label:s.id+' · source level'}))],note:'Original source levels before rebasing; gaps stay missing. The selected dates lock this scope. Count of observations only; exchange rates and yields are not summed. Source dates and qualifications remain in the original table.'});return '<div id="'+id+'"></div>';
+ const frequency=historyMode==='weekly'?'weekly':'monthly';
+ const series=[a,b].filter(Boolean),key=frequency+'-'+X.historyTab+'-'+(second?'2':'1'),id='history-table-pivot-'+(second?'2':'1');
+ const values=series.map(s=>new Map(s.points));
+ const dates=[...new Set(values.flatMap(map=>[...map.keys()]))].sort();
+ const source=dates.map(date=>({date,year:date.slice(0,4),month:date.slice(5,7),
+  ...Object.fromEntries(values.map((map,i)=>['series'+i,map.get(date)??null]))}));
+ historyPivots.set(id,{key,label:(X.historyTab==='fx'?'FX':'Yield')+' '+frequency+' source observations',version:historyMode+'|'+series.map(s=>s.id).join('|')+'|'+JSON.stringify(source),sourceRows:source,rows:source.filter(r=>r.date>=X.start&&r.date<=X.end),rowId:r=>r.date,defaultY:'year',defaultX:'__all__',grain:frequency+' observations',fields:[{key:'year',label:'Calendar year',sourceFieldId:'date'},{key:'month',label:'Calendar month',sourceFieldId:'date'},...series.map((s,i)=>({key:'series'+i,label:s.id+' · source level',type:'number'}))],detailFields:[{key:'date',label:frequency==='weekly'?'Observation date':'Observation month'},...series.map((s,i)=>({key:'series'+i,label:s.id+' · source level'}))],note:'Original source levels before rebasing; gaps stay missing. The selected dates lock this scope. Count of observations only; exchange rates and yields are not summed. Source dates and qualifications remain in the original table.'});return '<div id="'+id+'"></div>';
 }
 
+// Avoid creating thousands of hidden table cells on every chart redraw.
+// The chart and grouping pivot always retain the full set of points.
+const historyTables=new Map();
+function historyTable(lines,fx,weekly){
+ const values=lines.map(line=>new Map(line.points));
+ const days=[...new Set(values.flatMap(map=>[...map.keys()]))].sort().reverse();
+ const digits=fx?4:2;
+ const formatter=new Intl.NumberFormat(loc(),{minimumFractionDigits:digits,maximumFractionDigits:digits});
+ const cell=value=>C.finite(value)?formatter.format(value):'—';
+ return '<table class="data-table"><thead><tr><th>'+e(t('Date'))+'</th>'+
+  lines.map(line=>'<th>'+e(line.name)+'</th>').join('')+'</tr></thead><tbody>'+
+  days.map(day=>'<tr><td>'+e(weekly?day:day.slice(0,7))+'</td>'+
+   values.map(map=>'<td>'+cell(map.get(day))+'</td>').join('')+'</tr>').join('')+
+  '</tbody></table>';
+}
+function historyDetails(second,expanded,lines,fx){
+ const key=second?'2':'1',weekly=historyMode==='weekly';
+ historyTables.set(key,()=>historyTable(lines,fx,weekly));
+ return '<details class="'+(expanded?'':'card ')+'section" data-history-values="'+key+'">'+
+  '<summary>'+e(t('Read the data'))+'</summary><div class="table-scroll" data-no-ticker-links></div></details>';
+}
+function showHistoryTable(details){
+ const build=historyTables.get(details?.dataset?.historyValues);
+ if(!build||!details.isConnected)return;
+ const holder=details.querySelector('.table-scroll');
+ if(holder&&!holder.firstElementChild)holder.innerHTML=build();
+}
 function timePanel(second=false){const fx=X.historyTab==='fx',suffix=second?'-2':'',pool=X.history.series.filter(s=>fx?s.family==='fx':s.family!=='fx'),{a,b,lines}=timeData(second);if(!a)return loading('history');const points=lines[0].points,rawPoints=a.points.filter(p=>p[0]>=X.start&&p[0]<=X.end),raw=C.seriesStats(rawPoints),expanded=!fx&&X[second?'historyExpanded2':'historyExpanded'],scenario=X[second?'scenario2':'scenario'],horizon=X[second?'horizon2':'horizon'];let sc=null;
  if(scenario!==0&&points.some(p=>C.finite(p[1]))&&X.end>=a.points.at(-1)[0]){const last=points.filter(p=>C.finite(p[1])).at(-1);sc={start:last,end:[addMonths(last[0],horizon),fx?last[1]*(1+scenario/100):last[1]+scenario/100]};}
  const statsData=raw?[[n(raw.last[1],fx?4:2)+(fx?'':'%'),'Latest observation'],[raw.count,'Observations'],[n(raw.min,fx?4:2)+' – '+n(raw.max,fx?4:2),'Range'],[fx?n(C.fxChange(raw.first[1],raw.last[1]))+'%':n(raw.change*100,0)+'bp','Change']]:[];
- const rows=Array.from(new Set(lines.flatMap(s=>s.points.map(p=>p[0])))).sort().reverse(),scenarioContent=`<p class="v3-caption">${e(t('Anchored to the last supplied observation, not today. A straight assumed path is not a forecast or forward curve. Shown only when the selected range includes the latest observation.','假设路径从最后一个来源观测值开始，不是从今天开始；直线假设不是预测或远期曲线。只有所选区间包含最新观测值时才显示。','假設路徑從最後一個來源觀測值開始，並非從今天開始；直線假設不是預測或遠期曲線。只有所選區間包含最新觀測值時才顯示。'))}</p><div class="tool-controls">${label(fx?'Scenario FX change (%)':'Scenario yield change (bp)',input('history-scenario'+suffix,scenario,'number',fx?'min="-80" max="200" step="1"':'min="-500" max="500" step="25"'))}${label('Scenario horizon (months)',select('history-horizon'+suffix,[[6,'6'],[12,'12'],[24,'24'],[36,'36']].map(([v,k])=>[String(v),k]),String(horizon)))}</div>`,dataContent=registerHistoryPivot(second,a,b)+`<details class="${expanded?'':'card '}section"><summary>${e(t('Read the data'))}</summary><div class="table-scroll"><table class="data-table"><thead><tr><th>${e(t('Date'))}</th>${lines.map(s=>`<th>${e(s.name)}</th>`).join('')}</tr></thead><tbody>${rows.map(day=>`<tr><td>${e(historyDate(day))}</td>${lines.map(s=>`<td>${n(s.points.find(p=>p[0]===day)?.[1],fx?4:2)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+ const scenarioContent=`<p class="v3-caption">${e(t('Anchored to the last supplied observation, not today. A straight assumed path is not a forecast or forward curve. Shown only when the selected range includes the latest observation.','假设路径从最后一个来源观测值开始，不是从今天开始；直线假设不是预测或远期曲线。只有所选区间包含最新观测值时才显示。','假設路徑從最後一個來源觀測值開始，並非從今天開始；直線假設不是預測或遠期曲線。只有所選區間包含最新觀測值時才顯示。'))}</p><div class="tool-controls">${label(fx?'Scenario FX change (%)':'Scenario yield change (bp)',input('history-scenario'+suffix,scenario,'number',fx?'min="-80" max="200" step="1"':'min="-500" max="500" step="25"'))}${label('Scenario horizon (months)',select('history-horizon'+suffix,[[6,'6'],[12,'12'],[24,'24'],[36,'36']].map(([v,k])=>[String(v),k]),String(horizon)))}</div>`,dataContent=registerHistoryPivot(second,a,b)+historyDetails(second,expanded,lines,fx);
  return `<section id="history-comparison-${second?2:1}" class="history-comparison${fx?'':' history-yield-comparison'}${expanded?' is-expanded':''}" aria-labelledby="history-title${suffix}"><div class="v4-history-grid${expanded?' v4-history-expanded':''}"><div class="chart-panel"><div class="history-chart-heading"><div><div class="eyebrow">${e(t(historyMode==='weekly'?'Weekly observations':'Monthly observations'))} · <span class="history-date">${raw?e(historyDate(raw.first[0])+' – '+historyDate(raw.last[0])):'—'}</span></div><h3 id="history-title${suffix}">${e(a.family==='sgs'?a.id.replace('SGD ','SGS ')+' · SGD':a.id)} · ${e(t(fx?'FX history':'Yield history'))}${second?' · 2':''}</h3></div>${!fx?`<div class="links">${button(t(expanded?'Use split view':'Expand chart',expanded?'恢复分栏':'展开图表',expanded?'恢復分欄':'展開圖表'),`data-tool="history-expand" data-second="${second}" aria-pressed="${expanded}" aria-controls="history-comparison-${second?2:1}"`,'button ghost')}${second?button(t('Remove chart','移除图表','移除圖表'),'data-tool="history-remove"','button ghost'):''}</div>`:''}</div>${!fx?'<div class="history-yield-data">':''}<div class="tool-controls history-series-controls">${label('Series',select('history-series'+suffix,pool.map(s=>[s.id,s.family==='sgs'?s.id.replace('SGD ','SGS ')+' · SGD':s.id]),a.id))}${label('Compare series',select('history-compare'+suffix,[['','None'],...pool.map(s=>[s.id,s.family==='sgs'?s.id.replace('SGD ','SGS ')+' · SGD':s.id])],fx?X.fxB:second?X.historyB2:X.historyB))}${fx?label('Display',select('fx-mode',[['level','Level'],['index','Rebased to 100']],X.fxMode)):''}</div>${fx&&lines.length>1&&X.fxMode==='level'?notice(e(t('The pairs may use different base currencies. Their absolute levels are not directly comparable; rebasing compares percentage moves.','不同货币对的基础货币可能不同，绝对汇率不可直接比较；可改用起点 100 比较百分比变化。','不同貨幣對的基礎貨幣可能不同，絕對匯率不可直接比較；可改用起點 100 比較百分比變化。'))):''}${stats(statsData)}<p class="caption">${e(fx?fxCaption(lines,a):t('Annual yield in percentage points.','年化收益率，单位为百分点。','年化收益率，單位為百分點。'))}</p>${!fx?'</div><div class="history-yield-plot">':''}<label class="field inline"><input id="history-events${suffix}" type="checkbox" ${X.events?'checked':''}>${e(t('Show event markers'))}</label>${lineChart(lines,{title:a.id+' '+t('Historical yields & FX'),unit:fx?(X.fxMode==='index'?'100':'FX'):'%',scenario:sc,fullWidth:fx||expanded,period:historyChartPeriod(),historyLayout:!fx})}<p class="chart-description">${e(t('Gaps are not filled. Event markers provide context, not proof of causation.','缺失值不填补；事件标记提供背景，不代表因果证明。','缺失值不填補；事件標記提供背景，不代表因果證明。'))}</p>${!fx?'</div>':''}${expanded?`<details class="section"><summary>${e(t('Hypothetical path'))}</summary>${scenarioContent}</details>${dataContent}`:''}</div>${expanded?'':`<div class="v4-history-side"${fx?' id="fx-data" tabindex="-1" role="region" aria-label="FX data and scenario"':''}><div class="card"><h3>${e(t('Hypothetical path'))}</h3>${scenarioContent}</div>${dataContent}</div>`}</div>${fx?`<details class="card fx-series-sources"><summary>${e(t('Series sources'))}</summary>${historySource(a,b||null)}</details>`:historySource(a,b||null)}${a.derived?notice(e(t('Derived cross','推导交叉汇率','推導交叉匯率')+': '+a.id+' · '+(a.formula||'USD/SGD divided by USD/CHF')+'. '+t('Not a direct Fed quote.','并非美联储直接报价。','並非聯準會直接報價。'))):''}</section>`;
 }
 
@@ -569,7 +607,15 @@ let shareLabHost=null,shareLabCleanup=null;
 function mountShareLab(){const next=$('#beta4-shares');if(next===shareLabHost)return;shareLabCleanup?.();shareLabCleanup=null;shareLabHost=next;if(next&&window.ShareLab)shareLabCleanup=ShareLab.mount(next,{view:'beta4'});}
 function afterRender(view){mountShareLab();window.Beta2Shares?.mount();mountGroupingPivots();if(view==='ust')window.USTCurves?.mount(document.getElementById('ust-curves'));if(['master','history','ust'].includes(view)&&!X[view]&&!(view==='history'&&['beta2-shares','beta4-shares'].includes(X.historyTab)))load(view);if(view==='feeds'&&!X[X.feedType])load(X.feedType);if(!$('#language-note')&&lang!=='en'){const div=document.createElement('div');div.id='language-note';div.innerHTML=translationNote();$('#view').prepend(div);}if(view==='master')openRequestedSecurity();translateDOM();}
 function reportChinese(){if(lang==='en')return;const reader=$('#reader-content');if(!reader||reader.querySelector('.translate-note'))return;const title=$('#reader-title')?.textContent||'',credit=/Bond|Credit|债券|債券/.test(title),summary=credit?t('The report distinguishes interest-rate risk, financing structures, liquidity and credit deterioration. Compare issuance terms with their dates and keep payment arrears separate from PIK and default.','本报告区分利率风险、融资结构、流动性与信用恶化。比较发行条款时须注意日期，并区分拖欠付款、PIK 与违约。','本報告區分利率風險、融資結構、流動性與信用惡化。比較發行條款時須留意日期，並區分拖欠付款、PIK 與違約。'):t('The earnings edition distinguishes reported results, guidance, cash flow periods and market reactions. Amazon’s trailing-twelve-month cash flow is not comparable to another company’s single quarter.','本财报简报区分已公布业绩、指引、现金流期间与市场反应。亚马逊过去十二个月现金流不可直接与其他公司的单季数字比较。','本財報簡報區分已公布業績、指引、現金流期間與市場反應。亞馬遜過去十二個月現金流不可直接與其他公司的單季數字比較。');const div=document.createElement('div');div.className='translate-note';div.innerHTML='<b>'+e(t('Chinese research summary'))+'</b><p>'+e(summary)+'</p><span>'+e(t('Original English'))+' ↓</span>';reader.prepend(div);}
-function connect(api){host=api;document.addEventListener('share-enrichment-updated',()=>{if(X.master&&X.sort==='cap')rerenderResults();});window.ShareEnrichment?.load?.().catch(()=>{});const observer=new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;translateDOM();if($('#reader')?.open)reportChinese();});});observer.observe(document.body,{childList:true,subtree:true});}
+function connect(api){host=api;
+ document.addEventListener('click',event=>{
+  const details=event.target.closest?.('details[data-history-values] > summary')?.parentElement;
+  if(details&&!details.open)showHistoryTable(details);
+ });
+ document.addEventListener('toggle',event=>{
+  if(event.target.open&&event.target.matches?.('details[data-history-values]'))showHistoryTable(event.target);
+ },true);
+ document.addEventListener('share-enrichment-updated',()=>{if(X.master&&X.sort==='cap')rerenderResults();});window.ShareEnrichment?.load?.().catch(()=>{});const observer=new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;translateDOM();if($('#reader')?.open)reportChinese();});});observer.observe(document.body,{childList:true,subtree:true});}
 function routeSuffix(view){return view==='history'?'/'+X.historyTab:view==='master'?'/'+X.masterTab:'';}
 function applyRoute(view,tab){const k=view==='history'?'historyTab':view==='master'?'masterTab':null;const valid=view==='history'?['yield','shares','beta2-shares','beta4-shares','fx','curves','spx','si']:['explore','watchlists','screens','pivot','review'];if(k&&valid.includes(tab))X[k]=tab;}
 return{routeSuffix,applyRoute,connect,afterRender,masterView,historyView,ustView,feedsView,welcome};

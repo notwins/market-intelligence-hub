@@ -5,12 +5,42 @@ function validate(d,frequency='daily'){if(d?.schemaVersion!==1||(frequency==='da
 function selected(s,start,end){return s.points.filter(p=>p[0]>=start&&p[0]<=end);}
 function csv(s,start,end,retrieved){return 'series,observation_date,value,unit,derived,retrieved_at\r\n'+selected(s,start,end).map(p=>[s.id,p[0],p[1],s.unit,!!s.derived,retrieved].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';}
 const formatValue=(s,value)=>value.toLocaleString('en-US',{minimumFractionDigits:s.family==='fx'?4:2,maximumFractionDigits:s.family==='fx'?6:3})+(s.family==='fx'?'':'%');
+// Use actual endpoints in the selected window. A relative exchange-rate
+// move and a basis-point change in a yield have different meanings.
+function rangeSummary(s,points){
+ if(points.length<2)return '';
+ const first=points[0][1],last=points.at(-1)[1],fx=s.family==='fx';
+ const [base,quote]=s.id.split('/');
+ if(fx&&[base,quote].includes('VES')){
+  return 'Venezuelan bolívar denominations changed over time. Check the series notes before comparing levels.';
+ }
+ const delta=fx?(last/first-1)*100:(last-first)*100;
+ const size=Math.abs(delta);
+ const magnitude=size>0&&size<.005?size.toPrecision(2):size.toLocaleString('en-US',{maximumFractionDigits:2});
+ const unit=fx?'%':Number(magnitude)===1?' basis point':' basis points';
+ const change=first===last?'started and ended at '+formatValue(s,first):
+  (last>first?'rose ':'fell ')+magnitude+unit+', from '+formatValue(s,first)+' to '+formatValue(s,last);
+ const reading=fx?'A higher rate means one '+base+' buys more '+quote+'.':
+  (s.family==='tips'?'The line shows the inflation-adjusted annual yield.':'The line shows the annual Treasury yield at this maturity.');
+ return s.id+' '+change+'. '+reading;
+}
+function chartScale(s,lo,hi){
+ const curves=typeof module!=='undefined'&&module.exports?require('./ust-curves.js'):root.USTCurves;
+ const flat=lo===hi;
+ const edge=flat?Math.max(Math.abs(lo)*.02,s.family==='fx'?Number.EPSILON:.02):0;
+ const low=lo-edge,high=hi+edge;
+ // Reuse the curve view's tick spacing. Keep nonnegative series above zero.
+ if(curves?.niceScale)return curves.niceScale(low,high,5,.035);
+ const min=low>=0?Math.max(0,low-(high-low)*.05):low-(high-low)*.05;
+ const max=high+(high-low)*.05,step=(max-min)/4;
+ return {min,max,step,ticks:[0,1,2,3,4].map(i=>min+i*step)};
+}
 function chart(s,start,end,compact=false){
  const p=selected(s,start,end);
  if(p.length<2)return '<p>Choose a date range with at least two observations.</p>';
  const W=compact?390:1080,H=compact?250:300,L=compact?73:78,R=16,T=16,B=34;
  const vals=p.map(p=>p[1]),lo=Math.min(...vals),hi=Math.max(...vals);
- const pad=(hi-lo||Math.abs(hi)*.02||.1)*.08,min=lo-pad,max=hi+pad;
+ const {min,max,ticks,step}=chartScale(s,lo,hi);
  const first=Date.parse(p[0][0]),last=Date.parse(p.at(-1)[0]);
  const x=d=>(L+(Date.parse(d)-first)/(last-first)*(W-L-R)).toFixed(2);
  const y=v=>(H-B-(v-min)/(max-min)*(H-T-B)).toFixed(2);
@@ -35,9 +65,9 @@ function chart(s,start,end,compact=false){
  }).join('');
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="slider" tabindex="0" aria-label="${esc(s.id)} observations from ${esc(p[0][0])} to ${esc(p.at(-1)[0])}" aria-valuemin="0" aria-valuemax="${p.length-1}" aria-valuenow="${p.length-1}" aria-valuetext="${p.at(-1)[0]} · ${formatValue(s,p.at(-1)[1])}" data-left="${L}" data-right="${W-R}" data-low="${min}" data-high="${max}">
  <defs><linearGradient id="fred-area" x2="0" y2="1"><stop stop-color="#128574" stop-opacity=".20"/><stop offset="1" stop-color="#128574" stop-opacity=".02"/></linearGradient></defs>
- ${[0,.25,.5,.75,1].map(f=>{
-  const v=min+(max-min)*f;
-  const label=s.family==='fx'?Number(v.toPrecision(compact?4:5)).toString():v.toFixed(2)+'%';
+ ${ticks.map(v=>{
+  const digits=Math.max(s.family==='fx'?0:2,Math.min(8,-Math.floor(Math.log10(step))));
+  const label=(digits>6&&v!==0?v.toExponential(2):v.toFixed(digits))+(s.family==='fx'?'':'%');
   return `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#dce6ea"/><text x="${L-8}" y="${+y(v)+4}" text-anchor="end">${label}</text>`;
  }).join('')}
  ${segments.map(a=>`<path d="M ${x(a[0][0])} ${H-B} L ${a.map(p=>x(p[0])+' '+y(p[1])).join(' L ')} L ${x(a.at(-1)[0])} ${H-B} Z" fill="url(#fred-area)"/><polyline points="${a.map(p=>x(p[0])+','+y(p[1])).join(' ')}" fill="none" stroke="#08766a" stroke-width="${compact?1.2:1.8}"/>`).join('')}
@@ -76,7 +106,7 @@ function inspect(svg,series,points){
   if(Object.hasOwn(keys,event.key)){event.preventDefault();move(keys[event.key]);}
  });
 }
-if(typeof module!=='undefined')module.exports={validate,selected,csv,chart};
+if(typeof module!=='undefined')module.exports={validate,selected,csv,chart,rangeSummary,chartScale};
 if(!root.document)return;
 const $=id=>document.getElementById(id);let data=null,requestId=0,rangeYears=0;
 const compact=window.matchMedia('(max-width:600px)');
@@ -93,6 +123,7 @@ function render(){
  <div class="ranges"><span class="fine">${dateRange}</span><div role="group" aria-label="Historical range">
  ${[1,5,10,20,0].map(n=>`<button type="button" data-years="${n}" aria-pressed="${rangeYears===n}">${n?n+'Y':'All'}</button>`).join('')}</div></div>
  ${chart(s,start,end,compact.matches)}
+ ${points.length>1?'<p class="range-summary">'+esc(rangeSummary(s,points))+'</p>':''}
  <p class="fine">${s.derived?esc(s.formula)+' · ':''}${esc(basis)}. ${s.note?esc(s.note)+' ':''}${(s.source_urls||[s.source_url]).map(u=>`<a href="${esc(u)}">${esc(u.split('/').at(-1))} ↗</a>`).join(' · ')}</p>`;
  $('download').disabled=!points.length;
  const svg=$('history').querySelector('svg.chart');
