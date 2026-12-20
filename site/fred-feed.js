@@ -106,9 +106,22 @@ function inspect(svg,series,points){
   if(Object.hasOwn(keys,event.key)){event.preventDefault();move(keys[event.key]);}
  });
 }
-if(typeof module!=='undefined')module.exports={validate,selected,csv,chart,rangeSummary,chartScale};
+function seriesHref(id,frequency){
+ return 'fred-feed.html?series='+encodeURIComponent(id)+(['daily','monthly'].includes(frequency)?'&frequency='+frequency:'');
+}
+if(typeof module!=='undefined')module.exports={validate,selected,csv,chart,rangeSummary,chartScale,seriesHref};
 if(!root.document)return;
 const $=id=>document.getElementById(id);let data=null,requestId=0,rangeYears=0;
+const initial=new URLSearchParams(root.location.search);
+if(['daily','monthly'].includes(initial.get('frequency')))$('frequency').value=initial.get('frequency');
+function rememberChart(){
+ const url=new URL(root.location.href);
+ if(!data||!['https:','http:'].includes(url.protocol))return;
+ url.searchParams.set('series',$('series').value);
+ if(data.frequency==='weekly')url.searchParams.delete('frequency');
+ else url.searchParams.set('frequency',data.frequency);
+ root.history.replaceState(root.history.state,'',url);
+}
 const compact=window.matchMedia('(max-width:600px)');
 compact.addEventListener('change',()=>render());
 function render(){
@@ -175,7 +188,7 @@ async function load(event){
       (health.status==='official_fallback'?'FRED delivery unavailable. ':'')+
       'Downloaded from '+health.retrieval_route+' · Last successful check '+new Date(health.last_success).toLocaleString('en-SG',{timeZone:'Asia/Singapore'})+' SGT'
     : 'Check the coverage file for the latest retrieval status.';
-  const choice=data?$('series').value:new URLSearchParams(root.location.search).get('series');
+  const choice=data?$('series').value:initial.get('series');
   data=next;
   const ids=new Set(data.series.map(s=>s.id));
   $('series').innerHTML=[...FX.filter(id=>ids.has(id)),...[...ids].filter(id=>!FX.includes(id))]
@@ -189,9 +202,12 @@ async function load(event){
   $('latest').innerHTML=data.series.map(s=>{
    const sources=s.source_url?[s.source_url]:s.source_urls;
    const value=s.points.at(-1)[1].toLocaleString('en-US',{maximumFractionDigits:s.family==='fx'?6:3});
-   return `<tr><td>${esc(s.id)}</td><td>${value}</td><td>${esc(s.points[0][0])}</td><td>${esc(s.latest_observation)}</td><td>${esc(s.unit)} · <a href="${esc(sources[0])}">${esc(s.derived?s.formula:s.provider_series)}</a></td></tr>`;
+   const definitions=sources.map(u=>`<a href="${esc(u)}">${esc(u.split('/').at(-1))}</a>`).join(' · ');
+   const chartLink=`<a href="${esc(seriesHref(s.id,frequency))}" data-series="${esc(s.id)}">${esc(s.id)}</a>`;
+   return `<tr><td>${chartLink}</td><td>${value}</td><td>${esc(s.points[0][0])}</td><td>${esc(s.latest_observation)}</td><td>${esc(s.unit)} · ${s.derived?esc(s.formula)+' · ':''}${definitions}</td></tr>`;
   }).join('');
   render();
+  if(event?.type==='change')rememberChart();
  }catch{
   if(id!==requestId)return;
   if(data)$('frequency').value=data.frequency;
@@ -201,15 +217,18 @@ async function load(event){
  }
 }
 $('frequency').addEventListener('change',load);
-$('series').addEventListener('change',()=>{
+$('series').addEventListener('change',()=>{syncRange();render();rememberChart();});
+$('latest').addEventListener('click',event=>{
+ const link=event.target.closest('a[data-series]');
+ if(!link||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+ event.preventDefault();
+ $('series').value=link.dataset.series;
+ rangeYears=0;
  syncRange();
  render();
- // Keep search links shareable when a different series is selected.
- const url=new URL(root.location.href);
- if(url.protocol==='https:'||url.protocol==='http:'){
-  url.searchParams.set('series',$('series').value);
-  root.history.replaceState(root.history.state,'',url);
- }
+ rememberChart();
+ $('series').focus({preventScroll:true});
+ $('series').scrollIntoView({block:'center'});
 });
 for(const id of ['start','end'])$(id).addEventListener('change',()=>{rangeYears=null;render();});
 $('reload').addEventListener('click',load);$('download').addEventListener('click',()=>{const s=data?.series.find(s=>s.id===$('series').value);if(!s)return;const blob=new Blob([csv(s,$('start').value||'1976-12-20',$('end').value||s.latest_observation,data.retrieved_at)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=s.id.replace(/\W/g,'-')+'-'+data.frequency+'-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});load();

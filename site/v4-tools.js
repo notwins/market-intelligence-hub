@@ -487,8 +487,8 @@ function ustDetail(id){const r=X.ust.rows.find(r=>r.id===id);if(!r)return;showDi
 function scheduleList(){
  const rows=[
   ['MAS SGS',t('Daily at 19:00','每日 19:00','每日 19:00'),t('The yield curve adds each new closing date for nine tenors. The monthly workbook stays separate.','收益率曲线按公布日加入九个期限的收盘收益率。月度工作簿保持独立。','收益率曲線按公布日加入九個期限的收盤收益率。月度活頁簿保持獨立。'),'desk.html#yield-curves','sgs'],
-  [t('US Treasury yields','美国国债收益率','美國國債收益率'),t('Daily at 08:00','每日 08:00','每日 08:00'),t('H.15 benchmark yields are separate from WSJ quotes for individual securities.','H.15 基准收益率和 WSJ 单只债券报价分别保存。','H.15 基準收益率和 WSJ 個別債券報價分別保存。'),'fred-feed.html','yields'],
-  [t('Federal Reserve FX','美联储外汇汇率','聯準會外匯匯率'),t('Daily at 08:00','每日 08:00','每日 08:00'),t('H.10 publishes daily rates in weekly batches. Each SGD cross uses USD/SGD and a second rate from the same date.','H.10 每周公布每日汇率。新元交叉汇率使用同日 USD/SGD 和另一货币汇率计算。','H.10 每週公布每日匯率。新元交叉匯率使用同日 USD/SGD 和另一貨幣匯率計算。'),'fred-feed.html','fx'],
+  [t('US Treasury yields','美国国债收益率','美國國債收益率'),t('Daily at 08:00','每日 08:00','每日 08:00'),t('H.15 benchmark yields are separate from WSJ quotes for individual securities.','H.15 基准收益率和 WSJ 单只债券报价分别保存。','H.15 基準收益率和 WSJ 個別債券報價分別保存。'),'fred-feed.html?series=UST%2010Y&frequency=daily','yields'],
+  [t('Federal Reserve FX','美联储外汇汇率','聯準會外匯匯率'),t('Daily at 08:00','每日 08:00','每日 08:00'),t('H.10 publishes daily rates in weekly batches. Each SGD cross uses USD/SGD and a second rate from the same date.','H.10 每周公布每日汇率。新元交叉汇率使用同日 USD/SGD 和另一货币汇率计算。','H.10 每週公布每日匯率。新元交叉匯率使用同日 USD/SGD 和另一貨幣匯率計算。'),'fred-feed.html?series=USD%2FSGD&frequency=daily','fx'],
   [t('Swiss government yields','瑞士政府债券收益率','瑞士政府債券收益率'),t('Monthly','每月','每月'),t('After month-end, Market Intel checks for the Swiss release each day until it is available.','月末后每日检查，直到取得瑞士最新月度数据。','月末後每日檢查，直到取得瑞士最新月度資料。'),'carry-trade.html#swiss-data','swiss'],
   ['WSJ',t('Separate quotes','独立报价','獨立報價'),t('Watchlist prices and asked yields refer to individual bonds. Local uploads stay in this browser.','观察名单的价格和卖出收益率针对单只债券。本地上传仅保存在此浏览器。','觀察名單的價格和賣出收益率針對個別債券。本機上傳僅保存在此瀏覽器。'),'desk.html#yield-curves']
  ];

@@ -4,6 +4,14 @@ const read=f=>JSON.parse(fs.readFileSync(path.join(__dirname,'../site/data',f),'
 const F=require('../site/fred-feed.js'),M=require('../site/market-snapshot.js');
 const daily=F.validate(read('fred-daily.json')),latest=read('fred-latest.json');
 assert.equal(daily.series.length,63);
+for(const frequency of ['weekly','daily','monthly']){
+ for(const series of daily.series){
+  const link=new URL(F.seriesHref(series.id,frequency),'https://example.com/market/');
+  assert.equal(link.pathname,'/market/fred-feed.html');
+  assert.equal(link.searchParams.get('series'),series.id);
+  assert.equal(link.searchParams.get('frequency')||'weekly',frequency);
+ }
+}
 for(const s of daily.series){
  const last=s.points.at(-1),v=latest.series.find(r=>r.id===s.id);
  assert.equal(v.date,last[0]);assert.equal(v.value,last[1]);assert.equal(v.unit,s.unit);

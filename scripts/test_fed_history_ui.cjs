@@ -14,6 +14,8 @@ function setup(published=sample,status={status:'success',last_success:new Date()
  const schedule=api.scheduleList();
  assert.equal((schedule.match(/Daily at 08:00/g)||[]).length,2);
  assert.match(schedule,/Daily at 19:00/);
+ assert.ok(schedule.includes('fred-feed.html?series=UST%2010Y&amp;frequency=daily'));
+ assert.ok(schedule.includes('fred-feed.html?series=USD%2FSGD&amp;frequency=daily'));
  assert.match(schedule,/carry-trade.html#swiss-data/);
  assert.match(schedule,/desk.html#yield-curves/);
  const fedStatus=files('fred-daily-status');
