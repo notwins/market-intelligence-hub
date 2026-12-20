@@ -108,6 +108,25 @@ class SharedMarketTests(unittest.TestCase):
                 self.assertEqual(status['status'],'failed')
                 self.assertEqual(status['last_success'],'last-good')
 
+    def test_search_series_use_shared_observation_dates_and_exact_links(self):
+        from urllib.parse import parse_qs, urlsplit
+        from build_site_search import market_history_entries
+        entries=list(market_history_entries(read_json(DATA/'fed-history-coverage.json')))
+        expected={}
+        for family in ['fx','yields']:
+            history=read_json(DATA/f'fred-weekly-{family}.json')
+            for i,series in enumerate(history['columns']):
+                expected[series['id']]=next(row['date'] for row in reversed(history['observations'])
+                                            if row['values'][i] is not None)
+        self.assertEqual({row['title']:row['date'] for row in entries},expected)
+        for row in entries:
+            dest=urlsplit(row['href'])
+            self.assertEqual(dest.path,'fred-feed.html')
+            self.assertEqual(parse_qs(dest.query),{'series':[row['title']]})
+            self.assertEqual(row['location']['href'],row['href'])
+            self.assertTrue(row['location']['exact'])
+            self.assertIn(row['date'],row['status'])
+
     def test_weekly_daily_latest_monthly_and_consumers_agree(self):
         d=read_json(DATA/'fred-daily.json')
         weekly={name:read_json(DATA/f'fred-weekly-{name}.json') for name in ['fx','yields']}

@@ -18,6 +18,22 @@ def strings(x):
  if isinstance(x,list):return ' '.join(strings(v) for v in x)
  if isinstance(x,dict):return ' '.join(strings(v) for k,v in x.items() if k not in ['source_file','sha256','raw','url','source_url','source_sheet','source_path','original_url','conversation_id','thread_id'])
  return ''
+def market_history_entries(coverage):
+ # Use the actual weekly observation dates, including the late start of SGD.
+ # The search index never needs the daily time series themselves.
+ for family in ['fx','yields']:
+  for name,detail in coverage['families'][family]['series'].items():
+   target='fred-feed.html?series='+quote(name,safe='')
+   category='Foreign exchange FX' if family=='fx' else 'US Treasury yield'
+   basis=detail['basis']
+   code=basis if re.fullmatch(r'D[A-Z0-9]+',basis) else None
+   yield dict(kind='Historical series',title=name,
+              text=strings([category,'FRED weekly',basis,name.replace('/','')]),
+              href=target,date=detail['last'],
+              source='https://fred.stlouisfed.org/series/'+code if code else None,
+              status='Friday-ending weeks · '+detail['first']+' to '+detail['last']+' · '+coverage['retrieval_route'],
+              location={'label':'Treasury and FX history → '+name,'href':target,'exact':True})
+
 def watchlist_report_target(root,edition,ticker):
  # Never send an archived search result to whichever edition happens to be latest.
  from urllib.parse import quote
@@ -289,7 +305,11 @@ def build():
   add('Security master',x.get('name',x.get('id','Security')),strings([x.get('isin'),x.get('securityNo'),x.get('currency'),x.get('category'),x.get('vendorType')]),target or 'v4.html#master',None,None,'Imported reference; no live prices or AR verification implied',tags=[x.get('currency'),x.get('category')],location={'label':'V4 → Security master','href':target or 'v4.html#master','exact':bool(target)})
  d=read('data/ust-v3.json')
  for x in d.get('rows',[]):add('UST reference',x['name'],strings([x.get('currency'),x.get('maturity'),x.get('instrumentType')]),'v4.html#ust',d.get('quote_date'),None,'Quote date not established; candidate identifiers excluded')
- for x in read('data/history-v3.json').get('series',[]):add('Historical series',x['id'],strings([x.get('family'),x.get('unit'),x.get('frequency')]),'v4.html#history',(x.get('points') or [[None]])[-1][0],None,'Historical saved series; gaps retained')
+ for market_row in market_history_entries(read('data/fed-history-coverage.json')):
+  add(**market_row)
+ for x in read('data/history-v3.json').get('series',[]):
+  if x.get('family')=='sgs':
+   add('Historical series',x['id'],strings([x.get('family'),x.get('unit'),x.get('frequency')]),'v4.html#history',(x.get('points') or [[None]])[-1][0],None,'Historical saved series; gaps retained')
  d=read('market-understanding/market-content.json')
  for x in d.get('chapters',[]):add('Learning chapter',x['title'],strings(x),'market-understanding/#mu-'+x['id'],d.get('reviewed_at'),None,'Historical educational snapshot')
  class Text(HTMLParser):

@@ -62,8 +62,8 @@ function unit(id,kind){
  const source=S[id].unit;
  const transformed={yoy:'% YoY',bp:'bp',tn:'USD tn',bn:'USD bn',thousands:'000s',index:'index',delta:/thousands/i.test(source)?'000s':'change'};
  if(transformed[kind])return transformed[kind];
- if(id==='DEXSIUS')return 'SGD/USD';
- if(id==='DEXSZUS')return 'CHF/USD';
+ if(id==='DEXSIUS')return 'SGD per USD';
+ if(id==='DEXSZUS')return 'CHF per USD';
  if(source==='Percent')return '%';
  if(source==='Times')return '×';
  if(/percentage/i.test(source))return 'pp';

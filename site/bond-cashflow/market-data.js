@@ -25,13 +25,16 @@ window.BondCashflowMarket = (() => {
     return response.json();
   }
 
+  // Both frequencies are projections of the same daily Fed identifiers.
+  const fields = new Map([
+    ['DEXSIUS', 'fx'],
+    ['DGS10', 'y10'],
+    ['DGS20', 'y20'],
+    ['DGS30', 'y30']
+  ]);
+
   function monthlyHistory(payload) {
-    const fields = new Map([
-      ['EXSIUS', 'fx'],
-      ['GS10', 'y10'],
-      ['GS20', 'y20'],
-      ['GS30', 'y30']
-    ]);
+    const found = new Set();
     const dates = new Map();
     for (const series of payload.series) {
       const key = fields.get(series.provider_series);
@@ -40,8 +43,10 @@ window.BondCashflowMarket = (() => {
         if (!dateOK(date) || !Number.isFinite(value)) continue;
         if (!dates.has(date)) dates.set(date, { date });
         dates.get(date)[key] = value;
+        found.add(key);
       }
     }
+    if (found.size !== fields.size) throw Error('Incomplete monthly Treasury and FX history');
     return [...dates.values()].sort((a, b) => a.date.localeCompare(b.date));
   }
 
@@ -174,8 +179,13 @@ window.BondCashflowMarket = (() => {
       [
         'FRED chart history',
         Promise.all(['yields', 'fx'].map(family => FredWeekly.load(family)))
-          .then(([yields, fx]) => ({ points: weeklyHistory(yields.data, fx.data), frequency: 'weekly' }))
-          .catch(() => json('data/fed-monthly.json').then(payload => ({ points: monthlyHistory(payload), frequency: 'monthly' })))
+          .then(([yields, fx]) => ({
+            points: weeklyHistory(yields.data, fx.data), frequency: 'weekly',
+            route: yields.data.retrieval_route
+          }))
+          .catch(() => json('data/fed-monthly.json').then(payload => ({
+            points: monthlyHistory(payload), frequency: 'monthly', route: payload.retrieval_route
+          })))
       ],
       ['Historical event labels', json('bond-cashflow/events.json')]
     ];
@@ -212,7 +222,10 @@ window.BondCashflowMarket = (() => {
       fx,
       missing,
       historyFrequency: archive?.frequency,
-      historySource: archive?.frequency === 'weekly' ? 'Market Intel · Friday-ending FRED history' : 'Market Intel · FRED monthly averages',
+      historySource: archive
+        ? 'Market Intel · ' + (archive.frequency === 'weekly' ? 'Friday-ending history' : 'Monthly averages') +
+          ' · ' + (archive.route || 'Federal Reserve')
+        : 'Market Intel · benchmark history unavailable',
       historyFrom: history[0]?.date || '',
       historyTo: history.at(-1)?.date || '',
       localCount: local.size,
@@ -227,10 +240,7 @@ window.BondCashflowMarket = (() => {
       callSource:
         'https://www.boerse-stuttgart.de/en/products/bonds/stuttgart-fxplus/a283c6-temasek-financial-i-ltd-dl-med--t-nts-2020-20-70-reg-s',
       seriesSources: Object.fromEntries(
-        [
-          ['fx', archive?.frequency === 'weekly' ? 'DEXSIUS' : 'EXSIUS'],
-          ...[10, 20, 30].map(year => ['y' + year, (archive?.frequency === 'weekly' ? 'DGS' : 'GS') + year])
-        ].map(([k, s]) => [k, 'https://fred.stlouisfed.org/series/' + s])
+        [...fields].map(([code, key]) => [key, 'https://fred.stlouisfed.org/series/' + code])
       )
     };
   }

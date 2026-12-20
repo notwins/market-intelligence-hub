@@ -1189,7 +1189,7 @@
         : []),
       [
         'Series definitions',
-        'fred.stlouisfed.org/series/EXSIUS | GS10 | GS20 | GS30'
+        'fred.stlouisfed.org/series/DEXSIUS | DGS10 | DGS20 | DGS30'
       ],
       [
         'Dated events',

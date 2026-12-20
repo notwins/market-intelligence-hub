@@ -1,8 +1,10 @@
 # Market Intel rates and currency history
 
-Open [Treasury and FX history](https://notwins.github.io/market-intelligence-hub/fred-feed.html) from Quick Access. The chart defaults to weekly observations. Choose daily or a completed monthly average, set the dates, then download the selection as CSV. The full weekly files are available below the chart.
+Open [Treasury and FX history](https://notwins.github.io/market-intelligence-hub/fred-feed.html) from Quick Access. The chart defaults to weekly observations. Choose daily or a completed monthly average, set the dates, then download the selection as CSV. The full weekly files are available below the chart. Search results for historical Treasury or FX series open the selected chart. For example, [CHF/SGD](https://notwins.github.io/market-intelligence-hub/fred-feed.html?series=CHF%2FSGD) and [AUD/SGD](https://notwins.github.io/market-intelligence-hub/fred-feed.html?series=AUD%2FSGD) link directly to their histories.
 
 ## Retrieval and publication
+
+[Data & uploads](https://notwins.github.io/market-intelligence-hub/v4.html#feeds) shows the daily US and MAS schedules, the Swiss monthly check and the latest saved dates. Each source card links to its charts. The dates for UST 10Y and USD/SGD refer to daily observations. The last check can be later than the last published observation.
 
 The existing Pages publisher checks the US feeds every day at 00:00 UTC (08:00 Singapore time). Scheduled starts can be delayed. The existing midweek check and manual refresh path use the same importer. In the existing publisher, choose only the `history_only` input to refresh these files without updating bond prices, MAS or news. The isolated 19:00 Singapore MAS run stays separate.
 
@@ -54,6 +56,8 @@ Nominal yields use DGS1MO, DGS3MO, DGS6MO, DGS1, DGS2, DGS3, DGS5, DGS7, DGS10, 
 | V4 daily Treasury curves, Market Snapshot, USD/SGD History, daily desk, matched SGS/UST observations, FX for settlement and the carry experiment | Daily source observations underlying those tables. The carry experiment selects the last available observation of each month. |
 | Historical FRED, Market Desk, Risk Observatory, alerts and dataset charts | Shared direct Treasury and FX points. Native records, raw downloads, other series and older pre-window observations stay archived. |
 | Monthly comparisons, gold studies and SGD gold conversion | Monthly averages or exact-date USD/SGD joins as labelled. The legacy metals CSV and gold conversions are projected from the daily data. |
+
+If a weekly Treasury or FX file is unavailable, the Bond Cash Flow report can load the completed monthly averages instead. It labels the frequency and retains the underlying DEXSIUS, DGS10, DGS20 and DGS30 identifiers. The historical event charts also identify the monthly method and original series.
 
 WSJ asked yields describe individual securities. MAS closing levels, source-specific workbooks, dated research and native provider archives remain separate. A manually selected workbook or an offline fallback preserves its source vintage. The original monthly FRED release archive also retains its independent recession context and its historical ratio-of-monthly-averages convention.
 

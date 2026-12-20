@@ -575,3 +575,21 @@ body:has(.event-studies-page) .event-remote [aria-pressed=true] { color: #fff; b
   .pivot-history-page .sl-scroll { max-height: min(65dvh,34rem); }
   .pivot-history-page .sl-series-card .sl-axis { font-size: calc(14px * var(--chart-text-scale, 1)); }
 }
+
+/* Saved release dates in the market-data panel. */
+.market-schedule .feed-step h4 a { color: #235d91; text-underline-offset: .2em; }
+.market-schedule .feed-step h4 a:hover { text-decoration: underline; }
+.market-schedule .feed-step p { color: #455f77; font-size: calc(13px * var(--text-scale, 1)); }
+.market-schedule .feed-step [data-schedule] {
+  margin: .5rem 0 0;
+  color: #17314d;
+  font-size: calc(12px * var(--text-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+.market-schedule .feed-step .feed-state {
+  display: inline-block;
+  background: #e9f1f7;
+  color: #17314d;
+  font-weight: 600;
+  font-size: calc(12px * var(--text-scale, 1));
+}

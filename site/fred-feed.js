@@ -175,7 +175,7 @@ async function load(event){
       (health.status==='official_fallback'?'FRED delivery unavailable. ':'')+
       'Downloaded from '+health.retrieval_route+' · Last successful check '+new Date(health.last_success).toLocaleString('en-SG',{timeZone:'Asia/Singapore'})+' SGT'
     : 'Check the coverage file for the latest retrieval status.';
-  const choice=$('series').value;
+  const choice=data?$('series').value:new URLSearchParams(root.location.search).get('series');
   data=next;
   const ids=new Set(data.series.map(s=>s.id));
   $('series').innerHTML=[...FX.filter(id=>ids.has(id)),...[...ids].filter(id=>!FX.includes(id))]
@@ -201,7 +201,16 @@ async function load(event){
  }
 }
 $('frequency').addEventListener('change',load);
-$('series').addEventListener('change',()=>{syncRange();render();});
+$('series').addEventListener('change',()=>{
+ syncRange();
+ render();
+ // Keep search links shareable when a different series is selected.
+ const url=new URL(root.location.href);
+ if(url.protocol==='https:'||url.protocol==='http:'){
+  url.searchParams.set('series',$('series').value);
+  root.history.replaceState(root.history.state,'',url);
+ }
+});
 for(const id of ['start','end'])$(id).addEventListener('change',()=>{rangeYears=null;render();});
 $('reload').addEventListener('click',load);$('download').addEventListener('click',()=>{const s=data?.series.find(s=>s.id===$('series').value);if(!s)return;const blob=new Blob([csv(s,$('start').value||'1976-12-20',$('end').value||s.latest_observation,data.retrieved_at)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=s.id.replace(/\W/g,'-')+'-'+data.frequency+'-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});load();
 })(typeof window!=='undefined'?window:globalThis);
