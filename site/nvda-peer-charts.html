@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>NVDA Peer Charts · Market Intel</title>
-  <meta name="description" content="Compare NVIDIA and 30 peers across closing prices, financials, valuation and revenue geography.">
+  <meta name="description" content="Compare NVIDIA and 30 peers across closing prices, valuation, returns, historical price heat maps and revenue geography.">
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.accu.logs">
   <link rel="stylesheet" href="nvda-history.css?v=20261222.peer.charts">
   <link rel="stylesheet" href="nvda-sigma-chart.css?v=20261222.earnings">
   <link rel="stylesheet" href="nvda-price-scenarios.css?v=20261218.daily">
   <link rel="stylesheet" href="nvda-peer-charts.css?v=1">
+  <link rel="stylesheet" href="nvda-peer-returns.css?v=20261222.grid.returns">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.peer.charts"></script>
   <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
   <script defer src="nvda-valuation.js?v=20261222.daily.close"></script>
@@ -23,7 +24,13 @@
   <script defer src="nvda-peer-geography.js?v=20261222.peer.charts"></script>
   <script defer src="nvda-peer-history-data.js?v=1"></script>
   <script defer src="nvda-peer-history-view.js?v=1"></script>
-  <script defer src="nvda-peer-charts.js?v=20261222.daily.close"></script>
+  <script defer src="cross-asset-engine.js?v=20261222.grid.returns"></script>
+  <script defer src="cross-asset-treasuries.js?v=1"></script>
+  <script defer src="nvda-peer-returns-data.js?v=20261222.grid.returns"></script>
+  <script defer src="nvda-peer-return-plots.js?v=20261222.grid.returns"></script>
+  <script defer src="nvda-peer-chart-grid.js?v=20261222.grid.returns"></script>
+  <script defer src="nvda-peer-returns-view.js?v=20261222.grid.returns"></script>
+  <script defer src="nvda-peer-charts.js?v=20261222.grid.returns"></script>
 </head>
 <body class="nvda-history-page peer-charts-page">
   <a class="nv-skip" href="#peer-comparison">Skip to peer comparison</a>
@@ -35,6 +42,8 @@
       </div>
       <nav aria-label="Peer charts sections">
         <a href="#peer-comparison">Peer table</a>
+        <a href="#peer-chart-grid">Chart grid</a>
+        <a href="#peer-returns">Returns &amp; heat maps</a>
         <a href="#peer-price-scenarios">Price scenarios</a>
         <a href="#price-history">Price history</a>
         <a href="#revenue-geography">Revenue geography</a>
@@ -87,6 +96,102 @@
           <p>Close colour compares the daily price with the last archived close, or the prior month in the monthly view. Higher P/E appears redder. The daily view reprices market cap, P/E, P/B and dividend yield at the dated close. Market cap uses archived shares and FX. P/E and P/B use newer reviewed USD filings where comparable. N/M indicates a positive trailing P/E is unavailable. An asterisk marks liabilities calculated as assets less equity.</p>
         </details>
       </div>
+    </section>
+
+    <section class="nv-panel peer-returns-panel" id="peer-chart-grid" aria-labelledby="peer-grid-title">
+      <div class="peer-head">
+        <div>
+          <h2 id="peer-grid-title">Company chart grid</h2>
+          <p id="peer-grid-status" class="nv-muted" role="status">Daily closes · Two years</p>
+        </div>
+        <a href="#peer-returns">Compare returns ↓</a>
+      </div>
+      <div class="nv-quick-groups" id="grid-groups" role="group" aria-label="Quick groups for the chart grid"></div>
+      <p class="peer-table-hint">All charts share the same dates. Price colour follows each listing’s range. Higher P/E is redder.</p>
+      <div class="peer-grid-scroll" tabindex="0" role="region" aria-label="Side-by-side company price charts">
+        <div id="peer-grid-cards" class="peer-grid-cards"></div>
+      </div>
+    </section>
+
+    <section class="nv-panel peer-returns-panel" id="peer-returns" aria-labelledby="peer-returns-title">
+      <div class="peer-head">
+        <div>
+          <h2 id="peer-returns-title">Compare price changes and total returns</h2>
+          <p class="nv-muted" id="peer-return-status" role="status">Weekly close comparison</p>
+        </div>
+        <a href="#peer-heat-maps">Heat maps ↓</a>
+      </div>
+      <fieldset class="peer-controls peer-return-inputs" id="peer-return-inputs" aria-label="Returns comparison" disabled>
+        <div id="peer-return-bases" class="peer-segment" role="group" aria-label="Return basis">
+          <button type="button" value="price" aria-pressed="true">Price change</button>
+          <button type="button" value="total" aria-pressed="false">Total return</button>
+        </div>
+        <label>Universe<select id="peer-return-universe">
+          <option value="group">Current quick group</option>
+          <option value="all">All 31 peers</option>
+          <option value="cross">Cross-Asset Returns</option>
+          <option value="combined">Peers + Cross-Asset Returns</option>
+        </select></label>
+        <label>Currency<select id="peer-return-currency"><option value="local">Local currencies</option><option value="USD">USD</option></select></label>
+        <label>Window<select id="peer-return-range">
+          <option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option>
+          <option value="12">1 year</option><option value="24" selected>2 years</option>
+          <option value="36">3 years</option><option value="60">5 years</option><option value="custom">Custom dates</option>
+        </select></label>
+        <div class="peer-controls peer-return-dates" id="peer-return-custom" hidden>
+          <label>From <input type="date" id="peer-return-from"></label>
+          <label>Through <input type="date" id="peer-return-through"></label>
+        </div>
+      </fieldset>
+      <details class="peer-method peer-return-picker" id="peer-return-picker">
+        <summary id="peer-return-pick-summary">Chart lines</summary>
+        <div class="peer-pick-bar">
+          <label>Find a company or asset <input id="peer-return-find" type="search"></label>
+          <button type="button" id="peer-return-show-all">Select all</button>
+          <button type="button" id="peer-return-clear">Clear</button>
+        </div>
+        <div id="peer-return-symbols" class="peer-return-symbols"></div>
+      </details>
+      <div id="peer-return-lines" class="peer-return-lines" role="region" aria-label="Cumulative return chart" tabindex="0"></div>
+      <div class="peer-scrub peer-return-scrub" id="peer-return-inspect" hidden>
+        <label for="peer-return-week">Inspect week</label>
+        <input id="peer-return-week" type="range" min="0" value="0">
+        <output id="peer-return-readout" for="peer-return-week"></output>
+      </div>
+      <details class="peer-method" id="peer-return-missing" hidden>
+        <summary>Series availability</summary>
+        <ul id="peer-return-missing-items"></ul>
+      </details>
+
+      <div id="peer-heat-maps" class="peer-heat-section">
+        <div class="peer-head">
+          <div>
+            <h3>Historical price heat maps</h3>
+            <p id="peer-heat-status" class="nv-muted" role="status">Daily · 12 months</p>
+          </div>
+          <div class="peer-segment" id="peer-heat-modes" role="group" aria-label="Heat map measure">
+            <button type="button" value="price" aria-pressed="true">Price</button>
+            <button type="button" value="change" aria-pressed="false">% change</button>
+          </div>
+        </div>
+        <div class="peer-segment" id="peer-heat-frequencies" role="group" aria-label="Heat map frequency">
+          <button type="button" value="daily" aria-pressed="true">Daily · 12 months</button>
+          <button type="button" value="weekly" aria-pressed="false">Weekly · 3 years</button>
+          <button type="button" value="monthly" aria-pressed="false">Monthly · 5 years</button>
+        </div>
+        <div class="peer-heat-note"><span><i class="heat-loss"></i>Lower / negative</span><span><i class="heat-gain"></i>Higher / positive</span><span>Scroll left for earlier periods</span></div>
+        <div id="peer-heat-scroll" class="peer-heat-scroll" role="region" aria-label="Historical price heat map" tabindex="0"></div>
+      </div>
+
+      <details class="peer-method peer-return-method">
+        <summary>Comparison dates, prices and sources</summary>
+        <p>All chart lines start from the last available close in the same Friday-ending week. End labels use each series’ latest available mark. Price changes exclude dividends. Total returns use verified adjusted closes, published total-return indices or Treasury coupon and interest data. TSM’s ADR dividend basis remains under review. USD returns use matched Fed H.10 fixings, where available.</p>
+        <p>The heat maps show local closing prices or price changes from the preceding session, week or month. Weekly and monthly cells use the last available close in each period. The current week and month can be partial. Archived workbook dates are period labels. An empty cell indicates a missing observation or a share-basis break.</p>
+      </details>
+      <details class="peer-method peer-cross-dataset" id="peer-cross-asset-source">
+        <summary>Full Cross-Asset Returns data and views</summary>
+        <p>View the original rankings, volatility, financial history, Treasury models and dated source records here. <a href="cross-asset-returns.html" target="_blank" rel="noopener">Open Cross-Asset Returns ↗</a></p>
+      </details>
     </section>
 
     <section class="nv-panel nv-scenarios" id="peer-price-scenarios" aria-labelledby="peer-scenario-title">

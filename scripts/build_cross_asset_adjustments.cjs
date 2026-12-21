@@ -12,7 +12,7 @@ const E=require('../site/cross-asset-engine.js');
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const base='https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/';
 const zones={NasdaqGS:'America/New_York',NYSE:'America/New_York','OTC Markets OTCPK':'America/New_York',
-  Shanghai:'Asia/Shanghai', Saudi:'Asia/Riyadh',KSE:'Asia/Seoul'};
+  Shanghai:'Asia/Shanghai', Saudi:'Asia/Riyadh', KSE:'Asia/Seoul', Amsterdam:'Europe/Amsterdam', HKSE:'Asia/Hong_Kong'};
 const get=global.fetch;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function retrieve(url) {
