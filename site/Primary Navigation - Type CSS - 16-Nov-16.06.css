@@ -624,5 +624,6 @@ html.hub-archive-page .bottom-nav.hub-primary {transform:none}
   .hub-primary .hub-primary-link { padding-inline:1px!important; }
   .hub-primary .hub-primary-group[data-nav-art="quick-access"] .hub-primary-link {
     inline-size:min-content; white-space:normal; text-align:center;
+    overflow-wrap:normal; word-break:normal;
   }
 }
