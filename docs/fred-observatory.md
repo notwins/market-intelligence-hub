@@ -27,10 +27,9 @@ remain null in chart points. TIC's complete historical country/aggregate table
 is available in its raw rows; the current chart uses only its latest dated
 cross-section. The archive README records the omitted January 2007–2011 columns.
 
-Both monitor views fetch the latest catalogue and the same dated `monitor.json` it names. They do not
-fetch data from FRED in visitors' browsers, change the separate daily FRED FX
-feed, and the monthly collection refresh is documented in [fred-monthly-refresh.md](fred-monthly-refresh.md). Load failures are
-visible and do not switch to demonstration histories.
+Both monitor views fetch the latest catalogue and the same dated `monitor.json`
+it names. The [weekly collection refresh](fred-monthly-refresh.md) retrieves and
+publishes source data for these views. Load failures are shown on the page.
 
 For future browser charts:
 

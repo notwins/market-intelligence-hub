@@ -93,7 +93,7 @@ def import_additions(raw,work):
     report=dict(schema_version=1,archive_version=version,checked_at=now.isoformat(),previous_archive=old['archive_version'],previous_catalog_sha256=hashlib.sha256(old_bytes).hexdigest(),**summary,
       datasets=[dict(id=e['id'],status='preserved' if e['id'] in prior else 'imported',added=0 if e['id'] in prior else e['rows'],revised=0,unchanged=e['rows'] if e['id'] in prior else 0) for e in catalog['datasets']])
     write_json(dated/'refresh-report.json',report);write_json(dated/'revisions.json',[])
-    catalog.update(refresh_report_url=version+'/refresh-report.json',revisions_url=version+'/revisions.json',status='Verified local-source import; complete collection scheduled for monthly overlap refresh')
+    catalog.update(refresh_report_url=version+'/refresh-report.json',revisions_url=version+'/revisions.json',status='Verified local-source import; complete collection scheduled for weekly overlap refresh')
     write_json(dated/'catalog.json',catalog);write_json(base/'catalog.json',catalog)
     write_bundle(base,catalog,['refresh-report.json','revisions.json'])
     # This is a UI release as well as a data import; regenerate both current monitors.

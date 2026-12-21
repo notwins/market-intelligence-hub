@@ -1,9 +1,9 @@
-# Monthly FRED Observatory refresh
+# Weekly FRED Observatory refresh
 
-The cloud workflow `.github/workflows/fred-observatory-monthly.yml` runs on the
-first day of every month at 00:00 UTC / 08:00 Singapore. GitHub may delay its
-start. It also supports an authorised manual run. This is separate from the
-existing daily FX, prices, Reuters, research and weekly Fed schedules.
+The cloud workflow `.github/workflows/fred-observatory-monthly.yml` runs on
+Wednesdays at 01:17 UTC (09:17 Singapore), after the Fed's H.10 FX release
+and its usual Monday-holiday deferral. GitHub may start it later. The workflow
+also supports a manual run. Each dataset keeps its source's release frequency.
 
 `refresh_fred_observatory.py` reads the current published history. It fetches
 three calendar months from FRED and Treasury auctions. Monthly/quarterly source
@@ -65,14 +65,12 @@ new history instead of transplanting a stale merged archive. No new token or
 provider credential is required. A partial source refresh is labelled publicly
 and flagged in the job result after publication.
 
-## Local mirror
+## Local CSV archive
 
-The companion monthly Codex heartbeat runs at 09:00 Singapore on the first.
-It verifies the public catalogue and ZIP, checks every catalogue-defined checksum and syncs the
-full CSVs, inventories, notes and receipts to the owner's configured raw folder.
-It uses `scripts/sync_fred_observatory.py --destination RAW_FOLDER`; prior local
-files are backed up before replacement. It does not create another source-refresh
-schedule or publish UI. A stale/partial cloud result must be reported as such.
+The local Codex heartbeat runs on the first of each month at 09:00 Singapore
+and checks the source data for the local CSV collection. It backs up replaced
+files and writes a dated refresh receipt. The GitHub workflow publishes the
+public archive independently.
 
 The expanded 155-file collection and single-page record/sigma viewer are described
 in [fred-all-datasets.md](fred-all-datasets.md). Unchanged objects can reuse an
