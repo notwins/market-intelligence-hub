@@ -181,7 +181,9 @@ jobs:
         run: python3 scripts/update_news.py
       - name: Refresh separate monthly Federal Reserve averages
         id: history
-        if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.history_only && (github.event_name == 'workflow_dispatch' || github.event.schedule == '17 6 * * 6' || hashFiles('site/data/history-fed.json') == '')
+        # Price-only runs build all three frequencies from the shared daily inputs.
+        # Keep the original monthly releases and USREC on their own archive check.
+        if: steps.sgs_mode.outputs.enabled != 'true' && !inputs.history_only && ((github.event_name == 'workflow_dispatch' && !inputs.prices_only) || github.event.schedule == '17 6 * * 6' || hashFiles('site/data/history-fed.json') == '')
         continue-on-error: true
         timeout-minutes: 8
         run: python3 scripts/update_fed_history.py --monthly-only
