@@ -33,9 +33,9 @@
 @media print{body{background:white}.camera,.help,details{display:none}.plots{grid-template-columns:1fr 1fr}main{padding:0}.controls{border-top:0}h1{font-size:32pt}.card{break-inside:avoid}}
 </style><meta name="description" content="Compare NVDA accumulator model strikes and desk quotes, size trades and explore structured note and investment pricing in 3D."><link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261123.tools3d"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261123.tools3d"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
-<link rel="stylesheet" href="accumulator-3d-pricing.css?v=20261222">
+<link rel="stylesheet" href="accumulator-3d-pricing.css?v=20261222.summary">
 </head><body data-tool-art="pricing-3d" data-tool-style="analytical"><main id="accumulator-3d"><header class="tool-cover"><div><div class="kicker" id="pricing-kicker">NVDA / Indicative desk quotes</div><h1>Accumulator pricing in 3D</h1><p>Compare NVDA model strikes and desk quotes by knock-out, guaranteed months and tenor. Each dot on the 3D charts represents one desk quote.</p></div><div class="tool-plate" aria-hidden="true"></div></header>
-<nav class="tool-jumps" aria-label="Tool sections"><a href="#pricing-tables">Model pricing tables</a><a href="#issuer-charts">Pricing charts</a><a href="#pricing-archive">Pricing archive</a></nav>
+<nav class="tool-jumps" aria-label="Tool sections"><a href="#strike-summary">Strike summaries</a><a href="#pricing-tables">Model pricing tables</a><a href="#issuer-charts">Pricing charts</a><a href="#pricing-archive">Pricing archive</a></nav>
 <section class="pricing-inputs" aria-label="Pricing inputs">
   <div class="pricing-input-line">
     <label class="control" for="pricing-spot">NVDA price · USD
@@ -94,6 +94,22 @@
 <div class="notes"><p><b>Reading the axes.</b> Both strike and knock-out are percentages of the initial NVDA price. A 120% knock-out is 20% above that price. The guarantee is measured in months.</p>
 <p><b>Reading the lines.</b> Colour identifies the contract length. Solid lines vary the guarantee at a fixed knock-out. Dashed lines vary the knock-out at a fixed guarantee. Each dot is a quote, and a ring marks your selection.</p>
 <p><b>Reading the price.</b> A lower strike reduces what you pay per delivered share. Your overall gain or loss also depends on how many shares you receive and what they are worth when you sell.</p></div>
+<section class="pricing-tables" id="strike-summary" aria-labelledby="strike-summary-title">
+  <h2 id="strike-summary-title">Strike summaries</h2>
+  <div class="pricing-key">
+    <span>GM = guaranteed months</span>
+    <span class="pricing-heat-key"><span class="strike-heat-0">Lower strike</span><span class="strike-heat-4">Higher strike</span></span>
+  </div>
+  <div class="pricing-summary-product" data-strike-summary="sn">
+    <h3 id="sn-strike-heading">SN · Structured note <span class="pricing-summary-date"></span></h3>
+    <div class="pricing-scroll" role="region" aria-labelledby="sn-strike-heading" tabindex="0"></div>
+  </div>
+  <div class="pricing-summary-product" data-strike-summary="si">
+    <h3 id="si-strike-heading">SI · OCBC structured investment <span class="pricing-summary-date"></span></h3>
+    <div class="pricing-scroll" role="region" aria-labelledby="si-strike-heading" tabindex="0"></div>
+  </div>
+  <p class="pricing-help pricing-workings">The 100 bps model uses the published SI reference for both products, including the SN illustration. The 200 and 300 bps models add 1 and 2 percentage points. A dash marks an unavailable strike.</p>
+</section>
 <section class="pricing-tables" id="pricing-tables" aria-labelledby="pricing-heading">
   <h2 id="pricing-heading">Accumulator pricing tables</h2>
   <div class="pricing-table-controls">
@@ -167,7 +183,7 @@
 <details><summary>23 November 2026 · Previous indicative strikes</summary><h3>JPM SN</h3><div style='overflow-x:auto'><table><thead><tr><th>Tenor</th><th>Trading days</th><th>KO</th><th>1M guarantee</th><th>2M guarantee</th></tr></thead><tbody><tr><td>9M</td><td>186</td><td>120%</td><td>87.97%</td><td>90.30%</td></tr><tr><td>9M</td><td>186</td><td>105%</td><td>92.41%</td><td>97.27%</td></tr><tr><td>6M</td><td>124</td><td>120%</td><td>92.31%</td><td>95.12%</td></tr><tr><td>6M</td><td>124</td><td>105%</td><td>95.96%</td><td>—</td></tr><tr><td>3M</td><td>61</td><td>120%</td><td>98.24%</td><td>—</td></tr><tr><td>3M</td><td>61</td><td>105%</td><td>—</td><td>—</td></tr></tbody></table></div><h3>OCBC SI</h3><div style='overflow-x:auto'><table><thead><tr><th>Tenor</th><th>Trading days</th><th>KO</th><th>1M guarantee</th><th>2M guarantee</th><th>3M guarantee</th></tr></thead><tbody><tr><td>9M</td><td>186</td><td>120%</td><td>93.11%</td><td>94.82%</td><td>96.70%</td></tr><tr><td>9M</td><td>186</td><td>115%</td><td>92.73%</td><td>95.01%</td><td>97.20%</td></tr><tr><td>9M</td><td>186</td><td>110%</td><td>94.04%</td><td>96.62%</td><td>98.83%</td></tr><tr><td>6M</td><td>124</td><td>115%</td><td>—</td><td>98.05%</td><td>—</td></tr><tr><td>6M</td><td>124</td><td>110%</td><td>96.36%</td><td>—</td><td>—</td></tr><tr><td>3M</td><td>—</td><td>110%</td><td>—</td><td>—</td><td>—</td></tr><tr><td>3M</td><td>—</td><td>105%</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><p>— No numerical strike in the prior grid. The previous nine-month SI used 21, 41 and 61 guaranteed trading days for 1M, 2M and 3M respectively.</p></details><details><summary>Earlier sheet · 12-month JPM SN</summary><p>90.86% strike · 120% KO · 3-month guarantee · 251 trading days.</p></details></section></main>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
 <script src="accumulator-model-pricing.js?v=20261222.3d"></script>
-<script src="accumulator-3d-pricing.js?v=20261222"></script>
+<script src="accumulator-3d-pricing.js?v=20261222.summary"></script>
 <script>
 const pricing = window.Accumulator3DPricing.mount(updateDetails);
 const productLabels = new Map(window.AccumulatorQuotes.map(table => [table.id, table.label]));
