@@ -1,0 +1,130 @@
+.market-comparison {
+  --mc-line: #d9e2ea;
+  --mc-muted: #44586b;
+  --mc-yield: #0e7569;
+  --mc-spread: #805316;
+  --mc-call: #7049a2;
+  --mc-value: #215eaa;
+}
+.market-comparison .mc-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+  margin-block: .8rem;
+}
+.market-comparison .mc-controls label {
+  display: grid;
+  gap: .25rem;
+  font-weight: 650;
+  font-size: .85rem;
+  max-width: 100%;
+}
+.market-comparison .mc-controls select {
+  max-width: 100%;
+  min-height: 36px;
+  padding: .32rem .5rem;
+  border: 1px solid #a8b9c8;
+  border-radius: .35rem;
+  font: inherit;
+  color: #172c41;
+  background: #fff;
+}
+.market-comparison .mc-status, .market-comparison .mc-note, .market-comparison .mc-missing-list {
+  color: var(--mc-muted);
+  font-size: .86rem;
+  margin-block: .65rem;
+  line-height: 1.5;
+}
+.market-comparison .mc-status strong { color: #173a58; }
+.market-comparison .mc-missing-list summary { cursor: pointer; }
+.market-comparison .mc-note > a { white-space: normal; }
+.market-comparison .mc-list, .market-comparison .mc-results {
+  overflow: auto;
+  max-height: 34rem;
+  border: 1px solid var(--mc-line);
+  border-radius: .45rem;
+  background: #fff;
+}
+.market-comparison .mc-list table, .market-comparison .mc-results table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: .84rem;
+  color: #182e42;
+}
+.market-comparison .mc-list table { min-width: 39rem; }
+.market-comparison .mc-list :is(.mc-issues, .mc-valuations) :is(th, td):nth-child(2) { min-width: 8rem; }
+.market-comparison .mc-list :is(.mc-issues, .mc-valuations) :is(th, td):first-child { max-width: 10rem; }
+.market-comparison .mc-company { display: flex; align-items: center; gap: .45rem; }
+.market-comparison .mc-logo { flex: none; object-fit: contain; }
+.market-comparison .mc-logo[hidden] { display: none; }
+.market-comparison .mc-list th, .market-comparison .mc-list td,
+.market-comparison .mc-results th, .market-comparison .mc-results td {
+  position: static;
+  padding: .48rem .6rem;
+  border: 0;
+  border-bottom: 1px solid var(--mc-line);
+  text-align: left;
+  vertical-align: middle;
+}
+.market-comparison .mc-list thead th, .market-comparison .mc-results thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #edf3f8;
+}
+.market-comparison .mc-list tbody tr:hover, .market-comparison .mc-results tbody tr:hover { background: #f6f9fc; }
+.market-comparison .mc-band th { background: #e7eff5; color: #143a58; }
+.market-comparison .mc-list small, .market-comparison .mc-results small {
+  display: block;
+  font-size: .75rem;
+  font-weight: 500;
+  color: var(--mc-muted);
+}
+.market-comparison .mc-measure {
+  display: grid;
+  grid-template-columns: minmax(2.5rem, 1fr) minmax(4.1rem, auto);
+  align-items: center;
+  gap: .45rem;
+}
+.market-comparison .mc-track {
+  position: relative;
+  height: .6rem;
+  background: #e9eef4;
+  border-radius: .15rem;
+}
+.market-comparison .mc-track i {
+  position: absolute;
+  width: 1px;
+  height: 100%;
+  background: #718295;
+}
+.market-comparison .mc-track b { position: absolute; height: 100%; border-radius: .15rem; }
+.market-comparison .mc-track .mc-yield { background: var(--mc-yield); }
+.market-comparison .mc-track .mc-spread { background: var(--mc-spread); }
+.market-comparison .mc-track .mc-call { background: var(--mc-call); }
+.market-comparison .mc-track .mc-value { background: var(--mc-value); }
+.market-comparison .mc-measure strong, .market-comparison :is(td, th).mc-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.market-comparison .mc-missing { color: var(--mc-muted); }
+.market-comparison .mc-empty { padding: .6rem .75rem; margin: 0; color: var(--mc-muted); }
+.market-comparison .mc-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+}
+.market-comparison .mc-charts h3 { margin: .4rem 0; font-size: 1rem; }
+.cy #comparison {
+  margin: 1rem 0;
+  padding: clamp(.8rem, 2vw, 1.25rem);
+  border: 1px solid var(--mc-line);
+  border-radius: .65rem;
+  background: #fff;
+  scroll-margin-top: 80px;
+}
+@media (max-width: 760px) {
+  .market-comparison .mc-charts { grid-template-columns: minmax(0, 1fr); }
+}

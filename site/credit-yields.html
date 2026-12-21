@@ -11,8 +11,11 @@
       href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261216.quick3"
     />
     <link rel="stylesheet" href="credit-yields.css?v=20261218.heat1" />
+    <link rel="stylesheet" href="market-comparisons.css?v=1" />
     <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261216.credit"></script>
-    <script defer src="credit-yields.js?v=20261218.heat1"></script>
+    <script defer src="cross-asset-engine.js?v=3"></script>
+    <script defer src="market-comparisons.js?v=1"></script>
+    <script defer src="credit-yields.js?v=20261222.comparison"></script>
   </head>
   <body>
     <main class="cy" id="main">
@@ -21,9 +24,33 @@
           <a href="quick-access.html">Quick Access</a> <span> / &nbsp; Fixed income</span>
           <h1>Credit &amp; Yields</h1>
         </div>
-        <nav aria-label="Jump to currency"><a href="#USD">USD ↓</a><a href="#SGD">SGD ↓</a></nav>
+        <nav aria-label="On this page"><a href="#comparison">Compare ↓</a><a href="#USD">USD ↓</a><a href="#SGD">SGD ↓</a></nav>
       </header>
       <div id="sources" aria-label="Source dates"></div>
+      <section id="comparison" class="market-comparison" aria-labelledby="comparisonTitle">
+        <h2 id="comparisonTitle">Credit spreads &amp; bond yields</h2>
+        <div class="mc-controls">
+          <label>Companies<select id="comparisonScope">
+            <option value="top">Earnings Quality Top 30</option><option value="all">All fetched issuers</option>
+          </select></label>
+          <label>Currency<select id="comparisonCurrency"><option>USD</option></select></label>
+          <label>Tenor<select id="comparisonTenor"><option value="5">5Y</option></select></label>
+          <label>Yield basis<select id="comparisonBasis">
+            <option value="maturity">To maturity (YTM)</option><option value="call">To next call (YTC)</option>
+          </select></label>
+        </div>
+        <p class="mc-status" role="status">Loading dated quotes…</p>
+        <div class="mc-charts">
+          <div><h3 id="spreadTitle">Credit spreads</h3><p id="spreadDate" class="mc-note"></p>
+            <div id="spreadBars" class="mc-results" tabindex="0" role="region" aria-labelledby="spreadTitle"></div></div>
+          <div><h3 id="yieldTitle">Bond yields</h3><p class="mc-note">Latest available BOS marks</p>
+            <div id="yieldBars" class="mc-results" tabindex="0" role="region" aria-labelledby="yieldTitle"></div></div>
+        </div>
+        <details class="mc-missing-list" hidden><summary>Companies without quotes</summary><p></p></details>
+        <details class="mc-missing-list"><summary>Yield and spread method</summary>
+          <p>Bars show simple issuer averages within the selected currency and nearest tenor. Each nominal spread is the bond's YTM minus a government yield interpolated to that bond's maturity, in basis points. This uses same-date USD Treasury asks or SGD government bids where the BOS prior-close date lines up. No extrapolation is used. Embedded call options remain in the quoted bond yield.</p>
+        </details>
+      </section>
       <div class="tools">
         <label
           ><input

@@ -83,13 +83,13 @@ async function start() {
   const gov = { USD: 'UST', SGD: 'SIGB' };
   let data;
   try {
-    const r = await fetch('data/credit-yields.json', { cache: 'no-store' });
-    if (!r.ok) throw Error();
-    data = await r.json();
+    data = await window.MarketComparisons.load();
   } catch {
     $('grids').textContent = 'Quotes unavailable. Reload the page to retry.';
+    document.querySelector('#comparison .mc-status').textContent = 'Quotes unavailable. Reload the page to retry.';
     return;
   }
+  window.MarketComparisons.mountCredit($('comparison'), data, window.CrossAssetEngine.roster, tenors, nearest);
   const { feeds, groups } = data;
   const name = (t) => names[t] || data.names[t];
   const size = (c) => (c === 'USD' ? 'USD 200,000' : 'SGD 250,000');

@@ -5,19 +5,23 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Cross-Asset Returns · Market Intel</title>
-  <meta name="description" content="Compare monthly and cumulative USD returns, volatility and company size for the Earnings Quality Top 30, indices and US Treasuries.">
+  <meta name="description" content="Compare returns, share valuations and sourced bond yields for the Earnings Quality Top 30, indices and US Treasuries.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/chart-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/chart-180.png">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261218.native1">
   <link rel="stylesheet" href="cross-asset-returns.css?v=1">
   <link rel="stylesheet" href="financial-bars.css?v=2">
+  <link rel="stylesheet" href="market-comparisons.css?v=1">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261218.native1"></script>
   <script defer data-price-render-only src="share-prices.js"></script>
-  <script defer src="cross-asset-engine.js?v=2"></script>
-  <script defer src="cross-asset-financials.js?v=1"></script>
+  <script defer src="bos-equity.js"></script>
+  <script defer src="cross-asset-engine.js?v=3"></script>
+  <script defer src="cross-asset-financials.js?v=2"></script>
   <script defer src="cross-asset-treasuries.js?v=1"></script>
   <script defer src="financial-history.js?v=2"></script>
   <script defer src="financial-bars.js?v=2"></script>
-  <script defer src="cross-asset-returns.js?v=3"></script>
+  <script defer src="market-comparisons.js?v=1"></script>
+  <script defer src="cross-asset-valuations.js?v=1"></script>
+  <script defer src="cross-asset-returns.js?v=4"></script>
 </head>
 <body>
   <main id="main" class="ca">
@@ -25,14 +29,14 @@
       <div><a href="quick-access.html">Quick Access</a><span> &nbsp;/&nbsp; Markets</span>
         <h1>Cross-Asset Returns</h1>
       </div>
-      <nav aria-label="On this page"><a href="#performance">Performance</a><a href="#ranks">Rankings</a><a href="#financial-history">Financial history</a><a href="#size">Company size</a><a href="#coverage">Sources</a></nav>
+      <nav aria-label="On this page"><a href="#performance">Performance</a><a href="#ranks">Rankings</a><a href="#valuations">Valuations</a><a href="#company-bonds">Company bonds</a><a href="#financial-history">Financial history</a><a href="#size">Company size</a><a href="#coverage">Sources</a></nav>
     </header>
     <div class="status"><div id="fresh" role="status">Checking dated closes and sources…</div><button id="reload" type="button">Refresh</button></div>
     <noscript>This dashboard needs JavaScript to verify the Hub’s dated price files.</noscript>
     <div class="toolbar">
       <fieldset id="basis"><legend>Return basis · USD</legend>
-        <button type="button" value="total" aria-pressed="true">Total return</button>
-        <button type="button" value="price" aria-pressed="false">Price only</button>
+        <button type="button" value="price" aria-pressed="true">Price only</button>
+        <button type="button" value="total" aria-pressed="false">Total return</button>
         <button type="button" value="model" aria-pressed="false">Zero-coupon model</button>
       </fieldset>
       <label>Comparison dates<select id="calendar"><option value="us">US closes + MTD</option><option value="fx">FX weeks · last Friday</option><option value="otc">Treasury mark dates</option></select></label>
@@ -86,6 +90,40 @@
       <div class="key"><span class="ni">Net income</span><span class="rem">Revenue less income</span><span class="liab">Liabilities</span><span class="eq">Equity</span><span class="neg">Negative component</span><span class="mark">Reported total</span></div>
       <div id="financialChart"></div>
       <details id="filings"><summary>Financial statements, original currency and conversion</summary><div id="filingTable"></div></details>
+    </section>
+    <section id="valuations" class="sheet market-comparison">
+      <div class="heading"><h2>Valuation multiples</h2></div>
+      <div class="mc-controls">
+        <label>Compare<select id="multiple">
+          <option value="forwardPE">Forward P/E</option>
+          <option value="trailingPE">Trailing P/E</option>
+          <option value="book">Latest filed P/B</option>
+          <option value="forwardPB">Forward P/B</option>
+        </select></label>
+      </div>
+      <p class="mc-status" role="status">Checking the latest closes and valuation inputs…</p>
+      <div class="mc-list" tabindex="0" role="region" aria-label="Top 30 valuation comparison"></div>
+      <details class="mc-missing-list"><summary>Valuation method</summary>
+        <p>Forward ratios use BOS consensus estimates. The forecast period is unspecified. Where the share-price basis matches, the ratios move with the latest close. Trailing P/E uses four reported quarters of attributable earnings. P/B uses the latest verified parent equity. A dash marks a missing or non-positive input.</p>
+      </details>
+    </section>
+    <section id="company-bonds" class="sheet market-comparison">
+      <div class="heading"><h2>Company bond yields</h2><a href="credit-yields.html#comparison">Compare spreads and tenors →</a></div>
+      <div class="mc-controls">
+        <label>Issuer<select id="bondIssuer"><option value="">All issuers</option></select></label>
+        <label>Currency<select id="bondCurrency"><option value="">All currencies</option></select></label>
+        <label>Yield basis<select id="bondBasis">
+          <option value="">All yield types</option><option value="maturity">To maturity (YTM)</option>
+          <option value="call">To next call (YTC)</option>
+        </select></label>
+        <label>Sort within currency<select id="bondOrder">
+          <option value="maturity">Issuer, then maturity</option><option value="yield">Highest yield</option>
+        </select></label>
+      </div>
+      <p class="mc-status" role="status">Checking the Bank of Singapore bond file…</p>
+      <div class="mc-list" tabindex="0" role="region" aria-label="Top 30 individual bond yields"></div>
+      <details class="mc-missing-list" hidden><summary>Companies without quotes</summary><p></p></details>
+      <p class="mc-note">Quoted issues in the BOS list. Yields are indicative prior-close marks. Perpetuals show yield to next call.</p>
     </section>
     <section id="coverage" class="sheet">
       <div class="heading"><div><p class="kicker">Evidence &nbsp; / &nbsp; Selected basis</p><h2>Dates &amp; sources</h2></div>

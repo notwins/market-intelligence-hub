@@ -30,3 +30,16 @@ US037833EC07 Singapore United Overseas Bank Ltd - - 3.000 S/A Perpetual 21-Jan-3
 SGXF29945114 Singapore United Overseas Bank Ltd - Baa1 3.000 S/A Perpetual 21-Jan-33 98.10 98.40 3.04 3.29 5.46 850"""
         rows = credit.parse_bos(text, dt.date(2026, 12, 16), True)["SGD"]
         self.assertEqual([b["isin"] for b in rows], ["SGXF29945114"])
+
+    def test_company_fcy_keeps_wrapped_and_zero_coupon_quotes_outside_grid(self):
+        text = """22 Dec 2026 Fixed Income Coverage Universe ISIN Bid Ask YTM YTC
+US037833EC07 United States Apple Inc (click for report) AA+ Aaa 1.200 Not
+Annual 08/02/2028 1.15 - 95.86 96.10 4.81 - 1.11 EUR 354
+XS3392739440 China China Construction Bank Corp (click for report) - - 0.000 #N/A Field 27/05/2027 0.43 - 97.66 97.75 5.34 - 0.42 USD 30"""
+        company = {}
+        grid = credit.parse_bos(text, dt.date(2026, 12, 22), False, company)
+        self.assertEqual(grid, {"USD": [], "SGD": []})
+        self.assertEqual(
+            [(b["ticker"], b["currency"], b["rate"]) for b in company.values()],
+            [("AAPL", "EUR", 4.81), ("601939.SS", "USD", 5.34)],
+        )
