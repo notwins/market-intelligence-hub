@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Japanese Color Templates | Market Intel</title>
+  <title>Colour, font &amp; logo library | Market Intel</title>
   <meta name="description" content="Compare Japanese templates, explore Wada report themes and look up light and dark colours for companies, tickers and market terms. Copy HEX or CSS and download the guides.">
   <link rel="stylesheet" href="japanese-colors/palette.css">
-  <link rel="stylesheet" href="japanese-colors/library.css?v=20261218b">
+  <link rel="stylesheet" href="japanese-colors/library.css?v=20261222a">
   <script defer src="japanese-colors/templates.js?v=20261218"></script>
-  <script defer src="japanese-colors/library.js?v=20261218b"></script>
+  <script defer src="japanese-colors/library.js?v=20261222a"></script>
 </head>
 <body>
   <main class="iro report-sheet">
     <header class="intro">
       <div>
         <a href="../v4.html#tools" class="eyebrow">Market Intel &nbsp; / &nbsp; Tools</a>
-        <h1>Japanese Color Templates</h1>
+        <h1>Colour, font &amp; logo library</h1>
       </div>
       <div class="actions">
         <button id="share-view" type="button">
@@ -36,19 +36,21 @@
       </div>
     </header>
     <nav class="collections screen" aria-label="Colour collections">
+      <a data-set="grid" href="#grid"><b>Quick grid</b><span>150 entries</span></a>
       <a data-set="classic" href="#indigo" aria-current="page"><b>Japanese</b><span>3 templates</span></a>
       <a data-set="wada" href="#wada-01"><b>Wada <small>V3</small></b><span>10 themes</span></a>
       <a id="tags" data-set="tags" href="#tags"><b>Tags <small>V1.2</small></b><span>437 labels</span></a>
     </nav>
     <nav class="reference-links screen" aria-label="Market Intel reference library">
       <strong>Reference library</strong>
-      <a href="../tag-map.html">Tag &amp; event tree</a>
+      <a href="#tags">Current tag colours</a>
+      <a href="../tag-map.html">Tag &amp; event tree (proposed groups)</a>
       <a href="../legal/editorial-policy.html#colour-formatting-guide">Editorial guide (draft)</a>
       <a href="../colour-reference.html">Legacy V1 comparison</a>
       <details id="font-guide">
-        <summary>Fonts &amp; company logos</summary>
+        <summary>Fonts, company logos &amp; flags</summary>
         <div class="reference-body">
-          <p><strong>Fonts follow the template.</strong> Company and keyword colours stay fixed across templates. Use IBM Plex Mono for HEX codes in this tool.</p>
+          <p><strong>Fonts follow the template.</strong> Company and keyword colours stay fixed across templates. Use bold headings (700), regular body text (400) and bold labels (700). HEX codes use IBM Plex Mono (500).</p>
           <dl>
             <div><dt>Indigo &amp; Washi</dt><dd>Shippori Mincho headings<br>Zen Kaku Gothic New body</dd></div>
             <div><dt>Sakura &amp; Plum</dt><dd>Zen Maru Gothic headings<br>Noto Sans JP body</dd></div>
@@ -60,10 +62,63 @@
           <span id="brand-count" role="status"></span>
           <div id="brand-grid"></div>
           <p>Logos retain their original colours. <a href="../assets/company-logos/company-logos.json">CompaniesMarketCap / CompaniesLogo source list</a></p>
+          <details class="flag-list">
+            <summary>30 country and region flags</summary>
+            <div>
+              <a href="../assets/news-flags/ar.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/ar.svg">Argentina</a>
+              <a href="../assets/news-flags/au.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/au.svg">Australia</a>
+              <a href="../assets/news-flags/br.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/br.svg">Brazil</a>
+              <a href="../assets/news-flags/ca.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/ca.svg">Canada</a>
+              <a href="../assets/news-flags/cn.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/cn.svg">China</a>
+              <a href="../assets/news-flags/eu.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/eu.svg">European Union</a>
+              <a href="../assets/news-flags/fr.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/fr.svg">France</a>
+              <a href="../assets/news-flags/de.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/de.svg">Germany</a>
+              <a href="../assets/news-flags/hk.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/hk.svg">Hong Kong</a>
+              <a href="../assets/news-flags/in.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/in.svg">India</a>
+              <a href="../assets/news-flags/id.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/id.svg">Indonesia</a>
+              <a href="../assets/news-flags/it.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/it.svg">Italy</a>
+              <a href="../assets/news-flags/jp.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/jp.svg">Japan</a>
+              <a href="../assets/news-flags/my.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/my.svg">Malaysia</a>
+              <a href="../assets/news-flags/mx.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/mx.svg">Mexico</a>
+              <a href="../assets/news-flags/nz.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/nz.svg">New Zealand</a>
+              <a href="../assets/news-flags/ph.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/ph.svg">Philippines</a>
+              <a href="../assets/news-flags/pl.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/pl.svg">Poland</a>
+              <a href="../assets/news-flags/sa.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/sa.svg">Saudi Arabia</a>
+              <a href="../assets/news-flags/sg.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/sg.svg">Singapore</a>
+              <a href="../assets/news-flags/za.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/za.svg">South Africa</a>
+              <a href="../assets/news-flags/kr.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/kr.svg">South Korea</a>
+              <a href="../assets/news-flags/es.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/es.svg">Spain</a>
+              <a href="../assets/news-flags/se.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/se.svg">Sweden</a>
+              <a href="../assets/news-flags/ch.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/ch.svg">Switzerland</a>
+              <a href="../assets/news-flags/tw.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/tw.svg">Taiwan</a>
+              <a href="../assets/news-flags/th.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/th.svg">Thailand</a>
+              <a href="../assets/news-flags/gb.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/gb.svg">United Kingdom</a>
+              <a href="../assets/news-flags/us.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/us.svg">United States</a>
+              <a href="../assets/news-flags/vn.svg"><img loading="lazy" width="28" height="21" alt="" src="../assets/news-flags/vn.svg">Vietnam</a>
+            </div>
+            <a href="../assets/news-flags/LICENSE.txt">flag-icons · © Panayiotis Lipiridis · MIT licence</a>
+          </details>
         </div>
       </details>
     </nav>
     <noscript>Open Guides &amp; downloads for the PDF and Excel references. Enable JavaScript to browse and copy colours here.</noscript>
+    <section class="screen" id="grid-panel" aria-labelledby="grid-title" hidden>
+      <div class="collection-bar">
+        <div><h2 id="grid-title">Colour grid</h2>
+          <p>Choose a name to see its source. Choose a HEX code to copy the text colour for a light or dark background.</p>
+        </div>
+      </div>
+      <div class="fields lookup">
+        <label>Find a name, ticker or colour <input id="grid-query" type="search" autocomplete="off" placeholder="Try PE, revenue, Temasek or MAS"></label>
+        <label>Section <select id="grid-kind"><option value="">All five sections</option></select></label>
+      </div>
+      <div class="results-meta">
+        <strong role="status" id="grid-count"></strong>
+        <a href="#tags">Search all 437 tags →</a>
+      </div>
+      <p class="grid-key">V1.2 Merged sets the tag colours. The four entries marked * use DM Sans and the light card headings from <a href="../stocks-beta3.html#quarterly-dashboard">Shares Beta 3</a>. These have no assigned dark version.</p>
+      <div id="grid-results"></div>
+    </section>
     <div id="classic-panel">
       <div class="collection-bar screen">
         <p><strong>Choose a look for charts and tables.</strong> Use Wada for research layouts and Tags for fixed company and keyword colours.</p>

@@ -13,7 +13,7 @@
 .iro .guides>div { position:absolute; right:0; top:calc(100% + 6px); z-index:10; padding:6px; width:min(280px,90vw); background:white; border:1px solid var(--edge); border-radius:8px; box-shadow:0 10px 24px #152b3b26; }
 .iro .guides a { display:flex; justify-content:start; border:none; font-weight:400; padding:10px; }
 .iro .guides a:hover { background:#e8eff2; box-shadow:none; }
-.iro .collections { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; scroll-margin-top:68px; background:#dbe3e9; border-radius:9px; padding:4px; }
+.iro .collections { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; scroll-margin-top:68px; background:#dbe3e9; border-radius:9px; padding:4px; }
 .iro .collections a { display:flex; align-items:baseline; justify-content:center; gap:10px; text-decoration:none; padding:13px 4px; color:#25465f; border-radius:6px; }
 .iro .collections a:hover { background:#edf2f5; }
 .iro .collections [aria-current="page"] { background:var(--accent); color:white; }
@@ -154,4 +154,28 @@
   .iro .tag-pair { gap:4px; }
   .iro .tag-tile { padding-inline:7px; }
   .iro .tag-tile i { display:none; }
+}
+
+/* The quick grid uses the same tag file and copy action as the full lookup. */
+.iro #grid-title { color:var(--accent); font:700 26px/1.4 var(--serif); }
+.iro .grid-key { margin:0 0 16px; font-size:14px; color:var(--quiet); }
+.iro #grid-results { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,435px),1fr)); align-items:start; }
+.iro #grid-results table { width:100%; border-collapse:collapse; table-layout:fixed; background:white; text-align:left; font:400 15px/1.4 var(--main); }
+.iro #grid-results caption { text-align:left; padding:12px; background:var(--accent); color:white; border-radius:7px 7px 0 0; font-weight:700; }
+.iro #grid-results :is(th,td) { padding:6px; border-bottom:1px solid #dbe3e9; vertical-align:middle; text-align:center; }
+.iro #grid-results th:first-child { text-align:left; width:50%; padding-left:12px; overflow-wrap:anywhere; }
+.iro #grid-results thead th { font-size:13px; background:#edf2f5; }
+.iro #grid-results small { display:block; font-weight:400; color:var(--quiet); font-size:13px; }
+.iro #grid-results a { text-decoration:none; }
+.iro #grid-results :is(a,button):hover { text-decoration:underline; }
+.iro #grid-results button { display:block; width:100%; padding:0; min-height:42px; border-radius:5px; font:500 15px var(--mono); }
+.iro .flag-list>div { display:grid; grid-template-columns:repeat(auto-fit,minmax(146px,1fr)); gap:9px; margin:12px 0; }
+.iro .flag-list div a { display:flex; gap:8px; align-items:center; min-height:38px; }
+.iro .flag-list img { border:1px solid var(--edge); }
+@media (max-width:720px) {
+  .iro .collections { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .iro #grid-results table { font-size:14px; }
+  .iro #grid-results :is(th,td) { padding:4px 2px; }
+  .iro #grid-results th:first-child { padding-left:6px; width:46%; }
+  .iro #grid-results button { font-size:clamp(11px,3.35vw,14px); }
 }

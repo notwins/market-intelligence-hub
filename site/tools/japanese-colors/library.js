@@ -140,6 +140,14 @@
     else if (q && !exact.length) message = 'Partial matches only. Confirm the full name before choosing a colour.';
     note.hidden = !message;
     note.textContent = message;
+    if (!exact.length && !group && ['pe','trailingpe','netincome','pb','evebitda'].includes(gridTerm(q))) {
+      note.hidden = false;
+      const link = document.createElement('a');
+      link.href = '#grid';
+      link.textContent = 'See local Shares Beta 3 colours in the quick grid.';
+      link.addEventListener('click',()=>{ gridKind.value=''; gridQuery.value=query.value; });
+      note.replaceChildren('No fixed V1.2 tag. ',link);
+    }
     page(false);
     if (save) {
       const params = new URLSearchParams();
@@ -151,9 +159,214 @@
     }
   }
 
+  // Display labels share existing canonical IDs. The grid never adds aliases to tag matching.
+  const gridSections = [
+    ["Companies", [
+      ["ticker.amd", "AMD"],
+      ["company.baba", "Alibaba"],
+      ["ticker.alphabet_googl", "Alphabet"],
+      ["ticker.amazon_amzn", "Amazon"],
+      ["ticker.apple_aapl", "Apple"],
+      ["company.asml", "ASML"],
+      ["ticker.berkshire_hathaway_brk", "Berkshire Hathaway"],
+      ["ticker.blackrock_blk", "BlackRock"],
+      ["ticker.broadcom_avgo", "Broadcom"],
+      ["ticker.capitaland_investment_9ci", "CapitaLand Investment"],
+      ["ticker.dbs_d05", "DBS"],
+      ["ticker.grab_grab", "Grab"],
+      ["ticker.hsbc", "HSBC"],
+      ["ticker.intel_intc", "Intel"],
+      ["ticker.jpmorgan_jpm", "JPMorgan"],
+      ["ticker.meta_meta", "Meta"],
+      ["ticker.micron_mu", "Micron"],
+      ["ticker.microsoft_msft", "Microsoft"],
+      ["ticker.nvidia_nvda", "NVIDIA"],
+      ["ticker.ocbc_o39", "OCBC"],
+      ["ticker.oracle_orcl", "Oracle"],
+      ["ticker.palantir_pltr", "Palantir"],
+      ["company.005930_ks", "Samsung Electronics"],
+      ["ticker.sea_limited_se", "Sea Limited"],
+      ["ticker.singapore_airlines_c6l", "Singapore Airlines"],
+      ["ticker.singtel_z74", "Singtel"],
+      ["company.tcehy", "Tencent"],
+      ["ticker.tesla_tsla", "Tesla"],
+      ["ticker.tsmc_tsm", "TSMC"],
+      ["ticker.uob_u11", "UOB"]
+    ]],
+    ["Financial metrics", [
+      ["macro.corporate_earnings_metrics", "Revenue"],
+      ["income", "Net income"],
+      ["macro.corporate_earnings_metrics", "EPS"],
+      ["macro.corporate_earnings_metrics", "EBITDA"],
+      ["macro.corporate_earnings_metrics", "Free cash flow"],
+      ["macro.corporate_earnings_metrics", "Capex"],
+      ["valuation", "Trailing P/E"],
+      ["valuation", "P/B"],
+      ["valuation", "EV / EBITDA"],
+      ["event.buybacks_dividends", "Dividend"],
+      ["event.buybacks_dividends", "Share repurchase"],
+      ["extra.013", "Sharpe ratio"],
+      ["extra.014", "Margin of safety"],
+      ["extra.002", "Bond coupon"],
+      ["macro.treasury_yields_rates", "Yield to maturity"],
+      ["extra.024", "Real yield"],
+      ["extra.003", "Modified duration"],
+      ["extra.004", "Convexity"],
+      ["macro.ig_hy_credit_spreads", "Credit spread (OAS)"],
+      ["extra.010", "Loan-to-value"],
+      ["extra.011", "Haircut"],
+      ["extra.012", "Liquidity buffer"],
+      ["macro.delinquencies_arrears", "Delinquencies"],
+      ["macro.defaults_npls", "NPL ratio"],
+      ["extra.015", "FX translation"],
+      ["extra.016", "Hedging cost"],
+      ["extra.019", "Delta"],
+      ["extra.020", "Gamma"],
+      ["extra.021", "Theta"],
+      ["extra.022", "Vega"]
+    ]],
+    ["Institutions & instruments", [
+      ["institution.temasek", "Temasek"],
+      ["institution.gic", "GIC"],
+      ["institution.cpf_board_cpf_life", "CPF Board / CPF LIFE"],
+      ["institution.singapore_ministry_of_finance", "Singapore MOF"],
+      ["institution.sgx", "SGX"],
+      ["institution.us_treasury_department", "US Treasury Dept."],
+      ["institution.imf", "IMF"],
+      ["institution.world_bank", "World Bank"],
+      ["institution.bis", "BIS"],
+      ["institution.fitch_ratings", "Fitch Ratings"],
+      ["institution.moody_s_ratings", "Moodyâ€™s Ratings"],
+      ["institution.s_p_global_ratings", "S&P Global Ratings"],
+      ["asset.fixed_income_bonds", "Bonds / fixed income"],
+      ["asset.us_treasuries", "US Treasuries"],
+      ["asset.treasury_strips", "Treasury STRIPS"],
+      ["asset.singapore_government_securities", "SGS"],
+      ["asset.singapore_savings_bonds", "Singapore Savings Bonds"],
+      ["asset.investment_grade_credit", "Investment-grade credit"],
+      ["asset.high_yield_credit", "High-yield credit"],
+      ["asset.private_credit", "Private credit"],
+      ["asset.mortgages_mbs", "Mortgages / MBS"],
+      ["asset.exchange_traded_funds", "ETFs"],
+      ["asset.equities_shares", "Equities"],
+      ["asset.reits", "REITs"],
+      ["asset.options_derivatives", "Options / derivatives"],
+      ["asset.cash_deposits", "Cash / deposits"],
+      ["asset.chf_financing", "CHF financing"],
+      ["asset.usd_sgd", "USD/SGD"],
+      ["asset.chf_sgd", "CHF/SGD"],
+      ["asset.gold", "Gold (XAU)"]
+    ]],
+    ["Countries & central banks", [
+      ["geo.singapore", "Singapore"],
+      ["geo.united_states", "United States"],
+      ["geo.switzerland", "Switzerland"],
+      ["geo.euro_area_eu", "Euro area / EU"],
+      ["geo.united_kingdom", "United Kingdom"],
+      ["geo.japan", "Japan"],
+      ["geo.mainland_china", "Mainland China"],
+      ["geo.hong_kong", "Hong Kong"],
+      ["geo.south_korea", "South Korea"],
+      ["geo.india", "India"],
+      ["geo.indonesia", "Indonesia"],
+      ["geo.malaysia", "Malaysia"],
+      ["geo.vietnam", "Vietnam"],
+      ["geo.australia", "Australia"],
+      ["geo.new_zealand", "New Zealand"],
+      ["geo.canada", "Canada"],
+      ["institution.monetary_authority_of_singapore", "MAS (Singapore)"],
+      ["institution.federal_reserve", "Federal Reserve"],
+      ["institution.swiss_national_bank", "Swiss National Bank"],
+      ["institution.european_central_bank", "ECB (euro area)"],
+      ["institution.bank_of_england", "Bank of England"],
+      ["institution.bank_of_japan", "Bank of Japan"],
+      ["institution.people_s_bank_of_china", "Peopleâ€™s Bank of China"],
+      ["institution.hong_kong_monetary_authority", "HKMA (Hong Kong)"],
+      ["institution.bank_of_korea", "Bank of Korea"],
+      ["institution.reserve_bank_of_india", "Reserve Bank of India"],
+      ["institution.bank_indonesia", "Bank Indonesia"],
+      ["institution.reserve_bank_of_australia", "RBA (Australia)"],
+      ["institution.reserve_bank_of_new_zealand", "RBNZ (New Zealand)"],
+      ["institution.bank_of_canada", "Bank of Canada"]
+    ]],
+    ["Economic terms", [
+      ["macro.gdp_economic_growth", "GDP growth"],
+      ["macro.pmi_ism", "PMI / ISM"],
+      ["macro.retail_sales", "Retail sales"],
+      ["macro.consumer_confidence", "Consumer confidence"],
+      ["macro.housing_data", "Housing data"],
+      ["macro.trade_data", "Trade balance"],
+      ["macro.consumer_price_index_cpi", "CPI"],
+      ["macro.core_cpi", "Core CPI"],
+      ["macro.pce_inflation", "PCE inflation"],
+      ["macro.core_pce", "Core PCE"],
+      ["macro.producer_price_index_ppi", "Producer prices (PPI)"],
+      ["macro.inflation_expectations", "Inflation expectations"],
+      ["macro.nonfarm_payrolls_nfp", "Nonfarm payrolls"],
+      ["macro.job_openings_jolts", "Job openings (JOLTS)"],
+      ["macro.unemployment_rate", "Unemployment rate"],
+      ["macro.jobless_claims", "Jobless claims"],
+      ["macro.wages_average_hourly_earnings", "Average hourly earnings"],
+      ["macro.fed_funds_rate", "Fed funds rate"],
+      ["macro.sofr_sora", "SOFR / SORA"],
+      ["macro.yield_curve_term_spread", "Yield curve"],
+      ["macro.mortgage_rates", "Mortgage rates"],
+      ["macro.money_supply_liquidity", "Money supply"],
+      ["macro.fx_reserves", "FX reserves"],
+      ["macro.snb_sight_deposits", "SNB sight deposits"],
+      ["macro.government_deficits_debt", "Fiscal deficit"],
+      ["macro.debt_issuance_supply", "Debt issuance"],
+      ["event.tariffs_trade_restrictions", "Tariffs"],
+      ["extra.028", "Policy surprise"],
+      ["extra.023", "Stagflation"],
+      ["event.recession_hard_landing", "Recession"]
+    ]]
+  ];
+  // Local headings from stocks-beta3-quarterly-charts.css. No dark-mode value is defined.
+  const chartHeadings = new Map([
+    ['income', { colourName:'Income card', light:'#454975', lightChip:'#F0F0F8' }],
+    ['valuation', { colourName:'Valuation card', light:'#714C35', lightChip:'#F7F0E8' }]
+  ]);
+  const gridKind = $('#grid-kind'), gridQuery = $('#grid-query');
+  for (const [name] of gridSections) gridKind.add(new Option(name,name));
+  const gridTerm = value => normal(value).replace(/[^a-z0-9#]/g,'');
+  function showGrid() {
+    const tags = new Map(data.tags.map(t=>[t.id,t]));
+    let total = 0;
+    const typed = gridTerm(gridQuery.value);
+    const term = typed === 'pe' ? 'trailingpe' : typed;
+    const exactLabel = term && gridSections.some(([section,items]) =>
+      (!gridKind.value || gridKind.value === section) && items.some(([,label])=>gridTerm(label) === term));
+    const html = [];
+    for (const [name,entries] of gridSections) {
+      if (gridKind.value && name !== gridKind.value) continue;
+      const rows = [];
+      for (const [id,label] of entries) {
+        const local = chartHeadings.has(id);
+        const row = local ? chartHeadings.get(id) : tags.get(id);
+        if (!row) continue;
+        const words = [label,row.colourName,row.light,row.dark,...(row.terms || [])].filter(Boolean);
+        if (exactLabel && gridTerm(label) !== term) continue;
+        if (term && !words.some(w=>gridTerm(w).includes(term))) continue;
+        const href = local ? '../stocks-beta3.html#quarterly-dashboard' : '#tags?q='+encodeURIComponent(row.label);
+        const code = mode => row[mode] ?
+          `<td><button type="button" style="color:${row[mode]};background:${row[mode+'Chip']}" data-copy="${row[mode]}" aria-label="Copy ${esc(label)} ${mode} ${row[mode]}">${row[mode]}</button></td>` :
+          '<td class="grid-na">—</td>';
+        rows.push(`<tr><th scope="row"><a href="${esc(href)}" style="color:${row.light}">${esc(label)}${local?' *':''}</a><small>${esc(row.colourName)}</small></th>${code('light')}${code('dark')}</tr>`);
+      }
+      if (!rows.length) continue;
+      total += rows.length;
+      html.push(`<table><caption>${esc(name)} · ${rows.length}</caption><thead><tr><th>Label / colour</th><th>Light</th><th>Dark</th></tr></thead><tbody>${rows.join('')}</tbody></table>`);
+    }
+    $('#grid-results').innerHTML = html.join('');
+    $('#grid-count').textContent = total ? total+' of 150 entries' : 'No match in this selection.';
+  }
+  gridQuery.addEventListener('input',showGrid);
+  gridKind.addEventListener('change',showGrid);
+
   async function selectView() {
     const [key,args] = location.hash.slice(1).split('?');
-    const view = key === 'tags' ? 'tags' : /^wada(?:-\d\d)?$/.test(key) ? 'wada' : 'classic';
+    const view = key === 'grid' ? 'grid' : key === 'tags' ? 'tags' : /^wada(?:-\d\d)?$/.test(key) ? 'wada' : 'classic';
     for (const link of panels) {
       if (link.dataset.set === view) {
         link.setAttribute('aria-current','page');
@@ -176,7 +389,8 @@
       }
       return selectView();
     }
-    if (view === 'wada') showTheme(byId(key.slice(5)) || data.themes[0]);
+    if (view === 'grid') showGrid();
+    else if (view === 'wada') showTheme(byId(key.slice(5)) || data.themes[0]);
     else {
       const params = new URLSearchParams(args);
       query.value = params.get('q') || '';
