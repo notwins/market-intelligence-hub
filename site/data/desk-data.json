@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "b7b6d0ca9b5ac041a373be37eb19731f4b4beb75",
-  "built_at": "2026-12-21T04:06:04.339796+00:00",
+  "source_commit": "ea0eb453f481c9c6af028d6c8de9a47baa75bb67",
+  "built_at": "2026-12-21T04:24:02.965744+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -30919,7 +30919,7 @@
       "source": "Federal Reserve H.15 · Federal Reserve Board H.10/H.15",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-21T00:05:47.871699Z",
+      "checked_at": "2026-12-21T04:08:48.842633Z",
       "last_attempt": null,
       "history": [
         {
@@ -31056,7 +31056,7 @@
       "source": "Federal Reserve H.15 · Federal Reserve Board H.10/H.15",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-21T00:05:47.871699Z",
+      "checked_at": "2026-12-21T04:08:48.842633Z",
       "last_attempt": null,
       "history": [
         {
@@ -31193,7 +31193,7 @@
       "source": "Federal Reserve H.15 · Federal Reserve Board H.10/H.15",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-21T00:05:47.871699Z",
+      "checked_at": "2026-12-21T04:08:48.842633Z",
       "last_attempt": null,
       "history": [
         {
@@ -31330,7 +31330,7 @@
       "source": "Federal Reserve H.15 · Federal Reserve Board H.10/H.15",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-21T00:05:47.871699Z",
+      "checked_at": "2026-12-21T04:08:48.842633Z",
       "last_attempt": null,
       "history": [
         {
