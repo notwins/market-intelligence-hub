@@ -37,9 +37,6 @@
 #quote-field-label{display:block;margin-bottom:4px;font-size:.875rem;font-weight:650}
 #quote-picker-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:7px 12px;text-align:left;font-size:1rem}
 #quote-picker-toggle::after{content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
-#saved-trades-samples{margin-top:14px;scroll-margin-top:12px}
-#saved-trades-samples label{max-width:24rem}
-#saved-trade-sample-terms:empty{display:none}
 #quote-picker-toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 #quote-picker{position:absolute;inset-inline:0;z-index:10;max-height:min(540px,55dvh);overflow:auto;overscroll-behavior:contain;margin-top:6px;padding:14px;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px #172a4226}
 #quote-picker .strike-button{min-height:44px}
@@ -147,7 +144,7 @@
 <script defer src="../si-earnings.js?v=20261222.earnings"></script>
 <script defer src="../nvda-chart-overlay.js?v=20261222.earnings"></script>
 <script defer src="../nvda-sigma-chart.js?v=20261222.earnings"></script>
-<link rel="stylesheet" href="accumulator-model-pricing.css?v=20261221">
+<link rel="stylesheet" href="accumulator-model-pricing.css?v=20261222-direct">
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator.html">Accumulator</a><span>/</span><b aria-current="page">Beta 2</b><span>/</span><a href="accumulator-3d.html">3D pricing</a></nav></div>
@@ -172,12 +169,20 @@
     <div id="quote-picker-saved" hidden><h3>Saved quotes</h3></div>
     <div id="quote-picker-grids" class="quote-grids"></div>
   </div>
-</div><label>Starting price · USD<input id="spot" type="number" placeholder="Enter price" min="0.01" max="100000" step="0.01" required></label><label><span id="capital-label">Target budget · USD</span><input id="capital" type="number" value="300000" min="0.01" max="1000000000" step="0.01" required></label>
+</div><label>Starting price · USD<input id="spot" type="number" placeholder="Enter price" min="0.01" max="100000" step="0.01" required></label><label><span id="capital-label">Target budget · USD</span>
+  <span class="capital-entry"><input id="capital" type="number" value="300000" min="0.01" max="1000000000" step="0.01" required>
+  <span id="capital-display" aria-hidden="true"></span></span>
+</label>
 <label>Start date<input id="startDate" type="date" min="0001-01-01" max="9997-12-31" required></label>
 <label>Strike basis<select id="strikeBasis"><option value="quote">Quoted strike</option><option value="percent">Manual %</option><option value="usd">Manual USD</option></select></label>
 <label><span id="strikeLabel">Strike level · % of starting price</span><input id="strikeLevel" type="number" min="0.01" max="1000" step="0.01" required disabled></label></div>
-<div class="inline actions"><button type="button" id="close">Use start-date NVDA close</button><button type="button" id="latestClose">Use latest NVDA close</button><button id="reset">Restore $100 example</button><button type="button" id="beta-setups-open" aria-haspopup="dialog">Saved setups</button><a id="nvda-accu-logs-link" href="../nvda-accu-logs.html">NVDA Accu Logs</a><a href="accumulator-saved-pricing.html">Saved Pricing (Actual Trades)</a><span id="marketStatus" class="small" role="status"></span></div>
-<form id="manual-terms" aria-labelledby="manual-title">
+<div class="inline actions">
+  <button type="button" id="beta-setups-open" aria-haspopup="dialog">Saved setups</button>
+  <button type="button" id="today">Today</button>
+  <span id="marketStatus" class="small" role="status"></span>
+</div>
+<div id="termStrip" class="termstrip"></div>
+<form id="manual-terms" aria-labelledby="manual-title" novalidate>
   <div class="mp-heading"><h3 id="manual-title">Manual SI / SN terms</h3><a href="#sn-model-pricing">SN Model Pricing ↓</a></div>
   <div class="mp-inputs">
     <label>Product<select name="product"><option value="SI">SI</option><option value="SN">SN</option></select></label>
@@ -187,39 +192,14 @@
     <label>KO · % of spot<input name="ko" type="number" inputmode="decimal" min="0.01" max="1000" step="0.01" required></label>
   </div>
   <output data-preview></output>
-  <div class="inline actions">
-    <button type="submit" class="primary">Apply &amp; simulate</button>
-    <button type="button" data-compare>Apply &amp; compare</button>
-    <button type="button" data-reset>Use active terms</button>
-  </div>
   <p role="status"></p>
 </form>
 <p id="beta-setup-loaded" class="small" role="status"></p>
-<div id="saved-trades-samples">
-  <label for="saved-trade-sample">Saved Trades Samples
-    <select id="saved-trade-sample" aria-controls="saved-trade-sample-terms">
-      <option value="">Choose an NVDA trade</option>
-      <option value="1" data-entry="144.13" data-strike="89.9" data-ko="120" data-tenor="12" data-guarantee="3">Sample 1 · USD 144.13 · 120% KO</option>
-      <option value="2" data-entry="151.83" data-strike="96.94" data-ko="105" data-tenor="6" data-guarantee="1">Sample 2 · USD 151.83 · 105% KO</option>
-      <option value="3" data-entry="151.83" data-strike="83.91" data-ko="115" data-tenor="12" data-guarantee="1">Sample 3 · USD 151.83 · 115% KO</option>
-      <option value="4" data-entry="159.13" data-strike="90.4" data-ko="120" data-tenor="12" data-guarantee="3" data-strike-price="143.8535" data-ko-price="190.9560">Sample 4 · USD 159.13 (implied)</option>
-    </select>
-  </label>
-  <div class="inline actions">
-    <button type="button" id="load-trade-template" disabled>Load template</button>
-    <button type="button" id="import-trade-templates">Import private templates</button>
-    <input id="trade-template-file" type="file" accept=".json,application/json" hidden>
-  </div>
-  <div id="saved-trade-sample-terms" class="termstrip" aria-live="polite" hidden></div>
-  <p id="trade-template-note" class="small" hidden></p>
-  <p id="trade-template-status" class="small" role="status"></p>
-</div>
 <div class="quote-case" id="quote-case" role="group" aria-label="Economics of the selected quote" hidden>
   <article><h3 id="case-saving-title">Saving per share at the start</h3><strong id="case-saving"></strong><p id="case-saving-note"></p></article>
   <article><h3>If NVDA finishes flat</h3><strong id="case-flat"></strong><p id="case-flat-note"></p></article>
   <article><h3>Refund on the rally path</h3><strong id="case-refund"></strong><p id="case-refund-note"></p></article>
 </div>
-<div id="termStrip" class="termstrip"></div>
 <p id="setupError" class="error" role="alert" hidden></p></section>
 <section class="panel" id="overview" aria-labelledby="overviewTitle">
 <div class="heading"><div><h2 id="overviewTitle">Price path, share purchases &amp; P&amp;L</h2><p class="small" id="overviewTerms"></p></div></div>
@@ -957,7 +937,8 @@
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
 <script src="accumulator-beta-exit-sensitivity.js?v=20261214-si-sofr"></script>
 <script src="accumulator-beta.js?v=20261214-si-sofr"></script>
-<script src="accumulator-beta-saved-setups.js?v=20261222-accu-logs"></script>
+<script src="accumulator-beta-default-trades.js?v=20261222"></script>
+<script src="accumulator-beta-saved-setups.js?v=20261222-defaults"></script>
 <script src="accumulator-beta-table-view.js?v=20261214-si-sofr"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script><script id="accumulator-model">
 'use strict';
@@ -1030,6 +1011,10 @@ const compactAxisPrice=new Intl.NumberFormat('en-US',{notation:'compact',maximum
 const chartMonth=date=>chartDate.format(nvdaChart.day(date)).replace(' ',' - ');
 const nvdaChart=window.AccumulatorNvdaChart;
 const dollars=fmt.money, exact=fmt.price, percent=fmt.signedRate;
+const groupedCapital=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+const shareQuantity=new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+const strikeDisplay=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',
+  minimumFractionDigits:1,maximumFractionDigits:1});
 const nvdaContext=nvdaChart.mount(drawChart,dollars,updateBosExitTarget,{fixedOverlays:true});
 const count={format:fmt.shares};
 const chosen=()=>A.quotes.find(q=>q.id===el('quote').value);
@@ -1105,7 +1090,7 @@ function syncStrikeField(quote){
   field.max=basis==='usd'?100000:1000;
   const usesFixedPrice=field.disabled&&quote.strikePrice!==undefined;
   el('strikeLabel').textContent=basis==='usd'||usesFixedPrice?'Strike level · USD':'Strike level · % of starting price';
-  if(field.disabled)field.value=usesFixedPrice?quote.strikePrice:quote.strike;
+  if(field.disabled)field.value=usesFixedPrice?quote.strikePrice.toFixed(1):quote.strike;
   el('strikeBasis').options[0].textContent=quote.template?'Template strike':'Quoted strike';
 }
 
@@ -1194,23 +1179,6 @@ window.AccumulatorBetaScenario={
     sourceNotice='Manual '+product+' scenario · Monthly sizing.';
     el('graphSource').textContent=sourceNotice;
     el('overview').scrollIntoView({block:'start'});
-  },
-  loadTradeTemplate(template){
-    const quote={
-      id:template.id,template:true,product:'JPM SN',months:template.tenor,
-      minimum:template.guarantee,days:template.tradingDays,
-      strike:template.strike,ko:template.ko,knownMonthEnds:[],
-      strikePrice:template.strikePrice,koPrice:template.koPrice
-    };
-    this.restore({
-      quote,spot:template.entry,capital:template.budget??el('capital').valueAsNumber,
-      startDate:template.date??el('startDate').value,
-      ratios:A.scenarios[0].prices,preset:A.scenarios[0].id,
-      chart:{years:el('years').value,band:el('band').checked}
-    });
-    sourceNotice='Trade template · simulated with monthly sizing and USD cents.';
-    el('graphSource').textContent=sourceNotice;
-    marketLabel();
   },
   capture(){
     return simulation&&{
@@ -1415,6 +1383,7 @@ function render(){
   spot=el('spot').valueAsNumber; capital=el('capital').valueAsNumber; startDate=el('startDate').value;
   updatePricingGrid();
   if(comparisonPath && (comparisonPath.quoteId!==q.id || comparisonPath.spot!==spot)) leaveComparison();
+  el('capital-display').textContent=el('capital').validity.valid?groupedCapital.format(capital):'';
   const inputs=[q.id,spot,capital,startDate,el('strikeBasis').value].join('|');
   if(inputs!==previousInputs){
     previousInputs=inputs;
@@ -1439,8 +1408,16 @@ function render(){
   el('dayStatus').textContent=dailyOverride?'Day '+dailyOverride.day+' close set to '+dollars(dailyOverride.price)+'.':'Available trading days 1–'+simulation.days+'.';
   const difference=simulation.payment-capital;
   const budgetGap=difference===0?'on target':exact(Math.abs(difference))+(difference>0?' over target':' under target');
-  el('termStrip').innerHTML=booked?'<span>Booked nominal <b>'+dollars(simulation.payment)+'</b></span>'
+  const totalShares=simulation.maximum*(simulation.dailyShares?simulation.days:months);
+  const quantities=[
+    ['Shares per day',simulation.dailyShares??totalShares/simulation.days,!simulation.dailyShares],
+    ['Shares per month',totalShares/months,Boolean(simulation.dailyShares)],
+    ['Total shares',totalShares,false]
+  ];
+  const payment=booked?'<span>Booked nominal <b>'+dollars(simulation.payment)+'</b></span>'
     :'<span>Actual payment <b>'+dollars(simulation.payment)+'</b> ('+budgetGap+')</span>';
+  el('termStrip').innerHTML=payment+quantities.map(([label,value,average])=>
+    '<span>'+label+(average?' <small>avg.</small>':'')+' <b>'+shareQuantity.format(value)+'</b></span>').join('');
   el('sizingDetail').textContent=booked
     ? count.format(simulation.dailyShares)+' shares per day × '+simulation.days+' trading days × '+exact(simulation.strike)+' = '+exact(simulation.committed)+' committed.'
     : count.format(simulation.maximum)+' shares × '+exact(simulation.strike)+' × '+months+' months = '+exact(simulation.committed)+' committed. Payment rounded up to '+dollars(simulation.payment)+' ('+(difference===0?'on target':dollars(Math.abs(difference))+(difference>0?' over':' under')+' target')+'). Any cash left from rounding is refunded.';
@@ -1554,7 +1531,7 @@ function showQuoteCase(q, rally) {
   el('case-saving-title').textContent = savingCents<0?'Premium per share at the start':'Saving per share at the start';
   el('case-saving').textContent = exact(Math.abs(savingCents) / 100);
   const gap = savingCents === 0 ? 'equals' : 'is '+fmt.quote(Math.abs(savingCents) / spotCents * 100)+(savingCents>0?' below':' above');
-  el('case-saving-note').textContent = 'The '+exact(terms.strike)+' strike '+gap+' '+reference+' of '+exact(spot)+'.';
+  el('case-saving-note').textContent = 'The '+strikeDisplay.format(terms.strike)+' strike '+gap+' '+reference+' of '+exact(spot)+'.';
   if (spot < terms.ko) {
     const flat=dailySimulation(q,spot,capital,Array(q.months).fill(spot));
     const breakEven=terms.strike-(flat.sofr?.total??0)/fullShares;
@@ -1798,7 +1775,7 @@ function marketLabel(){
 function syncMarketInputs(){
   if(usingLatestDate)el('startDate').value=market.latest[0];
   if(usingDatedSpot){
-    const close=market.daily.find(([date])=>date===el('startDate').value);
+    const close=usingLatestDate?market.latest:market.daily.find(([date])=>date===el('startDate').value);
     el('spot').value=close?close[1].toFixed(2):'';
   }
   marketLabel();
@@ -1878,21 +1855,8 @@ el('strikeBasis').addEventListener('change',()=>{
   render();
 });
 el('strikeLevel').addEventListener('input',()=>{leaveComparison();render();});
-el('close').addEventListener('click',()=>{
-  const date=el('startDate').value;
-  if(!market.daily.some(([day])=>day===date)){
-    el('marketStatus').textContent=date?'No NVDA close available for '+date+'. Enter a starting price.':'Choose a start date to look up its NVDA close.';
-    return;
-  }
-  usingDatedSpot=true;syncMarketInputs();render();
-});
-el('latestClose').addEventListener('click',()=>{
+el('today').addEventListener('click',()=>{
   usingLatestDate=usingDatedSpot=true;syncMarketInputs();render();
-});
-el('reset').addEventListener('click',()=>{
-  usingLatestDate=true;usingDatedSpot=false;syncMarketInputs();
-  sourceNotice='';el('quote').value=defaultQuoteId;el('strikeBasis').value='quote';el('spot').value=100;el('capital').value=300000;
-  month=1;assignScenario('recover');jump('start');
 });
 el('dayForm').addEventListener('submit',e=>{
   e.preventDefault();
@@ -2036,7 +2000,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-full-pack-themes.js?v=20261218-results-table" defer></script>
 <script src="accumulator-ko-pages.js?v=20261218-results-table" defer></script>
 <script src="accumulator-full-pack-pdf.js?v=20261220-barrier-labels" defer></script>
-<script src="accumulator-model-pricing.js?v=20261221" defer></script>
+<script src="accumulator-model-pricing.js?v=20261222-direct" defer></script>
 <script src="accumulator-full-pack-ui.js?v=20261221-model-terms" defer></script>
 <script src="accumulator-beta-report.js?v=20261221-model-terms" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
@@ -2052,7 +2016,6 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-nvda-analysis.js?v=20261214-peer-financials" defer></script>
 <script src="accumulator-beta-pdf-graphics.js?v=20261218-flat-overview" defer></script>
 <script src="accumulator-client-sheet.js?v=20261218.1" defer></script>
-<script src="accumulator-beta-trade-templates.js?v=20261222-accu-logs" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">
     <h2 id="beta-setups-title">Saved setups</h2>
