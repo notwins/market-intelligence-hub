@@ -16,9 +16,6 @@ assert.equal(all.masterDate, master.snapshot.filenameDate);
 assert.equal(all.watchlist.length, 30);
 assert.deepEqual(all.watchlist.map(r => r.isin), watchlist.rows.map(r => r.isin));
 assert.equal(all.watchlist.filter(r => r.name.includes('US Treasury')).length, 29);
-const masterBonds = master.records.filter(r => /bond/i.test(r.category));
-assert.deepEqual(all.bonds.map(r => [r.isin, r.currency]), masterBonds.map(r => [r.isin, r.currency]));
-assert.ok(all.bonds.some(r => r.currency === 'AUD'));
 assert.deepEqual(all.shares.map(r => [r.security, r.isin, r.currency, r.lastPrice]),
   master.records.filter(r => r.category === 'Shares').map(r => [r.name, r.isin, r.currency, r.lastPrice]));
 const fx = api.fromFxSnapshot(fxSnapshot);
@@ -109,7 +106,6 @@ assert.ok(noMaster.errors.length);
 assert.equal(noMaster.usd.length, 0);
 assert.equal(noMaster.watchlist[0].bid, retained.bid);
 assert.equal(noMaster.watchlist[0].lastPrice, null);
-assert.equal(noMaster.bonds.length, watchlist.rows.length);
 assert.equal(noMaster.shares.length, 0);
 assert.deepEqual(api.fromSources({}).watchlist, []);
 
@@ -158,7 +154,7 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../site/quick-access-data.js
   const publicView = await browser.QuickAccessData.load({ publicOnly: true });
   assert.equal(publicView.masterSource, 'Published Master Pivot');
   assert.equal(publicView.watchlist.length, 30);
-  assert.ok(publicView.bonds.every(r => r.isin !== extra.isin));
+  assert.ok(publicView.watchlist.every(r => r.isin !== extra.isin));
   assert.equal(publicView.shares.length, 0);
   assert.equal(requests.length, 3);
   assert.equal(savedListReads, 1);
@@ -175,5 +171,6 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../site/quick-access-data.js
   browser.fetch = async () => { throw Error('Unavailable'); };
   assert.equal((await browser.QuickAccessData.load()).errors.length, 3);
   assert.equal(JSON.stringify(sources), before, 'Public snapshots changed');
-  console.log('My Watchlist data passed:', all.bonds.length, 'bonds,', fx.length, 'FX pairs,', all.shares.length, 'shares.');
+  console.log('Quick Access public reference data passed:', all.watchlist.length, 'watchlist bonds,',
+    fx.length, 'FX pairs,', all.shares.length, 'share reference listings.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

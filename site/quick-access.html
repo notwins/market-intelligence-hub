@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Quick Access · Market Intel</title>
-  <meta name="description" content="Open My Watchlist for Bonds, FX and Shares, plus Daily PDFs, Cross-Asset Returns, My Calls and NVIDIA tools.">
+  <meta name="description" content="Open your private My Watchlist, Daily PDFs, Cross-Asset Returns, My Calls and NVIDIA tools.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/quick-access-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/quick-access-180.png">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2">
-  <link rel="stylesheet" href="quick-access.css?v=20261222.watchlist"></script>
+  <link rel="stylesheet" href="quick-access.css?v=20261222.book.holdings">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.compact.bar2"></script>
   <script defer src="v3-core.js"></script>
-  <script defer src="quick-access-data.js?v=20261222.watchlist"></script>
-  <script defer src="quick-access.js?v=20261222.watchlist"></script>
+  <script defer src="quick-access-data.js?v=20261222.book.holdings"></script>
+  <script defer src="quick-access.js?v=20261222.book.holdings"></script>
 </head>
 <body>
   <main class="qa" id="main">
@@ -39,16 +39,14 @@
       <span id="holdings-shares" class="view-anchor"></span>
       <span id="holdings-private" class="view-anchor"></span>
       <h2>My Watchlist</h2>
-      <div><a href="carry-trade.html#swiss-data">Swiss yields</a><a href="fred-feed.html">50Y Treasury &amp; FX history</a><a href="credit-yields.html">Credit &amp; Yields · USD / SGD</a><a href="bonds-beta.html">Bond charts</a><a href="v4.html#master/pivot">Master Pivot</a></div>
+      <div><a href="#watchlist">Market bond lists</a><a href="carry-trade.html#swiss-data">Swiss yields</a><a href="fred-feed.html">50Y Treasury &amp; FX history</a><a href="credit-yields.html">Credit &amp; Yields · USD / SGD</a><a href="bonds-beta.html">Bond charts</a><a href="v4.html#master/pivot">Master Pivot</a></div>
     </div>
     <nav class="views" aria-label="My Watchlist">
       <a href="#holdings">Bonds <span id="count-holdings"></span></a>
       <a href="#holdings-fx">FX <span id="count-fx"></span></a>
       <a href="#holdings-shares">Shares <span id="count-shares"></span></a>
-      <a href="#holdings-private">Private list</a>
     </nav>
-    <nav class="bond-views" aria-label="Bond lists" hidden>
-      <a href="#holdings">All bonds</a>
+    <nav class="bond-views" aria-label="Market bond lists" hidden>
       <a href="#watchlist">Temasek &amp; UST <span id="count-watchlist"></span></a>
       <a href="#sgd">SGD bonds <span id="count-sgd"></span></a>
       <a href="#usd">USD bonds <span id="count-usd"></span></a>
@@ -56,7 +54,7 @@
     <p role="alert" id="load-error" class="alert" hidden></p>
     <section id="private-view" hidden>
       <div class="private-controls">
-        <div><strong id="local-state">Private list</strong><p id="local-hint">Open a bond and FX list on this device. Your file stays in this browser.</p></div>
+        <div><strong id="local-state">Private watchlist</strong><p id="local-hint">Open the watchlist saved on this device.</p></div>
         <div class="file-actions">
           <input type="file" id="private-file" accept=".json,application/json" hidden>
           <button id="choose" type="button">Open list</button>
@@ -90,9 +88,9 @@
     <details class="notes">
       <summary>Sources &amp; definitions</summary>
       <p>Temasek and U.S. Treasury prices come from the bond watchlist. Bid and ask are quoted per 100 of face value. The yield basis appears below each yield. A retained price is the most recent saved observation after an unsuccessful check.</p>
-      <p>All bonds and the currency views use the bond categories in Master Pivot. They may include matured issues. The Shares list uses the Shares category in Master Pivot. A file date identifies the source file. Master Pivot prices are undated. Fixed AR is the advance rate in the file. A dash means unavailable.</p>
-      <p>FX lists the most recent observations in the Hub’s Federal Reserve H.10 snapshot. Rates show units of the second currency per unit of the first. Cross rates use reference rates from the same date. <a href="fred-feed.html">History and CSV downloads</a>.</p>
-      <p>Client bonds match quotes by exact ISIN and currency. Provisional issues have no confirmed ISIN. Review rows have only unresolved quantities and are excluded from the held count. Position currencies include other asset classes. Booked FX pairs show trading history and do not establish current exposure.</p>
+      <p>My Watchlist lists unique securities with an open quantity in the saved CRM Book Holdings. FX pairs reference foreign holding currencies against SGD. The Shares tab includes listed ETFs.</p>
+      <p>Security prices match by exact ISIN and currency. Master Pivot prices are undated. Fixed AR is the advance rate in the file. A dash marks unavailable data.</p>
+      <p>FX reference rates come from the Federal Reserve H.10 snapshot. The rate is in units of the second currency per unit of the first. Cross rates use observations from the same date. <a href="fred-feed.html">History and CSV downloads</a>.</p>
       <p>Booked FX references use the Hub’s Friday-ending Federal Reserve H.10 data.</p>
     </details>
     <noscript>Enable JavaScript to open the watchlist.</noscript>
