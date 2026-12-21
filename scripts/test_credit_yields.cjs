@@ -63,8 +63,37 @@ sample.priorBonds.feeds.USD.priceDate = '2026-12-17';
 assert.equal(grid.creditModel(sample, 'USD', '2026-12-22').matched, null);
 sample.feeds.USD.priceDate = '2026-12-18';
 assert.equal(grid.creditModel(sample, 'USD', '2026-12-22').matched, sample.feeds.USD);
+const bos = 'https://productgroup.bankofsingapore.com/fixed_income_research/Daily_Price/Bond_List-22_Dec_2026.pdf';
+const universe = { feeds: {}, groups: { USD: [['Banks', ['A']]], SGD: [] }, names: { A: 'A' } };
+const quote = { ticker: 'B', isin: 'US0000000001', issuer: 'B Bank', currency: 'USD', coupon: 0,
+  rate: 3, price: 98, end: '2027-12-22' };
+for (const c of ['USD', 'SGD']) universe.feeds[c] = {
+  date: '2026-12-22', priceDate: '2026-12-21', urls: [bos], rows: [],
+};
+universe.companyBonds = { ...universe.feeds.USD, rows: [
+  quote, quote, { ...quote, ticker: 'A', isin: 'US0000000002' },
+  { ...quote, end: '2026-12-22', isin: 'US0000000003' }, { ...quote, currency: 'EUR', isin: 'US0000000004' },
+] };
+const extended = grid.includeAdditional(universe, '2026-12-22');
+assert.equal(extended.feeds.USD.rows.length, 1);
+assert.equal(extended.feeds.USD.rows[0].coupon, 0);
+assert.deepEqual(extended.groups.USD, [['Banks', ['A']], ['Additional issuers', ['B']]]);
+assert.equal(extended.feeds.SGD.rows.length, 0);
+assert.equal(universe.feeds.USD.rows.length, 0);
+universe.companyBonds.priceDate = '2026-12-18';
+assert.equal(grid.includeAdditional(universe, '2026-12-22').feeds.USD.rows.length, 0);
+const expanded = grid.includeAdditional(require('../site/data/credit-yields.json'), checked.slice(0, 10));
 for (const currency of ['USD', 'SGD']) {
   const output = grid.creditModel({ feeds, groups }, currency, checked.slice(0, 10));
+  const extendedView = grid.creditModel(expanded, currency, checked.slice(0, 10));
+  // Each member retains a pointer to the full feed for the issue dialog.
+  // Compare the actual constituents, issues and rates, excluding that shared pointer.
+  const plotted = model => model.curves.map(({ label, basis, rates, members = [] }) => ({
+    label, basis, rates, members: members.map(({ ticker, perp, issues, rates }) => ({ ticker, perp, issues, rates })),
+  }));
+  assert.deepEqual(plotted(extendedView), plotted(output));
+  const ids = expanded.feeds[currency].rows.map(b => b.isin);
+  assert.equal(new Set(ids).size, ids.length);
   assert.equal(output.curves.length, 4);
   assert.deepEqual(output.curves.slice(1).map(g => g.label), groups[currency].slice(0, 3).map(g => g[0]));
   for (const group of output.curves.slice(1)) {
