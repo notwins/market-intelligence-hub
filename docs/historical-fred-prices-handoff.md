@@ -29,11 +29,11 @@ Start future work from current main, read `AGENTS.md`, then apply only the inten
 
 The additional local event-coverage CSV contains 15 events × 74 datasets. Its coverage classification compares archive bounds with a ±12-month window; it does not establish complete observations, publication-date availability or causal relationships.
 
-## Monthly data ownership
+## FRED archive refresh
 
-`fred-observatory-monthly.yml` collects official-source observations on the first day of each month at 08:00 Asia/Singapore. It fetches a recent three-month overlap, upserts source identities with current explicit values, retains older observations and records revisions in a new immutable snapshot. GitHub scheduling can start later than the nominal time.
+`fred-observatory-monthly.yml` collects official-source observations on Wednesdays at 09:17 Asia/Singapore. It fetches a recent three-month overlap, upserts source identities with current explicit values, retains older observations and records revisions in a new immutable snapshot. GitHub scheduling can start later than the nominal time.
 
-The separate local mirror automation runs at 09:00 Singapore and verifies the published archive before copying it to the owner's raw-data folder. It does not fetch the sources again. The historical dashboards read the current catalogue and therefore inherit a verified monthly update without a separate UI release.
+The separate local CSV refresh runs on the first of each month at 09:00 Singapore. The historical dashboards read the current public catalogue, so published archive updates appear there without a separate UI release.
 
 ## Interpretation
 
