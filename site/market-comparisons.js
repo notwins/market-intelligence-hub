@@ -191,7 +191,7 @@
     };
   }
 
-  function mountCredit(section, data, roster, tenors, nearest) {
+  function mountCredit(section, data, roster, tenors, nearest, issuerLogo = logo) {
     const scope = section.querySelector('#comparisonScope'), currency = section.querySelector('#comparisonCurrency');
     const tenor = section.querySelector('#comparisonTenor'), basis = section.querySelector('#comparisonBasis');
     const status = section.querySelector('.mc-status'), missing = section.querySelector('.mc-missing-list');
@@ -212,18 +212,18 @@
       const scale = range(selected.map(row => row[key]));
       const unit = key === 'yield' ? '%' : ' bp';
       target.innerHTML = '<table><thead><tr><th scope="col">Issuer</th><th scope="col">' +
-        (key === 'yield' ? 'Mean yield (%)' : 'Mean spread (bp)') + '</th><th scope="col" class="mc-num">Bonds</th></tr></thead><tbody>'
+        (key === 'yield' ? 'Mean yield (%)' : 'Mean spread (bp)') + '</th></tr></thead><tbody>'
         + selected.map(row => {
-          const value = row[key], count = key === 'yield' ? row.bonds.length : row.spreadCount;
+          const value = row[key];
           const name = data.names[row.ticker] || row.bonds[0].issuer;
           const query = new URLSearchParams({ issuer: row.ticker, currency: code });
           const ticker = roster.includes(row.ticker)
             ? '<a href="cross-asset-returns.html?' + esc(query) + '#company-bonds">' + esc(row.ticker) + '</a>' : esc(row.ticker);
           return '<tr><th scope="row"><span class="mc-company">'
-            + (roster.includes(row.ticker) ? logo(row.ticker) : '') + '<span>' + ticker + '<small>' + esc(name)
+            + issuerLogo(row.ticker) + '<span>' + ticker + '<small>' + esc(name)
             + '</small></span></span></th><td>'
             + bar(value, scale, key, (key === 'spread' && value > 0 ? '+' : '') + number(value, key === 'yield' ? 2 : 1) + unit)
-            + '</td><td class="mc-num">' + count + '</td></tr>';
+            + '</td></tr>';
         }).join('') + '</tbody></table>';
     }
 
@@ -251,7 +251,7 @@
       const spreadStats = rankIssuers(sameDate, benchmark);
       const dates = [...new Set(visible.map(row => row.fileDate))].sort().map(day);
       status.innerHTML = '<strong>' + stats.length + (scope.value === 'top' ? ' of ' + roster.length + ' companies' : ' issuers')
-        + ' · ' + visible.length + ' bonds</strong> · ' + esc(code) + ' ' + (perp ? 'YTC' : 'YTM')
+        + '</strong> · ' + esc(code) + ' ' + (perp ? 'YTC' : 'YTM')
         + (dates.length ? ' · BOS file ' + dates.join(' / ') : '')
         + (visible.some(row => row.retained) ? ' · Retained BOS quotes' : '');
       let benchmarkNote = benchmarks[code] ? 'Awaiting matching government quotes.' : 'Government benchmark unavailable for ' + esc(code) + '.';

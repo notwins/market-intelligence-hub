@@ -10,12 +10,12 @@
       rel="stylesheet"
       href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261216.quick3"
     />
-    <link rel="stylesheet" href="credit-yields.css?v=20261218.heat1" />
+    <link rel="stylesheet" href="credit-yields.css?v=20261222.curves1" />
     <link rel="stylesheet" href="market-comparisons.css?v=1" />
     <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261216.credit"></script>
     <script defer src="cross-asset-engine.js?v=3"></script>
-    <script defer src="market-comparisons.js?v=1"></script>
-    <script defer src="credit-yields.js?v=20261222.comparison"></script>
+    <script defer src="market-comparisons.js?v=20261222.curves1"></script>
+    <script defer src="credit-yields.js?v=20261222.curves1"></script>
   </head>
   <body>
     <main class="cy" id="main">
@@ -24,14 +24,41 @@
           <a href="quick-access.html">Quick Access</a> <span> / &nbsp; Fixed income</span>
           <h1>Credit &amp; Yields</h1>
         </div>
-        <nav aria-label="On this page"><a href="#comparison">Compare ↓</a><a href="#USD">USD ↓</a><a href="#SGD">SGD ↓</a></nav>
+        <nav aria-label="On this page"><a href="#curves">Curves</a><a href="#comparison">Compare</a><a href="#USD">USD table</a><a href="#SGD">SGD table</a></nav>
       </header>
       <div id="sources" aria-label="Source dates"></div>
+      <section id="curves" aria-labelledby="curveTitle">
+        <div class="bar">
+          <div>
+            <h2 id="curveTitle">Yield curves</h2>
+            <p id="curveDate" class="foot">Loading dated quotes…</p>
+          </div>
+          <div class="curveTools">
+            <div class="switch" role="group" aria-label="Yield curve currency">
+              <button type="button" data-currency="USD" aria-pressed="true">USD · UST</button>
+              <button type="button" data-currency="SGD" aria-pressed="false">SGD · SGS</button>
+            </div>
+            <label>Tenor <select id="curveTenor"></select></label>
+          </div>
+        </div>
+        <div id="curveKey" aria-label="Yields at selected tenor"></div>
+        <canvas id="curvePlot" role="img" aria-labelledby="curveTitle" aria-describedby="curveNote">
+          Full annual yields are in the table below.
+        </canvas>
+        <div class="curveData" tabindex="0" role="region" aria-label="Curve yields by tenor"></div>
+        <p id="curveNote" class="foot">Select a tenor to see issuer yields. Each quoted issuer has equal weight.
+          Gaps mean no quote. Tenor buckets are equally spaced.</p>
+        <div class="memberHead">
+          <h3 id="memberTitle">Companies by group</h3>
+          <a id="matrixLink" href="#USD">USD issuer table ↓</a>
+        </div>
+        <div id="members" aria-labelledby="memberTitle"></div>
+      </section>
       <section id="comparison" class="market-comparison" aria-labelledby="comparisonTitle">
         <h2 id="comparisonTitle">Credit spreads &amp; bond yields</h2>
         <div class="mc-controls">
           <label>Companies<select id="comparisonScope">
-            <option value="top">Earnings Quality Top 30</option><option value="all">All fetched issuers</option>
+            <option value="all">All fetched issuers</option><option value="top">Earnings Quality Top 30</option>
           </select></label>
           <label>Currency<select id="comparisonCurrency"><option>USD</option></select></label>
           <label>Tenor<select id="comparisonTenor"><option value="5">5Y</option></select></label>
@@ -59,7 +86,7 @@
             aria-label="Filter issuers"
             placeholder="Find a company or ticker"
         /></label>
-        <p>Choose a yield to see the bonds. A small count shows how many quotes form the average.</p>
+        <p>Select a yield or spread to see the underlying bonds and coupon bands.</p>
         <details>
           <summary>Dates &amp; method</summary>
           <div id="method"></div>

@@ -170,7 +170,7 @@ main.cy {
 .cy .yieldKey span {
   min-width: 4.5em;
   padding: 3px 5px;
-  border-bottom: 3px solid currentColor;
+  border-radius: 4px;
 }
 .cy button {
   cursor: pointer;
@@ -199,7 +199,7 @@ main.cy {
   font-size: 14px;
 }
 .cy .matrix table {
-  min-width: 1540px;
+  min-width: 1228px;
   table-layout: fixed;
 }
 .cy th,
@@ -272,21 +272,12 @@ main.cy {
   font-weight: 700;
   font-size: 14px;
   border-radius: 6px;
-  background: #f4f8ff;
-}
-.cy sup {
-  font-size: 10px;
-  margin-left: 2px;
-  color: var(--muted);
+  background: var(--tint);
 }
 .cy .matrix td button:hover,
 .cy .matrix td button:focus-visible {
   color: white;
   background: var(--yield);
-}
-.cy button:hover sup,
-.cy button:focus-visible sup {
-  color: inherit;
 }
 .cy .matrix .benchmark > * {
   position: sticky;
@@ -441,7 +432,7 @@ dialog.cy p {
     font-size: 17px;
   }
   .cy .matrix table {
-    min-width: 1455px;
+    min-width: 1135px;
   }
   .cy .group span {
     font-size: 10px;
@@ -533,4 +524,251 @@ dialog.cy p {
     max-width: 94vw;
     box-sizing: border-box;
   }
+}
+/* Curves and selected-tenor constituents. */
+.cy header nav,
+.cy .curveTools,
+.cy .memberHead,
+.cy .switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cy .memberHead {
+  justify-content: space-between;
+  margin: 20px 0 10px;
+}
+.cy .memberHead h3,
+.cy #members h4 {
+  margin: 0;
+}
+.cy .memberHead a,
+.cy .curveTools label {
+  font-size: 14px;
+  font-weight: 650;
+}
+.cy #curves {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  padding: clamp(12px, 1.6vw, 24px);
+  margin-top: 12px;
+}
+.cy #curveDate {
+  margin-top: 2px;
+}
+.cy .switch,
+.cy .curveTools select {
+  border-radius: 9px;
+  background: #edf3f7;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #d8e1e6;
+}
+.cy .curveTools select,
+.cy .switch button {
+  font: 650 14px/1.3 'Segoe UI', system-ui, sans-serif;
+  padding: 8px 13px;
+  border-radius: 6px;
+  color: var(--ink);
+}
+.cy .curveTools select {
+  padding: 9px 8px;
+  margin-left: 4px;
+  background: #fff;
+}
+.cy .switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.cy .switch button[aria-pressed="false"]:hover {
+  background: #dae8ef;
+}
+.cy button:focus-visible,
+.cy a:focus-visible,
+.cy select:focus-visible {
+  outline: 3px solid #1866af;
+  outline-offset: 2px;
+  position: relative;
+  z-index: 3;
+}
+.cy #curveKey,
+.cy #members {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.cy #curveKey {
+  margin: 17px 0 10px;
+}
+.cy #curveKey > div {
+  display: flex;
+  align-items: center;
+  color: var(--line-ink);
+  background: color-mix(in srgb, var(--line-ink) 6%, white);
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 10px 14px;
+  gap: 6px;
+}
+.cy #curveKey strong {
+  margin-left: auto;
+  font-size: clamp(19px, 1.8vw, 27px);
+  letter-spacing: -.025em;
+}
+.cy .curveMark {
+  display: inline-block;
+  margin-right: 4px;
+  color: var(--line-ink);
+}
+.cy #curvePlot {
+  width: 100%;
+  height: clamp(235px, 23vw, 340px);
+  display: block;
+  cursor: crosshair;
+}
+.cy #curvePlot[hidden] { display: none; }
+.cy .curveData {
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  margin-top: 7px;
+}
+.cy .curveData table {
+  table-layout: fixed;
+  font-size: 13px;
+  min-width: 1038px;
+}
+.cy .curveData th:first-child {
+  width: 136px;
+  text-align: left;
+  position: sticky;
+  left: 0;
+  padding-left: 10px;
+}
+.cy .curveData tbody th {
+  background: #f3f7fa;
+  color: var(--line-ink);
+}
+.cy .curveData td {
+  cursor: pointer;
+  color: var(--line-ink);
+  height: 29px;
+  font-weight: 650;
+}
+.cy .curveData thead th { height: 33px; }
+.cy .curveData thead th:first-child { z-index: 6; }
+.cy .curveData tbody th:first-child { z-index: 2; }
+.cy .curveData button { width: 100%; height: 33px; padding: 0; }
+.cy .curveData button:is(:hover, [data-active]) { background: #21629a; }
+.cy .curveData button:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+.cy .curveData td:is(:hover, [data-active]) { background: #e5f1fc; font-weight: 800; }
+.cy .curveData tbody tr:last-child > * { border-bottom: 0; }
+.cy #members {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.cy #members > div {
+  border-top: 3px solid var(--line-ink);
+}
+.cy #members h4 {
+  background: #f2f6f9;
+  padding: 9px 7px;
+  color: var(--line-ink);
+}
+.cy #members h4 span:last-child {
+  float: right;
+  color: var(--muted);
+  font-size: 13px;
+}
+.cy .member {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 26px auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  padding: 7px;
+  min-height: 44px;
+  border-bottom: 1px solid #e3eaf0;
+  font-size: 13px;
+}
+.cy .member b {
+  font-size: 16.5px;
+  color: var(--ink);
+}
+.cy .member span { color: var(--muted); }
+.cy .member img { width: 25px; height: 25px; }
+.cy .member strong { font-size: 15px; color: var(--line-ink); }
+.cy .member.unquoted strong { color: #728292; }
+.cy button.member:hover { background: #edf6fa; }
+.cy #comparison .mc-results th:first-child { width: 46%; }
+.cy #comparison .mc-results thead th { color: var(--ink); }
+.cy #comparison .mc-results .mc-company { font-size: 16.5px; }
+.cy #comparison .mc-results .mc-measure { font-size: 14px; }
+.cy #comparison .mc-results .mc-track { height: .9rem; }
+.cy #comparison .mc-results :is(td, th) { padding: 8px; }
+.cy .issues td.rate { background: var(--tint); }
+.cy .issues .band th { background: var(--band); color: var(--band-ink); text-align: left; }
+.cy #title img { margin-right: 10px; vertical-align: middle; }
+.cy .matrix .benchmark .flag {
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #116b59;
+  color: white;
+  font-size: 14px;
+}
+.cy .matrix .benchmark .estimate { color: #2e5360; font-weight: 650; }
+.cy .matrix .issuer small {
+  font-size: 16.5px;
+  font-weight: 700;
+  margin-top: 2px;
+  letter-spacing: 0;
+}
+.cy .matrix .issuer img { width: 32px; height: 32px; }
+@media (min-width: 1100px) {
+  .cy #curvePlot { height: clamp(222px, 18vw, 310px); }
+  .cy #curveKey { margin: 12px 0 6px; }
+  .cy #curveKey > div { padding-block: 7px; }
+  .cy #sources { margin-top: 12px; }
+  .cy #sources a { padding-block: 9px; }
+  .cy .memberHead { margin-top: 12px; }
+}
+@media (max-width: 1080px) {
+  .cy #curveKey { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .cy .member { grid-template-columns: 26px 1fr auto; gap: 1px 6px; }
+  .cy .member img { grid-row: 1 / 3; }
+  .cy .member span { grid-column: 2; font-size: 12px; }
+  .cy .member strong { grid-area: 1 / 3 / 3 / 4; }
+}
+@media (max-width: 800px) {
+  .cy #members { grid-template-columns: minmax(0, 1fr); }
+  .cy #curvePlot { height: 238px; }
+  .cy .curveTools { justify-content: space-between; width: 100%; }
+  .cy .matrix .issuer img { width: 23px; height: 23px; }
+  .cy .matrix .issuer small { font-size: 14px; }
+  .cy #comparison .mc-results :is(td, th) { padding: 6px; }
+}
+@media (max-width: 560px) {
+  .cy #curveKey > div {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0;
+    align-items: start;
+    padding: 7px;
+    font-size: 13px;
+  }
+  .cy #curveKey strong { margin-left: 0; grid-column: 2; font-size: 21px; }
+  .cy #curveKey small { font-size: 12px; }
+  .cy .switch button { padding: 8px; font-size: 13px; }
+  .cy .curveTools select { padding: 8px 4px; }
+  .cy .curveTools label { font-size: 13px; }
+  .cy .curveData th:first-child { width: 125px; padding-left: 6px; }
+  .cy .curveData table { min-width: 1005px; }
+  .cy .yieldKey { font-size: 11px; }
+  .cy .yieldKey span { padding: 4px 1px; }
+  .cy .issues td.rate { padding: 2px 4px; border-radius: 4px; }
+  .cy .memberHead h3 { font-size: 16px; }
 }

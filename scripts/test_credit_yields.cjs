@@ -25,6 +25,54 @@ for (const edge of edges) {
   assert.deepEqual(grid.displayYield(edge - 0.004), grid.displayYield(edge));
 }
 assert.equal(grid.displayYield(8.49).colour, grid.displayYield(7).colour);
+assert.equal(grid.fixed(2.005, 2), '2.01');
+assert.equal(grid.fixed(99.65, 1), '99.7');
+assert.equal(grid.fixed(-0.5, 0), '-1');
+assert.equal(grid.fixed(-0.01, 0), '0');
+assert.equal(grid.displayYield(2.245, 'SGD').tint, grid.displayYield(2.25, 'SGD').tint);
+assert.notEqual(grid.displayYield(2.24, 'SGD').tint, grid.displayYield(2.25, 'SGD').tint);
+assert.equal(grid.displayYield(81.502, 'USD', true).text, '+82');
+// Missing and expired quotes, different maturity bases and issue counts must
+// not change the equal weight of each available issuer at a given tenor.
+const sample = {
+  groups: { USD: [['Large companies', ['a', 'b', 'c']], ['Other companies', ['d']], ['Banks', ['e']]] },
+  feeds: {
+    UST: { date: '2026-12-18', rows: [
+      { ticker: 'UST', rate: 4, end: '2028-12-18' }, { ticker: 'UST', rate: 5, end: '2030-12-18' },
+    ] },
+    USD: { date: '2026-12-22', priceDate: '2026-12-21', rows: [
+      { ticker: 'a', rate: 3, end: '2028-12-18' }, { ticker: 'a', rate: 5, end: '2028-12-18' },
+      { ticker: 'b', rate: 7, end: '2028-12-18' }, { ticker: 'a', rate: 20, end: '2028-12-18', perp: true },
+      { ticker: 'c', rate: 15, end: '2026-12-22' },
+    ] },
+  },
+  priorBonds: { feeds: { USD: { date: '2026-12-21', priceDate: '2026-12-18', rows: [
+    { ticker: 'a', rate: 5.05, end: '2028-12-18' },
+  ] } } },
+};
+const observed = grid.creditModel(sample, 'USD', '2026-12-22');
+assert.equal(observed.curves.length, 4);
+assert.deepEqual([...observed.curves[1].rates], [[2, 5.5]]);
+assert.equal(observed.curves[1].members.length, 3);
+assert(!observed.sovereign.rates.has(3));
+assert.deepEqual(observed.references.get(3), { rate: 4.5, estimated: true });
+assert(!observed.references.has(1) && !observed.references.has(5));
+assert.equal(observed.matched, sample.priorBonds.feeds.USD);
+assert.equal(observed.sections[0].spreadMembers[0].rates.get(2), 5.05);
+sample.priorBonds.feeds.USD.priceDate = '2026-12-17';
+assert.equal(grid.creditModel(sample, 'USD', '2026-12-22').matched, null);
+sample.feeds.USD.priceDate = '2026-12-18';
+assert.equal(grid.creditModel(sample, 'USD', '2026-12-22').matched, sample.feeds.USD);
+for (const currency of ['USD', 'SGD']) {
+  const output = grid.creditModel({ feeds, groups }, currency, checked.slice(0, 10));
+  assert.equal(output.curves.length, 4);
+  assert.deepEqual(output.curves.slice(1).map(g => g.label), groups[currency].slice(0, 3).map(g => g[0]));
+  for (const group of output.curves.slice(1)) {
+    assert.deepEqual(group.members.map(m => m.ticker), groups[currency].find(g => g[0] === group.label)[1]);
+    assert(group.members.every(m => m.perp === (group.basis === 'YTC')));
+    assert(group.rates.size > 0);
+  }
+}
 assert.deepEqual(
   groups.USD.map((g) => g[1].length),
   [10, 10, 5, 5],
