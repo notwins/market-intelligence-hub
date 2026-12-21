@@ -60,9 +60,11 @@
     module.exports={si,catalog,scenario,manual};
     return;
   }
-  const {entries,snDate}=catalog(root.AccumulatorQuotes);
+  root.AccumulatorModelPricing = {si};
   const panel=document.getElementById('sn-model-pricing');
   const form=document.getElementById('manual-terms');
+  if (!panel && !form) return;
+  const {entries,snDate}=catalog(root.AccumulatorQuotes);
   const date=snDate ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(snDate+'T12:00:00Z')) : '';
   const number=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
   const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:4});

@@ -5,7 +5,8 @@ const vm = require('node:vm');
 const sessions = require('../site/nvda-sigma-chart.js');
 const model = require('../site/tools/accumulator-beta-model.js');
 require('../site/tools/accumulator-full-pack-model.js');
-const {catalog, scenario, manual} = require('../site/tools/accumulator-model-pricing.js');
+const {si: reference, catalog, scenario, manual} = require('../site/tools/accumulator-model-pricing.js');
+const {flatten, modelRows, amounts} = require('../site/tools/accumulator-3d-pricing.js');
 
 const sandbox = {window:{}};
 vm.runInNewContext(fs.readFileSync(require.resolve('../site/tools/accumulator-quotes.js'), 'utf8'), sandbox);
@@ -113,5 +114,29 @@ for (const invalid of [{minimum:-1}, {minimum:1.5}, {months:3,minimum:4}, {month
   {months:2.5}, {strike:null}, {strike:0}, {ko:NaN}, {ko:-1}, {product:'other'}]) {
   assert.throws(() => custom(invalid));
 }
+const referenceInput = JSON.stringify(reference);
+const baseSpread = modelRows(reference, 100);
+const referenceRow = baseSpread.find(row => row.tenor === 12 && row.ko === 120 && row.g === 1);
+assert.equal(referenceRow.cents, 8685);
+assert.equal(baseSpread.filter(row => row.cents !== null).length, 29);
+for (const bps of [200, 300]) {
+  const repriced = modelRows(reference, bps);
+  assert.deepEqual(repriced, baseSpread.map(row => ({
+    ...row, cents: row.cents === null ? null : row.cents + bps - 100
+  })));
+}
+assert.equal(JSON.stringify(reference), referenceInput, 'Spread scenarios leave the reference sheet intact');
+assert.equal(flatten(sn).filter(row => row.cents !== null).length, priced('sn').length);
+const sized = amounts(referenceRow, 125, 300000);
+assert.equal(sized.strikePrice, 108.5625);
+assert.equal(sized.koPrice, 150);
+assert.equal(sized.dailyShares, 12);
+assert.equal(sized.nominal, 326990.25);
+assert.equal(amounts(referenceRow, 100, 217993.50).dailyShares, 10, 'An exact whole lot needs no extra share');
+assert.equal(amounts(referenceRow, 100, 217993.51).dailyShares, 11, 'A one-cent shortfall adds a share');
+assert.equal(amounts(referenceRow, 125, null).dailyShares, null);
+assert.equal(amounts(referenceRow, null, 300000).strikePrice, null);
+assert.equal(amounts({...referenceRow, days: undefined}, 125, 300000).nominal, null);
+assert.equal(amounts({...referenceRow, cents: null}, 125, 300000).dailyShares, null);
 assert.equal(JSON.stringify(tables), original, 'The issuer grids and historical SI sheet must remain unchanged');
-console.log('PASS SI reference matrix, SN source and model separation, editable terms, guarantees, KO and SI interest');
+console.log('PASS SI/SN reference pricing, editable terms, spread scenarios, daily sizing, KO and SI interest');
