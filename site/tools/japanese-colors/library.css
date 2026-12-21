@@ -195,3 +195,18 @@
   .iro .brand-keys>div { flex-direction:column; align-items:flex-start; padding:7px 10px 2px; }
   .iro #grid-results .brand-code { font-size:12px; margin-left:0; gap:3px; }
 }
+.iro .identity-icon {
+  display:inline-block; width:30px; height:30px; object-fit:contain; flex:none;
+  vertical-align:middle; margin-right:8px; background:#fff;
+}
+.iro .identity-icon.flag-icon { height:22.5px; outline:1px solid #d4dee0; }
+.iro .identity-icon.wide-logo { width:46px; }
+.iro .brand-keys .identity-icon { width:23px; height:23px; margin-right:5px; }
+.iro #grid-results tbody a:has(.identity-icon),.iro .tag-card h3:has(.identity-icon) {
+  display:flex; align-items:center; overflow-wrap:anywhere;
+}
+@media (max-width:520px) {
+  .iro #grid-results .identity-icon { width:23px; height:23px; margin-right:5px; }
+  .iro #grid-results .identity-icon.flag-icon { height:17.25px; }
+  .iro #grid-results .identity-icon.wide-logo { width:32px; }
+}

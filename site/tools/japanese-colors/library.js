@@ -30,6 +30,52 @@ const marketIntelBrandColours = (() => {
   const esc = text => String(text).replace(/[&<>"']/g, c => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
   }[c]));
+  const flagCodes = {
+    'geo.singapore':'sg',
+    'geo.united_states':'us',
+    'geo.switzerland':'ch',
+    'geo.euro_area_eu':'eu',
+    'geo.united_kingdom':'gb',
+    'geo.japan':'jp',
+    'geo.mainland_china':'cn',
+    'geo.hong_kong':'hk',
+    'geo.south_korea':'kr',
+    'geo.india':'in',
+    'geo.indonesia':'id',
+    'geo.malaysia':'my',
+    'geo.vietnam':'vn',
+    'geo.australia':'au',
+    'geo.new_zealand':'nz',
+    'geo.canada':'ca',
+    'institution.monetary_authority_of_singapore':'sg',
+    'institution.federal_reserve':'us',
+    'institution.swiss_national_bank':'ch',
+    'institution.european_central_bank':'eu',
+    'institution.bank_of_england':'gb',
+    'institution.bank_of_japan':'jp',
+    'institution.people_s_bank_of_china':'cn',
+    'institution.hong_kong_monetary_authority':'hk',
+    'institution.bank_of_korea':'kr',
+    'institution.reserve_bank_of_india':'in',
+    'institution.bank_indonesia':'id',
+    'institution.reserve_bank_of_australia':'au',
+    'institution.reserve_bank_of_new_zealand':'nz',
+    'institution.bank_of_canada':'ca',
+    'geo.taiwan':'tw',
+    'geo.france':'fr',
+    'geo.germany':'de',
+    'geo.brazil':'br',
+    'institution.fomc':'us'
+  };
+  const logoPath = ticker => ticker === '9CI' ? 'japanese-colors/9CI.webp' :
+    '../assets/company-logos/' + encodeURIComponent(ticker) + '.webp';
+  function identityIcon(id, ticker) {
+    const flag = flagCodes[id];
+    if (!flag && !ticker) return '';
+    const src = flag ? '../assets/news-flags/' + flag + '.svg' : logoPath(ticker);
+    const variant = flag ? ' flag-icon' : ticker === '9CI' ? ' wide-logo' : '';
+    return `<img class="identity-icon${variant}" alt="" width="30" height="30" src="${esc(src)}">`;
+  }
   let data, pending, matches, shown;
   const byId = id => data.themes.find(t => t.id === id);
   const copyHex = (hex, label) =>
@@ -56,7 +102,9 @@ const marketIntelBrandColours = (() => {
     if (!d.palettes.every(t => valid([t.light, t.dark, t.lightChip, t.darkChip]))) throw new Error('Invalid palette');
     // Resolve by canonical ID. Unrelated tags sharing an old HEX keep their own values.
     for (const row of d.tags) {
-      const brand = spec.brands[spec.tickers[row.id]];
+      const ticker = spec.tickers[row.id];
+      row.icon = identityIcon(row.id, ticker);
+      const brand = spec.brands[ticker];
       if (brand) Object.assign(row,brand);
       else if (row.colourName === 'AI Violet') Object.assign(row,spec.ai);
     }
@@ -66,7 +114,7 @@ const marketIntelBrandColours = (() => {
       ['AI','AI navy',spec.ai], ['NVDA','NVIDIA',spec.brands.NVDA],
       ['AVGO','Broadcom',spec.brands.AVGO], ['GOOGL','Alphabet',spec.brands.GOOG]
     ].map(([query,label,colours])=>
-      `<div><a href="#tags?q=${query}" style="color:${colours.light}">${label}</a>${copyHex(colours.accent,label+' accent')}</div>`
+      `<div><a href="#tags?q=${query}" style="color:${colours.light}">${identityIcon('', {NVDA:'NVDA',AVGO:'AVGO',GOOGL:'GOOG'}[query])}${label}</a>${copyHex(colours.accent,label+' accent')}</div>`
     ).join('');
     const companies = new Map(d.companies.map(c => [c.id, c]));
     for (const row of [...d.tags, ...d.palettes]) {
@@ -126,7 +174,7 @@ const marketIntelBrandColours = (() => {
     </div>`;
     return `<article class="tag-card">
       <div class="tag-type">${esc(t.category)}${t.colourName ? ' · '+esc(t.colourName) : ''}</div>
-      <h3 style="color:${t.light}">${esc(t.label)}</h3>
+      <h3 style="color:${t.light}">${t.icon || ''}${esc(t.label)}</h3>
       ${t.accent ? `<div class="brand-copy">Accent ${copyHex(t.accent, t.label+' accent')}</div>` : ''}
       <div class="tag-pair">${tile('light','Light')}${tile('dark','Dark')}</div>
       ${theme ? `<a href="#wada-${theme.id}">Wada ${theme.id} · ${esc(theme.name)} →</a>` : ''}
@@ -391,7 +439,7 @@ const marketIntelBrandColours = (() => {
           '<td class="grid-na">—</td>';
         const swatch = row.accent ?
           `<button class="brand-code" type="button" data-copy="${row.accent}" aria-label="Copy ${esc(label)} accent ${row.accent}"><i style="background:${row.accent}"></i>${row.accent}</button>` : '';
-        rows.push(`<tr><th scope="row"><a href="${esc(href)}" style="color:${row.light}">${esc(label)}${local?' *':''}</a><small>${esc(row.colourName)} ${swatch}</small></th>${code('light')}${code('dark')}</tr>`);
+        rows.push(`<tr><th scope="row"><a href="${esc(href)}" style="color:${row.light}">${row.icon || ''}${esc(label)}${local?' *':''}</a><small>${esc(row.colourName)} ${swatch}</small></th>${code('light')}${code('dark')}</tr>`);
       }
       if (!rows.length) continue;
       total += rows.length;
@@ -479,7 +527,7 @@ const marketIntelBrandColours = (() => {
     const list = document.createDocumentFragment();
     for (const r of found) {
       const link = document.createElement('a');
-      link.href = base + encodeURIComponent(r.file);
+      link.href = r.ticker === '9CI' ? 'japanese-colors/9CI.webp' : base + encodeURIComponent(r.file);
       const icon = document.createElement('img');
       icon.loading = 'lazy';
       icon.alt = '';
@@ -505,7 +553,9 @@ const marketIntelBrandColours = (() => {
       if (!response.ok) throw new Error('Logo register unavailable');
       const [data, spec] = await Promise.all([response.json(),marketIntelBrandColours()]);
       const aliases = Object.entries(data.aliases || {});
-      records = data.companies.map(r => ({
+      const extra = {ticker:'9CI',name:'CapitaLand Investment',aliases:['9CI.SI']};
+      const companies = data.companies.some(r=>r.ticker === extra.ticker) ? data.companies : [...data.companies, extra];
+      records = companies.map(r => ({
         ...r, ink:spec.brands[r.ticker]?.light, terms: [r.name, r.ticker, ...(r.names || []), ...(r.aliases || []),
           ...aliases.filter(([, ticker]) => ticker === r.ticker).map(([label]) => label)].join(' ').toLowerCase()
       })).sort((a,b) => a.name.localeCompare(b.name,'en'));
