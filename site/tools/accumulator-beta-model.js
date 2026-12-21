@@ -5,6 +5,9 @@
 
   const sampleTradingDays = {3: 61, 6: 124, 9: 186, 12: 251};
   const SOFR = 4.25;
+  const defaultScenario = {
+    id:'recover', name:'Dip, then recover', prices:[90,75,90,94,96,98,95,97,99,100,101,100]
+  };
   const calendarDays = (from, to) => (Date.parse(to) - Date.parse(from)) / 86400000;
   const isSI = quote => /\bSI\b/.test(quote.product);
 
@@ -265,7 +268,7 @@
   }
 
   const api = {terms, observationSchedule, monthlyPath, simulateDaily, simulate, percentagePriceCents,
-    sharesThroughDay, applySofr, isSI, SOFR};
+    sharesThroughDay, applySofr, isSI, SOFR, defaultScenario};
   root.AccumulatorModel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);

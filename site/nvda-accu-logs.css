@@ -1,0 +1,110 @@
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: #173343;
+  font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+
+.accu-log {
+  --ink: #173343;
+  --muted: #4c626f;
+  --rule: #d8e1e6;
+  --link: #075c5c;
+  box-sizing: border-box;
+  max-width: 1230px;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 38px) clamp(12px, 3.5vw, 42px) 50px;
+  font-variant-numeric: tabular-nums;
+}
+
+.accu-log *, .accu-log *::before, .accu-log *::after { box-sizing: inherit; }
+.accu-log [hidden] { display: none !important; }
+.accu-log a { color: var(--link); text-underline-offset: 3px; }
+.accu-log :is(a, button, summary):focus-visible { outline: 3px solid #1675a6; outline-offset: 3px; }
+.accu-log-back { font-size: 13px; font-weight: 650; }
+.accu-log-header, .accu-log-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.accu-log-header { justify-content: space-between; margin: 10px 0 18px; }
+.accu-log h1 { margin: 0; font-size: clamp(30px, 4vw, 42px); line-height: 1.1; letter-spacing: -.045em; }
+#accu-count { margin: 5px 0 0; color: var(--muted); }
+.accu-log-actions :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #b9cbd0;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--link);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.accu-log-actions button { background: var(--link); border-color: var(--link); color: #fff; }
+.accu-log-actions button:hover { background: #044747; }
+.accu-log-actions a:hover { background: #eaf5f3; }
+.accu-log-actions button:disabled { opacity: .6; cursor: wait; }
+.accu-log-panel { border: 1px solid var(--rule); background: #fff; border-radius: 12px; }
+#accu-trades { margin: 0; padding: 0; list-style: none; }
+#accu-head, .accu-trade {
+  display: grid;
+  grid-template-columns: 50px 1fr 1fr .8fr .75fr .9fr 1.25fr 1.2fr 20px;
+  align-items: center;
+  gap: clamp(8px, 1.3vw, 20px);
+  padding: 12px clamp(10px, 1.5vw, 20px);
+}
+#accu-head {
+  border-radius: 11px 11px 0 0;
+  background: #eaf0f3;
+  color: #355568;
+  font-size: 12px;
+  font-weight: 700;
+}
+#accu-head span:nth-child(n+3), .accu-trade > span:nth-child(n+3) { text-align: right; }
+.accu-trade {
+  border-top: 1px solid var(--rule);
+  min-height: 55px;
+  color: var(--ink) !important;
+  text-decoration: none;
+}
+#accu-trades li:last-child .accu-trade { border-radius: 0 0 11px 11px; }
+.accu-trade:hover { background: #eef8f6; }
+.accu-log .accu-trade:focus-visible { outline-offset: -3px; }
+.accu-trade > span { white-space: nowrap; }
+.accu-trade b { font-weight: 650; }
+.accu-trade .product b { display: inline-block; padding: 2px 7px; border-radius: 5px; background: #e3f1e9; color: #126344; }
+.accu-trade .product.si b { background: #e9eff9; color: #2f5077; }
+.accu-trade .strike b { color: #81541d; }
+.accu-trade .ko b { color: #355a82; }
+.accu-trade .nominal b, .accu-trade .open { color: var(--link); font-weight: 750; }
+.accu-trade small { display: none; }
+#accu-empty { padding: 20px; margin: 0; color: var(--muted); }
+#accu-feedback { padding: 9px 12px; margin-block: 0 12px; border-radius: 6px; background: #e6f4ec; color: #185a41; }
+#accu-feedback[data-error] { background: #fff2dd; color: #7b4610; }
+.accu-log-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.accu-log-note summary { cursor: pointer; font-weight: 650; }
+.accu-log-note ul { margin: 4px 0; padding-inline-start: 20px; }
+
+@media (max-width: 780px) {
+  #accu-head { display: none; }
+  .accu-log-panel { background: transparent; border: 0; }
+  #accu-trades { display: grid; gap: 9px; }
+  #accu-trades li .accu-trade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    padding: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 9px;
+    background: #fff;
+  }
+  #accu-trades li .accu-trade:hover { background: #eef8f6; }
+  .accu-trade > span:nth-child(n) { text-align: left; }
+  .accu-trade .open { grid-area: 1 / 3; justify-self: end; }
+  .accu-trade .term { grid-area: 1 / 2; }
+  .accu-trade small { display: block; color: var(--muted); font-size: 11px; }
+  .accu-trade :is(.product, .term) small { display: none; }
+  #accu-empty { background: #fff; border: 1px solid var(--rule); border-radius: 9px; }
+}
