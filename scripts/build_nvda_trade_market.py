@@ -8,6 +8,7 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 OUTPUT = Path(__file__).resolve().parents[1] / 'site/tools/accumulator-trade-market.json'
+LOOKBACK = dt.timedelta(days=1096)
 PRICE_URL = 'https://api.stockanalysis.com/api/symbol/s/NVDA/history?range=5Y'
 IV_URL = 'https://www.alphaquery.com/data/option-statistic-chart?ticker=NVDA&perType=30-Day&identifier=iv-mean'
 
@@ -24,7 +25,7 @@ def rows(payload, kind, today):
     result = {}
     for row in payload['data'] if prices else payload:
         day = dt.date.fromisoformat(row['t'] if prices else row['x'][:10])
-        if day >= today or day < today - dt.timedelta(days=1096):
+        if day >= today or day < today - LOOKBACK:
             continue
         values = [row['o'], row['c']] if prices else [row['value']]
         if any(type(v) not in (float, int) or not math.isfinite(v) or v <= 0 for v in values):
@@ -46,6 +47,13 @@ def refresh(path=OUTPUT):
             old = data.get(kind, [])
             if old and fresh[-1][0] < old[-1][0]:
                 raise ValueError('Older provider window')
+            if kind == 'prices' and old:
+                # The five-year endpoint sometimes returns just one year. Keep
+                # earlier verified sessions within the existing three-year window.
+                start, stop = (today - LOOKBACK).isoformat(), today.isoformat()
+                sessions = {row[0]: row for row in old if start <= row[0] < stop}
+                sessions.update((row[0], row) for row in fresh)
+                fresh = [sessions[day] for day in sorted(sessions)]
             if kind == 'iv30':
                 # Keep earlier dated IV observations as the source window rolls.
                 series = dict(old)

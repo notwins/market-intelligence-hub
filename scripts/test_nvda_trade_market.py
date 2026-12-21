@@ -18,6 +18,23 @@ class TradeMarket(unittest.TestCase):
         with self.assertRaises(ValueError):
             rows(prices, 'prices', today)
 
+    def test_shorter_price_download_preserves_history_for_earnings(self):
+        prior = {'prices': [['2022-12-01', 10, 11], ['2024-07-22', 120, 123],
+                            ['2026-12-17', 130, 136]], 'iv30': [['2026-12-17', 42]]}
+        prices = {'data': [dict(t='2026-12-18', o=138, c=142, l=135, h=144),
+                           dict(t='2026-12-17', o=130, c=137, l=129, h=138)]}
+        with tempfile.TemporaryDirectory() as folder, patch('build_nvda_trade_market.dt.datetime') as clock:
+            clock.now.return_value.date.return_value = dt.date(2026, 12, 21)
+            file = Path(folder) / 'market.json'
+            file.write_text(json.dumps(prior))
+            with patch('build_nvda_trade_market.read', side_effect=[prices, OSError()]):
+                refresh(file)
+            saved = json.loads(file.read_text())
+            self.assertEqual(saved['prices'], [['2024-07-22', 120, 123],
+                                                ['2026-12-17', 130, 137],
+                                                ['2026-12-18', 138, 142]])
+            self.assertEqual(saved['iv30'], prior['iv30'])
+
     def test_saved_series_and_failure(self):
         data = json.loads(OUTPUT.read_text())
         self.assertEqual((data['ticker'], data['currency']), ('NVDA', 'USD'))
