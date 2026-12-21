@@ -278,7 +278,9 @@ def run(work, now=None, fetcher=None):
             sid = tasks[task]
             try: incoming[sid] = task.result()
             except Exception as error: failures[sid] = f'{type(error).__name__}: {error}'
-            if (len(incoming)+len(failures))%10==0: print(f'Checked {len(incoming)+len(failures)}/{len(jobs)} source exports',flush=True)
+            finished = len(incoming) + len(failures)
+            if finished % 10 == 0 or finished == len(jobs):
+                print(f'Checked {finished}/{len(jobs)} source exports ({len(failures)} failed)', flush=True)
     try:
         if fetcher:
             for sid in ['NY_Auto','NY_Student_Loan','NY_HELOC']: incoming[sid] = fetcher(entries[sid],today,old_data[sid][0])
@@ -346,7 +348,7 @@ def run(work, now=None, fetcher=None):
                     dates=sorted(r[date_key][:10] for r in records);row.update(first_observation=dates[0],last_observation=dates[-1],rows=str(len(records)))
                     if source_meta[match['id']]['refresh_status']=='checked':row.update(retrieved_at=now.isoformat(),sha256=digest((raw_dir/'External sources'/row['filename']).read_bytes()))
         dest=raw_dir/('FRED_Download_Inventory.csv' if key=='fred_inventory_url' else 'External sources/External_Download_Inventory.csv');dest.write_bytes(csv_bytes(fields,rows))
-    note='\n\nMONTHLY REFRESH '+now.isoformat()+'\nLatest three calendar months fetched; lagged latest source periods included. Native values merged by observation date, TIC date/country, auction date/CUSIP. Fresh explicit rows replace duplicates, including source-missing values. Older observations remain. Prior published snapshots are unchanged. See refresh-report.json for source outcomes and revisions.json for corrected rows.\n'
+    note='\n\nARCHIVE REFRESH '+now.isoformat()+'\nLatest three calendar months fetched; lagged latest source periods included. Native values merged by observation date, TIC date/country, auction date/CUSIP. Fresh explicit rows replace duplicates, including source-missing values. Older observations remain. Prior published snapshots are unchanged. See refresh-report.json for source outcomes and revisions.json for corrected rows.\n'
     baseline=(raw_dir/'README.txt').read_text(encoding='utf-8').split('\nINITIAL DOWNLOAD NOTES\n',1)[-1].split('\n\nMONTHLY REFRESH',1)[0]
     (raw_dir/'README.txt').write_text('FRED OBSERVATORY — CURRENT FULL HISTORY\n'+note+'\nThe following notes describe the original 20-year download, not the current refresh schedule.\nINITIAL DOWNLOAD NOTES\n'+baseline,encoding='utf-8',newline='\n')
     (work/'monitor.json').write_text(json.dumps(monitor,ensure_ascii=False,separators=(',',':'),allow_nan=False),encoding='utf-8')
@@ -381,7 +383,7 @@ def package(work):
     readme=work/'raw/README.txt';text=readme.read_text(encoding='utf-8')
     if 'INITIAL DOWNLOAD NOTES' not in text:
         original=text.split('\n\nMONTHLY REFRESH',1)[0]
-        readme.write_text('FRED OBSERVATORY — CURRENT FULL HISTORY\nMonthly refresh checked '+report['checked_at']+'. Latest three months merged; full history retained. See refresh-report.json and revisions.json.\nOriginal download notes below are historical and do not describe the current schedule.\nINITIAL DOWNLOAD NOTES\n'+original,encoding='utf-8',newline='\n')
+        readme.write_text('FRED OBSERVATORY — CURRENT FULL HISTORY\nArchive refresh checked '+report['checked_at']+'. Latest three months merged; full history retained. See refresh-report.json and revisions.json.\nOriginal download notes below are historical and do not describe the current schedule.\nINITIAL DOWNLOAD NOTES\n'+original,encoding='utf-8',newline='\n')
     base=ROOT/'site/data/fred'
     if digest((base/'catalog.json').read_bytes())!=report['previous_catalog_sha256']:
         raise ValueError('Published catalogue changed; rerun merge against current history')
@@ -389,7 +391,7 @@ def package(work):
     version=catalog['archive_version'];dated=base/version
     for name in ['refresh-report.json','revisions.json']:shutil.copyfile(work/name,dated/name)
     catalog.update(refresh_report_url=version+'/refresh-report.json',revisions_url=version+'/revisions.json',
-                   status='Monthly overlap refresh; previous source values retained for any failed checks')
+                   status='Archive overlap refresh; previous source values retained for any failed checks')
     write_json(dated/'catalog.json',catalog)
     # Rebuild the small bundle so its catalogue and reviewable revisions agree.
     write_bundle(base,catalog,['refresh-report.json','revisions.json'])
