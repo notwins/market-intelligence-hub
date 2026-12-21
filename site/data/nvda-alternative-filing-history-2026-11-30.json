@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 1,
+  "reviewedThrough": "2026-11-30",
+  "unit": "Millions of each issuer’s reporting currency",
+  "latestFiscalYears": "nvda-investment-alternatives-2026-11-30.json",
+  "method": {
+    "annual": "Earlier fiscal years from the linked consolidated filings. The latest fiscal year for each issuer comes from the accompanying comparison JSON.",
+    "cashCapex": "Cash purchases of long-lived assets as classified in each issuer’s filing; Arm uses cash purchases of property and equipment.",
+    "liabilities": "AMD and Amazon total liabilities are calculated as total assets less total equity. CoreWeave did not supply a FY2022 balance sheet in the linked registration statement.",
+    "grossProfit": "Amazon and CoreWeave gross profit is calculated as revenue less cost of revenue."
+  },
+  "companies": {
+    "NVDA": [
+      {
+        "fiscalEnd": "2022-01-30",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1045810/000104581022000036/nvda-20220130.htm",
+        "amounts": {
+          "revenue": 26914,
+          "grossProfit": 17475,
+          "operatingIncome": 10041,
+          "operatingCashFlow": 9108,
+          "cashCapex": 976,
+          "assets": 44187,
+          "liabilities": 17575
+        }
+      },
+      {
+        "fiscalEnd": "2023-01-29",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1045810/000104581023000017/nvda-20230129.htm",
+        "amounts": {
+          "revenue": 26974,
+          "grossProfit": 15356,
+          "operatingIncome": 4224,
+          "operatingCashFlow": 5641,
+          "cashCapex": 1833,
+          "assets": 41182,
+          "liabilities": 19081
+        }
+      },
+      {
+        "fiscalEnd": "2024-01-28",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000029/nvda-20240128.htm",
+        "amounts": {
+          "revenue": 60922,
+          "grossProfit": 44301,
+          "operatingIncome": 32972,
+          "operatingCashFlow": 28090,
+          "cashCapex": 1069,
+          "assets": 65728,
+          "liabilities": 22750
+        }
+      },
+      {
+        "fiscalEnd": "2025-01-26",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm",
+        "amounts": {
+          "revenue": 130497,
+          "grossProfit": 97858,
+          "operatingIncome": 81453,
+          "operatingCashFlow": 64089,
+          "cashCapex": 3236,
+          "assets": 111601,
+          "liabilities": 32274
+        }
+      }
+    ],
+    "GOOGL": [
+      {
+        "fiscalEnd": "2021-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000019/goog-20211231.htm",
+        "amounts": {
+          "revenue": 257637,
+          "grossProfit": 146698,
+          "operatingIncome": 78714,
+          "operatingCashFlow": 91652,
+          "cashCapex": 24640,
+          "assets": 359268,
+          "liabilities": 107633
+        }
+      },
+      {
+        "fiscalEnd": "2022-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000016/goog-20221231.htm",
+        "amounts": {
+          "revenue": 282836,
+          "grossProfit": 156633,
+          "operatingIncome": 74842,
+          "operatingCashFlow": 91495,
+          "cashCapex": 31485,
+          "assets": 365264,
+          "liabilities": 109120
+        }
+      },
+      {
+        "fiscalEnd": "2023-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm",
+        "amounts": {
+          "revenue": 307394,
+          "grossProfit": 174062,
+          "operatingIncome": 84293,
+          "operatingCashFlow": 101746,
+          "cashCapex": 32251,
+          "assets": 402392,
+          "liabilities": 119013
+        }
+      },
+      {
+        "fiscalEnd": "2024-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm",
+        "amounts": {
+          "revenue": 350018,
+          "grossProfit": 203712,
+          "operatingIncome": 112390,
+          "operatingCashFlow": 125299,
+          "cashCapex": 52535,
+          "assets": 450256,
+          "liabilities": 125172
+        }
+      }
+    ],
+    "MSFT": [
+      {
+        "fiscalEnd": "2022-06-30",
+        "filing": "https://www.sec.gov/Archives/edgar/data/789019/000156459022026876/msft-10k_20220630.htm",
+        "amounts": {
+          "revenue": 198270,
+          "grossProfit": 135620,
+          "operatingIncome": 83383,
+          "operatingCashFlow": 89035,
+          "cashCapex": 23886,
+          "assets": 364840,
+          "liabilities": 198298
+        }
+      },
+      {
+        "fiscalEnd": "2023-06-30",
+        "filing": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+        "amounts": {
+          "revenue": 211915,
+          "grossProfit": 146052,
+          "operatingIncome": 88523,
+          "operatingCashFlow": 87582,
+          "cashCapex": 28107,
+          "assets": 411976,
+          "liabilities": 205753
+        }
+      },
+      {
+        "fiscalEnd": "2024-06-30",
+        "filing": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm",
+        "amounts": {
+          "revenue": 245122,
+          "grossProfit": 171008,
+          "operatingIncome": 109433,
+          "operatingCashFlow": 118548,
+          "cashCapex": 44477,
+          "assets": 512163,
+          "liabilities": 243686
+        }
+      },
+      {
+        "fiscalEnd": "2025-06-30",
+        "filing": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm",
+        "amounts": {
+          "revenue": 281724,
+          "grossProfit": 193893,
+          "operatingIncome": 128528,
+          "operatingCashFlow": 136162,
+          "cashCapex": 64551,
+          "assets": 619003,
+          "liabilities": 275524
+        }
+      }
+    ],
+    "TSM": [
+      {
+        "fiscalEnd": "2021-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1046179/000119312522104891/d204786d20f.htm",
+        "amounts": {
+          "revenue": 1587415,
+          "grossProfit": 819537.3,
+          "operatingIncome": 649980.9,
+          "operatingCashFlow": 1112160.7,
+          "cashCapex": 839195.7,
+          "assets": 3725302.2,
+          "liabilities": 1573619.7
+        }
+      },
+      {
+        "fiscalEnd": "2022-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1046179/000119312523107214/d428519d20f.htm",
+        "amounts": {
+          "revenue": 2263891.3,
+          "grossProfit": 1348354.8,
+          "operatingIncome": 1121278.9,
+          "operatingCashFlow": 1610599.2,
+          "cashCapex": 1082672.1,
+          "assets": 4964459.1,
+          "liabilities": 2046626.7
+        }
+      },
+      {
+        "fiscalEnd": "2023-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1046179/000119312524099840/d592628d20f.htm",
+        "amounts": {
+          "revenue": 2161735.8,
+          "grossProfit": 1175110.6,
+          "operatingIncome": 921465.6,
+          "operatingCashFlow": 1241967.3,
+          "cashCapex": 949816.8,
+          "assets": 5532196.6,
+          "liabilities": 2078330.1
+        }
+      },
+      {
+        "fiscalEnd": "2024-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1046179/000119312525083423/d896993d20f.htm",
+        "amounts": {
+          "revenue": 2894307.7,
+          "grossProfit": 1624353.6,
+          "operatingIncome": 1322053,
+          "operatingCashFlow": 1826177.1,
+          "cashCapex": 956006.5,
+          "assets": 6691764.7,
+          "liabilities": 2412493.1
+        }
+      }
+    ],
+    "AMD": [
+      {
+        "fiscalEnd": "2021-12-25",
+        "filing": "https://www.sec.gov/Archives/edgar/data/2488/000000248822000016/amd-20211225.htm",
+        "amounts": {
+          "revenue": 16434,
+          "grossProfit": 7929,
+          "operatingIncome": 3648,
+          "operatingCashFlow": 3521,
+          "cashCapex": 301,
+          "assets": 12419,
+          "liabilities": 4922.0
+        }
+      },
+      {
+        "fiscalEnd": "2022-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/2488/000000248823000047/amd-20221231.htm",
+        "amounts": {
+          "revenue": 23601,
+          "grossProfit": 10603,
+          "operatingIncome": 1264,
+          "operatingCashFlow": 3565,
+          "cashCapex": 450,
+          "assets": 67580,
+          "liabilities": 12830.0
+        }
+      },
+      {
+        "fiscalEnd": "2023-12-30",
+        "filing": "https://www.sec.gov/Archives/edgar/data/2488/000000248824000012/amd-20231230.htm",
+        "amounts": {
+          "revenue": 22680,
+          "grossProfit": 10460,
+          "operatingIncome": 401,
+          "operatingCashFlow": 1667,
+          "cashCapex": 546,
+          "assets": 67885,
+          "liabilities": 11993.0
+        }
+      },
+      {
+        "fiscalEnd": "2024-12-28",
+        "filing": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000012/amd-20241228.htm",
+        "amounts": {
+          "revenue": 25785,
+          "grossProfit": 12725,
+          "operatingIncome": 1900,
+          "operatingCashFlow": 3041,
+          "cashCapex": 636,
+          "assets": 69226,
+          "liabilities": 11658.0
+        }
+      }
+    ],
+    "AVGO": [
+      {
+        "fiscalEnd": "2021-10-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1730168/000173016821000153/avgo-20211031.htm",
+        "amounts": {
+          "revenue": 27450,
+          "grossProfit": 16844,
+          "operatingIncome": 8519,
+          "operatingCashFlow": 13764,
+          "cashCapex": 443,
+          "assets": 75570,
+          "liabilities": 50581
+        }
+      },
+      {
+        "fiscalEnd": "2022-10-30",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1730168/000173016822000118/avgo-20221030.htm",
+        "amounts": {
+          "revenue": 33203,
+          "grossProfit": 22095,
+          "operatingIncome": 14225,
+          "operatingCashFlow": 16736,
+          "cashCapex": 424,
+          "assets": 73249,
+          "liabilities": 50540
+        }
+      },
+      {
+        "fiscalEnd": "2023-10-29",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1730168/000173016823000096/avgo-20231029.htm",
+        "amounts": {
+          "revenue": 35819,
+          "grossProfit": 24690,
+          "operatingIncome": 16207,
+          "operatingCashFlow": 18085,
+          "cashCapex": 452,
+          "assets": 72861,
+          "liabilities": 48873
+        }
+      },
+      {
+        "fiscalEnd": "2024-11-03",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1730168/000173016824000139/avgo-20241103.htm",
+        "amounts": {
+          "revenue": 51574,
+          "grossProfit": 32509,
+          "operatingIncome": 13463,
+          "operatingCashFlow": 19962,
+          "cashCapex": 548,
+          "assets": 165645,
+          "liabilities": 97967
+        }
+      }
+    ],
+    "ASML": [
+      {
+        "fiscalEnd": "2021-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/937966/000093796622000013/asml-20211231.htm",
+        "amounts": {
+          "revenue": 18611,
+          "grossProfit": 9809,
+          "operatingIncome": 6750.1,
+          "operatingCashFlow": 10845.8,
+          "cashCapex": 900.7,
+          "assets": 30231,
+          "liabilities": 20090.4
+        }
+      },
+      {
+        "fiscalEnd": "2022-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/937966/000093796623000014/asml-20221231.htm",
+        "amounts": {
+          "revenue": 21173.4,
+          "grossProfit": 10700.1,
+          "operatingIncome": 6500.7,
+          "operatingCashFlow": 8486.8,
+          "cashCapex": 1281.8,
+          "assets": 36300.4,
+          "liabilities": 27489.6
+        }
+      },
+      {
+        "fiscalEnd": "2023-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/937966/000093796624000008/asml-20231231.htm",
+        "amounts": {
+          "revenue": 27558.5,
+          "grossProfit": 14136.1,
+          "operatingIncome": 9042.3,
+          "operatingCashFlow": 5443.4,
+          "cashCapex": 2155.6,
+          "assets": 39957.5,
+          "liabilities": 26505.1
+        }
+      },
+      {
+        "fiscalEnd": "2024-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/937966/000093796625000009/asml-20241231.htm",
+        "amounts": {
+          "revenue": 28262.9,
+          "grossProfit": 14492,
+          "operatingIncome": 9022.6,
+          "operatingCashFlow": 11166.2,
+          "cashCapex": 2067.2,
+          "assets": 48589.6,
+          "liabilities": 30112.8
+        }
+      }
+    ],
+    "MU": [
+      {
+        "fiscalEnd": "2022-09-01",
+        "filing": "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm",
+        "amounts": {
+          "revenue": 30758,
+          "grossProfit": 13898,
+          "operatingIncome": 9702,
+          "operatingCashFlow": 15181,
+          "cashCapex": 12067,
+          "assets": 66283,
+          "liabilities": 16376
+        }
+      },
+      {
+        "fiscalEnd": "2023-08-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/723125/000072312523000054/mu-20230831.htm",
+        "amounts": {
+          "revenue": 15540,
+          "grossProfit": -1416,
+          "operatingIncome": -5745,
+          "operatingCashFlow": 1559,
+          "cashCapex": 7676,
+          "assets": 64254,
+          "liabilities": 20134
+        }
+      },
+      {
+        "fiscalEnd": "2024-08-29",
+        "filing": "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+        "amounts": {
+          "revenue": 25111,
+          "grossProfit": 5613,
+          "operatingIncome": 1304,
+          "operatingCashFlow": 8507,
+          "cashCapex": 8386,
+          "assets": 69416,
+          "liabilities": 24285
+        }
+      },
+      {
+        "fiscalEnd": "2025-08-28",
+        "filing": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+        "amounts": {
+          "revenue": 37378,
+          "grossProfit": 14873,
+          "operatingIncome": 9770,
+          "operatingCashFlow": 17525,
+          "cashCapex": 15857,
+          "assets": 82798,
+          "liabilities": 28633
+        }
+      }
+    ],
+    "ARM": [
+      {
+        "fiscalEnd": "2022-03-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1973239/000119312523228059/d393891df1a.htm",
+        "amounts": {
+          "revenue": 2703,
+          "grossProfit": 2572,
+          "operatingIncome": 633,
+          "operatingCashFlow": 458,
+          "cashCapex": 34,
+          "assets": 6510,
+          "liabilities": 2962
+        }
+      },
+      {
+        "fiscalEnd": "2023-03-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1973239/000119312523228059/d393891df1a.htm",
+        "amounts": {
+          "revenue": 2679,
+          "grossProfit": 2573,
+          "operatingIncome": 671,
+          "operatingCashFlow": 739,
+          "cashCapex": 64,
+          "assets": 6866,
+          "liabilities": 2815
+        }
+      },
+      {
+        "fiscalEnd": "2024-03-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1973239/000197323924000012/arm-20240331.htm",
+        "amounts": {
+          "revenue": 3233,
+          "grossProfit": 3079,
+          "operatingIncome": 111,
+          "operatingCashFlow": 1090,
+          "cashCapex": 92,
+          "assets": 7927,
+          "liabilities": 2632
+        }
+      },
+      {
+        "fiscalEnd": "2025-03-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1973239/000197323925000016/arm-20250331.htm",
+        "amounts": {
+          "revenue": 4007,
+          "grossProfit": 3886,
+          "operatingIncome": 831,
+          "operatingCashFlow": 397,
+          "cashCapex": 219,
+          "assets": 8932,
+          "liabilities": 2093
+        }
+      }
+    ],
+    "AMZN": [
+      {
+        "fiscalEnd": "2021-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1018724/000101872422000005/amzn-20211231.htm",
+        "amounts": {
+          "revenue": 469822,
+          "grossProfit": 197478,
+          "operatingIncome": 24879,
+          "operatingCashFlow": 46327,
+          "cashCapex": 61053,
+          "assets": 420549,
+          "liabilities": 282304.0
+        }
+      },
+      {
+        "fiscalEnd": "2022-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1018724/000101872423000004/amzn-20221231.htm",
+        "amounts": {
+          "revenue": 513983,
+          "grossProfit": 225152,
+          "operatingIncome": 12248,
+          "operatingCashFlow": 46752,
+          "cashCapex": 63645,
+          "assets": 462675,
+          "liabilities": 316632.0
+        }
+      },
+      {
+        "fiscalEnd": "2023-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1018724/000101872424000008/amzn-20231231.htm",
+        "amounts": {
+          "revenue": 574785,
+          "grossProfit": 270046,
+          "operatingIncome": 36852,
+          "operatingCashFlow": 84946,
+          "cashCapex": 52729,
+          "assets": 527854,
+          "liabilities": 325979.0
+        }
+      },
+      {
+        "fiscalEnd": "2024-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm",
+        "amounts": {
+          "revenue": 637959,
+          "grossProfit": 311671,
+          "operatingIncome": 68593,
+          "operatingCashFlow": 115877,
+          "cashCapex": 82999,
+          "assets": 624894,
+          "liabilities": 338924.0
+        }
+      }
+    ],
+    "CRWV": [
+      {
+        "fiscalEnd": "2022-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1769628/000119312525058309/d899798ds1a.htm",
+        "amounts": {
+          "revenue": 15.83,
+          "grossProfit": 3.708,
+          "operatingIncome": -22.88,
+          "operatingCashFlow": 0.91,
+          "cashCapex": 72.404,
+          "assets": null,
+          "liabilities": null
+        }
+      },
+      {
+        "fiscalEnd": "2023-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1769628/000119312525058309/d899798ds1a.htm",
+        "amounts": {
+          "revenue": 228.943,
+          "grossProfit": 160.163,
+          "operatingIncome": -14.451,
+          "operatingCashFlow": 1832.65,
+          "cashCapex": 2943.13,
+          "assets": 4976.975,
+          "liabilities": 5108.876
+        }
+      },
+      {
+        "fiscalEnd": "2024-12-31",
+        "filing": "https://www.sec.gov/Archives/edgar/data/1769628/000119312525058309/d899798ds1a.htm",
+        "amounts": {
+          "revenue": 1915.426,
+          "grossProfit": 1422.076,
+          "operatingIncome": 324.358,
+          "operatingCashFlow": 2749.168,
+          "cashCapex": 8702.078,
+          "assets": 17832.599,
+          "liabilities": 16524.086
+        }
+      }
+    ]
+  }
+}
