@@ -3,11 +3,13 @@
 
   const referenceSpread = 100;
   const guarantees = [1, 2, 3];
+  const summarySpreads = [100, 200, 300];
   const cents = value => Math.round(value * 100);
   const integer = new Intl.NumberFormat('en-US');
   const dollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
   const date = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
   const percent = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  const summaryPercent = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   const money = value => value === null ? '—' : dollars.format(value);
   // Use a common scale across spreads and desk quotes so a level keeps its colour.
   const strikeHeat = value => 'strike-heat-' + Math.min(4, Math.max(0, Math.floor((value - 8500) / 350)));
@@ -158,6 +160,41 @@
     }).join('');
   }
 
+  function summaryMarkup(grids, headingId) {
+    const key = (tenor, ko, guarantee) => [tenor, ko, guarantee].join('-');
+    const levels = new Map();
+    const columns = grids.map(rows => new Map(rows.map(row => {
+      if (!levels.has(row.tenor)) levels.set(row.tenor, new Set());
+      levels.get(row.tenor).add(row.ko);
+      return [key(row.tenor, row.ko, row.g), row.cents];
+    })));
+    const colgroups = '<colgroup><col class="pricing-summary-ko-col"></colgroup>' +
+      '<colgroup span="4"></colgroup>'.repeat(guarantees.length);
+    const groups = guarantees.map(g => '<th scope="colgroup" colspan="4">GM ' + g + '</th>').join('');
+    const headings = ('<th scope="col" class="pricing-summary-desk">Desk</th>' +
+      summarySpreads.map(spread => '<th scope="col">' + spread + ' bps</th>').join('')).repeat(guarantees.length);
+    const body = [...levels].sort(([a], [b]) => b - a).map(([tenor, knocks]) => {
+      const rows = [...knocks].sort((a, b) => b - a).map(ko => {
+        const cells = guarantees.flatMap(guarantee => {
+          const term = key(tenor, ko, guarantee);
+          return columns.map(column => {
+            const strike = column.get(term);
+            if (strike == null) return '<td class="pricing-missing" title="No strike available">—</td>';
+            const display = summaryPercent.format(Math.floor((strike + 5) / 10) / 10) + '%';
+            return '<td class="' + strikeHeat(strike) + '">' + display + '</td>';
+          });
+        });
+        return '<tr><th scope="row" class="pricing-summary-ko ' + koHeat(ko) + '">' +
+          percent.format(ko) + '%</th>' + cells.join('') + '</tr>';
+      });
+      return '<tbody><tr class="pricing-summary-tenor"><th scope="rowgroup" colspan="13">' +
+        tenor + 'M tenor</th></tr>' + rows.join('') + '</tbody>';
+    }).join('');
+    return '<table class="pricing-summary-table" aria-labelledby="' + headingId + '">' + colgroups +
+      '<thead><tr><th scope="col" rowspan="2" class="pricing-summary-ko">KO</th>' + groups +
+      '</tr><tr>' + headings + '</tr></thead>' + body + '</table>';
+  }
+
   function mount(onSpotChange) {
     const main = document.getElementById('accumulator-3d');
     const spotInput = document.getElementById('pricing-spot');
@@ -177,6 +214,14 @@
       ...table, rows: flatten(table)
     }]));
     const quotes = [...desk.values()].flatMap(table => table.rows.filter(row => row.cents !== null));
+    const modelGrids = summarySpreads.map(bps => modelRows(root.AccumulatorModelPricing.si, bps));
+    for (const section of main.querySelectorAll('[data-strike-summary]')) {
+      const table = desk.get(section.dataset.strikeSummary);
+      const heading = section.querySelector('h3');
+      section.querySelector('.pricing-summary-date').textContent =
+        'Desk quote date ' + date.format(new Date(table.asOf + 'T12:00:00Z'));
+      section.querySelector('.pricing-scroll').innerHTML = summaryMarkup([table.rows, ...modelGrids], heading.id);
+    }
     const renderList = sortableTable(list, 'Strike pricing');
     const issuerLists = [...main.querySelectorAll('.plots [data-issuer]')].map(card => [
       card.dataset.issuer,

@@ -956,7 +956,8 @@
   const back = document.createElement('a');
   back.className = 'hub-last-section';
   back.setAttribute('aria-label', 'Back to Last Section');
-  back.innerHTML = '<span class="hub-back-full">Back to Last Section</span><span class="hub-back-short" aria-hidden="true">Back</span>';
+  back.textContent = 'Back';
+  back.title = 'Back to Last Section';
 
   const returnKey = 'mih-section-return';
   const sectionHistoryKey = 'mih-section-history';
