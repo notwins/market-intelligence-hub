@@ -17,7 +17,8 @@
   const bondViews = new Set(['holdings','watchlist','sgd','usd']);
   const size = 60;
   let book, client, view, sort = '', direction = 1, page = 0;
-  let fx = null, fxRows;
+  let fx = null, fxRows, privateBook, privateReferences;
+  let restoredPrivateList = false;
   function part(tag, label, className) {
     const x = document.createElement(tag);
     if (label != null) x.textContent = label;
@@ -118,6 +119,24 @@
     $('fx-note').textContent = count(client.fx.length) + ' pairs from recorded trades. Dates show the latest booking for each pair. ' +
       (fx ? 'Reference rates use weekly FRED data.' : 'Reference rates are unavailable.');
   }
+  function openPrivateView() {
+    if (!restoredPrivateList) {
+      client = restore();
+      restoredPrivateList = true;
+    }
+    showClient();
+    if (!client || privateReferences) return;
+    const loadBook = bundled ? Promise.resolve(book) : QuickAccessData.load().catch(() => book);
+    const loadRates = bundled ? Promise.resolve(bundled.fx) : getFX();
+    privateReferences = Promise.all([loadBook, loadRates]).then(([referenceBook, rates]) => {
+      privateBook = referenceBook;
+      fx = rates;
+      if (view!==privateView || !client) return;
+      showClient();
+      $('basis').textContent = masterLabel(privateBook)+'. Master prices are undated.';
+      table(false);
+    });
+  }
   function persist() {
     if (bundled) return;
     try {
@@ -174,7 +193,7 @@
   function activeRows() {
     if (view===privateView) {
       const data = client?.bonds || [];
-      return QuickAccessData.enrich(data,book.quotes).map((x,i)=>({...x,hasConflict:data[i].hasConflict}));
+      return QuickAccessData.enrich(data,(privateBook ?? book).quotes).map((x,i)=>({...x,hasConflict:data[i].hasConflict}));
     }
     if (view==='holdings') return book.bonds;
     if (view===fxView) return fxRows ?? [];
@@ -285,6 +304,9 @@
   $('previous').onclick = () => pageBy(-1);
   $('next').onclick = () => pageBy(1);
   $('search').oninput = $('uncategorised').onchange = () => { page=0; table(); };
+  function masterLabel(source) {
+    return (source.masterSource || 'Master Pivot unavailable') + (source.masterDate?' · File dated '+day(source.masterDate):'');
+  }
   function activate() {
     if (!book) return;
     const hash = location.hash.slice(1);
@@ -296,12 +318,11 @@
       else a.removeAttribute('aria-current');
     }
     document.querySelector('.bond-views').hidden = !bonds;
-    const held = client?.bonds.filter(x => !x.review).length ?? 0;
     $('count-holdings').textContent = count(book.bonds.length);
     $('count-shares').textContent = count(book.shares.length);
     for (const id of ['watchlist','sgd','usd']) $('count-'+id).textContent = book[id].length ? count(book[id].length) : '—';
     $('private-view').hidden = view!==privateView;
-    if (view===privateView) showClient();
+    if (view===privateView) openPrivateView();
     else { $('breakdown').replaceChildren(); $('pairs').replaceChildren(); }
     $('list').hidden = view===privateView && !client;
     const searchLabel = view===fxView ? 'Currency or pair' :
@@ -315,12 +336,13 @@
     $('filters').hidden = !unknown;
     $('filters').querySelector('span').textContent = 'Also show '+count(unknown)+' records without a category';
     page=0; sort=''; direction=1;
-    const file = (book.masterSource || 'Master Pivot unavailable') + (book.masterDate?' · File dated '+day(book.masterDate):'');
+    const file = masterLabel(book);
     $('list-title').textContent = names[view];
     if (view===privateView) {
+      const held = client?.bonds.filter(x => !x.review).length ?? 0;
       const heldLabel = held===1 ? ' held issue' : ' held issues';
       $('list-title').textContent = count(held)+heldLabel + (client?.bonds.length>held ? ' + '+count(client.bonds.length-held)+' for review':'');
-      $('basis').textContent = file+'. Master prices are undated.';
+      $('basis').textContent = masterLabel(privateBook ?? book)+'. Master prices are undated.';
     } else if (view==='watchlist') {
       const priced = book.watchlist.filter(r=>r.date).length;
       $('basis').textContent = count(priced)+' of '+count(book.watchlist.length)+' watchlist bonds have dated quotes. Prices per 100 of face value.';
@@ -330,22 +352,18 @@
     table();
   }
   async function start() {
-    client = restore();
-    const rates = bundled ? Promise.resolve(bundled.fx) : getFX();
     const marketRates = (bundled ? Promise.resolve([]) : QuickAccessData.loadFx()).then(rows => {
       fxRows = rows;
       $('count-fx').textContent = count(rows.length);
       if (view===fxView) table(false);
     });
     book = bundled ? {bonds:bundled.book.sgd.concat(bundled.book.usd),shares:[],
-      ...bundled.book,quotes:new Map(bundled.book.quotes)} : await QuickAccessData.load();
+      ...bundled.book,quotes:new Map(bundled.book.quotes)} : await QuickAccessData.load({ publicOnly:true });
     notice('load-error',book.errors.join(' '));
     activate();
     // A deep link can scroll before the first table has added enough height.
     if (Object.hasOwn(names,location.hash.slice(1))) $('holdings').scrollIntoView();
     window.addEventListener('hashchange',activate);
-    fx = await rates;
-    if (view===privateView) showClient();
     await marketRates;
   }
   start().catch(()=>notice('load-error','Quick Access could not open the lists. Reload the page to try again.'));

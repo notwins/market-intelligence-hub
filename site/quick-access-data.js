@@ -183,7 +183,8 @@
         !Array.isArray(snapshot.series)) return [];
     return snapshot.series.filter(item => item?.family === 'fx' && /^[A-Z]{3}\/[A-Z]{3}$/.test(item.id))
       .map(item => {
-        const hasRate = Number.isFinite(item.value) && item.value > 0 && day(item.date);
+        const hasRate = snapshot.verified_provider_refresh === true &&
+          Number.isFinite(item.value) && item.value > 0 && day(item.date);
         return { pair: item.id, rate: hasRate ? item.value : null, observed: hasRate ? item.date : null,
           unit: clean(item.unit), method: item.derived ? 'Cross' : 'Direct' };
       });
@@ -200,14 +201,17 @@
     return local ? { master: local, masterSource: 'Browser Master Pivot' } : { master: await file('master-v3.json') };
   }
 
-  async function load() {
-    const [snapshot, watchlist, prices] = await Promise.all([masterData(), file('default-bond-watchlist.json'),
+  async function load({ publicOnly = false } = {}) {
+    const master = publicOnly ? file('master-v3.json').then(master => ({ master })) : masterData();
+    const [snapshot, watchlist, prices] = await Promise.all([master, file('default-bond-watchlist.json'),
       file('Bond Prices - Type JSON - 16-Nov-03.10.json')]);
     let savedIds = [];
-    try {
-      const workspace = JSON.parse(root.localStorage?.getItem('market-hub-v3-workspace') || '{}');
-      if (Array.isArray(workspace.watchlists)) savedIds = workspace.watchlists.flatMap(w => Array.isArray(w?.ids) ? w.ids : []);
-    } catch { /* Private browsing and malformed saved workspaces leave the default list intact. */ }
+    if (!publicOnly) {
+      try {
+        const workspace = JSON.parse(root.localStorage?.getItem('market-hub-v3-workspace') || '{}');
+        if (Array.isArray(workspace.watchlists)) savedIds = workspace.watchlists.flatMap(w => Array.isArray(w?.ids) ? w.ids : []);
+      } catch { /* Private browsing and malformed saved workspaces leave the default list intact. */ }
+    }
     return fromSources({ ...snapshot, watchlist, prices, savedIds });
   }
 
