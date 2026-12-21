@@ -152,7 +152,7 @@
   ]);
   const watchlist = ['Bonds & shares watchlist', 'v4.html#watchlist'];
   const bondShortcuts = [
-    ['Client bonds & FX', 'quick-access.html#holdings'],
+    ['My Watchlist', 'quick-access.html#holdings'],
     ['Temasek & UST', 'quick-access.html#watchlist'],
     ['SGD bonds', 'quick-access.html#sgd'],
     ['USD bonds', 'quick-access.html#usd']
@@ -360,7 +360,7 @@
     "my-calls.html": "calls",
     "carry-trade.html": "bonds",
     "quick-access.html": "quick-access",
-    "quick-access.html#holdings": "lock",
+    "quick-access.html#holdings": "watch",
     "quick-access.html#watchlist": "watch",
     "quick-access.html#sgd": "bonds",
     "quick-access.html#usd": "bonds",

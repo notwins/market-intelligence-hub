@@ -28,7 +28,11 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 .qa .shortcuts a[href="tools/nvda-options.html"] svg { background:#e7eef9; color:#344f8c; }
 .qa .shortcuts a[href="tools/accumulator.html"] svg { background:#f6e9ef; color:var(--berry); }
 .qa .shortcuts small,.qa td small { display:block; font-weight:400; color:var(--quiet); margin-top:4px; font-size:13px; }
-.qa .section-head a,.qa .fx-heading a { margin-left:17px; font-weight:600; font-size:14px; }
+.qa .section-head { position:relative; }
+.qa .section-head,.qa .view-anchor { scroll-margin-top:calc(var(--hub-primary-size,56px) + 12px); }
+.qa .view-anchor { position:absolute; inset:0 auto auto 0; width:1px; height:1px; }
+.qa .section-head > div { display:flex; flex-wrap:wrap; gap:5px 16px; }
+.qa .section-head a,.qa .fx-heading a { font-weight:600; font-size:14px; }
 .qa .views { margin:14px 0 0; gap:0; border:1px solid #c6d5dc; background:white; border-radius:9px; overflow:hidden; }
 .qa .views a { display:flex; align-items:center; justify-content:center; padding:13px 8px; gap:9px; font-size:16px; color:var(--ink); font-weight:650; text-decoration:none; }
 .qa .views a+a { border-left:1px solid var(--rule); }
@@ -38,6 +42,10 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 .qa .views span { font-weight:650; font-size:13px; padding:1px 7px; border-radius:5px; background:#eaf0f3; color:#445e70; }
 .qa .views span:empty { display:none; }
 .qa .views [aria-current] span { color:white; background:#35596b; }
+.qa .bond-views { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.qa .bond-views a { display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid var(--rule); border-radius:6px; background:#fff; font-size:13px; font-weight:650; text-decoration:none; }
+.qa .bond-views a:hover,.qa .bond-views [aria-current] { background:#e4f2ef; border-color:#8cbab2; }
+.qa .bond-views span { color:var(--quiet); font-size:12px; }
 .qa #private-view,.qa #list { margin-top:14px; padding:18px 20px 12px; border:1px solid var(--rule); background:white; border-radius:10px; }
 .qa .caption,.qa #local-hint,.qa .page-bar,.qa #filters,.qa .notes { color:var(--quiet); font-size:13px; margin-top:5px; }
 .qa .alert { padding:10px 15px; background:#fff2db; color:#824509; border-radius:7px; margin-top:14px; }
@@ -99,7 +107,10 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
   .qa .shortcuts svg,.qa .shortcuts img { width:28px; height:28px; padding:3px; border-radius:5px; }
   .qa .shortcuts small { font-size:11px; }
   .qa h2 { font-size:19px; }
-  .qa .section-head a,.qa .fx-heading a { font-size:12px; margin-left:10px; }
+  .qa .section-head { align-items:flex-start; flex-direction:column; gap:7px; }
+  .qa .section-head,.qa .view-anchor { scroll-margin-top:12px; }
+  .qa .section-head > div { column-gap:12px; }
+  .qa .section-head a,.qa .fx-heading a { font-size:12px; }
   .qa .views { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:11px; }
   .qa .views a { padding:11px 3px; gap:6px; font-size:13px; min-height:44px; }
   .qa .views a:nth-child(n+3) { border-top:1px solid var(--rule); }
@@ -127,5 +138,5 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 @media(max-width:370px) {
   .qa .views a { flex-direction:column; gap:2px; }
   .qa .shortcuts a { font-size:13px; }
-  .qa .section-head a { font-size:11px; margin-left:6px; }
+  .qa .section-head a { font-size:11px; }
 }
