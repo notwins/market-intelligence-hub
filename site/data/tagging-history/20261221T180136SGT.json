@@ -1,0 +1,383 @@
+{
+  "schema": 1,
+  "id": "20261221T180136SGT",
+  "checkedAt": "2026-12-21T18:01:36+08:00",
+  "sources": {
+    "hub": "9c1f49bd7440e2b24e537c2e3658f7a7f15d9ade",
+    "content": "d666652c5a864f9682fc46ee0c831b56ec96eea9"
+  },
+  "baseline": "20261221T055724SGT",
+  "rollbackCommit": null,
+  "comparison": "Previous sweep snapshot",
+  "checked": 530,
+  "sections": [
+    {
+      "section": "Research",
+      "subsection": "Independent reports",
+      "checked": 148,
+      "changed": 5,
+      "tags": 5,
+      "colour": 5,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Market Understanding",
+      "checked": 2,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Research archive",
+      "checked": 60,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Calls",
+      "checked": 3,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "checked": 317,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    }
+  ],
+  "changes": [
+    {
+      "key": "content:central-banks-policy-full-2026-12-21",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Central Banks, Rates, FX & US Administration · 21 December 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-21/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.foreign_exchange",
+          "asset.usd_jpy",
+          "geo.united_states",
+          "institution.bank_of_england",
+          "institution.federal_reserve",
+          "macro.treasury_yields_rates",
+          "sector.financials_banking"
+        ],
+        "colour": {
+          "tag": "institution.federal_reserve",
+          "light": "#4338CA",
+          "dark": "#A5B4FC",
+          "chips": {
+            "asset.usd_jpy": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "institution.bank_of_england": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "institution.federal_reserve": {
+              "text": "#4338CA",
+              "background": "#EEF2FF",
+              "dark_text": "#A5B4FC",
+              "dark_background": "#1E1B4B"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "sector.financials_banking": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:standalone-debt-under-pressure-2026-12-21",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Debt under pressure · Eight crises and interventions from Mexico to Japan",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-debt-under-pressure-2026-12-21/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.fixed_income_bonds",
+          "asset.treasury_strips",
+          "asset.usd_sgd",
+          "geo.japan",
+          "macro.government_deficits_debt",
+          "macro.treasury_yields_rates"
+        ],
+        "colour": {
+          "tag": "macro.government_deficits_debt",
+          "light": "#92400E",
+          "dark": "#FCD34D",
+          "chips": {
+            "asset.fixed_income_bonds": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "asset.treasury_strips": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "asset.usd_sgd": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "macro.government_deficits_debt": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:standalone-treasury-strips-cpf-oa-2026-12-16",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "US Treasury STRIPS vs CPF OA · Can a zero-coupon bond fund S$5,000 a year?",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-treasury-strips-cpf-oa-2026-12-16/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.cpf_oa_ra_sa",
+          "asset.treasury_strips",
+          "asset.usd_sgd",
+          "geo.united_states",
+          "institution.cpf_board_cpf_life",
+          "macro.treasury_yields_rates"
+        ],
+        "colour": {
+          "tag": "asset.treasury_strips",
+          "light": "#166534",
+          "dark": "#86EFAC",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.cpf_oa_ra_sa": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "asset.treasury_strips": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "asset.usd_sgd": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:standalone-treasury-strips-cpf-oa-2026-12-16-r2",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "US Treasury STRIPS vs CPF OA · How long can S$200k fund S$5,000 a year?",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-treasury-strips-cpf-oa-2026-12-16-r2/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.cash_deposits",
+          "asset.cpf_oa_ra_sa",
+          "asset.treasury_strips",
+          "asset.usd_sgd",
+          "geo.united_states",
+          "macro.treasury_yields_rates"
+        ],
+        "colour": {
+          "tag": "asset.treasury_strips",
+          "light": "#166534",
+          "dark": "#86EFAC",
+          "chips": {
+            "asset.cash_deposits": {
+              "text": "#334155",
+              "background": "#F1F5F9",
+              "dark_text": "#CBD5E1",
+              "dark_background": "#1E293B"
+            },
+            "asset.cpf_oa_ra_sa": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "asset.treasury_strips": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "asset.usd_sgd": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#C4B5FD",
+              "dark_background": "#2E1065"
+            },
+            "macro.treasury_yields_rates": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:standalone-us-cre-refinancing-2026-12-21",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "US regional banks face a property refinancing test",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-us-cre-refinancing-2026-12-21/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.us_treasuries",
+          "institution.federal_reserve",
+          "macro.defaults_npls",
+          "sector.financials_banking",
+          "sector.property_real_estate"
+        ],
+        "colour": {
+          "tag": "sector.property_real_estate",
+          "light": "#0369A1",
+          "dark": "#7DD3FC",
+          "chips": {
+            "asset.us_treasuries": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "institution.federal_reserve": {
+              "text": "#4338CA",
+              "background": "#EEF2FF",
+              "dark_text": "#A5B4FC",
+              "dark_background": "#1E1B4B"
+            },
+            "macro.defaults_npls": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "sector.financials_banking": {
+              "text": "#1E40AF",
+              "background": "#DBEAFE",
+              "dark_text": "#BFDBFE",
+              "dark_background": "#172554"
+            },
+            "sector.property_real_estate": {
+              "text": "#0369A1",
+              "background": "#F0F9FF",
+              "dark_text": "#7DD3FC",
+              "dark_background": "#082F49"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    }
+  ]
+}
