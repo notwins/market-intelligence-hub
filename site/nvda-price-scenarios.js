@@ -30,7 +30,8 @@
     return { position, ticks };
   }
 
-  function mount(root, mark) {
+  function mount(root, mark, options = {}) {
+    const heat = options.heat ? window.NvdaChartOverlay : null;
     const group9 = root.id === "g9-valuation";
     const body = root.querySelector(".nvs-body");
     body.innerHTML = `
@@ -72,7 +73,7 @@
       const button = node("button", "nvs-" + key, label);
       button.type = "button";
       button.title = "Show or hide " + label.toLowerCase();
-      button.setAttribute("aria-pressed", "true");
+      button.setAttribute("aria-pressed", String(!heat || key !== "cap"));
       measures.set(key, button);
       button.onclick = () => {
         const selected = button.getAttribute("aria-pressed") === "true";
@@ -277,6 +278,10 @@
         c.slider.setAttribute("aria-valuetext", c.delta.textContent);
         c.cap.textContent = positive(cap) ? "$" + amount(cap) : "—";
         c.pe.textContent = c.multiple.textContent = factor ? fmt(pe, "×") : "—";
+        if (heat) {
+          c.pe.style.color = c.multiple.style.color = heat.peHeat(pe);
+          c.input.style.color = factor ? heat.changeHeat(change / 100) : "";
+        }
         c.ey.textContent = positive(pe) ? fmt(100 / pe, "%") : factor ? "N/M" : "—";
         if (group9) {
           const base = byTicker.get(c.base).pe;

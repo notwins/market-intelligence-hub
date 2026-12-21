@@ -1,7 +1,6 @@
 (() => {
   "use strict";
 
-  const snapshot = "https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/nvda-history/";
   const $ = id => document.getElementById(id);
   const charts = window.NvidiaCharts;
   const colors = ["#286d42", "#4b749d", "#8c5482"];
@@ -337,29 +336,8 @@
     return peerFinancials.usd(financial, period, metric, group, index);
   }
 
-  function peerLiabilities(period, index) {
-    return {
-      liabilities: usd(period, "Total liabilities", "Balance sheet", index),
-      calculatedLiabilities: Boolean(actual(period, "Total liabilities calculation basis", index)),
-    };
-  }
-
   function companyMark(company) {
-    const mark = element("span", company.ticker.slice(0, 3), "nv-peer-mark");
-    mark.setAttribute("aria-hidden", "true");
-    const logo = logos.get(company.ticker) || logos.get(company.symbol);
-    const logoPath = logo ? "assets/company-logos/" + encodeURIComponent(logo)
-      : ["HPE", "SNPS"].includes(company.ticker) ? "assets/shares-beta3-logos/" + company.ticker + ".webp" : null;
-    if (logoPath) {
-      const img = element("img");
-      img.alt = "";
-      img.loading = "lazy";
-      img.width = img.height = 27;
-      img.src = logoPath;
-      img.addEventListener("error", () => img.replaceWith(mark), { once: true });
-      return img;
-    }
-    return mark;
+    return peerFinancials.companyMark(company, logos);
   }
 
   function dropdownMark(ticker) {
@@ -385,41 +363,10 @@
     return result;
   }
 
-  const quickGroups = {
-    "AI chips": ["AMD", "AVGO", "INTC", "MRVL", "ARM"],
-    "Chip supply": ["TSM", "ASML", "MU", "SKHY", "005930"],
-    "Cloud": ["MSFT", "AMZN", "GOOGL", "META", "ORCL"],
-  };
+  const { quickGroups } = peerFinancials;
   const priceMonth = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
   const closePrice = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   let peerScenarios, scenarioMonth, fetchingCloses = true;
-
-  function peerValuation(company, index, period) {
-    const daily = period === "daily";
-    const month = daily ? monthKeys.at(-1) : period;
-    const read = key => mkt(month, key, index);
-    const price = read("Close As Traded"), date = read("Close Date");
-    const [cap, pe, pb, dividend] = valuationKeys.map(read);
-    const base = { price, date, cap, pe, pb, yield: dividend };
-    if (!daily) return base;
-
-    // Use the exact traded listing. The short ticker may point to another
-    // currency or exchange (e.g. ASML in Amsterdam versus the US listing).
-    const listing = window.MarketPrices?.resolve(company.symbol);
-    const quote = listing?.ticker === company.symbol && listing.currency === company.quoteCurrency
-      ? window.MarketPrices.rawQuote(company.symbol) : null;
-    const day = Date.parse(quote?.date + "T00:00:00Z");
-    if (!Number.isFinite(quote?.close) || quote.close <= 0 || !Number.isFinite(day)
-        || day > Date.now() || quote.date < date) return { ...base, archived: true };
-    const factor = price > 0 ? quote.close / price : null;
-    const scaled = value => factor && Number.isFinite(value) ? value * factor : null;
-    const retained = ["basis_review", "fetch_failed", "source_unverified"].includes(quote.status);
-    return {
-      price: quote.close, date: quote.date, retained, stale: Date.now() - day > 5 * 864e5,
-      cap: scaled(cap), pe: scaled(pe), pb: scaled(pb),
-      yield: factor && Number.isFinite(dividend) ? dividend / factor : null,
-    };
-  }
 
   function peerPriceSummary(rows, period) {
     if (period !== "daily") return $("nv-peer-month").selectedOptions[0].text + " closes";
@@ -492,19 +439,8 @@
     loadCloses(false);
   }
 
-  function peerTableRows(period,month,growthBasis) {
-    return companies.map((company, index) => ({
-      company, index,
-      end: endDate(period, index),
-      source: actual(period, "Source document", index),
-      revenue: usd(period, "Revenue", "Income statement", index),
-      income: usd(period, "Net income to parent", "Income statement", index),
-      assets: usd(period, "Total assets", "Balance sheet", index),
-      ...peerLiabilities(period, index),
-      margin: actual(period, "Ratios and growth / Gross margin %", index),
-      growth: growth(period, "Revenue", growthBasis, "growth (%)", index),
-      ...peerValuation(company, index, month),
-    }));
+  function peerTableRows(period, month, growthBasis) {
+    return peerFinancials.tableRows(financial, market, monthKeys, period, month, growthBasis);
   }
 
   function pdfPeerShareGroups() {
@@ -931,12 +867,6 @@
     activeChapter();
   }
 
-  async function fetchJson(url) {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Snapshot returned HTTP " + response.status);
-    return response.json();
-  }
-
   async function start() {
     const status = $("nv-status");
     status.hidden = false;
@@ -944,10 +874,8 @@
     $("nv-retry").hidden = true;
     try {
       const catalogue = peerFinancials.loadLogos().catch(() => new Map());
-      [financial, market] = await Promise.all([peerFinancials.load(), fetchJson(snapshot + "2026-11-27/monthly.json")]);
-      if (financial.schemaVersion !== 1 || market.schemaVersion !== 1 || financial.asOf !== market.asOf
-        || financial.companies?.length !== 31 || !market.tickers.every((ticker, index) => ticker === financial.companies[index].ticker)
-        || market.tickers.length !== financial.companies.length) throw new Error("The two data snapshots do not match.");
+      [financial, market] = await Promise.all([peerFinancials.load(), peerFinancials.loadMarket()]);
+      peerFinancials.validateSnapshots(financial, market);
       companies = financial.companies;
       logos = await catalogue;
       wirePage();

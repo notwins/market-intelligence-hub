@@ -165,6 +165,7 @@
     ['My Calls', 'my-calls.html'],
     ['Credit & Yields', 'credit-yields.html'],
     ['NVDA Historical', nvidiaHistory[1]],
+    ['NVDA Peer Charts', 'nvda-peer-charts.html'],
     ['NVDA Option', nvdaOptions[1]],
     ['NVDA Accumulator', accumulatorBeta[1]],
     ['NVDA Accu PDF', 'tools/accumulator-beta.html#full-page-pdf'],
@@ -452,6 +453,7 @@
     "stocks-beta2.html": "compare",
     "stocks-beta3.html": "filing",
     "nvda-history.html": "chip",
+    "nvda-peer-charts.html": "chip",
     "amzn-history.html": "shares",
     "aapl-history.html": "shares",
     "tsmc-history.html": "chip",
@@ -1166,7 +1168,7 @@
     const nvidiaGold = nvidiaGoldLinks.some(([, href]) => href === relative) || relative + route === nvidiaGoldRoute;
     const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
-      : ['quick-access.html', 'carry-trade.html', 'daily-pdfs.html', 'cross-asset-returns.html', 'my-calls.html', 'nvda-accu-logs.html'].includes(relative) ? 'Quick Access'
+      : ['quick-access.html', 'carry-trade.html', 'daily-pdfs.html', 'cross-asset-returns.html', 'my-calls.html', 'nvda-accu-logs.html', 'nvda-peer-charts.html'].includes(relative) ? 'Quick Access'
       : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
       : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'
