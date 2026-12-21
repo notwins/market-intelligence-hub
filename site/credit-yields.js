@@ -24,6 +24,45 @@ function displayYield(rate, currency = 'USD', spread = false) {
   return { text, colour: (spread ? spreadInks : yieldInks)[edge], tint: (spread ? spreadTints : yieldTints)[edge] };
 }
 
+// The wider comparison feed can cover issuers outside the curated groups.
+// Include only same-file, same-close issues and keep them out of the curves.
+function includeAdditional(data, today) {
+  const groups = {}, names = { ...data.names };
+  const current = { ...data.feeds }, previous = { ...data.priorBonds?.feeds };
+  for (const currency of ['USD', 'SGD']) {
+    groups[currency] = [...data.groups[currency]];
+    for (const perp of [false, true]) {
+      const assigned = new Set(data.groups[currency]
+        .filter(([label]) => /perpetual/i.test(label) === perp).flatMap(([, tickers]) => tickers));
+      function extra(feed, wider) {
+        if (!feed || !wider?.rows || wider.date !== feed.date || !feed.priceDate ||
+            wider.priceDate !== feed.priceDate || wider.urls?.[0] !== feed.urls?.[0] ||
+            !wider.urls?.[0]?.startsWith('https://productgroup.bankofsingapore.com/fixed_income_research/Daily_Price/')) return [];
+        const seen = new Set(feed.rows.map(row => row.isin));
+        return wider.rows.filter(b => {
+          if (b.currency !== currency || Boolean(b.perp) !== perp || assigned.has(b.ticker) ||
+              !/^[A-Z0-9.\-]+$/.test(b.ticker) || !/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(b.isin) ||
+              !(b.end > today) || ![b.rate, b.price, b.coupon].every(Number.isFinite) || seen.has(b.isin)) return false;
+          seen.add(b.isin);
+          return true;
+        }).map(b => ({ ...b, additional: true }));
+      }
+      const issues = extra(current[currency], data.companyBonds);
+      if (!issues.length) continue;
+      const tickers = [...new Set(issues.map(b => b.ticker))];
+      groups[currency].push([perp ? 'Additional perpetuals' : 'Additional issuers', tickers]);
+      for (const b of issues) names[b.ticker] ||= b.issuer || b.ticker;
+      current[currency] = { ...current[currency], rows: current[currency].rows.concat(issues) };
+      if (previous[currency]) {
+        const older = extra(previous[currency], data.priorBonds.companyBonds).filter(b => tickers.includes(b.ticker));
+        previous[currency] = { ...previous[currency], rows: previous[currency].rows.concat(older) };
+      }
+    }
+  }
+  return { ...data, names, groups, feeds: current,
+    priorBonds: data.priorBonds && { ...data.priorBonds, feeds: previous } };
+}
+
 // An issuer has one vote per tenor. Quote counts must never weight the group.
 function creditModel(data, currency, today) {
   const gov = benchmarks[currency], benchmark = data.feeds[gov], latest = data.feeds[currency];
@@ -88,7 +127,7 @@ function average(rows) {
 function byCoupon(a, b) {
   return a.coupon - b.coupon || a.end.localeCompare(b.end) || a.isin.localeCompare(b.isin);
 }
-if (typeof module !== 'undefined') module.exports = { tenors, nearest, average, byCoupon, displayYield, creditModel, fixed };
+if (typeof module !== 'undefined') module.exports = { tenors, nearest, average, byCoupon, displayYield, creditModel, fixed, includeAdditional };
 else start();
 
 function plotCurves(canvas, curves, selected) {
@@ -233,10 +272,11 @@ async function start() {
     return;
   }
   window.MarketComparisons.mountCredit($('comparison'), data, window.CrossAssetEngine.roster, tenors, nearest, icon);
+  const today = day();
+  data = includeAdditional(data, today);
   const { feeds } = data;
   const name = (t) => names[t] || data.names[t];
   const size = (c) => (c === 'USD' ? 'USD 200,000' : 'SGD 250,000');
-  const today = day();
   const stamp = new Date(data.checked).toLocaleString('en-GB', {
     timeZone: 'Asia/Singapore',
     dateStyle: 'medium',
@@ -272,7 +312,7 @@ async function start() {
     stamp +
     ' SGT</b><p>BOS dates identify files. Prices are indicative previous business day closes. Bank of Singapore’s multicurrency list supplies USD and SGD issues. The BOS-hosted OCBC list adds issues confirmed as SGD by exact ISIN in Master Pivot. WSJ shows asked yields. MAS shows primary dealer closing bids. Sources can have different dates.</p>' +
     '<p>Each outstanding bond goes to the nearest displayed year from the source date, with the shorter term winning ties. The outer columns include shorter and longer terms. Cells show simple means of the quoted yields. A dash means no matching quote. Yield curves use equal weights across quoted issuers and break at missing tenors. Spread tables use a same-date government reference, interpolating only between observed tenor means. If the latest close is unmatched, the dated previous file can supply a matched comparison. Coupon bands are one percentage point wide.</p>' +
-    '<p>The first ten are a selected large-cap group with BOS coverage, followed by ten smaller issuers. Equity tickers identify the group. Perpetuals use yield to next call (YTC). Calls are optional. Cashflows hold the coupon constant and assume par redemption at the call for perpetuals, or at maturity for dated bonds.</p>' +
+    '<p>Additional issuers come from the same dated BOS comparison file and sit outside the three group curves. Their bond names open the price source. Perpetuals use yield to next call (YTC). Calls are optional. Cashflows hold the coupon constant and assume par redemption at the call for perpetuals, or at maturity for dated bonds.</p>' +
     Object.entries(feeds)
       .map(([k, f]) =>
         f.urls
@@ -300,7 +340,7 @@ async function start() {
       popup.close();
   };
   function open(c, k, t, y, list, f = feeds[k], spread = '') {
-    const previous = f !== feeds[k];
+    const sourceOnly = f !== feeds[k] || list.some(issue => issue.additional);
     const perp = list[0].perp,
       basis = perp ? 'YTC' : k === 'UST' ? 'Asked yield' : k === 'SIGB' ? 'Bid yield' : 'YTM';
     $('kicker').textContent = c + '   /   ' + t + '   /   ' + y + 'Y ' + (perp ? 'to call' : 'to maturity');
@@ -327,7 +367,7 @@ async function start() {
         html +=
           '<tr class="band" style="--band:' + yieldTints[band % 7] + ';--band-ink:' + yieldInks[band % 7] + '"><th colspan="6">Coupon ' + band + '% to under ' + (band + 1) + '%</th></tr>';
       last = band;
-      const url = previous ? f.urls[0] :
+      const url = sourceOnly ? f.urls[0] :
         'bond-cashflow.html?' +
         new URLSearchParams({ credit: k, isin: b.isin, currency: c, asof: f.date }) +
         '#bond-heat-maps';
@@ -362,7 +402,7 @@ async function start() {
         '%</td></tr>';
     }
     popup.querySelector('.issues').innerHTML = html + '</tbody></table>';
-    $('action').textContent = previous ? 'Select a name to open the dated BOS price list for this comparison.' :
+    $('action').textContent = sourceOnly ? 'Select a name to open the dated BOS price list.' :
       'Select a bond name to open cashflow and heat map in a new tab · ' +
       size(c) +
       ' nominal.' +
