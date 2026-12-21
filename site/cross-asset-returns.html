@@ -8,20 +8,23 @@
   <meta name="description" content="Compare returns, share valuations and sourced bond yields for the Earnings Quality Top 30, indices and US Treasuries.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/chart-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/chart-180.png">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261218.native1">
-  <link rel="stylesheet" href="cross-asset-returns.css?v=1">
+  <link rel="stylesheet" href="cross-asset-returns.css?v=20261222.3">
   <link rel="stylesheet" href="financial-bars.css?v=2">
   <link rel="stylesheet" href="market-comparisons.css?v=1">
+  <link rel="stylesheet" href="cross-asset-grid.css?v=20261222.3">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261218.native1"></script>
   <script defer data-price-render-only src="share-prices.js"></script>
   <script defer src="bos-equity.js"></script>
   <script defer src="cross-asset-engine.js?v=3"></script>
+  <script defer src="cross-asset-grid.js?v=20261222.3"></script>
   <script defer src="cross-asset-financials.js?v=2"></script>
   <script defer src="cross-asset-treasuries.js?v=1"></script>
   <script defer src="financial-history.js?v=2"></script>
-  <script defer src="financial-bars.js?v=2"></script>
-  <script defer src="market-comparisons.js?v=1"></script>
-  <script defer src="cross-asset-valuations.js?v=1"></script>
-  <script defer src="cross-asset-returns.js?v=4"></script>
+  <script defer src="financial-bars.js?v=20261222.3"></script>
+  <script defer src="market-comparisons.js?v=20261222.3"></script>
+  <script defer src="cross-asset-valuations.js?v=20261222.3"></script>
+  <script defer src="cross-asset-board.js?v=20261222.3"></script>
+  <script defer src="cross-asset-returns.js?v=20261222.3"></script>
 </head>
 <body>
   <main id="main" class="ca">
@@ -29,11 +32,43 @@
       <div><a href="quick-access.html">Quick Access</a><span> &nbsp;/&nbsp; Markets</span>
         <h1>Cross-Asset Returns</h1>
       </div>
-      <nav aria-label="On this page"><a href="#performance">Performance</a><a href="#ranks">Rankings</a><a href="#valuations">Valuations</a><a href="#company-bonds">Company bonds</a><a href="#financial-history">Financial history</a><a href="#size">Company size</a><a href="#coverage">Sources</a></nav>
+      <nav aria-label="On this page"><a href="#compare">Top 30</a><a href="#performance-controls">Performance</a><a href="#ranks">Rankings</a><a href="#financial-history">History</a><a href="#size">Company size</a><a href="#valuations">Valuations</a><a href="#company-bonds">Bonds</a><a href="#coverage">Sources</a></nav>
     </header>
-    <div class="status"><div id="fresh" role="status">Checking dated closes and sources…</div><button id="reload" type="button">Refresh</button></div>
+    <div class="status"><div id="fresh" role="status">Checking dated closes and sources…</div><button id="showDates" type="button" aria-expanded="false" aria-controls="fresh">Dates</button><button id="reload" type="button">Refresh</button></div>
     <noscript>This dashboard needs JavaScript to verify the Hub’s dated price files.</noscript>
-    <div class="toolbar">
+    <section class="sheet" id="compare" aria-labelledby="compareTitle">
+      <div class="heading">
+        <div><p class="kicker">Earnings Quality &nbsp; / &nbsp; Top 30</p><h2 id="compareTitle">Company comparisons</h2></div>
+        <div id="caViews" role="group" aria-label="Company measures">
+          <button type="button" value="overview" aria-pressed="true">Overview</button>
+          <button type="button" value="valuation" aria-pressed="false">Valuation</button>
+          <button type="button" value="financial" aria-pressed="false">Financials</button>
+          <button type="button" value="performance" aria-pressed="false">Returns</button>
+        </div>
+      </div>
+      <div id="caFilters">
+        <label>Group<select id="caGroup"><option value="all">All 30 companies</option><option value="0">Companies 1–10</option><option value="1">Companies 11–20</option><option value="2">Companies 21–30</option><option value="selected">Chart selection</option></select></label>
+        <label>Rank by<select id="caMetric"></select></label>
+        <button type="button" id="caTails" aria-pressed="false">Top &amp; bottom 3</button>
+        <button type="button" id="caMore" aria-controls="caTools" aria-expanded="false">Find &amp; export</button>
+        <div id="caTools">
+          <label class="ca-query">Find a company<input id="caSearch" type="search" placeholder="Ticker or name"></label>
+          <button type="button" id="caReset">Reset</button>
+          <button type="button" id="caExport" disabled>Export CSV</button>
+        </div>
+      </div>
+      <p id="caSummary" role="status">Reading prices, valuations and filings…</p>
+      <div id="caLeaders"></div>
+      <div class="scroller" id="caBoard" role="region" tabindex="0" aria-label="Company comparison table, sortable by column"></div>
+      <div class="ca-foot">
+        <span class="ca-key"><b>▼ Bottom 3</b><i aria-hidden="true"></i><b>▲ Top 3</b></span>
+        <span>Each column ranks the group. Ties share a rank.</span>
+        <a href="#caMethod">Figures &amp; dates</a>
+        <a href="#performance-controls">Compare on chart ↓</a>
+      </div>
+      <dialog id="caDetail" aria-labelledby="caTitle"><form method="dialog"><button>Close</button></form><div id="caDetails"></div></dialog>
+    </section>
+    <div class="toolbar" id="performance-controls">
       <fieldset id="basis"><legend>Return basis · USD</legend>
         <button type="button" value="price" aria-pressed="true">Price only</button>
         <button type="button" value="total" aria-pressed="false">Total return</button>
@@ -132,6 +167,12 @@
       <div id="audit"></div>
       <details id="method" open><summary>How to read the figures</summary>
         <div class="reading">
+          <div id="caMethod"><h3>Top 30 comparisons</h3>
+            <p>Rank colours run from amber for low values to blue for high values. They show relative size. Small samples use fewer markers. Search narrows the display and keeps the group ranks.</p>
+            <p>Dollar amounts are USD billions. Net margin divides trailing net income by revenue. Liabilities are shown as a share of period-end assets. Banks and industrial companies report different revenue and balance sheet structures.</p>
+            <p>The valuation date sets the market cap and multiples. P/S divides that cap by trailing revenue. Earnings yield is the reciprocal of positive trailing P/E. Dividend yield uses the dated BOS reference. Select a company for its dates and sources.</p>
+            <p>Top 30 returns use USD price changes. Three, six and twelve months use completed calendar months. The S&amp;P 500 comparison subtracts its YTD price return in percentage points. The performance chart below the table has its own dates and return basis.</p>
+          </div>
           <div><h3>Matched closes</h3><p>USD holding-period change equals the ending level divided by the starting level, less one. Cumulative returns compound consecutive monthly changes including the final partial month. A missing boundary leaves a blank. Prices use the exact listed security in the <a href="https://notwins.github.io/market-intelligence-content/top30-earnings-quality/articles/2026-12-05_1901.html#section-5">5 Dec Top 30 directory</a>.</p>
           <p>The <a href="https://www.nyse.com/markets/hours-calendars">US session calendar</a> sets the common cut-off, with a one-hour buffer after the regular close. Local sessions use the same calendar date. Provider status and the age of the observation are separate checks. A review flag limits comparison to months before the last accepted quote’s month.</p></div>
           <div><h3>Income &amp; currency</h3><p>The <a href="https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/manifest.json">Hub price feed</a> supplies Close. For equity total returns, each matched close uses the same listing’s <a href="data/cross-asset-adjustments.json">dated Yahoo Finance adjustment factor</a> (Adjusted Close divided by Close). No distributions or splits are reapplied. Total-return index levels already include reinvestment. An unmatched day has no adjusted level.</p>

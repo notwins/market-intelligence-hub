@@ -2,6 +2,17 @@
   'use strict';
   const E=window.CrossAssetEngine, $=id=>document.getElementById(id);
   const M=window.MarketComparisons, V=window.CrossAssetValuations;
+  const G=window.CrossAssetGrid;
+  const board=window.CrossAssetBoard.mount((ticker,dates)=>{
+    state.previous=null;
+    state.wanted=[ticker,'^GSPC'];
+    state.basis='price';
+    for(const button of $('basis').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value==='price'));
+    $('group').value='selected';
+    $('calendar').value='us';
+    setDates(false,{from:dates[0],to:dates.at(-1),month:dates.at(-1)});
+    $('performance-controls').scrollIntoView();
+  });
   const valuationChart=V.mount($('valuations')), companyBondChart=M.mountIssues($('company-bonds'),E.roster);
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const format=(n,k=2)=>Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:k,maximumFractionDigits:k}):'—';
@@ -55,10 +66,10 @@
     const companyBonds=M.load().catch(()=>null);
     const market=window.MarketPrices,bos=window.BOSEquity;
     await Promise.all([market.refresh(force),bos.refresh(force)]);
-    const session=E.completed(), priceVersion=market.version();
+    const session=E.completed(), priceVersion=market.version(), bosVersion=bos.version();
     const showBonds=async()=>companyBondChart.update(await companyBonds,
       Object.fromEntries((state.prices||[]).filter(r=>r.name!==r.ticker).map(r=>[r.ticker,r.name])));
-    if(!force&&state.loaded&&priceVersion===state.priceVersion&&session===state.session) {
+    if(!force&&state.loaded&&priceVersion===state.priceVersion&&bosVersion===state.bosVersion&&session===state.session) {
       await showBonds();
       return;
     }
@@ -66,8 +77,7 @@
     if(restore)for(const id of ['to','month'])if(restore[id]===state.dates.at(-1))delete restore[id];
     const getFinancials=window.CrossAssetFinancials.load().then(rows=>{state.financials=rows;})
       .catch(()=>{$('finDates').textContent='Financial statements unavailable. Refresh to retry.';});
-    const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
-    const prices=E.roster.map(ticker=>V.readPrice(ticker,market,bos,today));
+    const prices=E.roster.map(ticker=>V.readPrice(ticker,market,bos,session));
     const priceByTicker=new Map(prices.map(price=>[price.ticker,price]));
     const showSources=Promise.all([
       json('data/fred-daily.json').catch(()=>null),json('data/fred-weekly-fx.json').catch(()=>null),
@@ -88,10 +98,10 @@
     state.sources=[daily,weeklyData,treasury,factors];
     const fx=E.rates(daily,weeklyData);
     const list=histories.map(([ticker,raw])=>E.listing(ticker,raw,fx,session));
-    const cut=list.filter(r=>r.currency==='USD'&&r.latest).map(r=>r.latest).sort().at(-1)||session;
+    const {cut}=G.priceWindows(list,session);
     const adjusted=list.map(r=>E.adjusted(r,factors,cut));
     state.adjustedCut=adjusted.filter(r=>r.kind==='equity'&&r.values.size).map(r=>r.latest).sort().at(-1);
-    Object.assign(state,{list,cut,session,priceVersion,fx,adjusted,bonds:treasury||{observed:[],modeled:[]},loaded:true});
+    Object.assign(state,{list,cut,session,priceVersion,bosVersion,fx,adjusted,bonds:treasury||{observed:[],modeled:[]},loaded:true});
     const count=list.filter(r=>r.latest&&r.latest>=session).length,stale=list.filter(r=>r.latest&&r.latest<session).length;
     const lag=list.filter(r=>r.status==='provider_lag').length;
     state.fxCut=Object.values(fx).map(f=>f.latest).filter(Boolean).sort()[0];
@@ -106,10 +116,11 @@
       '<a href="#coverage">Check dates ↓</a>';
     $('results').hidden=false;
     setDates(false,restore);
-    valuationChart.update(prices,state.financials,list);
-    await Promise.all([getFinancials,bondsReady]);
+    await getFinancials;
     drawFinancials();
-    valuationChart.update(prices,state.financials,list);
+    const valuations=valuationChart.update(prices,state.financials,list);
+    board.update(list,state.financials,valuations,session);
+    await bondsReady;
   }
   function setDates(preferAdjusted=false,restore=null) {
     const model=state.basis==='model';
@@ -213,6 +224,8 @@
   $('clearLines').onclick=()=>choose([]);
   function drawBars(id,rank,dates) {
     const valid=rank.filter(x=>x.ret!==null),n=valid.length,risk=$('risk').checked;
+    const returns=G.ranks(valid.map(x=>x.ret)),vols=G.ranks(valid.map(x=>x.risk.value));
+    const samples=G.ranks(valid.map(x=>x.risk.n));
     const best=valid[0],worst=valid.at(-1);
     const head=`<div class="period"><span>${date(dates[0])} – ${date(dates.at(-1))}</span><a href="#coverage">${n} of ${rank.length} ranked</a></div>`;
     if(!n){$(id).innerHTML=head+empty('No comparable pair of closes. Try an earlier month or another date range.');return;}
@@ -223,8 +236,8 @@
     const body=valid.map(({row:r,ret,risk:v},i)=>`<tr class="${i===0?'best':i===n-1?'worst':''}">
       <td>${i+1}</td><th scope="row"><button type="button" value="${esc(r.ticker)}" aria-label="Details for ${esc(r.ticker)}">${ident(r)}</button></th>
       <td class="bar" aria-hidden="true"><div><i style="left:${zero}%"></i><span class="${tone(ret)}" style="left:${Math.min(x(ret),zero)}%;width:${Math.abs(x(ret)-zero)}%"></span></div></td>
-      <td class="${tone(ret)}"><b>${pct(ret)}</b></td>
-      ${risk?`<td>${pct(v.value,false)} <small>· ${v.n}</small></td>`:''}</tr>`).join('');
+      <td>${G.paint(returns.get(ret),pct(ret))}</td>
+      ${risk?`<td class="ca-vol">${G.paint(vols.get(v.value),pct(v.value,false))} <small>${G.paint(samples.get(v.n),v.n)}</small></td>`:''}</tr>`).join('');
     $(id).innerHTML=head+summary+panel(`<table class="ranking"><thead><tr><th>#</th><th>Asset</th><th aria-label="Return bar">0 axis</th><th>Return</th>${risk?'<th>Vol · n</th>':''}</tr></thead><tbody>${body}</tbody></table>`,'USD returns ranked highest to lowest','bars');
   }
   function drawLines() {
@@ -294,7 +307,8 @@
     const term=$('find').value.trim().toLowerCase();
     const range=rangeDates(),one=monthDates(),a=state.monthly,b=state.cumulative;
     const byRow=new Map(b.map(x=>[x.row,x]));
-    const result=x=>x.ret===null?tag(x.why,'warn'):`<strong class="${tone(x.ret)}">${pct(x.ret)}</strong>`;
+    const heatA=G.ranks(a.map(x=>x.ret)),heatB=G.ranks(b.map(x=>x.ret));
+    const result=(x,heat)=>x.ret===null?tag(x.why,'warn'):G.paint(heat.get(x.ret),pct(x.ret));
     const rows=a.map(x=>{
       const r=x.row,y=byRow.get(r);
       const maturity=r.maturity?`<small>${esc(r.isin||r.cusip)} · Due ${date(r.maturity)}<br>Start · ${years(r,one[0])} month / ${years(r,range[0])} range</small>`:'';
@@ -304,13 +318,14 @@
       const content=`<th scope="row">${ident(r)}<small>${esc(r.name)}</small>${maturity}</th>
         <td>${esc(r.exchange||'—')}<small>${link(r.url,r.source||'Source')}</small></td>
         <td>${date(r.latest)}<small>${age}</small></td><td>${esc(status)}</td>
-        <td>${esc(r.currency||'—')}<small>${fx}</small></td><td>${result(x)}</td><td>${result(y)}</td>`;
+        <td>${esc(r.currency||'—')}<small>${fx}</small></td><td>${result(x,heatA)}</td><td>${result(y,heatB)}</td>`;
       return !term||content.replace(/<[^>]+>/g,' ').toLowerCase().includes(term)?'<tr>'+content+'</tr>':'';
     }).join('');
     $('counts').textContent='Monthly · '+date(one[0])+' to '+date(one.at(-1))+'   /   Range · '+date(range[0])+' to '+date(range.at(-1))+'. Age is relative to the latest US session.';
     $('audit').innerHTML=panel(`<table class="evidence"><thead><tr><th>Listing</th><th>Market &amp; source</th><th>Last date</th><th>Provider status</th><th>Currency / FX</th><th>Monthly</th><th>Cumulative</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No sources match.</td></tr>'}</tbody></table>`,'Source details and exclusions');
   }
   function drawFinancials() {
+    board.selection(state.wanted);
     if(state.loaded)window.dispatchEvent(new CustomEvent('cross-asset-companies',{detail:state.wanted}));
     if(!state.financials.length)return;
     const key=$('finOrder').value;
@@ -326,7 +341,8 @@
     const ticks=[0,.25,.5,.75,1].map(t=>`<span>${format(lo+(hi-lo)*t,0)}</span>`).join('');
     const head=`<thead><tr><th>Company</th><th>USD billions<div class="ticks">${ticks}</div></th><th>Revenue</th><th>Net income</th><th>Assets</th><th>Liabilities</th><th>Equity</th></tr></thead>`;
     const fields=['revenue','income','assets','liabilities','equity'];
-    const body=rows.map((r,i)=>`<tr><th scope="row">${ident(r)}</th><td><div class="trackRow"><span>Revenue</span>${track(pairs[i][0],0)}</div><div class="trackRow"><span>Assets</span>${track(pairs[i][1],1)}</div></td>${fields.map(k=>`<td class="${r[k]<0?'loss':''}">${fmt(r[k])}</td>`).join('')}</tr>`).join('');
+    const heat=G.heat(rows,fields);
+    const body=rows.map((r,i)=>`<tr><th scope="row">${ident(r)}</th><td><div class="trackRow"><span>Revenue</span>${track(pairs[i][0],0)}</div><div class="trackRow"><span>Assets</span>${track(pairs[i][1],1)}</div></td>${fields.map(k=>`<td>${G.paint(heat(r,k),fmt(r[k]))}</td>`).join('')}</tr>`).join('');
     $('finDates').textContent=pairs.filter(p=>p.every(Boolean)).length+' of '+rows.length+' with both bars · Four reported quarters of revenue and net income · Latest reported quarter-end balance sheet · USD billions. Scroll across for all five figures.';
     $('financialChart').innerHTML=rows.length?panel(`<table class="financial">${head}<tbody>${body}</tbody></table>`,'Company size and figures in USD billions','companyScroll'):empty('No companies selected in the performance chart.');
     $('filingTable').innerHTML=panel(`<table class="evidence"><thead><tr><th>Company</th><th>Flow period</th><th>Balance date</th><th>Currency &amp; USD basis</th><th>Filing evidence</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${ident(r)}<small>${esc(r.name)}</small></th><td>${esc(r.period||'—')}</td><td>${esc(r.balanceDate||'—')}</td><td>${esc(r.currency||'—')}<small>${esc(r.fxNote)}</small></td><td>${(r.sources||[]).map(x=>link(x.url,x.label)).join(' · ')}<small>${esc(r.reason)}</small></td></tr>`).join('')}</tbody></table>`,'Original financial sources');
@@ -391,7 +407,10 @@
   function refresh(force=false){
     if(loading)return;
     $('reload').disabled=true;
-    loading=load(force).catch(()=>{$('fresh').innerHTML=tag('Could not load all sources. Refresh to retry.','warn');})
+    loading=load(force).catch(()=>{
+      $('fresh').innerHTML=tag('Could not load all sources. Refresh to retry.','warn');
+      if(!$('caBoard').children.length)$('caSummary').textContent='Company comparisons unavailable. Refresh to retry.';
+    })
       .finally(()=>{loading=null;$('reload').disabled=false;});
   }
   $('reload').onclick=()=>refresh(true);
