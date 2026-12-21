@@ -32,7 +32,7 @@
     reader();
     return;
   }
-  const version = '?v=20261222.compact.menus';
+  const version = '?v=20261222.sections1';
   const css = document.createElement('link');
   css.id = 'hub-primary-assets';
   css.rel = 'stylesheet';
