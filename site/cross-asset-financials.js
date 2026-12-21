@@ -47,6 +47,9 @@
         (ticker==='601939.SS'?' Bank revenue is operating income before expenses and impairment.':'')},weekly);
   }
   const columns = ['revenue','income','assets','liabilities','equity'];
+  const parentIncome = /^(?:net income to parent|net income applicable to common stockholders|net income attributable to common stockholders|consolidated net income attributable to walmart|net income \(loss\) attributable to (?:exxonmobil|chevron corporation)|net earnings attributable to (?:abbvie inc\.|berkshire shareholders)|net income \(loss\) attributable to shareholders - basic and diluted)$/i;
+  const parentEquity = /^(?:(?:total )?(?:parent |walmart |chevron corporation )?(?:shareholders|stockholders)['’] equity|mastercard incorporated stockholders' equity)$/i;
+  const minority = /noncontrolling|minority interest/i;
   const sources = /^(www\.sec\.gov|nvidianews\.nvidia\.com|investor\.tsmc\.com|images\.samsung\.com|dart\.fss\.or\.kr|investors\.micron\.com|investor\.costco\.com)$/;
   const eligible = url => {
     try { const u=new URL(url); return u.protocol==='https:' && sources.test(u.hostname); }
@@ -80,6 +83,11 @@
       const factor=(k==='revenue'||k==='income')?flow:stock;
       statement[k]=factor && Number.isFinite(statement[k]) ? statement[k]*factor/1e9 : null;
     }
+    if(statement.valuation) {
+      const basis=statement.valuation;
+      statement.valuation={...basis, income:flow && Number.isFinite(basis.income) ? flow*basis.income/1e9 : null,
+        equity:stock && Number.isFinite(basis.equity) ? stock*basis.equity/1e9 : null};
+    }
     return statement;
   }
   function archive(ticker,doc,weekly) {
@@ -105,9 +113,9 @@
     const complete=four.length===4 && four[0].end===bs.end && four.every((o,i)=>
       eligible(o.url) && E.dateOK(o.end) && ordinal(o)===ordinal(four[0])-i &&
       (!i || (o.end>=E.shift(four[i-1].end,-110) && o.end<=E.shift(four[i-1].end,-74))));
-    const sum=re=>{
+    const sum=(re, alternate=null)=>{
       if(!complete)return null;
-      const parts=four.map(o=>field(o,currency,re));
+      const parts=four.map(o=>field(o,currency,re)??alternate?.(o));
       return parts.every(Number.isFinite)?parts.reduce((s,n)=>s+n,0):null;
     };
     const revenue=sum(/^(?:total )?(?:net )?revenues?$/i);
@@ -118,8 +126,11 @@
     else if(complete&&four.some(o=>o.rows.some(r=>r[1]==='Net income to parent')))notes.push('Income attributable to the parent where separately reported.');
     const links=(complete?four:[bs]).map(o=>({url:o.url,label:o.label||o.end}));
     const start=complete && E.dateOK(q.income[4]?.end)?E.shift(q.income[4].end,1):null;
+    const attributable=sum(parentIncome,o=>o.rows.some(r=>minority.test(r[1]))?null:field(o,currency,/^net (?:income|earnings)$/i));
+    const parent=read(parentEquity)??(bs.rows.some(r=>minority.test(r[1]))?null:read(/^total equity$/i));
+    const valuation={date:bs.end,url:bs.url,income:attributable,equity:parent};
     return scale({ticker,name:doc.name,currency,start,period:complete?(start||four[3].label)+' – '+bs.end:null,
-      balanceDate:bs.end,revenue,income,assets,liabilities,equity,sources:links,reason:notes.join(' ')},weekly);
+      balanceDate:bs.end,revenue,income,assets,liabilities,equity,valuation,sources:links,reason:notes.join(' ')},weekly);
   }
   function supplement(ticker,name,row) {
     if(!E.dateOK(row.balanceDate)||!row.sources?.length||!row.sources.every(s=>eligible(s.url))) throw Error('Filing evidence unavailable');
@@ -153,7 +164,13 @@
         if(external[ticker])return issuer(ticker,weekly);
         const doc=await get('historical-statements/'+(aliases[ticker]||ticker.toLowerCase())).catch(()=>null);
         const row=extra?.[ticker]||(ticker==='AVGO'?broadcom(peers):null);
-        if(row && (!doc || row.balanceDate>=doc.quarterly.balance[0].end))return supplement(ticker,doc?.name||name,row);
+        if(row && (!doc || row.balanceDate>=doc.quarterly.balance[0].end)) {
+          const result=supplement(ticker,doc?.name||name,row);
+          // Some consolidated figures include noncontrolling interests.
+          // Reuse the separately identified parent amounts where audited.
+          try { if(doc)result.valuation=archive(ticker,doc,weekly).valuation; } catch { /* Ratios stay unavailable. */ }
+          return result;
+        }
         if(doc) {
           const result=archive(ticker,doc,weekly);
           const filed=peers?.filings?.find(f=>ticker==='NVDA'&&f.ticker===ticker&&f.end===result.balanceDate&&f.form==='10-Q');

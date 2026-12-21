@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   const E=window.CrossAssetEngine, $=id=>document.getElementById(id);
+  const M=window.MarketComparisons, V=window.CrossAssetValuations;
+  const valuationChart=V.mount($('valuations')), companyBondChart=M.mountIssues($('company-bonds'),E.roster);
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const format=(n,k=2)=>Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:k,maximumFractionDigits:k}):'—';
   const pct=(v,signed=true)=>Number.isFinite(v)?(signed&&v>0?'+':'')+format(v*100)+'%':'—';
@@ -22,7 +24,7 @@
   const opt=(v,s)=>`<option value="${esc(v)}">${esc(s)}</option>`;
   const panel=(html,label,css='')=>`<div tabindex="0" class="scroller ${css}" role="region" aria-label="${esc(label)}">${html}</div>`;
   const empty=s=>`<p class="empty">${esc(s)}</p>`;
-  const state={basis:'total',dates:[],picked:[],list:[],financials:[],bonds:{observed:[],modeled:[]},fx:{},loaded:false,
+  const state={basis:'price',dates:[],picked:[],list:[],financials:[],bonds:{observed:[],modeled:[]},fx:{},loaded:false,
     wanted:['NVDA','AAPL','MSFT','^GSPC'],zeros:[...E.groups[0].members]};
   const selection=()=>state.basis==='model'?'zeros':'wanted';
   const otc=()=>$('calendar').value==='otc'&&state.basis!=='model';
@@ -30,7 +32,7 @@
   const years=(r,d)=>E.dateOK(r.maturity)?format((Date.parse(r.maturity)-Date.parse(d))/(365.2425*86400000),2)+'y':null;
   const rangeDates=()=>state.dates.filter(d=>d>=$('from').value&&d<=$('to').value);
   const monthDates=()=>state.dates.slice(0,state.dates.indexOf($('month').value)+1).slice(-2);
-  const json=async url=>{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error(url);return r.json();};
+  const json=async url=>{const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(url);return r.json();};
   function bonds(basis) {
     const model=basis==='model';
     const rows=(model?state.bonds.modeled:state.bonds.observed)||[];
@@ -49,33 +51,53 @@
     const listed=(basis==='total'?state.adjusted:state.list).filter(r=>r.kind==='equity'||r.basis===basis||r.ticker==='^STI');
     return [...listed,...bonds(basis)];
   }
-  async function load() {
-    $('reload').disabled=true;
-    const cut=E.completed();
-    const getFinancials=Promise.resolve().then(()=>window.CrossAssetFinancials.load()).then(rows=>{
-      state.financials=rows;
-      drawFinancials();
-    }).catch(()=>{$('finDates').textContent='Financial statements unavailable. Refresh to retry.';});
-    const [daily,weeklyData,treasury,factors]=await Promise.all([
+  async function load(force) {
+    const companyBonds=M.load().catch(()=>null);
+    const market=window.MarketPrices,bos=window.BOSEquity;
+    await Promise.all([market.refresh(force),bos.refresh(force)]);
+    const session=E.completed(), priceVersion=market.version();
+    const showBonds=async()=>companyBondChart.update(await companyBonds,
+      Object.fromEntries((state.prices||[]).filter(r=>r.name!==r.ticker).map(r=>[r.ticker,r.name])));
+    if(!force&&state.loaded&&priceVersion===state.priceVersion&&session===state.session) {
+      await showBonds();
+      return;
+    }
+    const restore=state.loaded?Object.fromEntries(['from','to','month'].map(k=>[k,$(k).value])):null;
+    if(restore)for(const id of ['to','month'])if(restore[id]===state.dates.at(-1))delete restore[id];
+    const getFinancials=window.CrossAssetFinancials.load().then(rows=>{state.financials=rows;})
+      .catch(()=>{$('finDates').textContent='Financial statements unavailable. Refresh to retry.';});
+    const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+    const prices=E.roster.map(ticker=>V.readPrice(ticker,market,bos,today));
+    const priceByTicker=new Map(prices.map(price=>[price.ticker,price]));
+    const showSources=Promise.all([
       json('data/fred-daily.json').catch(()=>null),json('data/fred-weekly-fx.json').catch(()=>null),
       Promise.resolve().then(()=>window.CrossAssetTreasuries.load()).catch(()=>null),
       json('data/cross-asset-adjustments.json?v=2').catch(()=>null),
-      window.MarketPrices.refresh(true)
     ]);
-    const fx=E.rates(daily,weeklyData);
-    const list=await Promise.all([...E.roster,...E.indices].map(async ticker=>{
+    const series=Promise.all([...E.roster,...E.indices].map(async ticker=>{
       let raw;
-      try { raw=await window.MarketPrices.series(ticker); } catch { raw=null; }
-      return E.listing(ticker,raw,fx,cut);
+      try { raw=await market.series(ticker); } catch { raw=null; }
+      const price=priceByTicker.get(ticker);
+      if(price?.coverage)price.anchorClose=raw?.daily.findLast(([d])=>d===price.coverage.row.priceAsOf)?.[1];
+      return [ticker,raw];
     }));
+    state.prices=prices;
+    const bondsReady=showBonds();
+    const [sources,histories]=await Promise.all([showSources,series]);
+    const [daily,weeklyData,treasury,factors]=sources.map((value,i)=>value??state.sources?.[i]);
+    state.sources=[daily,weeklyData,treasury,factors];
+    const fx=E.rates(daily,weeklyData);
+    const list=histories.map(([ticker,raw])=>E.listing(ticker,raw,fx,session));
+    const cut=list.filter(r=>r.currency==='USD'&&r.latest).map(r=>r.latest).sort().at(-1)||session;
     const adjusted=list.map(r=>E.adjusted(r,factors,cut));
     state.adjustedCut=adjusted.filter(r=>r.kind==='equity'&&r.values.size).map(r=>r.latest).sort().at(-1);
-    Object.assign(state,{list,cut,fx,adjusted,bonds:treasury||{observed:[],modeled:[]},loaded:true});
-    const count=list.filter(r=>r.latest===cut).length,stale=list.filter(r=>r.latest&&r.latest<cut).length;
+    Object.assign(state,{list,cut,session,priceVersion,fx,adjusted,bonds:treasury||{observed:[],modeled:[]},loaded:true});
+    const count=list.filter(r=>r.latest&&r.latest>=session).length,stale=list.filter(r=>r.latest&&r.latest<session).length;
     const lag=list.filter(r=>r.status==='provider_lag').length;
     state.fxCut=Object.values(fx).map(f=>f.latest).filter(Boolean).sort()[0];
-    const problem=window.MarketPrices.version().split('|')[3];
-    $('fresh').innerHTML=tag('Daily closes')+tag('US session · '+date(cut),'good')+
+    const problem=priceVersion.split('|')[3];
+    $('fresh').innerHTML=tag('Daily closes')+tag('Latest US close in feed · '+date(cut),cut<session?'warn':'good')+
+      (cut<session?tag('Awaiting '+date(session)+' feed','warn'):'')+
       tag(count+'/'+list.length+' local closes on date')+tag(stale+' behind',stale?'warn':'')+
       tag('FX · '+date(state.fxCut),state.fxCut<cut?'warn':'')+
       tag('Adjusted · '+date(state.adjustedCut),state.adjustedCut===cut?'':'warn')+
@@ -83,8 +105,11 @@
       (list.length-count-stale?tag((list.length-count-stale)+' unavailable','warn'):'')+
       '<a href="#coverage">Check dates ↓</a>';
     $('results').hidden=false;
-    setDates(true);
-    await getFinancials;
+    setDates(false,restore);
+    valuationChart.update(prices,state.financials,list);
+    await Promise.all([getFinancials,bondsReady]);
+    drawFinancials();
+    valuationChart.update(prices,state.financials,list);
   }
   function setDates(preferAdjusted=false,restore=null) {
     const model=state.basis==='model';
@@ -274,7 +299,7 @@
       const r=x.row,y=byRow.get(r);
       const maturity=r.maturity?`<small>${esc(r.isin||r.cusip)} · Due ${date(r.maturity)}<br>Start · ${years(r,one[0])} month / ${years(r,range[0])} range</small>`:'';
       const fx=r.fx?`${link(r.fx.url,r.fx.id)}<small>Through ${date(r.fx.latest)}</small>`:r.currency==='USD'?'':'No matched FX';
-      const age=r.latest?tag(r.latest<state.cut?'Behind':'On date',r.latest<state.cut?'warn':'good'):tag('No close','warn');
+      const age=r.latest?tag(r.latest<state.session?'Behind':'On date',r.latest<state.session?'warn':'good'):tag('No close','warn');
       const status=(r.status||'Unavailable').replaceAll('_',' ');
       const content=`<th scope="row">${ident(r)}<small>${esc(r.name)}</small>${maturity}</th>
         <td>${esc(r.exchange||'—')}<small>${link(r.url,r.source||'Source')}</small></td>
@@ -362,11 +387,17 @@
     if(state.cumulative&&w&&w!==oldWidth){oldWidth=w;drawLines();}
   }).observe($('stretch'));
   $('bondNote').innerHTML='<p><a href="data/Bond%20Prices%20-%20Type%20JSON%20-%2016-Nov-03.10.json">WSJ daily bid/ask midpoints</a> have dates only. They are indicative OTC marks with no exchange closing timestamp. Each <a href="data/treasury-catalogue.json">issue</a> stays fixed. Dirty price adds actual/actual accrued interest at the mark. Coupon cash reinvests at the next available dirty mark on or after its due date. No spread or fees.</p><p>Treasury dates use the last common mark up to four days before each US boundary within the month. Where unavailable, the regular boundary stays in place and unquoted issues are blank. All assets use the displayed dates. No matched <a href="https://www.treasurydirect.gov/marketable-securities/strips/">STRIPS</a> quotes are available.</p><p>The separate <a href="https://www.federalreserve.gov/data/nominal-yield-curve.htm">Fed zero curve</a> view models 5, 10, 15, 20 and 25 years. Each interval ages the same zero by elapsed days / 365.2425, interpolates log discount factors between annual continuous zero yields and reinvests at the target tenor. Gaps over four days reset the model. <a href="data/cross-asset-zero-curve.json">Curve snapshot</a>. No sale costs are assumed.</p>';
-  function refresh(){
-    load().catch(()=>{$('fresh').innerHTML=tag('Could not load all sources. Refresh to retry.','warn');})
-      .finally(()=>{$('reload').disabled=false;});
+  let loading;
+  function refresh(force=false){
+    if(loading)return;
+    $('reload').disabled=true;
+    loading=load(force).catch(()=>{$('fresh').innerHTML=tag('Could not load all sources. Refresh to retry.','warn');})
+      .finally(()=>{loading=null;$('reload').disabled=false;});
   }
-  $('reload').onclick=refresh;
+  $('reload').onclick=()=>refresh(true);
+  const refreshVisible=()=>{if(!document.hidden)refresh();};
+  document.addEventListener('visibilitychange',refreshVisible);
+  window.setInterval(refreshVisible,300000);
   $('ranks').onclick=e=>{
     const button=e.target.closest('button');
     if(!button)return;
@@ -399,5 +430,5 @@
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
     a.download='Cross-Asset-Returns-'+state.basis+'-'+$('to').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   };
-  refresh();
+  refresh(true);
 })();

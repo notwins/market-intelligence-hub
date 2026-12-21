@@ -78,6 +78,35 @@ GROUPS = {
 }
 FREQ = {"Annual": 1, "S/A": 2, "Qtrly": 4}
 
+# Exact obligors on the FCY list. Retain the legal issuer for the issue chart.
+COMPARISON_ISSUERS = {
+    **{NAMES[t]: t for t in "AAPL GOOG MSFT AMZN 2222.SR JNJ XOM TCEHY JPM".split()},
+    "NVIDIA Corp": "NVDA",
+    "Taiwan Semiconductor Manufacturing Co Ltd": "TSM",
+    "Space Exploration Technologies Corp": "SPCX",
+    "Meta Platforms Inc": "META",
+    "Broadcom Inc": "AVGO",
+    "Tesla Inc": "TSLA",
+    "Berkshire Hathaway Inc": "BRK-B",
+    "Eli Lilly & Co": "LLY",
+    "Walmart Inc": "WMT",
+    "Samsung Electronics Co Ltd": "005930.KS",
+    "Visa Inc": "V",
+    "Micron Technology Inc": "MU",
+    "Exxon Mobil Corp": "XOM",
+    "Advanced Micro Devices Inc": "AMD",
+    "SK Hynix Inc": "000660.KS",
+    "Mastercard Inc": "MA",
+    "ASML Holding NV": "ASML",
+    "AbbVie Inc": "ABBV",
+    "Costco Wholesale Corp": "COST",
+    "China Construction Bank Corp": "601939.SS",
+    "ChangXin Memory Technologies Inc": "688825.SS",
+    "Chevron Corp": "CVX",
+}
+COMPARISON_CURRENCIES = set("AUD CAD CHF CNY EUR GBP HKD IDR JPY NZD PHP SGD THB TRY USD".split())
+FREQUENCY_COLUMN = re.compile(r" (S/A|Annual|Qtrly|#N/A Field) ")
+
 
 def read(url):
     req = urllib.request.Request(
@@ -125,7 +154,7 @@ def bond(ticker, isin, coupon, end, price, yield_pct, freq=2, call=None, code=No
     )
 
 
-def parse_bos(text, day, local):
+def parse_bos(text, day, local, company_bonds=None):
     first = " ".join(text[:6000].split())
     if not re.search(
         r"(?<!\d)0?" + day.strftime("%d %b %Y").lstrip("0") + r"\b", first
@@ -148,12 +177,19 @@ def parse_bos(text, day, local):
         else set()
     )
     rows = {"USD": {}, "SGD": {}}
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
         line = " ".join(line.split())
         match = re.search(r"\b([A-Z]{2}[A-Z0-9]{9}\d) (.+)", line)
         if not match:
             continue
         isin, rest = match.groups()
+        # On some FCY pages a neighbouring wrapped column pushes the frequency
+        # and the rest of the issue onto the next line.
+        if not local and rest.endswith(" Not") and i + 1 < len(lines):
+            continuation = " ".join(lines[i + 1].split())
+            if FREQUENCY_COLUMN.match(" " + continuation):
+                rest = rest[:-4] + " " + continuation
         if local:
             if isin not in master or not rest.startswith("Singapore "):
                 continue
@@ -163,7 +199,7 @@ def parse_bos(text, day, local):
                 continue
             issuer, rest = rest.split(" (click for report) ", 1)
         try:
-            left, frequency, right = re.split(r" (S/A|Annual|Qtrly) ", rest)
+            left, frequency, right = FREQUENCY_COLUMN.split(rest)
             name, r1, r2, coupon = left.rsplit(" ", 3) if local else ("", *left.split())
             ticker = next(
                 (
@@ -173,7 +209,15 @@ def parse_bos(text, day, local):
                 ),
                 None,
             )
-            if not ticker:
+            legal_issuer, company_ticker = next(
+                (
+                    (issuer[-len(legal):], symbol)
+                    for legal, symbol in COMPARISON_ISSUERS.items()
+                    if company_bonds is not None and not local and issuer.casefold().endswith(" " + legal.casefold())
+                ),
+                (None, None),
+            )
+            if not (ticker or company_ticker):
                 continue
             parts = right.split()
             date = parts.pop(0)
@@ -182,10 +226,12 @@ def parse_bos(text, day, local):
                 parts.pop(0)  # remaining years
             call, bid, ask, ytm, ytc, duration = parts[:6]
             ccy = "SGD" if local else parts[6]
-            if ccy not in GROUPS or not any(
+            in_grid = frequency in FREQ and ccy in GROUPS and any(
                 ticker in symbols and ("perpetual" in title.lower()) == perp
                 for title, symbols in GROUPS[ccy]
-            ):
+            )
+            in_comparison = company_ticker and ccy in COMPARISON_CURRENCIES
+            if not (in_grid or in_comparison):
                 continue
             fmt = "%d-%b-%y" if local else "%d/%m/%Y"
             call = None if call == "-" else iso(call, fmt)
@@ -193,21 +239,27 @@ def parse_bos(text, day, local):
             if not end or end <= day.isoformat() or float(bid) > float(ask):
                 continue
             issue = bond(
-                ticker,
+                ticker or company_ticker,
                 isin,
                 float(coupon),
                 end,
                 float(ask),
                 float(ytc if perp else ytm),
-                FREQ[frequency],
+                FREQ.get(frequency),
                 call,
             )
             issue["perp"] = perp
         except (ValueError, IndexError):
             continue
-        if isin in rows[ccy] and rows[ccy][isin] != issue:
-            raise ValueError("conflicting issue")
-        rows[ccy][isin] = issue
+        if in_grid:
+            if isin in rows[ccy] and rows[ccy][isin] != issue:
+                raise ValueError("conflicting issue")
+            rows[ccy][isin] = issue
+        if in_comparison:
+            item = dict(issue, ticker=company_ticker, issuer=legal_issuer, currency=ccy)
+            if isin in company_bonds and company_bonds[isin] != item:
+                raise ValueError("conflicting company bond")
+            company_bonds[isin] = item
     return {k: list(v.values()) for k, v in rows.items()}
 
 
@@ -218,6 +270,11 @@ def bos(day):
             urls = [BOS + p + suffix for p in ("Bond_List", "BOS-OCBC%20bond%20list")]
             try:
                 parts = []
+                company_bonds = {}
+                previous = day - dt.timedelta(days=1)
+                while previous.weekday() >= 5:
+                    previous -= dt.timedelta(days=1)
+                price_dates = []
                 for i, url in enumerate(urls):
                     pdf = read(url)
                     if not pdf.startswith(b"%PDF"):
@@ -229,7 +286,9 @@ def bos(day):
                         timeout=50,
                         check=True,
                     ).stdout.decode()
-                    parts.append(parse_bos(text, day, i == 1))
+                    prior_close = "previous business day closing price" in " ".join(text[:10000].lower().split())
+                    price_dates.append(previous.isoformat() if prior_close else None)
+                    parts.append(parse_bos(text, day, i == 1, company_bonds if i == 0 else None))
                 out = {}
                 for c, groups in GROUPS.items():
                     rows = parts[0][c] + parts[1][c]
@@ -244,9 +303,14 @@ def bos(day):
                         raise ValueError("missing issuer group " + c)
                     out[c] = dict(
                         date=day.isoformat(),
+                        priceDate=price_dates[0] if c == "USD" or price_dates[0] == price_dates[1] else None,
                         urls=urls[:1] if c == "USD" else urls,
                         rows=rows,
                     )
+                if not company_bonds:
+                    raise ValueError("missing FCY company bonds")
+                out["FCY"] = dict(date=day.isoformat(), priceDate=price_dates[0], urls=urls[:1],
+                                  rows=sorted(company_bonds.values(), key=lambda b: (b["ticker"], b["currency"], b["end"], b["isin"])))
                 return out
             except urllib.error.HTTPError as e:
                 if e.code not in (404, 410):
@@ -383,7 +447,9 @@ def treasuries(day):
 
 def refresh():
     now = dt.datetime.now(SGT)
-    feeds = json.loads(OUT.read_text())["feeds"] if OUT.exists() else {}
+    previous = json.loads(OUT.read_text()) if OUT.exists() else {}
+    feeds = previous.get("feeds", {})
+    company_bonds = previous.get("companyBonds")
     with ThreadPoolExecutor(3) as pool:
         jobs = {
             pool.submit(fn, now.date()): keys
@@ -413,6 +479,14 @@ def refresh():
                         )
                     ):
                         raise ValueError("duplicate, regression or incomplete feed")
+                if "FCY" in result:
+                    latest = result.pop("FCY")
+                    if company_bonds and (
+                        latest["date"] < company_bonds["date"]
+                        or len(latest["rows"]) < len(company_bonds["rows"]) * 0.8
+                    ):
+                        raise ValueError("incomplete FCY company feed")
+                    company_bonds = latest
                 feeds.update(result)
             except Exception as e:
                 print(keys, type(e).__name__, str(e)[:120])
@@ -420,12 +494,25 @@ def refresh():
                     if k not in feeds:
                         raise
                     feeds[k]["retained"] = True
+                if "USD" in keys and company_bonds:
+                    company_bonds["retained"] = True
     result = dict(
         checked=now.isoformat(timespec="seconds"),
         groups=GROUPS,
         names=NAMES,
         feeds=feeds,
     )
+    if company_bonds:
+        result["companyBonds"] = company_bonds
+        # Keep one dated predecessor for a same-session spread when the
+        # government source is still on the preceding set of closes.
+        earlier = previous.get("companyBonds")
+        prior = previous.get("priorBonds")
+        if earlier and earlier["date"] < company_bonds["date"]:
+            prior = dict(companyBonds=earlier, feeds={c: previous["feeds"][c] for c in ("USD", "SGD")})
+        if prior and (dt.date.fromisoformat(company_bonds["date"]) -
+                      dt.date.fromisoformat(prior["companyBonds"]["date"])).days in range(1, 8):
+            result["priorBonds"] = prior
     OUT.write_text(json.dumps(result, separators=(",", ":")) + "\n")
     for key, f in feeds.items():
         print(

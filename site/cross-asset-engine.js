@@ -4,6 +4,8 @@
   // Pinned Earnings Quality group. A change to the feed's order cannot change membership.
   const roster = 'AAPL NVDA MSFT GOOG AMZN TSM 2222.SR SPCX META AVGO TSLA BRK-B LLY WMT 005930.KS JPM V MU XOM AMD JNJ 000660.KS MA ASML ABBV TCEHY COST 601939.SS 688825.SS CVX'.split(' ');
   const indices = ['^GSPC','^NDX','^STI','^SP500TR','^XNDX'];
+  const currencyFor = ticker => ({'2222.SR':'SAR','005930.KS':'KRW','000660.KS':'KRW',
+    '601939.SS':'CNY','688825.SS':'CNY','^STI':'SGD'})[ticker] || 'USD';
   const day = 86400000, iso = d => new Date(d).toISOString().slice(0,10);
   const shift = (d,n) => iso(Date.parse(d)+n*day);
   const weekday = d => new Date(d).getUTCDay();
@@ -80,7 +82,7 @@
     const empty={ticker,name:ticker,kind,basis,values:new Map(),reason:'No verified history'};
     if(!raw)return empty;
     const {item,quote,daily}=raw;
-    const currency=options.currency || ({'2222.SR':'SAR','005930.KS':'KRW','000660.KS':'KRW','601939.SS':'CNY','688825.SS':'CNY','^STI':'SGD'})[ticker]||'USD';
+    const currency=options.currency || currencyFor(ticker);
     if(item.ticker!==ticker||item.currency!==currency||item.basis!==(total?'published_total_return_index':'source_close_not_total_return')||
        !dateOK(quote?.date)||!good(quote.close)||daily.at(-1)?.[0]!==quote.date||daily.at(-1)[1]!==quote.close)
       return {...empty,reason:'Listing, close or basis mismatch'};
@@ -188,7 +190,7 @@
     }
     return {...row,values,latest,basis:'total',source:'Yahoo · adjusted',url:s.url,reason:row.reason||(!latest?'No adjustment on date':'')};
   }
-  const api={roster,indices,completed,session,shift,month,end,boundaries,rates,usd,listing,issue,change,rank,volatility,decompose,dateOK,good,groups,key,toggleGroup,adjusted,holds};
+  const api={roster,indices,currencyFor,completed,session,shift,month,end,boundaries,rates,usd,listing,issue,change,rank,volatility,decompose,dateOK,good,groups,key,toggleGroup,adjusted,holds};
   root.CrossAssetEngine=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
