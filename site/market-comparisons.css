@@ -127,4 +127,13 @@
 }
 @media (max-width: 760px) {
   .market-comparison .mc-charts { grid-template-columns: minmax(0, 1fr); }
+  .market-comparison .mc-list :is(.mc-valuations, .mc-issues) { table-layout: fixed; }
+  .market-comparison .mc-list thead th:nth-child(-n + 2) {
+    width: clamp(7rem, 50vw - 36px, 9rem);
+  }
+  .market-comparison .mc-list :is(.mc-valuations, .mc-issues) :is(th, td):nth-child(2) {
+    min-width: 0;
+  }
+  .market-comparison .mc-measure { grid-template-columns: minmax(1.5rem, 1fr) auto; }
+  .market-comparison .mc-issues .mc-measure strong { white-space: normal; }
 }
