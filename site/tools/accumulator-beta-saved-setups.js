@@ -83,22 +83,29 @@
 
   const historyChanged = key => key === null || key === prefix + 'setups' || key === prefix + 'history-updated';
   const nextId = date => crypto.randomUUID?.() || date + '-' + Math.random().toString(36).slice(2);
-  window.AccumulatorBetaStorage = {
-    read, write, list: () => history(), historyChanged,
-    addDefaults(defaults) {
-      return history(saved => {
-        const date = new Date().toISOString();
-        const keys = new Set(saved.map(record => record.registerKey));
-        const added = [];
-        for (const record of defaults) {
-          if (keys.has(record.registerKey)) continue;
-          keys.add(record.registerKey);
-          added.push({...record, date, id: nextId(date)});
-        }
-        return {records: [...added, ...saved], result: added.length};
-      });
-    }
-  };
+  const defaults = window.AccumulatorBetaDefaultTrades;
+  const seeded = defaults && !read('nvda-defaults-20261222', false) ? seedDefaults() : null;
+
+  function mergeDefaults(saved) {
+    const keys = new Set(saved.map(record => record.registerKey));
+    const date = new Date().toISOString();
+    const added = defaults.filter(record => !keys.has(record.registerKey)).map(record => ({...record, date}));
+    return [...added, ...saved];
+  }
+
+  async function seedDefaults() {
+    const persisted = await history(saved => ({records:mergeDefaults(saved), result:true}));
+    if (persisted) write('nvda-defaults-20261222', true);
+    return persisted;
+  }
+
+  async function listSetups() {
+    const persisted = await seeded;
+    const saved = await history();
+    return seeded && !persisted ? mergeDefaults(saved ?? []) : saved;
+  }
+
+  window.AccumulatorBetaStorage = {read, write, list: listSetups, historyChanged};
 
   document.addEventListener('DOMContentLoaded', () => {
     const opener = byId('beta-setups-open');
@@ -113,6 +120,8 @@
     const separate = byId('beta-setup-separate');
     let loaded;
     const {price, money, quote} = window.AccumulatorFormat;
+    const strikeUSD = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD',
+      minimumFractionDigits:1, maximumFractionDigits:1});
     const dateLabel = new Intl.DateTimeFormat('en-SG', {
       dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Singapore'
     });
@@ -139,6 +148,7 @@
       return button;
     }
     async function saveRecord(snapshot, name, parent, feedback = status) {
+      await seeded;
       const record = await history(saved => {
         const date = new Date().toISOString();
         const id = nextId(date);
@@ -188,7 +198,8 @@
       time.dateTime = date;
       const override = setup.strikeOverride;
       const fixedStrike = override?.basis === 'usd' ? override.value : override ? undefined : setup.quote.strikePrice;
-      const strike = fixedStrike === undefined ? quote(override?.value ?? setup.quote.strike) : price(fixedStrike);
+      const strike = fixedStrike === undefined ? quote(override?.value ?? setup.quote.strike)
+        : defaults ? strikeUSD.format(fixedStrike) : price(fixedStrike);
       const ko = setup.quote.koPrice === undefined ? quote(setup.quote.ko) : price(setup.quote.koPrice);
       const details = part('p',
         setup.quote.product + ' · ' + setup.quote.months + 'M · ' + strike + (override ? ' manual strike · ' : ' strike · ') +
@@ -283,7 +294,7 @@
     let listRequest = 0;
     async function showList(focusId) {
       const request = ++listRequest;
-      const saved = await history();
+      const saved = await listSetups();
       if (request !== listRequest) return;
       if (!saved) {
         status.textContent = 'This browser could not open saved setups.';
@@ -365,12 +376,12 @@
         historyChanged(event.key)) showList();
     });
 
-    if (byId('nvda-accu-logs-link')) {
+    if (defaults) {
       async function openFromLogs() {
         const hash = location.hash;
         const id = new URLSearchParams(hash.slice(1)).get('saved-setup');
         if (!id) return;
-        const saved = await history();
+        const saved = await listSetups();
         if (hash !== location.hash) return;
         const record = saved?.find(item => item.id === id);
         if (record) restoreRecord(record, true);

@@ -53,5 +53,13 @@
   #sn-model-pricing :is(th,td){padding-inline:2px}
   #sn-model-pricing .mp-controls button{padding:6px 9px;font-size:.89rem}
   #sn-model-pricing .mp-controls [role="group"]{gap:5px}
-  #manual-terms .inline button{flex:1 1 auto;min-height:44px}
 }
+
+#pricing-inputs .capital-entry{position:relative;display:block}
+#capital-display{display:none}
+.capital-entry:not(:focus-within) #capital:valid{color:transparent}
+.capital-entry:not(:focus-within) #capital:valid + #capital-display{
+  position:absolute;inset:0 26px 0 11px;display:flex;align-items:center;pointer-events:none;
+  font-size:1rem;font-variant-numeric:tabular-nums
+}
+#termStrip small{font-size:.8em;color:var(--muted)}

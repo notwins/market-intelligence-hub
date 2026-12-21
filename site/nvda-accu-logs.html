@@ -8,12 +8,12 @@
   <meta name="description" content="Open saved NVDA accumulator trades in the Beta calculator.">
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.accu.logs">
-  <link rel="stylesheet" href="nvda-accu-logs.css?v=1">
+  <link rel="stylesheet" href="nvda-accu-logs.css?v=20261222-defaults">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.accu.logs"></script>
   <script defer src="tools/accumulator-beta-model.js?v=20261222-accu-logs"></script>
-  <script defer src="tools/accumulator-beta-saved-setups.js?v=20261222-accu-logs"></script>
-  <script defer src="tools/accumulator-beta-trade-templates.js?v=20261222-accu-logs"></script>
-  <script defer src="nvda-accu-logs.js?v=1"></script>
+  <script defer src="tools/accumulator-beta-default-trades.js?v=20261222"></script>
+  <script defer src="tools/accumulator-beta-saved-setups.js?v=20261222-defaults"></script>
+  <script defer src="nvda-accu-logs.js?v=20261222-defaults"></script>
 </head>
 <body>
   <main class="accu-log" id="main">
@@ -24,16 +24,13 @@
         <p id="accu-count">Opening saved trades…</p>
       </div>
       <div class="accu-log-actions">
-        <input type="file" id="accu-file" accept=".json,application/json" hidden>
-        <button type="button" id="accu-import">Import trade register</button>
         <a href="tools/accumulator-beta.html">Accumulator Beta <span aria-hidden="true">→</span></a>
       </div>
     </header>
-    <p id="accu-feedback" role="status" hidden></p>
     <section class="accu-log-panel" aria-label="Saved NVDA trades">
       <div id="accu-head" aria-hidden="true" hidden></div>
       <ul id="accu-trades" role="list"></ul>
-      <p id="accu-empty" hidden>Save a setup in NVDA Accumulator Beta or import a trade register.</p>
+      <p id="accu-empty" hidden>Save a setup in NVDA Accumulator Beta to add it here.</p>
       <noscript>Enable JavaScript to open saved trades.</noscript>
     </section>
     <p class="accu-log-note">GM means guaranteed months. Monthly setups show average shares per trading day.</p>

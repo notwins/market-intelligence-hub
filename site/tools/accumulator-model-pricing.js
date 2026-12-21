@@ -135,81 +135,114 @@
   if (!form) return;
 
   const fields=form.elements, status=form.querySelector('[role="status"]');
+  const previewBox=form.querySelector('[data-preview]');
+  const base=[ref,document.getElementById('capital'),document.getElementById('startDate')];
   const names=['product','months','minimum','strike','ko'];
   const values=()=>Object.fromEntries(names.map(k=>[k, k==='product'?fields[k].value:fields[k].valueAsNumber]));
-  let reference=null, selectedId=null,dirty=false;
+  const price=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',
+    minimumFractionDigits:1,maximumFractionDigits:1});
   const current=()=>root.AccumulatorMarket.getClientSelection();
-  function preview() {
+  let reference=null, selectedId=null, editing=false, applying=false, pending;
+
+  function preview(selection) {
     fields.minimum.max=fields.months.value||'12';
-    const {strike,ko,product}=values(), spot=ref.valueAsNumber;
-    const valid=ref.validity.valid && form.checkValidity();
-    form.querySelector('[data-preview]').textContent=valid ?
-      'Strike '+usd.format(spot*strike/100)+'  ·  KO '+usd.format(spot*ko/100)+'  ·  '+(product==='SI'?'Estimated SOFR 4.25% p.a.':'No SOFR'):'';
-    if (dirty) status.textContent=fields.minimum.validity.rangeOverflow?'GM cannot exceed tenor.':
-      'Draft scenario. Apply to update the simulator.';
+    const terms=values();
+    const spot=ref.valueAsNumber;
+    const strike=selection?.simulation.strike??spot*terms.strike/100;
+    const ko=selection?.simulation.ko??spot*terms.ko/100;
+    previewBox.textContent=ref.validity.valid && form.checkValidity()
+      ? 'Strike '+price.format(strike)+' · KO '+price.format(ko)+' · '+
+        (terms.product==='SI'?'Estimated SOFR 4.25% p.a.':'No SOFR')
+      : '';
   }
   function fill(quote) {
     for (const key of names) fields[key].value=key==='product'?(root.AccumulatorModel.isSI(quote)?'SI':'SN'):
       quote[key]==null?'':Number(quote[key].toFixed(2));
-    preview();
+    fields.minimum.max=fields.months.value||'12';
   }
-  function sync(force=false) {
-    const sel=current();
-    if (!sel) return;
-    if (force || sel.quote.id!==selectedId) {
-      selectedId=sel.quote.id;
-      dirty=false;
-      const original=sel.quote.originalId||'';
-      reference=original.startsWith('reference-') ? entries.get(original.slice(10)) : null;
-      fill(sel.quote);
-      status.textContent=sel.quote.template?'Model scenario · '+sel.quote.days+' trading days.':'Edit any term to model a different structure.';
-    } else preview();
+  function cancelPending() {
+    clearTimeout(pending);
+    pending=undefined;
   }
-  function apply(compare=false) {
-    if (!form.reportValidity()) return;
-    const base=['spot','capital','startDate'].map(id=>document.getElementById(id));
-    if (!base.every(el=>el.reportValidity())) return;
+  function sync() {
+    if (applying) return;
+    const selection=current();
+    if (!selection) return;
+    if (selection.quote.id!==selectedId) {
+      cancelPending();
+      selectedId=selection.quote.id;
+      editing=false;
+      const original=selection.quote.originalId||'';
+      reference=original.startsWith('reference-')?entries.get(original.slice(10)):null;
+      fill(selection.quote);
+      status.textContent='';
+    }
+    preview(editing?null:selection);
+  }
+  function apply() {
+    cancelPending();
+    if (!form.checkValidity()) {
+      status.textContent=fields.minimum.validity.rangeOverflow?'GM cannot exceed tenor.':
+        'Enter valid values for all terms.';
+      return;
+    }
+    if (!base.every(field=>field.checkValidity())) {
+      status.textContent='Check the starting price, budget and date.';
+      return;
+    }
+    applying=true;
     try {
       const terms=values();
       const exact=reference && names.every(k=>reference[k]===terms[k]) ? reference : null;
-      const quote=exact ? scenario(reference) : manual(terms,{
+      const quote=exact?scenario(exact):manual(terms,{
         spot:ref.valueAsNumber,capital:base[1].valueAsNumber,startDate:base[2].value
       });
-      const source=exact ? (reference.type==='model'?'SN illustration using SI inputs':reference.type==='si'?'SI reference scenario':'SN reference scenario'):'Manual '+quote.product+' scenario';
+      const source=exact ? (exact.type==='model'?'SN illustration using SI inputs':
+        exact.type==='si'?'SI reference scenario':'SN reference scenario') : 'Manual '+quote.product+' scenario';
       root.AccumulatorBetaScenario.applyModelTerms(quote,source);
-      dirty=false;
       reference=exact;
-      const sel=current();
-      selectedId=sel.quote.id;
-      if (compare) document.dispatchEvent(new CustomEvent('accumulator:add-quote',{detail:{quoteId:selectedId}}));
-      status.textContent=source+' applied · '+sel.simulation.days+' trading days · '+sel.simulation.guaranteeDay+
-        ' guaranteed days'+(exact && exact.type!=='sn'?'':' (estimated)')+'. '+(compare?'Added to comparison.':'');
-      return true;
-    } catch (err) {status.textContent=err.message;}
+      editing=false;
+      const selection=current();
+      selectedId=selection.quote.id;
+      preview(selection);
+      status.textContent=selection.simulation.days+' trading days · '+selection.simulation.guaranteeDay+
+        ' guaranteed days'+(exact && exact.type!=='sn'?'':' (estimated)');
+    } catch (error) {
+      status.textContent=error.message;
+    } finally {
+      applying=false;
+    }
   }
   function openRow(row) {
     if (!row) return;
+    cancelPending();
     reference=row;
-    dirty=true;
+    editing=true;
     fill(row);
     if (row.strike==null) {
-      status.textContent='No quoted strike for these terms. Enter a percentage to run a manual scenario.';
+      preview();
+      status.textContent='Enter a strike percentage to model these terms.';
       fields.strike.focus({preventScroll:true});
     } else apply();
     form.scrollIntoView({block:'start'});
   }
-  form.addEventListener('input',()=>{dirty=true;preview();});
-  form.addEventListener('submit',e=>{e.preventDefault();if(apply()) document.getElementById('overview').scrollIntoView({block:'start'});});
-  form.querySelector('[data-compare]').addEventListener('click',()=>{
-    if (apply(true)) document.getElementById('compare').scrollIntoView({block:'start'});
+  function queueApply() {
+    cancelPending();
+    preview();
+    pending=setTimeout(apply,140);
+  }
+  form.addEventListener('input',()=>{editing=true;queueApply();});
+  form.addEventListener('change',()=>{if (editing) apply();});
+  form.addEventListener('submit',event=>{event.preventDefault();if (editing) apply();});
+  document.addEventListener('accumulator:chart-selection',sync);
+  for (const field of base) field.addEventListener('input',()=>{
+    if (editing) queueApply();
+    else preview(current());
   });
-  form.querySelector('[data-reset]').addEventListener('click',()=>sync(true));
-  document.addEventListener('accumulator:chart-selection',()=>sync());
-  ref.addEventListener('input',preview);
   function loadLink() {
     if (location.hash.startsWith('#terms-')) openRow(entries.get(location.hash.slice(7)));
   }
-  sync(true);
+  sync();
   loadLink();
   window.addEventListener('hashchange',loadLink);
 })(globalThis);

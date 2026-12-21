@@ -20,13 +20,13 @@ body {
 .accu-log *, .accu-log *::before, .accu-log *::after { box-sizing: inherit; }
 .accu-log [hidden] { display: none !important; }
 .accu-log a { color: var(--link); text-underline-offset: 3px; }
-.accu-log :is(a, button, summary):focus-visible { outline: 3px solid #1675a6; outline-offset: 3px; }
+.accu-log :is(a, summary):focus-visible { outline: 3px solid #1675a6; outline-offset: 3px; }
 .accu-log-back { font-size: 13px; font-weight: 650; }
 .accu-log-header, .accu-log-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .accu-log-header { justify-content: space-between; margin: 10px 0 18px; }
 .accu-log h1 { margin: 0; font-size: clamp(30px, 4vw, 42px); line-height: 1.1; letter-spacing: -.045em; }
 #accu-count { margin: 5px 0 0; color: var(--muted); }
-.accu-log-actions :is(button, a) {
+.accu-log-actions a {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -43,10 +43,7 @@ body {
   cursor: pointer;
 }
 
-.accu-log-actions button { background: var(--link); border-color: var(--link); color: #fff; }
-.accu-log-actions button:hover { background: #044747; }
 .accu-log-actions a:hover { background: #eaf5f3; }
-.accu-log-actions button:disabled { opacity: .6; cursor: wait; }
 .accu-log-panel { border: 1px solid var(--rule); background: #fff; border-radius: 12px; }
 #accu-trades { margin: 0; padding: 0; list-style: none; }
 #accu-head, .accu-trade {
@@ -82,8 +79,6 @@ body {
 .accu-trade .nominal b, .accu-trade .open { color: var(--link); font-weight: 750; }
 .accu-trade small { display: none; }
 #accu-empty { padding: 20px; margin: 0; color: var(--muted); }
-#accu-feedback { padding: 9px 12px; margin-block: 0 12px; border-radius: 6px; background: #e6f4ec; color: #185a41; }
-#accu-feedback[data-error] { background: #fff2dd; color: #7b4610; }
 .accu-log-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 .accu-log-note summary { cursor: pointer; font-weight: 650; }
 .accu-log-note ul { margin: 4px 0; padding-inline-start: 20px; }

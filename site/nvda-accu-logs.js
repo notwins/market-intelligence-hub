@@ -8,9 +8,6 @@
   const heading = byId('accu-head');
   const count = byId('accu-count');
   const empty = byId('accu-empty');
-  const importer = byId('accu-import');
-  const input = byId('accu-file');
-  const status = byId('accu-feedback');
   const number = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 1});
   const dollars = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 0});
   const dates = new Intl.DateTimeFormat('en-GB', {
@@ -82,36 +79,6 @@
     return item;
   }
 
-  function defaultRecords(pack) {
-    const templates = window.AccumulatorBetaTradeTemplates.readPrivatePack(pack);
-    return templates.map((trade, index) => {
-      const {date, entry, budget, tenor, guarantee, tradingDays, dailyShares, strike, ko, strikePrice, koPrice} = trade;
-      if (dailyShares === undefined) throw Error('Trade ' + (index + 1) + ' needs a booked shares-per-day quantity.');
-      const registerKey = [date, entry, budget, tenor, guarantee, tradingDays, dailyShares, strike, ko, strikePrice, koPrice].join('|');
-      const quote = {
-        id: 'booked-' + trade.id,
-        product: 'SN', template: true, precisePrices: true, traded: true, sizing: 'daily', fundingMode: 'booked',
-        months: tenor, minimum: guarantee, days: tradingDays, dailyShares, knownMonthEnds: [],
-        strike, ko, strikePrice, koPrice
-      };
-      let payment;
-      try {
-        payment = model.terms(quote, entry, budget).payment;
-      } catch (error) {
-        throw Error('Trade ' + (index + 1) + '. ' + error.message);
-      }
-      const scenario = model.defaultScenario;
-      const setup = {
-        quote, startDate: date, spot: entry, capital: budget, payment,
-        ratios: scenario.prices.slice(), preset: scenario.id, pathLabel: scenario.name
-      };
-      return {
-        setup, registerKey, description: title(tradeTerms({setup})),
-        register: {dateLabel: trade.dateLabel, inferredSpot: trade.inferred.includes('entry')}
-      };
-    });
-  }
-
   function showRegisterNotes(records) {
     const notes = [];
     if (records.some(record => record.register?.dateLabel === 'Order date')) {
@@ -145,34 +112,7 @@
     showRegisterNotes(saved);
   }
 
-  function feedback(message, error = false) {
-    status.hidden = false;
-    status.textContent = message;
-    status.toggleAttribute('data-error', error);
-  }
-
   heading.append(...columns.map(([, label]) => node('span', label)), node('span'));
-  importer.addEventListener('click', () => input.click());
-  input.addEventListener('change', async () => {
-    const file = input.files[0];
-    input.value = '';
-    if (!file) return;
-    importer.disabled = true;
-    try {
-      if (file.size > 128 * 1024) throw Error('Choose an NVDA trade register JSON file under 128 KB.');
-      let pack;
-      try { pack = JSON.parse(await file.text()); }
-      catch { throw Error('The selected file is not valid JSON.'); }
-      const added = await storage.addDefaults(defaultRecords(pack));
-      if (added === null) throw Error('This browser could not save the trade register.');
-      await refresh();
-      feedback(added ? 'Added ' + added + (added === 1 ? ' saved trade.' : ' saved trades.') : 'This register is already saved.');
-    } catch (error) {
-      feedback(error.message, true);
-    } finally {
-      importer.disabled = false;
-    }
-  });
   window.addEventListener('storage', event => {
     if (storage.historyChanged(event.key)) refresh();
   });
