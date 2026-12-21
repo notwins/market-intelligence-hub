@@ -19,6 +19,19 @@ DATA = Path(__file__).resolve().parents[1]/'site'/'data'
 
 
 class SharedMarketTests(unittest.TestCase):
+    def test_queued_market_refresh_survives_a_later_site_push(self):
+        workflows = DATA.parents[1]/'.github'/'workflows'
+        members = []
+        for path in workflows.glob('*.yml'):
+            text = path.read_text(encoding='utf-8')
+            if 'group: market-hub-publish' not in text:
+                continue
+            members.append(path.name)
+            group = text.split('\nconcurrency:\n', 1)[1].split('\njobs:', 1)[0]
+            self.assertIn('  queue: max', group.splitlines(), path.name)
+            self.assertIn('  cancel-in-progress: false', group.splitlines(), path.name)
+        self.assertIn('publish.yml', members)
+
     def test_publisher_daily_and_monthly_routes_stay_isolated(self):
         text = (DATA.parents[1]/'.github'/'workflows'/'publish.yml').read_text()
         steps = text.split('      - name: ')
