@@ -351,7 +351,7 @@
       }
     }
 
-    opener.addEventListener('click', () => {
+    opener.addEventListener('click', async () => {
       status.textContent = '';
       byId('beta-setup-loaded').textContent = '';
       const current = window.AccumulatorBetaScenario.capture();
@@ -360,7 +360,11 @@
         ? 'Current payment ' + money(current.payment)
         : 'Enter a valid starting price and budget to save the current setup.';
       showWorkingSetup();
-      showList();
+      if (tradeNames) {
+        opener.disabled = true;
+        try { await showList(); }
+        finally { opener.disabled = false; }
+      } else showList();
       dialog.showModal();
     });
     byId('beta-setups-close').addEventListener('click', () => dialog.close());
