@@ -11,9 +11,7 @@
     ["2026-12-07", 129.72, 305248, 12, 1, 251, 10, 93.75, 105.0, 121.6125, 136.206],
   ];
   const model = window.AccumulatorModel;
-  const amount = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 0});
-  const level = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 1});
-  const dates = new Intl.DateTimeFormat('en-GB', {day:'2-digit', month:'short', year:'numeric', timeZone:'UTC'});
+  const names = window.AccumulatorBetaTradeName;
   const preset = model.defaultScenario;
 
   window.AccumulatorBetaDefaultTrades = trades.map((trade, index) => {
@@ -27,12 +25,7 @@
     const {payment} = model.terms(quote, spot, capital);
     const setup = {quote, startDate, spot, capital, payment, ratios:preset.prices.slice(),
       preset:preset.id, pathLabel:preset.name};
-    const description = [
-      'SN', minimum + 'M–' + months + 'M', dailyShares + ' shares/day',
-      level.format(strike) + '% strike', level.format(ko) + '% KO',
-      'USD ' + level.format(spot) + ' spot', dates.format(new Date(startDate)),
-      'USD ' + amount.format(payment) + ' nominal'
-    ].join(' · ');
+    const description = names.title(names.terms(setup));
     return {
       id, setup, description, registerKey:trade.join('|'),
       register:{dateLabel:index === 0 ? 'Trade date' : 'Order date', inferredSpot:index === 0}

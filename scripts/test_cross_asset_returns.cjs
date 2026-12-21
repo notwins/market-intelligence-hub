@@ -108,3 +108,38 @@ close(E.change(reinvested,dates.slice(0,2),'total'),0);
 assert.equal(E.change(reinvested,dates.slice(1,3),'total'),null);
 assert.equal(E.change(reinvested,dates.slice(0,2),'price'),null);
 console.log('PASS groups, adjusted listings, closes, FX, splits, distributions, missing dates, compounding, volatility, signed components');
+
+const peers=require('../site/nvda-peer-returns-data.js');
+assert.equal(peers.rangeStart('2026-12-18',24),'2024-12-19');
+assert.equal(peers.rangeStart('2028-02-29',12),'2027-03-01');
+assert.equal(peers.bucket('2026-04-05','weekly',true),'2026-04-03');
+assert.equal(peers.bucket('2026-04-05','weekly',false),'2026-04-10');
+assert.equal(peers.separator('2026-06-01','monthly'),'2026-01');
+assert.equal(peers.separator('2026-07-01','monthly'),'2026-07');
+const weeks={
+  base:{weekly:[['2026-03-29',10],['2026-04-05',12],['2026-04-12',90]]},
+  daily:[['2026-04-09',15],['2026-04-10',18],['2026-04-24',21]]
+};
+const w=peers.tableSeries(weeks,'weekly','2026-04-24');
+assert.equal(w.observations.get('2026-04-03').archive,true);
+assert.equal(w.observations.get('2026-04-10').value,18);
+assert.equal(w.observations.get('2026-04-10').day,'2026-04-10');
+close(w.returns.get('2026-04-10').value,.5);
+assert.equal(w.returns.has('2026-04-24'),false,'a missing week stays blank');
+assert.equal(peers.columns('monthly','2022-01-01','2026-12-18',[]).length,60);
+assert.equal(peers.compare(weeks,'2026-04-02','2026-04-24').points.length,3);
+assert.match(peers.compare(weeks,'2026-03-12','2026-04-24').reason,/starting week/);
+assert.equal(peers.compare({...weeks,breaks:['2026-04-24']},'2026-04-02','2026-04-24').points.length,2);
+const marketRows=peers.benchmarkAssets([{symbol:'ASML.AS',currency:'EUR'}]);
+assert.equal(marketRows.length,38);
+assert.equal(marketRows.filter(row=>row.kind==='bond').length,5);
+assert(marketRows.some(row=>row.symbol==='ASML'));
+assert(!marketRows.some(row=>row.symbol==='ASML.AS'));
+const peerFactors=require('../site/data/nvda-peer-adjustments.json');
+for(const ticker of ['NVDA','GOOG','GOOGL','ASML','ASML.AS','6082.HK','005930.KS']) {
+  const points=peerFactors.series[ticker].factors;
+  assert(points.length>100,ticker);
+  assert(points.every(([d,n])=>E.dateOK(d)&&E.good(n)),ticker);
+}
+assert.equal(peerFactors.series.TSM,undefined,'keep the depositary dividend hold');
+console.log('PASS peer chart windows, calendar dividers, historical fallback, period gaps and adjustment evidence');

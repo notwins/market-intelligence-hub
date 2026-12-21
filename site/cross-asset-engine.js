@@ -73,20 +73,20 @@
     }
     return result;
   }
-  function listing(ticker,raw,fx,cut) {
+  function listing(ticker,raw,fx,cut,options={}) {
     const kind=ticker.startsWith('^')?'index':'equity';
     const total=['^SP500TR','^XNDX'].includes(ticker);
     const basis=total?'total':'price';
     const empty={ticker,name:ticker,kind,basis,values:new Map(),reason:'No verified history'};
     if(!raw)return empty;
     const {item,quote,daily}=raw;
-    const currency=({'2222.SR':'SAR','005930.KS':'KRW','000660.KS':'KRW','601939.SS':'CNY','688825.SS':'CNY','^STI':'SGD'})[ticker]||'USD';
+    const currency=options.currency || ({'2222.SR':'SAR','005930.KS':'KRW','000660.KS':'KRW','601939.SS':'CNY','688825.SS':'CNY','^STI':'SGD'})[ticker]||'USD';
     if(item.ticker!==ticker||item.currency!==currency||item.basis!==(total?'published_total_return_index':'source_close_not_total_return')||
-       !dateOK(quote.date)||!good(quote.close)||daily.at(-1)?.[0]!==quote.date||daily.at(-1)[1]!==quote.close)
+       !dateOK(quote?.date)||!good(quote.close)||daily.at(-1)?.[0]!==quote.date||daily.at(-1)[1]!==quote.close)
       return {...empty,reason:'Listing, close or basis mismatch'};
     const clean=daily.filter(([d])=>d<=cut);
     const latest=clean.at(-1)?.[0],status=quote.status;
-    const values=usd(clean,currency,fx);
+    const values=options.local ? new Map(clean) : usd(clean,currency,fx);
     // These histories already carry the source's split basis. Never reapply a split
     // or add dividends. Quarantine an apparent unadjusted factor pending review.
     const breaks=[];
@@ -98,7 +98,7 @@
     return {ticker,name:item.name,kind,basis,latest,status,currency,exchange:item.exchange||'Nasdaq index',
       source:item.provider,url:item.history_url,fx:fx[currency],values,breaks,
       review:status==='basis_review'?month(quote.date)+'-01':null,
-      reason:currency!=='USD'&&!fx[currency]?.latest?'No matched '+currency+' exchange rates':''};
+      reason:!options.local&&currency!=='USD'&&!fx[currency]?.latest?'No matched '+currency+' exchange rates':''};
   }
   function issue(row,dates,basis) {
     if(row.basis!==basis)return 'Different return basis';
