@@ -35,6 +35,8 @@ permissions:
 concurrency:
   group: market-hub-publish
   cancel-in-progress: false
+  # Keep a queued MAS or Fed refresh when another publication arrives.
+  queue: max
 jobs:
   build:
     runs-on: ubuntu-latest
