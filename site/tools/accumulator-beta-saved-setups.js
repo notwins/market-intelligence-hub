@@ -17,10 +17,92 @@
       return false;
     }
   }
-  window.AccumulatorBetaStorage = {read, write};
+  const entries = saved => Array.isArray(saved) ? saved.filter(record => typeof record?.id === 'string' &&
+      typeof record.description === 'string' && typeof record.date === 'string' &&
+      Number.isFinite(Date.parse(record.date)) && record.setup?.quote && Number.isFinite(record.setup.payment)) : [];
+  let database;
+  function openHistory() {
+    if (!database) database = new Promise(resolve => {
+      try {
+        const request = indexedDB.open(prefix + 'history', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('library');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = request.onblocked = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+    return database;
+  }
+  async function history(update) {
+    const db = await openHistory();
+    try {
+      if (!db) {
+        const saved = entries(read('setups', []));
+        if (!update) return saved;
+        const {records, result} = update(saved);
+        return write('setups', records) ? result : null;
+      }
+      return await new Promise(resolve => {
+        const transaction = db.transaction('library', update ? 'readwrite' : 'readonly');
+        const store = transaction.objectStore('library');
+        const request = store.get('setups');
+        let result, legacy;
+        request.onsuccess = () => {
+          try {
+            if (request.result === undefined) {
+              try { legacy = localStorage.getItem(prefix + 'setups'); } catch {}
+            }
+            const saved = entries(request.result ?? read('setups', []));
+            if (!update) {
+              result = saved;
+              return;
+            }
+            const change = update(saved);
+            store.put(change.records, 'setups');
+            result = change.result;
+          } catch {
+            transaction.abort();
+          }
+        };
+        transaction.oncomplete = () => {
+          if (update) {
+            try {
+              if (legacy && localStorage.getItem(prefix + 'setups') === legacy) localStorage.removeItem(prefix + 'setups');
+            } catch {}
+            write('history-updated', Date.now() + '-' + Math.random());
+          }
+          resolve(result);
+        };
+        transaction.onabort = () => resolve(null);
+      });
+    } catch {
+      return null;
+    }
+  }
+
+  const historyChanged = key => key === null || key === prefix + 'setups' || key === prefix + 'history-updated';
+  const nextId = date => crypto.randomUUID?.() || date + '-' + Math.random().toString(36).slice(2);
+  window.AccumulatorBetaStorage = {
+    read, write, list: () => history(), historyChanged,
+    addDefaults(defaults) {
+      return history(saved => {
+        const date = new Date().toISOString();
+        const keys = new Set(saved.map(record => record.registerKey));
+        const added = [];
+        for (const record of defaults) {
+          if (keys.has(record.registerKey)) continue;
+          keys.add(record.registerKey);
+          added.push({...record, date, id: nextId(date)});
+        }
+        return {records: [...added, ...saved], result: added.length};
+      });
+    }
+  };
 
   document.addEventListener('DOMContentLoaded', () => {
     const opener = byId('beta-setups-open');
+    if (!opener) return;
     const dialog = byId('beta-setups');
     const form = byId('beta-setup-form');
     const description = byId('beta-setup-description');
@@ -34,23 +116,6 @@
     const dateLabel = new Intl.DateTimeFormat('en-SG', {
       dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Singapore'
     });
-    const entries = saved => Array.isArray(saved) ? saved.filter(record => typeof record?.id === 'string' &&
-        typeof record.description === 'string' && typeof record.date === 'string' &&
-        Number.isFinite(Date.parse(record.date)) && record.setup?.quote && Number.isFinite(record.setup.payment)) : [];
-    let database;
-    function openHistory() {
-      if (!database) database = new Promise(resolve => {
-        try {
-          const request = indexedDB.open(prefix + 'history', 1);
-          request.onupgradeneeded = () => request.result.createObjectStore('library');
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = request.onblocked = () => resolve(null);
-        } catch {
-          resolve(null);
-        }
-      });
-      return database;
-    }
     const titleOf = record => record.description || record.setup.quote.product + ' · ' + record.setup.quote.months + 'M';
     const familyOf = record => record.familyId || record.id;
     const versionOfRecord = record => Number.isSafeInteger(record.version) && record.version >= 1 ? record.version : 1;
@@ -73,56 +138,10 @@
       button.addEventListener('click', handler);
       return button;
     }
-    async function history(update) {
-      const db = await openHistory();
-      try {
-        if (!db) {
-          const saved = entries(read('setups', []));
-          if (!update) return saved;
-          const {records, result} = update(saved);
-          return write('setups', records) ? result : null;
-        }
-        return await new Promise(resolve => {
-          const transaction = db.transaction('library', update ? 'readwrite' : 'readonly');
-          const store = transaction.objectStore('library');
-          const request = store.get('setups');
-          let result, legacy;
-          request.onsuccess = () => {
-            try {
-              if (request.result === undefined) {
-                try { legacy = localStorage.getItem(prefix + 'setups'); } catch {}
-              }
-              const saved = entries(request.result ?? read('setups', []));
-              if (!update) {
-                result = saved;
-                return;
-              }
-              const change = update(saved);
-              store.put(change.records, 'setups');
-              result = change.result;
-            } catch {
-              transaction.abort();
-            }
-          };
-          transaction.oncomplete = () => {
-            if (update) {
-              try {
-                if (legacy && localStorage.getItem(prefix + 'setups') === legacy) localStorage.removeItem(prefix + 'setups');
-              } catch {}
-              write('history-updated', Date.now() + '-' + Math.random());
-            }
-            resolve(result);
-          };
-          transaction.onabort = () => resolve(null);
-        });
-      } catch {
-        return null;
-      }
-    }
     async function saveRecord(snapshot, name, parent, feedback = status) {
       const record = await history(saved => {
         const date = new Date().toISOString();
-        const id = crypto.randomUUID?.() || date + '-' + Math.random().toString(36).slice(2);
+        const id = nextId(date);
         const copy = {id, date, description: name.trim(), ...snapshot};
         if (parent) {
           const familyId = familyOf(parent);
@@ -146,6 +165,21 @@
       versionOf.textContent = loaded ? 'Based on ' + titleOf(loaded) + ' · Version ' + versionOfRecord(loaded) : '';
       versionOf.hidden = separate.hidden = !loaded;
     }
+    function restoreRecord(record, fromLogs = false) {
+      try {
+        const aliases = window.AccumulatorBetaScenario.restore(record.setup);
+        window.AccumulatorBetaAppearance.restore(record.style);
+        window.AccumulatorBetaTable.restoreLayouts(record.layouts, aliases);
+        loaded = record;
+        description.value = record.description;
+        if (dialog.open) dialog.close();
+        byId('beta-setup-loaded').textContent = fromLogs ? 'Loaded saved trade.' : 'Loaded ' + titleOf(record) + '.';
+      } catch {
+        const feedback = fromLogs ? byId('beta-setup-loaded') : status;
+        feedback.textContent = 'This setup could not be restored. Your saved copy is still available.';
+      }
+    }
+
     function recordCard(record, grouped, latest = false) {
       const {setup, date} = record;
       const card = document.createElement('article');
@@ -180,19 +214,7 @@
       if (selectedSales.length) parameters.append(part('p', 'Delivery sales · ' + selectedSales
         .map(([month,choice]) => 'M' + month + ' at ' + price(choice.enteredPrice ? Number(choice.enteredPrice) : NaN)).join(' · ')));
       const actions = part('div', '', 'beta-setup-actions');
-      const load = action('Load setup', () => {
-        try {
-          const aliases = window.AccumulatorBetaScenario.restore(setup);
-          window.AccumulatorBetaAppearance.restore(record.style);
-          window.AccumulatorBetaTable.restoreLayouts(record.layouts, aliases);
-          loaded = record;
-          description.value = record.description;
-          dialog.close();
-          byId('beta-setup-loaded').textContent = 'Loaded ' + title + '.';
-        } catch {
-          status.textContent = 'This setup could not be restored. Your saved copy is still available.';
-        }
-      });
+      const load = action('Load setup', () => restoreRecord(record));
       load.setAttribute('aria-label', 'Load setup ' + title + ', ' + time.textContent);
       load.dataset.setupId = record.id;
       const edit = action('Edit description', () => {
@@ -340,7 +362,23 @@
     });
     window.addEventListener('storage', event => {
       if (dialog.open && !list.querySelector('.beta-setup-description-edit') &&
-        (event.key === prefix + 'setups' || event.key === prefix + 'history-updated' || event.key === null)) showList();
+        historyChanged(event.key)) showList();
     });
+
+    if (byId('nvda-accu-logs-link')) {
+      async function openFromLogs() {
+        const hash = location.hash;
+        const id = new URLSearchParams(hash.slice(1)).get('saved-setup');
+        if (!id) return;
+        const saved = await history();
+        if (hash !== location.hash) return;
+        const record = saved?.find(item => item.id === id);
+        if (record) restoreRecord(record, true);
+        else byId('beta-setup-loaded').textContent = 'This trade is unavailable in this browser. Open NVDA Accu Logs to choose another.';
+        byId('setup').scrollIntoView();
+      }
+      window.addEventListener('hashchange', openFromLogs);
+      openFromLogs();
+    }
   });
 })();

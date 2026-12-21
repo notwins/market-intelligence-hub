@@ -72,14 +72,21 @@
           quote.strikePrice === undefined
             ? 'Strike is ' + percentage(quote.strike) + ' of ' + usd(spot) + ', rounded to ' + unitCost + ' per share.'
             : 'The manual strike is fixed at ' + unitCost + ' per share.',
-          'Monthly shares = ' + usd(target) + ' target ÷ (' + unitCost + ' × ' + quote.months + ' months), rounded to the nearest whole share = ' + units(sim.maximum) + '.'
+          sim.dailyShares
+            ? units(sim.dailyShares) + ' shares are scheduled per trading day.'
+            : 'Monthly shares = ' + usd(target) + ' target ÷ (' + unitCost + ' × ' + quote.months + ' months), rounded to the nearest whole share = ' + units(sim.maximum) + '.'
         ];
         if (atKO) {
           const eligibleDays = sim.koAfterMonthEnd ? sessions : sim.koDay - lastDay - 1;
           const accrued = row.bought - row.extra;
           const guaranteedMonths = sim.koAfterMonthEnd && month === 3 ? Math.min(3, quote.minimum) : quote.minimum;
-          steps.push('Before the KO close, ' + eligibleDays + ' of ' + sessions + ' trading days earned shares. Round down (' + units(sim.maximum) + ' × ' + eligibleDays + ' ÷ ' + sessions + ') = ' + units(accrued) + ' shares.');
-          steps.push('Guaranteed quantity = ' + guaranteedMonths + ' months × ' + units(sim.maximum) + ' shares = ' + units(guaranteedMonths * sim.maximum) + '. Before the top-up, ' + units(openingShares + accrued) + ' shares had been earned across all months. The remaining guarantee adds ' + units(row.extra) + ' shares.');
+          const allocation = sim.dailyShares ? units(sim.dailyShares) + ' × ' + eligibleDays
+            : 'round down (' + units(sim.maximum) + ' × ' + eligibleDays + ' ÷ ' + sessions + ')';
+          const guarantee = sim.dailyShares
+            ? (sim.monthEnds[guaranteedMonths - 1] ?? 0) + ' trading days × ' + units(sim.dailyShares) + ' shares'
+            : guaranteedMonths + ' months × ' + units(sim.maximum) + ' shares';
+          steps.push('Before the KO close, ' + eligibleDays + ' of ' + sessions + ' trading days earned shares: ' + allocation + ' = ' + units(accrued) + ' shares.');
+          steps.push('Guaranteed quantity = ' + guarantee + '. Before the top-up, ' + units(openingShares + accrued) + ' shares had been earned across all months. The remaining guarantee adds ' + units(row.extra) + ' shares.');
           steps.push('This month’s purchases = ' + units(accrued) + ' accrued + ' + units(row.extra) + ' guaranteed top-up = ' + units(row.bought) + ' shares.');
         } else {
           steps.push('All ' + sessions + ' trading days in month ' + month + ' completed without a knock-out. The full ' + units(row.bought) + ' shares were purchased.');

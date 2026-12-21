@@ -170,11 +170,11 @@
     <div id="quote-picker-saved" hidden><h3>Saved quotes</h3></div>
     <div id="quote-picker-grids" class="quote-grids"></div>
   </div>
-</div><label>Starting price · USD<input id="spot" type="number" placeholder="Enter price" min="0.01" max="100000" step="0.01" required></label><label>Target budget · USD<input id="capital" type="number" value="300000" min="0.01" max="1000000000" step="0.01" required></label>
+</div><label>Starting price · USD<input id="spot" type="number" placeholder="Enter price" min="0.01" max="100000" step="0.01" required></label><label><span id="capital-label">Target budget · USD</span><input id="capital" type="number" value="300000" min="0.01" max="1000000000" step="0.01" required></label>
 <label>Start date<input id="startDate" type="date" min="0001-01-01" max="9997-12-31" required></label>
 <label>Strike basis<select id="strikeBasis"><option value="quote">Quoted strike</option><option value="percent">Manual %</option><option value="usd">Manual USD</option></select></label>
 <label><span id="strikeLabel">Strike level · % of starting price</span><input id="strikeLevel" type="number" min="0.01" max="1000" step="0.01" required disabled></label></div>
-<div class="inline actions"><button type="button" id="close">Use start-date NVDA close</button><button type="button" id="latestClose">Use latest NVDA close</button><button id="reset">Restore $100 example</button><button type="button" id="beta-setups-open" aria-haspopup="dialog">Saved setups</button><a href="accumulator-saved-pricing.html">Saved Pricing (Actual Trades)</a><span id="marketStatus" class="small" role="status"></span></div>
+<div class="inline actions"><button type="button" id="close">Use start-date NVDA close</button><button type="button" id="latestClose">Use latest NVDA close</button><button id="reset">Restore $100 example</button><button type="button" id="beta-setups-open" aria-haspopup="dialog">Saved setups</button><a id="nvda-accu-logs-link" href="../nvda-accu-logs.html">NVDA Accu Logs</a><a href="accumulator-saved-pricing.html">Saved Pricing (Actual Trades)</a><span id="marketStatus" class="small" role="status"></span></div>
 <form id="manual-terms" aria-labelledby="manual-title">
   <div class="mp-heading"><h3 id="manual-title">Manual SI / SN terms</h3><a href="#sn-model-pricing">SN Model Pricing ↓</a></div>
   <div class="mp-inputs">
@@ -949,13 +949,13 @@
 <script src="accumulator-nvda-chart.js?v=20261218-flat-overview"></script>
 <script src="accumulator-nvda-overview-labels.js?v=20261218-flat-overview"></script>
 <script src="accumulator-benchmark.js?v=1"></script>
-<script src="accumulator-beta-model.js?v=20261221-model-terms"></script>
+<script src="accumulator-beta-model.js?v=20261222-accu-logs"></script>
 <script src="accumulator-saved-pricing-schedule.js?v=20261209-manual-terms"></script>
-<script src="accumulator-beta-ledger-workings.js?v=20261214-si-sofr"></script>
+<script src="accumulator-beta-ledger-workings.js?v=20261222-accu-logs"></script>
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
 <script src="accumulator-beta-exit-sensitivity.js?v=20261214-si-sofr"></script>
 <script src="accumulator-beta.js?v=20261214-si-sofr"></script>
-<script src="accumulator-beta-saved-setups.js?v=20261209-trade-templates"></script>
+<script src="accumulator-beta-saved-setups.js?v=20261222-accu-logs"></script>
 <script src="accumulator-beta-table-view.js?v=20261214-si-sofr"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script><script id="accumulator-model">
 'use strict';
@@ -981,7 +981,7 @@ const Accumulator = (() => {
   const earlierQuotes = [];
   const quotes = [...tableQuotes, ...earlierQuotes];
   const scenarios = [
-    {id:'recover', name:'Dip, then recover', prices:[90,75,90,94,96,98,95,97,99,100,101,100]},
+    window.AccumulatorModel.defaultScenario,
     {id:'rally', name:'Rally & knock-out', prices:[110,135,130,128,127,125,130,135,137,138,139,140]},
     {id:'fall', name:'Sustained decline', prices:[95,88,82,78,74,72,70,68,65,62,60,55]}
   ];
@@ -1123,10 +1123,13 @@ function savedQuote(raw){
     if(!Number.isFinite(value)||value<.01||value>100000)return null;
     levels[key]=value;
   }
+  const booked=raw.traded===true&&raw.sizing==='daily'&&raw.fundingMode==='booked';
+  if(booked&&(!Number.isSafeInteger(raw.dailyShares)||raw.dailyShares<1))return null;
   return {id,product:raw.product,asOf,months:raw.months,days:raw.days,label:'Normal',strike:raw.strike,
     ko:raw.ko,multiple:1,minimum:raw.minimum,knownMonthEnds:raw.knownMonthEnds.slice(),
     guaranteedDays:Number.isInteger(raw.guaranteedDays)?raw.guaranteedDays:null,
     ...(raw.template===true?{template:true}:{}),
+    ...(booked?{traded:true,sizing:'daily',fundingMode:'booked',dailyShares:raw.dailyShares}:{}),
     ...(raw.precisePrices===true?{precisePrices:true}:{}),...levels};
 }
 
@@ -1138,6 +1141,7 @@ function registerSavedQuote(raw){
   if(matching)return matching;
   const id=['saved',quote.id,quote.asOf||'undated',quote.strike,quote.days,
     ...quote.knownMonthEnds,quote.guaranteedDays||0,
+    ...(quote.dailyShares===undefined?[]:['daily',quote.dailyShares]),
     ...(quote.template?[quote.ko,quote.minimum,quote.strikePrice||0,quote.koPrice||0,quote.precisePrices?'precise':'cents']:[])].join('-').replaceAll('.','-');
   const archived={...quote,id,originalId:quote.id};
   A.quotes.push(archived);
@@ -1248,7 +1252,7 @@ window.AccumulatorBetaScenario={
     comparisonPath=imported&&{...imported,quoteId:q.id};
     dailyOverride=override&&{...override,quoteId:q.id};
     if(override){el('dayIndex').value=override.day;el('dayPrice').value=override.price;}
-    sourceNotice='Loaded saved setup.';
+    sourceNotice=q.fundingMode==='booked'?'Booked terms · simulated price path.':'Loaded saved setup.';
     window.AccumulatorMonthlyCash.restoreChoices(q.id,setup.deliveries);
     window.AccumulatorComparison?.restoreSetup(setup.comparison, raw=>{
       const quote=registerSavedQuote(raw);
@@ -1399,6 +1403,8 @@ function render(){
   syncStrikeField(q);
   if(dailyOverride && dailyOverride.quoteId!==q.id) dailyOverride=null;
   const months=q.months;
+  const booked=q.fundingMode==='booked';
+  el('capital-label').textContent=booked?'Booked nominal · USD':'Target budget · USD';
   month=Math.min(month,months);
   if(el('month').options.length!==months){
     el('month').innerHTML=Array.from({length:months},(_,i)=>'<option value="'+(i+1)+'">Month '+(i+1)+'</option>').join('');
@@ -1431,8 +1437,11 @@ function render(){
   el('dayStatus').textContent=dailyOverride?'Day '+dailyOverride.day+' close set to '+dollars(dailyOverride.price)+'.':'Available trading days 1–'+simulation.days+'.';
   const difference=simulation.payment-capital;
   const budgetGap=difference===0?'on target':exact(Math.abs(difference))+(difference>0?' over target':' under target');
-  el('termStrip').innerHTML='<span>Actual payment <b>'+dollars(simulation.payment)+'</b> ('+budgetGap+')</span>';
-  el('sizingDetail').textContent=count.format(simulation.maximum)+' shares × '+exact(simulation.strike)+' × '+months+' months = '+exact(simulation.committed)+' committed. Payment rounded up to '+dollars(simulation.payment)+' ('+(difference===0?'on target':dollars(Math.abs(difference))+(difference>0?' over':' under')+' target')+'). Any cash left from rounding is refunded.';
+  el('termStrip').innerHTML=booked?'<span>Booked nominal <b>'+dollars(simulation.payment)+'</b></span>'
+    :'<span>Actual payment <b>'+dollars(simulation.payment)+'</b> ('+budgetGap+')</span>';
+  el('sizingDetail').textContent=booked
+    ? count.format(simulation.dailyShares)+' shares per day × '+simulation.days+' trading days × '+exact(simulation.strike)+' = '+exact(simulation.committed)+' committed.'
+    : count.format(simulation.maximum)+' shares × '+exact(simulation.strike)+' × '+months+' months = '+exact(simulation.committed)+' committed. Payment rounded up to '+dollars(simulation.payment)+' ('+(difference===0?'on target':dollars(Math.abs(difference))+(difference>0?' over':' under')+' target')+'). Any cash left from rounding is refunded.';
   el('chartTerms').innerHTML=nvdaChart.pricingTerms(activeQuote,simulation,'Start '+startDate,exact);
   el('graphSource').textContent=comparisonPath?'Comparison path · '+comparisonPath.name+'. This chart values the original accumulator through knock-out or maturity. Any later hold or decumulator outcome is shown in the comparison table.':sourceNotice;
   el('pathName').textContent=comparisonPath?comparisonPath.name:(A.scenarios.find(s=>s.id===preset)?.name||'Custom price path')+(dailyOverride?' · day '+dailyOverride.day+' override':'');
@@ -1538,7 +1547,7 @@ function showQuoteCase(q, rally) {
   const terms = simulation;
   const spotCents = Math.round(spot * 100);
   const savingCents = spotCents - A.precision(terms.strike * 100);
-  const fullShares = terms.maximum * q.months;
+  const fullShares = terms.maximum * (terms.dailyShares ? terms.days : q.months);
   const reference = usingDatedSpot ? 'the '+startDate+' close' : 'your starting price';
   el('case-saving-title').textContent = savingCents<0?'Premium per share at the start':'Saving per share at the start';
   el('case-saving').textContent = exact(Math.abs(savingCents) / 100);
@@ -2042,7 +2051,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-nvda-analysis.js?v=20261214-peer-financials" defer></script>
 <script src="accumulator-beta-pdf-graphics.js?v=20261218-flat-overview" defer></script>
 <script src="accumulator-client-sheet.js?v=20261218.1" defer></script>
-<script src="accumulator-beta-trade-templates.js?v=20261209" defer></script>
+<script src="accumulator-beta-trade-templates.js?v=20261222-accu-logs" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">
     <h2 id="beta-setups-title">Saved setups</h2>

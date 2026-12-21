@@ -1,14 +1,6 @@
 (() => {
   'use strict';
 
-  const byId = id => document.getElementById(id);
-  const picker = byId('saved-trade-sample');
-  const terms = byId('saved-trade-sample-terms');
-  const note = byId('trade-template-note');
-  const load = byId('load-trade-template');
-  const importButton = byId('import-trade-templates');
-  const input = byId('trade-template-file');
-  const status = byId('trade-template-status');
   const number = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 6});
   const usd = value => 'USD ' + number.format(value);
   const pct = value => number.format(value) + '%';
@@ -45,6 +37,18 @@
       };
     });
   }
+
+  window.AccumulatorBetaTradeTemplates = {readPrivatePack};
+
+  const byId = id => document.getElementById(id);
+  const picker = byId('saved-trade-sample');
+  if (!picker) return;
+  const terms = byId('saved-trade-sample-terms');
+  const note = byId('trade-template-note');
+  const load = byId('load-trade-template');
+  const importButton = byId('import-trade-templates');
+  const input = byId('trade-template-file');
+  const status = byId('trade-template-status');
 
   function selected() {
     const option = picker.selectedOptions[0];
