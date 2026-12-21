@@ -19,7 +19,7 @@
   const groups = source.quickGroups;
   const requested = new URLSearchParams(location.search).get("ticker") || "NVDA";
 
-  let context, logos, peerHistory, scenarios, lastMonth, geoData;
+  let context, logos, peerHistory, grid, returns, scenarios, lastMonth, geoData;
   let allRows = [], selectedRows = [], loading = false, refreshing = false;
   function node(tag, content, className) {
     const el = document.createElement(tag);
@@ -140,6 +140,9 @@
     $("peer-scenario-month").value = month;
     $("peer-refresh").hidden = month !== "daily";
     selectChart($("peer-history-company").value);
+    const cut = allRows[0].date || financial.asOf;
+    grid.update(selectedRows, cut);
+    returns.update(allRows, selectedRows, group, cut);
     compareGeography();
   }
 
@@ -176,7 +179,7 @@
     };
     options($("peer-history-company"), financial.companies.map(({ ticker, name }) => [ticker, ticker + " · " + name]));
     if (financial.companies.some(({ ticker }) => ticker === requested)) $("peer-history-company").value = requested;
-    for (const host of [$("peer-groups"), $("scenario-groups")]) {
+    for (const host of [$("peer-groups"), $("grid-groups"), $("scenario-groups")]) {
       const label = node("span", "Quick groups");
       const buttons = [...Object.keys(groups), "all"].map(group => {
         const button = node("button", group === "all" ? "All 31" : group);
@@ -189,7 +192,7 @@
           button.append(logos);
         }
         button.onclick = () => {
-          const anchor = host === $("scenario-groups") ? $("peer-price-scenarios") : null;
+          const anchor = host.closest("#peer-price-scenarios, #peer-chart-grid");
           const before = anchor?.getBoundingClientRect().top;
           $("peer-group").value = group;
           comparison();
@@ -206,7 +209,7 @@
       history.replaceState(null, "", url);
       selectChart(event.target.value);
     };
-    $("peer-rows").onclick = event => {
+    function activateChart(event) {
       const link = event.target.closest("[data-peer-company]");
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -214,7 +217,9 @@
       selectChart(link.dataset.peerCompany);
       $("price-history").scrollIntoView({ block: "start" });
       $("peer-history-company").focus({ preventScroll: true });
-    };
+    }
+    $("peer-rows").onclick = activateChart;
+    $("peer-grid-cards").onclick = activateChart;
     $("peer-controls").disabled = false;
     $("peer-history-company").disabled = false;
     $("peer-refresh").disabled = false;
@@ -260,6 +265,9 @@
       context = { financial, market, monthKeys: Object.keys(market.months).sort() };
       scenarios = window.NvidiaPriceScenarios.mount($("peer-price-scenarios"), mark, { heat: true });
       peerHistory = window.NvdaPeerHistoryView.mount(context);
+      const sharedReturns = window.NvdaPeerReturnsData.create();
+      grid = window.NvdaPeerChartGrid.mount(sharedReturns, mark, companyHref);
+      returns = window.NvdaPeerReturnsView.mount(sharedReturns, mark);
       mountControls();
       comparison();
     } catch (error) {
