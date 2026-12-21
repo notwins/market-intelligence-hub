@@ -3,6 +3,7 @@
   'use strict';
   const E = root.CrossAssetEngine;
   const M = root.MarketComparisons;
+  const G = root.CrossAssetGrid;
   const metrics = {
     forwardPE: 'Forward P/E',
     trailingPE: 'Trailing P/E',
@@ -48,7 +49,8 @@
     const cap = scale(anchor?.marketCapUsdBillions, factor);
     const usable = E.dateOK(ratioDate) && E.dateOK(filings?.date) && filings.date <= ratioDate;
     return {
-      forwardPE: scale(anchor?.pe, factor), forwardPB: scale(anchor?.pb, factor), ratioDate, reprice,
+      forwardPE: scale(anchor?.pe, factor), forwardPB: scale(anchor?.pb, factor), ratioDate, reprice, cap,
+      dividend: E.dateOK(anchorDate) && Number.isFinite(anchor?.dividendYieldPct) ? anchor.dividendYieldPct : null,
       trailingPE: usable ? ratio(cap, filings.income) : null,
       book: usable ? ratio(cap, filings.equity) : null,
       filings: usable ? filings : null,
@@ -81,21 +83,22 @@
       status.innerHTML = '<strong>' + available.length + ' of ' + rows.length + ' companies with '
         + M.esc(metrics[key]) + '</strong>' + (dates.length ? ' · Latest available price ' + M.day(dates.at(-1)) : '');
       const others = Object.entries(metrics).filter(([id]) => id !== key);
+      const heat = G.heat(sorted, [...Object.keys(metrics), 'close'], (r, k) => k === 'close' ? r.currency : '');
       const head = ['Company', metrics[key] + ' comparison', 'Latest share price', ...others.map(([, label]) => label), 'Valuation inputs'];
       list.innerHTML = '<table class="mc-valuations"><thead><tr>' +
         head.map((h, i) => '<th scope="col"' + (i >= 3 && i < head.length - 1 ? ' class="mc-num"' : '') + '>' + M.esc(h) + '</th>').join('')
         + '</tr></thead><tbody>' + sorted.map(row => {
           const price = row.mark;
-          const quote = price ? M.number(price.close) + ' ' + M.esc(row.currency)
+          const quote = price ? G.paint(heat(row, 'close'), M.number(price.close) + ' ' + M.esc(row.currency))
             + '<small>' + M.day(price.date) + ' · ' + source(price.sourceUrl, price.sourceLabel)
             + (price.retained ? ' · Dated' : '') + '</small>' : '—';
           const bos = row.coverage;
           return '<tr><th scope="row"><span class="mc-company">' + M.logo(row.ticker) + '<span>' + M.esc(row.ticker)
             + '<small>' + M.esc(row.name) + '</small></span></span></th><td>'
-            + M.bar(row[key], scale, 'value', Number.isFinite(row[key]) ? multiple(row[key]) : unavailable(row, key))
+            + (Number.isFinite(row[key]) ? M.bar(row[key], scale, 'value', multiple(row[key]), heat(row, key)) : M.esc(unavailable(row, key)))
             + '</td><td>' + quote + '</td>'
             + others.map(([k]) => '<td class="mc-num"' + (Number.isFinite(row[k]) ? '' : ' title="' + M.esc(unavailable(row, k)) + '"')
-              + '>' + multiple(row[k]) + '</td>').join('')
+              + '>' + G.paint(heat(row, k), multiple(row[k])) + '</td>').join('')
             + '<td>' + (bos ? source(bos.sourceUrl, 'BOS ' + M.day(bos.reportDate))
               + '<small>' + (row.reprice ? 'Priced ' : 'BOS price ') + M.day(row.ratioDate) + '</small>' : '—')
             + (row.filings ? '<small>' + source(row.filings.url, 'Filed period ' + M.day(row.filings.date)) + '</small>' : '') + '</td></tr>';
@@ -106,8 +109,10 @@
       update(prices, financial, series) {
         const statements = new Map(financial.map(row => [row.ticker, row.valuation]));
         const splits = new Map(series.map(row => [row.ticker, row.breaks]));
-        rows = prices.map(price => ({ ...price, ...valuation(price, statements.get(price.ticker), splits.get(price.ticker)) }));
+        rows = prices.map(price => ({ ...price, close: price.mark?.close,
+          ...valuation(price, statements.get(price.ticker), splits.get(price.ticker)) }));
         draw();
+        return rows;
       },
     };
   }

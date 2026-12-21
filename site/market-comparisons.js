@@ -21,13 +21,13 @@
   root.document?.addEventListener('error', event => {
     if (event.target.matches?.('.mc-logo')) event.target.hidden = true;
   }, true);
-  function bar(value, { low, high }, colour, label) {
+  function bar(value, { low, high }, colour, label, shade) {
     if (!Number.isFinite(value)) return '<span class="mc-missing">' + esc(label || '—') + '</span>';
     const x = n => 100 * (n - low) / (high - low || 1);
     return '<div class="mc-measure"><span class="mc-track" aria-hidden="true">'
       + '<i style="left:' + x(0) + '%"></i><b class="mc-' + colour + '" style="left:'
       + Math.min(x(0), x(value)) + '%;width:' + Math.abs(x(value) - x(0)) + '%"></b></span>'
-      + '<strong>' + esc(label) + '</strong></div>';
+      + '<strong>' + (shade ? root.CrossAssetGrid.paint(shade, esc(label)) : esc(label)) + '</strong></div>';
   }
 
   async function load() {
@@ -140,6 +140,8 @@
         : (a, b) => a.ticker.localeCompare(b.ticker) || a.end.localeCompare(b.end);
       shown.sort((a, b) => a.currency.localeCompare(b.currency) || sort(a, b) || a.isin.localeCompare(b.isin));
       const scale = range(shown.map(row => row.rate));
+      const grid = root.CrossAssetGrid;
+      const heat = grid?.heat(shown, ['rate', 'coupon'], row => row.currency + (row.perp ? '-call' : '-maturity'));
       const feed = data.companyBonds || data.feeds.USD;
       const count = new Set(shown.map(row => row.ticker)).size;
       status.innerHTML = '<strong>' + shown.length + ' bonds · ' + count + ' of ' + roster.length
@@ -156,9 +158,11 @@
           lastCurrency = row.currency;
           return group + '<tr><th scope="row"><span class="mc-company">' + logo(row.ticker)
             + '<span>' + esc(row.issuer) + '<small>' + esc(row.ticker) + ' · ' + esc(row.isin) + '</small></span></span></th><td>'
-            + bar(row.rate, scale, row.perp ? 'call' : 'yield', number(row.rate) + '% ' + (row.perp ? 'YTC' : 'YTM'))
+            + bar(row.rate, scale, row.perp ? 'call' : 'yield', number(row.rate) + '% ' + (row.perp ? 'YTC' : 'YTM'), heat?.(row, 'rate'))
             + '</td><td>' + day(row.end) + '<small>' + (row.perp ? 'Next call' : 'Maturity')
-            + '</small></td><td class="mc-num">' + number(row.coupon) + '%</td><td>' + day(row.fileDate) + '</td></tr>';
+            + '</small></td><td class="mc-num">' + (Number.isFinite(row.coupon)
+              ? grid ? grid.paint(heat(row, 'coupon'), number(row.coupon) + '%') : number(row.coupon) + '%' : '—')
+            + '</td><td>' + day(row.fileDate) + '</td></tr>';
         }).join('') + '</tbody></table>' : '<p class="mc-empty">No BOS bond quotes for these filters.</p>';
     }
 

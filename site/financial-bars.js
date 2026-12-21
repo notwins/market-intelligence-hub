@@ -201,10 +201,12 @@
     by('fhMissing').innerHTML=descriptions.join('');
   }
   function evidence(){
+    const G=root.CrossAssetGrid;
+    const heat=G?.heat(state.cells.map(c=>c.row).filter(Boolean),fields);
     return '<div role="region" class="scroller" tabindex="0" aria-label="Historical statements"><table class="fh-table"><caption>USD billions · original reporting periods</caption><thead><tr><th>Period</th><th>Company</th><th>Issuer period</th><th>End</th>'+
       titles.map(t=>'<th>'+t+'</th>').join('')+'<th>Currency and source</th></tr></thead><tbody>'+
       state.cells.map(({ticker,slot,row:r})=>'<tr><th scope="row">'+label(slot)+'</th><td>'+esc(ticker)+'</td><td>'+esc(r?.label||'—')+'</td><td>'+when(r?.end)+'</td>'+
-        fields.map(k=>'<td class="'+(r?.[k]<0?'loss':'')+'">'+fmt(r?.[k],3)+'</td>').join('')+
+        fields.map(k=>'<td class="'+(r?.[k]<0?'loss':'')+'">'+(heat&&r?G.paint(heat(r,k),fmt(r[k],3)):fmt(r?.[k],3))+'</td>').join('')+
         '<td>'+(r?esc(r.currency)+' · '+links(r)+'<small>'+esc(r.fxNote)+' '+esc(r.note)+'</small>':esc(reason(ticker,slot)))+'</td></tr>').join('')+'</tbody></table></div>';
   }
   function render(){
