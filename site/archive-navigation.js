@@ -14,11 +14,18 @@
       .then(module => module.openDirectReader())
       .catch(() => {}); // Keep the published article available if the presentation cannot load.
   }
+  const base = new URL('./', document.currentScript.src);
+  if (path.startsWith(base.pathname) && !document.head.querySelector('link[rel~="icon"]')) {
+    const section = path.slice(base.pathname.length).split('/')[0];
+    const icon = section === 'research' ? 'papers' : section === 'market-understanding' ? 'pen' : 'archive';
+    import('./page-favicon.js?v=20261222')
+      .then(({setPageFavicon}) => setPageFavicon(icon))
+      .catch(() => {});
+  }
   if (document.getElementById('hub-primary-assets')) {
     reader();
     return;
   }
-  const base = new URL('./', document.currentScript.src);
   const version = '?v=20261218.native1';
   const css = document.createElement('link');
   css.id = 'hub-primary-assets';

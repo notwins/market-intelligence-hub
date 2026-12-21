@@ -4,6 +4,9 @@
   const sharedBase = new URL('./', document.currentScript.src);
   const page = location.pathname.slice(sharedBase.pathname.length);
   if (page === 'market-understanding/' || page === 'market-understanding/index.html') {
+    import(new URL('page-favicon.js?v=20261222', sharedBase))
+      .then(({setPageFavicon}) => setPageFavicon('pen'))
+      .catch(() => {});
     // The preserved blog HTML already loads this script. Give it the shared bar without rewriting the page.
     const css = document.createElement('link');
     css.rel = 'stylesheet';

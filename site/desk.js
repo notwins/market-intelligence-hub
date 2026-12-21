@@ -377,11 +377,30 @@ const deskViewTitles = {briefing: 'Market Desk', markets: 'Price and Charts', 'f
 const deskFavicon = document.querySelector('link[rel="icon"]');
 const deskTouchIcon = document.querySelector('link[rel="apple-touch-icon"]');
 const deskShortcutTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-function mode(selected) {
+const deskSectionIcons = new Map(Object.entries({
+  'daily': 'sunrise',
+  'daily-dashboards': 'dashboard',
+  'reading': 'buildings',
+  'archive': 'library',
+  'watchlist-end-day': 'closebell',
+  'main-company-cards': 'buildings',
+  'main-news': 'news',
+  'hourly-briefings': 'hourly',
+  'stock-moves': 'movers',
+  'market-rates': 'quotes',
+  'market-bonds': 'maturity',
+  'market-fx': 'fx',
+  'market-indices': 'index',
+  'market-gold': 'gold',
+  'yield-curves': 'curves'
+}));
+function mode(selected, section) {
   const title = deskViewTitles[selected];
   document.title = title + ' · Market Intel';
-  deskFavicon.setAttribute('href', 'assets/desk/icons/' + selected + '-32.png');
-  deskTouchIcon.setAttribute('href', 'assets/desk/icons/' + selected + '-180.png');
+  const sectionIcon = deskSectionIcons.get(section);
+  const icon = sectionIcon ? 'assets/page-icons/' + sectionIcon : 'assets/desk/icons/' + selected;
+  deskFavicon.setAttribute('href', icon + '-32.png');
+  deskTouchIcon.setAttribute('href', icon + '-180.png');
   deskShortcutTitle.content = title;
   for (const tab of deskTabs) {
     const active = tab.dataset.mode === selected;
@@ -401,7 +420,7 @@ function route() {
   try { id = decodeURIComponent(location.hash.slice(1)); } catch {}
   const company = id.startsWith('company-');
   const market = priceSections.includes(id) || company;
-  mode(id === 'full-history' ? id : market ? 'markets' : 'briefing');
+  mode(id === 'full-history' ? id : market ? 'markets' : 'briefing', id);
   const target = document.getElementById(id);
   if (target?.tagName === 'DETAILS') target.open = true;
   document.querySelectorAll('[data-desk-nav]').forEach(a => {
