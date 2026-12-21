@@ -12,22 +12,28 @@
   const summaryPercent = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   const money = value => value === null ? '—' : dollars.format(value);
   // Use a common scale across spreads and desk quotes so a level keeps its colour.
-  const strikeHeat = value => 'strike-heat-' + Math.min(4, Math.max(0, Math.floor((value - 8500) / 350)));
+  const heatBand = value => Math.min(4, Math.max(0, Math.floor((value - 8500) / 350)));
+  const strikeHeat = value => 'strike-heat-' + heatBand(value);
+  const summaryStrike = value => summaryPercent.format(Math.floor((value + 5) / 10) / 10) + '%';
+  const termKey = row => [row.tenor, row.ko, row.g].join('-');
   const koHeat = value => 'ko-heat-' + Math.min(5, Math.max(0, Math.round((value - 105) / 5)));
 
   function flatten(table, strikeAdjustment = 0) {
-    return table.rows.flatMap(row => row.strikes.map((strike, i) => ({
-      issuer: table.id,
-      tenor: row.months,
-      days: row.days,
-      ko: row.ko,
-      g: (row.guarantees ?? table.guarantees)[i],
-      cents: strike === null ? null : cents(strike) + strikeAdjustment
-    })));
+    return table.rows.flatMap(row => row.strikes.map((strike, i) => {
+      const g = (row.guarantees ?? table.guarantees)[i];
+      const known = (row.ends ?? table.guaranteeDays?.[row.months])?.[g - 1];
+      // Match the Hub observation schedule when a desk supplies months but no fixing calendar.
+      const guaranteeDays = known ?? (row.days ? Math.round(row.days * g / row.months) : null);
+      return {
+        issuer: table.id, tenor: row.months, days: row.days, ko: row.ko, g,
+        guaranteeDays, estimated: known == null && guaranteeDays !== null,
+        cents: strike == null ? null : cents(strike) + strikeAdjustment
+      };
+    }));
   }
 
   function modelRows(reference, spread) {
-    const rows = reference.flatMap(({months, days, rows}) => rows.map(row => ({...row, months, days})));
+    const rows = reference.flatMap(({months, days, ends, rows}) => rows.map(row => ({...row, months, days, ends})));
     return flatten({id: 'model', guarantees, rows}, spread - referenceSpread);
   }
 
@@ -37,14 +43,48 @@
     const strikeUnits = spotCents === null || row.cents === null ? null : spotCents * row.cents;
     const dailyLot = strikeUnits === null || !row.days ? null : strikeUnits * row.days;
     const dailyShares = dailyLot === null || target === null ? null : Math.ceil(cents(target) * 10000 / dailyLot);
+    const minShares = dailyShares === null || row.guaranteeDays == null ? null : dailyShares * row.guaranteeDays;
     return {
       ...row,
       spot,
       strikePrice: strikeUnits === null ? null : strikeUnits / 1000000,
       koPrice: spotCents === null ? null : spotCents * cents(row.ko) / 1000000,
       dailyShares,
+      minShares,
+      fullShares: dailyShares === null ? null : dailyShares * row.days,
+      minCost: minShares === null ? null : minShares * strikeUnits / 1000000,
+      discount: row.cents === null ? null : (10000 - row.cents) / 100,
       nominal: dailyShares === null ? null : dailyShares * dailyLot / 1000000
     };
+  }
+
+  // The web grids, printable summaries and daily attachment all use this exact cell order.
+  function summaryRows(grids) {
+    const levels = new Map();
+    const columns = grids.map(rows => new Map(rows.map(row => {
+      if (!levels.has(row.tenor)) levels.set(row.tenor, new Set());
+      levels.get(row.tenor).add(row.ko);
+      return [termKey(row), row.cents];
+    })));
+    return [...levels].sort(([a], [b]) => b - a).map(([tenor, knocks]) => ({
+      tenor,
+      rows: [...knocks].sort((a, b) => b - a).map(ko => ({
+        ko, cells: guarantees.flatMap(g => {
+          const key = termKey({tenor, ko, g});
+          return columns.map(column => ({key, cents: column.get(key) ?? null}));
+        })
+      }))
+    }));
+  }
+
+  function pricingSources(tables, reference) {
+    const desk = ['sn', 'si'].map(id => {
+      const table = tables.find(t => t.id === id);
+      return {id, label: id.toUpperCase() + ' desk', asOf: table.asOf, rows: flatten(table)};
+    });
+    return desk.concat(summarySpreads.map(bps => ({
+      id: String(bps), label: bps + ' bps', rows: modelRows(reference, bps)
+    })));
   }
 
   function koLabel(row) {
@@ -57,13 +97,17 @@
       '<small data-price-detail="prices">' + money(row.strikePrice) + '</small>';
   }
 
-  function nominalLabel(value) {
-    return value === null ? '—' : '<span title="Full-tenor cost ' + money(value) + '">$' +
+  function nominalLabel(value, title = 'Full-tenor cost') {
+    return value === null ? '—' : '<span title="' + title + ' ' + money(value) + '">$' +
       integer.format(Math.round(value / 1000)) + 'K</span>';
   }
 
   function sharesLabel(value) {
     return value === null ? '—' : integer.format(value);
+  }
+
+  function minimumLabel(row) {
+    return (row.estimated && row.minShares !== null ? '≈' : '') + sharesLabel(row.minShares);
   }
 
   const columns = [
@@ -72,7 +116,12 @@
     {key: 'ko', label: 'KO', render: koLabel, colour: row => koHeat(row.ko)},
     {key: 'g', label: 'GM', render: row => row.g},
     {key: 'cents', label: 'Strike', render: strikeLabel, colour: row => strikeHeat(row.cents)},
+    {key: 'discount', label: 'Discount', detail: 'sizing', render: row => percent.format(row.discount) + '%'},
     {key: 'dailyShares', label: 'Shares/day', detail: 'shares', render: row => sharesLabel(row.dailyShares)},
+    {key: 'guaranteeDays', label: 'GM days', detail: 'sizing', render: row => (row.estimated ? '≈' : '') + sharesLabel(row.guaranteeDays)},
+    {key: 'minShares', label: 'Min shares', detail: 'sizing', render: minimumLabel, colour: () => 'pricing-minimum'},
+    {key: 'fullShares', label: 'Full shares', detail: 'sizing', render: row => sharesLabel(row.fullShares)},
+    {key: 'minCost', label: 'Min USD', detail: 'nominal', render: row => (row.estimated && row.minCost !== null ? '≈' : '') + nominalLabel(row.minCost, 'Minimum cost')},
     {key: 'nominal', label: 'Nominal USD', detail: 'nominal', render: row => nominalLabel(row.nominal)}
   ];
   const detailAttr = detail => detail ? ' data-price-detail="' + detail + '"' : '';
@@ -148,7 +197,9 @@
           return '<td class="' + strikeHeat(quote.cents) + '">' + strikeLabel(quote) +
             '<small data-price-detail="shares">' +
             (quote.dailyShares === null ? '—' : sharesLabel(quote.dailyShares) + ' sh/day') +
-            '</small><small data-price-detail="nominal">' + nominalLabel(quote.nominal) + '</small></td>';
+            '</small><div data-price-detail="sizing" class="pricing-range"><span>Min ' + minimumLabel(quote) +
+            '</span> <span>Full ' + sharesLabel(quote.fullShares) + '</span></div>' +
+            '<small data-price-detail="nominal">' + nominalLabel(quote.nominal) + '</small></td>';
         }).join('');
         return '<tr><th scope="row" class="' + koHeat(ko) + '">' + koLabel(row) + '</th>' + cells + '</tr>';
       }).join('');
@@ -161,38 +212,120 @@
   }
 
   function summaryMarkup(grids, headingId) {
-    const key = (tenor, ko, guarantee) => [tenor, ko, guarantee].join('-');
-    const levels = new Map();
-    const columns = grids.map(rows => new Map(rows.map(row => {
-      if (!levels.has(row.tenor)) levels.set(row.tenor, new Set());
-      levels.get(row.tenor).add(row.ko);
-      return [key(row.tenor, row.ko, row.g), row.cents];
-    })));
     const colgroups = '<colgroup><col class="pricing-summary-ko-col"></colgroup>' +
       '<colgroup span="4"></colgroup>'.repeat(guarantees.length);
     const groups = guarantees.map(g => '<th scope="colgroup" colspan="4">GM ' + g + '</th>').join('');
     const headings = ('<th scope="col" class="pricing-summary-desk">Desk</th>' +
       summarySpreads.map(spread => '<th scope="col">' + spread + ' bps</th>').join('')).repeat(guarantees.length);
-    const body = [...levels].sort(([a], [b]) => b - a).map(([tenor, knocks]) => {
-      const rows = [...knocks].sort((a, b) => b - a).map(ko => {
-        const cells = guarantees.flatMap(guarantee => {
-          const term = key(tenor, ko, guarantee);
-          return columns.map(column => {
-            const strike = column.get(term);
-            if (strike == null) return '<td class="pricing-missing" title="No strike available">—</td>';
-            const display = summaryPercent.format(Math.floor((strike + 5) / 10) / 10) + '%';
-            return '<td class="' + strikeHeat(strike) + '">' + display + '</td>';
-          });
+    const sources = ['Desk', ...summarySpreads.map(bps => bps + ' bps')];
+    const body = summaryRows(grids).map(({tenor, rows: termRows}) => {
+      const rows = termRows.map(({ko, cells: levels}) => {
+        const cells = levels.map(({key, cents: strike}, i) => {
+          if (strike === null) return '<td class="pricing-missing" title="No strike available">—</td>';
+          const display = summaryStrike(strike);
+          const label = tenor + 'M, KO ' + ko + '%, GM ' + (1 + Math.floor(i / 4)) + ', ' + sources[i % 4] + ', ' + display;
+          return '<td class="' + strikeHeat(strike) + '"><button type="button" data-compare="' + key +
+            '" aria-haspopup="dialog" aria-label="Compare ' + label + '" tabindex="-1">' + display + '</button></td>';
         });
         return '<tr><th scope="row" class="pricing-summary-ko ' + koHeat(ko) + '">' +
           percent.format(ko) + '%</th>' + cells.join('') + '</tr>';
       });
-      return '<tbody><tr class="pricing-summary-tenor"><th scope="rowgroup" colspan="13">' +
+      return '<tbody data-summary-tenor="' + tenor + '"><tr class="pricing-summary-tenor"><th scope="rowgroup" colspan="13">' +
         tenor + 'M tenor</th></tr>' + rows.join('') + '</tbody>';
     }).join('');
     return '<table class="pricing-summary-table" aria-labelledby="' + headingId + '">' + colgroups +
       '<thead><tr><th scope="col" rowspan="2" class="pricing-summary-ko">KO</th>' + groups +
       '</tr><tr>' + headings + '</tr></thead>' + body + '</table>';
+  }
+
+  function mountSummaries(sources, spot, target) {
+    const section = document.getElementById('strike-summary');
+    const dialog = document.getElementById('pricing-compare');
+    const grids = sources.map(source => new Map(source.rows.map(row => [termKey(row), row])));
+    const models = sources.slice(2).map(s => s.rows);
+    const picker = document.getElementById('summary-tenor');
+    const formatDay = iso => date.format(new Date(iso + 'T12:00:00Z'));
+    for (const product of section.querySelectorAll('[data-strike-summary]')) {
+      const table = sources.find(source => source.id === product.dataset.strikeSummary);
+      product.querySelector('.pricing-summary-date').textContent = 'Desk quote date ' + formatDay(table.asOf);
+      product.querySelector('.pricing-scroll').innerHTML = summaryMarkup([table.rows, ...models], product.querySelector('h3').id);
+    }
+    const tables = [...section.querySelectorAll('.pricing-summary-table')];
+    function filterTenor() {
+      for (const table of tables) {
+        for (const body of table.tBodies) body.hidden = picker.value !== 'all' && body.dataset.summaryTenor !== picker.value;
+        const previous = table.querySelector('[data-compare][tabindex="0"]');
+        if (previous) previous.tabIndex = -1;
+        const first = table.querySelector('tbody:not([hidden]) [data-compare]');
+        if (first) first.tabIndex = 0;
+      }
+    }
+    picker.addEventListener('change', filterTenor);
+    filterTenor();
+
+    // One tab stop per table. Arrow keys follow only available strikes.
+    section.addEventListener('focusin', event => {
+      const cell = event.target.closest('[data-compare]');
+      if (!cell) return;
+      const previous = cell.closest('table').querySelector('[data-compare][tabindex="0"]');
+      if (previous) previous.tabIndex = -1;
+      cell.tabIndex = 0;
+    });
+    section.addEventListener('keydown', event => {
+      const button = event.target.closest('[data-compare]');
+      if (!button || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const table = button.closest('table');
+      const available = [...table.querySelectorAll('tbody:not([hidden]) [data-compare]')];
+      const vertical = ['ArrowUp', 'ArrowDown'].includes(event.key);
+      const axis = vertical ? available.filter(item => item.parentElement.cellIndex === button.parentElement.cellIndex) : available;
+      const position = axis.indexOf(button);
+      const index = event.key === 'Home' ? 0 : event.key === 'End' ? axis.length - 1 :
+        position + (['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1);
+      axis[index]?.focus();
+    });
+
+    dialog.querySelector('button').addEventListener('click', () => dialog.close());
+    section.addEventListener('click', event => {
+      const button = event.target.closest('[data-compare]');
+      if (!button) return;
+      const key = button.dataset.compare;
+      const [tenor, ko, gm] = key.split('-');
+      const price = spot(), trade = target();
+      const rows = grids.map(grid => grid.get(key)).map(row => row?.cents == null ? null : amounts(row, price, trade));
+      const first = rows.find(Boolean);
+      dialog.querySelector('h2').textContent = tenor + 'M tenor · KO ' + ko + '% · GM ' + gm;
+      dialog.querySelector('.compare-basis').textContent = 'NVDA ' + money(price) + '   ·   KO ' + money(first.koPrice) + '   ·   Target ' + money(trade);
+      const metrics = [
+        ['Strike', r => percent.format(r.cents / 100) + '%'],
+        ['Strike USD', r => money(r.strikePrice)],
+        ['Discount', r => percent.format(r.discount) + '%'],
+        ['Trading days', r => sharesLabel(r.days ?? null)],
+        ['GM days', r => (r.estimated ? '≈' : '') + sharesLabel(r.guaranteeDays)],
+        ['Shares/day', r => sharesLabel(r.dailyShares)],
+        ['Min shares', minimumLabel],
+        ['Full shares', r => sharesLabel(r.fullShares)],
+        ['Min cost', r => (r.estimated && r.minCost !== null ? '≈' : '') + money(r.minCost)],
+        ['Nominal', r => money(r.nominal)],
+        ['Above target', r => money(r.nominal === null ? null : r.nominal - trade)]
+      ];
+      dialog.querySelector('thead').innerHTML = '<tr><th scope="col">Terms</th>' +
+        sources.map(s => '<th scope="col">' + s.label + '</th>').join('') + '</tr>';
+      dialog.querySelector('tbody').innerHTML = metrics.map(([name, format], index) =>
+        '<tr><th scope="row">' + name + '</th>' + rows.map(r => !r ? '<td>—</td>' :
+          '<td class="' + (index < 2 ? strikeHeat(r.cents) : '') + '">' + format(r) + '</td>').join('') + '</tr>'
+      ).join('');
+      dialog.querySelector('.compare-dates').textContent = 'SN desk ' + formatDay(sources[0].asOf) +
+        ' · SI desk ' + formatDay(sources[1].asOf) + ' · The three models use the SI reference.';
+      dialog.showModal();
+      const scroller = dialog.querySelector('.pricing-scroll');
+      scroller.scrollLeft = 0;
+      const index = button.parentElement.cellIndex - 1;
+      const sourceIndex = index % 4 === 0 ? (button.closest('[data-strike-summary]').dataset.strikeSummary === 'sn' ? 0 : 1) : 1 + index % 4;
+      const selected = dialog.querySelector('thead tr').cells[sourceIndex + 1];
+      selected.classList.add('compare-selected');
+      scroller.scrollLeft = Math.max(0, selected.getBoundingClientRect().right - scroller.getBoundingClientRect().right + 12);
+    });
   }
 
   function mount(onSpotChange) {
@@ -210,30 +343,51 @@
     const list = document.getElementById('pricing-list');
     const compact = document.getElementById('pricing-compact');
     const toggles = [...main.querySelectorAll('[data-pricing-toggle]')];
-    const desk = new Map(root.AccumulatorQuotes.map(table => [table.id, {
-      ...table, rows: flatten(table)
-    }]));
+    const sources = pricingSources(root.AccumulatorQuotes, root.AccumulatorModelPricing.si);
+    const desk = new Map(sources.slice(0, 2).map(source => [source.id, source]));
     const quotes = [...desk.values()].flatMap(table => table.rows.filter(row => row.cents !== null));
-    const modelGrids = summarySpreads.map(bps => modelRows(root.AccumulatorModelPricing.si, bps));
-    for (const section of main.querySelectorAll('[data-strike-summary]')) {
-      const table = desk.get(section.dataset.strikeSummary);
-      const heading = section.querySelector('h3');
-      section.querySelector('.pricing-summary-date').textContent =
-        'Desk quote date ' + date.format(new Date(table.asOf + 'T12:00:00Z'));
-      section.querySelector('.pricing-scroll').innerHTML = summaryMarkup([table.rows, ...modelGrids], heading.id);
-    }
     const renderList = sortableTable(list, 'Strike pricing');
     const issuerLists = [...main.querySelectorAll('.plots [data-issuer]')].map(card => [
       card.dataset.issuer,
       sortableTable(card.querySelector('.rows'), card.querySelector('h2').textContent + ' exact quotes')
     ]);
     let close = spotInput.valueAsNumber;
+    let closeDate = spotInput.dataset.asOf;
     let customSpot = false;
     let visibleQuotes = [];
     let quoteEmptyMessage = '';
     const valueOf = input => input.validity.valid && input.valueAsNumber > 0 ? input.valueAsNumber : null;
     const spot = () => valueOf(spotInput);
     const target = () => valueOf(amountInput);
+    mountSummaries(sources, spot, target);
+    const download = document.getElementById('pricing-download');
+    const exportStatus = document.getElementById('pricing-export-status');
+    for (const button of main.querySelectorAll('[data-pdf]')) {
+      button.addEventListener('click', () => {
+        const summaryOnly = button.dataset.pdf === 'summary';
+        if (!summaryOnly && (!spot() || !target())) return;
+        try {
+          const edition = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Singapore'}).format(new Date());
+          const report = root.Accumulator3DPdf.build({
+            jsPDF: root.jspdf.jsPDF, pricing: api, sources, edition, summaryOnly,
+            spot: spot(), target: target(), closeDate: customSpot ? null : closeDate
+          });
+          const url = URL.createObjectURL(new Blob([report.bytes], {type: 'application/pdf'}));
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'NVDA-Accumulator-3D-' + (summaryOnly ? 'Summary-' : 'Pricing-') + edition + '.pdf';
+          document.body.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          exportStatus.textContent = report.pages.length + '-page PDF ready.';
+        } catch (error) {
+          console.error('Accumulator PDF', error);
+          exportStatus.textContent = 'PDF unavailable. Refresh the page and try again.';
+        }
+        button.parentElement.append(exportStatus);
+      });
+    }
     function withAmounts(rows) {
       const price = spot(), tradeAmount = target();
       return rows.map(row => amounts(row, price, tradeAmount));
@@ -255,7 +409,7 @@
         ? 'Illustrative pricing. The 100 bps model uses published SI reference strikes. Each extra 100 bps adds 1 percentage point to the strike.'
         : 'Indicative desk quotes · ' + date.format(new Date(table.asOf + 'T12:00:00Z')) + '.';
       if (basis.textContent !== sourceNote) basis.textContent = sourceNote;
-      const raw = isModel ? modelRows(root.AccumulatorModelPricing.si, Number(spread.querySelector(':checked').value)) : table.rows;
+      const raw = isModel ? sources.find(s => s.id === spread.querySelector(':checked').value).rows : table.rows;
       matrix.hidden = !asMatrix;
       list.hidden = asMatrix;
       if (asMatrix) matrix.innerHTML = matrixMarkup(withAmounts(raw));
@@ -270,6 +424,8 @@
 
     function refreshAmounts() {
       const spotValid = spot() !== null, targetValid = target() !== null;
+      download.disabled = !spotValid || !targetValid;
+      exportStatus.textContent = '';
       spotInput.setAttribute('aria-invalid', String(!spotValid));
       amountInput.setAttribute('aria-invalid', String(!targetValid));
       inputStatus.hidden = spotValid && targetValid;
@@ -298,7 +454,7 @@
       useClose.hidden = true;
       updateSpot();
     });
-    amountInput.addEventListener('input', refreshAmounts);
+    amountInput.addEventListener('input', updateSpot);
     for (const control of [dataset, spread, layout]) control.addEventListener('change', renderPricing);
 
     for (const toggle of toggles) {
@@ -314,12 +470,24 @@
     });
 
     syncToggles();
-    renderPricing();
+    refreshAmounts();
     return {
       quotes, spot,
       usdTerms(row) {
         const {strikePrice, koPrice} = amounts(row, spot(), null);
         return money(strikePrice) + ' strike · ' + money(koPrice) + ' KO';
+      },
+      sizingTerms(row) {
+        const sized = amounts(row, spot(), target());
+        if (sized.dailyShares === null) return '';
+        const pairs = [
+          ['shares', 'Shares/day', sharesLabel(sized.dailyShares)],
+          ['sizing', sized.estimated ? 'Est. min shares' : 'Min shares', minimumLabel(sized)],
+          ['sizing', 'Full shares', sharesLabel(sized.fullShares)],
+          ['nominal', 'Nominal USD', nominalLabel(sized.nominal)]
+        ];
+        return pairs.map(([detail, label, value]) => '<div' + detailAttr(detail) +
+          '><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('');
       },
       showQuoteRows(rows, emptyMessage) {
         visibleQuotes = rows;
@@ -328,6 +496,7 @@
       },
       setClose(price, asOf) {
         close = cents(price) / 100;
+        closeDate = asOf;
         closeLabel.textContent = 'NVDA regular close · ' + date.format(new Date(asOf + 'T12:00:00Z')) + ' · ' + money(close);
         if (customSpot) return;
         spotInput.value = close;
@@ -336,8 +505,9 @@
     };
   }
 
+  const api = {flatten, modelRows, amounts, pricingSources, summaryRows, summaryStrike, heatBand};
   if (typeof module === 'object' && module.exports) {
-    module.exports = {flatten, modelRows, amounts};
+    module.exports = api;
   } else {
     root.Accumulator3DPricing = {mount};
   }
