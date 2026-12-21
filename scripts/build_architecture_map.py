@@ -356,7 +356,11 @@ def render(graph, root=ROOT):
     root=Path(root); template=(root/'scripts/blueprint-template.html').read_text(encoding='utf-8'); css=(root/'site/blueprint.css').read_text(encoding='utf-8'); js=(root/'site/blueprint.js').read_text(encoding='utf-8')
     validator=(root/'site/research-feed.js').read_text(encoding='utf-8')
     data=json.dumps(graph,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
-    return template.replace('/*BLUEPRINT_CSS*/',css).replace('/*BLUEPRINT_DATA*/',data).replace('/*BLUEPRINT_RESEARCH_VALIDATOR*/',validator).replace('/*BLUEPRINT_JS*/',js)
+    icons = ''
+    if graph['audience'] == 'public':
+        icons = ('<link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/blueprint-32.png">'
+                 '<link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/blueprint-180.png">')
+    return template.replace('<!--BLUEPRINT_ICONS-->',icons).replace('/*BLUEPRINT_CSS*/',css).replace('/*BLUEPRINT_DATA*/',data).replace('/*BLUEPRINT_RESEARCH_VALIDATOR*/',validator).replace('/*BLUEPRINT_JS*/',js)
 
 
 def build(root=ROOT, output=None, owner_output=None, automation_dir=None):
