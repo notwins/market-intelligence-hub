@@ -1,3 +1,18 @@
+// Brand appearances are a display layer over the historical V1.2 source.
+const marketIntelBrandColours = (() => {
+  let request;
+  return () => request ||= fetch('japanese-colors/brand-colours.json?v=20261222c')
+    .then(async response => {
+      if (!response.ok) throw new Error('Brand colours unavailable');
+      const spec = await response.json();
+      for (const value of [spec.ai, ...Object.values(spec.brands)]) {
+        if (!['accent','light','dark','lightChip','darkChip'].every(k=>/^#[0-9A-F]{6}$/i.test(value[k])))
+          throw new Error('Invalid brand colours');
+      }
+      return spec;
+    }).catch(err => { request = null; throw err; });
+})();
+
 (() => {
   'use strict';
   const $ = selector => document.querySelector('.iro ' + selector);
@@ -24,7 +39,7 @@
   async function load() {
     const res = await fetch('../data/colour-templates-v3.json');
     if (!res.ok) throw new Error('Colour reference unavailable');
-    const d = await res.json();
+    const [d, spec] = await Promise.all([res.json(),marketIntelBrandColours()]);
     const valid = values => values.every(v => hexPattern.test(v));
     if (d.version !== '3.0' || d.semanticVersion !== '1.2 Merged' ||
         d.themes.length !== 10 || d.tags.length !== 437 || d.semanticPalettes.length !== 31 ||
@@ -39,10 +54,24 @@
       dark:p['Dark text'], lightChip:p['Light chip'], darkChip:p['Dark chip']
     }));
     if (!d.palettes.every(t => valid([t.light, t.dark, t.lightChip, t.darkChip]))) throw new Error('Invalid palette');
+    // Resolve by canonical ID. Unrelated tags sharing an old HEX keep their own values.
+    for (const row of d.tags) {
+      const brand = spec.brands[spec.tickers[row.id]];
+      if (brand) Object.assign(row,brand);
+      else if (row.colourName === 'AI Violet') Object.assign(row,spec.ai);
+    }
+    const ai = d.palettes.find(p=>p.label === 'AI Violet');
+    if (ai) Object.assign(ai,spec.ai,{label:spec.ai.colourName});
+    $('.brand-keys').innerHTML = [
+      ['AI','AI navy',spec.ai], ['NVDA','NVIDIA',spec.brands.NVDA],
+      ['AVGO','Broadcom',spec.brands.AVGO], ['GOOGL','Alphabet',spec.brands.GOOG]
+    ].map(([query,label,colours])=>
+      `<div><a href="#tags?q=${query}" style="color:${colours.light}">${label}</a>${copyHex(colours.accent,label+' accent')}</div>`
+    ).join('');
     const companies = new Map(d.companies.map(c => [c.id, c]));
     for (const row of [...d.tags, ...d.palettes]) {
       const c = companies.get(row.id);
-      row.terms = [row.label, ...row.aliases, row.colourName, row.light, row.dark, row.lightChip,
+      row.terms = [row.label, ...row.aliases, row.colourName, row.accent, row.light, row.dark, row.lightChip,
         row.darkChip, row.id, c?.name, c?.listings, ...(c?.aliases || [])].filter(Boolean).map(normal);
     }
     for (const group of new Set(d.tags.map(t => t.category))) kind.add(new Option(group, group));
@@ -97,7 +126,8 @@
     </div>`;
     return `<article class="tag-card">
       <div class="tag-type">${esc(t.category)}${t.colourName ? ' · '+esc(t.colourName) : ''}</div>
-      <h3>${esc(t.label)}</h3>
+      <h3 style="color:${t.light}">${esc(t.label)}</h3>
+      ${t.accent ? `<div class="brand-copy">Accent ${copyHex(t.accent, t.label+' accent')}</div>` : ''}
       <div class="tag-pair">${tile('light','Light')}${tile('dark','Dark')}</div>
       ${theme ? `<a href="#wada-${theme.id}">Wada ${theme.id} · ${esc(theme.name)} →</a>` : ''}
       </article>`;
@@ -335,6 +365,13 @@
     let total = 0;
     const typed = gridTerm(gridQuery.value);
     const term = typed === 'pe' ? 'trailingpe' : typed;
+    const aiQuery = ['ai','artificialintelligence','ainavy'].includes(typed);
+    if (aiQuery && !gridKind.value) {
+      const ai = data.tags.find(t=>t.id === 'sector.artificial_intelligence');
+      $('#grid-results').innerHTML = tagCard(ai);
+      $('#grid-count').textContent = 'AI topic colour';
+      return;
+    }
     const exactLabel = term && gridSections.some(([section,items]) =>
       (!gridKind.value || gridKind.value === section) && items.some(([,label])=>gridTerm(label) === term));
     const html = [];
@@ -352,7 +389,9 @@
         const code = mode => row[mode] ?
           `<td><button type="button" style="color:${row[mode]};background:${row[mode+'Chip']}" data-copy="${row[mode]}" aria-label="Copy ${esc(label)} ${mode} ${row[mode]}">${row[mode]}</button></td>` :
           '<td class="grid-na">—</td>';
-        rows.push(`<tr><th scope="row"><a href="${esc(href)}" style="color:${row.light}">${esc(label)}${local?' *':''}</a><small>${esc(row.colourName)}</small></th>${code('light')}${code('dark')}</tr>`);
+        const swatch = row.accent ?
+          `<button class="brand-code" type="button" data-copy="${row.accent}" aria-label="Copy ${esc(label)} accent ${row.accent}"><i style="background:${row.accent}"></i>${row.accent}</button>` : '';
+        rows.push(`<tr><th scope="row"><a href="${esc(href)}" style="color:${row.light}">${esc(label)}${local?' *':''}</a><small>${esc(row.colourName)} ${swatch}</small></th>${code('light')}${code('dark')}</tr>`);
       }
       if (!rows.length) continue;
       total += rows.length;
@@ -447,6 +486,7 @@
       icon.src = link.href;
       const text = document.createElement('span');
       text.textContent = r.name;
+      if (r.ink) text.style.color = r.ink;
       const ticker = document.createElement('small');
       ticker.textContent = r.ticker;
       text.append(ticker);
@@ -463,10 +503,10 @@
     try {
       const response = await fetch(base + 'company-logos.json');
       if (!response.ok) throw new Error('Logo register unavailable');
-      const data = await response.json();
+      const [data, spec] = await Promise.all([response.json(),marketIntelBrandColours()]);
       const aliases = Object.entries(data.aliases || {});
       records = data.companies.map(r => ({
-        ...r, terms: [r.name, r.ticker, ...(r.names || []), ...(r.aliases || []),
+        ...r, ink:spec.brands[r.ticker]?.light, terms: [r.name, r.ticker, ...(r.names || []), ...(r.aliases || []),
           ...aliases.filter(([, ticker]) => ticker === r.ticker).map(([label]) => label)].join(' ').toLowerCase()
       })).sort((a,b) => a.name.localeCompare(b.name,'en'));
       show();

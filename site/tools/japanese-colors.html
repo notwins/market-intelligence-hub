@@ -7,9 +7,9 @@
   <title>Colour, font &amp; logo library | Market Intel</title>
   <meta name="description" content="Compare Japanese templates, explore Wada report themes and look up light and dark colours for companies, tickers and market terms. Copy HEX or CSS and download the guides.">
   <link rel="stylesheet" href="japanese-colors/palette.css">
-  <link rel="stylesheet" href="japanese-colors/library.css?v=20261222a">
+  <link rel="stylesheet" href="japanese-colors/library.css?v=20261222c">
   <script defer src="japanese-colors/templates.js?v=20261218"></script>
-  <script defer src="japanese-colors/library.js?v=20261222b"></script>
+  <script defer src="japanese-colors/library.js?v=20261222c"></script>
 </head>
 <body>
   <main class="iro report-sheet">
@@ -28,8 +28,9 @@
           <div>
             <a href="japanese-colors/japanese-color-templates.pdf" download="Japanese-Color-Templates.pdf">Japanese templates · PDF</a>
             <a href="../colour-templates-v3/downloads/Colour_Standard_V3_Visual_Guide.pdf" download>Wada visual guide · PDF</a>
-            <a href="../colour-templates-v3/downloads/Colour_Standard_V3_Wada_Master.xlsx" download>Wada themes &amp; tags · Excel</a>
+            <a href="../colour-templates-v3/downloads/Colour_Standard_V3_Wada_Master.xlsx" download>Wada themes &amp; V1.2 archive · Excel</a>
             <a href="../colour-templates-v3/downloads/Sanzo_Wada_Inspired_10_Palettes_150_HEX.txt" download>150 Wada swatches · TXT</a>
+            <a href="japanese-colors/brand-colours.json" download>Company &amp; AI colours · JSON</a>
             <a href="../colour-templates-v3/#downloads">All reference files ↗</a>
           </div>
         </details>
@@ -39,7 +40,7 @@
       <a data-set="grid" href="#grid"><b>Quick grid</b><span>150 entries</span></a>
       <a data-set="classic" href="#indigo" aria-current="page"><b>Japanese</b><span>3 templates</span></a>
       <a data-set="wada" href="#wada-01"><b>Wada <small>V3</small></b><span>10 themes</span></a>
-      <a id="tags" data-set="tags" href="#tags"><b>Tags <small>V1.2</small></b><span>437 labels</span></a>
+      <a id="tags" data-set="tags" href="#tags"><b>Tags</b><span>437 labels</span></a>
     </nav>
     <nav class="reference-links screen" aria-label="Market Intel reference library">
       <strong>Reference library</strong>
@@ -105,9 +106,10 @@
     <section class="screen" id="grid-panel" aria-labelledby="grid-title" hidden>
       <div class="collection-bar">
         <div><h2 id="grid-title">Colour grid</h2>
-          <p>Choose a name to see its source. Choose a HEX code to copy the text colour for a light or dark background.</p>
+          <p>Select a name for details. Copy the brand accent or the text colour for a light or dark background.</p>
         </div>
       </div>
+      <div class="brand-keys" aria-label="AI and company colours"></div>
       <div class="fields lookup">
         <label>Find a name, ticker or colour <input id="grid-query" type="search" autocomplete="off" placeholder="Try PE, revenue, Temasek or MAS"></label>
         <label>Section <select id="grid-kind"><option value="">All five sections</option></select></label>
@@ -116,7 +118,7 @@
         <strong role="status" id="grid-count"></strong>
         <a href="#tags">Search all 437 tags →</a>
       </div>
-      <p class="grid-key">V1.2 Merged sets the tag colours. The four entries marked * use DM Sans and the light card headings from <a href="../stocks-beta3.html#quarterly-dashboard">Shares Beta 3</a>. These have no assigned dark version.</p>
+      <p class="grid-key">Brand accents follow the selected company colours. Text shades adjust for contrast. The original logos stay unchanged. The four entries marked * use DM Sans and the light card headings from <a href="../stocks-beta3.html#quarterly-dashboard">Shares Beta 3</a>. These have no assigned dark version.</p>
       <div id="grid-results"></div>
     </section>
     <div id="classic-panel">
@@ -144,16 +146,16 @@
     </section>
     <section class="screen" id="tags-panel" aria-label="Tag colours" hidden>
       <div class="collection-bar">
-        <p><strong>Find a fixed colour by name, ticker or HEX.</strong> The 437 tags include 212 companies. Tap a code to copy it.</p>
-        <div class="actions"><a class="save" href="../colour-templates-v3/downloads/Colour_Standard_V3_Wada_Master.xlsx" download>Download Excel</a></div>
+        <p><strong>Find a colour by name, ticker or HEX.</strong> Company accents and AI navy take precedence here. Other tags follow V1.2. Tap a code to copy it.</p>
+        <div class="actions"><a class="save" href="../colour-templates-v3/downloads/Colour_Standard_V3_Wada_Master.xlsx" download>Original V1.2 tags · Excel</a></div>
       </div>
       <div class="lookup">
         <div class="fields">
-          <label>Search <input type="search" id="tag-query" autocomplete="off" spellcheck="false" placeholder="Try NVDA, USD/SGD or #6D28D9"></label>
+          <label>Search <input type="search" id="tag-query" autocomplete="off" spellcheck="false" placeholder="Try AI, NVDA or #76B900"></label>
           <label>Browse <select id="tag-kind"><option value="">All tags</option><option value="palettes">31 named palettes</option></select></label>
         </div>
         <div class="quick" aria-label="Example searches">
-          <button type="button">NVDA</button><button type="button">XAU</button><button type="button">USD/SGD</button><button type="button">UST</button><button type="button">MAS</button><button type="button">OCBC</button>
+          <button type="button">AI</button><button type="button">NVDA</button><button type="button">XAU</button><button type="button">USD/SGD</button><button type="button">UST</button><button type="button">MAS</button><button type="button">OCBC</button>
           <button type="button" id="reset-tags">Reset</button>
         </div>
       </div>
@@ -164,14 +166,14 @@
     </section>
     <footer class="end">
       <div class="screen"><a href="../colour-templates-v3/#subject-guide">Wada V3.0 · Subject guide</a>
-      <a href="../colour-templates-v3/#keywords">V1.2 Merged · Tag reference</a>
+      <a href="../colour-templates-v3/#keywords">V1.2 Merged · Original tag reference</a>
       <a href="japanese-colors/fonts/licenses.txt">Font credits and licenses</a></div>
       <details class="comparison">
         <summary>Do the three collections use the same colours?</summary>
         <p>The Japanese templates have 104 distinct HEX codes across chart and table roles, heat maps and shade families. None matches a Wada swatch or a V1.2 text or fill colour. Two background codes also appear in Wada’s page and card settings.</p>
-        <p>For example, <a href="#tags?q=NVDA">NVDA keeps its AI Violet label</a> whether the report uses <a href="#wada-07">Colourful Modernism</a> for semiconductors or <a href="#wada-03">Earth &amp; Slate</a> for bonds.</p>
+        <p>For example, <a href="#tags?q=AI">AI uses navy</a> and <a href="#tags?q=NVDA">NVIDIA keeps its green</a> whether the report uses <a href="#wada-07">Colourful Modernism</a> for semiconductors or <a href="#wada-03">Earth &amp; Slate</a> for bonds.</p>
       </details>
-      <p>Template figures are illustrative. Wada V3.0 · 7 Nov 2026 &nbsp; / &nbsp; Tag colours V1.2 Merged · 5 Nov 2026</p>
+      <p>Template figures are illustrative. Wada V3.0 · 7 Nov 2026 &nbsp; / &nbsp; V1.2 base · 5 Nov 2026 &nbsp; / &nbsp; Brand colours · 22 Dec 2026</p>
     </footer>
     <div id="notice" role="status" aria-live="polite"></div>
     <dialog id="manual">

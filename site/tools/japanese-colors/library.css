@@ -168,7 +168,7 @@
 .iro #grid-results small { display:block; font-weight:400; color:var(--quiet); font-size:13px; }
 .iro #grid-results a { text-decoration:none; }
 .iro #grid-results :is(a,button):hover { text-decoration:underline; }
-.iro #grid-results button { display:block; width:100%; padding:0; min-height:42px; border-radius:5px; font:500 15px var(--mono); }
+.iro #grid-results td button { display:block; width:100%; padding:0; min-height:42px; border-radius:5px; font:500 15px var(--mono); }
 .iro .flag-list>div { display:grid; grid-template-columns:repeat(auto-fit,minmax(146px,1fr)); gap:9px; margin:12px 0; }
 .iro .flag-list div a { display:flex; gap:8px; align-items:center; min-height:38px; }
 .iro .flag-list img { border:1px solid var(--edge); }
@@ -177,5 +177,21 @@
   .iro #grid-results table { font-size:14px; }
   .iro #grid-results :is(th,td) { padding:4px 2px; }
   .iro #grid-results th:first-child { padding-left:6px; width:46%; }
-  .iro #grid-results button { font-size:clamp(11px,3.35vw,14px); }
+  .iro #grid-results td button { font-size:clamp(11px,3.35vw,14px); }
+}
+
+.iro .brand-keys { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0 0 16px; }
+.iro .brand-keys>div,.iro .brand-copy { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 5px; }
+.iro .brand-keys>div { background:white; padding:4px 12px; border:1px solid var(--edge); border-radius:7px; }
+.iro .brand-keys a { text-underline-offset:3px; font-size:15px; font-weight:700; }
+.iro .brand-keys button,.iro #grid-results .brand-code { display:inline-flex; gap:6px; align-items:center; font:500 14px var(--mono); min-height:38px; }
+.iro .brand-keys i,.iro #grid-results .brand-code i { display:inline-block; width:18px; height:18px; border:1px solid #172F4526; border-radius:4px; }
+.iro .brand-copy { border-top:1px solid var(--edge); color:var(--quiet); font-size:14px; }
+.iro #grid-results .brand-code { min-height:27px; margin-left:3px; font-size:13px; color:#243b50; vertical-align:middle; }
+.iro #grid-results .brand-code i { width:14px; height:14px; }
+.iro .brand-keys button:hover { text-decoration:underline; }
+@media(max-width:940px) { .iro .brand-keys { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:510px) {
+  .iro .brand-keys>div { flex-direction:column; align-items:flex-start; padding:7px 10px 2px; }
+  .iro #grid-results .brand-code { font-size:12px; margin-left:0; gap:3px; }
 }
