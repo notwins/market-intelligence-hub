@@ -3,7 +3,8 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const bundled = window.QuickAccessBundle;
-  const key = 'market-hub-quick-private-v1';
+  const legacy = { key:'market-hub-quick-private-v1', version:1, list:undefined, remember:false };
+  const crm = { key:'market-hub-quick-book-v2', version:2, list:undefined, remember:false };
   const dates = new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
   const day = value => MarketCore.validDate(value) ? dates.format(new Date(value + 'T00:00:00Z')) : '—';
   const decimal = (value, places = 3) => Number.isFinite(value) ?
@@ -11,14 +12,14 @@
   const count = n => n.toLocaleString('en-GB');
   const fxView = 'holdings-fx', sharesView = 'holdings-shares', privateView = 'holdings-private';
   const names = {
-    holdings:'All bonds', watchlist:'Temasek & U.S. Treasuries', sgd:'SGD bonds', usd:'USD bonds',
-    [fxView]:'FX rates', [sharesView]:'Shares', [privateView]:'Private bonds'
+    holdings:'Bonds', watchlist:'Temasek & U.S. Treasuries', sgd:'SGD bonds', usd:'USD bonds',
+    [fxView]:'FX pairs', [sharesView]:'Shares', [privateView]:'Private bonds'
   };
-  const bondViews = new Set(['holdings','watchlist','sgd','usd']);
+  const marketViews = new Set(['watchlist','sgd','usd']);
+  const state = () => view===privateView ? legacy : crm;
   const size = 60;
   let book, client, view, sort = '', direction = 1, page = 0;
-  let fx = null, fxRows, privateBook, privateReferences;
-  let restoredPrivateList = false;
+  let fx = null, marketFx = new Map(), shareQuotes = new Map(), privateBook, privateReferences;
   function part(tag, label, className) {
     const x = document.createElement(tag);
     if (label != null) x.textContent = label;
@@ -35,22 +36,38 @@
     const date = x => x === null || MarketCore.validDate(x);
     const unique = new Set();
     const fields = (obj, keys) => Object.keys(obj).every(k => keys.split(' ').includes(k));
-    require(list.schemaVersion === 1 && date(list.sourceDate) && fields(list,'schemaVersion sourceDate bonds currencies fx'));
+    const bookList = list.schemaVersion === 2;
+    const commonFields = 'schemaVersion sourceDate bonds currencies fx';
+    require((bookList || list.schemaVersion === 1) && date(list.sourceDate) &&
+      fields(list, bookList ? commonFields+' checkedOn shares' : commonFields));
     require(Array.isArray(list.bonds) && Array.isArray(list.currencies) && Array.isArray(list.fx));
-    require(list.currencies.every(validCode) && list.bonds.length + list.fx.length > 0);
+    require(list.currencies.every(validCode));
+    if (bookList) require(MarketCore.validDate(list.checkedOn) && Array.isArray(list.shares));
+    require(list.bonds.length + list.fx.length + (list.shares?.length ?? 0) > 0);
     for (const item of list.bonds) {
       require(fields(item,'isin currency name coupon maturity provisional review hasConflict'));
       require(validCode(item.currency) && typeof item.name === 'string' && item.name.trim() && item.name.length <= 200);
       require(typeof item.review === 'boolean' && typeof item.provisional === 'boolean');
+      require(!bookList || !item.review);
       require(item.hasConflict == null || typeof item.hasConflict === 'boolean');
       require(date(item.maturity) && (item.coupon === null || Number.isFinite(item.coupon)));
       if (item.provisional) require(item.isin === null);
       else {
         require(/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(item.isin));
-        const id = item.isin + item.currency;
+        const id = 'bond:'+item.isin+item.currency;
         require(!unique.has(id));
         unique.add(id);
       }
+    }
+    for (const item of list.shares ?? []) {
+      require(fields(item,'isin currency name type') && validCode(item.currency) &&
+        typeof item.name === 'string' && item.name.trim() && item.name.length <= 200 &&
+        ['Share','ETF'].includes(item.type));
+      if (item.isin===null) continue;
+      require(/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(item.isin));
+      const id = 'share:'+item.isin+item.currency;
+      require(!unique.has(id));
+      unique.add(id);
     }
     for (const item of list.fx) {
       require(fields(item,'pair lastDate') && /^[A-Z]{3}\/[A-Z]{3}$/.test(item.pair) && date(item.lastDate));
@@ -88,7 +105,17 @@
   }
   function showClient() {
     const has = Boolean(client);
-    $('portfolio').hidden = !has;
+    const bookList = view!==privateView;
+    $('portfolio').hidden = !has || bookList;
+    if (bookList) {
+      $('choose').textContent = has ? 'Replace list' : 'Open list';
+      $('forget').hidden = !has;
+      $('local-state').textContent = has ? 'CRM Book Holdings' : 'Open your private watchlist';
+      $('local-hint').textContent = has
+        ? 'Checked '+day(client.checkedOn)+'. Saved open positions.'
+        : 'Choose the CRM watchlist saved on this device. It opens in this browser.';
+      return;
+    }
     $('forget').hidden = !has;
     $('choose').textContent = has ? 'Replace list' : 'Open list';
     $('local-state').textContent = has ? (bundled ? 'Private copy' : 'Private list on this device') : 'Open your private list';
@@ -120,12 +147,12 @@
       (fx ? 'Reference rates use weekly FRED data.' : 'Reference rates are unavailable.');
   }
   function openPrivateView() {
-    if (!restoredPrivateList) {
-      client = restore();
-      restoredPrivateList = true;
-    }
+    const selected = state();
+    if (selected.list===undefined) selected.list = restore(selected);
+    client = selected.list;
+    $('remember').checked = selected.remember;
     showClient();
-    if (!client || privateReferences) return;
+    if (view!==privateView || !client || privateReferences) return;
     const loadBook = bundled ? Promise.resolve(book) : QuickAccessData.load().catch(() => book);
     const loadRates = bundled ? Promise.resolve(bundled.fx) : getFX();
     privateReferences = Promise.all([loadBook, loadRates]).then(([referenceBook, rates]) => {
@@ -139,27 +166,30 @@
   }
   function persist() {
     if (bundled) return;
+    const selected = state();
+    selected.remember = Boolean(client && $('remember').checked);
     try {
-      if (client && $('remember').checked) localStorage.setItem(key, JSON.stringify(client));
-      else localStorage.removeItem(key);
+      if (selected.remember) localStorage.setItem(selected.key, JSON.stringify(client));
+      else localStorage.removeItem(selected.key);
       notice('file-error','');
     } catch {
+      selected.remember = false;
       $('remember').checked = false;
       notice('file-error','Browser storage could not be updated. Check saved site data before sharing this device.');
     }
   }
-  function restore() {
+  function restore(selected) {
     if (bundled) {
-      $('remember').closest('label').hidden = true;
-      $('forget').textContent = 'Hide list';
-      $('forget').title = 'Hide for this session. Reopening the private copy restores the embedded list.';
-      return validate(bundled.list);
+      $('choose').closest('.file-actions').hidden = true;
+      return bundled.list.schemaVersion===selected.version ? validate(bundled.list) : null;
     }
+    selected.remember = false;
     try {
-      const raw = localStorage.getItem(key);
+      const raw = localStorage.getItem(selected.key);
       if (raw) {
         const value = validate(JSON.parse(raw));
-        $('remember').checked = true;
+        if (value.schemaVersion!==selected.version) return null;
+        selected.remember = true;
         return value;
       }
     } catch { notice('file-error','Saved list unavailable. Open a valid private list to continue.'); }
@@ -167,6 +197,7 @@
   }
   function setList(value) {
     client = value;
+    state().list = value;
     if (!client) $('remember').checked = false;
     notice('file-error','');
     persist();
@@ -177,27 +208,43 @@
     const file = event.target.files[0];
     event.target.value = '';
     if (!file) return;
+    const selected = state();
     try {
       if (file.size > 3e6) throw Error();
-      setList(validate(JSON.parse(await file.text())));
-    } catch { notice('file-error','This file did not pass the private list checks. Choose a valid bond and FX JSON file.'); }
+      const next = validate(JSON.parse(await file.text()));
+      if (marketViews.has(view) || selected!==state()) return;
+      if (next.schemaVersion!==selected.version) {
+        notice('file-error', selected===crm ? 'Choose a CRM Book Holdings watchlist file.' : 'Choose a bond and FX list.');
+        return;
+      }
+      setList(next);
+    } catch { notice('file-error','This file did not pass the private watchlist checks.'); }
   };
   $('remember').onchange = persist;
   $('forget').onclick = () => setList(null);
   window.addEventListener('storage',e => {
-    if (bundled || (e.key !== key && e.key !== null) || !$('remember').checked) return;
-    client = restore();
-    $('remember').checked = !!client;
+    if (bundled) return;
+    for (const selected of [legacy,crm]) {
+      if (selected.remember && (e.key===selected.key || e.key===null)) selected.list = undefined;
+    }
+    if (marketViews.has(view) || state().list!==undefined) return;
     activate();
   });
   function activeRows() {
-    if (view===privateView) {
+    if (view===privateView || view==='holdings') {
       const data = client?.bonds || [];
-      return QuickAccessData.enrich(data,(privateBook ?? book).quotes).map((x,i)=>({...x,hasConflict:data[i].hasConflict}));
+      const source = view===privateView ? privateBook ?? book : book;
+      return QuickAccessData.enrich(data,source.quotes).map((x,i)=>({...x,hasConflict:data[i].hasConflict}));
     }
-    if (view==='holdings') return book.bonds;
-    if (view===fxView) return fxRows ?? [];
-    if (view===sharesView) return book.shares;
+    if (view===fxView) {
+      return (client?.fx ?? []).map(({pair}) => marketFx.get(pair) ?? { pair });
+    }
+    if (view===sharesView) {
+      return (client?.shares ?? []).map(({name,isin,currency,type}) => ({
+        security:name, isin, currency, vendorType:type,
+        lastPrice:isin ? shareQuotes.get(isin+'|'+currency)?.lastPrice ?? null : null
+      }));
+    }
     const original = book[view];
     return $('uncategorised').checked ?
       original.concat(book.unclassified[view.toUpperCase()]) : original;
@@ -218,7 +265,7 @@
     if (field==='name') {
       td.append(part('span',row.currency,'currency'),part('strong',row.name || 'Unnamed bond'));
       const tags = [row.isin || 'Provisional ID'];
-      if (view==='sgd'||view==='usd'||(view==='holdings' && row.category)) tags.push(row.category || 'Unclassified');
+      if (view==='sgd'||view==='usd') tags.push(row.category || 'Unclassified');
       td.append(part('small',tags.join(' · ')));
       if (row.review) td.append(part('small','Quantity unresolved','flag'));
       else if (row.hasConflict) td.append(part('small','Some quantities unresolved','flag'));
@@ -234,7 +281,7 @@
         td.append(part('small',row.yieldBasis));
       }
     } else if (field==='security') {
-      td.append(part('strong',value),part('small',row.isin || '—'));
+      td.append(part('strong',value),part('small',row.isin || 'Identifier pending',row.isin ? '' : 'flag'));
     } else if (field==='pair') td.append(part('strong',value));
     else if (field==='maturity' || field==='observed') td.textContent = day(value);
     else if (field==='rate') td.textContent = decimal(value,6);
@@ -286,9 +333,7 @@
     }));
     if (resetScroll) $('rows').closest('.table-box').scrollTop = 0;
     const unit = view===fxView ? 'pair' : view===sharesView ? 'share' : 'bond';
-    let empty = term ? 'No matches.' : 'No '+unit+'s available for this view.';
-    if (view===fxView && !fxRows) empty = 'Loading FX rates…';
-    notice('no-rows',selected.length ? '' : empty);
+    notice('no-rows',selected.length ? '' : term ? 'No matches.' : 'No '+unit+'s in this list.');
     $('pages').hidden = last===1;
     $('previous').disabled = page===0;
     $('next').disabled = page===last-1;
@@ -310,21 +355,23 @@
   function activate() {
     if (!book) return;
     const hash = location.hash.slice(1);
-    view = Object.hasOwn(names,hash) ? hash : (bundled ? privateView : 'holdings');
-    const bonds = bondViews.has(view);
+    const fallback = bundled?.list?.schemaVersion===1 ? privateView : 'holdings';
+    view = Object.hasOwn(names,hash) ? hash : fallback;
+    if (bundled && view==='holdings' && fallback===privateView) view = privateView;
+    const market = marketViews.has(view);
     for (const a of document.querySelectorAll('.views a, .bond-views a')) {
-      const selected = a.closest('.bond-views') ? view : bonds ? 'holdings' : view;
-      if (a.hash==='#'+selected) a.setAttribute('aria-current','page');
+      if (a.hash==='#'+view) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     }
-    document.querySelector('.bond-views').hidden = !bonds;
-    $('count-holdings').textContent = count(book.bonds.length);
-    $('count-shares').textContent = count(book.shares.length);
-    for (const id of ['watchlist','sgd','usd']) $('count-'+id).textContent = book[id].length ? count(book[id].length) : '—';
-    $('private-view').hidden = view!==privateView;
-    if (view===privateView) openPrivateView();
+    document.querySelector('.bond-views').hidden = !market;
+    $('private-view').hidden = market;
+    if (!market) openPrivateView();
     else { $('breakdown').replaceChildren(); $('pairs').replaceChildren(); }
-    $('list').hidden = view===privateView && !client;
+    $('count-holdings').textContent = crm.list ? count(crm.list.bonds.length) : '';
+    $('count-shares').textContent = crm.list ? count(crm.list.shares.length) : '';
+    $('count-fx').textContent = crm.list ? count(crm.list.fx.length) : '';
+    for (const id of ['watchlist','sgd','usd']) $('count-'+id).textContent = book[id].length ? count(book[id].length) : '—';
+    $('list').hidden = !market && !client;
     const searchLabel = view===fxView ? 'Currency or pair' :
       view===sharesView ? 'Name, ISIN, currency or type' : 'Name, ISIN or currency';
     const search = $('search');
@@ -346,19 +393,20 @@
     } else if (view==='watchlist') {
       const priced = book.watchlist.filter(r=>r.date).length;
       $('basis').textContent = count(priced)+' of '+count(book.watchlist.length)+' watchlist bonds have dated quotes. Prices per 100 of face value.';
-    } else if (view===fxView) $('basis').textContent = 'Federal Reserve H.10 · Latest available observation for each pair';
-    else if (view===sharesView) $('basis').textContent = file+'. Prices in listing currency. Master prices are undated.';
+    } else if (view===fxView) $('basis').textContent = 'Currencies in open holdings against SGD · Federal Reserve H.10 references';
+    else if (view===sharesView) $('basis').textContent = 'Open equity holdings, including listed ETFs. Master Pivot prices are undated.';
+    else if (view==='holdings') $('basis').textContent = 'Unique bonds with open holdings. Market quotes use exact ISIN and currency.';
     else $('basis').textContent = file+'. Master prices are undated. Includes matured issues.';
     table();
   }
   async function start() {
-    const marketRates = (bundled ? Promise.resolve([]) : QuickAccessData.loadFx()).then(rows => {
-      fxRows = rows;
-      $('count-fx').textContent = count(rows.length);
+    const marketRates = (bundled ? Promise.resolve(bundled.marketFx ?? []) : QuickAccessData.loadFx()).then(rows => {
+      marketFx = new Map(rows.map(row => [row.pair,row]));
       if (view===fxView) table(false);
     });
-    book = bundled ? {bonds:bundled.book.sgd.concat(bundled.book.usd),shares:[],
+    book = bundled ? {shares:[],
       ...bundled.book,quotes:new Map(bundled.book.quotes)} : await QuickAccessData.load({ publicOnly:true });
+    shareQuotes = new Map(book.shares.filter(row=>row.isin).map(row=>[row.isin+'|'+row.currency,row]));
     notice('load-error',book.errors.join(' '));
     activate();
     // A deep link can scroll before the first table has added enough height.

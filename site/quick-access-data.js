@@ -53,9 +53,8 @@
   function addDaily(prices, quotes, errors) {
     if (prices?.schema_version !== 1 || !Array.isArray(prices.instruments) || !prices.latest) {
       errors.push('Daily bond prices are unavailable.');
-      return [];
+      return;
     }
-    const daily = [];
     const instruments = new Map();
     for (const item of prices.instruments) {
       const id = item && key(item);
@@ -83,9 +82,7 @@
           source: q.source, date: q.date, status: prices.checks?.[item.id]?.status === 'ok' ? 'saved' : 'retained' });
       }
       quotes.set(id, result);
-      daily.push(result);
     }
-    return daily;
   }
 
   function savedBond(item) {
@@ -97,7 +94,7 @@
   function fromSources({ master, watchlist, prices, masterSource = 'Published Master Pivot', savedIds = [] }) {
     const quotes = new Map(), errors = [];
     const groups = { SGD: [], USD: [] }, unclassified = { SGD: [], USD: [] };
-    const bonds = [], shares = [];
+    const shares = [];
     const selected = new Set(savedIds), extra = [];
     try {
       core.validateMaster(master);
@@ -114,11 +111,10 @@
       const id = key(item);
       if (id) quotes.set(id, masterQuote(item));
       if (selected.has(item.id) && savedBond(item)) extra.push(item);
-      if (item.category) bonds.push(item);
       const group = item.category ? groups : unclassified;
       if (Object.hasOwn(group, item.currency)) group[item.currency].push(item);
     }
-    const daily = addDaily(prices, quotes, errors);
+    addDaily(prices, quotes, errors);
     const watched = new Map();
     if (watchlist?.schemaVersion === 1 && Array.isArray(watchlist.rows)) {
       for (const item of watchlist.rows) {
@@ -133,17 +129,8 @@
       if (id && !watched.has(id)) watched.set(id, item);
     }
     const masterRows = rows => rows.map(item => row(item, quotes.get(key(item)) ?? masterQuote(item)));
-    const watchRows = Array.from(watched, ([id, item]) => row(item, quotes.get(id), true));
-    const allBonds = masterRows(bonds);
-    const included = new Set(allBonds.map(key));
-    for (const item of [...daily, ...watchRows]) {
-      const id = key(item);
-      if (included.has(id)) continue;
-      included.add(id);
-      allBonds.push(item);
-    }
     return {
-      bonds: allBonds, shares, watchlist: watchRows,
+      shares, watchlist: Array.from(watched, ([id, item]) => row(item, quotes.get(id), true)),
       sgd: masterRows(groups.SGD), usd: masterRows(groups.USD),
       unclassified: { SGD: masterRows(unclassified.SGD), USD: masterRows(unclassified.USD) },
       masterDate: day(master?.snapshot.filenameDate), masterSource: master ? masterSource : null,
