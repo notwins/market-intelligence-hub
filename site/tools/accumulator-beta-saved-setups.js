@@ -113,6 +113,7 @@
     const dialog = byId('beta-setups');
     const form = byId('beta-setup-form');
     const description = byId('beta-setup-description');
+    const tradeNames = window.AccumulatorBetaTradeName;
     const list = byId('beta-setup-list');
     const status = byId('beta-setup-status');
     const saveButton = byId('beta-setup-save');
@@ -125,12 +126,15 @@
     const dateLabel = new Intl.DateTimeFormat('en-SG', {
       dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Singapore'
     });
-    const titleOf = record => record.description || record.setup.quote.product + ' · ' + record.setup.quote.months + 'M';
+    const nameOf = setup => tradeNames.title(tradeNames.terms(setup));
+    const titleOf = record => tradeNames ? nameOf(record.setup)
+      : record.description || record.setup.quote.product + ' · ' + record.setup.quote.months + 'M';
     const familyOf = record => record.familyId || record.id;
     const versionOfRecord = record => Number.isSafeInteger(record.version) && record.version >= 1 ? record.version : 1;
     function familyTitleOf(records, familyId) {
       const original = records.find(record => record.id === familyId);
       if (original) return titleOf(original);
+      if (tradeNames) return records.length ? titleOf(records.at(-1)) : '';
       return records.find(record => record.familyTitle)?.familyTitle ||
         records.find(record => record.parentId === familyId)?.parentTitle ||
         (records.length ? titleOf(records.at(-1)) : '');
@@ -152,7 +156,7 @@
       const record = await history(saved => {
         const date = new Date().toISOString();
         const id = nextId(date);
-        const copy = {id, date, description: name.trim(), ...snapshot};
+        const copy = {id, date, description: tradeNames ? nameOf(snapshot.setup) : name.trim(), ...snapshot};
         if (parent) {
           const familyId = familyOf(parent);
           const family = saved.filter(item => familyOf(item) === familyId);
@@ -181,9 +185,9 @@
         window.AccumulatorBetaAppearance.restore(record.style);
         window.AccumulatorBetaTable.restoreLayouts(record.layouts, aliases);
         loaded = record;
-        description.value = record.description;
+        if (description) description.value = record.description;
         if (dialog.open) dialog.close();
-        byId('beta-setup-loaded').textContent = fromLogs ? 'Loaded saved trade.' : 'Loaded ' + titleOf(record) + '.';
+        byId('beta-setup-loaded').textContent = tradeNames || fromLogs ? 'Loaded saved trade.' : 'Loaded ' + titleOf(record) + '.';
       } catch {
         const feedback = fromLogs ? byId('beta-setup-loaded') : status;
         feedback.textContent = 'This setup could not be restored. Your saved copy is still available.';
@@ -193,7 +197,8 @@
     function recordCard(record, grouped, latest = false) {
       const {setup, date} = record;
       const card = document.createElement('article');
-      const title = titleOf(record);
+      const terms = tradeNames?.terms(setup);
+      const title = terms ? tradeNames.title(terms) : titleOf(record);
       const time = part('time', dateLabel.format(new Date(date)) + ' SGT');
       time.dateTime = date;
       const override = setup.strikeOverride;
@@ -225,10 +230,19 @@
       if (selectedSales.length) parameters.append(part('p', 'Delivery sales · ' + selectedSales
         .map(([month,choice]) => 'M' + month + ' at ' + price(choice.enteredPrice ? Number(choice.enteredPrice) : NaN)).join(' · ')));
       const actions = part('div', '', 'beta-setup-actions');
-      const load = action('Load setup', () => restoreRecord(record));
-      load.setAttribute('aria-label', 'Load setup ' + title + ', ' + time.textContent);
+      const load = action(terms ? '' : 'Load setup', () => restoreRecord(record));
       load.dataset.setupId = record.id;
-      const edit = action('Edit description', () => {
+      const heading = part(grouped && (!terms || !latest) ? 'h4' : 'h3', terms ? '' : title);
+      if (terms) {
+        load.className = 'beta-setup-name';
+        load.setAttribute('aria-label', title);
+        for (const [field, label] of Object.entries(tradeNames.segments(terms))) {
+          if (load.childNodes.length) load.append(part('span', ' · ', 'beta-setup-name-separator'));
+          load.append(part('span', label, 'beta-setup-name-' + field));
+        }
+        heading.append(load);
+      } else load.setAttribute('aria-label', 'Load setup ' + title + ', ' + time.textContent);
+      const edit = !terms && action('Edit description', () => {
         const editor = part('form', '', 'beta-setup-description-edit');
         const input = document.createElement('textarea');
         input.rows = 2;
@@ -258,7 +272,7 @@
         actions.after(editor);
         input.focus();
       });
-      edit.setAttribute('aria-label', 'Edit description for ' + title + ', ' + time.textContent);
+      if (edit) edit.setAttribute('aria-label', 'Edit description for ' + title + ', ' + time.textContent);
       const remove = action('Remove', () => {
         const confirm = action('Confirm remove', async () => {
           confirm.disabled = true;
@@ -273,17 +287,18 @@
           form.querySelector('button').focus();
         });
         const cancel = action('Cancel', () => {
-          actions.replaceChildren(load, edit, remove);
+          actions.replaceChildren(...controls);
           remove.focus();
         });
         actions.replaceChildren(confirm, cancel);
         confirm.focus();
       });
       remove.setAttribute('aria-label', 'Remove saved setup ' + title + ', ' + time.textContent);
-      actions.append(load, edit, remove);
-      card.append(part(grouped ? 'h4' : 'h3', title), time);
+      const controls = terms ? [remove] : [load, edit, remove];
+      actions.append(...controls);
+      card.append(heading, time);
       if (grouped) {
-        const lineage = record.parentTitle ? ' · Based on ' + record.parentTitle : '';
+        const lineage = !terms && record.parentTitle ? ' · Based on ' + record.parentTitle : '';
         const label = (latest ? 'Latest · ' : '') + 'Version ' + versionOfRecord(record);
         card.append(part('p', label + lineage, latest ? 'beta-setup-latest-label' : ''));
       }
@@ -315,7 +330,8 @@
 
         const group = part('section', '', 'beta-setup-family');
         group.dataset.setupFamily = key;
-        group.append(part('h3', familyTitleOf(records, key)), recordCard(latest, true, true));
+        if (!tradeNames) group.append(part('h3', familyTitleOf(records, key)));
+        group.append(recordCard(latest, true, true));
         if (older.length) {
           const details = part('details', '', 'beta-setup-older');
           details.open = expanded.has(key);
@@ -335,7 +351,7 @@
       }
     }
 
-    opener.addEventListener('click', () => {
+    opener.addEventListener('click', async () => {
       status.textContent = '';
       byId('beta-setup-loaded').textContent = '';
       const current = window.AccumulatorBetaScenario.capture();
@@ -344,15 +360,19 @@
         ? 'Current payment ' + money(current.payment)
         : 'Enter a valid starting price and budget to save the current setup.';
       showWorkingSetup();
-      showList();
+      if (tradeNames) {
+        opener.disabled = true;
+        try { await showList(); }
+        finally { opener.disabled = false; }
+      } else showList();
       dialog.showModal();
     });
     byId('beta-setups-close').addEventListener('click', () => dialog.close());
     separate.addEventListener('click', () => {
-      if (description.value === loaded?.description) description.value = '';
+      if (description && description.value === loaded?.description) description.value = '';
       loaded = null;
       showWorkingSetup();
-      description.focus();
+      (description ?? saveButton).focus();
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -361,7 +381,7 @@
       const style = window.AccumulatorBetaAppearance.current();
       const layouts = window.AccumulatorBetaTable.captureLayouts();
       const parent = loaded;
-      const name = description.value;
+      const name = description?.value ?? '';
       saveButton.disabled = true;
       const record = await saveRecord({setup, style, layouts}, name, parent);
       saveButton.disabled = false;
@@ -369,7 +389,7 @@
       if (parent && loaded === parent) {
         loaded = record;
         showWorkingSetup();
-      } else if (!parent && description.value === name) description.value = '';
+      } else if (!parent && description?.value === name) description.value = '';
     });
     window.addEventListener('storage', event => {
       if (dialog.open && !list.querySelector('.beta-setup-description-edit') &&
