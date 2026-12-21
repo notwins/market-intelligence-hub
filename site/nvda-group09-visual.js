@@ -21,14 +21,11 @@
   function display() {
     let count = 0;
     const rows = snapshot.map(([ticker, name, eps, fallback, basis, cap, revenue, income, end]) => {
-      const quote = window.MarketPrices?.rawQuote(ticker);
-      const fresh = Number.isFinite(quote?.close) && quote.close > 0 && /^\d{4}-\d{2}-\d{2}$/.test(quote.date)
-        && window.MarketPrices.resolve(ticker)?.currency === "USD" && quote.date >= "2026-11-27";
-      if (fresh) count++;
-      const price = fresh ? quote.close : fallback;
-      const date = fresh ? quote.date : "2026-11-27";
-      const stale = Date.now() - Date.parse(date + "T23:59:59Z") > 4 * 864e5;
-      return { company: { ticker, name, quoteCurrency: "USD" }, price, date, stale, archived: !fresh,
+      const company = { ticker, symbol: ticker, name, quoteCurrency: "USD" };
+      const quote = window.NvdaPeerFinancials.dailyClose(company, "2026-11-27");
+      if (quote) count++;
+      const price = quote?.price ?? fallback;
+      return { company, ...quote, price, date: quote?.date ?? "2026-11-27", archived: !quote,
         eps, cap: cap * price / basis, revenue, income, end };
     });
     view.setRows(rows);
@@ -42,8 +39,5 @@
   }
   root.querySelector("#g9-refresh").onclick = () => load(true);
   document.addEventListener("market-prices-updated", display);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
-  window.setInterval(() => { if (!document.hidden) load(); }, 300000);
   display();
-  load(true);
 })();

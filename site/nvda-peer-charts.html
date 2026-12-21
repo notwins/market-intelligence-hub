@@ -14,7 +14,8 @@
   <link rel="stylesheet" href="nvda-peer-charts.css?v=1">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.peer.charts"></script>
   <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
-  <script defer src="nvda-peer-financials.js?v=20261222.peer.charts"></script>
+  <script defer src="nvda-valuation.js?v=20261222.daily.close"></script>
+  <script defer src="nvda-peer-financials.js?v=20261222.daily.close"></script>
   <script defer src="si-earnings.js?v=20261222.earnings"></script>
   <script defer src="nvda-chart-overlay.js?v=20261222.earnings"></script>
   <script defer src="nvda-sigma-chart.js?v=20261222.earnings"></script>
@@ -22,7 +23,7 @@
   <script defer src="nvda-peer-geography.js?v=20261222.peer.charts"></script>
   <script defer src="nvda-peer-history-data.js?v=1"></script>
   <script defer src="nvda-peer-history-view.js?v=1"></script>
-  <script defer src="nvda-peer-charts.js?v=1"></script>
+  <script defer src="nvda-peer-charts.js?v=20261222.daily.close"></script>
 </head>
 <body class="nvda-history-page peer-charts-page">
   <a class="nv-skip" href="#peer-comparison">Skip to peer comparison</a>
@@ -83,7 +84,7 @@
         </div>
         <details class="peer-method">
           <summary>Valuation and price colours</summary>
-          <p>Close colour compares the price with the latest archived close, or with the preceding month when viewing a monthly close. Higher P/E appears redder. Daily multiples and market cap scale from the last monthly observation. N/M indicates a positive trailing P/E is unavailable. An asterisk marks liabilities calculated as assets less equity.</p>
+          <p>Close colour compares the daily price with the last archived close, or the prior month in the monthly view. Higher P/E appears redder. The daily view reprices market cap, P/E, P/B and dividend yield at the dated close. Market cap uses archived shares and FX. P/E and P/B use newer reviewed USD filings where comparable. N/M indicates a positive trailing P/E is unavailable. An asterisk marks liabilities calculated as assets less equity.</p>
         </details>
       </div>
     </section>

@@ -5,7 +5,7 @@
   const eventPrices = window.NvdaMarketEventPrices;
   const closeFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
   const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
-  const monthName = month => monthFormat.format(new Date(month + "-01"));
+  const monthName = month => month.length === 10 ? charts.date(month) : monthFormat.format(new Date(month + "-01"));
   const categories = {
     nvidia: { label: "NVIDIA", mark: "N", color: "#286d42" },
     us: { label: "U.S. & macro", mark: "U", color: "#9a5731" },
@@ -49,7 +49,7 @@
     const pe = $("nv-market-pe-chart");
     const revenue = $("nv-market-revenue-chart");
     const overlayNote = $("nv-market-overlay-note");
-    const peMethod = element("p", "Trailing P/E uses positive trailing earnings in the monthly archive.", "nv-note");
+    const peMethod = element("p", "Trailing P/E uses the monthly archive and the revalued multiple at the latest available close.", "nv-note");
     peMethod.dataset.chart = pe.id;
     const revenueMethod = element("p", "Revenue carries forward the latest quarterly figure reported before each monthly close. Opening quarters: ", "nv-note");
     revenueMethod.dataset.chart = revenue.id;
@@ -78,7 +78,7 @@
     const prev = $("nv-market-event-prev");
     const next = $("nv-market-event-next");
     const eventsByHash = new Map(events.map(event => ["#" + event.id, event]));
-    let activeMonth, activeEventMonth, activeEvent;
+    let activeMonth, activeEventMonth, activeEvent, followLatest = true;
     const archiveQuarters = quarters.map(period => ({
       reported: actual(period, "Filing or release date"),
       end: actual(period, "Period ending"),
@@ -86,8 +86,8 @@
     })).filter(row => row.reported && row.end && Number.isFinite(row.revenue));
     const releases = [...openingQuarters, ...archiveQuarters].sort((a, b) => a.end.localeCompare(b.end));
 
-    const availableAt = month => {
-      const close = mkt(month, "Close Date");
+    const availableAt = (month, latest) => {
+      const close = month === latest?.date ? latest.date : mkt(month, "Close Date");
       return close ? releases.findLast(row => row.reported < close) : undefined;
     };
 
@@ -112,6 +112,7 @@
       filters.querySelector('input[value="' + event.category + '"]').checked = true;
       activeMonth = activeEventMonth = month;
       activeEvent = event;
+      followLatest = false;
       refresh();
 
       const desktop = besideChart();
@@ -133,7 +134,7 @@
     queueMicrotask(openLinkedEvent);
 
     function render(model, primaryKey) {
-      const { dates } = model;
+      const { dates, latest } = model;
       const eventsOn = eventToggle.checked;
       const peToggle = $("nv-market-overlay-pe");
       peToggle.disabled = primaryKey === "P/E TTM x";
@@ -265,6 +266,7 @@
       function setMonth(index) {
         const month = dates[index];
         if (!month || activeMonth === month) return;
+        followLatest = index === dates.length - 1;
         activeMonth = month;
         visible.forEach(chart => charts.select(chart, index));
       }
@@ -275,7 +277,7 @@
         if (byMonth.has(month) && month !== activeEventMonth) showEvents(month);
       }
 
-      let active = dates.indexOf(activeMonth);
+      let active = followLatest ? -1 : dates.indexOf(activeMonth);
       if (active < 0) {
         active = model.series[0].values.findLastIndex(Number.isFinite);
         if (active < 0) active = dates.length - 1;
@@ -286,15 +288,17 @@
       if (peOn) {
         const format = n => marketFormat(n, "multiple");
         charts.render(pe, { ...alignment, title: "Trailing P/E", zero: true, format, axis: format,
-          series: [{ label: "Trailing P/E", color: "#465e96", values: dates.map(month => mkt(month, "P/E TTM x")) }],
+          series: [{ label: "Trailing P/E", color: "#465e96",
+            values: dates.map(month => month === latest?.date ? latest.values.pe : mkt(month, "P/E TTM x")) }],
           extra: dates.map(month => {
-            const end = mkt(month, "TTM Net Income Period End");
+            const end = month === latest?.date
+              ? latest.basis.cell("TTM Net Income Period End") : mkt(month, "TTM Net Income Period End");
             return end ? "Trailing earnings through " + charts.date(end) : "";
           }),
         });
       }
       if (revOn) {
-        const reported = dates.map(availableAt);
+        const reported = dates.map(month => availableAt(month, latest));
         const format = n => dollar(n, 2) + "B";
         charts.render(revenue, { ...alignment, title: "Latest reported quarterly revenue", zero: true, step: true,
           format, axis: n => dollar(n, 1) + "B",

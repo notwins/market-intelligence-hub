@@ -19,11 +19,11 @@
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.peer.charts"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
 <script defer src="nvda-history-charts.js?v=20261214.touch-scrub"></script>
-<script defer src="nvda-valuation.js?v=20261201.ranked"></script>
+<script defer src="nvda-valuation.js?v=20261222.daily.close"></script>
 <script defer src="nvda-logo-ranking.js?v=20261201.ranked"></script>
 <script defer src="nvda-peer-controls.js?v=20261214.page-pickers"></script>
-<script defer src="nvda-peer-lab.js?v=20261214.page-pickers"></script>
-<script defer src="nvda-investment-alternatives.js?v=20261222.charts"></script>
+<script defer src="nvda-peer-lab.js?v=20261222.daily.close"></script>
+<script defer src="nvda-investment-alternatives.js?v=20261222.daily.close"></script>
 <script defer src="nvda-peer-evidence.js?v=2"></script>
 <script defer src="nvda-inline-peer-research.js?v=20261201.compact"></script>
 <script defer src="nvda-peer-geography.js?v=20261222.peer.charts"></script>
@@ -34,26 +34,26 @@
 <script defer src="nvda-full-print.js?v=20261218.contents"></script>
 <script defer src="nvda-pdf-download.js?v=20261218.contents"></script>
 <script defer src="nvda-statement-print.js?v=20261218.5"></script>
-<script defer src="nvda-peer-financials.js?v=20261222.peer.charts"></script>
+<script defer src="nvda-peer-financials.js?v=20261222.daily.close"></script>
 <script defer src="nvda-statement-comparisons.js?v=20261218.5"></script>
 <script defer src="nvda-revenue-peer-history.js?v=20261214.page-pickers"></script>
 <script defer src="nvda-market-events.js?v=20261202.pdf-events"></script>
 <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
 <script defer src="nvda-market-event-prices.js?v=2"></script>
-<script defer src="nvda-market-timeline.js?v=9"></script>
+<script defer src="nvda-market-timeline.js?v=20261222.daily.close"></script>
 <script defer src="nvda-market-event-table.js?v=2"></script>
 <script defer src="nvda-customer-report.js?v=1"></script>
 <script defer src="nvda-report-reader.js?v=20261218"></script>
 <link rel="stylesheet" href="nvda-price-scenarios.css?v=20261218.daily">
 <script defer src="nvda-price-scenarios.js?v=20261218.daily"></script>
-<script defer src="nvda-history.js?v=20261222.peer.charts"></script>
+<script defer src="nvda-history.js?v=20261222.daily.close"></script>
 <script defer src="nvda-financial-focus.js?v=4"></script>
 <script defer src="nvda-presenter.js?v=7"></script>
 <link rel="stylesheet" href="history-gallery.css?v=1"><link rel="stylesheet" href="market-editions.css?v=1">
 <link rel="stylesheet" href="company-fundamentals.css?v=20261201.explorer">
 <script defer src="company-fundamentals.js?v=20261201.explorer"></script>
 <link rel="stylesheet" href="nvda-group09-visual.css?v=20261217.scenarios">
-<script defer src="nvda-group09-visual.js?v=20261217.scenarios"></script>
+<script defer src="nvda-group09-visual.js?v=20261222.daily.close"></script>
 <link id="nvda-presentation-styles" rel="stylesheet" href="nvda-presentation.css?v=4">
 <link rel="stylesheet" href="nvda-sigma-chart.css?v=20261222.earnings">
 <script defer src="si-earnings.js?v=20261222.earnings"></script>
@@ -379,7 +379,7 @@
 </section>
 <section class="nv-dark" id="market"><div class="nv-section nv-shell">
   <section id="nvda-volatility-chart" data-nvda-sigma aria-label="NVDA two-year price and volatility chart"></section>
-  <div class="nv-section-head nv-reveal"><div><p class="nv-label">December 2016 – November 2026</p><h2>Price &amp; valuation</h2></div><p>Explore month-end price, distributions and valuation. Choose a Bank of Singapore metric to see dated consensus forward quotes.</p></div>
+  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Daily close &amp; monthly history</p><h2>Price &amp; valuation</h2></div><p>See the latest available completed close and price-based valuation. Explore historical monthly observations and dated Bank of Singapore consensus quotes.</p></div>
   <dl class="nv-kpis nv-market-kpis nv-reveal" id="nv-market-kpis"></dl>
   <article class="nv-panel nv-market-panel nv-reveal">
     <div class="nv-panel-head"><div><h3 id="nv-market-title">Split-adjusted price</h3><p id="nv-market-detail" class="nv-muted"></p></div>
@@ -503,12 +503,12 @@
     <details class="nvs-method">
       <summary>How the comparison works</summary>
       <p>Daily prices use each listing’s last available close. Trading dates can vary by exchange. If a matching close is unavailable, the card shows a dated archive price. Select a month to use its recorded close instead.</p>
-      <p>Daily market cap, trailing P/E and P/B scale with the share price from the last monthly observation. Dividend yield moves inversely. Shares, earnings, book value, dividends and FX stay fixed. Revenue and net income follow the selected filing period. The table shows reference values while the bars reflect your edits.</p>
+      <p>Daily market cap uses the archived share count and FX. P/E and P/B use reviewed earnings and book value, with the dated archive as the fallback basis. Dividend yield uses trailing cash distributions. Revenue and net income follow the selected filing period.</p>
       <p>Changing the price date resets your edits. A dash means data is missing. N/M means a positive trailing P/E is unavailable.</p>
     </details>
   </article>
   <article class="nv-panel nv-reveal nv-peer-chart-box">
-    <div class="nv-panel-head"><div><h3>Indexed price comparison</h3><p class="nv-muted">100 at the first shared month · local-currency prices</p></div>
+    <div class="nv-panel-head"><div><h3>Indexed price comparison</h3><p class="nv-muted" id="nv-peer-chart-status"></p></div>
       <div class="nv-controls"><label>Compare NVIDIA with<select id="nv-line-peer" data-peer-select="company"></select></label><label>Range<select id="nv-peer-range"><option value="12">1 year</option><option value="36">3 years</option><option value="60" selected>5 years</option><option value="120">10 years</option></select></label></div>
     </div>
     <div class="nv-chart nv-chart-small" id="nv-peer-chart"></div>
@@ -963,12 +963,12 @@
     <div class="nv-panel-head"><div><h3>Financials &amp; market data side by side</h3><p class="nv-muted" id="lab-coverage"></p></div></div>
     <div class="nv-controls lab-controls">
       <label>Rows<select id="lab-section"></select></label><label>Filing period<select id="lab-period"></select></label>
-      <label>Market month<select id="lab-month"></select></label><label>Companies<select id="lab-group" data-peer-select="group" data-peer-more="nv-lab-more"></select></label>
+      <label>Price date<select id="lab-month"></select></label><label>Companies<select id="lab-group" data-peer-select="group" data-peer-more="nv-lab-more"></select></label>
       <label>Find a line item<input type="search" id="lab-search" placeholder="e.g. cash flow"></label>
     </div>
     <details id="nv-lab-more" hidden></details>
     <p class="nv-horizontal-note" id="nv-matrix-scroll-note">Scroll sideways to compare more companies <span aria-hidden="true">↔</span></p>
-    <div class="nv-table-scroll lab-scroll" tabindex="0" role="region" aria-label="Historical financial and monthly comparison" aria-describedby="nv-matrix-scroll-note"><table class="nv-table lab-table"><thead id="lab-head"></thead><tbody id="lab-rows"></tbody></table></div>
+    <div class="nv-table-scroll lab-scroll" tabindex="0" role="region" aria-label="Financial and market data comparison" aria-describedby="nv-matrix-scroll-note"><table class="nv-table lab-table"><thead id="lab-head"></thead><tbody id="lab-rows"></tbody></table></div>
   </article>
   <article class="nv-panel nv-reveal lab-spaced">
     <div class="nv-panel-head"><div><h3>Compare the trend</h3><p class="nv-muted">Nearest calendar quarter-end · actual fiscal ends in the chart readout</p></div>
@@ -1045,7 +1045,7 @@
   </div>
 </section>
 <section id="price-simulator" class="lab-simulator"><div class="nv-section nv-shell">
-  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Share-price simulation</p><h2>Is NVDA worth it now?</h2></div><p>Compare NVIDIA at its last close and at your what-if price. Earnings, cash flow, book value, dividends and peer quotes stay fixed.</p></div>
+  <div class="nv-section-head nv-reveal"><div><p class="nv-label">Share-price simulation</p><h2>Is NVDA worth it now?</h2></div><p>Compare NVIDIA’s latest close and your what-if price with peers at their respective dated closes.</p></div>
   <article class="nv-panel nv-reveal lab-sim-card">
     <div class="nv-panel-head"><div><h3>NVIDIA at your price</h3><p class="nv-muted" id="sim-date"></p></div>
     <div class="nv-controls"><label>Peer group<select id="sim-group" data-peer-select="group" data-peer-more="nv-sim-more"></select></label></div></div>
@@ -1157,14 +1157,14 @@
       <dl id="nv-statement-methods"></dl>
     </details>
     <details><summary>Market history and event returns</summary>
-      <p class="nv-note" id="nv-market-month-method">Monthly closes use the last available trading day. November 2026 is partial. Dividends are grouped by ex-date.</p>
+      <p class="nv-note" id="nv-market-month-method">The monthly archive ends in partial November 2026. Price-based charts append the latest available completed close. Dividends in the monthly archive are grouped by ex-date. <a href="https://github.com/notwins/market-intelligence-hub/tree/market-prices">Shared closing-price feed ↗</a></p>
       <div id="nv-market-overlay-note"></div>
       <p class="nv-note" id="nv-market-returns-method">Prices compare the last close before each event with the first trading close on or after its 1- or 3-month anniversary. Prices are split-adjusted USD per share and exclude dividends. <a href="https://finance.yahoo.com/quote/NVDA/history/" target="_blank" rel="noopener noreferrer">Daily price source ↗</a></p>
       <p class="nv-note">Markers show event months. Cards show exact dates and sources. Other news can also affect these moves. <a href="https://www.youtube.com/watch?v=yc-dL8oFDNo" target="_blank" rel="noopener noreferrer">Video reference ↗</a></p>
     </details>
     <details><summary>Peer tables and indexed prices</summary>
       <p class="nv-note" id="nv-peer-actuals-method">The NVIDIA row stays at the top. Monetary totals use reported figures and the applicable period FX. Select a filing date to view its source where available. A dash marks an unavailable value. An asterisk marks liabilities calculated as assets less total equity for a verified filing.</p>
-      <p class="nv-note" id="nv-peer-index-method">Indexed prices exclude dividends and the effect of currency conversion.</p>
+      <p class="nv-note" id="nv-peer-index-method">Both series start at 100 on their first shared observation. After the monthly archive, the comparison uses dates with a close for both listings. Prices are in local currency and exclude dividends.</p>
       <p class="nv-note">NVIDIA appears first. Statement amounts show each issuer’s currency in millions. USD comparison rows use millions of US dollars. A dagger marks a verified liabilities balance derived from assets less equity. A dash means the archive has no value.</p>
     </details>
     <details><summary>Credit risks and filing sources</summary>
@@ -1173,7 +1173,7 @@
     </details>
     <details><summary>Price simulator</summary>
       <p id="sim-basis"></p>
-      <p>Market cap scales with price at the archived share count. Trailing P/E and P/B scale from the market close. Forward multiples and forward dividend yield use the BOS quote as their starting price. Earnings yield is 100 divided by trailing P/E. Cash and forward dividend yields move inversely with price.</p>
+      <p>Market cap uses the archived share count and FX. Trailing P/E and P/B use the archive denominators or newer reviewed USD filings where comparable. Forward multiples and forward dividend yield are repriced from the dated BOS estimates. Earnings yield is 100 divided by trailing P/E. Dividend yields move inversely with price.</p>
       <p>Price/sales and cash-flow multiples use four consecutive standalone quarters disclosed by each issuer’s closing quote. Free cash flow is operating cash flow less capital expenditure. ¹ Enterprise value is estimated market cap plus reported interest-bearing debt less cash and equivalents. EBITDA is the archive’s operating income plus depreciation and amortization proxy.</p>
       <p>Group 9’s historical-price scenarios use reported trailing earnings, with archived closes where a newer validated daily close is unavailable. They provide neither a live earnings forecast nor a fair-value estimate.</p>
       <p>Multiples require positive denominators. Loss-making peers have no trailing P/E ranking. Zero dividend yields count, and free cash flow yields can be negative. Industry mix, expected growth and capital needs can explain different multiples.</p>
@@ -1333,7 +1333,7 @@
       <p
           data-actions='[
             ["scan","#nv-market-chart"]
-          ]'>These are split-adjusted prices at the last available close in each month. The final November 2026 month is partial. Monthly dots can hide some very eventful afternoons.</p>
+          ]'>The monthly archive uses split-adjusted prices through partial November 2026. The final dated point uses the latest available daily close.</p>
     </li>
     <li data-chapter="Market history" data-target='#nv-market-chart'
         data-actions='[
@@ -1400,15 +1400,15 @@
       <p data-target='#nv-peer-chart-values'
           data-actions='[
             ["seek","#nv-peer-chart",0]
-          ]'>Both lines start at 100 in December 2023. That gives the stocks the same starting line, even though they trade at different prices.</p>
+          ]'>Both lines start at 100 at the first shared observation, so the chart compares price changes on the same scale.</p>
       <p data-target='#nv-peer-chart'
           data-actions='[
             ["scan","#nv-peer-chart"]
-          ]'>Follow the cursor to see how the two paths diverged. The market declined to provide matching finish times.</p>
+          ]'>Follow the cursor to see how the two price paths diverged.</p>
       <p data-target='#nv-peer-chart-values'
           data-actions='[
             ["seek","#nv-peer-chart",1]
-          ]'>By the November 2026 close, NVIDIA is at about 302. AMD is at about 275. These are indexed prices, before dividends.</p>
+          ]'>The last point uses the latest date with a close for both stocks. These are price changes before dividends.</p>
     </li>
     <li data-chapter="Credit" data-target='#credit .nv-credit-metrics'>
       <h3>Read NVIDIA like a lender</h3>

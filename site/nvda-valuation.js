@@ -1,4 +1,4 @@
-/* Valuation at a hypothetical NVIDIA price, with peer observations held at their dated quotes. */
+/* Valuation at a dated closing price or a hypothetical price. */
 (function (root) {
   "use strict";
   const metrics = [
@@ -13,7 +13,8 @@
     ["forwardDiv", "Forward dividend yield · BOS", "%", "BOS Consensus Forward Dividend Yield %"]
   ].map(([id, label, unit, field]) => ({ id, label, unit, field, higher: unit === "%" }));
   const explanations = {
-    pe: ["Price paid for each dollar of trailing earnings.", "Share price ÷ trailing EPS"],
+    pe: ["Trailing earnings per share are implied by the net income and share count behind this multiple.",
+      "Share price ÷ implied trailing earnings per share"],
     forwardPE: ["Price paid for each dollar of forecast earnings.", "Share price ÷ BOS consensus forward EPS"],
     pb: ["Price relative to the latest reported book value.", "Share price ÷ book value per share"],
     forwardPB: ["Price relative to forecast book value.", "Share price ÷ BOS consensus forward book value per share"],
@@ -35,9 +36,9 @@
     if (!sorted.length) return null;
     return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   }
-  function companyBasis(financial, month, index) {
-    const cell = k => month[k]?.[index] ?? null;
-    const quote = cell("Close Date");
+  function companyBasis(financial, month, index, closeDate) {
+    const archive = key => month[key]?.[index] ?? null;
+    const quote = closeDate ?? archive("Close Date");
     const quarters = Object.entries(financial.periods).filter(([key, record]) => key.startsWith("Quarterly ")
       && record["Period ending"]?.[index] && record["Filing or release date"]?.[index]
       && record["Filing or release date"][index] <= quote && record["Period ending"][index] <= quote)
@@ -62,12 +63,38 @@
       const amounts = quarters.map(record => usd(record, name, section));
       return amounts.every(valid) ? amounts.reduce((a, b) => a + b, 0) : null;
     }
-    return { cell, price: cell("Close As Traded"), bosPrice: cell("BOS Price"),
-      cap: cell("Estimated or Observed Market Cap USD bn"), quote,
+    const price = archive("Close As Traded"), cap = archive("Estimated or Observed Market Cap USD bn");
+    const end = latest?.["Period ending"]?.[index];
+    const company = financial.companies[index];
+    const updates = {};
+    // Keep the archive's share count and use newer reviewed USD filings when
+    // they provide a comparable denominator. ADRs and foreign FX stay on the dated basis.
+    if (closeDate && price > 0 && cap > 0 && company.currency === "USD" && company.quoteCurrency === "USD") {
+      const filed = latest?.["Filing or release date"]?.[index];
+      const earnings = trailing("Net income to parent", "Income statement");
+      if (valid(earnings) && end > (archive("TTM Net Income Period End") || "")) {
+        updates["P/E TTM x"] = ratio(cap, earnings);
+        updates["TTM Net Income Period End"] = end;
+        updates["Earnings Disclosure Date"] = filed;
+        updates["Earnings Basis"] = "Four reported fiscal quarters";
+      }
+      const book = usd(latest, "Parent shareholders' equity", "Balance sheet");
+      if (valid(book) && end > (archive("Book Equity Period End") || "")) {
+        updates["P/B Latest Filed x"] = ratio(cap, book);
+        updates["Book Equity Period End"] = end;
+        updates["Book Equity Disclosure Date"] = filed;
+      }
+    }
+    const cell = key => Object.hasOwn(updates, key) ? updates[key] : archive(key);
+    const currentDebt = usd(latest, "Current debt", "Balance sheet");
+    const longDebt = usd(latest, "Long-term debt", "Balance sheet");
+    const debt = usd(latest, "Total debt", "Balance sheet")
+      ?? (valid(currentDebt) && valid(longDebt) ? currentDebt + longDebt : null);
+    return { cell, price, bosPrice: cell("BOS Price"), cap, quote,
       sales: trailing("Revenue", "Income statement"), ocf: trailing("Operating cash flow", "Cash flow"),
       fcf: trailing("Free cash flow", "Ratios and growth"), ebitda: trailing("EBITDA proxy", "Ratios and growth"),
-      debt: usd(latest, "Total debt", "Balance sheet"), cash: usd(latest, "Cash and cash equivalents", "Balance sheet"),
-      end: latest?.["Period ending"]?.[index] };
+      debt, cash: usd(latest, "Cash and cash equivalents", "Balance sheet"),
+      end };
   }
   function valuations(base, price) {
     const scenario = price !== undefined;

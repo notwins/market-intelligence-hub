@@ -232,9 +232,18 @@
         return observed?.startsWith(period) && value > 0
           ? { period, date: observed, value } : { period, value: null };
       });
+      await window.MarketPrices?.refresh();
+      const lastDate = points.findLast(point => point.date)?.date || "";
+      const symbol = ticker === "ASML" ? "ASML.AS" : ticker;
+      const quote = window.NvdaPeerFinancials.dailyClose({ symbol, quoteCurrency: currency }, lastDate);
+      if (quote?.date > lastDate) {
+        points.push({ period: quote.date.slice(0, 7), date: quote.date, value: quote.price });
+      }
       return {
         points, unit: currency, axis: axisNumber.format, format: number.format,
-        basis: listing + " · " + currency + " · Split-adjusted closes by month · Dividends excluded",
+        basis: listing + " · " + currency + " · Monthly archive"
+          + (quote?.date > lastDate ? (quote.retained || quote.stale ? " + retained close" : " + latest daily close") : "")
+          + " · Split-adjusted closes · Dividends excluded",
       };
     }
     const filings = await loadHistory(filingsLink.href);
@@ -268,7 +277,7 @@
     const table = el("table", "", "nv-alt-history-table");
     const header = table.createTHead().insertRow();
     const isPrice = metric === price;
-    const headings = [isPrice ? "Close date" : "Fiscal year ended", "Value (" + data.unit + ")", isPrice ? "MoM" : "YoY", "Filing"];
+    const headings = [isPrice ? "Close date" : "Fiscal year ended", "Value (" + data.unit + ")", isPrice ? "Price change" : "YoY", "Filing"];
     for (const label of isPrice ? headings.slice(0, 3) : headings) {
       const cell = el("th", label);
       cell.scope = "col";
@@ -313,8 +322,10 @@
     table.tabIndex = 0;
     table.setAttribute("role", "region");
     table.setAttribute("aria-label", ticker + " historical values");
-    const source = link("Published price archive ↗", priceArchive);
-    values.append(el("summary", "Values and sources"), table, source);
+    const sources = el("p");
+    sources.append(link("Published price archive ↗", priceArchive), " · ",
+      link("Shared daily closing-price feed ↗", "https://github.com/notwins/market-intelligence-hub/tree/market-prices"));
+    values.append(el("summary", "Values and sources"), table, sources);
     body.append(range, basis, plot, values);
     body.hidden = true;
     details.append(el("summary", "Five-year price & financials"), label, message, body);
@@ -348,7 +359,7 @@
         );
         basis.textContent = data.basis;
         table.replaceChildren(historyTable(data, metric));
-        source.hidden = metric !== price;
+        sources.hidden = metric !== price;
         message.hidden = true;
         body.hidden = false;
         chart.render(plot, {
@@ -375,6 +386,11 @@
     }
     details.addEventListener("toggle", draw);
     select.addEventListener("change", draw);
+    document.addEventListener("market-prices-updated", () => {
+      if (select.value !== price.label) return;
+      activeMeasure = null;
+      draw();
+    });
     return details;
   }
 
