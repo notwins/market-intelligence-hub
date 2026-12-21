@@ -575,6 +575,24 @@
   background: var(--beta-subtle);
   overflow-wrap: anywhere;
 }
+.accumulator-beta .beta-setup-name {
+  width: 100%;
+  padding: 8px 10px;
+  border-color: var(--beta-hero-edge);
+  background: var(--beta-panel);
+  text-align: left;
+  font: 700 .95rem/1.55 var(--beta-body-font, system-ui);
+  font-variant-numeric: tabular-nums;
+}
+.accumulator-beta .beta-setup-name:hover { background: var(--soft); }
+.accumulator-beta .beta-setup-name:focus-visible { outline: 3px solid var(--beta-focus); outline-offset: 2px; }
+.accumulator-beta .beta-setup-name span { display: inline-block; white-space: nowrap; }
+.accumulator-beta .beta-setup-name-separator { color: var(--muted); white-space: pre !important; }
+.accumulator-beta :is(.beta-setup-name-product, .beta-setup-name-nominal) { color: var(--beta-deep); }
+.accumulator-beta :is(.beta-setup-name-term, .beta-setup-name-spot) { color: var(--equity); }
+.accumulator-beta :is(.beta-setup-name-shares, .beta-setup-name-ko) { color: var(--beta-positive); }
+.accumulator-beta .beta-setup-name-strike { color: var(--beta-negative); }
+.accumulator-beta .beta-setup-name-date { color: var(--muted); }
 .accumulator-beta .beta-setup-family {
   min-width: 0;
   padding: 10px;

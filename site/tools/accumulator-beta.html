@@ -126,7 +126,7 @@
 <link rel="stylesheet" href="accumulator-nvda-chart.css?v=20261127-sale-pnl">
 <link rel="stylesheet" href="../stocks-beta3-quarterly-charts.css?v=20261127.revenue-labels">
 <link rel="stylesheet" href="accumulator-beta-nvda-analysis.css?v=20261214-peer-financials">
-<link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261207-sn">
+<link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261222-names">
 <link rel="stylesheet" href="accumulator-full-pack.css?v=20261218-flat-overview">
 <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.peer.charts"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
@@ -937,8 +937,9 @@
 <script src="accumulator-nvda-financial-data.js?v=20261126-earnings"></script>
 <script src="accumulator-beta-exit-sensitivity.js?v=20261214-si-sofr"></script>
 <script src="accumulator-beta.js?v=20261214-si-sofr"></script>
-<script src="accumulator-beta-default-trades.js?v=20261222"></script>
-<script src="accumulator-beta-saved-setups.js?v=20261222-defaults"></script>
+<script src="accumulator-beta-trade-name.js?v=20261222"></script>
+<script src="accumulator-beta-default-trades.js?v=20261222-names"></script>
+<script src="accumulator-beta-saved-setups.js?v=20261222-names"></script>
 <script src="accumulator-beta-table-view.js?v=20261214-si-sofr"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script><script id="accumulator-model">
 'use strict';
@@ -2024,7 +2025,6 @@ if(location.protocol==='https:'||location.protocol==='http:'){
   <p class="small">Saved in this browser only.</p>
   <form id="beta-setup-form">
     <p class="small" id="beta-setup-version-of" hidden></p>
-    <label>Description<textarea id="beta-setup-description" maxlength="180" rows="2" placeholder="For example, lower starting price" autofocus></textarea></label>
     <div class="beta-setup-actions">
       <button type="submit" class="primary" id="beta-setup-save">Save current setup</button>
       <button type="button" id="beta-setup-separate" hidden>Save separately</button>
