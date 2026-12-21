@@ -297,6 +297,7 @@ jobs:
           node scripts/test_stocks_beta.cjs
           node scripts/test_read_up_reader.cjs
           node scripts/test_accumulator_daily_schedule.cjs
+          node scripts/test_nvda_daily_valuation.cjs
           node scripts/test_accumulator_trade_review.cjs
           node scripts/test_desk_ui.cjs
           node scripts/test_desk_release.cjs

@@ -35,7 +35,6 @@
     ["BOS forward dividend yield", "BOS Consensus Forward Dividend Yield %", "pct"],
     ["BOS market cap", "BOS Market Cap USD bn", "cap"],
   ];
-  const valuationKeys = ["Estimated or Observed Market Cap USD bn", "P/E TTM x", "P/B Latest Filed x", "Cash Dividend Yield TTM %"];
   const keyRows = new Set([
     "Revenue", "Gross profit", "Operating income", "Net income to parent",
     "Total assets", "Total liabilities", "Total equity", "Operating cash flow", "Free cash flow",
@@ -296,19 +295,23 @@
     return dollar(n, type === "div" ? 5 : 3);
   }
 
+  function nvidiaValuation() {
+    return peerFinancials.dailyValuation(financial, market.months[monthKeys.at(-1)], 0);
+  }
+
+  const closeLabel = row => row.archived ? "Archived close" : row.retained || row.stale ? "Retained close" : "Latest daily close";
+
   function marketKpis() {
-    const month = monthKeys.at(-1);
-    const date = mkt(month, "Close Date");
+    const row = nvidiaValuation(), { price, date, values, basis } = row;
     const fields = [
-      ["Last traded close", "Close As Traded", "price", "Price as traded"],
-      ["Market cap", valuationKeys[0], "cap", mkt(month, "Market Cap Basis") || ""],
-      ["Trailing P/E", valuationKeys[1], "multiple", "Positive trailing earnings"],
-      ["Trailing dividend yield", valuationKeys[3], "pct", "Cash dividends · trailing 12 months"],
+      [closeLabel(row), price, "price", charts.date(date) + " · USD"],
+      ["Market cap", values.cap, "cap", "Estimated using filed shares"],
+      ["Trailing P/E", values.pe, "multiple", "Earnings through " + charts.date(basis.cell("TTM Net Income Period End"))],
+      ["Trailing dividend yield", values.div, "pct", "Trailing cash distributions"],
     ];
-    $("nv-market-kpis").replaceChildren(...fields.map(([label, key, type, sub]) => {
+    $("nv-market-kpis").replaceChildren(...fields.map(([label, value, type, sub]) => {
       const node = element("div");
-      node.append(element("dt", label), element("dd", marketFormat(mkt(month, key), type)),
-        element("small", key === "Close As Traded" ? charts.date(date) : sub));
+      node.append(element("dt", label), element("dd", marketFormat(value, type)), element("small", sub));
       return node;
     }));
   }
@@ -317,13 +320,23 @@
     const [label, key, type] = marketMeasures[Number($("nv-market-metric").value)];
     const dates = monthKeys.slice(-Number($("nv-market-range").value));
     const bos = key.startsWith("BOS ");
+    const row = nvidiaValuation();
+    const endpoint = peerFinancials.closeFields[key]?.(row);
+    const latest = !row.archived && row.date > mkt(dates.at(-1), "Close Date") && Number.isFinite(endpoint) ? row : null;
+    const values = dates.map(month => mkt(month, key));
+    if (latest) {
+      dates.push(latest.date);
+      values.push(endpoint);
+    }
     $("nv-market-title").textContent = label;
-    $("nv-market-detail").textContent = bos ? "Bank of Singapore · quoted snapshot" : "NVIDIA · monthly history";
+    $("nv-market-detail").textContent = bos ? "Bank of Singapore · dated snapshots"
+      : "Monthly archive" + (latest ? " + " + closeLabel(latest).toLowerCase() + " · " + charts.date(latest.date) : "");
     marketTimeline({
-      title: label, dates, bars: type === "div", zero: type === "price" || type === "div",
+      title: label, dates, latest, bars: type === "div", zero: type === "price" || type === "div",
       format: n => marketFormat(n, type), axis: n => marketFormat(n, type),
-      series: [{ label, color: bos ? colors[1] : colors[0], values: dates.map(month => mkt(month, key)) }],
+      series: [{ label, color: bos ? colors[1] : colors[0], values }],
       extra: dates.map(month => {
+        if (month === latest?.date) return closeLabel(latest) + " · " + charts.date(month);
         const quote = mkt(month, bos ? "BOS Quote Date" : "Close Date");
         if (!quote) return "";
         const currency = bos ? mkt(month, "BOS Price Currency") : "USD";
@@ -422,21 +435,6 @@
         host.append(button);
       }
     }
-    const refresh = $("nv-peer-refresh");
-    const redraw = () => { if (month.value === "daily") comparePeers(); };
-    document.addEventListener("market-prices-updated", redraw);
-    async function loadCloses(force) {
-      fetchingCloses = refresh.disabled = true;
-      if (force) redraw();
-      try { await window.MarketPrices?.refresh(force); }
-      catch { /* The dated price remains available if the service is offline. */ }
-      finally {
-        fetchingCloses = refresh.disabled = false;
-        redraw();
-      }
-    }
-    refresh.onclick = () => loadCloses(true);
-    loadCloses(false);
   }
 
   function peerTableRows(period, month, growthBasis) {
@@ -495,10 +493,13 @@
       close.className = "nv-peer-close";
       const note = row.archived ? "Archive · " : row.stale || row.retained ? "Retained · " : "";
       if (row.date) close.append(element("small", note + charts.date(row.date), note ? "nv-old-price" : ""));
+      const pe = td(withUnit(row.pe, "×")), pb = td(withUnit(row.pb, "×"));
+      if (row.earningsEnd) pe.title = "Trailing earnings through " + charts.date(row.earningsEnd);
+      if (row.bookEnd) pb.title = "Book equity at " + charts.date(row.bookEnd);
       tr.append(companyCell(row.company), close, dateCell, td(fmt(row.revenue)), td(fmt(row.income)),
         td(fmt(row.assets)), liabilityCell, td(withUnit(row.margin, "%")),
         td(signed(row.growth, n => withUnit(n, "%")), "change", row.growth),
-        td(fmt(row.cap)), td(withUnit(row.pe, "×")), td(withUnit(row.pb, "×")), td(withUnit(row.yield, "%")));
+        td(fmt(row.cap)), pe, pb, td(withUnit(row.yield, "%")));
       result.append(tr);
     }
     $("nv-peer-rows").replaceChildren(result);
@@ -520,22 +521,50 @@
     }
   }
 
-  function peerPlot() {
+  let peerPlotRequest = 0;
+  async function peerPlot() {
+    const request = ++peerPlotRequest;
     const index = companies.findIndex(entry => entry.ticker === $("nv-line-peer").value);
+    const pair = [companies[0], companies[index]];
     const frame = monthKeys.slice(-Number($("nv-peer-range").value));
     const key = "Split-adjusted Close";
     const first = frame.findIndex(month => mkt(month, key) > 0 && mkt(month, key, index) > 0);
-    const dates = first < 0 ? [] : frame.slice(first);
-    const series = [0, index].map((companyIndex, i) => {
-      const base = mkt(dates[0], key, companyIndex);
-      const values = dates.map(month => {
-        const price = mkt(month, key, companyIndex);
-        return price > 0 && base > 0 ? price * 100 / base : null;
+    const points = new Map((first < 0 ? [] : frame.slice(first)).map(month => [
+      month, { date: month, prices: [mkt(month, key), mkt(month, key, index)] },
+    ]));
+    const cutoff = [mkt(frame.at(-1), "Close Date"), mkt(frame.at(-1), "Close Date", index)].filter(Boolean).sort().at(-1);
+    const status = $("nv-peer-chart-status");
+    function draw(text) {
+      const rows = [...points.values()].slice(-frame.length);
+      const firstShared = rows.find(row => row.prices.every(price => price > 0));
+      const series = pair.map((company, i) => {
+        const base = firstShared?.prices[i];
+        return { label: company.name, color: colors[i], values: rows.map(row => {
+          const price = row.prices[i];
+          return price > 0 && base > 0 ? price * 100 / base : null;
+        }) };
       });
-      return { label: companies[companyIndex].name, values, color: colors[i] };
-    });
-    charts.render($("nv-peer-chart"), { title: "Indexed prices " + companies[index].name + " and NVIDIA",
-      dates, format: n => fmt(n, 1), axis: n => fmt(n, 0), series });
+      charts.render($("nv-peer-chart"), { title: "Indexed prices " + pair[1].name + " and NVIDIA",
+        dates: rows.map(row => row.date), format: n => fmt(n, 1), axis: n => fmt(n, 0), series,
+        extra: rows.map(row => row.date.length === 10 ? "Shared daily close" : "Monthly archive") });
+      status.textContent = text;
+    }
+    const archiveLabel = points.size ? "Archived months through " + priceMonth.format(new Date(frame.at(-1) + "-01T00:00Z"))
+      : "No shared archived close";
+    draw(archiveLabel);
+    try {
+      const [nvidia, peer] = await Promise.all(pair.map(company => window.MarketPrices.series(company.symbol)));
+      if (request !== peerPlotRequest) return;
+      if (![nvidia, peer].every((history, i) => peerFinancials.exactListing(history.item, pair[i]))) return;
+      const closes = pair.map(company => peerFinancials.dailyClose(company));
+      if (closes.some(row => !row)) return;
+      const lastValid = closes.map(row => row.date).sort()[0];
+      const other = new Map(peer.daily);
+      const shared = nvidia.daily.filter(([day]) => day >= frame[0] && day > (cutoff || "") && day <= lastValid && other.has(day));
+      for (const [day, value] of shared) points.set(day.slice(0, 7), { date: day, prices: [value, other.get(day)] });
+      if (shared.length) draw("Shared closing dates through " + charts.date(shared.at(-1)[0])
+        + (closes.some(row => row.retained || row.stale) ? " · Retained data" : ""));
+    } catch { /* Keep the dated archive visible if shared price history is unavailable. */ }
   }
 
   function financialMetricFamilies() {
@@ -691,6 +720,34 @@
     }
     marketKpis();
     const peerLab = window.NvidiaPeerLab.mount({ financial, market, groups, defaultPeerGroup, companyCell, companyMark, usd, fmt, dollar, element, options });
+    const refresh = $("nv-peer-refresh");
+    const redrawPeerCloses = () => { if ($("nv-peer-month").value === "daily") comparePeers(); };
+    document.addEventListener("market-prices-updated", () => {
+      marketKpis();
+      marketPlot();
+      peerPlot();
+      redrawPeerCloses();
+      peerLab.refreshPrices();
+    });
+    async function loadCloses(force = false) {
+      if (refresh.disabled) return;
+      if (force) {
+        fetchingCloses = refresh.disabled = true;
+        redrawPeerCloses();
+      }
+      try { await window.MarketPrices?.refresh(force); }
+      finally {
+        if (fetchingCloses) {
+          fetchingCloses = refresh.disabled = false;
+          redrawPeerCloses();
+        }
+      }
+    }
+    refresh.onclick = () => loadCloses(true);
+    const refreshVisible = () => { if (!document.hidden) loadCloses(); };
+    document.addEventListener("visibilitychange", refreshVisible);
+    window.setInterval(refreshVisible, 300000);
+    loadCloses();
     window.NvidiaStatementComparisons.mount({
       financial, groups, defaultPeerGroup, companyCell, companyMark, usd, element, options, printFilings, preparePeerPrint: revenueComparison.preparePrint, pdfPeerShareGroups,
       pdfRankings: {

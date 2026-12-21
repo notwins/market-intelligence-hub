@@ -183,8 +183,52 @@
 
   const value = (market, month, field, index) => market.months[month]?.[field]?.[index] ?? null;
   const valuationKeys = ["Estimated or Observed Market Cap USD bn", "P/E TTM x", "P/B Latest Filed x", "Cash Dividend Yield TTM %"];
+  const closeFields = Object.freeze({
+    "Close As Traded": row => row.price,
+    "Split-adjusted Close": row => row.price,
+    "Close Date": row => row.date,
+    "Estimated or Observed Market Cap USD bn": row => row.values.cap,
+    "P/E TTM x": row => row.values.pe,
+    "P/B Latest Filed x": row => row.values.pb,
+    "Cash Dividend Yield TTM %": row => row.values.div,
+    ...Object.fromEntries(["Market Cap Basis", "Shares Source Date", "TTM Net Income Period End",
+      "Earnings Disclosure Date", "Earnings Basis", "Book Equity Period End", "Book Equity Disclosure Date"]
+      .map(field => [field, row => row.basis.cell(field)])),
+  });
 
-  function valuation(market, monthKeys, company, index, period) {
+  function exactListing(item, company) {
+    return item?.ticker === company.symbol && item.currency === company.quoteCurrency
+      && item.basis === "source_close_not_total_return";
+  }
+
+  function dailyClose(company, earliest = "") {
+    const feed = window.MarketPrices;
+    const item = feed?.resolve(company.symbol);
+    if (!exactListing(item, company)) return null;
+    const quote = feed.rawQuote(item);
+    const day = Date.parse(quote?.date + "T00:00:00Z");
+    if (!numeric(quote?.close) || quote.close <= 0 || !validDate(quote.date) || !numeric(day)
+        || day > Date.now() || quote.date < earliest) return null;
+    return {
+      price: quote.close, date: quote.date,
+      retained: ["basis_review", "fetch_failed", "source_unverified", "provider_lag", "manual_source"].includes(quote.status),
+      stale: Date.now() - day > 5 * 864e5,
+    };
+  }
+
+  function dailyValuation(financial, month, index) {
+    const company = financial.companies[index];
+    const archivePrice = month["Close As Traded"]?.[index];
+    const archiveDate = month["Close Date"]?.[index];
+    const close = dailyClose(company, archiveDate || "");
+    const basis = window.NvidiaValuation.companyBasis(financial, month, index, close?.date);
+    const price = close?.price ?? archivePrice ?? null;
+    const values = window.NvidiaValuation.valuations(basis, price);
+    return { ...close, price, date: close?.date ?? archiveDate, archived: !close, basis, values,
+      closeChange: close && archivePrice > 0 ? price / archivePrice - 1 : null };
+  }
+
+  function valuation(financial, market, monthKeys, index, period) {
     const daily = period === "daily";
     const month = daily ? monthKeys.at(-1) : period;
     const atMonth = field => value(market, month, field, index);
@@ -197,21 +241,14 @@
     const base = { price, date, cap, pe, pb, yield: dividend, closeChange };
     if (!daily) return base;
 
-    // Short tickers can resolve to a different exchange or currency.
-    const listing = window.MarketPrices?.resolve(company.symbol);
-    const quote = listing?.ticker === company.symbol && listing.currency === company.quoteCurrency
-      ? window.MarketPrices.rawQuote(company.symbol) : null;
-    const day = Date.parse(quote?.date + "T00:00:00Z");
-    if (!numeric(quote?.close) || quote.close <= 0 || !numeric(day)
-      || day > Date.now() || quote.date < date) return { ...base, archived: true };
-    const factor = price > 0 ? quote.close / price : null;
-    const scaled = n => factor && numeric(n) ? n * factor : null;
+    const current = dailyValuation(financial, market.months[month], index);
+    if (current.archived) return { ...base, archived: true };
     return {
-      price: quote.close, date: quote.date, closeChange: factor ? factor - 1 : null,
-      retained: ["basis_review", "fetch_failed", "source_unverified", "provider_lag"].includes(quote.status),
-      stale: Date.now() - day > 5 * 864e5,
-      cap: scaled(cap), pe: scaled(pe), pb: scaled(pb),
-      yield: factor && numeric(dividend) ? dividend / factor : null,
+      price: current.price, date: current.date, closeChange: current.closeChange,
+      retained: current.retained, stale: current.stale,
+      cap: current.values.cap, pe: current.values.pe, pb: current.values.pb, yield: current.values.div,
+      earningsEnd: current.basis.cell("TTM Net Income Period End"),
+      bookEnd: current.basis.cell("Book Equity Period End"),
     };
   }
 
@@ -230,7 +267,7 @@
         calculatedLiabilities: Boolean(get("Total liabilities calculation basis")),
         margin: get("Ratios and growth / Gross margin %"),
         growth: get(growthBasis + " / Revenue growth (%)"),
-        ...valuation(market, monthKeys, company, index, month),
+        ...valuation(financial, market, monthKeys, index, month),
       };
     });
   }
@@ -266,6 +303,6 @@
 
   window.NvdaPeerFinancials = {
     site, peerTickers, quickGroups, load, loadMarket, validateSnapshots, loadLogos, companyMark,
-    read, nativeKey, usd, readRatio, leadership, safeUrl, value, tableRows,
+    read, nativeKey, usd, readRatio, leadership, safeUrl, value, exactListing, dailyClose, dailyValuation, closeFields, tableRows,
   };
 })();

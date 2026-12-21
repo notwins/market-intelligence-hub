@@ -84,8 +84,11 @@
     growth.className = row.growth > 0 ? "peer-up" : row.growth < 0 ? "peer-down" : "";
     const multiple = td();
     multiple.append(painted(pe > 0 ? fmt(pe, 2, true) + "×" : "N/M", heat.peHeat(pe)));
+    if (row.earningsEnd) multiple.title = "Trailing earnings through " + date(row.earningsEnd);
+    const book = td(unit(row.pb, "×"));
+    if (row.bookEnd) book.title = "Book equity at " + date(row.bookEnd);
     tr.append(issuer, close, filing, td(fmt(row.revenue)), td(fmt(row.income)), td(fmt(row.assets)), liabilities,
-      td(unit(row.margin, "%")), growth, td(fmt(row.cap)), multiple, td(unit(row.pb, "×")), td(unit(row.yield, "%")));
+      td(unit(row.margin, "%")), growth, td(fmt(row.cap)), multiple, book, td(unit(row.yield, "%")));
     return tr;
   }
 
@@ -275,5 +278,8 @@
   document.addEventListener("market-prices-updated", () => {
     if (context && !refreshing) comparison();
   });
+  const refreshVisible = () => { if (!document.hidden) prices.refresh(); };
+  document.addEventListener("visibilitychange", refreshVisible);
+  window.setInterval(refreshVisible, 300000);
   start();
 })();
