@@ -60,13 +60,7 @@
     const symbol = 'NVDA US', currency = 'USD';
     const reports = events?.companies?.find(row=>row.ticker==='NVDA')?.history;
     const results = earningsModel.confirmedReleases(symbol,currency,financial,reports);
-    const listing = bos?.securities?.find(row=>row.ticker===symbol && row.currency===currency);
-    const pe = (bos?.metrics?.findIndex(([key])=>key==='forward_pe') ?? -1)+1;
-    const price = (bos?.metrics?.findIndex(([key])=>key==='price') ?? -1)+1;
-    const snapshots = pe && price && listing ? listing.observations.map(row=>{
-      const [,date,priceDate] = bos.months[row[0]] || [];
-      return {date,priceDate,price:row[price],pe:row[pe]};
-    }) : [];
+    const snapshots = earningsModel.bosObservations(bos,symbol,currency);
     return earningsModel.rows(results,prices.daily,snapshots)
       .filter(row=>row.date<=prices.daily.at(-1)[0]);
   }

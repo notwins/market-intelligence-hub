@@ -1,7 +1,12 @@
 (() => {
   "use strict";
 
-  const archive = "https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/nvda-history/2026-11-27-r2/financials.json";
+  const archive = "https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/nvda-history/";
+  const quickGroups = {
+    "AI chips": ["AMD", "AVGO", "INTC", "MRVL", "ARM"],
+    "Chip supply": ["TSM", "ASML", "MU", "SKHY", "005930"],
+    "Cloud": ["MSFT", "AMZN", "GOOGL", "META", "ORCL"],
+  };
   const site = new URL("./", document.currentScript.src);
   const peerTickers = Object.freeze(["AMD", "AVGO", "MRVL", "CBRS", "INTC", "QCOM", "688256", "06082", "ARM"]);
   const numeric = Number.isFinite;
@@ -114,7 +119,7 @@
 
   async function load() {
     const [base, release] = await Promise.all([
-      json(archive),
+      json(archive + "2026-11-27-r2/financials.json"),
       json(new URL("data/nvda-peer-latest.json", site), "no-cache").catch(() => null)
     ]);
     if (base.schemaVersion !== 1 || !base.periods || !base.companies?.length) throw new Error("Unexpected financial archive");
@@ -125,6 +130,36 @@
       console.warn("Using the dated financial archive", error);
       return base;
     }
+  }
+
+  async function loadMarket() {
+    return json(archive + "2026-11-27/monthly.json");
+  }
+
+  function validateSnapshots(financial, market) {
+    if (financial.schemaVersion !== 1 || market.schemaVersion !== 1 || financial.asOf !== market.asOf
+      || financial.companies?.length !== 31 || market.tickers?.length !== financial.companies.length
+      || !market.tickers.every((ticker, index) => ticker === financial.companies[index].ticker)) {
+      throw new Error("The two peer snapshots do not match.");
+    }
+  }
+
+  function companyMark(company, logos) {
+    const mark = document.createElement("span");
+    mark.className = "nv-peer-mark";
+    mark.textContent = company.ticker.slice(0, 3);
+    mark.setAttribute("aria-hidden", "true");
+    const logo = logos.get(company.ticker) || logos.get(company.symbol);
+    const path = logo ? "assets/company-logos/" + encodeURIComponent(logo)
+      : ["HPE", "SNPS"].includes(company.ticker) ? "assets/shares-beta3-logos/" + company.ticker + ".webp" : null;
+    if (!path) return mark;
+    const image = document.createElement("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.width = image.height = 27;
+    image.src = new URL(path, site).href;
+    image.addEventListener("error", () => image.replaceWith(mark), { once: true });
+    return image;
   }
 
   async function loadLogos() {
@@ -144,6 +179,60 @@
     const rate = currency === "USD" ? 1 : read(data, period,
       "Reporting currency per USD, period " + (group === "Balance sheet" ? "end" : "average"), index);
     return divide(source, rate, 0.001);
+  }
+
+  const value = (market, month, field, index) => market.months[month]?.[field]?.[index] ?? null;
+  const valuationKeys = ["Estimated or Observed Market Cap USD bn", "P/E TTM x", "P/B Latest Filed x", "Cash Dividend Yield TTM %"];
+
+  function valuation(market, monthKeys, company, index, period) {
+    const daily = period === "daily";
+    const month = daily ? monthKeys.at(-1) : period;
+    const atMonth = field => value(market, month, field, index);
+    const price = atMonth("Close As Traded"), date = atMonth("Close Date");
+    const [cap, pe, pb, dividend] = valuationKeys.map(atMonth);
+    const priorMonth = monthKeys[monthKeys.indexOf(month) - 1];
+    const priorPrice = value(market, priorMonth, "Split-adjusted Close", index);
+    const comparablePrice = atMonth("Split-adjusted Close");
+    const closeChange = comparablePrice > 0 && priorPrice > 0 ? comparablePrice / priorPrice - 1 : null;
+    const base = { price, date, cap, pe, pb, yield: dividend, closeChange };
+    if (!daily) return base;
+
+    // Short tickers can resolve to a different exchange or currency.
+    const listing = window.MarketPrices?.resolve(company.symbol);
+    const quote = listing?.ticker === company.symbol && listing.currency === company.quoteCurrency
+      ? window.MarketPrices.rawQuote(company.symbol) : null;
+    const day = Date.parse(quote?.date + "T00:00:00Z");
+    if (!numeric(quote?.close) || quote.close <= 0 || !numeric(day)
+      || day > Date.now() || quote.date < date) return { ...base, archived: true };
+    const factor = price > 0 ? quote.close / price : null;
+    const scaled = n => factor && numeric(n) ? n * factor : null;
+    return {
+      price: quote.close, date: quote.date, closeChange: factor ? factor - 1 : null,
+      retained: ["basis_review", "fetch_failed", "source_unverified", "provider_lag"].includes(quote.status),
+      stale: Date.now() - day > 5 * 864e5,
+      cap: scaled(cap), pe: scaled(pe), pb: scaled(pb),
+      yield: factor && numeric(dividend) ? dividend / factor : null,
+    };
+  }
+
+  function tableRows(financial, market, monthKeys, period, month, growthBasis) {
+    return financial.companies.map((company, index) => {
+      const get = field => read(financial, period, field, index);
+      const amount = (metric, group) => usd(financial, period, metric, group, index);
+      return {
+        company, index,
+        end: get("Period ending"),
+        source: get("Source document"),
+        revenue: amount("Revenue", "Income statement"),
+        income: amount("Net income to parent", "Income statement"),
+        assets: amount("Total assets", "Balance sheet"),
+        liabilities: amount("Total liabilities", "Balance sheet"),
+        calculatedLiabilities: Boolean(get("Total liabilities calculation basis")),
+        margin: get("Ratios and growth / Gross margin %"),
+        growth: get(growthBasis + " / Revenue growth (%)"),
+        ...valuation(market, monthKeys, company, index, month),
+      };
+    });
   }
 
   const ratioDefinitions = {
@@ -175,5 +264,8 @@
       count: values.length + 1 };
   }
 
-  window.NvdaPeerFinancials = { site, peerTickers, load, loadLogos, read, nativeKey, usd, readRatio, leadership, safeUrl };
+  window.NvdaPeerFinancials = {
+    site, peerTickers, quickGroups, load, loadMarket, validateSnapshots, loadLogos, companyMark,
+    read, nativeKey, usd, readRatio, leadership, safeUrl, value, tableRows,
+  };
 })();

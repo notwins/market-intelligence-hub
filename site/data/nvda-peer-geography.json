@@ -151,6 +151,21 @@
       {"end": "2021-01-31", "currency": "USD", "total": 6655.0, "basis": "Geographic revenue as presented in the annual filing.", "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016822000029/avgo-20220130.htm", "items": [["Americas", 1394.0], ["Asia Pacific", 4511.0], ["Europe, the Middle East and Africa", 750.0]]}
     ]
   },
+  "BABA": {
+    "annual": [
+      {
+        "end": "2026-03-31",
+        "currency": "CNY",
+        "total": 1023670,
+        "basis": "Alibaba states that substantially all revenue is derived within the PRC. The filing gives no geographic percentage.",
+        "source": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm",
+        "items": [],
+        "qualitative": {
+          "china": "Substantially all"
+        }
+      }
+    ]
+  },
   "CBRS": {
     "quarterly": [
       {"end": "2026-09-30", "currency": "USD", "total": 210.809, "basis": "Revenue by customer billing location.", "source": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026073494/cbrs-20260930.htm", "items": [["United States", 130.8], ["Europe, Middle East, and Africa", 79.76], ["Other", 0.249]]},

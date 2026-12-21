@@ -204,6 +204,19 @@ assert.deepEqual(high,['2026-10-06',239.24]);
 assert.deepEqual(low,['2026-12-15',119.22]);
 const tableRows = AccumulatorFullPackMarket.earningsRows(publishedPrices,bos,filings).slice(-8);
 assert(tableRows.every(row=>row.forward>0 && row.forwardAsOf<=row.date));
+const chartOverlay = require('../site/nvda-chart-overlay.js');
+const modelWithResults = sigma.analyse(publishedPrices.daily);
+const plotted = sigma.chart(modelWithResults, {overlay:{
+  label:'Results',keys:['eps','close','pe','forward'],rows:tableRows
+}}).svg;
+assert.match(plotted,/<g data-nvs-overlay /);
+assert.equal((plotted.match(/data-nvs-marker=/g) || []).length,8);
+assert.match(plotted,/17-Nov-26/);
+assert.match(plotted,/16\.7×/);
+assert.match(plotted,/10\.9×/);
+assert.doesNotMatch(plotted,/02-Nov-26/);
+assert.notEqual(chartOverlay.peHeat(15.04),chartOverlay.peHeat(223.20));
+assert.notEqual(chartOverlay.priceHeat(95,94,239),chartOverlay.priceHeat(238,94,239));
 const result = tableRows.at(-1);
 assert.equal(result.date,'2026-11-17');
 assert.equal(result.eps,2.70);

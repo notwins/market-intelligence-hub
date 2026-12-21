@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>NVDA Peer Charts · Market Intel</title>
+  <meta name="description" content="Compare NVIDIA and 30 peers across closing prices, financials, valuation and revenue geography.">
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.accu.logs">
+  <link rel="stylesheet" href="nvda-history.css?v=20261222.peer.charts">
+  <link rel="stylesheet" href="nvda-sigma-chart.css?v=20261222.earnings">
+  <link rel="stylesheet" href="nvda-price-scenarios.css?v=20261218.daily">
+  <link rel="stylesheet" href="nvda-peer-charts.css?v=1">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.peer.charts"></script>
+  <script defer data-price-render-only src="share-prices.js?v=20261128.event-moves"></script>
+  <script defer src="nvda-peer-financials.js?v=20261222.peer.charts"></script>
+  <script defer src="si-earnings.js?v=20261222.earnings"></script>
+  <script defer src="nvda-chart-overlay.js?v=20261222.earnings"></script>
+  <script defer src="nvda-sigma-chart.js?v=20261222.earnings"></script>
+  <script defer src="nvda-price-scenarios.js?v=20261222.peer.charts"></script>
+  <script defer src="nvda-peer-geography.js?v=20261222.peer.charts"></script>
+  <script defer src="nvda-peer-history-data.js?v=1"></script>
+  <script defer src="nvda-peer-history-view.js?v=1"></script>
+  <script defer src="nvda-peer-charts.js?v=1"></script>
+</head>
+<body class="nvda-history-page peer-charts-page">
+  <a class="nv-skip" href="#peer-comparison">Skip to peer comparison</a>
+  <main class="nv-main peer-charts" id="main">
+    <header class="peer-page-head">
+      <div>
+        <a class="peer-back" href="quick-access.html">← Quick Access</a>
+        <h1>NVDA Peer Charts</h1>
+      </div>
+      <nav aria-label="Peer charts sections">
+        <a href="#peer-comparison">Peer table</a>
+        <a href="#peer-price-scenarios">Price scenarios</a>
+        <a href="#price-history">Price history</a>
+        <a href="#revenue-geography">Revenue geography</a>
+      </nav>
+    </header>
+
+    <section class="nv-panel" id="peer-comparison" aria-labelledby="peer-table-title">
+      <div class="peer-head">
+        <div>
+          <h2 id="peer-table-title">Compare actuals and valuation</h2>
+          <p id="peer-status" class="nv-muted" role="status">Loading peer financials and daily closes…</p>
+        </div>
+        <div class="peer-actions">
+          <a class="peer-primary" href="#peer-price-scenarios">Test share prices ↓</a>
+          <button type="button" id="peer-collapse" aria-expanded="true" aria-controls="peer-table-body">Collapse</button>
+        </div>
+      </div>
+      <p id="peer-error" class="peer-error" role="alert" hidden></p>
+      <button type="button" id="peer-retry" hidden>Retry comparison</button>
+      <div id="peer-table-body">
+        <div class="nv-quick-groups" id="peer-groups" role="group" aria-label="Quick company groups"></div>
+        <fieldset class="peer-controls" id="peer-controls" aria-label="Comparison filters" disabled>
+          <label>Universe<select id="peer-group"></select></label>
+          <label>Filing period<select id="peer-period"></select></label>
+          <label>Share prices<select id="peer-month"></select></label>
+          <label>Revenue growth<select id="peer-growth"><option value="YoY">YoY</option><option value="QoQ">QoQ</option></select></label>
+          <label>Sort by<select id="peer-sort">
+            <option value="revenue">Revenue</option><option value="income">Net income</option>
+            <option value="assets">Assets</option><option value="liabilities">Liabilities</option>
+            <option value="margin">Gross margin</option><option value="growth">Revenue growth</option>
+            <option value="cap">Market cap</option><option value="pe">Trailing P/E</option><option value="pb">P/B</option>
+            <option value="yield">Dividend yield</option>
+          </select></label>
+        </fieldset>
+        <p class="peer-table-hint" id="peer-table-hint">Select a company for its chart. Scroll for more rows and columns.</p>
+        <div class="nv-table-scroll peer-table-scroll" role="region" aria-label="Peer financials and valuation" aria-describedby="peer-table-hint" tabindex="0">
+          <table class="nv-table nv-peer-table">
+            <thead><tr>
+              <th scope="col">Company</th><th scope="col">Close<small>Local currency</small></th><th scope="col">Filing end</th>
+              <th scope="col">Revenue<small>USD bn</small></th><th scope="col">Net income<small>USD bn</small></th>
+              <th scope="col">Assets<small>USD bn</small></th><th scope="col">Liabilities<small>USD bn</small></th>
+              <th scope="col">Gross margin</th><th scope="col" id="peer-growth-label">Revenue YoY</th>
+              <th scope="col">Market cap<small>USD bn</small></th><th scope="col">P/E TTM</th><th scope="col">P/B</th><th scope="col">Yield TTM</th>
+            </tr></thead>
+            <tbody id="peer-rows"></tbody>
+          </table>
+        </div>
+        <details class="peer-method">
+          <summary>Valuation and price colours</summary>
+          <p>Close colour compares the price with the latest archived close, or with the preceding month when viewing a monthly close. Higher P/E appears redder. Daily multiples and market cap scale from the last monthly observation. N/M indicates a positive trailing P/E is unavailable. An asterisk marks liabilities calculated as assets less equity.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="nv-panel nv-scenarios" id="peer-price-scenarios" aria-labelledby="peer-scenario-title">
+      <div class="nvs-head">
+        <h2 id="peer-scenario-title">Peer share prices</h2>
+        <div class="nvs-actions">
+          <a href="#peer-comparison">Peer table ↑</a>
+          <select id="peer-scenario-month" aria-label="Share price date for scenarios" disabled></select>
+          <button type="button" id="peer-refresh" disabled>Refresh closes</button>
+          <button type="button" data-scenario-reset disabled>Reset prices</button>
+        </div>
+      </div>
+      <div class="nv-quick-groups" id="scenario-groups" role="group" aria-label="Price scenario groups"></div>
+      <p class="nvs-caption" id="peer-scenario-caption">Price scenarios use the selected peer table.</p>
+      <div class="nvs-body"></div>
+      <details class="peer-method">
+        <summary>How scenarios are calculated</summary>
+        <p>Enter a hypothetical price in the listing’s currency. Market cap and positive trailing P/E move with price. Share count, trailing earnings and the filing data stay fixed in each scenario.</p>
+      </details>
+    </section>
+
+    <section class="nv-panel" id="price-history" aria-labelledby="peer-history-title">
+      <div class="peer-head">
+        <div>
+          <h2 id="peer-history-title">Price &amp; earnings history</h2>
+          <p class="nv-muted" id="peer-history-status" role="status">Loading daily closing prices…</p>
+        </div>
+        <div class="peer-controls peer-history-controls">
+          <label>Company<select id="peer-history-company" disabled></select></label>
+          <label>Chart overlay<select id="peer-history-overlay" disabled>
+            <option value="filings">Earnings &amp; filings</option>
+            <option value="monthly">Month-end valuation</option>
+            <option value="off">Off</option>
+          </select></label>
+        </div>
+      </div>
+      <div id="peer-history-kpis" class="peer-history-kpis"></div>
+      <p class="peer-table-hint" id="peer-history-hint" hidden><span class="peer-chart-swipe">Scroll sideways for the full chart. </span>Select a date below to inspect the closing price.</p>
+      <div class="peer-history-plot" id="peer-history-plot" role="region" aria-label="Daily share price chart" tabindex="0"></div>
+      <div class="peer-scrub" id="peer-scrub" hidden>
+        <label for="peer-history-session">Inspect close</label>
+        <input id="peer-history-session" type="range" min="0" value="0">
+        <output id="peer-history-close" for="peer-history-session"></output>
+      </div>
+      <p id="peer-history-source" class="nv-muted"></p>
+      <details class="peer-method" id="peer-history-records" hidden>
+        <summary>Overlay data and sources</summary>
+        <p>Each disclosure uses its trading-date close where available. Quarterly diluted EPS uses published figures or filing data on a matching share and currency basis. Trailing P/E uses four consecutive quarters of diluted EPS or a dated month-end multiple. Forward P/E uses an eligible BOS estimate. — indicates an unavailable value.</p>
+        <div id="peer-history-table"></div>
+      </details>
+      <details class="peer-method" id="peer-benchmark" hidden>
+        <summary>Indexed performance vs NVIDIA</summary>
+        <p>Each series starts at 100 on the first shared daily close. Price performance uses the listings’ own currencies.</p>
+        <div id="peer-benchmark-plot"></div>
+      </details>
+    </section>
+
+    <section class="nv-panel nv-geo" id="revenue-geography" aria-labelledby="peer-geo-title">
+      <div class="peer-head">
+        <div>
+          <h2 id="peer-geo-title">Revenue by geography</h2>
+          <p class="nv-muted">Compare where each company attributes its revenue.</p>
+        </div>
+        <a href="nvda-history.html#nvda-sales-geography">NVIDIA research ↗</a>
+      </div>
+      <div id="peer-nvda-geography" aria-live="polite"></div>
+      <div id="peer-geography-table"><p>Loading company disclosures…</p></div>
+    </section>
+    <noscript>Enable JavaScript for the charts and comparison controls.</noscript>
+  </main>
+</body>
+</html>

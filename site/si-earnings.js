@@ -24,9 +24,10 @@
    ['2026-12-09',3.22,'0001730168-26-000089']
   ]
  };
+ const base=root.document?.currentScript?.src;
  const requests=new Map();
  function read(path){
-  if(!requests.has(path))requests.set(path,root.fetch('data/'+path+'.json',{signal:AbortSignal.timeout(9000)})
+  if(!requests.has(path))requests.set(path,root.fetch(base?new URL('data/'+path+'.json',base):'data/'+path+'.json',{signal:AbortSignal.timeout(9000)})
    .then(r=>r.ok?r.json():Promise.reject()).catch(()=>{requests.delete(path);return null;}));
   return requests.get(path);
  }
@@ -37,6 +38,26 @@
   const file=await read('historical-statements/'+slug);
   const reports=history?.companies?.find(c=>c.ticker===slug.toUpperCase())?.history||[];
   return confirmedReleases(id,currency,file,reports);
+ }
+ async function loadReported(ticker,currency){
+  const archive=await read('earnings-history');
+  const reports=archive?.companies?.find(row=>row.ticker===ticker)?.history||[];
+  return new Map(reports.filter(report=>report.report_date&&archive.sources?.[report.source]?.url)
+   .map(report=>[report.period_end,{date:report.report_date,eps:currency==='USD'?report.eps:null,
+    source:archive.sources[report.source].url,revenue:report.revenue_usd_bn,income:report.net_income_usd_bn}]));
+ }
+ function bosObservations(bos,id,currency){
+  const listing=bos?.securities?.find(row=>row.ticker===id&&row.currency===currency);
+  const pe=(bos?.metrics?.findIndex(([key])=>key==='forward_pe')??-1)+1;
+  const price=(bos?.metrics?.findIndex(([key])=>key==='price')??-1)+1;
+  if(!listing||!pe||!price)return [];
+  return listing.observations.map(row=>{
+   const [,date,priceDate]=bos.months[row[0]]||[];
+   return {date,priceDate,price:row[price],pe:row[pe]};
+  });
+ }
+ async function loadForward(id,currency){
+  return bosObservations(await read('stocks-beta2-monthly-history'),id,currency);
  }
  function confirmedReleases(id,currency,file,reports=[]){
   const known=currency==='USD'?releases[id]||[]:[];
@@ -119,6 +140,6 @@
   });
   return {...report,rows:[[0,'Diluted EPS',values],...report.rows.filter(row=>row!==actual)]};
  }
- const api={load,confirmedReleases,rows,releases,fillDiluted,forwardEstimates};root.SIEarnings=api;
+ const api={load,loadReported,loadForward,bosObservations,confirmedReleases,rows,releases,fillDiluted,forwardEstimates};root.SIEarnings=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
