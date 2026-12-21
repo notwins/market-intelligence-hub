@@ -91,7 +91,7 @@
   const notesMarkup = `
     <p>The default scenario prices use the default comparison quotes as the reference. Enter an optional trading day to add a custom rally row.</p>
     <p>P&amp;L and percentage returns round down to whole numbers. Rankings use the underlying amounts. A lower strike reduces the price paid for each share. An earlier knock-out can leave more cash to reinvest and fewer shares in a rally. Contract outcomes use each note’s exit price. Share strategies use the later valuation.</p>
-    <p>The fixed KO scenarios use the same rally price for every quote. The rally occurs on day 1 or just after the scheduled purchases for the stated month. The 3-month row caps the guarantee at three months. GM means guaranteed months and M means total tenor.</p>
+    <p>The fixed KO scenarios use the same rally price for every quote. The rally occurs on day 1 or just after the scheduled purchases for the stated month. The guaranteed period still applies if KO occurs earlier. GM means guaranteed months and M means total tenor.</p>
     <p>P&amp;L measures the gain or loss on the actual payment since purchase. Change since the structure ended measures the difference from its exit value. The direct ${symbol} comparison uses whole shares and excludes dividends, interest and fees.</p>
     <p>A normal accumulator buys its full scheduled share quantity at the strike. A daily KO in the guarantee fills the guaranteed months. After the guarantee, a mid-month KO keeps whole shares accrued through the preceding trading day. The model spreads shares across each month’s observation days and returns payment less the cost of all shares bought.</p>
     <p>Each comparison assumes USD cash earns 0% after refund or sale. Sale proceeds at KO use the observed market price, including any gap above the barrier. Actual execution and settlement can differ. Holding shares keeps the downside as well as any recovery.</p>
@@ -99,7 +99,7 @@
   if (comparisonNotes) comparisonNotes.innerHTML = notesMarkup;
   else root.insertAdjacentHTML('beforeend', notesMarkup);
 
-  const quoteChoice = q => `<label><input type="checkbox" data-cmp-quote="${q.id}"><span><b>${q.product} · ${quotePct(q.strike)}</b><small>${q.months}M tenor · ${quotePct(q.ko)} KO · ${q.minimum}M guarantee${q.originalId?' · Saved quote':''}</small></span></label>`;
+  const quoteChoice = q => `<label><input type="checkbox" data-cmp-quote="${q.id}"><span><b>${q.product} · ${quotePct(q.strike)}</b><small>${q.months}M tenor · ${quotePct(q.ko)} KO · ${q.minimum}M guarantee${q.template?' · Model':q.originalId?' · Saved quote':''}</small></span></label>`;
   byId('cmp-choices').innerHTML = quotes.map(quoteChoice).join('');
 
   function read(id, fallback, placeholder = fallback) {
@@ -188,7 +188,7 @@
   function compare(notes, spot) {
     // Reference prices and dates depend on quoted terms. Use an adequate sizing
     // budget here so that a valid small holding in one quote can still be tested.
-    const quoteTerms = new Map(quotes.map(q => [q.id, model.terms(q, spot, Math.max(1, spot * q.months))]));
+    const quoteTerms = new Map(quotes.map(q => [q.id, model.terms(q, spot, Math.max(1, spot * q.months, (q.strikePrice ?? spot * q.strike / 100) * q.months * 2))]));
     const paths = scenarioPaths(spot, quoteTerms);
     const startDate = byId('startDate')?.value;
     const siNotes = notes.filter(n => model.isSI?.(n.quote));
@@ -218,7 +218,7 @@
         const value = exitValues(sim);
         if (s.shareLabel) {
           const {minimum, months} = notes[i].quote;
-          value.shareLabel = `${units(value.shares)} shares (${s.month === 3 ? Math.min(3, minimum) : minimum}gm/${months}m)`;
+          value.shareLabel = `${units(value.shares)} shares (${minimum}gm/${months}m)`;
         }
         return value;
       });
@@ -524,10 +524,10 @@
     currentSettings = null;
     const selectQuotes = Array.from(selected, id => quoteById.get(id));
     root.querySelectorAll('[data-cmp-quote]').forEach(box => { box.checked = selected.has(box.dataset.cmpQuote); });
-    byId('cmp-basket').innerHTML = selectQuotes.map((q,i) => `<button class="cmp-picked" type="button" data-cmp-remove="${q.id}" aria-label="Remove ${quoteLabel(q)}"><span>${letter(i)} · ${q.product} <b>${quotePct(q.strike)}</b> · ${q.months}M</span><span aria-hidden="true">×</span></button>`).join('');
+    byId('cmp-basket').innerHTML = selectQuotes.map((q,i) => `<button class="cmp-picked" type="button" data-cmp-remove="${q.id}" aria-label="Remove ${quoteLabel(q)}"><span>${letter(i)} · ${q.product}${q.template?' model':''} <b>${quotePct(q.strike)}</b> · ${q.months}M</span><span aria-hidden="true">×</span></button>`).join('');
     byId('cmp-clear').disabled = !selectQuotes.length;
     byId('cmp-selection-count').textContent = 'Edit selection · ' + selectQuotes.length + ' selected';
-    const current = quotes.find(q => q.id === byId('quote').value);
+    const current = Accumulator.quotes.find(q => q.id === byId('quote').value);
     const addCurrent = byId('cmp-add-current');
     const manualStrike = byId('strikeBasis') && byId('strikeBasis').value !== 'quote';
     addCurrent.disabled = !current || selected.has(current.id);

@@ -179,7 +179,7 @@
           // Only the fixed comparison checkpoints assume the month finishes before the KO.
           koAfterMonthEnd = month === completeMonthAtKO && day === endDay;
           if (koAfterMonthEnd) shares = sharesThroughDay(t, day, monthIndex);
-          const guaranteedMonths = koAfterMonthEnd && month === 3 ? Math.min(3, quote.minimum) : quote.minimum;
+          const guaranteedMonths = quote.minimum;
           const guaranteedShares = t.dailyShares
             ? t.dailyShares * (t.monthEnds[guaranteedMonths - 1] ?? 0)
             : t.maximum * guaranteedMonths;

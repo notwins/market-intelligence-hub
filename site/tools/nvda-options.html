@@ -457,6 +457,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 <link rel="stylesheet" href="nvda-figure-math.css?v=20261208-entry-math">
 <link rel="stylesheet" href="nvda-strategy-groups.css?v=20261208-paths">
 <link rel="stylesheet" href="nvda-path-ranking.css?v=20261208-sort-size">
+<link rel="stylesheet" href="accumulator-model-pricing.css?v=20261221">
 </head>
 <body>
 <a class="skip" href="#simulate">Skip to the price slider</a>
@@ -479,6 +480,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
     <a class="outline" href="#trade-lookup">Trade lookup</a>
     <a class="outline" href="#option-pricing">Option pricing table</a>
     <a class="outline" href="#nvda-sn-pricing">SN pricing</a>
+    <a class="outline" href="#sn-model-pricing">SN Model Pricing</a>
     <button class="outline primary-action" type="button" id="open-parameters" aria-haspopup="dialog">Parameters settings</button>
    </div>
   </div>
@@ -911,6 +913,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
   <iframe id="option-pricing-frame" title="NVDA option pricing calculator and rules" src="nvda-options-pricing.html?v=20261208-iv-presets" loading="lazy"></iframe>
  </section>
  <section class="panel nvda-sn-pricing" id="nvda-sn-pricing" aria-labelledby="nvda-sn-pricing-title"></section>
+ <section class="panel" id="sn-model-pricing" aria-labelledby="mp-title"></section>
  <section class="panel code-key" id="strategy-code-key" aria-labelledby="strategy-code-title">
   <div class="section-head"><div><h2 id="strategy-code-title">Strategy code key</h2><p class="sub">Select a code to fill in the trade lookup.</p></div></div>
   <ul class="code-key-list" id="strategy-code-list"></ul>
@@ -943,6 +946,7 @@ footer {padding:15px 0 22px;font-size:.8rem;color:var(--muted)}
 <script src="nvda-strategy-summary.js?v=20261208-core"></script>
 <script src="nvda-strategy-quotes.js?v=20261208-entry-math"></script>
 <script src="accumulator-quotes.js?v=20261207-sn"></script>
+<script src="accumulator-model-pricing.js?v=20261221" defer></script>
 <script src="nvda-strategy-sn.js?v=20261208-entry-math"></script>
 <script src="nvda-trade-lookup.js?v=20261208-core"></script>
 <script>"use strict";

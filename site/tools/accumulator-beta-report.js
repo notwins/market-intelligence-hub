@@ -110,7 +110,7 @@
       return y+6;
     }
 
-    const name=n=>n.letter+'  '+n.quote.product;
+    const name=n=>n.letter+'  '+n.quote.product+(n.quote.template?' model':'');
     const profit=v=>({value:fmt.returnMoney(v),bold:true,color:v<0?rose:forest});
     const asPrice=fmt.price, quantity=fmt.shares, cash=fmt.money;
     const netRate=fmt.signedRate;
@@ -146,12 +146,15 @@
       if(market.latest) {
         text('Dated ' + symbol + ' close on '+market.latest[0]+': '+asPrice(market.latest[1]),margin,y+28,8.7,muted);
       }
-      y=heading('Indicative terms and actual payment',y+38);
+      const hasModels=group.some(n=>n.quote.template);
+      y=heading(hasModels?'Scenario terms and funding':'Indicative terms and actual payment',y+38);
       y=table(y,['Structure','Tenor /\nguarantee','Strike','Daily KO',profile ? 'Shares /\nday' : 'Shares /\nmonth','Payment'],[26,27,30,28,26,43],
         group.map(n=>[name(n),n.quote.months+'m / '+n.quote.minimum+'m'+(Number.isInteger(n.quote.guaranteedDays)?'\n'+n.quote.guaranteedDays+' quoted days':''),
           asPrice(n.terms.strike)+'\n'+fmt.quote(n.quote.strike),asPrice(n.terms.ko)+'\n'+fmt.quote(n.quote.ko),
           quantity(n.terms.maximum),{value:cash(n.terms.payment),bold:true}]),{rowHeight:10,headerHeight:10});
-      y=wrap('Indicative quotes, '+Accumulator.indicationDates(group.map(note=>note.quote))+'. Percentages refer to the trade-day price. '+(profile?'GLD indicative quotes settle monthly.':'SN means structured note. OCBC SI is a structured investment. Both settle monthly.'),margin,y+1,width,9.3,muted,false,4.3)+3;
+      const dated=group.filter(n=>!n.quote.template).map(n=>n.quote);
+      const source=[hasModels?'Model rows are hypothetical':'',dated.length?'Indicative quotes, '+Accumulator.indicationDates(dated):''].filter(Boolean).join('. ');
+      y=wrap(source+'. Percentages refer to the trade-day price. '+(profile?'GLD indicative quotes settle monthly.':'SN means structured note. OCBC SI is a structured investment. Both settle monthly.'),margin,y+1,width,9.3,muted,false,4.3)+3;
       const example=group[0], t=example.terms, q=example.quote;
       const periods=t.dailyShares?t.days:q.months;
       const interval=t.dailyShares?'trading days':'months';

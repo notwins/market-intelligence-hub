@@ -395,7 +395,8 @@
     const si = fields.product.value === 'SI';
     modeHint.textContent = fields.traded.checked ? 'Enter the executed terms to check for a KO and prepare a trade review.' : standardHint;
     tradeResult.hidden = true;
-    simulate.hidden = fields.traded.checked || !si || fields.months.valueAsNumber > 12 || fields.sizing.value !== 'monthly';
+    simulate.hidden = fields.traded.checked || fields.months.valueAsNumber > 12 || fields.sizing.value !== 'monthly';
+    simulate.textContent = si ? 'Simulate SI at 4.25% SOFR' : 'Simulate SN';
     const withSofr = fields.traded.checked ? fields.tradeSofr.checked : si;
     document.getElementById('trade-sofr').hidden = !fields.traded.checked;
     interest.hidden = fields.traded.checked;
@@ -531,7 +532,7 @@
     if (!form.reportValidity()) return;
     try {
       const selection = manualSelection();
-      if (selection.manual) window.AccumulatorBetaScenario.loadManualSI(selection);
+      if (selection.manual) window.AccumulatorBetaScenario.loadManualTerms(selection, formInput());
       else document.getElementById('overview').scrollIntoView({block:'start'});
     } catch (error) {
       status.textContent = error.message;
