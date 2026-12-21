@@ -7,6 +7,7 @@ const api = require('../site/quick-access-data.js');
 const master = require('../site/data/master-v3.json');
 const watchlist = require('../site/data/default-bond-watchlist.json');
 const prices = require('../site/data/Bond Prices - Type JSON - 16-Nov-03.10.json');
+const fxSnapshot = require('../site/data/fred-latest.json');
 const sources = { master, watchlist, prices };
 const before = JSON.stringify(sources);
 const all = api.fromSources(sources);
@@ -15,6 +16,20 @@ assert.equal(all.masterDate, master.snapshot.filenameDate);
 assert.equal(all.watchlist.length, 30);
 assert.deepEqual(all.watchlist.map(r => r.isin), watchlist.rows.map(r => r.isin));
 assert.equal(all.watchlist.filter(r => r.name.includes('US Treasury')).length, 29);
+const masterBonds = master.records.filter(r => /bond/i.test(r.category));
+assert.deepEqual(all.bonds.map(r => [r.isin, r.currency]), masterBonds.map(r => [r.isin, r.currency]));
+assert.ok(all.bonds.some(r => r.currency === 'AUD'));
+assert.deepEqual(all.shares.map(r => [r.security, r.isin, r.currency, r.lastPrice]),
+  master.records.filter(r => r.category === 'Shares').map(r => [r.name, r.isin, r.currency, r.lastPrice]));
+const fx = api.fromFxSnapshot(fxSnapshot);
+assert.deepEqual(fx.map(r => r.pair), fxSnapshot.series.filter(r => r.family === 'fx').map(r => r.id));
+const cross = fxSnapshot.series.find(r => r.id === 'CHF/SGD');
+assert.deepEqual(fx.find(r => r.pair === cross.id),
+  { pair: cross.id, rate: cross.value, observed: cross.date, unit: cross.unit, method: 'Cross' });
+assert.deepEqual(api.fromFxSnapshot(null), []);
+const unverified = api.fromFxSnapshot({ ...fxSnapshot, verified_provider_refresh: false });
+assert.deepEqual(unverified.map(r => r.pair), fx.map(r => r.pair));
+assert.ok(unverified.every(r => r.rate === null && r.observed === null));
 for (const currency of ['USD', 'SGD']) {
   const expected = master.records.filter(m => m.currency === currency && /bond/i.test(m.category));
   assert.deepEqual(all[currency.toLowerCase()].map(m => m.isin), expected.map(m => m.isin));
@@ -94,6 +109,8 @@ assert.ok(noMaster.errors.length);
 assert.equal(noMaster.usd.length, 0);
 assert.equal(noMaster.watchlist[0].bid, retained.bid);
 assert.equal(noMaster.watchlist[0].lastPrice, null);
+assert.equal(noMaster.bonds.length, watchlist.rows.length);
+assert.equal(noMaster.shares.length, 0);
 assert.deepEqual(api.fromSources({}).watchlist, []);
 
 // Simulate a browser with an imported master, duplicate saved IDs and a non-bond security.
@@ -102,6 +119,7 @@ const extra = master.records.find(m => m.raw.Name === 'TEMASEK FINANCIAL I LTD' 
 const share = master.records.find(m => m.category === 'Shares');
 const local = { ...master, records: [masterItem, extra, share] };
 const files = [], requests = [];
+let savedListReads = 0;
 const browser = {
   MarketCore: core,
   indexedDB: { open(name, version) {
@@ -118,7 +136,10 @@ const browser = {
     queueMicrotask(() => request.onsuccess());
     return request;
   } },
-  localStorage: { getItem: () => JSON.stringify({ watchlists: [{ ids: [extra.id, extra.id, share.id, masterItem.id] }] }) },
+  localStorage: { getItem() {
+    savedListReads++;
+    return JSON.stringify({ watchlists: [{ ids: [extra.id, extra.id, share.id, masterItem.id] }] });
+  } },
   fetch: async url => {
     files.push(url);
     return { ok: true, json: async () => url.includes('watchlist') ? watchlist : url.includes('master') ? small : feed };
@@ -132,6 +153,16 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../site/quick-access-data.js
   assert.equal(view.watchlist.length, 31);
   assert.equal(view.watchlist.at(-1).isin, extra.isin);
   assert.deepEqual(files.sort(), ['data/Bond Prices - Type JSON - 16-Nov-03.10.json', 'data/default-bond-watchlist.json']);
+  files.length = 0;
+  browser.MARKET_OFFLINE = { master: local };
+  const publicView = await browser.QuickAccessData.load({ publicOnly: true });
+  assert.equal(publicView.masterSource, 'Published Master Pivot');
+  assert.equal(publicView.watchlist.length, 30);
+  assert.ok(publicView.bonds.every(r => r.isin !== extra.isin));
+  assert.equal(publicView.shares.length, 0);
+  assert.equal(requests.length, 3);
+  assert.equal(savedListReads, 1);
+  assert.deepEqual(files.sort(), ['data/Bond Prices - Type JSON - 16-Nov-03.10.json', 'data/default-bond-watchlist.json', 'data/master-v3.json']);
   browser.MARKET_OFFLINE = { master: small };
   browser.localStorage.getItem = () => { throw Error('Storage blocked'); };
   assert.equal((await browser.QuickAccessData.load()).masterSource, 'Bundled Master Pivot');
@@ -144,5 +175,5 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../site/quick-access-data.js
   browser.fetch = async () => { throw Error('Unavailable'); };
   assert.equal((await browser.QuickAccessData.load()).errors.length, 3);
   assert.equal(JSON.stringify(sources), before, 'Public snapshots changed');
-  console.log('Quick Access bond data passed:', all.watchlist.length, 'watched,', all.sgd.length, 'SGD,', all.usd.length, 'USD.');
+  console.log('My Watchlist data passed:', all.bonds.length, 'bonds,', fx.length, 'FX pairs,', all.shares.length, 'shares.');
 })().catch(error => { console.error(error); process.exitCode = 1; });
