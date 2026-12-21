@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f2f6fa">
+  <title>Section catalog | Market Intelligence Hub</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/catalog-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/catalog-180.png">
+  <link rel="stylesheet" href="section-catalog.css?v=1">
+  <script defer src="research-feed.js"></script>
+  <script defer src="content-source.js"></script>
+  <script type="module" src="section-catalog.js?v=1"></script>
+  <script type="application/json" id="section-directory">[]</script>
+</head>
+<body>
+  <a class="sc-skip" href="#catalog">Skip to catalog</a>
+  <main class="sc-wrap" id="catalog">
+    <header class="sc-header">
+      <div>
+        <a class="sc-home" href="desk.html">Market Intel</a>
+        <h1>Section catalog</h1>
+      </div>
+      <div id="section-preference"></div>
+    </header>
+    <div class="sc-layout">
+      <section class="sc-panel sc-directory" aria-labelledby="sc-directory-title">
+        <h2 id="sc-directory-title">Pages &amp; views</h2>
+        <label class="sc-field" for="page-search">Find a page</label>
+        <input id="page-search" type="search" placeholder="Search titles, dates or paths" autocomplete="off">
+        <label class="sc-field" for="page-group">Show</label>
+        <select id="page-group">
+          <option value="">All pages</option>
+          <option>Hub pages</option>
+          <option>Tools</option>
+          <option>Reference</option>
+          <option>Hub archive</option>
+          <option>Published editions</option>
+        </select>
+        <p class="sc-meta" id="page-count" role="status"></p>
+        <ul class="sc-pages" id="section-pages" aria-label="Pages and views"></ul>
+      </section>
+      <section class="sc-panel sc-outline" aria-labelledby="sc-outline-title">
+        <div class="sc-outline-head">
+          <div>
+            <h2 id="sc-outline-title" tabindex="-1">Page outline</h2>
+            <p class="sc-meta" id="outline-count" role="status"></p>
+          </div>
+          <a class="sc-open" id="section-open-page" hidden>Open page ↗</a>
+        </div>
+        <div id="section-filter" hidden>
+          <label class="sc-field" for="section-search">Find a section</label>
+          <input id="section-search" type="search" placeholder="Search titles or numbers" autocomplete="off">
+        </div>
+        <div id="section-outline"></div>
+        <noscript><p>Enable JavaScript to browse the section catalog.</p></noscript>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

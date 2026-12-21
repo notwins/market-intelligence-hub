@@ -1,5 +1,5 @@
-import {presentArticle, readingControls, readingStyles, restoreArticleAnchor} from './research-reading.js?v=3';
-import {articleURL, artworkURL, originalArticleURL} from './research-reader-route.js?v=2';
+import {presentArticle, readingControls, readingStyles, restoreArticleAnchor} from './research-reading.js?v=4';
+import {articleURL, artworkURL, originalArticleURL, isOriginalArchive} from './research-reader-route.js?v=3';
 
 const args = new URLSearchParams(location.search);
 const source = articleURL(args.get('article'));
@@ -11,6 +11,7 @@ const original = document.querySelector('.reader-original');
 const bar = document.querySelector('.reader-bar');
 const dialog = document.querySelector('.reader-dialog');
 const controls = readingControls(bar, dialog);
+controls.sectionTarget = args.get('mih-section');
 const footer = document.querySelector('.mih-legal-footer');
 if (footer) {
   const legal = document.createElement('details');
@@ -52,6 +53,7 @@ if (source) {
   original.hidden = false;
   if (title) document.title = title + ' | Market Intelligence Hub';
   frame.title = title || 'Research article';
+  if (isOriginalArchive(source)) frame.setAttribute('sandbox', 'allow-same-origin');
   frame.addEventListener('load', mountArticle);
   frame.hidden = false;
   frame.src = source;

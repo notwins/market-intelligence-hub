@@ -3,6 +3,13 @@
   'use strict';
   import('./pdf-download-names.js?v=20261203-pdf-names').catch(() => {});
   if (window.self !== window.top) return;
+  const base = new URL('./', document.currentScript.src);
+  if (!document.getElementById('mih-blueprint-access')) {
+    const settings = document.createElement('script');
+    settings.id = 'mih-blueprint-access';
+    settings.src = new URL('blueprint-access.js?v=20261222.sections1', base);
+    document.head.append(settings);
+  }
   const path = location.pathname;
   if (path.startsWith('/market-intelligence-content/research/standalone-nvda-')) {
     import('./nvda-peer-research.js?v=3')
@@ -10,11 +17,10 @@
       .catch(() => {}); // Keep the archived report readable without the shared presentation.
   }
   function reader() {
-    import('./research-direct-reader.js?v=3')
+    import('./research-direct-reader.js?v=4')
       .then(module => module.openDirectReader())
       .catch(() => {}); // Keep the published article available if the presentation cannot load.
   }
-  const base = new URL('./', document.currentScript.src);
   if (path.startsWith(base.pathname) && !document.head.querySelector('link[rel~="icon"]')) {
     const section = path.slice(base.pathname.length).split('/')[0];
     const icon = section === 'research' ? 'papers' : section === 'market-understanding' ? 'pen' : 'archive';
@@ -26,7 +32,7 @@
     reader();
     return;
   }
-  const version = '?v=20261218.native1';
+  const version = '?v=20261222.compact.menus';
   const css = document.createElement('link');
   css.id = 'hub-primary-assets';
   css.rel = 'stylesheet';

@@ -1,0 +1,48 @@
+html[data-mih-number-sections] [data-mih-section-number]::before {
+  content: attr(data-mih-section-number) / "";
+  display: inline-block;
+  align-self: center;
+  margin-inline-end: .55em;
+  padding: .25em .48em;
+  border-radius: .3em;
+  background: #eaf2fb;
+  color: #204c7b;
+  font: 700 clamp(.65rem, .68em, 1.35rem)/1.1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  vertical-align: .13em;
+  white-space: nowrap;
+}
+[data-mih-section-target] { scroll-margin-block-start: 7rem; }
+.mih-section-settings {
+  display: grid;
+  gap: .2rem;
+  margin-block: .65rem;
+  padding: .35rem .65rem;
+  border: 1px solid #cedce6;
+  border-radius: .65rem;
+  background: #f4f8fc;
+  color: #193b53;
+  font: 500 .9rem/1.4 system-ui, sans-serif;
+}
+.mih-section-settings label,.mih-section-settings a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  margin: 0;
+}
+.mih-section-settings label { cursor: pointer; }
+.mih-section-settings input[type="checkbox"] {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin: 0;
+  accent-color: #255683;
+}
+.mih-section-settings a { color: #1c547c; text-underline-offset: .2em; }
+.mih-section-settings a:focus-visible,.mih-section-settings input:focus-visible {
+  outline: 2px solid #255683;
+  outline-offset: 3px;
+}
+@media print {
+  .mih-section-settings { display: none !important; }
+}

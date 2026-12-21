@@ -3,6 +3,7 @@ import argparse
 import shutil
 import subprocess
 from pathlib import Path
+from build_section_catalog import build_catalog
 from public_data_projection import stage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,7 @@ def build(output, repo=ROOT):
         shutil.copyfile(source, output / source.name)
     subprocess.run(['node', str(repo / 'scripts/inject_legal_footer.cjs'), str(output / 'site')], check=True)
     stage(output / 'site')
+    build_catalog(output / 'site')
     return output / 'site'
 
 

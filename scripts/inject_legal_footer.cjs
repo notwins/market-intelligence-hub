@@ -15,7 +15,7 @@ const pdfExportScripts = new Set([
   'tools/accumulator-client-sheet.js', 'tools/accumulator-report.js', 'tools/accumulator-beta-report.js',
   'tools/accumulator-beta-quick-pdf.js', 'tools/pdf-merge/app.js'
 ]);
-const settingsVersion = '?v=20261127.usage1';
+const settingsVersion = '?v=20261222.sections1';
 const accessFile = path.join(root, 'data/blueprint-access.json');
 const access = fs.existsSync(accessFile) ? JSON.parse(fs.readFileSync(accessFile, 'utf8')) : null;
 if(access){const owner=new URL(access.owner_url);if(access.schema_version!==1||owner.protocol!=='https:'||owner.username||owner.password||owner.search||owner.hash||!owner.hostname.endsWith('.chatgpt.site'))throw Error('Invalid blueprint access destination');}

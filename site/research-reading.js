@@ -1,4 +1,5 @@
 import {createCover, icon, pickTheme} from './research-cover.js?v=1';
+import {mountSectionNumbers, mountSectionSettings} from './section-numbers.js?v=1';
 
 export function readingStyles(doc) {
   const style = doc.createElement('link');
@@ -60,6 +61,7 @@ export function readingControls(bar, dialog) {
     element.prepend(icon(element.dataset.icon, 'reader-icon'));
   });
   gear.addEventListener('click', () => dialog.showModal());
+  mountSectionSettings(dialog);
   return {
     jump, list, motionAllowed,
     reset() {
@@ -198,6 +200,7 @@ export function presentArticle(scope, controls, {title, theme, artwork, headings
   if (before) before.after(cover);
   else scope.prepend(cover);
   const chapters = setContents(scope, cover, controls, headings);
+  mountSectionNumbers(doc, controls.sectionTarget);
   if (doc.defaultView.IntersectionObserver && window.ResizeObserver && Element.prototype.animate) {
     const minor = [...scope.querySelectorAll('h3')].filter(node => !node.closest('nav, dialog, .reader-bar'));
     controls.use(readingMotion(doc, cover, [...new Set([...chapters, ...minor])]));

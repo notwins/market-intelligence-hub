@@ -3,9 +3,15 @@
 const settings={public_url:'https://notwins.github.io/market-intelligence-hub/blueprint.html',owner_url:'https://market-intelligence-blueprint-winston.winstonnggw.chatgpt.site/'};
 if(window.HubBlueprintAccess){window.HubBlueprintAccess.refresh();return;}
 const make=owner=>{const a=document.createElement('a');a.href=owner?settings.owner_url:settings.public_url;a.target='_blank';a.rel='noopener noreferrer';a.dataset.blueprintLink=owner?'owner':'public';a.textContent=owner?'Owner Blueprint':'Blueprint';if(owner)a.title='Private owner blueprint · password required';return a;};
-let queued=false,customDialog,opener;
+let queued=false,customDialog,opener,sectionNumbers;
+import('./section-numbers.js?v=1').then(module=>{
+ sectionNumbers=module;
+ module.mountSectionNumbers();
+ refresh();
+}).catch(()=>{});
 function links(host) {
  window.HubNavigationStyle?.mountSettings(host);
+ sectionNumbers?.mountSectionSettings(host);
  if(host.querySelector('[data-blueprint-settings]'))return;
  const section=document.createElement('section');
  section.dataset.blueprintSettings='';
@@ -29,7 +35,8 @@ function refresh(){
  document.querySelectorAll('header a.hub-blueprint-link,.top-controls a.hub-blueprint-link,.hub-map-foot a.hub-blueprint-link').forEach(n=>n.remove());
  const existing=document.getElementById('display-settings');
  if(existing){document.querySelectorAll('[data-site-settings-open],.mih-blueprint-nav').forEach(n=>n.remove());if(customDialog){if(customDialog.open)customDialog.close();customDialog.remove();customDialog=null;}if(existing.querySelector('.display-heading'))links(existing);return;}
- const menu=document.querySelector('#hub-sections .more-grid,#more .more-grid');if(!menu)return;
+ const menu=document.querySelector('#hub-sections .more-grid,#more .more-grid');
+ if(!menu){const footer=document.querySelector('.mih-blueprint-nav');if(footer&&!document.querySelector('.reader-dialog'))sectionNumbers?.mountSectionSettings(footer);return;}
  document.querySelectorAll('.mih-blueprint-nav').forEach(n=>n.remove());
  if(!customDialog){customDialog=document.createElement('dialog');customDialog.id='hub-site-settings';customDialog.setAttribute('aria-labelledby','hub-site-settings-title');customDialog.innerHTML='<header><h2 id="hub-site-settings-title">Settings</h2><button type="button" aria-label="Close settings">×</button></header>';customDialog.querySelector('button').onclick=()=>customDialog.close();customDialog.addEventListener('close',()=>opener?.isConnected&&opener.focus({preventScroll:true}));document.body.append(customDialog);}
  links(customDialog);
