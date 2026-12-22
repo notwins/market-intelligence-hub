@@ -650,6 +650,9 @@
     const fragment = new URLSearchParams(location.hash.slice(1));
     const shared = fragment.get('accu');
     if (!shared) return;
+    const useHubSpot = fragment.get('spot') === 'hub';
+    if (useHubSpot && waitingForPrices) return;
+    const hubSpot = useHubSpot ? market.getClientSelection()?.spot : undefined;
     closePreview();
     openSharedPdf = false;
     sharedPath = undefined;
@@ -676,12 +679,23 @@
         fields.capital.value = capital;
         fields.tradeSofr.checked = saved.tradeSofr === true;
       }
+      if (useHubSpot && saved.traded !== true) {
+        if (!Number.isFinite(hubSpot) || hubSpot <= 0) throw Error('Hub spot is unavailable.');
+        fields.spot.value = hubSpot;
+        fields.modelShares.value = '';
+      }
       const schedule = saved.schedule;
       const months = fields.months.valueAsNumber;
       if (!saved.traded && validSchedule(schedule, months)) {
         linked = {quote: {product:fields.product.value, months}, startDate:fields.startDate.value, simulation:schedule};
       }
-      if (linked && Array.isArray(saved.path?.daily) && saved.path.daily.length === schedule.days &&
+      if (useHubSpot && linked && fields.sizing.value === 'daily' && fields.strikeBasis.value === 'percent') {
+        const fullCostPerDailyShare = hubSpot * fields.strike.valueAsNumber / 100 * schedule.days;
+        if (fullCostPerDailyShare > 0 && fields.capital.valueAsNumber > 0) {
+          fields.modelShares.value = Math.ceil(fields.capital.valueAsNumber / fullCostPerDailyShare - 1e-10);
+        }
+      }
+      if (!useHubSpot && linked && Array.isArray(saved.path?.daily) && saved.path.daily.length === schedule.days &&
           saved.path.daily.every(price => Number.isFinite(price) && price >= 0 && price <= 1000000)) {
         sharedPath = {daily:saved.path.daily, label:typeof saved.path.label === 'string' ? saved.path.label.slice(0, 180) : undefined};
       }
@@ -743,6 +757,7 @@
       submit.disabled = previewButton.disabled = false;
       if (status.textContent === message) status.textContent = '';
       if (sheetStatus.textContent === message) sheetStatus.textContent = '';
+      if (new URLSearchParams(location.hash.slice(1)).get('spot') === 'hub') restoreSharedLink();
       openLinkedReport();
     });
   } else openLinkedReport();
