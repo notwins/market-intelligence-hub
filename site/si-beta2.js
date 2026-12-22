@@ -219,7 +219,10 @@ function buttons(){const p=active(),selection=combinedPages();
  $('equity-pages-note').textContent=p?`${plan.length} A4 pages · main page + ${extra}`:'Add appendices to the selected PDF.';
  $('logo-watermark').setAttribute('aria-pressed',String(showWatermarks));
  $('logo-watermark-state').textContent=showWatermarks?'On':'Off';
-$('pdf-one').disabled=!p||dirty||busy||bosWorking||loading.has(p?.id);$('pdf-all').disabled=!selection.length||dirty||busy||bosWorking||selection.some(page=>loading.has(page.id));for(const k of ['duplicate-page','remove-page','refresh-page'])$(k).disabled=!p||dirty||busy||(k==='refresh-page'&&loading.has(p?.id));for(const k of ['apply-page','apply-pending','discard-pending','new-page','undo-remove','backup-pages','restore-pages'])$(k).disabled=busy;$('pending-edits').hidden=!dirty;$('apply-pending').textContent=p?'Apply changes':'Create one-pager';$('page-count').textContent=pages.length;$('pdf-all').textContent=busy?'Creating PDF…':`Combined PDF${pages.length?' ('+pdfCount(selection)+')':''}`;}
+$('pdf-one').disabled=!p||dirty||busy||bosWorking||loading.has(p?.id);$('pdf-all').disabled=!selection.length||dirty||busy||bosWorking||selection.some(page=>loading.has(page.id));for(const k of ['duplicate-page','remove-page','refresh-page'])$(k).disabled=!p||dirty||busy||(k==='refresh-page'&&loading.has(p?.id));for(const k of ['apply-page','apply-pending','discard-pending','new-page','undo-remove','backup-pages','restore-pages'])$(k).disabled=busy;$('pending-edits').hidden=!dirty;$('apply-pending').textContent=p?'Apply changes':'Create one-pager';$('page-count').textContent=pages.length;$('pdf-all').textContent=`Combined PDF${pages.length?' ('+pdfCount(selection)+')':''}`;
+ $('pdf-zip').disabled=$('pdf-all').disabled;
+ $('pdf-zip').textContent=`Separate PDFs (ZIP)${pages.length?' · '+selection.length:''}`;
+}
 function preflight(p){const messages=[];if(!p||loading.has(p.id)){$('data-check').hidden=true;return;}const data=assets[p.id]||{},missingPrice=[],missingHistory=[],missingDescription=[];for(const s of p.shares){const d=data[s.symbol]||{};if(C.reference(p,s,d).value===null)missingPrice.push(s.symbol);if(C.chartWindow(d,chart).prices.length<2)missingHistory.push(s.symbol);if(!(s.description||d.description))missingDescription.push(s.symbol);}if(missingPrice.length)messages.push('Reference price unavailable: '+missingPrice.join(', ')+'. Enter a manual reference price or choose a date with a saved close.');if(missingHistory.length)messages.push('Price history unavailable: '+missingHistory.join(', ')+'.');if(missingDescription.length)messages.push('Company description not supplied: '+missingDescription.join(', ')+'. Add it in share details.');$('data-check').hidden=!messages.length;$('data-check-text').textContent=messages.join(' ')+' The PDF will retain these gaps.';}
 function renderEquityPreview(){const p=active(),holder=$('equity-preview');
  holder.hidden=!p;
@@ -650,21 +653,89 @@ function download(bytes,type,name){const url=URL.createObjectURL(new Blob([bytes
 let pdfLibrary;
 async function getPDFLib(){if(window.PDFLib)return window.PDFLib;if(!pdfLibrary){const s=document.createElement('script');pdfLibrary=bounded(new Promise((resolve,reject)=>{s.src='vendor/pdf-lib-1.17.1.min.js';s.onload=()=>window.PDFLib?resolve(window.PDFLib):reject(Error('PDF exporter is unavailable.'));s.onerror=()=>reject(Error('PDF exporter could not load. Try again.'));document.head.append(s);}), 'PDF exporter timed out. Try again.').catch(e=>{pdfLibrary=null;s.remove();throw e;});}return pdfLibrary;}
 async function imageBytes(svg){const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob);try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(Error('Preview could not be converted to a PDF page.'));img.src=url;});const canvas=document.createElement('canvas');canvas.width=C.W*2;canvas.height=C.H*2;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const png=await new Promise(ok=>canvas.toBlob(ok,'image/png'));if(!png)throw Error('PDF image creation failed.');return new Uint8Array(await png.arrayBuffer());}finally{URL.revokeObjectURL(url);}}
-async function exportPDF(all){if(busy||dirty||bosWorking)return;const selected=all?combinedPages():[active()];if(!selected[0]||selected.some(p=>loading.has(p.id)))return;const errors=selected.flatMap((p,i)=>C.validate(p).map(v=>`Page ${i+1}: ${v}`));if(errors.length){notice(errors.join(' '));return;}const generatedAt=new Date();const snapshot=structuredClone(selected),data=structuredClone(assets),watermarks=showWatermarks,plan=pdfPlan(snapshot);invalidatePDF();busy=true;buttons();$('export-progress').hidden=false;try{const lib=await getPDFLib(),images=[],linksByPage=[];for(let i=0;i<plan.length;i++){$('export-progress').textContent=`Preparing PDF page ${i+1} of ${plan.length}…`;const links=[],entry=plan[i],page=entry.page;linksByPage.push(links);
- const svg=renderPDFPage(entry,data[page.id]||{},i+1,plan.length,watermarks,links);
- images.push(await bounded(imageBytes(svg),'This page could not render. Please try again.'));}const bytes=await C.pdfFromImages(images,lib,linksByPage);
- const first=snapshot[0],tickers=first.shares.map(s=>s.symbol).join('-').replace(/[^A-Z0-9.-]/g,'-');
+function pdfName(first,all,generatedAt){
+ const tickers=first.shares.map(s=>s.symbol).join('-').replace(/[^A-Z0-9.-]/g,'-');
  const quoteName=C.isIndicativeReference(first.source?.reference)?
   `SI-${tickers}-${first.source.reference}-${first.months}m-Coupon${first.coupon}-Strike${first.strike}-KO${first.ko}-Step${first.step??'NA'}-KI${first.ki}`:
   'SI-'+tickers;
- const name=window.MarketIntelPdfNames?.filename({
+ return window.MarketIntelPdfNames?.filename({
   section:'Tools',subsection:'Structured Investments',type:'One-Pager',title:all?'SI Collection':quoteName
  },generatedAt)??(all?'SI-one-pagers.pdf':quoteName+'.pdf');
- // Explicit links keep the generated file usable when a browser blocks automatic downloads.
- if(dirty){$('export-progress').textContent='Terms changed during export. Apply your changes and generate a new PDF.';return;}
- pdfURL=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));$('download-pdf').href=pdfURL;$('download-pdf').download=name;$('open-pdf').href=pdfURL;$('pdf-ready-text').textContent=`${plan.length}-page PDF ready · ${name}`;$('pdf-ready').hidden=false;$('export-progress').hidden=true;$('download-pdf').click();notice('PDF ready. Use Download PDF or Open PDF below if it did not save.');
- }catch(e){$('export-progress').textContent=e.message||'PDF export failed. Your pages are retained. Select PDF to try again.';notice($('export-progress').textContent);}finally{busy=false;buttons();}}
-$('pdf-one').addEventListener('click',()=>exportPDF(false));$('pdf-all').addEventListener('click',()=>exportPDF(true));
+}
+function zipEntryName(page){
+ const tickers=page.shares.map(share=>share.symbol).join('-');
+ return ['SI',page.currency,tickers,page.source?.reference||page.months+'m-'+page.coupon+'pct'].filter(Boolean).join('-')+'.pdf';
+}
+async function buildPDF(plan,data,watermarks,lib,prefix){
+ const linksByPage=plan.map(()=>[]);
+ function render(i){
+  const entry=plan[i];
+  $('export-progress').textContent=`${prefix}Page ${i+1} of ${plan.length}…`;
+  return renderPDFPage(entry,data[entry.page.id]||{},i+1,plan.length,watermarks,linksByPage[i]);
+ }
+ if(window.SIExport?.vectorRenderer){
+  try{
+   const draw=window.SIExport.vectorRenderer(lib,C.W,C.H);
+   const painters=plan.map((entry,i)=>async(doc,page)=>{
+    if(i%3===0)await new Promise(resolve=>setTimeout(resolve,0));
+    await draw(doc,page,render(i));
+   });
+   return await C.pdfFromImages(painters,lib,linksByPage);
+  }catch(error){
+   // Preserve the full layout if a future page adds unsupported SVG features.
+   console.warn('SI vector export unavailable. Using the original layout renderer.',error);
+   linksByPage.forEach(links=>links.length=0);
+  }
+ }
+ const images=[];
+ for(let i=0;i<plan.length;i++){
+  images.push(await bounded(imageBytes(render(i)),'This page could not render. Please try again.'));
+ }
+ return C.pdfFromImages(images,lib,linksByPage);
+}
+async function exportPDF(all,separate=false){
+ if(busy||dirty||bosWorking)return;
+ const selected=all?combinedPages():[active()];
+ if(!selected[0]||selected.some(p=>loading.has(p.id)))return;
+ const errors=selected.flatMap((p,i)=>C.validate(p).map(v=>`Page ${i+1}: ${v}`));
+ if(errors.length){notice(errors.join(' '));return;}
+ const generatedAt=new Date(),snapshot=structuredClone(selected),data=structuredClone(assets),watermarks=showWatermarks;
+ const plans=separate?snapshot.map(page=>pdfPlan([page])):[pdfPlan(snapshot)];
+ invalidatePDF();busy=true;buttons();
+ const progress=$('export-progress');
+ progress.hidden=false;progress.textContent=separate?'Preparing separate PDFs…':'Preparing PDF…';
+ try{
+  if(separate&&!window.SIExport?.zip)throw Error('ZIP export could not load. Refresh the page and try again.');
+  const lib=await getPDFLib(),files=[];
+  for(const [i,plan] of plans.entries()){
+   const prefix=separate?`PDF ${i+1} of ${plans.length} · `:'';
+   const bytes=await buildPDF(plan,data,watermarks,lib,prefix);
+   files.push({name:zipEntryName(snapshot[i]),bytes});
+   if(dirty){progress.textContent='Terms changed during export. Apply your changes and export again.';return;}
+  }
+  const blob=separate?window.SIExport.zip(files):new Blob([files[0].bytes],{type:'application/pdf'});
+  const name=pdfName(snapshot[0],all,generatedAt).replace(/\.pdf$/i,separate?'.zip':'.pdf');
+  const size=blob.size<1000000?Math.ceil(blob.size/1000)+' KB':(blob.size/1000000).toFixed(2)+' MB';
+  const message=separate?`ZIP ready · ${files.length} separate PDF${files.length===1?'':'s'}`:`${plans[0].length}-page PDF ready`;
+  // Explicit links keep the file accessible when a browser blocks automatic downloads.
+  pdfURL=URL.createObjectURL(blob);
+  const download=$('download-pdf'),open=$('open-pdf');
+  download.href=pdfURL;download.download=name;download.textContent=separate?'Download ZIP':'Download PDF';
+  open.hidden=separate;
+  if(!separate)open.href=pdfURL;
+  const hint=$('pdf-ready').querySelector?.('small');
+  if(hint)hint.textContent=separate?'On your phone, open the ZIP in Files to extract the PDFs.':'On a phone, open the PDF and use Share → Save to Files if needed.';
+  $('pdf-ready-text').textContent=`${message} · ${size} · ${name}`;
+  $('pdf-ready').hidden=false;progress.hidden=true;download.click();
+  notice(separate?'ZIP ready. Use Download ZIP below if it did not save.':'PDF ready. Use Download PDF or Open PDF below if it did not save.');
+ }catch(e){
+  progress.textContent=e.message||'Export failed. Your pages are retained. Please try again.';
+  notice(progress.textContent);
+ }finally{busy=false;buttons();}
+}
+$('pdf-one').addEventListener('click',()=>exportPDF(false));
+$('pdf-all').addEventListener('click',()=>exportPDF(true));
+$('pdf-zip').addEventListener('click',()=>exportPDF(true,true));
 $('pdf-page-choices').addEventListener('change',togglePDFPage);
 $('pdf-select-all').addEventListener('click',()=>selectAllPDFPages(true));
 $('pdf-clear-all').addEventListener('click',()=>selectAllPDFPages(false));

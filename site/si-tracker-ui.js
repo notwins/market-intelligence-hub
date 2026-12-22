@@ -11,63 +11,138 @@
   const date=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'Not supplied';
   const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const tone=x=>valid(x)?x<0?'neg':'pos':'';
-  const gapText=(b,label)=>!b||!valid(b.gapUSD)?label+' distance unavailable':`${gapUSD(Math.abs(b.gapUSD))} ${b.gapUSD>=0?'above':'below'} ${label}`;
+  const percent=n=>valid(n)?fmt(n,Number.isInteger(n)?0:2)+'%':'—';
+  const gap=(b,label)=>!valid(b?.gapUSD)?label+' unavailable':b.gapUSD===0?'At '+label:
+    `${gapUSD(Math.abs(b.gapUSD))} ${b.gapUSD>0?'above':'below'} ${label}`;
   function bar(leg,row,m){
-    const level=leg.level;
-    const markers=[{label:'KI',key:'ki',p:row.ki,color:'#a34237',price:leg.ki?.price,lane:0},{label:'Strike',key:'strike',p:row.strike,color:'#a67735',price:leg.strike?.price,lane:1},{label:'Trade ref',key:'reference',p:100,color:'#62747a',price:leg.reference?.value,lane:0}];
-    if(valid(m.currentKO))markers.push({label:'M'+m.nextObservation?.i+' KO',key:'ko',p:m.currentKO,color:'#4a5899',price:leg.ko?.price,lane:1});
-    const levels=markers.map(x=>x.p).filter(valid).concat(valid(level)?[level]:[]);
-    const lo=Math.floor(Math.min(...levels)/5)*5-5,hi=Math.ceil(Math.max(...levels)/5)*5+5;
-    const X=v=>28+(v-lo)/(hi-lo)*464;
-    const laneEnds=[-Infinity,-Infinity,-Infinity];
-    [...markers].sort((a,b)=>a.p-b.p).forEach(a=>{const width=(a.label.length+String(a.p).length+2)*6,left=X(a.p)-width/2;let lane=laneEnds.findIndex(end=>left>end+7);if(lane<0)lane=2;a.lane=lane;laneEnds[lane]=X(a.p)+width/2;});
-    const x=valid(level)?X(level):null;
-    const labelAnchor=x<100?'start':x>420?'end':'middle';
-    const seg=(a,b,color)=>`<rect x="${X(a)}" y="53" width="${Math.max(0,X(b)-X(a))}" height="14" fill="${color}"/>`;
-    let svg=`<svg class="tracker-axis" viewBox="0 0 520 145" role="img" aria-label="${esc(leg.ticker)} position scale. Reference equals 100 percent. Current ${valid(level)?fmt(level)+' percent':'unavailable'}. Scale ${lo} to ${hi} percent."><rect x="28" y="53" width="464" height="14" rx="7" fill="#e6ece8"/>${seg(lo,Math.min(hi,row.ki),'#eddada')}${seg(Math.max(lo,row.ki),Math.min(hi,row.strike),'#f0d6aa')}${seg(Math.max(lo,row.strike),hi,'#b8cbc3')}`;
-    markers.forEach(a=>{svg+=`<line x1="${X(a.p)}" y1="49" x2="${X(a.p)}" y2="74" stroke="${a.color}" stroke-width="2"/><text x="${X(a.p)}" y="${91+a.lane*17}" text-anchor="middle" style="fill:${a.color};font-size:11px">${esc(a.label)} ${fmt(a.p,a.p%1?2:0)}%</text>`;});
-    if(x!==null)svg+=`<text class="arrow-label" x="${x}" y="22" text-anchor="${labelAnchor}">Now ${fmt(level)}%</text><path d="M${x-7} 34 L${x+7} 34 L${x} 47 Z" fill="#183642"/><line x1="${x}" y1="46" x2="${x}" y2="68" stroke="#183642" stroke-width="1.5"/>`;
-    svg+=`<text x="28" y="143" class="axis-label">${lo}%</text><text x="492" y="143" text-anchor="end" class="axis-label">${hi}% of trade reference</text></svg>`;
-    return svg+`<div class="tracker-markers">${markers.map(a=>`<div class="tracker-marker" style="--marker:${a.color}"><b>${esc(a.label)} · ${fmt(a.p,a.p%1?2:0)}%</b><strong>${usd(a.price)}</strong></div>`).join('')}</div>`;
+    // One scale across the basket. Keep text separate from close or coincident ticks.
+    const points=[
+      ['ki','KI',row.ki,leg.ki?.price],['strike','Strike',row.strike,leg.strike?.price],
+      ['ref','Trade',100,leg.reference?.value],['ko','KO',m.currentKO,leg.ko?.price]
+    ].filter(p=>valid(p[2]));
+    const levels=points.map(p=>p[2]).concat(m.legs.map(l=>l.level).filter(valid));
+    const low=Math.floor(Math.min(...levels)/5)*5-5, high=Math.ceil(Math.max(...levels)/5)*5+5;
+    const x=v=>100*(v-low)/(high-low), now=valid(leg.level)?x(leg.level):null;
+    const label=points.map(([,k,p])=>k+' '+percent(p)).join(', ');
+    return `<div class="si-axis" role="img" aria-label="${esc(leg.ticker)} from ${low}% to ${high}% of trade price. ${label}. Current level ${percent(leg.level)}.">
+      <div class="si-track" style="--ki-stop:${x(row.ki)}%;--strike-stop:${x(row.strike)}%">
+        ${points.map(([key,,v])=>`<i class="mark-${key}" style="left:${x(v)}%"></i>`).join('')}
+        ${now===null?'':`<span class="si-pointer" style="left:${now}%"><b style="transform:translateX(-${now}%)">Now ${fmt(leg.level)}%</b></span>`}
+      </div><div class="si-ends"><span>${low}%</span><span>${high}%</span></div>
+    </div>
+    <div class="si-key">${points.map(([key,k,v,price])=>`<div class="mark-${key}"><small>${k} ${percent(v)}</small><b>${usd(price)}</b></div>`).join('')}</div>`;
   }
-  function legCard(leg,row,m){
-    let ko='No future KO observation scheduled';
-    if(leg.ko&&valid(leg.ko.gapUSD)){
-      const below=leg.ko.gapUSD<0;
-      ko=`<b>${gapUSD(Math.abs(leg.ko.gapUSD))} ${below?'below':'above'} M${m.nextObservation?.i} KO</b> · ${precise(Math.abs(leg.ko.gapPP),' pp')} of reference. ${below?'<b>'+precise(leg.ko.moveToPct,'%')+'</b> rise needed from current price.':'Current proximity only; observation fixing determines the test.'}`;
-    }
-    return `<section class="tracker-leg" aria-label="${esc(leg.ticker)} current barriers"><div class="tracker-leg-head"><div><span class="tracker-symbol">${esc(leg.ticker)}</span><p class="muted">${date(leg.latest?.date)} · latest database close</p></div><div style="text-align:right"><div class="tracker-price">${usd(leg.latest?.value)}</div><small class="${tone(leg.dayMovePct)}">${signed(leg.dayMoveUSD,' USD')} · ${signed(leg.dayMovePct,'%')} vs prior close</small></div></div><div class="tracker-comparison"><div><small>Since trade reference</small><strong class="${tone(leg.tradeMovePct)}">${signed(leg.tradeMovePct,'%')}</strong><small>${signed(leg.tradeMoveUSD,' USD')}</small></div><div><small>Distance from strike</small><strong class="${tone(leg.strike?.gapUSD)}">${valid(leg.strike?.gapUSD)?gapUSD(Math.abs(leg.strike.gapUSD))+' '+(leg.strike.gapUSD>=0?'above':'below'):'Unavailable'}</strong><small>${signed(leg.strike?.abovePct,'%')} of strike price</small></div></div><h4>Current barrier positions</h4>${bar(leg,row,m)}<div class="tracker-gap">${ko}</div><p class="tracker-footnote"><b>Reference = 100%:</b> ${usd(leg.reference?.value)} · ${date(leg.reference?.date)} · ${esc(leg.reference?.basis||'Unavailable')}. ${leg.reference?.isFallback?'Trade-date opening price is unavailable; exact-date close used.':''}</p></section>`;
+  function legCard(l,row,m){
+    const ko=l.ko, hasGap=valid(ko?.gapUSD);
+    const detail=hasGap?(ko.gapUSD<0?precise(ko.moveToPct,'%')+' rise needed':
+      precise(ko.gapPP,' pp')+' vs KO level'):'';
+    const logo=['NVDA','AVGO','TSM'].includes(l.ticker)?`<img alt="" width="30" height="30" src="assets/company-logos/${l.ticker}.webp">`:'';
+    return `<section class="tracker-leg" aria-label="${esc(l.ticker)} current barriers">
+      <div class="si-leg-heading">
+        <h4>${logo}${esc(l.ticker)}</h4>
+        <div><b class="si-price">${usd(l.latest?.value)}</b>
+        <small class="${tone(l.dayMovePct)}">${signed(l.dayMovePct,'%')} day</small></div>
+      </div>
+      <div class="si-leg-meta"><span>${l.latest?date(l.latest.date)+' close':'Close unavailable'}</span>
+        <span>Since trade <b class="${tone(l.tradeMovePct)}">${signed(l.tradeMovePct,'%')}</b></span>
+      </div>
+      ${bar(l,row,m)}
+      <div class="si-gap"><div><b class="${tone(l.strike?.gapUSD)}">${gap(l.strike,'strike')}</b><small>${signed(l.strike?.abovePct,'%')} vs strike</small></div>
+        ${valid(m.currentKO)?`<div><b class="${tone(ko?.gapUSD)}">${gap(ko,'KO')}</b><small>${detail}</small></div>`:''}
+      </div>
+    </section>`;
+  }
+  function summaryCard(data,row,w,m,i){
+    const next=m.nextObservation, low=m.worstLevel;
+    const weakest=valid(low)?m.legs.filter(l=>l.level===low).map(l=>l.ticker).join(' / '):'';
+    const hit=valid(low)&&valid(m.currentKO)?m.legs.filter(l=>l.level>=m.currentKO).length:null;
+    const count=hit===null?'':`${hit} of ${m.legs.length} at or above KO`;
+    const dates=`Trade ${date(w.trade)} · Start ${date(m.start)} · Expiry ${date(m.expiry)}`;
+    const refs=m.legs.map(l=>`<p><b>${esc(l.ticker)}</b> · ${usd(l.reference?.value)} on ${date(l.reference?.date)} · ${esc(l.reference?.basis||'Reference unavailable')}. Day change ${signed(l.dayMoveUSD,' USD')}, since trade ${signed(l.tradeMoveUSD,' USD')}. ${valid(l.ko?.gapPP)?'Gap to KO (current level minus KO) '+signed(l.ko.gapPP,' pp')+'.':''}</p>`).join('');
+    const warning=m.warnings.filter(s=>!/^(Later observation dates|KO memory mechanics|Closing-price fallback)/.test(s));
+    const fallback=m.legs.filter(l=>l.reference?.isFallback).map(l=>l.ticker);
+    const fact=(label,value,note)=>`<div><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
+    return `<article class="watch" data-tracker-rfq="${esc(w.id)}">
+      <div class="si-heading">
+        <div><h3>${row.basket.map(esc).join(' + ')}</h3><span>RFQ ${esc(w.id)} · ${row.months} months · ${esc(row.currency||'Currency unavailable')}</span></div>
+        <span class="tracker-status ${m.statusCode==='active'?'is-active':''}">${esc(m.status)}</span>
+      </div>
+      <div class="si-stats">
+        ${fact(next?'Next KO · M'+next.i:'Next KO',next?percent(m.currentKO):'—',next?date(next.date)+(next.confirmedDate?'':' · draft'):m.officialKO?'KO on '+date(m.officialKO.date):'None scheduled')}
+        ${fact('Lowest level',valid(low)?fmt(low)+'%':'—',weakest?esc(weakest)+' · '+date(m.commonDate):'No comparable close')}
+        ${fact('Coupon',percent(row.coupon),m.memory.enabled?'With KO memory':'No KO memory')}
+        ${fact('Strike / European KI',percent(row.strike)+' / '+percent(row.ki),'Of trade reference')}
+      </div>
+      ${warning.length?`<p class="tracker-help">${warning.map(esc).join(' ')}</p>`:''}
+      <div class="si-condition">${count?`<b>${count}.</b> `:''}${m.officialKO?'Issuer confirmation recorded on '+date(m.officialKO.date)+'.':m.ki.due?esc(m.ki.status):'KO depends on observation fixings. European KI applies at final valuation.'}
+      ${fallback.length?`<span>${fallback.map(esc).join(', ')} · Opening price unavailable. Indicative barriers use the trade-date close.</span>`:''}
+      </div>
+      <div class="tracker-legs">${m.legs.map(l=>legCard(l,row,m)).join('')}</div>
+      <p class="si-caption">The arrow shows the close relative to the trade reference (100%). ${m.memory.provisional?'KO memory rules await confirmation.':''}</p>
+      <details class="tracker-section" data-section="months"><summary>Monthly KO schedule <small>${row.months} months · ${fmt(row.step,row.step%1?2:0)} pp step-down</small></summary>${monthly(row,w,m,i)}</details>
+      <details class="tracker-section" data-section="history"><summary>Daily price history <small>Up to 15 sessions</small></summary>${history(data,row,w,m)}</details>
+      ${settings(row,w,m,i,dates,refs)}
+    </article>`;
   }
   function monthly(row,watch,m,index){
-    return `<section class="tracker-section"><h4>Monthly KO tracker</h4><p class="muted">KO drops by ${fmt(row.step,0)} percentage points each month. The prices below are each share’s KO threshold, calculated from its own trade reference.</p><div class="scroll" tabindex="0" aria-label="Monthly knock-out observations"><table><thead><tr><th>Month · observation date</th><th>KO barrier</th>${row.basket.map(t=>`<th>${esc(t)} · KO price / fixing</th>`).join('')}<th>Observation result</th></tr></thead><tbody>${m.observations.map(o=>{
-      const obs=watch.observations?.[o.i]||{},draft=!o.confirmedDate;
-      return `<tr class="${m.nextObservation?.i===o.i?'obs-next':''}"><td><b>M${o.i} · ${date(o.date)}</b><small class="obs-draft">${draft?'Provisional calendar date':'Confirmed date'}${o.weekend?' · weekend':''}</small><details><summary style="font-size:12px">Edit date / fixing</summary><label class="sr-only" for="ob-${index}-${o.i}">Observation ${o.i} date</label><input id="ob-${index}-${o.i}" type="date" data-ob-date="${o.i}" data-i="${index}" value="${esc(o.date)}"><label class="tracker-check"><input type="checkbox" data-ob-confirm="${o.i}" data-i="${index}" ${o.confirmedDate?'checked':''}>Contractual date confirmed</label></details></td><td><b>${fmt(o.ko,0)}%</b><small>${o.i===1?'Initial barrier':'−'+fmt(row.step*(o.i-1),0)+' pp from initial'}</small></td>${row.basket.map(t=>{
-        const leg=m.legs.find(l=>l.ticker===t),price=leg?.reference?leg.reference.value*o.ko/100:null;
-        const fixing=Array.isArray(o.fixings)?o.fixings.find(f=>f.ticker===t):o.fixings?.[t],value=typeof fixing==='number'?fixing:fixing?.value??fixing?.price;
-        const level=valid(value)&&leg?.reference?value/leg.reference.value*100:null;
-        return `<td><b>${usd(price)}</b><small>${valid(value)?'Fixing '+usd(value)+' · '+fmt(level)+'%':'Fixing not available'}</small><details><summary style="font-size:12px">Enter actual fixing</summary><label class="sr-only" for="obp-${index}-${o.i}-${t}">${esc(t)} month ${o.i} fixing</label><input id="obp-${index}-${o.i}-${t}" type="number" min="0" step="any" placeholder="Actual close USD" data-ob-price="${o.i}" data-t="${esc(t)}" data-i="${index}" value="${esc(obs.prices?.[t]??'')}"></details></td>`;
-      }).join('')}<td><span class="obs-state">${esc(o.status)}</span>${o.memoryQualified?.length?'<small>Provisional memory: '+o.memoryQualified.map(esc).join(', ')+'</small>':''}</td></tr>`;
-    }).join('')}</tbody></table></div><p class="tracker-help"><b>First supplied observation:</b> ${date(watch.firstObservation||m.observations[0]?.date)}. Later calendar dates require the issuer’s business-day adjustments. <b>Expiry:</b> ${date(row.expiry)}; it is separate from a provisional KO date. Memory is recorded as Yes, but cumulative per-share qualification remains provisional until its exact rule is confirmed.</p></section>`;
+    return `<section>
+      <p class="muted">KO thresholds use each share’s trade reference. Draft dates may change after business-day adjustments.</p>
+      <div class="scroll" tabindex="0" aria-label="Monthly knock-out observations">
+        <table class="si-schedule"><thead><tr><th>Observation</th><th>KO</th>
+        ${row.basket.map(t=>`<th>${esc(t)} · KO price</th>`).join('')}<th>Result &amp; fixings</th></tr></thead>
+        <tbody>${m.observations.map(o=>{
+          const obs=watch.observations?.[o.i]||{},draft=!o.confirmedDate;
+          const prices=row.basket.map(t=>{
+            const ref=m.legs.find(l=>l.ticker===t)?.reference?.value;
+            const fixing=o.fixings.find(f=>f.ticker===t);
+            const value=fixing?.value??fixing?.price;
+            return `<td class="si-threshold" data-label="${esc(t)} KO">
+              <b>${usd(valid(ref)?ref*o.ko/100:null)}</b>
+              ${valid(value)?`<small>Fixing ${usd(value)} ${valid(ref)?' · '+fmt(value/ref*100)+'%':''}</small>`:''}
+            </td>`;
+          }).join('');
+          const inputs=row.basket.map(t=>`<label>${esc(t)} fixing · USD
+             <input id="obp-${index}-${o.i}-${esc(t)}" type="number" min="0" step="any" placeholder="Actual close" data-ob-price="${o.i}" data-t="${esc(t)}" data-i="${index}" value="${esc(obs.prices?.[t]??'')}">
+            </label>`).join('');
+          return `<tr class="${m.nextObservation?.i===o.i?'obs-next':''}">
+            <td><b>M${o.i} · ${date(o.date)}</b><small>${draft?'Draft':'Confirmed date'}${o.weekend?' · weekend':''}</small></td>
+            <td class="si-ko-cell"><b>${percent(o.ko)}</b></td>${prices}
+            <td class="si-ob-control"><span class="obs-state">${esc(o.status)}</span>
+              ${o.memoryQualified?.length?'<small>Provisional memory · '+o.memoryQualified.map(esc).join(', ')+'</small>':''}
+              <details><summary aria-label="Edit date and fixings for month ${o.i}">Edit</summary>
+                <div class="formgrid"><label>Observation date
+                  <input id="ob-${index}-${o.i}" type="date" data-ob-date="${o.i}" data-i="${index}" value="${esc(o.date)}"></label>
+                  <label class="tracker-check"><input type="checkbox" data-ob-confirm="${o.i}" data-i="${index}" ${o.confirmedDate?'checked':''}>Contractual date confirmed</label>
+                  ${inputs}
+                </div>
+              </details>
+            </td></tr>`;
+        }).join('')}</tbody></table>
+      </div>
+      <p class="muted">First observation · ${date(watch.firstObservation||m.observations[0]?.date)}. Expiry · ${date(m.expiry)}.
+      ${m.memory.provisional?'Cumulative per-share qualification is provisional until the memory rule is confirmed.':''}</p>
+    </section>`;
   }
   function history(data,row,watch,m){
     const all=[...new Set(row.basket.flatMap(t=>(data.prices[t]||[]).filter(p=>p.date>=watch.trade&&p.date<=m.asOf&&valid(p.close)).map(p=>p.date)))].sort().reverse().slice(0,15);
-    return `<section class="tracker-section"><h4>Daily share-price summary</h4><p class="muted">Latest 15 recorded sessions since trade. Each percentage is the change from that share’s trade-date reference. These are underlying-share movements, not the SI’s valuation or return.</p><div class="scroll"><table class="tracker-history"><thead><tr><th>Market date</th>${row.basket.map(t=>`<th>${esc(t)} close · change since trade</th>`).join('')}<th>Contract stage on that date</th></tr></thead><tbody>${all.map(d=>`<tr><td><b>${date(d)}</b></td>${row.basket.map(t=>{const q=(data.prices[t]||[]).find(p=>p.date===d),ref=m.legs.find(l=>l.ticker===t)?.reference,move=valid(q?.close)&&q.close>0&&ref?100*(q.close/ref.value-1):null;return `<td>${usd(q?.close)} <b class="${tone(move)}">${signed(move,'%')}</b></td>`;}).join('')}<td>${m.officialKO?.date&&m.officialKO.date<=d?'Issuer KO recorded':d<watch.start?'Before start':d<(watch.firstObservation||m.observations[0]?.date)?'Awaiting first observation':'Observation schedule applies'}</td></tr>`).join('')||'<tr><td colspan="5">No dated price history available.</td></tr>'}</tbody></table></div></section>`;
+    return `<section><p class="muted">Latest 15 recorded sessions since trade. Each percentage is the change from that share’s trade-date reference. These are underlying-share movements, not the SI’s valuation or return.</p><div class="scroll" tabindex="0" aria-label="Share price history"><table class="tracker-history"><thead><tr><th>Market date</th>${row.basket.map(t=>`<th>${esc(t)} close · change since trade</th>`).join('')}<th>Contract stage on that date</th></tr></thead><tbody>${all.map(d=>`<tr><td><b>${date(d)}</b></td>${row.basket.map(t=>{const q=(data.prices[t]||[]).find(p=>p.date===d),ref=m.legs.find(l=>l.ticker===t)?.reference,move=valid(q?.close)&&q.close>0&&ref?100*(q.close/ref.value-1):null;return `<td class="si-threshold" data-label="${esc(t)}">${usd(q?.close)} <b class="${tone(move)}">${signed(move,'%')}</b></td>`;}).join('')}<td class="si-stage">${m.officialKO?.date&&m.officialKO.date<=d?'Issuer KO recorded':d<watch.start?'Before start':d<(watch.firstObservation||m.observations[0]?.date)?'Awaiting first observation':'Observation schedule applies'}</td></tr>`).join('')||'<tr><td colspan="5">No dated price history available.</td></tr>'}</tbody></table></div></section>`;
   }
-  function settings(row,w,m,i){
-    return `<details class="tracker-section"><summary>Trade record, reference prices & calculations</summary><div class="formgrid tracker-inputs"><label>Trade date<input type="date" data-field="trade" data-i="${i}" value="${esc(w.trade||'')}"></label><label>Start date<input type="date" data-field="start" data-i="${i}" value="${esc(w.start||'')}"></label><label>First confirmed observation<input type="date" data-field="firstObservation" data-i="${i}" value="${esc(w.firstObservation||'')}"></label><label>Settlement days<input type="number" min="0" step="1" data-field="settleDays" data-i="${i}" value="${esc(w.settleDays??14)}"></label><label>Issuer-confirmed KO date<input type="date" data-field="officialKO" data-i="${i}" value="${esc(w.officialKO||'')}"></label></div><p class="muted">User-supplied trade and start dates take priority. Settlement days alone do not determine a business-day convention. Edits on this page are saved in this browser. The scheduled daily summary follows the published watch list; export browser changes for a published update.</p><div class="formgrid tracker-inputs">${m.legs.map(l=>`<label>${esc(l.ticker)} manual reference · USD<input type="number" min="0" step="any" data-ref="${esc(l.ticker)}" data-i="${i}" value="${esc(w.fixings?.[l.ticker]?.value??'')}" placeholder="Automatic exact-date reference"><select data-ref-basis="${esc(l.ticker)}" data-i="${i}"><option value="Issuer fixing" ${w.fixings?.[l.ticker]?.basis==='Issuer fixing'?'selected':''}>Issuer fixing</option><option value="Manual open" ${w.fixings?.[l.ticker]?.basis==='Manual open'?'selected':''}>Manual open</option><option value="Manual close" ${w.fixings?.[l.ticker]?.basis==='Manual close'?'selected':''}>Manual close</option></select><span>Using ${usd(l.reference?.value)} · ${esc(l.reference?.basis||'unavailable')}</span></label>`).join('')}</div><div class="formula-grid"><div><b>Move since trade</b><br>(Latest ÷ trade reference − 1) × 100%</div><div><b>Distance above strike</b><br>Latest − strike price; % = (Latest ÷ strike price − 1) × 100%</div><div><b>KO gap in percentage points</b><br>KO level − current level. Both levels use trade reference = 100%.</div><div><b>Rise required to reach KO</b><br>(KO price ÷ latest − 1) × 100%. Negative means price is already above that barrier.</div></div><p class="tracker-method">Source precision is retained in calculations. Display rounding never determines whether a barrier was met. European KI is tested only at the contractual final valuation; an interim price below KI is a monitoring signal. Coupon cashflows and SI market value are not inferred from share prices.</p><div class="tracker-toolbar"><button data-export-summary="${i}">Download daily summary CSV</button><button data-remove-watch="${i}" class="danger">Remove from this browser’s Watch List 2</button></div></details>`;
+  function settings(row,w,m,i,dates,refs){
+    return `<details class="tracker-section" data-section="settings"><summary>Trade details &amp; calculations <small>References, dates &amp; CSV</small></summary><p>${dates}</p>${refs}<div class="formgrid tracker-inputs"><label>Trade date<input type="date" data-field="trade" data-i="${i}" value="${esc(w.trade||'')}"></label><label>Start date<input type="date" data-field="start" data-i="${i}" value="${esc(w.start||'')}"></label><label>First confirmed observation<input type="date" data-field="firstObservation" data-i="${i}" value="${esc(w.firstObservation||'')}"></label><label>Settlement days<input type="number" min="0" step="1" data-field="settleDays" data-i="${i}" value="${esc(w.settleDays??14)}"></label><label>Issuer-confirmed KO date<input type="date" data-field="officialKO" data-i="${i}" value="${esc(m.officialKORecorded||'')}"></label></div><p class="muted">Edits stay in this browser. Changing the trade date clears its reference prices, observations and confirmed KO. Settlement conventions require issuer confirmation. The scheduled summary uses the published list.</p><div class="formgrid tracker-inputs">${m.legs.map(l=>`<label>${esc(l.ticker)} manual reference · USD<input type="number" min="0" step="any" data-ref="${esc(l.ticker)}" data-i="${i}" value="${esc(w.fixings?.[l.ticker]?.value??'')}" placeholder="Automatic exact-date reference"><select data-ref-basis="${esc(l.ticker)}" data-i="${i}"><option value="Issuer fixing" ${w.fixings?.[l.ticker]?.basis==='Issuer fixing'?'selected':''}>Issuer fixing</option><option value="Manual open" ${w.fixings?.[l.ticker]?.basis==='Manual open'?'selected':''}>Manual open</option><option value="Manual close" ${w.fixings?.[l.ticker]?.basis==='Manual close'?'selected':''}>Manual close</option></select><span>Using ${usd(l.reference?.value)} · ${esc(l.reference?.basis||'unavailable')}</span></label>`).join('')}</div><div class="formula-grid"><div><b>Move since trade</b><br>(Latest ÷ trade reference − 1) × 100%</div><div><b>Distance above strike</b><br>Latest − strike price; % = (Latest ÷ strike price − 1) × 100%</div><div><b>KO gap in percentage points</b><br>KO level − current level. Both levels use trade reference = 100%.</div><div><b>Rise required to reach KO</b><br>(KO price ÷ latest − 1) × 100%. Negative means price is already above that barrier.</div></div><p class="tracker-method">Source precision is retained in calculations. Display rounding never determines whether a barrier was met. European KI is tested only at the contractual final valuation; an interim price below KI is a monitoring signal. Coupon cashflows and SI market value are not inferred from share prices.</p><div class="tracker-toolbar"><button data-export-summary="${i}">Download daily summary CSV</button><button data-remove-watch="${i}" class="danger">Remove from this browser’s Watch List 2</button></div></details>`;
   }
   function render(data,options){
     const host=options.host;if(!host)return;host.classList.add('si-tracker');
     const asOf=options.asOf||today();
     if(!C()){host.innerHTML='<p class="tracker-help">Tracker calculation module could not be loaded. Refresh this page.</p>';return;}
     const list=(data.watch||[]).map((w,i)=>({w,i,row:data.rows.find(r=>r.id===w.id)})).filter(x=>x.row);
-    host.innerHTML=list.length?list.map(({w,i,row})=>{
-      const m=C().compute(data,row,w,{asOf});
-      const validLevels=m.legs.map(l=>l.level).filter(valid),worst=validLevels.length===row.basket.length&&m.commonDate?Math.min(...validLevels):null;
-      const next=m.nextObservation;
-      const summary=m.legs.map(l=>`${l.ticker} ${signed(l.tradeMovePct,'%')} since trade reference and ${gapText(l.strike,'strike')}.`).join(' ');
-      return `<article class="watch" data-tracker-rfq="${esc(w.id)}"><div class="section-head"><div><p class="eyebrow">WATCH LIST 2 / SI TRACKER</p><h3>RFQ ${esc(w.id)} · ${row.basket.map(esc).join(' + ')}</h3><p class="muted">Trade terms recorded from your instructions · all share prices in USD</p></div><span class="tracker-status">${esc(m.status)}</span></div><div class="grid tracker-stats"><div class="stat"><span class="muted">Coupon · supplied rate</span><strong>${fmt(row.coupon,0)}%</strong><small>${row.months} months · memory ${row.memory?'Yes':'No'}</small></div><div class="stat"><span class="muted">Strike / European KI</span><strong>${fmt(row.strike)}% / ${fmt(row.ki,0)}%</strong><small>Of each share’s trade reference</small></div><div class="stat gold"><span class="muted">Next scheduled KO barrier</span><strong>${valid(m.currentKO)?fmt(m.currentKO,0)+'%':'—'}</strong><small>${next?'M'+next.i+' · '+date(next.date):'No remaining observation'}</small></div><div class="stat"><span class="muted">Lowest current share level</span><strong>${valid(worst)?fmt(worst)+'%':'—'}</strong><small>${m.commonDate?date(m.commonDate)+' · reference = 100%':'Common-date prices unavailable'}</small></div></div><div class="tracker-summary"><b>${esc(m.status)}${next?' · next observation '+date(next.date):''}.</b><p>${esc(summary)}</p><small>Price proximity is updated from the shares database. KO status changes only with an observation result or an issuer-confirmed record.</small></div><div class="tracker-dates"><div class="tracker-date"><span>Trade date</span><b>${date(w.trade)}</b></div><div class="tracker-date"><span>Start date</span><b>${date(w.start)}</b></div><div class="tracker-date"><span>First scheduled observation</span><b>${date(w.firstObservation||m.observations[0]?.date)}</b></div><div class="tracker-date"><span>Expiry date</span><b>${date(row.expiry)}</b></div></div><div class="tracker-legs">${m.legs.map(l=>legCard(l,row,m)).join('')}</div><p class="tracker-footnote"><b>How to read the bars:</b> the arrow is the latest share price on a scale where its trade reference equals 100%. Each labelled marker shows both its percentage and corresponding share price. Dollar barriers use the displayed reference basis.</p>${m.warnings?.length?'<p class="tracker-help">'+m.warnings.map(esc).join(' ')+'</p>':''}${monthly(row,w,m,i)}${history(data,row,w,m)}${settings(row,w,m,i)}</article>`;
-    }).join(''):'<p class="tracker-help">No watch entries. Add a quote from the pricing tables.</p>';
+    const expanded=new Set();
+    // Preserve the reader's position through the five-minute price refresh and edits.
+    const key=el=>el.closest('[data-tracker-rfq]')?.dataset.trackerRfq+':'+(el.dataset.section||el.querySelector('input')?.id);
+    host.querySelectorAll('details[open]').forEach(el=>expanded.add(key(el)));
+    host.innerHTML=list.length?list.map(({w,i,row})=>summaryCard(data,row,w,C().compute(data,row,w,{asOf}),i)).join(''):
+      '<p class="tracker-help">No SIs here yet. Open Pricing Lab and add a quote to Watch List 2.</p>';
+    host.querySelectorAll('details').forEach(el=>{if(expanded.has(key(el)))el.open=true;});
+    host.querySelectorAll('.si-leg-heading img').forEach(img=>img.onerror=()=>img.hidden=true);
     const saveRender=()=>{options.save?.();render(data,options);options.onUpdate?.();};
     host.querySelectorAll('[data-field]').forEach(el=>el.onchange=()=>{const w=data.watch[+el.dataset.i],k=el.dataset.field;if(k==='trade'&&w.trade!==el.value){w.fixings={};w.observations={};w.officialKO='';}w[k]=k==='settleDays'?(el.value===''?14:Number(el.value)):el.value;saveRender();});
     host.querySelectorAll('[data-ref]').forEach(el=>el.onchange=()=>{const w=data.watch[+el.dataset.i],t=el.dataset.ref;w.fixings??={};if(Number(el.value)>0&&w.trade)w.fixings[t]={value:Number(el.value),basis:w.fixings[t]?.basis||'Issuer fixing',date:w.trade};else delete w.fixings[t];saveRender();});

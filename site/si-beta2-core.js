@@ -752,8 +752,10 @@ async function pdfFromImages(images,PDFLib,linksByPage=[]){
  const doc=await PDFLib.PDFDocument.create(),width=595.28,height=841.89;
  doc.setTitle('Structured investment one-pagers');doc.setProducer('Market Intel SI beta 2');
  for(const [index,bytes] of images.entries()){
-  const img=await doc.embedPng(bytes),page=doc.addPage([width,height]);
-  page.drawImage(img,{x:0,y:0,width,height});
+  const page=doc.addPage([width,height]);
+  // Vector painters and the legacy PNG path share the same URI allowlist and page geometry.
+  if(typeof bytes==='function')await bytes(doc,page);
+  else page.drawImage(await doc.embedPng(bytes),{x:0,y:0,width,height});
   for(const {left,top,right,bottom,url} of linksByPage[index]||[]){
    const uri=pdfLinkUrl(url);
    if(!uri)continue;
