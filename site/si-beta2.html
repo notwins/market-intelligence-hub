@@ -2,9 +2,49 @@
 <style>
 #watchlist-2 { scroll-margin-top: 6rem; }
 #si-watchlist-frame { display: block; width: 100%; height: 36rem; border: 0; }
+
+#dated-watchlist, #dated-watchlist .watch-basket { scroll-margin-top: 6rem; }
+#dated-watchlist .watch-table-nav, #dated-watchlist .watch-companies,
+#dated-watchlist .watch-basket-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+#dated-watchlist .watch-table-nav {
+  margin: .6rem 0 1rem;
+}
+#dated-watchlist .watch-table-nav a, #dated-watchlist .watch-company {
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  padding: .32rem .55rem;
+  background: var(--paper);
+  font-size: .88rem;
+}
+#dated-watchlist .watch-shared-terms {
+  padding: .65rem .8rem;
+  border-radius: .45rem;
+  background: var(--wash);
+  line-height: 1.6;
+}
+#dated-watchlist .watch-basket { margin: 1.05rem 0; }
+#dated-watchlist .watch-basket h3 { margin: 0 0 .45rem; }
+#dated-watchlist .watch-basket-meta { justify-content: space-between; margin: 0 0 .55rem; }
+#dated-watchlist .watch-basket-meta .help { margin: 0; }
+#dated-watchlist .watch-company { display: inline-flex; align-items: center; gap: .35rem; font-weight: 650; }
+#dated-watchlist .watch-company img { object-fit: contain; }
+#dated-watchlist .watch-currency { font-weight: 800; }
+#dated-watchlist .watch-usd { color: #146354; }
+#dated-watchlist .watch-sgd { color: #315a83; }
+#dated-watchlist .watch-table { max-height: 24rem; overflow: auto; }
+#dated-watchlist .watch-table table { min-width: 29rem; font-variant-numeric: tabular-nums; }
+#dated-watchlist .watch-table thead th { position: sticky; top: 0; z-index: 1; background: var(--wash); }
+#dated-watchlist .watch-table tbody th { font-weight: 500; }
+#dated-watchlist .watch-table th:not(:first-child), #dated-watchlist .watch-table td { text-align: right; }
+#dated-watchlist [class^="watch-heat-"] { font-weight: 750; }
+#dated-watchlist .watch-heat-0 { color: #9b3047; }
+#dated-watchlist .watch-heat-1 { color: #914819; }
+#dated-watchlist .watch-heat-2 { color: #79591a; }
+#dated-watchlist .watch-heat-3 { color: #41612d; }
+#dated-watchlist .watch-heat-4 { color: #146354; }
 </style>
 </head><body data-market="shares" data-edition="analytical">
-<header class="app-header"><a class="brand" href="desk.html"><span>M</span> MARKET INTEL</a><nav aria-label="SI navigation"><a href="v4.html#history/si">SI Pricing</a><a href="si-beta2.html" aria-current="page">SI beta 2</a><a href="#watchlist-2">Watch List 2</a><a href="tools/xau-fcn.html">XAU fixed coupon note</a><a href="desk.html">Home</a></nav><span class="private-label">Private drafts · this browser</span></header>
+<header class="app-header"><a class="brand" href="desk.html"><span>M</span> MARKET INTEL</a><nav aria-label="SI navigation"><a href="v4.html#history/si">SI Pricing</a><a href="si-beta2.html" aria-current="page">SI beta 2</a><a href="#dated-watchlist">22 Dec Pricing</a><a href="#watchlist-2">Watch List 2</a><a href="tools/xau-fcn.html">XAU fixed coupon note</a><a href="desk.html">Home</a></nav><span class="private-label">Private drafts · this browser</span></header>
 <main><div class="intro market-cover"><div><p class="eyebrow">STRUCTURED INVESTMENTS / CREATOR</p><h1>Your SI, on one page.</h1><p>Enter the shares and terms, or add a reference from the list below. Choose the one-pagers to include in a combined PDF. Add optional company research pages when exporting.</p></div><a class="jump" href="?pricing=indicative#si-library">Browse indicative pricing</a></div>
 <section class="editor panel" aria-labelledby="editor-title"><div class="section-head"><div><p class="eyebrow">01 / ENTER THE TERMS</p><h2 id="editor-title">Create a one-pager</h2></div><button type="button" id="new-page" class="secondary">＋ New blank page</button></div>
 <form id="si-form"><div id="share-inputs" class="share-inputs"></div>
@@ -50,11 +90,228 @@
 <section id="dated-watchlist" class="panel" aria-labelledby="dated-watchlist-title">
   <div class="section-head">
     <div>
-      <h2 id="dated-watchlist-title">New Watchlist · 22 Dec 2026</h2>
-      <p class="help">Indicative pricing grouped by currency and underlying basket.</p>
+      <h2 id="dated-watchlist-title">New Watchlist · <time datetime="2026-12-22">22 Dec 2026</time></h2>
+      <p class="help">152 indicative FCI quotes · Singapore time</p>
     </div>
-    <a href="https://si-private.winstonnggw.chatgpt.site/si-beta2/watchlist-2026-12-22">Open private watchlist</a>
   </div>
+  <nav class="watch-table-nav" aria-label="22 Dec pricing tables">
+    <a href="#watch-22dec-usd-nvda-tsm">USD · NVDA + TSM</a>
+    <a href="#watch-22dec-sgd-nvda-tsm">SGD · NVDA + TSM</a>
+    <a href="#watch-22dec-usd-nvda-tsm-googl">USD · NVDA + TSM + GOOGL</a>
+    <a href="#watch-22dec-usd-nvda-tsm-googl-baba">USD · NVDA + TSM + GOOGL + BABA</a>
+  </nav>
+  <p class="watch-shared-terms"><strong>All tables</strong> · 11 months · European KI · Monthly KO with memory · 3 pp monthly KO step-down<br>
+    Settlement 29 Dec 2026 (7 days) · Expiry 29 Nov 2027 · Maturity 6 Dec 2027</p>
+  <p class="help"><span class="watch-heat-4">Greener text</span> marks higher coupons, lower KI and lower strikes. <span class="watch-heat-0">Redder text</span> marks the opposite end of each column’s scale.</p>
+  <section class="watch-basket" id="watch-22dec-usd-nvda-tsm" aria-labelledby="watch-22dec-usd-nvda-tsm-title">
+    <h3 id="watch-22dec-usd-nvda-tsm-title"><span class="watch-currency watch-usd">USD</span> · NVDA + TSM</h3>
+    <div class="watch-basket-meta">
+      <div class="watch-companies" aria-label="Underlyings"><span class="watch-company" title="NVIDIA"><img src="assets/company-logos/NVDA.webp" width="24" height="24" loading="lazy" alt="">NVDA</span><span class="watch-company" title="TSMC"><img src="assets/company-logos/TSM.webp" width="24" height="24" loading="lazy" alt="">TSM</span></div>
+      <span class="help">46 quotes</span>
+    </div>
+    <div class="table-scroll watch-table" tabindex="0" role="region" aria-labelledby="watch-22dec-usd-nvda-tsm-title">
+      <table aria-labelledby="watch-22dec-usd-nvda-tsm-title">
+        <thead><tr><th scope="col">RFQ ID</th><th scope="col">Coupon</th><th scope="col">KI</th><th scope="col">Strike</th><th scope="col">Initial KO</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">207481382</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-0">108.26%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207481532</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-1">96.90%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207481544</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-0">106.41%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482389</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-1">97.50%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482421</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-2">86.00%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482437</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-2">89.70%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482429</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-1">94.88%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482449</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-0">110.00%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207482453</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-3">77.39%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482461</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-3">80.05%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482477</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-2">83.67%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482469</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-2">89.65%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207482485</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-4">70.43%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482493</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-4">72.47%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482501</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-3">75.20%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482509</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-3">79.44%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207482517</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">90.90%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482525</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-1">95.23%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482537</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-0">105.89%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482549</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">82.51%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482557</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">85.65%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482565</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">89.96%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482573</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-1">97.50%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207482581</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">75.57%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482589</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">77.95%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482597</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">81.15%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482605</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">86.60%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207482616</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">72.95%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482621</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-4">71.52%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482629</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">73.94%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482637</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">77.89%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207482645</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-2">88.25%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482653</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-2">92.84%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482665</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-1">102.15%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482677</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-3">81.06%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482685</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-2">84.33%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482697</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-2">92.07%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482705</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-1">99.78%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207482713</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-3">78.65%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482725</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-3">77.24%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482721</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-2">84.00%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482737</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-2">89.60%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207482744</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-3">72.76%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207482752</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-3">74.67%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207482761</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-3">77.11%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207482769</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-2">75.00%</span></td><td><span class="watch-heat-3">80.84%</span></td><td>101.00%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="watch-basket" id="watch-22dec-sgd-nvda-tsm" aria-labelledby="watch-22dec-sgd-nvda-tsm-title">
+    <h3 id="watch-22dec-sgd-nvda-tsm-title"><span class="watch-currency watch-sgd">SGD</span> · NVDA + TSM</h3>
+    <div class="watch-basket-meta">
+      <div class="watch-companies" aria-label="Underlyings"><span class="watch-company" title="NVIDIA"><img src="assets/company-logos/NVDA.webp" width="24" height="24" loading="lazy" alt="">NVDA</span><span class="watch-company" title="TSMC"><img src="assets/company-logos/TSM.webp" width="24" height="24" loading="lazy" alt="">TSM</span></div>
+      <span class="help">40 quotes</span>
+    </div>
+    <div class="table-scroll watch-table" tabindex="0" role="region" aria-labelledby="watch-22dec-sgd-nvda-tsm-title">
+      <table aria-labelledby="watch-22dec-sgd-nvda-tsm-title">
+        <thead><tr><th scope="col">RFQ ID</th><th scope="col">Coupon</th><th scope="col">KI</th><th scope="col">Strike</th><th scope="col">Initial KO</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">207483015</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-4">55.00%</span></td><td><span class="watch-heat-2">87.18%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483023</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-4">55.00%</span></td><td><span class="watch-heat-2">91.37%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207483031</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-4">55.00%</span></td><td><span class="watch-heat-1">97.95%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207483055</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-4">55.00%</span></td><td><span class="watch-heat-3">73.34%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483047</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-4">55.00%</span></td><td><span class="watch-heat-3">76.22%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207483063</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-4">55.00%</span></td><td><span class="watch-heat-3">80.11%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207483071</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-4">55.00%</span></td><td><span class="watch-heat-2">86.43%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207483111</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-2">87.80%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483119</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-2">91.82%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207483127</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-1">97.40%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207483143</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-3">76.83%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483151</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-3">79.61%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207483159</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-2">83.39%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207483167</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-2">89.64%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207483175</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-4">68.70%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483183</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-4">70.79%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207483191</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-3">73.53%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207483199</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-3">77.70%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207483207</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-2">91.06%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483215</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-1">95.59%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207483239</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-3">81.19%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483247</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-2">84.28%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207483255</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-2">88.48%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207483263</th><td><span class="watch-heat-1">10.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-1">95.28%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207483271</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-3">73.54%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483279</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-3">75.86%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207483287</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-3">78.86%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207483295</th><td><span class="watch-heat-1">8.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-2">83.57%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207483303</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-4">67.21%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483311</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-4">68.98%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207483319</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-4">71.29%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207483327</th><td><span class="watch-heat-0">6.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-3">74.82%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207480844</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-2">91.07%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207480852</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">65.00%</span></td><td><span class="watch-heat-1">95.61%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207480940</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-1">95.32%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207480960</th><td><span class="watch-heat-2">14.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-0">107.50%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207480972</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">86.01%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207480980</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">89.63%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207480988</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-1">94.42%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207481008</th><td><span class="watch-heat-2">12.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-0">108.30%</span></td><td>101.00%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="watch-basket" id="watch-22dec-usd-nvda-tsm-googl" aria-labelledby="watch-22dec-usd-nvda-tsm-googl-title">
+    <h3 id="watch-22dec-usd-nvda-tsm-googl-title"><span class="watch-currency watch-usd">USD</span> · NVDA + TSM + GOOGL</h3>
+    <div class="watch-basket-meta">
+      <div class="watch-companies" aria-label="Underlyings"><span class="watch-company" title="NVIDIA"><img src="assets/company-logos/NVDA.webp" width="24" height="24" loading="lazy" alt="">NVDA</span><span class="watch-company" title="TSMC"><img src="assets/company-logos/TSM.webp" width="24" height="24" loading="lazy" alt="">TSM</span><span class="watch-company" title="Alphabet Class A"><img src="assets/company-logos/GOOG.webp" width="24" height="24" loading="lazy" alt="">GOOGL</span></div>
+      <span class="help">25 quotes</span>
+    </div>
+    <div class="table-scroll watch-table" tabindex="0" role="region" aria-labelledby="watch-22dec-usd-nvda-tsm-googl-title">
+      <table aria-labelledby="watch-22dec-usd-nvda-tsm-googl-title">
+        <thead><tr><th scope="col">RFQ ID</th><th scope="col">Coupon</th><th scope="col">KI</th><th scope="col">Strike</th><th scope="col">Initial KO</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">207485360</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-2">91.80%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207485368</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-1">94.73%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207485384</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-1">99.63%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207485424</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-1">96.19%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207485436</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-0">106.43%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207485464</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">87.48%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207485456</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">90.35%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207485472</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-1">94.86%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207485484</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-0">105.80%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207485488</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">80.41%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207485496</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">82.54%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207485504</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">85.82%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207485512</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">90.39%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207485524</th><td><span class="watch-heat-4">22.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-0">105.00%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207485551</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-1">96.43%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207485567</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-1">99.82%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207485564</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-0">107.64%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207485583</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">89.44%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207485599</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">91.83%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207485591</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-1">95.85%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207485620</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-0">105.00%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207485607</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">83.39%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207485623</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">85.03%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207485631</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">87.95%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207485639</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">93.30%</span></td><td>101.00%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="watch-basket" id="watch-22dec-usd-nvda-tsm-googl-baba" aria-labelledby="watch-22dec-usd-nvda-tsm-googl-baba-title">
+    <h3 id="watch-22dec-usd-nvda-tsm-googl-baba-title"><span class="watch-currency watch-usd">USD</span> · NVDA + TSM + GOOGL + BABA</h3>
+    <div class="watch-basket-meta">
+      <div class="watch-companies" aria-label="Underlyings"><span class="watch-company" title="NVIDIA"><img src="assets/company-logos/NVDA.webp" width="24" height="24" loading="lazy" alt="">NVDA</span><span class="watch-company" title="TSMC"><img src="assets/company-logos/TSM.webp" width="24" height="24" loading="lazy" alt="">TSM</span><span class="watch-company" title="Alphabet Class A"><img src="assets/company-logos/GOOG.webp" width="24" height="24" loading="lazy" alt="">GOOGL</span><span class="watch-company" title="Alibaba"><img src="assets/company-logos/BABA.webp" width="24" height="24" loading="lazy" alt="">BABA</span></div>
+      <span class="help">41 quotes</span>
+    </div>
+    <div class="table-scroll watch-table" tabindex="0" role="region" aria-labelledby="watch-22dec-usd-nvda-tsm-googl-baba-title">
+      <table aria-labelledby="watch-22dec-usd-nvda-tsm-googl-baba-title">
+        <thead><tr><th scope="col">RFQ ID</th><th scope="col">Coupon</th><th scope="col">KI</th><th scope="col">Strike</th><th scope="col">Initial KO</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">207483990</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-0">106.19%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207483998</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-0">108.36%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484018</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-2">88.76%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484026</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-2">91.35%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484034</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-1">95.03%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207484046</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-1">101.66%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207484050</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-3">79.10%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484058</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-3">80.95%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484066</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-2">83.61%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207484074</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-4">60.00%</span></td><td><span class="watch-heat-2">87.65%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207484082</th><td><span class="watch-heat-4">22.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">92.83%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484090</th><td><span class="watch-heat-4">22.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-1">96.53%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484102</th><td><span class="watch-heat-4">22.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-1">101.74%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207484110</th><td><span class="watch-heat-4">22.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-0">107.64%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207484114</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">85.41%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484122</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">88.12%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484130</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">91.81%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207484142</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-1">96.67%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207484146</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">79.17%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484154</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">81.18%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484162</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">83.94%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207484170</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-2">88.40%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207484178</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">73.78%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484186</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">75.26%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484194</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">77.33%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207484210</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-3">70.00%</span></td><td><span class="watch-heat-3">80.63%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207484201</th><td><span class="watch-heat-4">22.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-1">94.28%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484217</th><td><span class="watch-heat-4">22.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-1">96.93%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484238</th><td><span class="watch-heat-4">22.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-0">106.67%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207484241</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">87.90%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484249</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">89.76%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484257</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">93.52%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207484265</th><td><span class="watch-heat-4">20.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-1">98.20%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207484273</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-3">82.32%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484281</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">83.57%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484289</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">86.39%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207484297</th><td><span class="watch-heat-3">18.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-2">89.86%</span></td><td>101.00%</td></tr>
+          <tr><th scope="row">207484305</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-3">77.40%</span></td><td>107.00%</td></tr>
+          <tr><th scope="row">207484313</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-3">78.18%</span></td><td>105.00%</td></tr>
+          <tr><th scope="row">207484321</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-3">80.27%</span></td><td>103.00%</td></tr>
+          <tr><th scope="row">207484329</th><td><span class="watch-heat-3">16.00%</span></td><td><span class="watch-heat-0">100.00%</span></td><td><span class="watch-heat-3">82.84%</span></td><td>101.00%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <p class="help">Coupon shown as quoted. KI, strike and initial KO are percentages of the initial level.</p>
 </section>
 <section id="watchlist-2" class="panel" aria-labelledby="watchlist-2-title">
   <div class="section-head">
