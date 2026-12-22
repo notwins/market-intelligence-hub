@@ -58,7 +58,7 @@
       fundingMode, dailyShares, settlement, salePct, rollover};
   }
 
-  function manualSelection(input, linked) {
+  function manualSelection(input, linked, path) {
     const {type, spot, capital, startDate, months, minimum, strike, strikeBasis, ko, koBasis, sizing} = input;
     const along = (value, basis) => basis === 'usd' ? value : spot * value / 100;
     if (![spot, capital, strike, ko].every(n => Number.isFinite(n) && n > 0) ||
@@ -87,12 +87,16 @@
     const prior = linked?.quote;
     const useQuoteSchedule = prior && product(prior) === type && prior.months === months &&
       linked.startDate === startDate;
+    const dailyShares = input.modelShares;
+    if (dailyShares != null && (!Number.isSafeInteger(dailyShares) || dailyShares < 1 || sizing !== 'daily' || input.traded)) {
+      throw Error('Enter a positive whole number of shares per day.');
+    }
     const quote = {
       product: type, months, minimum, days: useQuoteSchedule ? linked.simulation.days : observations.length,
       knownMonthEnds: useQuoteSchedule ? linked.simulation.monthEnds : knownMonthEnds,
       strike: strikePrice / spot * 100, ko: koPrice / spot * 100,
       strikePrice, koPrice, precisePrices: true,
-      ...(input.traded ? tradedTerms(input) : sizing === 'daily' && {sizing: 'daily', quantityWithinBudget: true})
+      ...(input.traded ? tradedTerms(input) : sizing === 'daily' && {sizing: 'daily', quantityWithinBudget: dailyShares == null, dailyShares})
     };
     const {terms, monthlyPath, simulateDaily} = root.AccumulatorModel;
     const contract = terms(quote, spot, capital);
@@ -101,12 +105,12 @@
     }
     const dip = [100,90,75,90,94,96,98,95,97,99,100,101,100];
     const anchors = resample(dip, months, spot).slice(1);
-    const daily = monthlyPath(quote, spot, anchors);
+    const daily = path?.daily ?? monthlyPath(quote, spot, anchors);
     const simulation = simulateDaily(quote, spot, capital, daily);
     simulation.daily = daily;
     simulation.observations = useQuoteSchedule ? linked.simulation.observations : observations;
     return {quote, spot, capital, startDate, simulation,
-      ...(input.traded && {opening:input.opening, usedOpen:input.usedOpen}), path: 'Dip, then recover', manual: true};
+      ...(input.traded && {opening:input.opening, usedOpen:input.usedOpen}), path: path?.label || 'Dip, then recover', manual: true};
   }
 
   function resample(values, months, spot) {
@@ -315,3 +319,4 @@
   root.AccumulatorFullPackModel = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);
+

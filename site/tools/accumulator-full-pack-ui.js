@@ -29,6 +29,15 @@
   const view = document.getElementById('nvda-pack-view');
   const feedback = document.getElementById('nvda-pack-feedback');
   const url = new URL(location.href);
+  const linkPanel = document.getElementById('accumulator-links');
+  const linkOutput = document.getElementById('accumulator-share-url');
+  const linkKeys = ['product', 'spot', 'capital', 'startDate', 'strike', 'strikeBasis', 'ko', 'koBasis',
+    'minimum', 'months', 'sizing', 'modelShares', 'rate', 'packStyle', 'tradeDate', 'executedSpot',
+    'fundingMode', 'dailyShares', 'salePct', 'rollover', 'settledShares', 'refund', 'settlementDate'];
+  const fragment = new URLSearchParams(url.hash.slice(1));
+  const shared = fragment.get('accu');
+  let openSharedPdf = false;
+
   // Charts above the form expand as data arrives. Keep a fresh deep link
   // in view on browsers without scroll anchoring until the reader interacts.
   if (url.hash === '#full-page-pdf' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
@@ -52,6 +61,7 @@
   const money = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2});
   let linked;
   let linkedValues;
+  let sharedPath;
   let dirty = false;
   let busy = false;
   let waitingForPrices = Boolean(market.historyReady);
@@ -349,6 +359,7 @@
     const input = {type: values.product, startDate: values.startDate, sizing: values.sizing,
       strikeBasis: values.strikeBasis, koBasis: values.koBasis};
     for (const key of ['spot', 'capital', 'strike', 'ko', 'months', 'minimum']) input[key] = fields[key].valueAsNumber;
+    if (!fields.traded.checked && values.modelShares) input.modelShares = fields.modelShares.valueAsNumber;
     if (fields.traded.checked) {
       if (!tradePrices) throw Error('Wait for NVDA closing prices before preparing the review.');
       Object.assign(input, {traded:true, startDate:values.tradeDate, spot:fields.executedSpot.valueAsNumber,
@@ -363,7 +374,7 @@
 
   function manualSelection() {
     const input = formInput();
-    return linked && JSON.stringify(input) === linkedValues ? linked : model.manualSelection(input, linked);
+    return linked && JSON.stringify(input) === linkedValues ? linked : model.manualSelection(input, linked, sharedPath);
   }
 
   function showBudgetHelp(amount) {
@@ -394,8 +405,10 @@
     const si = fields.product.value === 'SI';
     modeHint.textContent = fields.traded.checked ? 'Enter the executed terms to check for a KO and prepare a trade review.' : standardHint;
     tradeResult.hidden = true;
-    simulate.hidden = fields.traded.checked || fields.months.valueAsNumber > 12 || fields.sizing.value !== 'monthly';
-    simulate.textContent = si ? 'Simulate SI at 4.25% SOFR' : 'Simulate SN';
+    simulate.hidden = fields.traded.checked || fields.months.valueAsNumber > 12;
+    simulate.textContent = 'Run simulation';
+    const customShares = !fields.traded.checked && fields.sizing.value === 'daily';
+    fields.modelShares.disabled = fields.modelShares.closest('label').hidden = !customShares;
     const withSofr = fields.traded.checked ? fields.tradeSofr.checked : si;
     document.getElementById('trade-sofr').hidden = !fields.traded.checked;
     interest.hidden = fields.traded.checked;
@@ -444,6 +457,7 @@
   }
 
   function loadCurrent(explicit = false) {
+    sharedPath = undefined;
     const selection = market.getClientSelection();
     if (!selection) return;
     if (explicit || (previewPack && JSON.stringify(selection) !== JSON.stringify(linked))) closePreview();
@@ -461,6 +475,8 @@
     fields.minimum.value = quote.minimum;
     fields.months.value = quote.months;
     fields.sizing.value = quote.sizing === 'daily' ? 'daily' : 'monthly';
+    fields.modelShares.value = quote.dailyShares ?? '';
+    fields.modelShares.disabled = fields.sizing.value !== 'daily';
     for (const key of ['strike', 'ko']) {
       const usd = quote[key + 'Price'];
       fields[key + 'Basis'].value = usd === undefined ? 'percent' : 'usd';
@@ -530,7 +546,7 @@
     if (!form.reportValidity()) return;
     try {
       const selection = manualSelection();
-      if (selection.manual) window.AccumulatorBetaScenario.loadManualTerms(selection, formInput());
+      if (selection.manual) window.AccumulatorBetaScenario.loadManualTerms(selection, formInput(), fields.rate.valueAsNumber);
       else document.getElementById('overview').scrollIntoView({block:'start'});
     } catch (error) {
       status.textContent = error.message;
@@ -538,8 +554,13 @@
   });
   form.addEventListener('input', event => {
     if (event.target.name === 'packStyle') return;
+    linkOutput.hidden = true;
+    openSharedPdf = false;
     closePreview();
-    if (event.target !== fields.rate) dirty = true;
+    if (event.target !== fields.rate) {
+      dirty = true;
+      sharedPath = undefined;
+    }
     if (event.target === fields.traded) toggleTrade();
     if (event.target === fields.fundingMode) fundingControls();
     if (fields.traded.checked && ['tradeDate', 'product'].includes(event.target.name)) {
@@ -574,8 +595,103 @@
   document.addEventListener('accumulator:chart-selection', () => {
     if (!dirty && !busy) queueMicrotask(() => loadCurrent());
   });
+  linkPanel.addEventListener('click', async event => {
+    const action = event.target.dataset.accumulatorLink;
+    if (!action || !form.reportValidity()) return;
+    try {
+      const selection = manualSelection();
+      const values = {};
+      for (const key of linkKeys) {
+        if (!fields[key].disabled && fields[key].value !== '') values[key] = fields[key].value;
+      }
+      values.packStyle = style.id;
+      const schedule = selection.quote.traded ? null : {
+        days: selection.simulation.days, monthEnds: selection.simulation.monthEnds,
+        observations: selection.simulation.observations
+      };
+      const path = !selection.quote.traded && Array.isArray(selection.simulation.daily)
+        ? {daily: selection.simulation.daily, label: selection.path} : null;
+      const target = new URL(location.pathname, location.origin);
+      target.hash = new URLSearchParams({accu: JSON.stringify({
+        version: 1, values, schedule, path, traded: fields.traded.checked, tradeSofr: fields.tradeSofr.checked
+      }), view: action});
+      linkOutput.value = target.href;
+      linkOutput.hidden = false;
+      linkOutput.select();
+      try {
+        await navigator.clipboard.writeText(target.href);
+        status.textContent = action === 'pdf' ? 'PDF preview link copied.' : 'Simulation link copied.';
+      } catch {
+        status.textContent = 'Select and copy the link above.';
+      }
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+
+  function restoreSharedLink() {
+    if (!shared) return;
+    try {
+      if (shared.length > 28000) throw Error('Invalid accumulator link.');
+      const saved = JSON.parse(shared);
+      if (saved?.version !== 1 || !saved.values || !['SI', 'SN'].includes(saved.values.product)) {
+        throw Error('Unsupported accumulator link.');
+      }
+      dirty = true;
+      linked = null;
+      linkedValues = null;
+      for (const key of linkKeys) {
+        if (typeof saved.values[key] === 'string' && saved.values[key].length <= 48) fields[key].value = saved.values[key];
+      }
+      if (saved.traded === true) {
+        const capital = fields.capital.value;
+        fields.traded.checked = true;
+        toggleTrade();
+        fields.capital.value = capital;
+        fields.tradeSofr.checked = saved.tradeSofr === true;
+      }
+      const schedule = saved.schedule;
+      const months = fields.months.valueAsNumber;
+      if (!saved.traded && validSchedule(schedule, months)) {
+        linked = {quote: {product:fields.product.value, months}, startDate:fields.startDate.value, simulation:schedule};
+      }
+      if (linked && Array.isArray(saved.path?.daily) && saved.path.daily.length === schedule.days &&
+          saved.path.daily.every(price => Number.isFinite(price) && price >= 0 && price <= 1000000)) {
+        sharedPath = {daily:saved.path.daily, label:typeof saved.path.label === 'string' ? saved.path.label.slice(0, 180) : undefined};
+      }
+      style = themes.get(fields.packStyle.value || style.id);
+      setStyle();
+      render();
+      document.getElementById('full-page-pdf').scrollIntoView({block:'start'});
+      status.textContent = 'Linked terms loaded.';
+      openSharedPdf = fragment.get('view') === 'pdf';
+    } catch {
+      loadCurrent(true);
+      status.textContent = 'This accumulator link could not be loaded.';
+    }
+  }
+
+  function validSchedule(schedule, months) {
+    const validDate = (date, i, dates) => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+      Number.isFinite(Date.parse(date)) && date > (dates[i-1] || fields.startDate.value);
+    return Number.isInteger(schedule?.days) && schedule.days >= months && schedule.days <= 750 &&
+      Array.isArray(schedule.monthEnds) && schedule.monthEnds.length === months && schedule.monthEnds.at(-1) === schedule.days &&
+      schedule.monthEnds.every((day, i, ends) => Number.isInteger(day) && day > (ends[i-1] || 0)) &&
+      Array.isArray(schedule.observations) && schedule.observations.length === schedule.days && schedule.observations.every(validDate);
+  }
+
+  async function openLinkedReport() {
+    if (!openSharedPdf) return;
+    if (loadingTrade) await loadingTrade;
+    if (!openSharedPdf) return;
+    openSharedPdf = false;
+    if (form.checkValidity()) useForm(previewButton);
+    else status.textContent = 'Check the linked inputs, then select Preview PDF.';
+  }
+
   setStyle();
   loadCurrent();
+  restoreSharedLink();
   // Current pricing starts with the saved series. Let the existing initial
   // refresh settle before capturing the first report, with a bounded offline wait.
   if (waitingForPrices) {
@@ -590,6 +706,8 @@
       submit.disabled = previewButton.disabled = false;
       if (status.textContent === message) status.textContent = '';
       if (sheetStatus.textContent === message) sheetStatus.textContent = '';
+      openLinkedReport();
     });
-  }
+  } else openLinkedReport();
 })();
+
