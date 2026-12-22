@@ -137,7 +137,7 @@
     };
   }
 
-  function generate(selection, market, withResearch, logos, valuation, scenario, stamp, terms) {
+  function generate(selection, market, withResearch, logos, valuation, scenario, stamp, terms, identity) {
     if (!selection) throw Error('Enter a valid starting price and budget to prepare the sheet.');
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is loading. Please try again.');
     const {quote:q, spot, capital, startDate, simulation:sim, path, usingDatedSpot} = selection;
@@ -147,7 +147,7 @@
       fmt.quote(q.strike)+(q.manualStrike ? ' of reference · manual' : ' of reference');
     const koNote = q.koPrice === undefined ? fmt.quote(q.ko)+' of reference' : 'Template USD per share';
     const doc = new window.jspdf.jsPDF({format:'a4',unit:'mm',compress:true,putOnlyUsedFonts:true});
-    doc.setProperties({title:symbol + ' accumulator | Client pricing and payoffs',author:'Market Intelligence Hub'});
+    doc.setProperties({title:symbol + ' accumulator | Client pricing and payoffs',author:identity?'':'Market Intelligence Hub'});
     const sheetCount = withResearch ? researchCount : 1;
 
     function type(size, bold, color) {
@@ -170,7 +170,7 @@
       doc.setFillColor(color); doc.rect(x,y,w,h,'F');
     }
     function header(title,page) {
-      text('MARKET INTELLIGENCE HUB',15,15,9,teal,true);
+      text(identity?'NVDA ACCUMULATOR':'MARKET INTELLIGENCE HUB',15,15,9,teal,true);
       const edition = page === 1 ? 'PRICING' : 'RESEARCH';
       text([symbol, edition, terms].filter(Boolean).join('  /  '),195,15,9,muted,true,'right',115);
       rule(15,19,195,19);
@@ -180,6 +180,7 @@
       footer(page);
     }
     function footer(page) {
+      if (identity) return fmt.pdfFooter(doc,identity,page,sheetCount,'',15);
       rule(15,279,195,279);
       text(symbol + ' accumulator   /   USD',15,285,8.5,muted);
       text('Generated ' + stamp + ' SGT',105,285,8.5,muted,false,'center');
@@ -507,14 +508,15 @@
       ]);
       const logos=Object.fromEntries(tickers.map((ticker,index)=>[ticker,images[index]]));
       const terms = withResearch ? null : fmt.pdfTerms(selection);
-      const pdf=generate(selection,market,withResearch,logos,valuation,scenario && {...scenario,image:chart},stamp,terms);
+      const identity = symbol === 'NVDA' ? fmt.pdfIdentity([selection],generatedAt) : null;
+      const pdf=generate(selection,market,withResearch,logos,valuation,scenario && {...scenario,image:chart},stamp,terms,identity);
       const fallback = withResearch ? symbol + '_Pricing_Payoffs_and_Research.pdf' : symbol + '_Pricing_and_Payoffs_' + terms + '.pdf';
       const filename = window.MarketIntelPdfNames?.filename({
         section: 'Tools', subsection: 'Accumulators', type: withResearch ? 'Simulator' : 'One-Pager',
         title: symbol + (withResearch ? ' Pricing and Research' : ' Pricing and Payoffs'),
         detail: terms, edition: selection.quote.asOf, editionType: 'Quote'
       }, generatedAt) ?? fallback;
-      pdf.save(filename);
+      pdf.save(identity?.filename ?? filename);
       status.textContent=pdf.getNumberOfPages()+'-page client PDF downloaded.';
     } catch(error) {
       status.textContent=error.message;

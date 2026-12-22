@@ -164,14 +164,14 @@
         ]);
         const initial = market.getState();
         if (item.ticker === 'NVDA' && item.currency === 'USD' && closeEnough({daily}) && daily.at(-1)[0] >= initial.latest[0]) {
-          return {daily, label: (item.provider || 'Yahoo Finance') + ' via Market Intelligence Hub',
+          return {daily, label: (item.provider || 'Yahoo Finance'),
             url: item.history_url || priceUrl, fallback: false};
         }
       }
     } catch { /* Keep the dated Hub series when its live reader is unavailable. */ }
     const current = market.getState();
     if (!closeEnough(current)) throw Error('NVDA daily closing prices are unavailable.');
-    return {daily: current.daily, label: current.source === 'Hub feed' ? 'Yahoo Finance via Market Intelligence Hub' : 'Saved Hub close series',
+    return {daily: current.daily, label: current.source === 'Hub feed' ? 'Yahoo Finance' : 'Saved Hub close series',
       url: priceUrl, fallback: current.source !== 'Hub feed'};
   }
 

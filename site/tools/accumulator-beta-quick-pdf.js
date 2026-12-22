@@ -276,7 +276,8 @@
     const doc = new window.jspdf.jsPDF({format: 'a4', unit: 'mm', compress: true, putOnlyUsedFonts: true});
     const margin = 13;
     const pageWidth = doc.internal.pageSize.getWidth();
-    const bottom = doc.internal.pageSize.getHeight() - 15;
+    const identity = symbol === 'NVDA' ? fmt.pdfIdentity([live],generatedAt,mode) : null;
+    const bottom = doc.internal.pageSize.getHeight() - (identity ? 21 : 15);
     const width = pageWidth - 2 * margin;
     const stamp = fmt.pdfTimestamp(generatedAt) + ' SGT';
     const needsResearch = !profile && ['equity', 'competitors', 'pack'].includes(mode);
@@ -489,6 +490,10 @@
     const pages = doc.getNumberOfPages();
     for (let number = 1; number <= pages; number++) {
       doc.setPage(number);
+      if (identity) {
+        fmt.pdfFooter(doc,identity,number,pages);
+        continue;
+      }
       doc.setDrawColor(colour.line);
       doc.line(margin, bottom + 4, pageWidth - margin, bottom + 4);
       font(8, 'muted');
@@ -497,7 +502,7 @@
       doc.text(`${number} / ${pages}`, pageWidth - margin, bottom + 9, {align: 'right'});
     }
     const version = editions[mode];
-    doc.setProperties({title:version.title, subject:style + ' page style', author:'Market Intelligence Hub'});
+    doc.setProperties({title:version.title, subject:style + ' page style', author:identity?'':'Market Intelligence Hub'});
     const terms = mode === 'client' ? fmt.pdfTerms(live) : null;
     const pricing = ['client', 'brief', 'pack'].includes(mode);
     const fallback = [symbol + '-Accumulator-' + editionLabel.replace(' ', '-'), version.suffix, style, terms].filter(Boolean).join('-') + '.pdf';
@@ -507,7 +512,7 @@
       title: version.title, detail: [style, terms].filter(Boolean).join(' - '),
       edition: pricing ? live?.quote.asOf : undefined, editionType: 'Quote'
     }, generatedAt) ?? fallback;
-    doc.save(filename);
+    doc.save(identity?.filename ?? filename);
     return Boolean(missedFigures || research?.partial);
   }
 

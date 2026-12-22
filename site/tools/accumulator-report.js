@@ -8,17 +8,19 @@
   const paper = '#F2F6F6', mint = '#EAF3EF', blush = '#F7EFEB', white = '#FFFFFF';
   const clean = value => String(value ?? '').replace(/[‘’]/g, "'").replace(/[–—−]/g, '-').replace(/→/g,'to').replace(/[\u202f\u00a0]/g,' ');
 
-  function generate() {
+  function generate(generatedAt = new Date()) {
     const state = window.AccumulatorComparison?.getSnapshot();
     if (!state?.notes?.length || !state.rows?.length)
       throw Error('Choose an available strike and check your comparison inputs before downloading.');
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is still loading. Please try again.');
     const fmt = window.AccumulatorFormat;
     const market = window.AccumulatorMarket.getState();
+    const identity = fmt.pdfIdentity(state.notes.map(({quote,target,terms}) =>
+      ({quote,capital:target,simulation:terms,spot:state.spot})),generatedAt,'comparison');
     const doc = new window.jspdf.jsPDF({format:'a4', unit:'mm', compress:true, putOnlyUsedFonts:true});
-    doc.setProperties({title:'NVDA normal accumulator | Scenario comparison', author:'Market Intelligence Hub',
+    doc.accumulatorFilename = identity.filename;
+    doc.setProperties({title:'NVDA normal accumulator | Scenario comparison',
       subject:'Illustrative payouts, price paths and a historical-volatility cone'});
-    const date = new Intl.DateTimeFormat('en-SG',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Singapore'}).format(new Date());
     const all = state.notes.map((note,index) => ({...note, index, letter:String.fromCharCode(65+index)}));
     const rows = Object.fromEntries(state.rows.map(row => [row.id,row]));
     const batchSize = 5;
@@ -51,7 +53,7 @@
       if (page) doc.addPage();
       page++;
       fill(0,0,210,3,navy);
-      text('MARKET INTELLIGENCE HUB',margin,15,9,forest,true);
+      text('SCENARIO COMPARISON',margin,15,9,forest,true);
       text('NVDA  /  NORMAL ACCUMULATOR',195,15,8.5,muted,true,'right');
       rule(margin,19,195,19);
       text(title,margin,34,24,navy,true);
@@ -60,10 +62,8 @@
       return y+4;
     }
     function footer(number) {
-      rule(margin,279,195,279);
-      text('USD   |   Report generated '+date+' SGT',margin,285,8.2,muted);
-      const scope=group ? 'Notes '+group.map(n=>n.letter).join(', ') : 'Shared NVDA context';
-      text(scope+'    /    '+number+' of '+numberOfPages,195,285,8.2,muted,false,'right');
+      fmt.pdfFooter(doc,identity,number,numberOfPages,
+        group ? 'Notes '+group.map(n=>n.letter).join(', ') : 'NVDA research',margin);
     }
     function heading(label,y) {
       text(label,margin,y,14,navy,true);
@@ -395,10 +395,8 @@
     const status=document.getElementById('report-status');
     try {
       const generatedAt = new Date();
-      const pdf=generate();
-      const name=window.MarketIntelPdfNames?.filename({
-        section: 'Tools', subsection: 'Accumulators', type: 'Simulator', title: 'NVDA Scenario Comparison'
-      }, generatedAt) ?? 'NVDA_Accumulator_Scenarios.pdf';
+      const pdf=generate(generatedAt);
+      const name=pdf.accumulatorFilename;
       pdf.save(name);
       if(status)status.textContent=pdf.getNumberOfPages()+'-page PDF generated. Open '+name+' in your downloads.';
     } catch(error) {

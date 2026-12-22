@@ -182,7 +182,7 @@
     text(38,117,subtitle,15,muted);
   }
 
-  function references({rect,text,link,format}, items) {
+  function references({rect,text,link,format,hideBrand}, items) {
     rect(38,1002,724,1,line);
     text(38,1025,'SOURCES',11,muted,true);
     let x = 112;
@@ -191,7 +191,7 @@
       x += width + 14;
     }
     link(38,1052,242,'Open the full research and charts', 'report');
-    text(762,1052,'MARKET INTELLIGENCE HUB    /    '+format.date('2026-12-18').toUpperCase(),11.5,muted,true,'right');
+    text(762,1052,(hideBrand ? '' : 'MARKET INTELLIGENCE HUB    /    ')+format.date('2026-12-18').toUpperCase(),11.5,muted,true,'right');
   }
 
   function customers(p) {
@@ -589,10 +589,10 @@
     if (!page) throw Error('Unknown NVIDIA company research page.');
     page.render(p);
   }
-  function draw(doc,entry,{accumulator = false, comparison, number = n=>n.toFixed(1), date = snapshotDateLabel} = {}) {
+  function draw(doc,entry,{accumulator = false, hideBrand = false, comparison, number = n=>n.toFixed(1), date = snapshotDateLabel} = {}) {
     doc.saveGraphicsState();
-    try { paint(surface(doc,[],accumulator ? formats.accumulator(number,date) : formats.standard,
-      comparison,accumulator ? number : null),entry); }
+    try { paint({...surface(doc,[],accumulator ? formats.accumulator(number,date) : formats.standard,
+      comparison,accumulator ? number : null),hideBrand},entry); }
     finally { doc.restoreGraphicsState(); }
   }
   function svg(entry,{number,total,links} = {}) {

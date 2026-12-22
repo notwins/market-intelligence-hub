@@ -15,7 +15,7 @@
       doc.addPage('a4', 'portrait');
       const pageNumber = doc.getNumberOfPages();
       doc.outline.add(null, pageNumber + ' | ' + entry.title, {pageNumber});
-      research.draw(doc, entry, options);
+      research.draw(doc, entry, {...options, hideBrand:true});
       footer?.(pageNumber);
     }
   }

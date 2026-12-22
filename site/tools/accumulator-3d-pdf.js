@@ -17,17 +17,21 @@
   const products = {sn:'SN | Structured Note', si:'SI | OCBC Structured Investment'};
   const within = (value, maximum) => Number.isFinite(value) && value > 0 && value <= maximum;
 
-  function build({jsPDF, pricing, sources, edition, closeDate, spot, target, summaryOnly = false}) {
+  function build({jsPDF, pricing, sources, edition, closeDate, spot, target, summaryOnly = false, generatedAt = new Date()}) {
     if (!summaryOnly && (!within(spot, 100000) || !within(target, 1e9))) throw Error('Invalid trade inputs');
     if (sources.map(s => s.id).join('/') !== 'sn/si/100/200/300') throw Error('Invalid pricing sources');
     if (sources.some(source => !source.rows.some(row => Number.isInteger(row.cents)))) throw Error('Empty pricing grid');
     const doc = new jsPDF({unit:'pt', format:'a4', orientation:'portrait', compress:true, putOnlyUsedFonts:true, floatPrecision:3});
-    const width = doc.internal.pageSize.getWidth(), height = doc.internal.pageSize.getHeight();
+    const width = doc.internal.pageSize.getWidth();
     const left = 26, right = width - left, span = right - left;
     const pages = [];
+    const format = root.AccumulatorFormat ?? require('./accumulator-format.js');
+    const filename = 'nvda-sn-si 3d '+(summaryOnly ? 'summary' : 'pricing -'+Number((target/1000).toFixed(5))+'k - usd'+spot)
+      +' - '+format.pdfClock(generatedAt)+'.pdf';
+    const footers = [];
     const models = sources.slice(2).map(s => s.rows);
     const colour = cents => heat[pricing.heatBand(cents)];
-    doc.setProperties({title:'NVDA Accumulator | ' + day(edition), author:'Market Intel', subject:'Strike pricing and trade sizing'});
+    doc.setProperties({title:'NVDA Accumulator | ' + day(edition), subject:'Strike pricing and trade sizing'});
     function text(value, x, y, size = 9, fg = ink, bold = false, align = 'left', max = span) {
       doc.setFont('helvetica', bold ? 'bold' : 'normal').setFontSize(size).setTextColor(fg);
       const str = String(value);
@@ -44,7 +48,7 @@
       const page = {title, values:[]};
       pages.push(page);
       rect(0, 0, width, 5, teal);
-      text('MARKET INTEL    /    NVDA ACCUMULATOR', left, 28, 9, teal, true);
+      text('NVDA ACCUMULATOR', left, 28, 9, teal, true);
       text(day(edition) + '   |   SGT', right, 28, 9, muted, true, 'right');
       text(title, left, 57, 21, ink, true);
       text(subtitle, left, 78, 10, blue, true);
@@ -52,15 +56,16 @@
       return page;
     }
     function footer(notes, summary) {
-      rect(left, 750, span, .75, line);
-      notes.forEach((note, i) => text(note, left, 765 + 12 * i, 8.25, muted));
+      rect(left, 745, span, .75, line);
+      notes.forEach((note, i) => text(note, left, 755 + 9 * i, 8.25, muted));
       const label = summary ? 'Open interactive strike summaries' : 'Open pricing and sizing tables';
-      text(label, left, 817, 8.5, teal, true);
-      doc.link(left, 806, 145, 14, {url:link + (summary ? '#strike-summary' : '#pricing-tables')});
-      text('Indicative levels only. Confirm terms with the desk.', width / 2, 817, 8, muted, false, 'center');
+      text(label, left, 784, 8.5, teal, true);
+      doc.link(left, 776, 145, 10, {url:link + (summary ? '#strike-summary' : '#pricing-tables')});
+      text('Indicative levels only. Confirm terms with the desk.', width / 2, 784, 8, muted, false, 'center');
     }
     function summary(source) {
       const sections = pricing.summaryRows([source.rows, ...models]);
+      footers.push(format.pdfFields(sections.flatMap(section => section.rows.map(row => ({ko:row.ko})))));
       const page = header(source.id.toUpperCase() + '  |  Strike summary', products[source.id],
         'Desk quotes ' + day(source.asOf));
       text('KO = knock-out     /     GM = guaranteed months     /     Model spreads in bps', left, 99, 8.7, muted);
@@ -136,6 +141,10 @@
     function details(source, rows, part) {
       const desk = !!source.asOf;
       const name = desk ? source.label + '  |  Pricing & sizing' : 'Model  |  ' + source.label;
+      footers.push(format.pdfFields(rows.map(row => ({
+        ko:row.ko, invested:row.nominal, daily:row.dailyShares, monthly:row.fullShares/row.tenor,
+        monthlyAverage:true, total:row.fullShares, days:row.days
+      }))));
       const page = header(name + part, desk ? products[source.id] : 'SI reference  /  SN illustration',
         desk ? 'Desk quotes ' + day(source.asOf) : 'Illustrative model pricing');
       rect(left, 89, span, 30, '#edf4f1');
@@ -215,9 +224,9 @@
     }
     pages.forEach((page, i) => {
       doc.setPage(i + 1);
-      text((i + 1) + ' / ' + pages.length, right, height - 25, 8.5, blue, true, 'right');
+      format.pdfFooter(doc,{filename,fields:footers[i]},i+1,pages.length,'',left*25.4/72);
     });
-    return {bytes:new Uint8Array(doc.output('arraybuffer')), pages};
+    return {filename,bytes:new Uint8Array(doc.output('arraybuffer')), pages};
   }
 
   if (typeof module === 'object' && module.exports) module.exports = {build};

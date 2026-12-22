@@ -177,6 +177,15 @@ assert.equal(sn.withSofr,false);
 assert.ok(sn.outcomes.every(o=>o.sofr===null));
 assert.deepEqual(sn.outcomes.map(o=>o.shares),si.outcomes.map(o=>o.shares));
 
+const pdfFormat = require('../site/tools/accumulator-format.js');
+const monthlyIdentity = pdfFormat.pdfIdentity([{
+  quote:{product:'OCBC SI',minimum:1,months:6,strike:94.5,ko:115},
+  simulation:{days:125,maximum:71,payment:40257},spot:100,capital:40000
+}],new Date('2026-06-30T16:03:00Z'));
+assert.equal(monthlyIdentity.filename,'nvda-si 1gm 6m s94.5 ko115 -40k 3x - usd100 - 2026-07-01-0003sgt.pdf');
+assert.deepEqual(monthlyIdentity.fields.map(([,v])=>v),['N/A','115%','N/A','$40,257','3.41','71','426 / 125']);
+assert.equal(new Set(monthlyIdentity.fields.map(([,,colour])=>colour)).size,7);
+
 const {jsPDF} = require('../site/vendor/jspdf-4.2.0.umd.min.js');
 global.window = global;
 global.document = {currentScript:{src:'https://example.org/tools/accumulator-full-pack-market.js'}};
@@ -270,7 +279,7 @@ async function testPdfStyles() {
           assert(bottom < height-14, 'Paragraph reached footer on page ' + page);
         }
       }
-      pdf.labels.push([page, text, phoneSize]);
+      pdf.labels.push([page, text, phoneSize, rest[1] >= height-18]);
       return draw.call(pdf, text, ...rest);
     };
     return pdf;
@@ -291,7 +300,15 @@ async function testPdfStyles() {
       }
       assert.deepEqual(words(purple),words(classic));
       for (const pdf of [classic,purple]) {
-        const labels = n => pdf.labels.filter(([page]) => page === n);
+        assert.match(pdf.accumulatorFilename, /^nvda-(si|sn) .* 6x - usd.* - 2026-12-11-1600sgt\.pdf$/);
+        for (let n=1; n<=fullPageCount; n++) {
+          const footer = pdf.labels.filter(([page,,,bottom]) => page===n && bottom).map(([,value])=>value);
+          assert(footer.includes(pdf.accumulatorFilename) && footer.includes('Total shares / days'));
+          assert(footer.includes('Shares/day') && footer.includes('6'));
+          assert.doesNotMatch(footer.join(' '), /market intel/i);
+        }
+        // The footer uses exact contract terms, independent of chart rounding.
+        const labels = n => pdf.labels.filter(([page,,,bottom]) => page === n && !bottom);
         for (let n=5; n<=9; n++) {
           const values = labels(n).filter(([,v]) => typeof v === 'string' && /^[+-]\$/.test(v));
           assert(values.length >= 12 && values.every(([, ,size]) => size >= 10), 'Readable P&L on page '+n);
@@ -309,7 +326,7 @@ async function testPdfStyles() {
         const twoYears = labels(20).flatMap(([,value])=>value).join(' ');
         assert(july.includes('22-Jul-24 vs 18-Dec-26') && july.includes('$123.5 vs $142.0'));
         assert(twoYears.includes('18-Dec-24 vs 18-Dec-26') && twoYears.includes('$128.9 vs $142.0'));
-        const rest = pdf.labels.filter(([page]) => page > 1).flatMap(([,value]) => value).join(' ');
+        const rest = pdf.labels.filter(([page,,,bottom]) => page > 1 && !bottom).flatMap(([,value]) => value).join(' ');
         assert.doesNotMatch(rest, /\$[\d,]+\.\d{3,}/, 'Dollar values have at most two decimal places');
         [...first.join(' ').matchAll(/\d+(?:\.\d+)?[%x×]/g), ...rest.matchAll(/\d+(?:\.\d+)?[%x×]/g)]
           .forEach(([value]) => assert.match(value, /^(?:\d+)(?:\.[3-7])?[%x×]$/));

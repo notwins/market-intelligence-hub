@@ -17,8 +17,11 @@
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is still loading. Please try again.');
     const fmt = window.AccumulatorFormat;
     const market = window.AccumulatorMarket.getState();
+    const identity = symbol === 'NVDA' ? fmt.pdfIdentity(state.notes.map(({quote,target,terms}) =>
+      ({quote,capital:target,simulation:terms,spot:state.spot})),generatedAt,'comparison') : null;
     const doc = new window.jspdf.jsPDF({format:'a4', unit:'mm', compress:true, putOnlyUsedFonts:true});
-    doc.setProperties({title:symbol + ' normal accumulator | Scenario comparison', author:'Market Intelligence Hub',
+    if (identity) doc.accumulatorFilename = identity.filename;
+    doc.setProperties({title:symbol + ' normal accumulator | Scenario comparison', author:identity?'':'Market Intelligence Hub',
       subject:'Illustrative payouts, price paths and a historical-volatility cone'});
     const stamp = fmt.pdfTimestamp(generatedAt);
     const all = state.notes.map((note,index) => ({...note, index, letter:String.fromCharCode(65+index)}));
@@ -53,7 +56,7 @@
       if (page) doc.addPage();
       page++;
       fill(0,0,210,3,navy);
-      text('MARKET INTELLIGENCE HUB',margin,15,9,forest,true);
+      text(identity?'SCENARIO COMPARISON':'MARKET INTELLIGENCE HUB',margin,15,9,forest,true);
       text(symbol + '  /  NORMAL ACCUMULATOR',195,15,8.5,muted,true,'right');
       rule(margin,19,195,19);
       text(title,margin,34,24,navy,true);
@@ -62,6 +65,8 @@
       return y+4;
     }
     function footer(number) {
+      if (identity) return fmt.pdfFooter(doc,identity,number,numberOfPages,
+        group ? 'Notes '+group.map(n=>n.letter).join(', ') : 'NVDA research',margin);
       rule(margin,279,195,279);
       text('USD   |   Report generated '+stamp+' SGT',margin,285,8.2,muted);
       const scope=group ? 'Notes '+group.map(n=>n.letter).join(', ') : 'Shared ' + symbol + ' context';
@@ -421,7 +426,7 @@
     try {
       const generatedAt = new Date();
       const pdf=generate(generatedAt);
-      const name=window.MarketIntelPdfNames?.filename({
+      const name=pdf.accumulatorFilename ?? window.MarketIntelPdfNames?.filename({
         section: 'Tools', subsection: 'Accumulators', type: 'Simulator', title: symbol + ' Scenario Comparison'
       }, generatedAt) ?? symbol + '_Accumulator_Scenarios.pdf';
       pdf.save(name);

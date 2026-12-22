@@ -375,7 +375,7 @@
           const url = URL.createObjectURL(new Blob([report.bytes], {type: 'application/pdf'}));
           const link = document.createElement('a');
           link.href = url;
-          link.download = 'NVDA-Accumulator-3D-' + (summaryOnly ? 'Summary-' : 'Pricing-') + edition + '.pdf';
+          link.download = report.filename;
           document.body.append(link);
           link.click();
           link.remove();

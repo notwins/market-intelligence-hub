@@ -28,7 +28,6 @@
   const preview = document.getElementById('nvda-pack-report');
   const view = document.getElementById('nvda-pack-view');
   const feedback = document.getElementById('nvda-pack-feedback');
-  const stamp = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Singapore'});
   const url = new URL(location.href);
   // Charts above the form expand as data arrives. Keep a fresh deep link
   // in view on browsers without scroll anchoring until the reader interacts.
@@ -273,7 +272,7 @@
   // Keep the price series, option values and model output together for both designs.
   async function prepare(selection, rate) {
     const now = new Date();
-    const key = JSON.stringify([selection, rate, market.getState().latest, window.MarketPrices?.version?.(), stamp.format(now)]);
+    const key = JSON.stringify([selection, rate, market.getState().latest, window.MarketPrices?.version?.(), Math.floor(now.getTime() / 60000)]);
     if (previewPack?.key === key) return previewPack;
     if (recent?.key === key) return recent;
     const report = model.build(selection, rate);
@@ -493,7 +492,7 @@
       // An open preview is the authority for its download. Editing any input
       // or picking new current terms invalidates it in the listeners below.
       const pack = button === submit && previewPack ? previewPack : await prepare(selection, rate);
-      const {report, sources, now} = pack.snapshot;
+      const {report, sources} = pack.snapshot;
       if (previewOnly) {
         if (version !== previewVersion) return;
         await showPreview(pack);
@@ -508,8 +507,7 @@
           return;
         }
         pageCount = pdf.getNumberOfPages();
-        const edition = report.review ? 'Trade-Review-' + report.selection.startDate : 'Full-Page';
-        pdf.save(['NVDA', report.type, 'Accumulator', edition, theme.filename, stamp.format(now)].join('-') + '.pdf');
+        pdf.save(pdf.accumulatorFilename);
       }
       feedback.textContent = [
         previewOnly ? '' : pageCount + '-page PDF downloaded · ' + theme.label + '.',

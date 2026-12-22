@@ -2,6 +2,7 @@
 (() => {
   'use strict';
 
+  const format = window.AccumulatorFormat ?? require('./accumulator-format.js');
   const M = window.AccumulatorFullPackModel;
   const market = window.AccumulatorFullPackMarket;
   const themes = window.AccumulatorFullPackThemes ?? require('./accumulator-full-pack-themes.js');
@@ -45,7 +46,7 @@
   const coveredResearch = report => report.review ? ['earnings-book'] : ['earnings-book','volatility'];
   const pageCount = (report = {}) => corePages(report) + window.AccumulatorCompanyPages.selected(coveredResearch(report)).length;
 
-  function writer(doc, report, stamp, theme) {
+  function writer(doc, report, identity, theme) {
     const C = theme.colors;
     const x = 13, width = 210 - 2*x;
     let measuring = false, fittedHeight;
@@ -113,7 +114,7 @@
     // so a fit-to-width viewer never has to shrink a table to landscape width.
     function begin(n, label, title, detail, height = 297) {
       if (measuring) return;
-      doc.addPage([210, fittedHeight ?? height], 'portrait');
+      doc.addPage([210, (fittedHeight ?? height) + 5], 'portrait');
       if (n === 1) doc.deletePage(1); // Replace jsPDF's initial page with this section's size.
       doc.outline.add(null, n + ' | ' + label, {pageNumber:n});
       const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
@@ -129,15 +130,12 @@
       footer(n);
     }
     function footer(n) {
-      const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-      line(x, H-14, W-x, H-14);
-      text('Market Intelligence Hub  /  USD  /  ' + stamp + ' SGT', x, H-7, {size:10, color:C.muted, max:98});
+      let section = '';
       if (report.review && n <= corePages(report)) {
-        const section = report.review.koDate ? (n <= 2 ? 'TRADE REVIEW' : 'MARKET BACKGROUND')
+        section = report.review.koDate ? (n <= 2 ? 'TRADE REVIEW' : 'MARKET BACKGROUND')
           : n === 4 ? 'TRADED / ' + date(report.selection.startDate) : n > 4 ? 'ILLUSTRATIVE SCENARIOS' : '';
-        if (section) text(section,W-38,H-7,{size:10,color:C.teal,align:'right',max:58});
       }
-      text(n + ' / ' + pageCount(report), W-x, H-7, {size:10, bold:true, color:C.muted, align:'right', max:20});
+      format.pdfFooter(doc, identity, n, pageCount(report), section, x);
     }
     function researchLink(y) {
       const first = corePages(report) + 1;
@@ -619,7 +617,7 @@
       'Quarterly NVIDIA filings and daily Hub closing prices.',height);
     const latest = v?.daily.at(-1);
     if (!v?.quarters.length) {
-      w.callout('Financial data unavailable','The Market Intel statement feed could not be read for this report.',top);
+      w.callout('Financial data unavailable','The financial statement feed could not be read for this report.',top);
       w.researchLink(top+47);
       w.links([['Hub statements',market.historyUrl],['NVIDIA filings',market.secUrl]],top+62);
       return;
@@ -1065,9 +1063,10 @@
 
   function compose(pdf, snapshot, theme) {
     const {report, sources, now, comparison, earnings, volatility, options} = snapshot;
-    pdf.setProperties({title:'NVDA '+report.type+' Accumulator | '+(report.review?'Trade Review':'Full Page'),author:'Market Intelligence Hub'});
-    const stamp = date(new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Singapore'}).format(now));
-    const w=writer(pdf,report,stamp,theme);
+    const identity = format.pdfIdentity([report.selection],now);
+    pdf.accumulatorFilename = identity.filename;
+    pdf.setProperties({title:identity.filename,subject:report.review?'Trade Review':'Full Page'});
+    const w=writer(pdf,report,identity,theme);
     if (report.review?.koDate) {
       window.AccumulatorKoPages.summary(w,report,sources.prices,sources.fairValue);
       window.AccumulatorKoPages.plan(w,report);
