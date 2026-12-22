@@ -17,6 +17,7 @@
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is still loading. Please try again.');
     const fmt = window.AccumulatorFormat;
     const market = window.AccumulatorMarket.getState();
+    const description = row => symbol==='NVDA' ? fmt.pdfPriceText(row.description) : row.description;
     const identity = symbol === 'NVDA' ? fmt.pdfIdentity(state.notes.map(({quote,target,terms}) =>
       ({quote,capital:target,simulation:terms,spot:state.spot})),generatedAt,'comparison') : null;
     const doc = new window.jspdf.jsPDF({format:'a4', unit:'mm', compress:true, putOnlyUsedFonts:true});
@@ -117,7 +118,7 @@
 
     const name=n=>n.letter+'  '+n.quote.product+(n.quote.template?' model':'');
     const profit=v=>({value:fmt.returnMoney(v),bold:true,color:v<0?rose:forest});
-    const asPrice=fmt.price, quantity=fmt.shares, cash=fmt.money;
+    const asPrice=symbol==='NVDA'?fmt.money:fmt.price, quantity=fmt.shares, cash=fmt.money;
     const netRate=fmt.signedRate;
     const pathFor=(row,n)=>row.notePaths ? row.notePaths[n.index] : row.path;
     function exitTiming(n,i,row) {
@@ -190,7 +191,7 @@
     }
     function selectedOutcome() {
       const r=rows[state.active]||rows['ko-0'];
-      let y=startPage('Selected scenario',r.description);
+      let y=startPage('Selected scenario',description(r));
       if (!group.some(n=>r.values[n.index])) {
         box(r.name,'This scenario has no applicable outcomes for these structures.',y,paper);
         return;
@@ -215,7 +216,7 @@
       let y=startPage('Cash at knock-out or maturity','A rally can release cash for the next investment. Separate the refund of unused capital from proceeds on shares assumed sold at knock-out (KO) or maturity.');
       for (const row of [rows['ko-0'],rows['ko-3'],rows.down]) {
         y=heading(row.name,y+1);
-        y=wrap(row.description,margin,y+1,width,9.2,muted,false,4.2);
+        y=wrap(description(row),margin,y+1,width,9.2,muted,false,4.2);
         y=table(y,['Structure / exit','Shares\nbought','Sale\nprice','Sale\nproceeds','Cash\nrefunded','Total value','P&L'],[32,16,22,28,26,29,27],
           group.map(n=>{const v=row.values[n.index]; if (!v) return [name(n),'','','','','','']; const ko=row.exits[n.index].koDay;return [
             {value:name(n)+'\n'+exitTiming(n,n.index,row),bold:!!ko,fill:ko?mint:null},quantity(v.shares),cash(v.exitSpot),
@@ -396,9 +397,9 @@
         const {income,cashFlow}=finance, eps=income.trailingDilutedEps;
         y=heading('What the earnings would have to support',y+1);
         const billion=x=>'$'+(x/1000).toFixed(3)+'bn';
-        y=wrap(finance.quarter+', ended '+finance.periodEnd+': '+billion(income.revenue)+' revenue, '+billion(income.netIncome)+' net income and '+billion(cashFlow.operating)+' cash from operations. Trailing diluted earnings were '+asPrice(eps)+' per share. The dated close valued those earnings at '+(close/eps).toFixed(2)+'×.',margin,y+2,width,9.8,ink,false,4.5)+3;
+        y=wrap(finance.quarter+', ended '+finance.periodEnd+': '+billion(income.revenue)+' revenue, '+billion(income.netIncome)+' net income and '+billion(cashFlow.operating)+' cash from operations. Trailing diluted earnings were '+fmt.price(eps)+' per share. The dated close valued those earnings at '+(close/eps).toFixed(2)+'×.',margin,y+2,width,9.8,ink,false,4.5)+3;
         y=table(y,['Illustrative earnings','EPS used*','P/E at '+asPrice(test)],[75,40,65],
-          [[1,'Trailing EPS unchanged'],[0.75,'EPS falls 25%'],[0.5,'EPS falls 50%']].map(([factor,caption])=>[caption,asPrice(eps*factor),(test/(eps*factor)).toFixed(2)+'×']),
+          [[1,'Trailing EPS unchanged'],[0.75,'EPS falls 25%'],[0.5,'EPS falls 50%']].map(([factor,caption])=>[caption,fmt.price(eps*factor),(test/(eps*factor)).toFixed(2)+'×']),
           {rowHeight:8.2,headerHeight:9});
         y=wrap('* EPS is shown to cents. P/E uses unrounded scenario earnings. Lower earnings or a lower price for each dollar of earnings can bring the share price down. Historical earnings provide no price floor.',margin,y,width,9.4,muted,false,4.3)+4;
         y=heading('Data and methods',y+1);

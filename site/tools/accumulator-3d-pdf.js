@@ -9,7 +9,7 @@
   ];
   const link = 'https://notwins.github.io/market-intelligence-hub/tools/accumulator-3d.html';
   const count = n => n.toLocaleString('en-US');
-  const usd = n => '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const usd = n => '$' + n.toLocaleString('en-US', {maximumFractionDigits: 0});
   const thousands = n => '$' + count(Math.round(n / 1000)) + 'K';
   const day = iso => new Intl.DateTimeFormat('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
@@ -26,8 +26,8 @@
     const left = 26, right = width - left, span = right - left;
     const pages = [];
     const format = root.AccumulatorFormat ?? require('./accumulator-format.js');
-    const filename = 'nvda-sn-si 3d '+(summaryOnly ? 'summary' : 'pricing -'+Number((target/1000).toFixed(5))+'k - usd'+spot)
-      +' - '+format.pdfClock(generatedAt)+'.pdf';
+    const date = format.pdfDate(generatedAt);
+    const filename = 'nvda '+date+(summaryOnly ? ' strike summary' : ' pricing')+'.pdf';
     const footers = [];
     const models = sources.slice(2).map(s => s.rows);
     const colour = cents => heat[pricing.heatBand(cents)];
@@ -65,7 +65,11 @@
     }
     function summary(source) {
       const sections = pricing.summaryRows([source.rows, ...models]);
-      footers.push(format.pdfFields(sections.flatMap(section => section.rows.map(row => ({ko:row.ko})))));
+      const reference = Number.isFinite(spot) ? spot : null;
+      const available = [source.rows,...models].flat().filter(row=>Number.isFinite(row.cents));
+      footers.push(format.pdfFields(reference ? available.map(row=>({
+        spot:reference, ko:reference*row.ko/100, strike:reference*row.cents/10000
+      })) : []));
       const page = header(source.id.toUpperCase() + '  |  Strike summary', products[source.id],
         'Desk quotes ' + day(source.asOf));
       text('KO = knock-out     /     GM = guaranteed months     /     Model spreads in bps', left, 99, 8.7, muted);
@@ -142,7 +146,7 @@
       const desk = !!source.asOf;
       const name = desk ? source.label + '  |  Pricing & sizing' : 'Model  |  ' + source.label;
       footers.push(format.pdfFields(rows.map(row => ({
-        ko:row.ko, invested:row.nominal, daily:row.dailyShares, monthly:row.fullShares/row.tenor,
+        spot, ko:row.koPrice, strike:row.strikePrice, invested:row.nominal, daily:row.dailyShares, monthly:row.fullShares/row.tenor,
         monthlyAverage:true, total:row.fullShares, days:row.days
       }))));
       const page = header(name + part, desk ? products[source.id] : 'SI reference  /  SN illustration',
@@ -224,7 +228,7 @@
     }
     pages.forEach((page, i) => {
       doc.setPage(i + 1);
-      format.pdfFooter(doc,{filename,fields:footers[i]},i+1,pages.length,'',left*25.4/72);
+      format.pdfFooter(doc,{date,fields:footers[i]},i+1,pages.length,'',left*25.4/72);
     });
     return {filename,bytes:new Uint8Array(doc.output('arraybuffer')), pages};
   }

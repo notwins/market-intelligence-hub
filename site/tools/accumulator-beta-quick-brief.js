@@ -4,8 +4,10 @@
   const symbol = profile?.symbol ?? 'NVDA';
   const edition = profile?.edition ?? 'Beta 2';
   const fmt = window.AccumulatorFormat;
+  const sharePrice = symbol === 'NVDA' ? fmt.money : fmt.price;
   const reportUrl = 'https://notwins.github.io/market-intelligence-hub/tools/' + (profile ? 'gld-accumulator-beta3.html' : 'accumulator-beta');
   const read = selector => document.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() || '';
+  const readPrices = selector => symbol === 'NVDA' ? fmt.pdfPriceText(read(selector)) : read(selector);
   const date = value => value ? new Intl.DateTimeFormat('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
   }).format(new Date(value + 'T00:00:00Z')) : '';
@@ -17,10 +19,10 @@
     const price = input?.valueAsNumber;
     return {
       stressPrice: input?.checkValidity() && Number.isSafeInteger(Math.round(price * 100)) ? price : null,
-      stressResult: read('#nv-stress-result strong'),
-      stressPayout: read('#nv-stress-result .nv-work'),
-      stressExample: read('#nv-history-example'),
-      stressPath: read('#nvda-multiple-scenario')
+      stressResult: readPrices('#nv-stress-result strong'),
+      stressPayout: readPrices('#nv-stress-result .nv-work'),
+      stressExample: readPrices('#nv-history-example'),
+      stressPath: readPrices('#nvda-multiple-scenario')
     };
   }
 
@@ -61,11 +63,11 @@
         }
       }
       view.calculationNotes = ['monthly-cash-reconcile', 'monthly-cash-rounding', 'monthly-cash-timing', 'overviewHistoryNote']
-        .filter(id => !document.getElementById(id).hidden).map(id => read('#' + id)).filter(Boolean);
+        .filter(id => !document.getElementById(id).hidden).map(id => id==='overviewHistoryNote' ? readPrices('#'+id) : read('#' + id)).filter(Boolean);
     }
     if (view.stress) {
       Object.assign(view, captureStress());
-      view.stressBasis = read('#nv-history-frequency > p').split(' The note uses')[0];
+      view.stressBasis = readPrices('#nv-history-frequency > p').split(' The note uses')[0];
       view.stressFrequency = Array.from(document.querySelectorAll('.nv-frequency-pair > :is(div, article)'), node => ({
         value: node.querySelector('strong').textContent.trim(),
         label: node.querySelector('span').textContent.trim()
@@ -75,7 +77,7 @@
         node => [node.querySelector('dt').textContent, node.querySelector('dd').firstChild.textContent]);
       if (ratios.length) {
         view.stressFundamentals = {
-          lead: read('.nv-fundamentals-lead'),
+          lead: readPrices('.nv-fundamentals-lead'),
           ratios,
           balance: read('[data-valuation-balance]'),
           earnings: read('[data-valuation-earnings]'),
@@ -87,9 +89,9 @@
             crossover: row.hasAttribute('data-crossover'),
             custom: row.hasAttribute('data-custom-sensitivity')
           })),
-          sensitivityBasis: read('.nv-fundamentals-sensitivity-basis'),
-          sensitivityComparison: read('.nv-fundamentals-sensitivity-comparison'),
-          customComparison: read('.nv-fundamentals-custom-comparison')
+          sensitivityBasis: readPrices('.nv-fundamentals-sensitivity-basis'),
+          sensitivityComparison: readPrices('.nv-fundamentals-sensitivity-comparison'),
+          customComparison: readPrices('.nv-fundamentals-custom-comparison')
         };
       }
       view.valuation = Array.from(document.querySelectorAll('.nvda-valuation-summary > *'), node => node.textContent.trim()).join('  /  ');
@@ -215,7 +217,7 @@
       for (let tick = 0; tick <= 4; tick++) {
         const value = floor + (ceiling - floor) * tick / 4;
         rule('line', plotLeft, v(value), plotRight);
-        text(!compact && value < 10 ? fmt.price(value) : fmt.money(value), plotLeft - 2, v(value) + .9, compact ? 7 : 8, 'muted', {align:'right'});
+        text(!compact && value < 10 ? sharePrice(value) : fmt.money(value), plotLeft - 2, v(value) + .9, compact ? 7 : 8, 'muted', {align:'right'});
       }
       if (hasHistory) {
         const first = Date.parse(history[0][0]);
@@ -405,7 +407,7 @@
         const extent = (right - zero) * Math.abs(exit.rate) / maxRate;
         const name = s.id === 'rally' ? 'Rally' : s.name;
         fitted(name, margin, y + 5, 51, 11, 'ink');
-        text(fmt.price(exit.price) + ' exit  /  ' + (m.koDay ? 'KO day ' + m.koDay : 'Maturity'), margin, y + 10, 8.3, 'muted');
+        text(sharePrice(exit.price) + ' exit  /  ' + (m.koDay ? 'KO day ' + m.koDay : 'Maturity'), margin, y + 10, 8.3, 'muted');
         if (extent) fill(tone, exit.rate < 0 ? zero - extent : zero, y + 2, extent, 5);
         text(fmt.signedRate(exit.rate) + '   ' + fmt.returnMoney(exit.profit), w - margin, y + 6, 11, tone, {weight:'bold', align:'right'});
         text('Straight ' + symbol + '  ' + fmt.returnMoney(outright.pnl), w - margin, y + 11, 8.3, 'muted', {align:'right'});
@@ -466,7 +468,7 @@
     const evidence = view.compare || view.library || view.stress || view.archive || view.guide || view.after || view.notes;
     if (view.deal || path) {
       const quote = live?.quote;
-      page(deal ? 'Buy ' + symbol + ' at ' + fmt.price(sim.strike) : path ? live.path : 'Pricing & capital',
+      page(deal ? 'Buy ' + symbol + ' at ' + sharePrice(sim.strike) : path ? live.path : 'Pricing & capital',
         deal ? quote.product + '  /  ' + quote.months + ' months  /  ' + quote.minimum + '-month guarantee  /  ' + style + ' colour style  /  ' + stamp : null);
       if (deal) {
         const gap = Math.round((live.spot - sim.strike) * 100) / 100;
@@ -474,7 +476,7 @@
           fmt.quote(Math.abs(gap / live.spot * 100)) + (gap > 0 ? ' below' : ' above') + ' the starting price';
         text(entry, margin, y + 7, 24, 'secondary', {family:'times', weight:'bold'});
         y += 14;
-        cards([['STARTING PRICE', fmt.price(live.spot)], ['DAILY KNOCK-OUT', fmt.price(sim.ko)], ['CASH UPFRONT', fmt.money(sim.payment)]]);
+        cards([['STARTING PRICE', sharePrice(live.spot)], ['DAILY KNOCK-OUT', sharePrice(sim.ko)], ['CASH UPFRONT', fmt.money(sim.payment)]]);
         y = wrap(fmt.shares(sim.maximum) + ' shares per ' + (sim.dailyShares ? 'trading day' : 'month') + '  /  ' + fmt.money(live.capital) + ' target budget' +
           (quote.asOf ? '  /  Indicative quote ' + date(quote.asOf) : ''), margin, y - 2, width, 10, 'ink', 'bold') + 9;
       } else if (view.deal) {

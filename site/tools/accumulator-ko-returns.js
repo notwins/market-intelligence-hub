@@ -3,7 +3,7 @@
 const panel=document.getElementById('ko-export');
 if(!panel)return;
 panel.elements.start.value=window.AccumulatorQuotes?.map(t=>t.asOf).sort().at(-1)||panel.elements.start.value;
-const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:0}),usd=x=>'$'+fmt.format(x+1e-8),pct=x=>Math.round(x+1e-9)+'%',price=x=>'$'+(x+1e-9).toFixed(2);
+const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:0}),usd=x=>'$'+fmt.format(x+1e-8),pct=x=>Math.round(x+1e-9)+'%',price=usd;
 function build({spots,budgets,rate,start}){
  const quotes=window.AccumulatorQuotes, {jsPDF}=window.jspdf;
  const date=new Date(start+'T00:00:00Z'),at=m=>Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+m,Math.min(date.getUTCDate(),new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+m+1,0)).getUTCDate()));
@@ -32,6 +32,11 @@ function build({spots,budgets,rate,start}){
  if(rows.length)groups.push({tab,sn,name,spot,budget,rows});
  }}
  if(!groups.length)throw Error('Pricing unavailable.');
+ const format=window.AccumulatorFormat;
+ const footerRows=(g,batch=g.rows)=>batch.map(r=>({
+   spot:g.spot,ko:r.ko,strike:r.k,invested:r.cost,daily:r.daily,
+   monthlyAverage:true,monthly:r.daily*r.d/r.m,total:r.daily*r.d,days:r.d
+ }));
  const pages=[];
  for(const group of groups){
  let batch=[];
@@ -55,7 +60,7 @@ function build({spots,budgets,rate,start}){
  const heat=v=>v<5?'#A33F2B':v<10?'#8A5B09':v<20?'#315F91':v<30?'#13755B':'#005831';
  const strike=v=>v<90?'#096451':v<93?'#426326':v<96?'#80530A':v<99?'#A94D11':'#AB3141';
  const dates=quotes.map(t=>t.label+' '+t.asOf).join('   /   ');
- box(0,0,600,5,green);line(26,'MARKET INTEL    /    NVDA ACCUMULATOR',dates);
+ box(0,0,600,5,green);line(26,'NVDA ACCUMULATOR',dates);
  txt(22,56,'SN & SI  |  Strike summary',22,navy,true);
  txt(22,78,'KO = knock-out     /     GM = guaranteed months     /     Strike as % of initial spot',10,gray);
  const terms=[...new Set(quotes.flatMap(t=>t.rows.map(r=>r.months)))].sort((a,b)=>b-a);
@@ -77,9 +82,9 @@ function build({spots,budgets,rate,start}){
  }y+=rh;
  }}
  txt(22,790,'A dash means no quote. Indicative pricing only. Confirm final terms before trading.',9,gray);
- line(830,'Spot scenarios   '+spots.map(price).join('   /   '),'1 / '+(1+groups.length));
+ const summaries=[groups.flatMap(g=>footerRows(g))];
  for(const [idx,G] of groups.entries()){
- doc.addPage([600,850],'portrait');box(0,0,600,5,G.sn?green:blue);line(26,'MARKET INTEL    /    NVDA ACCUMULATOR',G.tab.asOf);
+ doc.addPage([600,850],'portrait');box(0,0,600,5,G.sn?green:blue);line(26,'NVDA ACCUMULATOR',G.tab.asOf);
  txt(22,55,G.name+'  |  Shares and investment',21,navy,true);line(83,'NVDA   '+price(G.spot),'Target USD '+fmt.format(G.budget));
  const widths=[31,44,23,40,48,34,36,39,50,42,58,44,67];
  let x=22;box(22,98,556,30,'#E4EDF3');
@@ -92,12 +97,12 @@ function build({spots,budgets,rate,start}){
  }
  txt(22,770,'Daily shares round up to the target. Capped shares round down. Full cost assumes no early KO.',9,gray);
  txt(22,786,'Minimum shares use guaranteed days. SN days are estimated pro rata. Costs use unrounded strikes.',9,gray);
- line(830,'Indicative pricing   /   USD',(idx+2)+' / '+(1+groups.length));
+ summaries.push(footerRows(G));
  }
  for(const [idx,{group:G,batch}] of pages.entries()){
- const W=1250,H=244+batch.length*(G.sn?37:46)+new Set(batch.map(r=>r.m)).size*21;
+ const W=1250,H=290+batch.length*(G.sn?37:46)+new Set(batch.map(r=>r.m)).size*21;
  doc.addPage([W,H],'landscape');box(0,0,W,5,G.sn?green:blue);
- line(25,'MARKET INTEL    /    NVDA ACCUMULATOR     ·     '+G.tab.asOf,'KO RETURNS     /     '+(idx+1)+' OF '+pages.length,W);
+ line(25,'NVDA ACCUMULATOR     ·     '+G.tab.asOf,'KO RETURNS     /     '+(idx+1)+' OF '+pages.length,W);
  txt(22,53,G.name+'  |  Profit at first knock-out',22,navy,true);
  txt(W-22,53,'NVDA '+price(G.spot)+'    /    Target USD '+fmt.format(G.budget),17,green,true,'right');
  txt(22,74,'Each KO column shows profit, then gain on full cost and simple annualised return (p.a.).'+(G.sn?'':' SI totals include the SOFR interest shown below.'),11,gray);
@@ -137,13 +142,18 @@ function build({spots,budgets,rate,start}){
  'Daily shares round up, so full cost can exceed target. Values use unrounded inputs. Fees and taxes excluded. Actual sale prices can differ and losses are possible.'];
  notes.forEach((s,i)=>txt(22,y+16+i*14,s,10,gray,false,'left',1205));
  }
+ const footers=summaries.concat(pages.map(({group,batch})=>footerRows(group,batch)));
+ footers.forEach((rows,i)=>{
+   doc.setPage(i+1);
+   format.pdfFooter(doc,{date:start,fields:format.pdfFields(rows)},i+1,footers.length,'',22*25.4/72);
+ });
  return doc;
 }
 panel.addEventListener('submit',e=>{
  e.preventDefault();const f=new FormData(panel),status=panel.querySelector('output');
  try{
  const data={spots:[+f.get('first'),+f.get('second')],budgets:{sn:+f.get('sn'),si:+f.get('si')},rate:+f.get('rate'),start:f.get('start')};
- const doc=build(data);doc.save('NVDA-Accumulator-KO-Returns-'+data.start+'.pdf');status.textContent=doc.getNumberOfPages()+' pages generated.';
+ const doc=build(data);doc.save('nvda '+data.start+' ko returns.pdf');status.textContent=doc.getNumberOfPages()+' pages generated.';
  }catch(err){status.textContent='PDF unavailable. '+err.message}
 });
 })();

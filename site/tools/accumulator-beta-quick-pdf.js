@@ -4,6 +4,7 @@
   const profile = window.AccumulatorBetaProfile;
   const fmt = window.AccumulatorFormat;
   const symbol = profile?.symbol ?? 'NVDA';
+  const sharePrice = symbol === 'NVDA' ? fmt.money : fmt.price;
   const editionLabel = profile?.edition ?? 'Beta 2';
   const byId = id => document.getElementById(id);
   const modal = byId('beta-quick-pdf');
@@ -462,21 +463,22 @@
       const {exit} = sim;
       const {salePlan} = view;
       const cents = value => fmt.price(value / 100);
+      if (identity) paragraph('Share prices are rounded to whole dollars. Cash amounts use the exact trade prices.');
       paragraph('USD throughout. The overview uses whole dollars. The calculations below use exact cents.');
-      paragraph('Starting price ' + fmt.price(spot) + ' · Strike ' + fmt.price(sim.strike) + ' · Knock-out level ' + fmt.price(sim.ko));
-      paragraph('Cost value · ' + fmt.shares(exit.shares) + ' shares × ' + fmt.price(sim.strike) + ' = ' + fmt.price(exit.spent));
+      paragraph('Starting price ' + sharePrice(spot) + ' · Strike ' + sharePrice(sim.strike) + ' · Knock-out level ' + sharePrice(sim.ko));
+      paragraph('Cost value · ' + fmt.shares(exit.shares) + ' shares × ' + sharePrice(sim.strike) + ' = ' + fmt.price(exit.spent));
       for (const note of view.calculationNotes) paragraph(note);
       if (salePlan) {
         const {deliveries, proceedsCents, remainingShares, remainingValueCents, exitValueCents, pnlCents} = salePlan;
         if (deliveries.length) {
           heading({text:'Delivery sale proceeds'});
           for (const {month, quantity, priceCents} of deliveries) {
-            paragraph('M' + month + ' · ' + fmt.shares(quantity) + ' shares × ' + cents(priceCents) +
+            paragraph('M' + month + ' · ' + fmt.shares(quantity) + ' shares × ' + sharePrice(priceCents/100) +
               ' = ' + cents(quantity * priceCents));
           }
         }
         heading({text:'Exit value and P&L'});
-        paragraph('Remaining shares sold at exit · ' + fmt.shares(remainingShares) + ' × ' + fmt.price(exit.price) +
+        paragraph('Remaining shares sold at exit · ' + fmt.shares(remainingShares) + ' × ' + sharePrice(exit.price) +
           ' = ' + cents(remainingValueCents));
         paragraph('Exit value · ' + cents(proceedsCents) + ' early proceeds + ' + cents(remainingValueCents) +
           ' at exit + ' + fmt.price(exit.refunded) + ' cash refunded = ' + cents(exitValueCents));

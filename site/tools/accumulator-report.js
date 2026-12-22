@@ -110,7 +110,7 @@
 
     const name=n=>n.letter+'  '+n.quote.product;
     const profit=v=>({value:fmt.returnMoney(v),bold:true,color:v<0?rose:forest});
-    const asPrice=fmt.price, quantity=fmt.shares, cash=fmt.money;
+    const asPrice=fmt.money, quantity=fmt.shares, cash=fmt.money;
     const netRate=fmt.signedRate;
     function exitTiming(n,i,row) {
       const event=row.exits[i];
@@ -366,9 +366,9 @@
         const {income,cashFlow}=finance, eps=income.trailingDilutedEps;
         y=heading('What the earnings would have to support',y+1);
         const billion=x=>'$'+(x/1000).toFixed(3)+'bn';
-        y=wrap(finance.quarter+', ended '+finance.periodEnd+': '+billion(income.revenue)+' revenue, '+billion(income.netIncome)+' net income and '+billion(cashFlow.operating)+' cash from operations. Trailing diluted earnings were '+asPrice(eps)+' per share. The dated close valued those earnings at '+(close/eps).toFixed(2)+'×.',margin,y+2,width,9.8,ink,false,4.5)+3;
+        y=wrap(finance.quarter+', ended '+finance.periodEnd+': '+billion(income.revenue)+' revenue, '+billion(income.netIncome)+' net income and '+billion(cashFlow.operating)+' cash from operations. Trailing diluted earnings were '+fmt.price(eps)+' per share. The dated close valued those earnings at '+(close/eps).toFixed(2)+'×.',margin,y+2,width,9.8,ink,false,4.5)+3;
         y=table(y,['Illustrative earnings','EPS used*','P/E at '+asPrice(test)],[75,40,65],
-          [[1,'Trailing EPS unchanged'],[0.75,'EPS falls 25%'],[0.5,'EPS falls 50%']].map(([factor,caption])=>[caption,asPrice(eps*factor),(test/(eps*factor)).toFixed(2)+'×']),
+          [[1,'Trailing EPS unchanged'],[0.75,'EPS falls 25%'],[0.5,'EPS falls 50%']].map(([factor,caption])=>[caption,fmt.price(eps*factor),(test/(eps*factor)).toFixed(2)+'×']),
           {rowHeight:8.2,headerHeight:9});
         y=wrap('* EPS is shown to cents. P/E uses unrounded scenario earnings. Lower earnings or a lower price for each dollar of earnings can bring the share price down. Historical earnings provide no price floor.',margin,y,width,9.4,muted,false,4.3)+4;
         y=heading('Data and methods',y+1);

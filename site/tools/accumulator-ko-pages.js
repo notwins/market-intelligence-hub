@@ -172,16 +172,16 @@
     w.links(links,end+48);
   }
 
-  function ladder(w, p, y, change) {
+  function ladder(w, rows, y, change) {
     const C = w.colors;
     const head = ['Price level','NVDA','On cost','Share P&L'];
     const widths = [.25,.22,.21,.32];
-    const row = (data,top,header,active,gain) => {
+    const row = (data,top,header,active,gain,highlight) => {
       let left = w.x;
       data.forEach((label,j) => {
         const span = w.width*widths[j];
         w.text(label, j ? left+span-2 : left+3, top+7, {
-          size:header ? 13 : 15.5, color:header ? C.muted : j>1 ? tone(C,gain) : C.figure,
+          size:header ? 13 : 15.5, color:highlight ? C.white : header ? C.muted : j>1 ? tone(C,gain) : C.figure,
           align:j ? 'right' : 'left', max:span-5, bold:header || active || j===1
         });
         left += span;
@@ -189,14 +189,15 @@
     };
     w.rect(w.x,y,w.width,10,C.wash);
     row(head,y,true);
-    p.rows.forEach(({label,price,returnPct,gain},i) => {
+    rows.forEach(({label,price,returnPct,gain,highlight},i) => {
       const top = y+(i+1)*10;
-      const target = price === p.sale, close = label === 'KO close';
-      if (target || close) {
+      const target = label.includes('Sell target'), close = label.includes('KO close');
+      if (highlight) w.rect(w.x,top,w.width,10,C.ko);
+      else if (target || close) {
         w.rect(w.x,top,w.width,10,target ? C.positiveWash : C.tealWash);
         w.rect(w.x,top,1.2,10,target ? C.ko : C.teal);
       } else if (!(i%2)) w.rect(w.x,top,w.width,10,C.white);
-      row([label, ['Strike','KO level','KO close'].includes(label) ? w.tradePrice(price) : w.sharePrice(price), change(returnPct), money(gain)],top,false,target || close,gain);
+      row([label,w.sharePrice(price),change(returnPct),money(gain)],top,false,Boolean(label),gain,highlight);
       w.line(w.x,top+10,w.x+w.width,top+10);
     });
   }
@@ -209,7 +210,13 @@
     const expected = p.confirmed ? 'SETTLEMENT' : 'EST. RELEASE';
     const title = p.confirmed ? 'PRINCIPAL REFUND' : 'EST. PRINCIPAL REFUND';
     const sell = p.shares > 0;
-    const height = sell ? 305 + p.rows.length*10 : 224;
+    const rows = sell ? window.AccumulatorFormat.priceLevels(r,p.rows.map(row=>row.price)).map(level=>{
+      const labels = p.rows.filter(row=>Math.round(row.price)===level.price &&
+        !['Strike','Fixing','KO level'].includes(row.label)).map(row=>row.label);
+      return {...level,label:[level.label,...labels].filter(Boolean).join(' / '),
+        returnPct:100*(level.price-r.strike)/r.strike,gain:(level.price-r.strike)*p.shares};
+    }) : [];
+    const height = sell ? 305 + rows.length*10 : 224;
     w.begin(2,'Returns and rollover','Your return and rollover plan',
       sell ? 'Paper return at KO on '+shares(p.shares)+'   /   '+money(p.koGain)+' ('+change(p.koCapitalReturn)+' on capital)' :
         'No shares are due. The next steps depend on the cash available.',height);
@@ -269,7 +276,7 @@
       w.line(left,y+31,right,y+31);
       w.text('If you hold '+shares(p.shares),left,y+43,{size:18,bold:true,max:102});
       w.text('$10 move  /  '+usd(10*p.shares)+' change',right,y+43,{size:14,color:C.muted,align:'right',max:w.width-105});
-      ladder(w,p,y+49,change);
+      ladder(w,rows,y+49,change);
     }
     w.text(sell ? 'The scenarios are illustrative. Gains and losses remain on paper until you sell.' :
       'The new entry price is an example. A new trade requires a fresh quote.',left,height-33,

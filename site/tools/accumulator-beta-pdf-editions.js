@@ -2,6 +2,7 @@
   'use strict';
   const symbol = window.AccumulatorBetaProfile?.symbol ?? 'NVDA';
   const fmt = window.AccumulatorFormat;
+  const sharePrice = symbol === 'NVDA' ? fmt.money : fmt.price;
   const iso = value => new Date(value + 'T00:00:00Z');
   const date = value => Number.isFinite(iso(value).getTime()) ?
     new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}).format(iso(value)) : 'Unavailable';
@@ -178,13 +179,14 @@
     const discount = fmt.quote(Math.abs(gap) / spot * 100);
     w.page('CLIENT ONE-PAGER  /  INDICATIVE STRUCTURE', symbol + ' accumulator',
       quote.product + '  /  ' + quote.months + ' months  /  ' + quote.minimum + '-month guarantee  /  Quote ' + date(quote.asOf));
-    w.write(fmt.pdfTerms(live), w.left, 44, {size:9, tone:'accent', weight:'bold', span:w.width});
+    w.write(symbol === 'NVDA' ? 'Spot '+sharePrice(spot)+'   /   Strike '+sharePrice(simulation.strike)+
+      '   /   KO '+sharePrice(simulation.ko)+'   /   BOS target '+fmt.money(fmt.bosTarget) : fmt.pdfTerms(live), w.left, 44, {size:9, tone:'accent', weight:'bold', span:w.width});
     w.cards([
       {label:gap >= 0 ? 'ENTRY DISCOUNT' : 'ENTRY PREMIUM',value:discount,
-        note:fmt.price(simulation.strike) + ' strike vs ' + fmt.price(spot) + ' starting price'},
+        note:sharePrice(simulation.strike) + ' strike vs ' + sharePrice(spot) + ' starting price'},
       {label:'UPFRONT CASH REQUIRED',value:fmt.money(simulation.payment),note:'USD  /  ' + fmt.shares(simulation.maximum) + ' shares per ' + (simulation.dailyShares ? 'trading day' : 'month')}
     ], 47, {height:33, size:27});
-    w.write('Daily knock-out  ' + fmt.price(simulation.ko), w.left, 89, {size:10.5, weight:'bold', tone:'tertiary'});
+    w.write('Daily knock-out  ' + sharePrice(simulation.ko), w.left, 89, {size:10.5, weight:'bold', tone:'tertiary'});
     w.heading('Three possible outcomes', 103);
     const order = ['fall', 'recover', 'rally'];
     const outcomes = [...scenarioResults].sort((a,b) => order.indexOf(a.s.id) - order.indexOf(b.s.id));
@@ -194,7 +196,7 @@
       const {exit} = m;
       const tone = exit.profit < 0 ? 'negative' : 'positive';
       return [s.id === 'rally' ? (m.koDay ? 'Rally / KO day ' + m.koDay : 'Rally to maturity') : s.name,
-        fmt.price(exit.price), {text:fmt.returnMoney(exit.profit),tone,bold:true}, {text:fmt.signedRate(exit.rate),tone,bold:true}];
+        sharePrice(exit.price), {text:fmt.returnMoney(exit.profit),tone,bold:true}, {text:fmt.signedRate(exit.rate),tone,bold:true}];
     }), {rowHeight:11,size:11});
     w.paragraph('Gross illustrations on upfront cash, assuming disposal at the modelled exit price.', 160, {size:8.8});
     const points = history(market);

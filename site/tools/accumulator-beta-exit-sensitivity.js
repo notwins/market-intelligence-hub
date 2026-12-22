@@ -161,7 +161,29 @@
     ];
   }
 
+  // Build whole-dollar PDF scenarios without changing the live ledger or its calculations.
+  const pdfState = new WeakMap();
+  function pdfRows(body) {
+    const state = pdfState.get(body);
+    if (!state) return null;
+    const {spot,simulation:{ko,strike}} = state;
+    const levels = window.AccumulatorFormat.priceLevels({spot,ko,strike},
+      priceLadder(state).filter(r=>r.id!=='bos-target').map(r=>r.price));
+    return levels.map(level=>{
+      const figures = figuresFor(level,state);
+      const refs = state.references.filter(r=>['modeled-exit','closing-high'].includes(r.id) &&
+        Math.round(r.price)===level.price).map(r=>r.id==='modeled-exit'?'Exit':'52w high');
+      const labels = [level.label,...refs].filter(Boolean);
+      if (labels.length) figures[0].value += ' · '+labels.join(' / ');
+      for (const figure of figures) {
+        if (figure.heat) figure.heat = figure.heat[0]<0 ? 'loss' : figure.heat[0]>0 ? 'gain' : '';
+      }
+      return {figures,highlight:level.highlight};
+    });
+  }
+
   function render(body, state) {
+    pdfState.set(body,state);
     const heat = window.AccumulatorBetaTable.heat;
     const outcomes = priceLadder(state);
     const rows = outcomes.map(outcome => figuresFor(outcome, state));
@@ -205,5 +227,5 @@
     };
   }
 
-  window.AccumulatorBetaExitSensitivity = {render};
+  window.AccumulatorBetaExitSensitivity = {render, pdfRows};
 })();

@@ -187,7 +187,7 @@
     const anchor = multiples?.pe.at(-1);
     const archivedPb = anchor && multiples.pb.find(row => row.quote === anchor.quote);
     w.cards([
-      {label:'DATED CLOSE',value:price(close),note:date(marketDate)},
+      {label:'DATED CLOSE',value:formats.money(close),note:date(marketDate)},
       {label:'TRAILING P/E',value:multiple(ratio(close,trailingEps)),note:'Four reported quarters of diluted EPS'},
       {label:'TRAILING P/B',value:multiple(ratio(close,book)),note:'Estimated from dated share count'}
     ], 48, {height:30,size:19});
@@ -212,11 +212,11 @@
     const levels = [8,12,16,20];
     const epsCases = [['Trailing EPS',trailingEps],['EPS lower by 20%',trailingEps * .8],['EPS lower by 40%',trailingEps * .6]];
     w.table(60,columns(['Earnings case','EPS',...levels.map(n=>n+'x')],[50,22,27,27,27,27]),
-      epsCases.map(([name,eps]) => [name,price(eps),...levels.map(n=>price(eps*n))]),{rowHeight:10,size:10});
+      epsCases.map(([name,eps]) => [name,price(eps),...levels.map(n=>formats.money(eps*n))]),{rowHeight:10,size:10});
     w.paragraph('Each cell multiplies hypothetical annual EPS by an illustrative valuation multiple.', 109, {size:9});
     w.heading('At the selected test price', 136);
     if (finite(stressPrice)) {
-      w.cards([{label:'TEST PRICE',value:price(stressPrice)},{label:'IMPLIED TRAILING P/E',value:multiple(ratio(stressPrice,trailingEps))},
+      w.cards([{label:'TEST PRICE',value:formats.money(stressPrice)},{label:'IMPLIED TRAILING P/E',value:multiple(ratio(stressPrice,trailingEps))},
         {label:'IMPLIED TRAILING P/B',value:multiple(ratio(stressPrice,book))}], 142, {height:27,size:19});
     } else w.paragraph('Enter a test price in the simulator to add price-specific multiples.', 148);
     w.heading('Selected note at the test price', 187);

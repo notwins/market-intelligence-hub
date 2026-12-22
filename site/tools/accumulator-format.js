@@ -59,22 +59,35 @@
     return `${minimum}gm-${months}m-${ko}-${strikeTerm}-usd ${spot}`;
   }
 
-  function pdfClock(date) {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
-      timeZone:'Asia/Singapore', year:'numeric', month:'2-digit', day:'2-digit',
-      hourCycle:'h23', hour:'2-digit', minute:'2-digit'
-    }).formatToParts(date).map(({type,value}) => [type,value]));
-    return `${p.year}-${p.month}-${p.day}-${p.hour}${p.minute}sgt`;
+  // Fixed BOS reference requested for these PDFs. Keep the live valuation feed separate.
+  const bosTarget = 250;
+  const pdfDate = date => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format(date);
+
+  // The first full dollar strictly above the barrier, including integer barriers.
+  const aboveKo = ko => Math.floor(ko) + 1;
+  function priceLevels({spot, strike, ko}, examples = []) {
+    const levels = new Map(examples.map(price => [Math.round(price), []]));
+    const next = aboveKo(ko);
+    for (const [value,label] of [[strike,'Strike'],[spot,'Spot'],[ko,'KO'],[next,'Next > KO'],[bosTarget,'BOS target']]) {
+      const price = Math.round(value);
+      if (!levels.has(price)) levels.set(price,[]);
+      levels.get(price).push(label);
+    }
+    return [...levels].sort(([a],[b]) => a-b).map(([price,labels]) =>
+      ({price, label:labels.join(' / '), highlight:price===next}));
   }
 
-  // Use the full contract schedule, never the shares from an illustrative early exit.
-  function pdfAllocation({quote:q, simulation:s, spot, capital}) {
-    const level = (price, pct) => price == null ? pct : price / spot * 100;
+  // Only pass narrative fragments about share prices, never accounting metrics.
+  function pdfPriceText(value) {
+    return value.replace(/\$([\d,]+\.\d+)(?![\dBTMK])/gi,(_,n)=>money(Number(n.replaceAll(',',''))));
+  }
+
+  function pdfAllocation({quote:q, simulation:s, spot}) {
     const total = s.dailyShares ? s.dailyShares * s.days : s.maximum * q.months;
     return {
-      product:/\bSI\b/i.test(q.product) ? 'si' : 'sn', minimum:q.minimum, months:q.months,
-      strike:level(q.strikePrice,q.strike), ko:level(q.koPrice,q.ko),
-      ki:level(q.kiPrice,q.ki), coupon:q.coupon, spot, capital,
+      product:/\bSI\b/i.test(q.product) ? 'si' : 'sn', spot,
+      strike:s.strike ?? q.strikePrice ?? spot*q.strike/100,
+      ko:s.ko ?? q.koPrice ?? spot*q.ko/100,
       invested:q.quantityWithinBudget ? s.committed : s.payment,
       daily:s.dailyShares ?? total / s.days, monthly:total / q.months,
       dailyAverage:!s.dailyShares, monthlyAverage:Boolean(s.dailyShares), total, days:s.days
@@ -83,46 +96,35 @@
 
   function pdfIdentity(selections, generatedAt, edition = 'research') {
     const rows = selections.filter(Boolean).map(pdfAllocation);
-    return {filename:pdfName(rows, generatedAt, edition), fields:pdfFields(rows)};
+    const date = pdfDate(generatedAt);
+    const [r] = rows;
+    const name = rows.length === 1
+      ? `nvda-${r.product} ${date} ko${Math.round(r.ko)} strike${Math.round(r.strike)}`
+      : `nvda ${date} ${edition}`;
+    return {filename:name+'.pdf', date, fields:pdfFields(rows)};
   }
 
-  const dec = n => String(Number(n.toFixed(2)));
   function pdfFields(rows) {
-    const pct = n => Number.isFinite(n) ? dec(n)+'%' : 'N/A';
-    const amount = n => '$'+n.toLocaleString('en-US',{maximumFractionDigits:2});
     const values = key => rows.map(r => r[key]);
-    const unique = key => [...new Set(values(key))];
     const range = (key, format = n => n.toLocaleString('en-US',{maximumFractionDigits:2})) => {
-      const a = unique(key);
-      if (!a.some(Number.isFinite)) return 'N/A';
-      if (a.length === 1) return format(a[0]);
-      return a.every(Number.isFinite) ? format(Math.min(...a))+'-'+format(Math.max(...a)) : 'Varies';
+      const a = values(key).filter(Number.isFinite);
+      if (!a.length) return '-';
+      const low = format(Math.min(...a)), high = format(Math.max(...a));
+      return low === high ? low : low+'-'+high;
     };
-    const r = rows[0];
-    const fields = [
-      ['Coupon',range('coupon',pct),'#1E40AF',.105],
-      ['KO',range('ko',pct),'#166534',.105],
-      ['KI',range('ki',pct),'#B91C1C',.08],
-      ['Invested USD',range('invested',amount),'#854D0E',.19],
-      [values('dailyAverage').some(Boolean)?'Avg shares/day':'Shares/day',range('daily'),'#6D28D9',.15],
-      [values('monthlyAverage').some(Boolean)?'Avg shares/mo':'Shares/month',range('monthly'),'#0F766E',.16],
-      ['Total shares / days',Number.isFinite(r?.total) ? range('total')+' / '+range('days') : 'N/A','#86198F',.21]
+    const prices = [
+      ['Spot',range('spot',money),'#6D28D9',.092],
+      ['KO',range('ko',money),'#166534',.112],
+      ['Strike',range('strike',money),'#B91C1C',.112],
+      ['BOS target',money(bosTarget),'#155E75',.106]
     ];
-    return fields;
-  }
-
-  function pdfName(rows, generatedAt, edition) {
-    const r = rows[0];
-    let name = 'nvda-accumulator '+edition;
-    if (rows.length === 1) {
-      const size = Number((r.capital/1000).toFixed(5));
-      const daily = Math.round(r.daily) || dec(r.daily);
-      name = `nvda-${r.product} ${r.minimum}gm ${r.months}m s${dec(r.strike)} ko${dec(r.ko)} -${size}k ${daily}x`;
-    } else if (rows.length) {
-      name = 'nvda-'+[...new Set(rows.map(row=>row.product))].sort().join('-')+' '+rows.length+' notes '+edition;
-    }
-    if (r) name += ' - usd'+dec(r.spot);
-    return name+' - '+pdfClock(generatedAt)+'.pdf';
+    if (!rows.some(r=>Number.isFinite(r.total))) return prices.map(([label,v,c])=>[label,v,c,.25]);
+    return [...prices,
+      ['Invested USD',range('invested',money),'#854D0E',.148],
+      [values('dailyAverage').some(Boolean)?'Avg / day':'Shares/day',range('daily'),'#4338CA',.106],
+      [values('monthlyAverage').some(Boolean)?'Avg / month':'Shares/month',range('monthly'),'#0F766E',.128],
+      ['Total shares / days',range('total')+' / '+range('days'),'#86198F',.196]
+    ];
   }
 
   // Lay out in mm, including pricing grids created in PDF points.
@@ -146,14 +148,14 @@
       write(value,x,8.1,11,color,span-2.3);
       x += span;
     }
-    write(identity.filename,margin,14,10,'#172D3E',width-(context?66:22));
+    write(identity.date,margin,14,10,'#172D3E',35);
     if (context) write(context,right-22,14,8,'#0F766E',41,'right');
     write(page+' / '+pages,right,14,9,'#475569',19,'right');
     doc.restoreGraphicsState();
   }
 
   const format = {
-    pdfIdentity, pdfFooter, pdfClock, pdfFields,
+    pdfIdentity, pdfFooter, pdfDate, pdfFields, pdfPriceText, bosTarget, priceLevels, aboveKo,
     money, signedMoney, returnMoney, price, rate, quote, signedRate, pdfTimestamp, pdfTerms,
     shares: value => Number.isFinite(value) ? integer.format(value === 0 ? 0 : value) : dash
   };

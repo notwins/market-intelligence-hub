@@ -98,7 +98,7 @@
       deviation:n=>n.toFixed(2)
     },
     accumulator: (number, date) => ({
-      price:n=>'$'+n.toFixed(1), eps:money, date,
+      price:wholeDollars, eps:money, date,
       pct:n=>number(n)+'%',
       times:n=>n > 0 && number(n) === '0' ? '<1×' : number(n)+'×',
       signedPoints:n=>(n >= 0 ? '+' : '-') + number(Math.abs(n)) + ' pp',
@@ -591,7 +591,7 @@
   }
   function draw(doc,entry,{accumulator = false, hideBrand = false, comparison, number = n=>n.toFixed(1), date = snapshotDateLabel} = {}) {
     doc.saveGraphicsState();
-    try { paint({...surface(doc,[],accumulator ? formats.accumulator(number,date) : formats.standard,
+    try { paint({...surface(doc,[],accumulator ? formats.accumulator(number,date) : hideBrand ? {...formats.standard,price:wholeDollars,range:(a,b)=>wholeDollars(a)+' to '+wholeDollars(b)} : formats.standard,
       comparison,accumulator ? number : null),hideBrand},entry); }
     finally { doc.restoreGraphicsState(); }
   }
