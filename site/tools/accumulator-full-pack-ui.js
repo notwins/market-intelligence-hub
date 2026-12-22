@@ -597,21 +597,26 @@
     if (!form.reportValidity()) return;
     try {
       const selection = manualSelection();
-      const values = {};
-      for (const key of linkKeys) {
-        if (!fields[key].disabled && fields[key].value !== '') values[key] = fields[key].value;
+      const {quote, spot, capital, startDate, simulation} = selection;
+      const input = formInput();
+      const terms = new URLSearchParams({
+        v: '2', p: model.product(quote), d: startDate,
+        m: quote.months, g: quote.minimum, k: input.strike, ko: input.ko
+      });
+      if (input.strikeBasis === 'usd') terms.set('ku', 'usd');
+      if (input.koBasis === 'usd') terms.set('bu', 'usd');
+      terms.set('s', spot);
+      const shares = quote.dailyShares ?? (quote.traded ? simulation.dailyShares : undefined);
+      if (shares) terms.set('q', shares);
+      else terms.set('a', capital);
+      if (quote.sizing !== 'daily') terms.set('z', 'monthly');
+      if (model.product(quote) === 'SI' && fields.rate.valueAsNumber !== model.SOFR && !fields.rate.disabled) {
+        terms.set('r', fields.rate.value);
       }
-      values.packStyle = style.id;
-      const schedule = selection.quote.traded ? null : {
-        days: selection.simulation.days, monthEnds: selection.simulation.monthEnds,
-        observations: selection.simulation.observations
-      };
-      const path = !selection.quote.traded && Array.isArray(selection.simulation.daily)
-        ? {daily: selection.simulation.daily, label: selection.path} : null;
+      if (action === 'pdf') terms.set('pdf', '1');
+      else if (anchor === 'report') terms.set('report', '1');
       const target = new URL(location.pathname, location.origin);
-      target.hash = new URLSearchParams({accu: JSON.stringify({
-        version: 1, values, schedule, path, traded: fields.traded.checked, tradeSofr: fields.tradeSofr.checked
-      }), view: action, anchor});
+      target.hash = terms;
       output.value = target.href;
       output.hidden = false;
       output.select();
@@ -646,17 +651,80 @@
     });
   }
 
+  function restoreCompactTerms(fragment, hubSpot) {
+    const read = key => fragment.get(key) ?? '';
+    const product = read('p');
+    const sizing = read('z') === 'monthly' ? 'monthly' : 'daily';
+    const shares = read('q') ? Number(read('q')) : null;
+    const amount = Number(read('a'));
+    const spot = read('s') ? Number(read('s')) : hubSpot;
+    const date = read('d');
+    const parsedDate = new Date(date + 'T00:00:00Z');
+    if (!['SN', 'SI'].includes(product) || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        !Number.isFinite(+parsedDate) || parsedDate.toISOString().slice(0, 10) !== date ||
+        date < '0001-01-01' || date > '9997-12-31' || !Number.isFinite(spot) || spot <= 0 ||
+        (shares !== null ? (!Number.isSafeInteger(shares) || shares < 1 || sizing !== 'daily')
+          : (!Number.isFinite(amount) || amount <= 0))) {
+      throw Error('Check the link for a trade date, valid terms and an amount or shares per day.');
+    }
+
+    dirty = true;
+    linked = null;
+    linkedValues = null;
+    if (fields.traded.checked) {
+      fields.traded.checked = false;
+      toggleTrade();
+    }
+    const values = {
+      product, spot, startDate: date, strike: read('k'), ko: read('ko'),
+      strikeBasis: read('ku') === 'usd' ? 'usd' : 'percent',
+      koBasis: read('bu') === 'usd' ? 'usd' : 'percent',
+      months: read('m'), minimum: read('g'), sizing,
+      rate: product === 'SI' && read('r') ? read('r') : model.SOFR,
+      capital: shares !== null ? 1 : amount,
+      modelShares: sizing === 'daily' ? (shares ?? 1) : ''
+    };
+    for (const [key, value] of Object.entries(values)) fields[key].value = value;
+    fields.modelShares.disabled = sizing !== 'daily';
+    if (sizing === 'daily') {
+      const oneOrMore = model.manualSelection(formInput());
+      if (shares !== null) {
+        fields.capital.value = oneOrMore.simulation.committed.toFixed(2);
+      } else {
+        fields.modelShares.value = Math.ceil(amount / oneOrMore.simulation.committed - 1e-10);
+      }
+    }
+    render();
+    if (!form.checkValidity()) throw Error('The linked values are outside the supported range.');
+    const selection = manualSelection();
+    openSharedPdf = read('pdf') === '1';
+    if (!openSharedPdf && read('report') !== '1' && selection.quote.months <= 12) {
+      window.AccumulatorBetaScenario.loadManualTerms(selection, formInput(), fields.rate.valueAsNumber);
+      document.getElementById('setup').scrollIntoView({block:'start'});
+      document.getElementById('accumulator-setup-link-status').textContent = 'Linked terms loaded.';
+    } else {
+      document.getElementById('full-page-pdf').scrollIntoView({block:'start'});
+      status.textContent = 'Linked terms loaded.';
+    }
+  }
+
+  function usesHubSpot(fragment) {
+    return fragment.get('spot') === 'hub' || (fragment.get('v') === '2' && !fragment.has('s'));
+  }
+
   function restoreSharedLink() {
     const fragment = new URLSearchParams(location.hash.slice(1));
     const shared = fragment.get('accu');
-    if (!shared) return;
-    const useHubSpot = fragment.get('spot') === 'hub';
+    const compact = fragment.get('v') === '2';
+    if (!shared && !compact) return;
+    const useHubSpot = usesHubSpot(fragment);
     if (useHubSpot && waitingForPrices) return;
     const hubSpot = useHubSpot ? market.getClientSelection()?.spot : undefined;
     closePreview();
     openSharedPdf = false;
     sharedPath = undefined;
     try {
+      if (compact) return restoreCompactTerms(fragment, hubSpot);
       if (shared.length > 28000) throw Error('Invalid accumulator link.');
       const saved = JSON.parse(shared);
       if (saved?.version !== 1 || !saved.values || !['SI', 'SN'].includes(saved.values.product)) {
@@ -757,9 +825,10 @@
       submit.disabled = previewButton.disabled = false;
       if (status.textContent === message) status.textContent = '';
       if (sheetStatus.textContent === message) sheetStatus.textContent = '';
-      if (new URLSearchParams(location.hash.slice(1)).get('spot') === 'hub') restoreSharedLink();
+      if (usesHubSpot(new URLSearchParams(location.hash.slice(1)))) restoreSharedLink();
       openLinkedReport();
     });
   } else openLinkedReport();
 })();
+
 
