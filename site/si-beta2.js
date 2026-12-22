@@ -1,7 +1,10 @@
 (function(){'use strict';
 const C=window.SIBetaCore,E=C.escape,$=id=>document.getElementById(id),form=$('si-form'),KEY='market-si-beta2-v1',LIMIT=30;
 const urlParams=new URLSearchParams(window.location?.search||'');
-const pricingRows=window.SIBetaIndicativePricing?.rows||[];
+const sweetSpotSeed=$('si-sweet-spot-seed')?.textContent;
+const sweetSpotRows=sweetSpotSeed?JSON.parse(sweetSpotSeed):[];
+const sweetSpotRefs=new Set(sweetSpotRows.map(row=>row.reference));
+const pricingRows=[...(window.SIBetaIndicativePricing?.rows||[]),...sweetSpotRows];
 const pricingById=new Map(pricingRows.map(row=>[row.reference,row]));
 const excludedFromPDF=new Set();
 let pages=[],watch=[],activeId='',dirty=false,list=urlParams.get('pricing')==='indicative'?'pricing':'all',assets={},loading=new Set(),revisions={},busy=false,removed=null,storageOK=true,pdfURL='';
@@ -101,7 +104,8 @@ function readPayoffTerms(){
 }
 function normalize(p){if(!p||typeof p!=='object'||!Array.isArray(p.shares)||p.shares.length>4)throw Error('Invalid collection page.');const b=C.blank();for(const k of ['ko','ki','strike','step','months','coupon'])b[k]=C.num(p[k]);for(const k of ['currency','tenorUnit','couponBasis','kiType','date','issuer','notes'])if(typeof p[k]==='string')b[k]=p[k].slice(0,k==='notes'?180:50);b.payoffTerms=C.payoffTerms(p.payoffTerms);b.tenorUnit='months';b.firstStep=p.firstStep===undefined?2:C.num(p.firstStep);b.id=typeof p.id==='string'?p.id.slice(0,80):id();b.shares=p.shares.map(s=>({symbol:C.symbol(s.symbol),fixing:C.num(s.fixing),moaPct:C.num(s.moaPct),name:String(s.name||'').slice(0,60),description:String(s.description||'').slice(0,280)}));if(p.source&&C.isReference(p.source.reference))b.source={reference:p.source.reference,date:/^\d{4}-\d{2}-\d{2}$/.test(p.source.date)?p.source.date:'',rounded:!C.isIndicativeReference(p.source.reference),review:!!p.source.review,couponAssumed:p.source.couponAssumed===true,bonusEnhanced:p.source.bonusEnhanced===true};return b;}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({version:1,pages,watch,activeId}));storageOK=true;}catch{storageOK=false;notice('Browser storage is unavailable. Use Save collection to keep these pages.');}}
-function restore(){try{const raw=localStorage.getItem(KEY);if(!raw)return;if(raw.length>500000)throw Error();const s=JSON.parse(raw);if(s.version!==1||!Array.isArray(s.pages)||s.pages.length>LIMIT)throw Error();pages=s.pages.map(normalize);if(new Set(pages.map(p=>p.id)).size!==pages.length)throw Error();watch=Array.isArray(s.watch)?s.watch.filter(C.isReference).slice(0,3000):[];activeId=pages.some(p=>p.id===s.activeId)?s.activeId:pages[0]?.id||'';}catch{pages=[];notice('Saved collection could not be read. It has not been overwritten; you can load a collection backup.');}}
+let savedCollectionPresent=false;
+function restore(){try{const raw=localStorage.getItem(KEY);if(!raw)return;savedCollectionPresent=true;if(raw.length>500000)throw Error();const s=JSON.parse(raw);if(s.version!==1||!Array.isArray(s.pages)||s.pages.length>LIMIT)throw Error();pages=s.pages.map(normalize);if(new Set(pages.map(p=>p.id)).size!==pages.length)throw Error();watch=Array.isArray(s.watch)?s.watch.filter(C.isReference).slice(0,3000):[];activeId=pages.some(p=>p.id===s.activeId)?s.activeId:pages[0]?.id||'';}catch{savedCollectionPresent=true;pages=[];notice('Saved collection could not be read. It has not been overwritten; you can load a collection backup.');}}
 $('share-inputs').innerHTML=Array.from({length:4},(_,i)=>`<div class="share-picker">
  <label class="share-number" for="si-share-${i}">Share ${i+1}${i?' · Optional':''}</label>
  <div class="share-picker-field">
@@ -487,24 +491,74 @@ function setLibraryView(view){
  renderLibrary();
 }
 const findReference=reference=>pricingById.get(reference)||refs.find(row=>row.reference===reference);
-function addReference(row){
+function referencePage(row){
  const quote=pricingById.get(row.reference);
  const page=C.fromReference(row,stepDown(row.reference));
+ if(sweetSpotRefs.has(row.reference)){
+  page.source.rounded=false;
+  page.date='2026-12-21';
+  page.kiType='European at maturity';
+  page.firstStep=2;
+  page.notes='Monthly KO with memory. First step (M2) assumed. Settle 29 Dec 2026; expire 29 Nov 2027; mature 6 Dec 2027. Coupon basis unconfirmed.';
+  return page;
+ }
  if(quote){
   page.source.rounded=false;
   page.kiType='European (screen)';
   page.firstStep=null;
   page.issuer=quote.issuer;
   page.notes=quote.terms_note;
-  add(page);
-  return;
+  return page;
  }
  if(page.couponBasis==='unconfirmed'&&!C.isBonusEnhanced(row)){
   page.couponBasis='per_annum';
   page.source.couponAssumed=true;
  }
- add(page);
+ return page;
 }
+function enableSweetSpotEquity(){
+ includeEquity=true;
+ try{localStorage.setItem(EQUITY_KEY,'on');}catch{/* Keep the session option. */}
+}
+function addReference(row){
+ if(sweetSpotRefs.has(row.reference))enableSweetSpotEquity();
+ add(referencePage(row));
+}
+function appendSweetSpotWatchlist(){
+ const existing=new Set(pages.map(page=>page.source?.reference));
+ const missing=sweetSpotRows.filter(row=>!existing.has(row.reference));
+ if(pages.length+missing.length>LIMIT){
+  notice('Free up collection slots before loading the eight 22 Dec one-pagers.');
+  return null;
+ }
+ const added=missing.map(row=>({...referencePage(row),id:id()}));
+ pages.push(...added);
+ watch=[...new Set([...watch,...sweetSpotRefs])];
+ activeId=pages.find(page=>page.source?.reference===sweetSpotRows[0].reference)?.id||activeId;
+ enableSweetSpotEquity();
+ persist();
+ return added;
+}
+$('load-sweet-spot-watchlist')?.addEventListener('click',()=>{
+ if(!sweetSpotRows.length||protectEdits())return;
+ const added=appendSweetSpotWatchlist();
+ if(!added)return;
+ invalidatePDF();
+ added.forEach(page=>loading.add(page.id));
+ fill(active());
+ setLibraryView('saved');
+ render();
+ added.forEach(enrich);
+ $('preview-title').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('sweet-spot-one-pagers')?.addEventListener('click',event=>{
+ const reference=event.target.closest('[data-sweet-spot-reference]')?.dataset.sweetSpotReference;
+ if(!reference||!sweetSpotRefs.has(reference)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ if(protectEdits())return;
+ requestedReference=reference;
+ openRequestedReference();
+});
 function openRequestedReference(){
  if(!requestedReference||(!C.isIndicativeReference(requestedReference)&&!refs.length))return;
  const reference=requestedReference;
@@ -513,6 +567,10 @@ function openRequestedReference(){
  if(!row){notice('SI reference unavailable. Check the reference library.');return;}
  const existing=pages.find(page=>page.source?.reference===reference);
  if(existing){
+  if(sweetSpotRefs.has(reference)){
+   enableSweetSpotEquity();
+   invalidatePDF();
+  }
   select(existing.id);
   $('preview-title').scrollIntoView({block:'start'});
  }else addReference(row);
@@ -609,6 +667,11 @@ $('pdf-clear-all').addEventListener('click',()=>selectAllPDFPages(false));
 $('backup-pages').addEventListener('click',()=>{if(protectEdits())return;download(JSON.stringify({version:1,pages,watch},null,2),'application/json','SI-beta2-collection.json');});
 $('restore-pages').addEventListener('click',e=>{if(protectEdits())e.preventDefault();});
 $('restore-pages').addEventListener('change',async e=>{try{if(protectEdits())return;const file=e.target.files?.[0];if(!file)return;if(file.size>500000)throw Error('Collection file is too large.');const input=JSON.parse(await file.text());if(protectEdits())return;if(input.version!==1||!Array.isArray(input.pages)||pages.length+input.pages.length>LIMIT)throw Error('Invalid collection or too many pages.');const added=input.pages.map(normalize);if(added.some(p=>C.validate(p).length))throw Error('Collection includes invalid terms. No pages were imported.');invalidatePDF();for(const p of added){p.id=id();pages.push(p);loading.add(p.id);}watch=[...new Set([...watch,...(Array.isArray(input.watch)?input.watch.filter(C.isReference):[])])];activeId=added[0]?.id||activeId;fill(active());persist();render();renderLibrary();added.forEach(enrich);notice(`Added ${added.length} pages. Your existing collection was preserved.`);}catch(error){notice(error.message||'Collection could not be loaded.');}finally{e.target.value='';}});
-restore();pages.forEach(p=>loading.add(p.id));fill(active());render();setLibraryView(list);loadReferenceLibrary();bounded(Promise.all([window.MarketPrices.refresh(),window.BOSEquity?.refresh(),window.ShareStaticData?.load(),window.ShareEnrichment?.load()]),'Initial data load timed out.').catch(()=>notice('Some share data is unavailable. You can use manual prices and retry Refresh data.')).finally(()=>{updateSharePicker();renderLibrary();pages.forEach(enrich);});
+restore();
+const locationHash=window.location?.hash||'';
+if(sweetSpotRows.length&&!savedCollectionPresent&&!urlParams.size&&(!locationHash||locationHash==='#sweet-spot-one-pagers')){
+ if(appendSweetSpotWatchlist())list='saved';
+}
+pages.forEach(p=>loading.add(p.id));fill(active());render();setLibraryView(list);loadReferenceLibrary();bounded(Promise.all([window.MarketPrices.refresh(),window.BOSEquity?.refresh(),window.ShareStaticData?.load(),window.ShareEnrichment?.load()]),'Initial data load timed out.').catch(()=>notice('Some share data is unavailable. You can use manual prices and retry Refresh data.')).finally(()=>{updateSharePicker();renderLibrary();pages.forEach(enrich);});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 })();
