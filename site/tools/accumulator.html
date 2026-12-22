@@ -138,6 +138,18 @@
 </section>
 <section class="panel" id="library" aria-labelledby="pricingTitle">
 <div class="heading"><div><h2 id="pricingTitle">Choose strikes to compare</h2><p><strong id="quote-dates">Indicative quotes</strong></p><p>A lower strike buys shares more cheaply. The guarantee sets your minimum purchases even if the note ends early. Compare that commitment alongside the discount. Your invested capital is at risk.</p></div></div>
+<form id="ko-export" style="margin:14px 0;padding:14px;background:#f1f6f5;color:#18384a;border-radius:10px">
+<strong>SN &amp; SI return tables · PDF</strong>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;align-items:end">
+<label style="font-size:13px;color:#18384a">Spot 1 · USD<input style="display:block;width:115px" required name="first" type="number" step="0.01" min="0.01" max="100000000" value="140"></label>
+<label style="font-size:13px;color:#18384a">Spot 2 · USD<input style="display:block;width:115px" required name="second" type="number" step="0.01" min="0.01" max="100000000" value="135"></label>
+<label style="font-size:13px;color:#18384a">SN target · USD<input style="display:block;width:115px" required name="sn" type="number" step="0.01" min="0.01" max="100000000" value="300000"></label>
+<label style="font-size:13px;color:#18384a">SI target · USD<input style="display:block;width:115px" required name="si" type="number" step="0.01" min="0.01" max="100000000" value="170000"></label>
+<label style="font-size:13px;color:#18384a">SI SOFR · % p.a.<input style="display:block;width:115px" required name="rate" type="number" step="0.01" min="0" max="100" value="4.25"></label>
+<label style="font-size:13px;color:#18384a">Model start<input style="display:block;width:155px" required name="start" type="date" value="2026-12-22"></label>
+<button type="submit" class="primary">Download KO returns PDF</button></div>
+<small>Both spots use the quote tables below. KO scenarios round shares up to the target. SI interest uses the assumed rate on monthly opening cash.</small> <output aria-live="polite"></output></form>
+<script src="accumulator-ko-returns.js?v=20261222-1" defer></script>
 <div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="accumulator-beta.html#sn-model-pricing">SN Model Pricing</a><a href="accumulator-beta.html#manual-terms">Manual SI / SN</a><a href="#pricing-archive">Pricing archive</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
 <div class="quote-grids">
 <section class="quote-issuer sn" aria-labelledby="snTitle"><h3 id="snTitle">Structured note (SN)</h3><p class="pricing-note">Normal · Monthly settlement</p><div id="snQuotes"></div><div id="quotesTable"></div></section>
