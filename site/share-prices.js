@@ -31,6 +31,26 @@ async function refresh(force=false){if(loadPromise)return loadPromise;root.BOSEq
  const changed=manifest?.latest.sha256!==next.latest.sha256||manifest?.register.sha256!==next.register.sha256||manifest?.events?.sha256!==next.events?.sha256;manifest=next;register=reg.instruments;quotes=snapshot.quotes;error='';lastCheck=Date.now();if(changed){histories.clear();if(root.document&&root.CustomEvent)root.document.dispatchEvent(new root.CustomEvent('market-prices-updated'));for(const el of root.document?.querySelectorAll('[data-price-symbol]')||[])delete el.dataset.priceVersion;}
  }catch(e){error=e.message;}finally{loadPromise=null;paintStatus();if(manifest)mount();else{hydrate();root.MarketShareCharts?.mount();}}})();return loadPromise;}
 async function history(item,from="0000-01-01"){const key=item.id+'|'+manifest.latest.sha256+'|'+from;if(!histories.has(key))histories.set(key,(async()=>{const base=await read(item.history);if(base.id!==item.id||base.basis!==item.basis||!['daily','weekly','monthly'].every(k=>validatePoints(base[k])))throw Error('Historical series failed checks');const chunks=await Promise.all(Object.entries(manifest.months).filter(([month])=>month>=from.slice(0,7)).map(async([month,ref])=>{const chunk=await read(ref);if(chunk.month!==month||Object.values(chunk.series).some(p=>!validatePoints(p)))throw Error('Price updates failed checks');return chunk;}));return {base,daily:mergeDaily(base,chunks,item.id)};})().catch(e=>{histories.delete(key);throw e;}));return histories.get(key);}
+async function recentCloses() {
+ const result = new Map();
+ if (!manifest) return result;
+ // All listings share these immutable monthly files. A watchlist selection never becomes a request parameter.
+ const months = Object.entries(manifest.months).sort(([a], [b]) => a.localeCompare(b)).slice(-12);
+ const chunks = await Promise.all(months.map(async ([month, ref]) => {
+  const chunk = await read(ref);
+  if (chunk.month !== month || !chunk.series ||
+      Object.values(chunk.series).some(points => !validatePoints(points) || points.some(([day]) => !day.startsWith(month+'-'))))
+   throw Error('Monthly closing prices failed validation');
+  return chunk.series;
+ }));
+ for (const chunk of chunks) {
+  for (const [id, points] of Object.entries(chunk)) {
+   if (!result.has(id)) result.set(id, []);
+   result.get(id).push(...points);
+  }
+ }
+ return result;
+}
 function card(symbol,opts={}){return `<section class="mp-card ${opts.compact?'mp-compact':''}" data-price-symbol="${E(symbol)}" data-price-key="${E(opts.key||symbol)}" ${opts.earnings?'data-price-earnings="true"':''} data-price-default-period="${E(opts.period||'1M')}" ${opts.indexHistory?'data-price-index-history':''} ${opts.roundPriceTable?'data-price-rounded-table':''} ${opts.showWorkspaceActions===false?'data-price-hide-workspace-actions':''} ${opts.showIssuerDetails===false?'data-price-hide-issuer-details':''} ${opts.start?`data-price-start="${E(opts.start)}"`:''} ${Number.isFinite(opts.ko)?`data-price-ko="${opts.ko}"`:''} ${Number.isFinite(opts.ki)?`data-price-ki="${opts.ki}"`:''} ${Number.isFinite(opts.strike)?`data-price-strike="${opts.strike}"`:''} ${opts.fixing>0?`data-price-fixing="${opts.fixing}"`:''} ${opts.compare?`data-price-compare="${E(opts.compare)}"`:''} aria-label="${E(symbol)} closing-price chart"><p class="mp-muted" role="status">${E(symbol)} · Loading closing prices…</p></section>${opts.earnings||opts.references?root.SIReferenceTable?.section(symbol)||'':''}`;}
 function svg(lines,levels=[],events=[],opts={}){
  const points=lines.flatMap(x=>x.points);if(points.length<2)return '<p class="mp-muted">Not enough observations to draw this period.</p>';
@@ -101,5 +121,5 @@ if(root.document&&!root.document.currentScript?.hasAttribute('data-price-render-
  root.document.addEventListener('visibilitychange',()=>{if(!root.document.hidden)refresh();});root.setInterval(()=>{if(!root.document.hidden)refresh();},300000);
  // Earnings filtering renders independently; the observer hydrates new slots only.
  let queued=false;const observe=()=>{const view=root.document.getElementById('view');if(view&&root.MutationObserver)new root.MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('[data-price-symbol]')||n.querySelector?.('[data-price-symbol]'))))&&!queued){queued=true;queueMicrotask(()=>{queued=false;hydrate();});}}).observe(view,{childList:true,subtree:true});};if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',observe);else observe();}
-const api={series,earnings,rawQuote,currentQuote,currentDetails,instruments:()=>register.slice(),version:()=>[manifest?.latest.sha256,manifest?.register.sha256,manifest?.events?.sha256,error,root.BOSEquity?.version()||'',root.ShareStaticData?.version()||''].join('|'),quoteStatus:status,displayUnit,comparisonRows,card,dashboard,historyPanel,siPanel,mount,refresh,resolve,sourceUrl,priceBasis,validatePoints,movement,mergeDaily,selectPoints,svg};root.MarketPrices=api;if(typeof module!=='undefined')module.exports=api;
+const api={series,earnings,rawQuote,currentQuote,currentDetails,instruments:()=>register.slice(),version:()=>[manifest?.latest.sha256,manifest?.register.sha256,manifest?.events?.sha256,error,root.BOSEquity?.version()||'',root.ShareStaticData?.version()||''].join('|'),quoteStatus:status,displayUnit,comparisonRows,card,dashboard,historyPanel,siPanel,mount,refresh,resolve,sourceUrl,priceBasis,validatePoints,movement,mergeDaily,selectPoints,svg,recentCloses};root.MarketPrices=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const core = require('../site/v3-core.js');
 const api = require('../site/quick-access-data.js');
+const history = require('../site/watchlist-history-data.js');
 const master = require('../site/data/master-v3.json');
 const watchlist = require('../site/data/default-bond-watchlist.json');
 const prices = require('../site/data/Bond Prices - Type JSON - 16-Nov-03.10.json');
@@ -27,6 +28,22 @@ assert.deepEqual(api.fromFxSnapshot(null), []);
 const unverified = api.fromFxSnapshot({ ...fxSnapshot, verified_provider_refresh: false });
 assert.deepEqual(unverified.map(r => r.pair), fx.map(r => r.pair));
 assert.ok(unverified.every(r => r.rate === null && r.observed === null));
+const flat = [[.5,4],[1,4],[2,4],[3,4],[5,4],[10,4],[30,4]];
+const curves = ['2022-12-30','2023-01-01','2024-01-01','2026-01-01'].map(day => [day,flat]);
+const terms = { issueDate:'2023-01-01', maturity:'2026-01-01', coupon:4 };
+const estimated = history.treasuryPrices(terms, curves, '2022-01-01');
+assert.deepEqual(estimated.map(([day]) => day), ['2023-01-01','2024-01-01']);
+assert.ok(estimated.every(([, value]) => Math.abs(value-100) < 1e-7));
+const stripped = history.stripPrices({ modelFrom:terms.issueDate, maturity:terms.maturity }, curves, '2022-01-01');
+const periods = (Date.parse(terms.maturity)-Date.parse(terms.issueDate)) / (365.2425*86400000) * 2;
+assert.deepEqual(stripped.map(([day]) => day), estimated.map(([day]) => day));
+assert.ok(Math.abs(stripped[0][1] - 100 * 1.02 ** (-periods)) < 1e-7);
+const direct = require('../site/data/treasury-curve-latest.json');
+assert.ok(history.fromTreasury(direct).length > 0);
+assert.deepEqual(history.fromTreasury({ ...direct, tenors:[1,2] }), []);
+assert.throws(() => history.validate({ start:'2023-01-01', observed:[{
+  key:'unknown|USD', source:'Test', basis:'Close', ticker:null, points:[['2023-01-01',8]]
+}] }, { bonds:[], shares:[{ isin:'US0000000000', currency:'USD' }] }), /Invalid price series/);
 for (const currency of ['USD', 'SGD']) {
   const expected = master.records.filter(m => m.currency === currency && /bond/i.test(m.category));
   assert.deepEqual(all[currency.toLowerCase()].map(m => m.isin), expected.map(m => m.isin));
