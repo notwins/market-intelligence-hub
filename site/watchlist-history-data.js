@@ -98,6 +98,30 @@
     return curves;
   }
 
+  function fromFedInvest(feed, today = new Date().toISOString().slice(0, 10)) {
+    if (feed?.schema_version !== 1 || !Array.isArray(feed.observations) ||
+        !feed.observations.length || feed.observations.length > 181) return null;
+    const series = new Map();
+    let previous = '';
+    for (const row of feed.observations) {
+      const { date, prices } = row ?? {};
+      if (!core.validDate(date) || date <= previous || date > today ||
+          !Array.isArray(prices) || !prices.length) return null;
+      const seen = new Set();
+      for (const pair of prices) {
+        if (!Array.isArray(pair) || pair.length !== 2) return null;
+        const [isin, price] = pair;
+        if (!/^US912[A-Z0-9]{6}\d$/.test(isin) || !goodPrice(price) || seen.has(isin)) return null;
+        seen.add(isin);
+        const key = isin + '|USD';
+        if (!series.has(key)) series.set(key, []);
+        series.get(key).push([date, price]);
+      }
+      previous = date;
+    }
+    return { date:previous, series };
+  }
+
   function stripPrices(terms, daily, start) {
     const daysInYear = 365.2425 * 86400000;
     const end = Date.parse(terms.maturity + 'T00:00:00Z');
@@ -135,5 +159,5 @@
     return [...combined].sort(([a], [b]) => a.localeCompare(b));
   }
 
-  return { quoteId, validate, fromFred, fromTreasury, treasuryPrices, stripPrices, mergePoints, validPricePoints };
+  return { quoteId, validate, fromFred, fromTreasury, fromFedInvest, treasuryPrices, stripPrices, mergePoints, validPricePoints };
 });

@@ -105,6 +105,10 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 .qa .history-date { display:flex; align-items:center; gap:12px; }
 .qa .history-date input { flex:1; min-width:0; accent-color:var(--accent); }
 .qa #history-reading { display:block; margin:5px 0; font-size:13px; }
+.qa #history-gaps { margin-top:14px; border-top:1px solid var(--rule); padding-bottom:0; }
+.qa #history-gaps-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:13px; margin-top:9px; overflow-wrap:anywhere; }
+.qa #history-gaps-list strong { color:var(--ink); }
+.qa #history-gaps-list ul { padding-left:17px; margin:4px 0 0; }
 .qa .history-link { display:block; padding:2px 0; margin-top:4px; color:#135968; border:0; font-size:12px; text-decoration:underline; }
 @media(min-width:1021px) and (max-width:1250px) {
   .qa .shortcuts a { padding-inline:10px 20px; gap:7px; font-size:15px; }

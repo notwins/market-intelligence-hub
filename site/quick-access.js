@@ -235,7 +235,10 @@
     if (view===privateView || view==='holdings') {
       const data = client?.bonds || [];
       const source = view===privateView ? privateBook ?? book : book;
-      return QuickAccessData.enrich(data,source.quotes).map((x,i)=>({...x,hasConflict:data[i].hasConflict}));
+      return QuickAccessData.enrich(data,source.quotes).map((row,i) => {
+        const mark = view==='holdings' ? WatchlistHistory.latestFedInvest(row) : null;
+        return { ...row, hasConflict:data[i].hasConflict, fedInvestPrice:mark?.price, fedInvestDate:mark?.date };
+      });
     }
     if (view===fxView) {
       return (client?.fx ?? []).map(({pair}) => marketFx.get(pair) ?? { pair });
@@ -256,6 +259,7 @@
     const fields = [['name','Bond'],['coupon','Coupon %']];
     if (view!=='sgd' && view!=='usd') fields.push(['maturity','Maturity']);
     if (view!=='watchlist') fields.push(['ar','Fixed AR %'],['lastPrice','Master last']);
+    if (view==='holdings') fields.push(['fedInvestPrice','FedInvest close']);
     fields.push(['bid','Bid'],['ask','Ask'],['yieldPct','Yield %'],['date','Quote date']);
     return fields;
   }
@@ -275,6 +279,9 @@
       td.append(part('span',row.status==='master'?'Undated':day(value)));
       td.append(part('small',(row.source || 'No quote') + (row.status==='retained'?' · retained':'')));
       if (row.status==='retained'||row.status==='unavailable') td.className='flag';
+    } else if (field==='fedInvestPrice') {
+      td.textContent = decimal(value,4);
+      if (row.fedInvestDate) td.append(part('small',day(row.fedInvestDate)));
     } else if (field==='yieldPct') {
       td.textContent = decimal(value,4);
       if (row.yieldBasis) {
@@ -409,10 +416,23 @@
       $('basis').textContent = count(priced)+' of '+count(book.watchlist.length)+' watchlist bonds have dated quotes. Prices per 100 of face value.';
     } else if (view===fxView) $('basis').textContent = 'Currencies in open holdings against SGD · Federal Reserve H.10 references';
     else if (view===sharesView) $('basis').textContent = 'Open equity holdings, including listed ETFs. Master Pivot prices are undated.';
-    else if (view==='holdings') $('basis').textContent = 'Unique bonds with open holdings. Market quotes use exact ISIN and currency.';
+    else if (view==='holdings') $('basis').textContent = 'Bond prices are per 100 face value. FedInvest shows the latest published Treasury close and date.';
     else $('basis').textContent = file+'. Master prices are undated. Includes matured issues.';
     table();
+    refreshBondCloses();
   }
+  function refreshBondCloses() {
+    if (view==='holdings' && client?.bonds.length) WatchlistHistory.refreshFedInvest().catch(() => {});
+  }
+  window.addEventListener('watchlist-fedinvest-updated', () => {
+    if (view==='holdings' && client) table(false);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshBondCloses();
+  });
+  window.setInterval(() => {
+    if (!document.hidden) refreshBondCloses();
+  }, 30 * 60000);
   async function start() {
     const marketRates = (bundled ? Promise.resolve(bundled.marketFx ?? []) : QuickAccessData.loadFx()).then(rows => {
       marketFx = new Map(rows.map(row => [row.pair,row]));
