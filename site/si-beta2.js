@@ -516,12 +516,16 @@ function referencePage(row){
  }
  return page;
 }
-function enableSweetSpotEquity(){
+function enableSweetSpotAppendices(){
  includeEquity=true;
- try{localStorage.setItem(EQUITY_KEY,'on');}catch{/* Keep the session option. */}
+ includeTerms=true;
+ try{
+  localStorage.setItem(EQUITY_KEY,'on');
+  localStorage.setItem(TERMS_KEY,'on');
+ }catch{/* Keep the session options. */}
 }
 function addReference(row){
- if(sweetSpotRefs.has(row.reference))enableSweetSpotEquity();
+ if(sweetSpotRefs.has(row.reference))enableSweetSpotAppendices();
  add(referencePage(row));
 }
 function appendSweetSpotWatchlist(){
@@ -535,7 +539,7 @@ function appendSweetSpotWatchlist(){
  pages.push(...added);
  watch=[...new Set([...watch,...sweetSpotRefs])];
  activeId=pages.find(page=>page.source?.reference===sweetSpotRows[0].reference)?.id||activeId;
- enableSweetSpotEquity();
+ enableSweetSpotAppendices();
  persist();
  return added;
 }
@@ -568,7 +572,7 @@ function openRequestedReference(){
  const existing=pages.find(page=>page.source?.reference===reference);
  if(existing){
   if(sweetSpotRefs.has(reference)){
-   enableSweetSpotEquity();
+   enableSweetSpotAppendices();
    invalidatePDF();
   }
   select(existing.id);
