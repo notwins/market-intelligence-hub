@@ -17,10 +17,11 @@
     return result==='≈0' ? (value<0?'>-':'<')+(10**-digits).toFixed(digits) : result;
   }
   const price = value => '$'+number(value,Math.abs(value)<1?4:2);
-  const money = value => (value<0?'-':'')+'$'+number(Math.abs(value),Math.abs(value)>=1000?0:2);
-  const signed = value => (value>0?'+':'')+money(value);
+  const money = value => symbol==='NVDA' ? fmt.pdfAmount(value) :
+    (value<0?'-':'')+'$'+number(Math.abs(value),Math.abs(value)>=1000?0:2);
+  const signed = value => symbol==='NVDA' ? fmt.pdfPnl(value) : (value>0?'+':'')+money(value);
   const multiple = value => Number.isFinite(value)?number(value,1)+'×':'n/a';
-  const pct = value => number(value,Math.abs(value)<1?2:1)+'%';
+  const pct = value => symbol==='NVDA' ? fmt.pdfPercent(value) : number(value,Math.abs(value)<1?2:1)+'%';
   const billion = value => number(value/1000,value<100000?2:1);
   const asDate = iso => new Intl.DateTimeFormat('en-GB', {
     day:'numeric', month:'short', year:'numeric', timeZone:'UTC'
@@ -90,6 +91,13 @@
     pe: ['#5A3877', '#F4EDFA'],
     pb: ['#744B1C', '#FDF3E3']
   };
+  const ledgerAmountColumns = new Set(['sale-cash','4','5','6','sofr','7']);
+  function capturedAmount(value, isPnl = false) {
+    const match = /^([+-]?)\$([\d,]+(?:\.\d+)?)$/.exec(value);
+    if (!match) return value;
+    const amount = Number(match[2].replaceAll(',','')) * (match[1]==='-' ? -1 : 1);
+    return isPnl ? signed(amount) : money(amount);
+  }
 
   function captureTable(body, definitions) {
     const shown = cell => !cell.hidden && !cell.classList.contains('beta-column-hidden');
@@ -100,18 +108,31 @@
       const [label, width] = definitions[slot];
       // Users can reorder the displayed columns. Keep each number under its original heading.
       const figure = body.rows[0]?.cells[index]?.querySelector('[data-exit-figure]')?.dataset.exitFigure;
-      return [{label,width,index:figure ?? index,numeric:index>0,valuation:valuationColors[cell.dataset.exitValuation]}];
+      return [{label,width,index:figure ?? index,slot,numeric:index>0,valuation:valuationColors[cell.dataset.exitValuation]}];
     });
     if (symbol==='NVDA' && definitions===sensitivityColumns) {
       const levels=window.AccumulatorBetaExitSensitivity.pdfRows(body);
-      if (levels) return {columns,rows:levels.map(({figures,highlight})=>
-        columns.map(({index})=>({...figures[index],highlight})))};
+      if (levels) {
+        const firstTotal=columns.findIndex(({slot})=>slot==='7');
+        const interest=levels[0]?.sofr;
+        if (interest !== null && interest !== undefined) {
+          columns.splice(firstTotal < 0 ? columns.length : firstTotal,0,{label:['SOFR','interest'],width:16,numeric:true});
+        }
+        return {columns,rows:levels.map(({figures,highlight,sofr})=>
+          columns.map(({index})=>({...((index===undefined) ? {value:sofr} : figures[index]),highlight})))};
+      }
     }
-    const rows = Array.from(body.rows, row => Array.from(row.cells).filter(shown).map(cell => ({
-      value:cell.textContent.trim().replace(/[\u2010-\u2015\u2212]/g,'-'),
-      refund:cell.classList.contains('refund-cell'),
-      heat:cell.dataset.betaHeat
-    })));
+    const rows = Array.from(body.rows, row => Array.from(row.cells).filter(shown).map((cell,index) => {
+      let value=cell.textContent.trim().replace(/[\u2010-\u2015\u2212]/g,'-');
+      const slot=columns[index].slot;
+      if (symbol==='NVDA' && definitions===ledgerColumns) {
+        if (ledgerAmountColumns.has(slot)) value=capturedAmount(value,slot==='7');
+        if (slot==='1' && /^\$[\d,.]+$/.test(value)) {
+          value=fmt.money(fmt.pdfScenarioPrice(Number(value.slice(1).replaceAll(',',''))));
+        }
+      }
+      return {value,refund:cell.classList.contains('refund-cell'),heat:cell.dataset.betaHeat};
+    }));
     return {columns,rows};
   }
 
@@ -150,6 +171,7 @@
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is loading. Please try again.');
     const {quote:q, spot, capital, startDate, simulation:sim, path, usingDatedSpot} = selection;
     const sharePrice=symbol==='NVDA'?fmt.money:price;
+    const pathPrice=value=>sharePrice(identity && value!==spot && value!==sim.ko ? fmt.pdfScenarioPrice(value) : value);
     const referenceNote = usingDatedSpot ? 'Close '+asDate(startDate || market.latest[0]) :
       startDate ? 'Start '+asDate(startDate)+' · manual' : 'Manual starting price';
     const strikeNote = q.strikePrice !== undefined ? (q.manualStrike?'Manual':'Template')+' USD per share' :
@@ -255,8 +277,6 @@
           const tone=valuation?.[0] ?? (heat?.startsWith('loss')?loss:heat?.startsWith('gain')?ko:ink);
           const shade=valuation?.[1] ?? (refund?'#EEEAF8':heat?.startsWith('loss')?'#FAEEF0':heat?.startsWith('gain')?'#EDF4EE':null);
           if(shade&&!highlight) fill(x,top,w,height,shade);
-          if (identity && columns[index].label===ledgerColumns[1][0] && /^\$[\d,.]+$/.test(value))
-            value=sharePrice(Number(value.slice(1).replaceAll(',','')));
           text(value,cx,top+height-.95,height<rowHeight?8.2:9,highlight?'#FFFFFF':tone,highlight||!numeric||Boolean(heat||valuation),align,w-3);
         });
       });
@@ -276,9 +296,11 @@
       metric(106.4,49,43,'Daily knock-out',scenarioPrice(sim.ko),koNote,ko);
       metric(152,49,43,'Modeled payment',money(sim.payment),'Target '+money(capital),navy);
       const exit=sim.koDay?'Knock-out on day '+sim.koDay+' (M'+sim.koMonth+')':'Maturity';
-      text(path+'  /  '+exit+' at '+scenarioPrice(sim.exit.price),15,77,11,navy,true);
-      text(shares+' shares bought  /  '+(symbol==='NVDA' ? money(sim.exit.spent)+' purchase cost  /  ' : '')+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L',
-        15,82,9.5,ink,true);
+      text(path+'  /  '+exit+' at '+(identity?'approx. ':'')+pathPrice(sim.exit.price),15,77,11,navy,true);
+      const summary=identity
+        ? shares+' shares  /  '+capturedAmount(refund)+' refunded  /  '+capturedAmount(value)+' exit value  /  '+capturedAmount(pnl,true)+' total P&L'
+        : shares+' shares bought  /  '+refund+' refunded  /  '+value+' exit value  /  '+pnl+' gross P&L';
+      text(summary,15,82,9.5,ink,true);
 
       const chartTop=85;
       let keyX=15, keyOffset=0;
@@ -313,14 +335,15 @@
       text(identity?fmt.pdfPriceText(historyNote):historyNote,15,keyY+4,8,muted);
       let y=keyY+10;
       text('Monthly share ledger (USD)',15,y,11,navy,true);
+      if (identity) text('Approximate prices. Ledger uses original path.',195,y,8,muted,false,'right');
       y=scenarioTable(y+2,ledger)+6;
       text('What if you sell at a different price at exit? (USD)',15,y,11,navy,true);
-      if(symbol==='NVDA') text('Prices rounded to the nearest dollar',195,y,8,muted,false,'right');
+      if(identity) text('Simulated sale prices in $10 or $25 steps',195,y,8,muted,false,'right');
       y=scenarioTable(y+2,sensitivity,sensitivityHeight);
       const early=window.AccumulatorModel.simulateDaily(q,spot,capital,Array(sim.days).fill(sim.ko)).exit;
       const atReference=(cents(spot)-cents(sim.strike))*scheduledShares/100;
       text(sim.sofr
-        ? 'Exit refund includes '+fmt.price(sim.sofr.total)+' SOFR at '+fmt.quote(sim.sofr.rate)+' p.a. on funded cash, simple ACT/360.'
+        ? 'Exit refund includes '+money(sim.sofr.total)+' SOFR at '+fmt.quote(sim.sofr.rate)+' p.a. on funded cash, simple ACT/360.'
         : 'If all shares are bought and sold at the reference price: '+signed(atReference)+' gross P&L. '+
           'First-day KO at the barrier: '+money(early.refunded)+' refunded, '+signed(early.profit)+' gross P&L.',
         15,y+5,8.5,muted);
@@ -371,15 +394,25 @@
         values.push(['Halfway to knock-out', Math.floor((cents(spot)+cents(sim.ko))/2)]);
       }
       values.sort((a,b)=>a[1]-b[1]);
-      const payouts=identity ? fmt.priceLevels({spot,ko:sim.ko,strike:sim.strike},[.65*spot,.85*spot])
-        .map(({price:p,label})=>[label||'Downside',sharePrice(p),money(qty*p),signed(qty*(p-sim.strike))]) : values.map(([label,saleCents])=>[label,price(saleCents/100),money(qty*saleCents/100),
-        signed(qty*(saleCents-cents(sim.strike))/100)]);
-      table(183,[62,34,43,41],['At sale',symbol + ' price','Share proceeds','Gross P&L'],payouts,1,identity?6.2:7.3);
+      if (identity) {
+        const payouts=fmt.priceLevels({spot,ko:sim.ko,strike:sim.strike},[.65*spot,.85*spot])
+          .map(({price:p,label})=>{
+            const pnl = qty*(p-sim.strike);
+            return [label||'Downside',sharePrice(p),money(qty*p),signed(pnl),fmt.pdfReturn(100*pnl/sim.payment)];
+          });
+        table(183,[47,28,34,34,37],['At sale','NVDA price','Share proceeds','Share P&L','Return on capital'],payouts,1,6.2);
+      } else {
+        const payouts=values.map(([label,saleCents])=>[label,price(saleCents/100),money(qty*saleCents/100),
+          signed(qty*(saleCents-cents(sim.strike))/100)]);
+        table(183,[62,34,43,41],['At sale',symbol + ' price','Share proceeds','Gross P&L'],payouts,1);
+      }
       text('Your selected path',15,237,12,navy,true);
       const current=sim.exit;
-      text(path+'  /  '+(sim.koDay?'Knock-out on day '+sim.koDay:'Maturity')+' at '+sharePrice(current.price),15,243,10);
-      text(fmt.shares(current.shares)+' shares   /   '+money(current.refunded)+' refunded   /   '+signed(current.profit)+' gross P&L',15,249,10,ink,true);
-      paragraph(identity?'Share prices are rounded. Sale rows use whole dollars and the unrounded strike.':'Display precision varies by size. Figures use the simulator values before display rounding.',256,180,9);
+      text(path+'  /  '+(sim.koDay?'Knock-out on day '+sim.koDay:'Maturity')+' at '+(identity?'approx. ':'')+pathPrice(current.price),15,243,10);
+      const interest=identity && sim.sofr ? money(sim.sofr.total)+' SOFR   /   ' : '';
+      text(fmt.shares(current.shares)+' shares   /   '+money(current.refunded)+' refunded   /   '+interest+
+        signed(current.profit)+(identity?' total P&L   /   '+fmt.pdfReturn(current.rate)+' on capital':' gross P&L'),15,249,10,ink,true);
+      paragraph(identity?'Sale rows use the price shown and the unrounded strike. The selected path uses its original prices.':'Display precision varies by size. Figures use the simulator values before display rounding.',256,180,9);
     }
     if (scenario) scenarioPricing();
     else legacyPricing();

@@ -5,6 +5,9 @@
   const edition = profile?.edition ?? 'Beta 2';
   const fmt = window.AccumulatorFormat;
   const sharePrice = symbol === 'NVDA' ? fmt.money : fmt.price;
+  const cash = value => symbol === 'NVDA' ? fmt.pdfAmount(value) : fmt.money(value);
+  const profit = value => symbol === 'NVDA' ? fmt.pdfPnl(value) : fmt.returnMoney(value);
+  const rate = value => symbol === 'NVDA' ? fmt.pdfReturn(value) : fmt.signedRate(value);
   const reportUrl = 'https://notwins.github.io/market-intelligence-hub/tools/' + (profile ? 'gld-accumulator-beta3.html' : 'accumulator-beta');
   const read = selector => document.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() || '';
   const readPrices = selector => symbol === 'NVDA' ? fmt.pdfPriceText(read(selector)) : read(selector);
@@ -306,7 +309,7 @@
         const left = right + 4 + index * (half + 2);
         fill(background, left, y + 14, half, 12, 1);
         text(label, left + 2, y + 18.2, 7, 'muted');
-        fitted(fmt.money(amount), left + 2, y + 23.4, half - 4, 11.5, tone, 'times');
+        fitted(cash(amount), left + 2, y + 23.4, half - 4, 11.5, tone, 'times');
       });
       const tileWidth = (innerWidth - 4) / 3;
       tranches.forEach(({month, quantity, cashBack}, index) => {
@@ -314,7 +317,7 @@
         const top = y + 28 + Math.floor(index / 3) * 10.15;
         fill(quantity ? 'soft' : 'refundLight', left, top, tileWidth, 9, 1);
         text('M' + month + (quantity ? '' : ' refund'), left + 1.4, top + 3.2, 6.7, 'muted');
-        fitted(quantity ? fmt.shares(quantity) + ' shares' : fmt.money(cashBack),
+        fitted(quantity ? fmt.shares(quantity) + ' shares' : cash(cashBack),
           left + 1.4, top + 6.7, tileWidth - 2.8, 7.8, quantity ? 'accent' : 'refund');
         capitalBar(left + 1.4, top + 7.5, tileWidth - 2.8, .65, quantity / maximum);
       });
@@ -327,10 +330,10 @@
       const pnl = salePlan?.pnlCents;
       const metrics = [
         ['Total shares bought', fmt.shares(exit.shares), 'accent'],
-        ['Exit value', salePlan ? fmt.money(salePlan.exitValueCents / 100) : 'Unavailable', 'secondary'],
-        ['Cost value', fmt.money(exit.spent), 'accent'],
-        ['Cash refunded', fmt.money(exit.refunded), 'refund'],
-        ['P&L', salePlan ? fmt.returnMoney(pnl / 100) : 'Unavailable',
+        ['Exit value', salePlan ? cash(salePlan.exitValueCents / 100) : 'Unavailable', 'secondary'],
+        ['Cost value', cash(exit.spent), 'accent'],
+        ['Cash refunded', cash(exit.refunded), 'refund'],
+        ['P&L', salePlan ? profit(pnl / 100) : 'Unavailable',
           pnl < 0 ? 'negative' : pnl > 0 ? 'positive' : 'ink']
       ];
       metrics.forEach(([label, amount, tone], index) => {
@@ -352,7 +355,7 @@
           salesLeft + 4, y + 13, cardWidth - 8, 9, 'muted');
       } else {
         text(fmt.shares(salePlan.soldShares) + ' shares sold early', salesLeft + 4, y + 14, 9, 'muted');
-        fitted(fmt.money(salePlan.proceedsCents / 100) + ' proceeds', salesLeft + 4, y + 21, cardWidth - 8, 14, 'refund', 'times');
+        fitted(cash(salePlan.proceedsCents / 100) + ' proceeds', salesLeft + 4, y + 21, cardWidth - 8, 14, 'refund', 'times');
         const columns = [salesLeft + 5, salesLeft + 36, salesLeft + 58, salesLeft + cardWidth - 5];
         fill('refundLight', salesLeft + 3, y + 25, cardWidth - 6, 6, 1);
         ['Delivery', 'Shares', 'Sale price', 'Proceeds'].forEach((label, index) =>
@@ -360,7 +363,7 @@
         const shown = salePlan.deliveries.slice(0, 4);
         shown.forEach(({month, quantity, priceCents}, index) => {
           const baseline = y + 35 + index * 5.1;
-          ['M' + month, fmt.shares(quantity), fmt.money(priceCents / 100), fmt.money(quantity * priceCents / 100)]
+          ['M' + month, fmt.shares(quantity), fmt.money(priceCents / 100), cash(quantity * priceCents / 100)]
             .forEach((label, column) => text(label, columns[column], baseline, 8, 'ink', {align:column ? 'right' : 'left'}));
         });
         if (salePlan.deliveries.length > shown.length) {
@@ -380,44 +383,48 @@
       y += 12;
       text('Spent buying shares', margin, y + 2, 9, 'muted');
       text('Cash refunded', w - margin, y + 2, 9, 'muted', {align:'right'});
-      fitted(fmt.money(exit.spent), margin, y + 10, width / 2 - 3, 16, 'tertiary', 'times');
-      text(fmt.money(exit.refunded), w - margin, y + 10, 16, 'refund', {align:'right', weight:'bold', family:'times'});
+      fitted(cash(exit.spent), margin, y + 10, width / 2 - 3, 16, 'tertiary', 'times');
+      text(cash(exit.refunded), w - margin, y + 10, 16, 'refund', {align:'right', weight:'bold', family:'times'});
       y += 16;
       const {salePlan} = view;
       const pnl = salePlan?.pnlCents;
       cards([
-        ['SHARES ACQUIRED', fmt.shares(exit.shares)], ['VALUE AT EXIT', salePlan ? fmt.money(salePlan.exitValueCents / 100) : 'Unavailable'],
-        ['P&L ON PAYMENT', salePlan ? fmt.returnMoney(pnl / 100) : 'Unavailable', pnl < 0 ? 'negative' : pnl > 0 ? 'positive' : 'ink']
+        ['SHARES ACQUIRED', fmt.shares(exit.shares)], ['VALUE AT EXIT', salePlan ? cash(salePlan.exitValueCents / 100) : 'Unavailable'],
+        ['P&L ON PAYMENT', salePlan ? profit(pnl / 100) : 'Unavailable', pnl < 0 ? 'negative' : pnl > 0 ? 'positive' : 'ink']
       ]);
     }
 
     function scenarios() {
       const results = [...live.scenarioResults].sort((a, b) =>
-        ['fall', 'recover', 'rally'].indexOf(a.s.id) - ['fall', 'recover', 'rally'].indexOf(b.s.id));
+        ['fall', 'recover', 'rally'].indexOf(a.s.id) - ['fall', 'recover', 'rally'].indexOf(b.s.id))
+        .map(({s,m,outright})=>({s,m,sale:window.AccumulatorPdfEditions.scenarioSale(m,live.spot,outright)}));
       if (!results.length) return;
-      heading('Three outcomes to compare', 'Gross return on payment. Straight ' + symbol + ' uses the same starting cash and assumed exit price.', 87);
-      const maxRate = Math.max(1, ...results.map(({m}) => Math.abs(m.exit.rate)));
+      heading('Three outcomes to compare', symbol==='NVDA' ?
+        'Total P&L and return on capital use the sale price shown. Purchase timing uses the original path.' :
+        'Gross return on payment. Straight ' + symbol + ' uses the same starting cash and assumed exit price.', 87);
+      const maxRate = Math.max(1, ...results.map(({sale}) => Math.abs(sale.rate)));
       const left = margin + 54;
       const right = w - margin - 46;
       const zero = (left + right) / 2;
       rule('line', zero, y + 1, zero, y + results.length * 19 - 4, .35);
-      results.forEach(({s, m, outright}) => {
-        const exit = m.exit;
-        const tone = exit.rate < 0 ? 'negative' : 'positive';
-        const extent = (right - zero) * Math.abs(exit.rate) / maxRate;
+      results.forEach(({s,m,sale}) => {
+        const tone = sale.rate < 0 ? 'negative' : 'positive';
+        const extent = (right - zero) * Math.abs(sale.rate) / maxRate;
         const name = s.id === 'rally' ? 'Rally' : s.name;
         fitted(name, margin, y + 5, 51, 11, 'ink');
-        text(sharePrice(exit.price) + ' exit  /  ' + (m.koDay ? 'KO day ' + m.koDay : 'Maturity'), margin, y + 10, 8.3, 'muted');
-        if (extent) fill(tone, exit.rate < 0 ? zero - extent : zero, y + 2, extent, 5);
-        text(fmt.signedRate(exit.rate) + '   ' + fmt.returnMoney(exit.profit), w - margin, y + 6, 11, tone, {weight:'bold', align:'right'});
-        text('Straight ' + symbol + '  ' + fmt.returnMoney(outright.pnl), w - margin, y + 11, 8.3, 'muted', {align:'right'});
+        text(sharePrice(sale.price) + ' sale  /  ' + (m.koDay ? 'KO day ' + m.koDay : 'Maturity'), margin, y + 10, 8.3, 'muted');
+        if (extent) fill(tone, sale.rate < 0 ? zero - extent : zero, y + 2, extent, 5);
+        text(rate(sale.rate) + '   ' + profit(sale.total), w - margin, y + 6, 11, tone, {weight:'bold', align:'right'});
+        const outrightText = 'Straight ' + symbol + '  ' + profit(sale.outright);
+        text(sale.sofr == null ? outrightText : 'SOFR ' + cash(sale.sofr) + '    /    ' + outrightText,
+          w - margin, y + 11, 8.3, 'muted', {align:'right'});
         y += 19;
       });
       y += 4;
       const rally = results.find(({s}) => s.id === 'rally')?.m;
       if (rally?.koDay) {
         callout('A rally can end the purchases early', fmt.shares(rally.exit.shares) + ' shares acquired and ' +
-          fmt.money(rally.exit.refunded) + ' cash returned in this rally. The note stops buying at knock-out.', 'secondary');
+          cash(rally.exit.refunded) + ' cash returned in this rally. The note stops buying at knock-out.', 'secondary');
       }
     }
 
@@ -446,7 +453,7 @@
         const val = active?.values[i];
         if (i % 2 === 0 || quote.id === live?.quote.id) fill(quote.id === live?.quote.id ? 'secondaryLight' : 'panel', margin, y, width, 8);
         const row = [...(singleIssuer ? [] : [quote.product]), quote.months + 'M', fmt.quote(quote.strike), fmt.quote(quote.ko), quote.minimum + 'M'];
-        if (active) row.push(val ? (byRate ? fmt.signedRate(val.rate) : fmt.returnMoney(val.pnl)) : '-');
+        if (active) row.push(val ? (byRate ? rate(val.rate) : profit(val.pnl)) : '-');
         row.forEach((label, col) => text(label, margin + offsets[col], y + 4.9, 9,
           col === resultIndex && val ? (val.pnl < 0 ? 'negative' : 'positive') : 'ink', {align:col===resultIndex?'right':'left',weight:col===0?'bold':'normal'}));
         y += 8;
@@ -476,8 +483,8 @@
           fmt.quote(Math.abs(gap / live.spot * 100)) + (gap > 0 ? ' below' : ' above') + ' the starting price';
         text(entry, margin, y + 7, 24, 'secondary', {family:'times', weight:'bold'});
         y += 14;
-        cards([['STARTING PRICE', sharePrice(live.spot)], ['DAILY KNOCK-OUT', sharePrice(sim.ko)], ['CASH UPFRONT', fmt.money(sim.payment)]]);
-        y = wrap(fmt.shares(sim.maximum) + ' shares per ' + (sim.dailyShares ? 'trading day' : 'month') + '  /  ' + fmt.money(live.capital) + ' target budget' +
+        cards([['STARTING PRICE', sharePrice(live.spot)], ['DAILY KNOCK-OUT', sharePrice(sim.ko)], ['CASH UPFRONT', cash(sim.payment)]]);
+        y = wrap(fmt.shares(sim.maximum) + ' shares per ' + (sim.dailyShares ? 'trading day' : 'month') + '  /  ' + cash(live.capital) + ' target budget' +
           (quote.asOf ? '  /  Indicative quote ' + date(quote.asOf) : ''), margin, y - 2, width, 10, 'ink', 'bold') + 9;
       } else if (view.deal) {
         y = wrap(view.setupError || 'Enter a valid starting price and budget for a priced illustration.', margin, y, width) + 10;

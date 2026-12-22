@@ -586,7 +586,7 @@
       const {best,worst} = extremes(values,metric);
       return {id, name, short, description, path, notePaths, month, follow:!!follow, basisName, values,
         winners:best, losers:worst,
-        exits:sims.map(s => s && ({day:s.exit.day, koDay:s.koDay, koMonth:s.koMonth, shares:s.exit.shares, price:s.exit.price}))};
+        exits:sims.map(s => s && ({day:s.exit.day, koDay:s.koDay, koMonth:s.koMonth, shares:s.exit.shares, price:s.exit.price, sofr:s.sofr?.total}))};
     });
     const contractRows = currentRows.filter(row=>!row.follow);
     const ranges = currentNotes.map((note,i) => extremes(contractRows.map(row => row.values[i]), metric));

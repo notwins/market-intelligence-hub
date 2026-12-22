@@ -13,7 +13,7 @@
   const tradePrice = n => usd(n);
   const sharePrice = tradePrice;
   const earningsPrice = n => usd(n,2,2);
-  const total = n => usd(n);
+  const total = format.pdfAmount;
   function reportNumber(n) {
     const tenths = Math.round(Math.abs(n)*10);
     const digit = tenths%10;
@@ -24,8 +24,8 @@
   const tenDollars = n => usd(Math.round(n/10)*10);
   const priceRange = (low, high) => tenDollars(low)+' to '+tenDollars(high);
   const roundNote = 'Prices are rounded for display. Calculations use full precision.';
-  const pnl = n => (n > 0 ? '+' : '') + usd(n, 0);
-  const signedPct = n => (n > 0 && reportNumber(n) !== '0' ? '+' : '') + percent(n);
+  const pnl = format.pdfPnl;
+  const signedPct = format.pdfReturn;
   const multiple = n => Number.isFinite(n) ? (n > 0 && reportNumber(n) === '0' ? '<1x' : reportNumber(n)+'x') : 'Unavailable';
   const billions = n => Number.isFinite(n) ? '$' + reportNumber(n / 1e9) + 'B' : 'Unavailable';
   const marketCap = n => n >= 1e12 ? '$'+reportNumber(n/1e12)+'T' : billions(n);
@@ -764,8 +764,9 @@
         q.traded?'Daily shares round up. Invested capital equals daily shares x observation days x strike.':q.quantityWithinBudget?'Daily allocation is rounded down to whole shares.':'Sizing and payment rounding follow the simulator.'),221,{size:13.5})+3;
     const chosen=r.selectedFlow;
     const simEvent=outName(sim,'Maturity');
-    const selText=s.path+'. '+simEvent+' / '+shareCount(chosen.shares)+' / exit mark '+sharePrice(sim.exit.price)+
-      ' / share P&L '+pnl(valueAt(chosen,sim.exit.price,strike))+' / cash refunded '+total(chosen.refunded)+
+    const exitPrice = sim.koDay || sim.exit.price === spot ? sim.exit.price : format.pdfScenarioPrice(sim.exit.price);
+    const selText=s.path+'. '+simEvent+' / '+shareCount(chosen.shares)+' / sale price '+sharePrice(exitPrice)+
+      ' / share P&L '+pnl(valueAt(chosen,exitPrice,strike))+' / cash refunded '+total(chosen.refunded)+
       (withSofr?' incl. '+total(chosen.sofr)+' SOFR':'')+'.';
     if (r.review) {
       const v = r.review;
@@ -778,14 +779,13 @@
 
   const uniqueSorted = a => [...new Set(a)].sort((a,b)=>a-b);
 
-  // Use a single sorted grid for the two decisions. The sale price is a whole
-  // dollar input to P&L. Only the displayed contract levels are rounded.
+  // Both decisions use the same sale price and the unrounded contract strike.
   function outcomeRows(r,item) {
-    const base = item.run.koDay ? r.trigger : r.spot;
+    const base = Math.max(r.ko,r.spot);
     const examples = [
-      ...[1,1.04,1.09,1.17,1.24,1.32,1.45,1.6].map(x=>base*x),
-      ...[.64,.72,.8,.88,1.2,1.4,1.6].map(x=>r.spot*x)
-    ].map(value=>Math.round(value*100)/100);
+      ...[1.04,1.09,1.17,1.24,1.32,1.45,1.6].map(x=>base*x),
+      ...[.64,.72,.8,.88,1.2,1.4].map(x=>r.spot*x)
+    ];
     return format.priceLevels(r,examples).map(level=>{
       const raw = valueAt(item,level.price,r.strike);
       const sell = raw + (item.sofr ?? 0);
@@ -793,11 +793,12 @@
     });
   }
 
-  function outcomeTable(w,r,rows,top) {
+  function outcomeTable(w,r,item,rows,top) {
     const C = w.colors;
     const {x,width} = w;
     const row = 10.1;
-    const cols = r.withSofr ? [43,35,37,28,41] : [46,38,29,40,31];
+    const shared = r.withSofr ? 3 : 2;
+    const cols = r.withSofr ? [37,30,19,30,19,30,19] : [40,34,33,22,33,22];
     const edge = [x];
     cols.forEach(n=>edge.push(edge.at(-1)+n));
     function band(first,last,title,color) {
@@ -805,24 +806,24 @@
       w.rect(edge[first],top,span,9.5,color);
       w.text(title,edge[first]+span/2,top+6.5,{size:14,bold:true,color:C.white,align:'center',max:span-3});
     }
-    band(0,2,'NVDA shares',C.ink);
-    band(2,r.withSofr?4:3,'A  Sell',C.teal);
-    band(r.withSofr?4:3,5,'B  Hold',C.blue);
-    const head = r.withSofr ? ['Price','Share P&L','Incl. SOFR','Return','Incl. SOFR + FD*']
-      : ['Price','Share P&L','Return','Incl. FD*','Return'];
+    band(0,shared,'Shared inputs',C.ink);
+    band(shared,shared+2,'A  Sell',C.teal);
+    band(shared+2,cols.length,'B  Hold',C.blue);
+    const head = ['Price','Share P&L',...(r.withSofr?['SOFR']:[]),'Total P&L','Return','Total P&L*','Return*'];
     w.rect(x,top+9.5,width,9.5,C.wash);
     head.forEach((title,j)=>w.text(title,j ? edge[j+1]-2 : x+2,top+16,{
       size:13.5,bold:true,max:cols[j]-3.5,align:j?'right':'left',color:C.ink
     }));
-    const rate = gain => (gain>0?'+':'')+fixed(100*gain/r.basis,2,2)+'%';
+    const rate = gain => asReturn(gain,r);
     rows.forEach(({price,label,highlight,raw,sell,hold},i)=>{
       const y = top+19+i*row;
       const tint = label.includes('BOS') ? C.violet : label ? C.tealWash : i%2 ? C.paper : C.white;
       w.rect(x,y,width,row,highlight ? C.ko : tint);
-      const values = r.withSofr ? [usd(price),pnl(raw),pnl(sell),rate(sell),pnl(hold)]
-        : [usd(price),pnl(raw),rate(sell),pnl(hold),rate(hold)];
+      const values = [usd(price),pnl(raw),...(r.withSofr?[total(item.sofr)]:[]),
+        pnl(sell),rate(sell),pnl(hold),rate(hold)];
       values.forEach((value,j)=>{
-        const color = highlight ? C.white : !j ? C.ink : value.startsWith('-') ? C.strike : C.ko;
+        const color = highlight ? C.white : !j ? C.ink : r.withSofr && j===2 ? C.teal :
+          value.startsWith('-') ? C.strike : C.ko;
         w.text(value,j ? edge[j+1]-2 : x+2,y+7.1,{
           size:j?17.5:18.5, bold:highlight || !j || Boolean(label), color,
           align:j?'right':'left',max:!j && label ? 19 : cols[j]-3.5
@@ -864,17 +865,16 @@
     w.heading('Sell or hold to maturity',82);
     const rows = outcomeRows(r,item);
     const next = rows.find(row=>row.highlight);
-    const y = outcomeTable(w,r,rows,86);
-    const end = w.callout(usd(next.price)+' is the first whole dollar above KO',
-      'At '+usd(next.price)+', selling gives '+total(r.basis+next.sell)+' including principal. Returns use '+total(r.basis)+' invested.',
+    const y = outcomeTable(w,r,item,rows,86);
+    const end = w.callout(usd(next.price)+' is the first scenario price above KO',
+      'Total value incl. principal   /   A Sell '+total(r.basis+next.sell)+'   /   B Hold '+total(r.basis+next.hold),
       y+5,{color:C.ko,size:13.5});
-    let foot = w.paragraph('A   Sell '+(run.koDay?'after KO':'at maturity')+'. '+(withSofr ?
-      'Includes '+total(sofr)+' SOFR over '+item.interestDays+' days. ' : '')+
-      'Estimated release '+date(item.release)+'.',end+8,{size:13});
-    foot = w.paragraph('B   Hold to maturity. '+(withSofr?'The last column includes share P&L, SOFR and FD interest.':'The last two columns include optional deposit interest.'),foot+1,{size:13});
-    foot = w.paragraph(fdDays ? '* A '+percent(r.deposit)+' fixed deposit (FD) on released principal for '+fdDays+' days adds '+total(fd)+'.' :
+    let foot = w.paragraph('A   Share P&L'+(withSofr?' + '+total(sofr)+' SOFR over '+item.interestDays+' days':'')+
+      '. Estimated release '+date(item.release)+'.',end+8,{size:13});
+    foot = w.paragraph("B   Adds optional fixed deposit interest to A's total P&L. Return = total P&L / "+total(r.basis)+' invested.',foot+1,{size:13});
+    foot = w.paragraph(fdDays ? '* '+percent(r.deposit)+' fixed deposit (FD) on released principal for '+fdDays+' days adds '+total(fd)+'.' :
       '* No time remains for a fixed deposit (FD), so both choices give the same result.',foot+1,{size:13});
-    return w.paragraph('Each row uses the sale price shown and the exact strike. Spot, strike and KO labels are rounded. The actual KO barrier determines when purchases stop.',foot+1,{size:12.5});
+    return w.paragraph('Sale scenarios use $10 steps below $200 and $25 steps from $200. Spot and KO are shown to the nearest dollar. P&L uses the displayed sale price and exact strike. Amounts over $10,000 are shown to the nearest $100.',foot+1,{size:12.5});
   }
 
   function cash(w,r) {
@@ -925,18 +925,20 @@
     const C = w.colors;
     const {months,strike,ko,spot,quiet,trigger}=r;
     const first=r.outcomes[0],last=r.outcomes.at(-1);
-    const early=[[0,spot],[eventMonth(first.run,first.run.koDay),trigger],[months,quiet]];
-    const noKO=Array(months+1).fill(quiet);
+    let sale = quiet === spot ? spot : format.pdfScenarioPrice(quiet);
+    if (sale >= ko && quiet !== spot) sale -= sale > 200 ? 25 : 10;
+    const early=[[0,spot],[eventMonth(first.run,first.run.koDay),trigger],[months,sale]];
+    const noKO=Array(months+1).fill(sale);
     noKO[0]=spot;
     const sameShares = first.shares === last.shares;
     w.begin(11,'Price paths',sameShares ? 'The guarantee protects the share count' : 'Same ending price. Different holdings.',
-      'Two illustrative paths share a final sale price of '+sharePrice(quiet)+'. '+
+      'Two illustrative paths share a final sale price of '+sharePrice(sale)+'. '+
       (sameShares ? 'Each path delivers '+shareCount(last.shares)+' under the guarantee.' : 'A prior KO changes the share count.'),305);
     pathBox(w,r,noKO,plotBox(30,55,165,60),[{points:early,color:C.teal,dash:[2,1]}]);
     w.key([['No KO',C.nvda],['Early KO then reversal',C.teal,[2,1]],['KO '+tradePrice(ko),C.ko,[2,1]],['Strike '+tradePrice(strike),C.strike,[1,1]]],129);
     w.metricStrip([
-      ['EARLY KO',shareCount(first.shares),'Share P&L '+pnl(valueAt(first,quiet,strike)),C.teal],
-      ['NO KO',shareCount(last.shares),'Share P&L '+pnl(valueAt(last,quiet,strike)),C.nvda]
+      ['EARLY KO',shareCount(first.shares),'Share P&L '+pnl(valueAt(first,sale,strike)),C.teal],
+      ['NO KO',shareCount(last.shares),'Share P&L '+pnl(valueAt(last,sale,strike)),C.nvda]
     ],136);
     const sel=r.selection.simulation;
     w.heading(r.review ? 'Illustrative path from inception' : 'Selected path from the pricing setup',182);
@@ -947,9 +949,10 @@
     if(sel.koDay) {
       w.dot(g.px(eventMonth(sel,sel.koDay)),g.py(sel.exit.price),C.teal,1.25);
     }
-    w.paragraph(r.selection.path+' / '+outName(sel,'Maturity')+' / '+shareCount(sel.exit.shares)+' / share P&L '+
-      pnl(valueAt(r.selectedFlow,sel.exit.price,r.strike))+'.',259,{size:15,bold:true,color:C.ink});
-    w.paragraph('Path returns use unrounded daily closes. The tables on pages 5 to 9 use whole-dollar sale prices. A close at or above KO triggers the barrier. Delivered shares remain exposed to a reversal.',274,{size:14});
+    const salePrice = sel.koDay || sel.exit.price === spot ? sel.exit.price : format.pdfScenarioPrice(sel.exit.price);
+    w.paragraph(r.selection.path+' / '+outName(sel,'Maturity')+' / '+shareCount(sel.exit.shares)+' / sale '+sharePrice(salePrice)+' / share P&L '+
+      pnl(valueAt(r.selectedFlow,salePrice,r.strike))+'.',259,{size:15,bold:true,color:C.ink});
+    w.paragraph('Unrounded daily closes determine the modeled KO. The sale scenario uses a rounded price and the contract strike. Delivered shares remain exposed to a reversal.',274,{size:14});
   }
 
   function eventMonth(sim, day) {
@@ -961,14 +964,14 @@
   function profitPage(w,r) {
     const C = w.colors;
     const outcomeColors = [C.teal, C.blue, C.nvda, C.paid, C.maturity];
-    const end=Math.max(r.spot*1.6, r.ko*1.12, r.strike*1.1);
-    const start=Math.max(0,Math.min(r.spot*.5,r.strike*.7));
+    const end=Math.max(format.bosTarget,format.aboveKo(Math.max(r.spot*1.6,r.ko*1.12,r.strike*1.1)));
+    const start=format.pdfScenarioPrice(Math.min(r.spot*.5,r.strike*.7));
     const values = r.outcomes.flatMap(item=>[valueAt(item,start,r.strike),valueAt(item,end,r.strike)]);
     w.begin(12,'Share profit chart','More shares, larger gains or losses',
       'Gross share P&L = delivered shares x (sale price minus strike). Cash interest is excluded.',305);
     const g=grid(w,plotBox(32,56,164,83),{first:start,last:end,...range(values.concat(0)),
       unit:n=>Math.abs(n)>=1000?usd(n/1000,0)+'k':usd(n,0),
-      xticks:Array.from({length:6},(_,i)=>[start+(end-start)*i/5,usd(start+(end-start)*i/5,0)])});
+      xticks:uniqueSorted(Array.from({length:6},(_,i)=>format.pdfScenarioPrice(start+(end-start)*i/5))).map(n=>[n,usd(n)])});
     w.line(g.px(r.ko),56,g.px(r.ko),139,C.ko,.35,[2,1]);
     r.outcomes.forEach((item,i)=>g.plot([[start,valueAt(item,start,r.strike)],[end,valueAt(item,end,r.strike)]],outcomeColors[i],.64,[i+1,i*.36]));
     w.heading('Sensitivity per US$10 move in NVDA',158);
@@ -1015,9 +1018,10 @@
       ['KNOCK-OUT',tradePrice(ko),'Daily close threshold',C.ko]
     ],46);
     const flatPnl=flat.exit.profit;
+    const flatTotal=flatPnl+(flatFlow.sofr??0);
     const flatEnd=w.callout('Flat NVDA at '+sharePrice(spot)+' / '+outName(flat,'No KO'),
-      shareCount(flatFlow.shares)+' delivered / '+pnl(flatPnl)+' gross share P&L ('+asReturn(flatPnl,r)+')'+
-      (withSofr?' / '+total(flatFlow.sofr)+' estimated SOFR / '+pnl(flatPnl+flatFlow.sofr)+' combined before costs':'')+'.',84,{color:C.nvda,size:16});
+      shareCount(flatFlow.shares)+' delivered / '+pnl(flatPnl)+' share P&L'+
+      (withSofr?' / '+total(flatFlow.sofr)+' SOFR':'')+' / '+pnl(flatTotal)+' total P&L / '+asReturn(flatTotal,r)+' return on capital.',84,{color:C.nvda,size:16});
     w.heading('When the comparison can change',flatEnd+13);
     const notes=[
       ['Price stays between strike and KO','The model can accumulate at the fixed strike while spot remains above it. Track the eligible daily close and remaining funding.'],
@@ -1062,7 +1066,7 @@
       const topValue=Math.max(...choices.map(([,n])=>n));
       const winners=choices.filter(([,n])=>n===topValue).map(([key])=>key).join(' / ');
       w.text('Highest P&L  '+winners,w.x+94,y+41,{size:12.5,bold:true,max:87});
-      if(opts) w.text('Premiums  Put '+usd(opts.putPremium,0)+' / Call '+usd(opts.callPremium,0),
+      if(opts) w.text('Premiums  Put '+total(opts.putPremium)+' / Call '+total(opts.callPremium),
         w.x+3,y+49,{size:12.5,color:C.muted,max:w.width-6});
     });
     const end=top+step*r.paths.length+5;
@@ -1079,17 +1083,18 @@
     const first=r.outcomes[0],last=r.outcomes.at(-1);
     w.begin(16,'Risk and calculation basis','Know the commitment',
       'Gross share value depends on the shares delivered and their sale price.');
-    let y=w.callout('Full-tenor downside','At zero, full accumulation loses '+total(last.shareCost)+' on shares. At '+usd(r.spot*.72)+' the share P&L would be '+pnl(valueAt(last,Math.round(r.spot*.72),r.strike))+'. KO can end future purchases while existing holdings remain exposed.',46,{color:C.strike});
+    const stressPrice = format.pdfScenarioPrice(r.spot*.72);
+    let y=w.callout('Full-tenor downside','At zero, full accumulation loses '+total(last.shareCost)+' on shares. At '+usd(stressPrice)+' the share P&L would be '+pnl(valueAt(last,stressPrice,r.strike))+'. KO can end future purchases while existing holdings remain exposed.',46,{color:C.strike});
     y=w.callout('Cash after early KO',shareCount(first.shares)+(first.shares===1?' costs ':' cost ')+total(first.shareCost)+'. Released principal '+total(first.unused)+
       ' / outside cash '+total(r.reserve)+(withSofr?' / cash refunded '+total(first.refunded)+' incl. '+total(first.sofr)+' SOFR':'')+
       ' / optional FD '+total(first.fd)+'.',y+5);
-    w.heading('Monthly price paths / Rounded USD per share',y+12);
+    w.heading('Monthly price paths / USD per share',y+12);
     // Months run down the page. All six paths stay side by side for every tenor.
     const columns=[['Month',.85],...r.paths.map((_,i)=>['Path '+(i+1),1])];
     const prices=Array.from({length:r.months+1},(_,m)=>['M'+m,...r.paths.map(p=>usd(p.anchors[m]))]);
     y=w.table(y+17,columns,prices,{row:9.5,font:14.5});
     const qty=s.simulation.dailyShares?'fixed whole shares per day':'whole monthly shares apportioned across eligible observations';
-    y=w.paragraph('Path inputs scale with the entered spot and are interpolated to daily closes using the Hub model. Allocations use '+qty+'. KO uses the first close at or above the barrier. The trigger day is excluded unless guaranteed or explicitly included by the selected Hub scenario.',y+9,{size:14});
+    y=w.paragraph('Monthly scenarios use $10 steps below $200 and $25 steps from $200, with spot at trade entry. The model interpolates daily closes from these prices. Allocations use '+qty+'. KO uses the first close at or above the barrier.',y+9,{size:14});
     y=w.paragraph('Release dates are calendar estimates from the modelled trade start and purchase schedule. Exact monthly settlement, any KO+1 cycle, trade-start lag and fees follow the issued terms.',y+3,{size:14});
     if(withSofr) return w.paragraph('SOFR uses constant simple ACT/360 on a declining eligible balance. FD uses simple ACT/365 after release. Only the FD estimate depends on redepositing cash.',y+3,{size:14});
     return w.paragraph('The optional FD estimate uses released principal and simple ACT/365 from modelled release to the final observation.',y+3,{size:14});

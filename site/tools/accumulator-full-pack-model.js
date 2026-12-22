@@ -5,6 +5,7 @@
   const DAY = 86400000;
   const DEPOSIT = 4;
   const OPTION_STEPS = 800;
+  const format = root.AccumulatorFormat ?? require('./accumulator-format.js');
   const cents = n => Math.round((n + Number.EPSILON * Math.abs(n)) * 100) / 100;
   const difference = (a, b) => Number((a - b).toFixed(6));
   const day = date => Date.parse(date + 'T12:00:00Z');
@@ -15,7 +16,7 @@
     ['Fast rally', [125,148,153,157,162,167,171,176,181,183,185,185,185]],
     ['Mild decline', [125,124,122,121,120,119,118,117,116,114,113,112,111]],
     ['Continued decline', [125,122,119,115,111,107,104,100,96,93,89,85,83]],
-    ['Swings below reference KO', [125,111,134,102,130,106,135,104,131,109,133,116,125]],
+    ['Swings around entry', [125,111,134,102,130,106,135,104,131,109,133,116,125]],
     ['Early rally and reversal', [125,141,106,134,102,130,109,133,104,131,111,128,125]],
     ['Deep fall and recovery', [125,102,79,65,69,74,79,83,74,69,74,79,83]]
   ];
@@ -264,7 +265,8 @@
     });
     const flat = run(Array(days).fill(spot));
     const scenarioRows = paths.map(([name, values]) => {
-      const anchors = resample(values, months, spot);
+      const anchors = resample(values, months, spot)
+        .map((price, index) => index === 0 || price === spot ? spot : format.pdfScenarioPrice(price));
       const result = run(model.monthlyPath(quote, spot, anchors.slice(1)));
       const end = anchors.at(-1);
       const outright = root.AccumulatorBenchmark.buyAndHold(basis, spot, end);

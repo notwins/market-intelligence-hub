@@ -8,8 +8,12 @@
     minimumFractionDigits:minimum, maximumFractionDigits:places
   });
   const count = n => fixed(n, 0);
-  const usd = n => (n < 0 ? '-$' : '$') + fixed(Math.abs(n), 0);
-  const money = n => (n > 0 ? '+' : '') + usd(n);
+  const format = window.AccumulatorFormat;
+  const {pdfAmount:usd,pdfPnl:money,pdfPercent:percent,pdfReturn:change} = format;
+
+  function tradeTotal(plan, shareGain, interest) {
+    return shareGain + plan.cost + plan.refund + interest - plan.capital;
+  }
 
   const tone = (C, n) => n > 0 ? C.ko : n < 0 ? C.strike : C.figure;
   const shares = n => count(n) + (n === 1 ? ' share' : ' shares');
@@ -51,7 +55,7 @@
     for (let i=Math.ceil(min/step); i<=Math.floor(max/step); i++) {
       const value = i*step;
       w.line(left, y(value), right, y(value), C.line);
-      w.text(usd(value), left-2, y(value)+1.5, {size:12, color:C.muted, max:21, align:'right'});
+      w.text(w.sharePrice(value), left-2, y(value)+1.5, {size:12, color:C.muted, max:21, align:'right'});
     }
     const levels = [
       ['Fixing',report.spot,C.muted,[3,1.3]],
@@ -83,10 +87,10 @@
   function summary(w, r, prices, target) {
     const C = w.colors, v = r.review, p = v.plan;
     const pct = n => w.reportNumber(n)+'%';
-    const change = n => n == null ? 'N/A' : (n > 0 ? '+' : '') + pct(n);
     const {startDate, quote, simulation:sim} = r.selection;
     const over = !p.confirmed && r.aboveTarget > 0;
     const sofr = Number.isFinite(v.interest);
+    const total = tradeTotal(p,p.koGain,v.interest ?? 0);
     const end = 319 + (over ? 10 : 0) + (sofr ? 10 : 0);
     const excess = Number((v.koPrice-r.ko).toFixed(6));
     const spread = excess === 0 ? 'at' : (excess < 1 ? 'less than $1' : usd(excess))+' above';
@@ -116,14 +120,15 @@
     w.text('Observation '+v.checked+'  /  '+days(p.koDays)+' after trade',right,y,{size:13,color:C.muted,align:'right',max:w.width-108});
     metrics(w,y+5,[
       ['SHARE P&L',money(p.koGain),tone(C,p.koGain)],
-      ['ON SHARE COST',change(p.koReturn),tone(C,p.koReturn)],
-      ['ON CAPITAL',change(p.koCapitalReturn),tone(C,p.koCapitalReturn)]
-    ],[.4,.31,.29]);
+      ...(sofr ? [['EST. SOFR',usd(v.interest),C.blue]] : []),
+      ['TOTAL P&L',money(total),tone(C,total)],
+      ['RETURN ON CAPITAL',change(100*total/p.capital),tone(C,total)]
+    ],sofr?[.25,.22,.25,.28]:[.32,.32,.36]);
     y += 44;
     const terms = [
       [funding, usd(p.capital), 'Share cost', usd(p.cost)],
       ['Fixing',w.sharePrice(r.spot), 'Value at KO',usd(v.koValue)],
-      ['Strike',pct(100*r.strike/r.spot), 'KO level',pct(100*r.ko/r.spot)],
+      ['Strike',w.tradePrice(r.strike), 'KO level',w.tradePrice(r.ko)],
       ['Tenor',r.months+'M', 'Guarantee', quote.minimum+'M'],
     ];
     terms.forEach((row,i) => {
@@ -172,10 +177,10 @@
     w.links(links,end+48);
   }
 
-  function ladder(w, rows, y, change) {
+  function ladder(w, rows, y, sofr) {
     const C = w.colors;
-    const head = ['Price level','NVDA','On cost','Share P&L'];
-    const widths = [.25,.22,.21,.32];
+    const head = ['Price level','NVDA','Share P&L',...(sofr?['SOFR']:[]),'Total P&L','Return on capital'];
+    const widths = sofr ? [.195,.13,.185,.12,.18,.19] : [.25,.145,.2,.2,.205];
     const row = (data,top,header,active,gain,highlight) => {
       let left = w.x;
       data.forEach((label,j) => {
@@ -189,7 +194,7 @@
     };
     w.rect(w.x,y,w.width,10,C.wash);
     row(head,y,true);
-    rows.forEach(({label,price,returnPct,gain,highlight},i) => {
+    rows.forEach(({label,price,returnPct,gain,total,interest,highlight},i) => {
       const top = y+(i+1)*10;
       const target = label.includes('Sell target'), close = label.includes('KO close');
       if (highlight) w.rect(w.x,top,w.width,10,C.ko);
@@ -197,28 +202,34 @@
         w.rect(w.x,top,w.width,10,target ? C.positiveWash : C.tealWash);
         w.rect(w.x,top,1.2,10,target ? C.ko : C.teal);
       } else if (!(i%2)) w.rect(w.x,top,w.width,10,C.white);
-      row([label,w.sharePrice(price),change(returnPct),money(gain)],top,false,Boolean(label),gain,highlight);
+      row([label,w.sharePrice(price),money(gain),...(sofr?[usd(interest)]:[]),money(total),change(returnPct)],
+        top,false,Boolean(label),total,highlight);
       w.line(w.x,top+10,w.x+w.width,top+10);
     });
   }
 
   function plan(w, r) {
     const C = w.colors, v = r.review, p = v.plan;
-    const pct = n => w.reportNumber(n)+'%';
-    const change = n => n == null ? 'N/A' : (n > 0 ? '+' : '') + pct(n);
     const left = w.x, right = left+w.width;
     const expected = p.confirmed ? 'SETTLEMENT' : 'EST. RELEASE';
     const title = p.confirmed ? 'PRINCIPAL REFUND' : 'EST. PRINCIPAL REFUND';
     const sell = p.shares > 0;
-    const rows = sell ? window.AccumulatorFormat.priceLevels(r,p.rows.map(row=>row.price)).map(level=>{
-      const labels = p.rows.filter(row=>Math.round(row.price)===level.price &&
-        !['Strike','Fixing','KO level'].includes(row.label)).map(row=>row.label);
-      return {...level,label:[level.label,...labels].filter(Boolean).join(' / '),
-        returnPct:100*(level.price-r.strike)/r.strike,gain:(level.price-r.strike)*p.shares};
+    const interest = v.interest ?? 0;
+    const sofr = Number.isFinite(v.interest);
+    const rows = sell ? format.priceLevels(r,p.rows.filter(({label})=>
+      ['Downside','Upside','Sell target','Rollover'].includes(label)).map(row=>row.price)).map(level=>{
+      const gain = (level.price-r.strike)*p.shares;
+      const total = tradeTotal(p,gain,interest);
+      return {...level,gain,total,interest,returnPct:100*total/p.capital};
     }) : [];
+    const salePrice = Math.max(format.aboveKo(r.ko),format.pdfScenarioPrice(p.sale));
+    const gainAtSale = (salePrice-r.strike)*p.shares;
+    const saleTotal = tradeTotal(p,gainAtSale,interest);
+    const rolloverPrice = format.pdfScenarioPrice(p.rollover);
+    const koTotal = tradeTotal(p,p.koGain,interest);
     const height = sell ? 305 + rows.length*10 : 224;
     w.begin(2,'Returns and rollover','Your return and rollover plan',
-      sell ? 'Paper return at KO on '+shares(p.shares)+'   /   '+money(p.koGain)+' ('+change(p.koCapitalReturn)+' on capital)' :
+      sell ? 'Total at KO on '+shares(p.shares)+'   /   '+money(koTotal)+' ('+change(100*koTotal/p.capital)+' on capital)' :
         'No shares are due. The next steps depend on the cash available.',height);
 
     const step = w.width/3;
@@ -253,35 +264,40 @@
       w.text(value,right,y,{size:19,bold:true,color,align:'right',max:w.width-100});
     };
     if (sell) {
-      action(130,v.mark >= p.sale ? '1   /   Sale level reached' : '1   /   If NVDA rises','Target '+w.sharePrice(p.sale),C.teal);
-      w.text('Sale after delivery at '+pct(p.salePct)+' above the '+w.tradePrice(r.ko)+' KO barrier.',left,139,
+      action(130,v.mark >= salePrice ? '1   /   Sale level reached' : '1   /   If NVDA rises','Sale at '+w.sharePrice(salePrice),C.teal);
+      w.text('Illustrative sale '+percent(100*(salePrice/r.ko-1))+' above the '+w.tradePrice(r.ko)+' KO barrier.',left,139,
         {size:14.5});
-      w.text('From the '+w.tradePrice(v.koPrice)+' KO close    '+money(p.rise)+' ('+change(p.risePct)+')    /    From strike    '+
-        money(p.perShare)+' ('+change(p.saleReturn)+')',left,148,{size:14.5,bold:true});
+      w.text('From the '+w.tradePrice(v.koPrice)+' KO close    '+money(salePrice-v.koPrice)+' ('+change(100*(salePrice/v.koPrice-1))+')    /    From strike    '+
+        money(salePrice-r.strike)+' ('+change(100*(salePrice/r.strike-1))+')',left,148,{size:14.5,bold:true});
       metrics(w,154,[
-        ['PROCEEDS / '+shares(p.shares).toUpperCase(),usd(p.proceeds)],
-        ['SHARE P&L',money(p.gain),tone(C,p.gain)],
-        ['ON CAPITAL',change(p.capitalReturn),tone(C,p.gain)]
-      ],[.385,.36,.255]);
+        ['SHARE P&L',money(gainAtSale),tone(C,gainAtSale)],
+        ...(sofr ? [['EST. SOFR',usd(interest),C.blue]] : []),
+        ['TOTAL P&L',money(saleTotal),tone(C,saleTotal)],
+        ['RETURN ON CAPITAL',change(100*saleTotal/p.capital),tone(C,saleTotal)]
+      ],sofr?[.25,.22,.25,.28]:[.32,.32,.36]);
     } else {
       w.text('No shares to sell or hold',left,131,{size:18,bold:true});
       w.text('Review the settlement details before reinvesting any released cash.',left,140,{size:14.5});
     }
     const y = sell ? 195 : 157;
-    action(y,(sell ? '2   /   ' : '')+'Rollover on a dip','Review near '+w.sharePrice(p.rollover),C.blue);
-    w.text('At '+w.sharePrice(p.rollover)+', NVDA would be '+pct(p.rolloverDiscount)+' below the previous KO level.',left,y+9,{size:14.5});
+    action(y,(sell ? '2   /   ' : '')+'Rollover on a dip',rolloverPrice>0 && rolloverPrice<r.ko ?
+      'Review near '+w.sharePrice(rolloverPrice) : 'Review on a decline',C.blue);
+    w.text(rolloverPrice>0 && rolloverPrice<r.ko ?
+      'At '+w.sharePrice(rolloverPrice)+', NVDA would be '+percent(100*(1-rolloverPrice/r.ko))+' below the previous KO level.' :
+      'Review the NVDA price and available issuer terms before rolling over.',left,y+9,{size:14.5});
     w.text('Request a new quote. Check the strike, KO and total commitment before reinvesting.',left,y+17,{size:14});
     if (sell) {
       w.text('Allow for any NVDA shares you keep when deciding how much to invest.',left,y+25,{size:14});
       w.line(left,y+31,right,y+31);
       w.text('If you hold '+shares(p.shares),left,y+43,{size:18,bold:true,max:102});
       w.text('$10 move  /  '+usd(10*p.shares)+' change',right,y+43,{size:14,color:C.muted,align:'right',max:w.width-105});
-      ladder(w,rows,y+49,change);
+      ladder(w,rows,y+49,sofr);
     }
     w.text(sell ? 'The scenarios are illustrative. Gains and losses remain on paper until you sell.' :
       'The new entry price is an example. A new trade requires a fresh quote.',left,height-33,
       {size:13.5,bold:true,color:C.muted});
-    w.text('Returns use '+w.tradePrice(r.strike)+' per share or '+usd(p.capital)+' of capital and exclude costs and interest.',
+    w.text('Total P&L uses share proceeds and principal refund'+(sofr?' plus estimated SOFR':'')+
+      ', less '+usd(p.capital)+' invested.',
       left,height-24,{size:13,color:C.muted});
   }
 

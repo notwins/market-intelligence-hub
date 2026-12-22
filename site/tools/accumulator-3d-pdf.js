@@ -10,7 +10,6 @@
   const link = 'https://notwins.github.io/market-intelligence-hub/tools/accumulator-3d.html';
   const count = n => n.toLocaleString('en-US');
   const usd = n => '$' + n.toLocaleString('en-US', {maximumFractionDigits: 0});
-  const thousands = n => '$' + count(Math.round(n / 1000)) + 'K';
   const day = iso => new Intl.DateTimeFormat('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
   }).format(new Date(iso + 'T12:00:00Z'));
@@ -138,7 +137,7 @@
         text(terms, left, base, 8.9, muted);
         rect(left + 118, base - 9, bar * row.nominal / maximum, 11, '#b6cedf');
         rect(left + 118, base - 9, bar * row.minCost / maximum, 11, teal);
-        text(thousands(row.minCost) + ' / ' + thousands(row.nominal), right, base, 9, ink, true, 'right', 106);
+        text(format.pdfAmount(row.minCost) + ' / ' + format.pdfAmount(row.nominal), right, base, 9, ink, true, 'right', 106);
       });
     }
 
@@ -154,7 +153,7 @@
       rect(left, 89, span, 30, '#edf4f1');
       text('NVDA  ' + usd(spot), left + 8, 108, 10.4, teal, true, 'left', 130);
       text(closeDate ? 'Close ' + day(closeDate) : 'Custom price', left + 146, 108, 9.2, muted);
-      text('Target  ' + (Number.isInteger(target) ? '$' + count(target) : usd(target)), right - 8, 108, 10.4, teal, true, 'right', 190);
+      text('Target  ' + format.pdfAmount(target), right - 8, 108, 10.4, teal, true, 'right', 190);
       const estimated = rows.some(row => row.estimated);
       const columns = [
         ['KO', '%', 35], ['KO', 'USD', 48], ['GM', 'mo', 26], ['Strike', '%', 45],
@@ -186,7 +185,7 @@
           const values = [
             row.ko + '%', usd(row.koPrice), row.g, (row.cents / 100).toFixed(2) + '%',
             usd(row.strikePrice), row.discount.toFixed(2) + '%', row.guaranteeDays, count(row.dailyShares),
-            count(row.minShares), count(row.fullShares), thousands(row.minCost), thousands(row.nominal)
+            count(row.minShares), count(row.fullShares), format.pdfAmount(row.minCost), format.pdfAmount(row.nominal)
           ];
           if (i % 2 === 1) rect(left, y, span, rh, '#f5f7f8');
           values.forEach((value, j) => {
@@ -207,7 +206,7 @@
         : 'GM days use the supplied guarantee schedule. Minimum shares = daily shares x GM days.';
       footer([
         schedule,
-        'Daily shares round up using the unrounded strike. Full shares and nominal assume no early knock-out. Costs round to $1K.',
+        'Daily shares round up using the unrounded strike. Full shares and nominal assume no early knock-out. Amounts above $10K round to $100.',
         desk ? 'GM = guaranteed months. Discount is relative to NVDA spot. Only supplied desk strikes appear here.' :
           'The 100 bps SI reference is also used for SN. The 200 and 300 bps models add 1 and 2 percentage points.'
       ], false);

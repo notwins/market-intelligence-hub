@@ -183,15 +183,20 @@ const monthlyIdentity = pdfFormat.pdfIdentity([{
   simulation:{days:125,maximum:71,payment:40257},spot:100,capital:40000
 }],new Date('2026-06-30T16:03:00Z'));
 assert.equal(monthlyIdentity.filename,'nvda-si 2026-07-01 ko115 strike95.pdf');
-assert.deepEqual(monthlyIdentity.fields.map(([,v])=>v),['$100','$115','$95','$250','$40,257','3.41','71','426 / 125']);
+assert.deepEqual(monthlyIdentity.fields.map(([,v])=>v),['$100','$115','$95','$250','$40,300','3.41','71','426 / 125']);
 assert.equal(new Set(monthlyIdentity.fields.map(([,,colour])=>colour)).size,8);
-assert.equal(pdfFormat.aboveKo(120),121);
-assert.equal(pdfFormat.aboveKo(120.99),121);
+assert.equal(pdfFormat.aboveKo(120),130);
+assert.equal(pdfFormat.aboveKo(120.99),130);
+assert.equal(pdfFormat.aboveKo(199.99),200);
+assert.equal(pdfFormat.aboveKo(200),225);
 const levels = pdfFormat.priceLevels({spot:100,strike:95.2,ko:120.7},[100,121,250,251]);
-assert.deepEqual(levels.map(l=>l.price),[95,100,121,250,251]);
-assert.deepEqual(levels.filter(l=>l.highlight).map(l=>l.price),[121]);
-assert.equal(levels[2].label,'KO / Next > KO');
-assert.equal(levels[3].label,'BOS target');
+assert.deepEqual(levels.map(l=>l.price),[100,120,121,130,250]);
+assert.deepEqual(levels.filter(l=>l.highlight).map(l=>l.price),[130]);
+assert.equal(levels[3].label,'Next > KO');
+assert.equal(levels[4].label,'BOS target');
+assert.deepEqual([9965,10049,10050,-263652].map(pdfFormat.pdfAmount),['$9,965','$10,000','$10,100','-$263,700']);
+assert.deepEqual([0,1,1.543,-8.23,9.95,10,15.48,-15.58].map(pdfFormat.pdfReturn),
+  ['0.0%','+1.0%','+1.5%','-8.2%','+10%','+10%','+15%','-16%']);
 
 const {jsPDF} = require('../site/vendor/jspdf-4.2.0.umd.min.js');
 global.window = global;
@@ -319,16 +324,18 @@ async function testPdfStyles() {
         const labels = n => pdf.labels.filter(([page,,,bottom]) => page === n && !bottom);
         for (let n=5; n<=9; n++) {
           const lines = labels(n).map(([,v])=>v);
-          for (const anchor of ['A  Sell','B  Hold','Strike','Spot','KO','Next > KO','BOS target','$131','$160','$176','$177','$250'])
+          for (const anchor of ['A  Sell','B  Hold','Spot','KO','Next > KO','BOS target','$160','$176','$180','$250','Total P&L','Total P&L*','Return*'])
             assert.equal(lines.filter(v=>v===anchor).length,1,'One '+anchor+' on outcome '+n);
+          assert.equal(lines.includes('SOFR'),report.withSofr);
           assert.doesNotMatch(lines.join(' '),/\$[\d,]+\.\d/);
           const item=report.outcomes[n-5];
-          const raw=item.shares*(177-report.strike);
-          const money=n=>'+'+pdfFormat.money(n);
-          const pos=lines.indexOf('$177');
-          assert.equal(lines[pos+1],money(raw));
-          if(report.withSofr) assert.equal(lines[pos+2],money(raw+item.sofr));
-          assert.equal(lines[pos+(report.withSofr?4:3)],money(raw+(item.sofr??0)+item.fd));
+          const raw=item.shares*(180-report.strike);
+          const sell=raw+(item.sofr??0), hold=sell+item.fd;
+          const pos=lines.indexOf('$180');
+          const gains=[pdfFormat.pdfPnl(raw),...(report.withSofr?[pdfFormat.pdfAmount(item.sofr)]:[]),
+            pdfFormat.pdfPnl(sell),pdfFormat.pdfReturn(100*sell/report.basis),
+            pdfFormat.pdfPnl(hold),pdfFormat.pdfReturn(100*hold/report.basis)];
+          assert.deepEqual(lines.slice(pos+1,pos+1+gains.length),gains);
           const values = labels(n).filter(([,v]) => typeof v === 'string' && /^[+-]\$/.test(v));
           assert(values.length >= 12 && values.every(([, ,size]) => size >= 10), 'Readable P&L on page '+n);
           assert(labels(n).some(([,v,size]) => /^\$/.test(v) && size >= 17), 'Large cash figure on page '+n);
@@ -347,8 +354,8 @@ async function testPdfStyles() {
         assert(twoYears.includes('18-Dec-24 vs 18-Dec-26') && twoYears.includes('$129 vs $142'));
         const rest = pdf.labels.filter(([page,,,bottom]) => page > 1 && !bottom).flatMap(([,value]) => value).join(' ');
         assert.doesNotMatch(rest, /\$[\d,]+\.\d{3,}/, 'Dollar values have at most two decimal places');
-        [...first.join(' ').matchAll(/\d+(?:\.\d+)?[%x×]/g), ...rest.matchAll(/(?<![+-])\b\d+(?:\.\d+)?[%x×]/g)]
-          .forEach(([value]) => assert.match(value, /^(?:\d+)(?:\.[3-7])?[%x×]$/));
+        [...first.join(' ').matchAll(/\d+(?:\.\d+)?[%x×]/g), ...rest.matchAll(/(?<![+-.])\b\d+(?:\.\d+)?[%x×]/g)]
+          .forEach(([value]) => assert.match(value, /^(?:\d+)(?:\.\d)?[%x×]$/));
       }
       assert.match(purple.output(), /Lato/);
       assert.doesNotMatch(classic.output(), /Lato/);

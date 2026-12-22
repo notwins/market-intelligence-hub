@@ -3,9 +3,11 @@
 const panel=document.getElementById('ko-export');
 if(!panel)return;
 panel.elements.start.value=window.AccumulatorQuotes?.map(t=>t.asOf).sort().at(-1)||panel.elements.start.value;
-const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:0}),usd=x=>'$'+fmt.format(x+1e-8),pct=x=>Math.round(x+1e-9)+'%',price=usd;
+const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
 function build({spots,budgets,rate,start}){
  const quotes=window.AccumulatorQuotes, {jsPDF}=window.jspdf;
+ const format=window.AccumulatorFormat;
+ const {money:price,pdfAmount:usd,pdfPercent:pct,pdfPnl:profit}=format;
  const date=new Date(start+'T00:00:00Z'),at=m=>Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+m,Math.min(date.getUTCDate(),new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+m+1,0)).getUTCDate()));
  const groups=[];
  for(const tab of quotes.filter(t=>['sn','si'].includes(t.id)).sort((a,b)=>b.id.localeCompare(a.id))){
@@ -32,7 +34,6 @@ function build({spots,budgets,rate,start}){
  if(rows.length)groups.push({tab,sn,name,spot,budget,rows});
  }}
  if(!groups.length)throw Error('Pricing unavailable.');
- const format=window.AccumulatorFormat;
  const footerRows=(g,batch=g.rows)=>batch.map(r=>({
    spot:g.spot,ko:r.ko,strike:r.k,invested:r.cost,daily:r.daily,
    monthlyAverage:true,monthly:r.daily*r.d/r.m,total:r.daily*r.d,days:r.d
@@ -67,7 +68,7 @@ function build({spots,budgets,rate,start}){
  const matrices=terms.map(m=>[m,[...new Set(quotes.flatMap(t=>t.rows.filter(r=>r.months===m).map(r=>r.ko)))].sort((a,b)=>b-a)]);
  const rh=(627-terms.length*18)/matrices.reduce((n,p)=>n+p[1].length,0);
  for(let j=0;j<2;j++){
- const x=80+249*j;box(x,99,249,22,j?blue:green);txt(x+124,114,(j?'SI':'SN')+'   /   USD '+fmt.format(j?budgets.si:budgets.sn),11,white,true,'center');
+ const x=80+249*j;box(x,99,249,22,j?blue:green);txt(x+124,114,(j?'SI':'SN')+'   /   '+usd(j?budgets.si:budgets.sn),11,white,true,'center');
  for(let g=0;g<3;g++)txt(x+41+83*g,136,'GM '+(g+1),10,navy,true,'center');
  }
  txt(46,136,'KO',10,blue,true,'center');let y=143;
@@ -85,7 +86,7 @@ function build({spots,budgets,rate,start}){
  const summaries=[groups.flatMap(g=>footerRows(g))];
  for(const [idx,G] of groups.entries()){
  doc.addPage([600,850],'portrait');box(0,0,600,5,G.sn?green:blue);line(26,'NVDA ACCUMULATOR',G.tab.asOf);
- txt(22,55,G.name+'  |  Shares and investment',21,navy,true);line(83,'NVDA   '+price(G.spot),'Target USD '+fmt.format(G.budget));
+ txt(22,55,G.name+'  |  Shares and investment',21,navy,true);line(83,'NVDA   '+price(G.spot),'Target '+usd(G.budget));
  const widths=[31,44,23,40,48,34,36,39,50,42,58,44,67];
  let x=22;box(22,98,556,30,'#E4EDF3');
  'KO/% KO/USD GM/mo Strike/% Strike/USD GM/days Shares/day Min./shares Min.cost/USD Full/shares Full.cost/USD Capped/day Capped.cost/USD'.split(' ').forEach((s,i)=>{x+=widths[i];s.split('/').forEach((v,j)=>txt(x-3,110+j*11,v.replace('.cost',' cost'),8,navy,true,'right',widths[i]-4))});
@@ -104,11 +105,11 @@ function build({spots,budgets,rate,start}){
  doc.addPage([W,H],'landscape');box(0,0,W,5,G.sn?green:blue);
  line(25,'NVDA ACCUMULATOR     ·     '+G.tab.asOf,'KO RETURNS     /     '+(idx+1)+' OF '+pages.length,W);
  txt(22,53,G.name+'  |  Profit at first knock-out',22,navy,true);
- txt(W-22,53,'NVDA '+price(G.spot)+'    /    Target USD '+fmt.format(G.budget),17,green,true,'right');
- txt(22,74,'Each KO column shows profit, then gain on full cost and simple annualised return (p.a.).'+(G.sn?'':' SI totals include the SOFR interest shown below.'),11,gray);
+ txt(W-22,53,'NVDA '+price(G.spot)+'    /    Target '+usd(G.budget),17,green,true,'right');
+ txt(22,74,'Each KO column shows total P&L, return on full cost and simple annualised return (p.a.).'+(G.sn?'':' SI totals include the SOFR interest shown below.'),11,gray);
  const widths=[41,58,29,50,60,42,51,77,53,47,51,116,133,133,133,132];
  let x=22;
- for(const [a,b,title,color] of [[0,5,'Trade terms',navy],[5,8,'Full investment',blue],[8,11,'Gain per share & minimum',green],[11,16,'Estimated gross profit at KO   /   USD',navy]]){
+ for(const [a,b,title,color] of [[0,5,'Trade terms',navy],[5,8,'Full investment',blue],[8,11,'Gain per share & minimum',green],[11,16,'Estimated total P&L and returns at KO',navy]]){
  const w=widths.slice(a,b).reduce((s,v)=>s+v,0);box(x,84,w-.6,20,color);txt(x+w/2,98,title,10,white,true,'center',w-6);x+=w}
  x=22;
  ['KO/%','KO/price','GM/mo','Strike/%','Strike/price','Daily/shares','Full/shares','Full cost/USD','Gain/share','Gain/%','Min./shares','Immediate/KO','3M/KO','6M/KO','9M/KO','12M/KO'].forEach((s,i)=>{
@@ -122,7 +123,7 @@ function build({spots,budgets,rate,start}){
  const w=widths[11+j],cx=x+w/2;
  if(!j)box(x,y,w,h-.5,'#EFF5F1');
  if(s){
- txt(cx,y+13,usd(s.profit),12,heat(s.ret),true,'center');
+ txt(cx,y+13,profit(s.profit),12,heat(s.ret),true,'center');
  if(!j)txt(cx,y+26,pct(s.ret)+' gain',10,heat(s.ret),true,'center');
  else {
  txt(cx-5,y+26,pct(s.ret),10,heat(s.ret),true,'right');txt(cx,y+26,'/',9,gray,false,'center');txt(cx+5,y+26,pct(s.annual)+' p.a.',10,heat(s.annual),true);

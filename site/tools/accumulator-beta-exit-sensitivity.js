@@ -4,7 +4,6 @@
   const note = 'The table rounds prices and cash to whole dollars, rounds P&L down to whole dollars, and rounds returns to whole percentages.';
   const cents = value => Math.round((value + Number.EPSILON * Math.abs(value)) * 100);
   const cash = value => exact(value / 100);
-  const wholeCash = value => money(value / 100);
   const step = (label, value) => ({label, value});
   const tone = value => value > 0 ? 'gain' : value < 0 ? 'loss' : '';
   const finance = window.AccumulatorNvdaFinancialData;
@@ -67,9 +66,10 @@
     ];
   }
 
-  function returnFigure(title, numerator, denominator, numeratorLabel, denominatorLabel) {
+  function returnFigure(title, numerator, denominator, numeratorLabel, denominatorLabel, pdf = false) {
     const percentage = denominator > 0 ? (numerator / denominator) * 100 : NaN;
-    const value = (percentage >= .5 ? '+' : '') + rate(percentage);
+    const value = pdf ? window.AccumulatorFormat.pdfReturn(percentage) :
+      (percentage >= .5 ? '+' : '') + rate(percentage);
     const formula = denominator > 0
       ? cash(numerator) + ' ÷ ' + cash(denominator) + ' × 100'
       : 'A positive cost is needed to calculate a return.';
@@ -83,7 +83,7 @@
     };
   }
 
-  function figuresFor(outcome, {simulation: sim, salePlan, spot, quote}) {
+  function figuresFor(outcome, {simulation: sim, salePlan, spot, quote}, pdf = false) {
     const {id, label, date, price} = outcome;
     const {remainingShares, soldShares, proceedsCents} = salePlan;
     const {exit} = sim;
@@ -95,6 +95,8 @@
     const profit = allSales - spent;
     const value = allSales + refund;
     const pnl = value - paid;
+    const amount = pdf ? window.AccumulatorFormat.pdfAmount : money;
+    const result = pdf ? window.AccumulatorFormat.pdfPnl : returnMoney;
     const exitEvent = sim.koDay ? 'Knock-out on trading day ' + sim.koDay : 'Maturity on trading day ' + exit.day;
     const priceTitles = {
       entry: 'NVDA price at trade entry',
@@ -124,61 +126,59 @@
         step('Shares already sold', shares(soldShares)),
         step('Shares left at exit', shares(exit.shares) + ' − ' + shares(soldShares) + ' = ' + shares(remainingShares))
       ]},
-      {title: 'Market value at exit', value: wholeCash(market), steps: [
+      {title: 'Market value at exit', value: amount(market / 100), steps: [
         step('Shares sold at exit', shares(remainingShares)),
         step('Sale price per share', cash(sale)),
         step('Exit sale proceeds', shares(remainingShares) + ' × ' + cash(sale) + ' = ' + cash(market))
       ]},
-      {title: 'Earlier sale proceeds', value: wholeCash(proceedsCents), hidden: !soldShares, steps: [
+      {title: 'Earlier sale proceeds', value: amount(proceedsCents / 100), hidden: !soldShares, steps: [
         ...earlierSales,
         step('Cash from all earlier sales', cash(proceedsCents))
       ]},
-      {title: 'Share profit / loss', value: returnMoney(profit / 100), tone: tone(profit), heat: [profit, paid], steps: [
+      {title: 'Share profit / loss', value: result(profit / 100), tone: tone(profit), heat: [profit, paid], steps: [
         ...saleBreakdown,
         step('Cost of shares bought', shareCost),
         step('Share profit / loss', cash(allSales) + ' − ' + cash(spent) + ' = ' + cash(profit))
       ]},
-      {title: 'Cash refunded', value: wholeCash(refund), tone: 'refund', refund: refund > 0, steps: [
+      {title: 'Cash refunded', value: amount(refund / 100), tone: 'refund', refund: refund > 0, steps: [
         step('Original payment', cash(paid)),
         step('Cost of shares bought', shareCost),
         step('Unused principal returned', cash(paid) + ' − ' + cash(spent) + ' = ' + cash(principal)),
         ...(sim.sofr ? [step('Refund including SOFR', cash(principal) + ' principal + ' +
           cash(cents(sim.sofr.total)) + ' SOFR = ' + cash(refund))] : [])
       ]},
-      {title: 'Total value', value: wholeCash(value), steps: [
+      {title: 'Total value', value: amount(value / 100), steps: [
         ...saleBreakdown,
         step('Cash refunded', cash(refund)),
         step('Total value at exit', cash(allSales) + ' + ' + cash(refund) + ' = ' + cash(value))
       ]},
-      {title: 'Total P&L', value: returnMoney(pnl / 100), tone: tone(pnl), heat: [pnl, paid], steps: [
+      {title: 'Total P&L', value: result(pnl / 100), tone: tone(pnl), heat: [pnl, paid], steps: [
         step('Total value including refund', cash(value)),
         step('Original payment', cash(paid)),
         step('Total profit / loss', cash(value) + ' − ' + cash(paid) + ' = ' + cash(pnl))
       ]},
-      returnFigure('Return on shares', profit, spent, 'Share profit / loss', 'Cost of shares bought, excluding refunded cash'),
-      returnFigure('Return on total invested', pnl, paid, 'Total profit / loss', 'Full original payment, including cash later refunded'),
+      returnFigure('Return on shares', profit, spent, 'Share profit / loss', 'Cost of shares bought, excluding refunded cash', pdf),
+      returnFigure('Return on total invested', pnl, paid, 'Total profit / loss', 'Full original payment, including cash later refunded', pdf),
       ...valuationFigures(sale)
     ];
   }
 
-  // Build whole-dollar PDF scenarios without changing the live ledger or its calculations.
+  // Use each displayed sale price in the PDF payoff calculation.
   const pdfState = new WeakMap();
   function pdfRows(body) {
     const state = pdfState.get(body);
     if (!state) return null;
-    const {spot,simulation:{ko,strike}} = state;
-    const levels = window.AccumulatorFormat.priceLevels({spot,ko,strike},
-      priceLadder(state).filter(r=>r.id!=='bos-target').map(r=>r.price));
+    const format = window.AccumulatorFormat;
+    const {spot,simulation:{ko,strike,sofr}} = state;
+    const levels = format.priceLevels({spot,ko,strike},
+      priceLadder(state).filter(r=>!r.id).map(r=>r.price));
     return levels.map(level=>{
-      const figures = figuresFor(level,state);
-      const refs = state.references.filter(r=>['modeled-exit','closing-high'].includes(r.id) &&
-        Math.round(r.price)===level.price).map(r=>r.id==='modeled-exit'?'Exit':'52w high');
-      const labels = [level.label,...refs].filter(Boolean);
-      if (labels.length) figures[0].value += ' · '+labels.join(' / ');
+      const figures = figuresFor(level,state,true);
+      if (level.label) figures[0].value += ' · '+level.label;
       for (const figure of figures) {
         if (figure.heat) figure.heat = figure.heat[0]<0 ? 'loss' : figure.heat[0]>0 ? 'gain' : '';
       }
-      return {figures,highlight:level.highlight};
+      return {figures,highlight:level.highlight,sofr:sofr ? format.pdfAmount(sofr.total) : null};
     });
   }
 

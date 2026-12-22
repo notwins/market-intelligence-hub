@@ -10,6 +10,7 @@
   });
   const integer = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0});
   const quoteLevel = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  const oneDecimal = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   const dash = '—';
   const singaporeClock = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Singapore', hour12: true, hour: 'numeric', minute: '2-digit',
@@ -63,16 +64,47 @@
   const bosTarget = 250;
   const pdfDate = date => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format(date);
 
-  // The first full dollar strictly above the barrier, including integer barriers.
-  const aboveKo = ko => Math.floor(ko) + 1;
+  function pdfAmount(value) {
+    if (!Number.isFinite(value)) return dash;
+    const magnitude = Math.abs(value);
+    const rounded = magnitude > 10000 ? Math.round(magnitude / 100) * 100 : magnitude;
+    return money(value < 0 ? -rounded : rounded);
+  }
+
+  function pdfPnl(value) {
+    return (Number.isFinite(value) && value >= .5 ? '+' : '') + pdfAmount(value);
+  }
+
+  function pdfPercent(value) {
+    if (!Number.isFinite(value)) return dash;
+    const printed = Math.abs(value) >= 9.95 ? integer.format(value) :
+      oneDecimal.format(Math.abs(value) < .05 ? 0 : value);
+    return printed + '%';
+  }
+
+  const pdfReturn = value => (Number.isFinite(value) && value >= .05 ? '+' : '') + pdfPercent(value);
+
+  const scenarioStep = price => price < 200 ? 10 : 25;
+  function pdfScenarioPrice(price) {
+    const step = scenarioStep(price);
+    return Math.round(price / step) * step;
+  }
+
+  // The next scenario level must clear the actual barrier, including on-grid KOs.
+  function aboveKo(ko) {
+    const step = scenarioStep(ko);
+    return (Math.floor(ko / step) + 1) * step;
+  }
+
   function priceLevels({spot, strike, ko}, examples = []) {
-    const levels = new Map(examples.map(price => [Math.round(price), []]));
+    const levels = new Map(examples.filter(Number.isFinite).map(price => [pdfScenarioPrice(price), []]));
     const next = aboveKo(ko);
-    for (const [value,label] of [[strike,'Strike'],[spot,'Spot'],[ko,'KO'],[next,'Next > KO'],[bosTarget,'BOS target']]) {
+    for (const [value,label] of [[spot,'Spot'],[ko,'KO'],[next,'Next > KO'],[bosTarget,'BOS target']]) {
       const price = Math.round(value);
       if (!levels.has(price)) levels.set(price,[]);
       levels.get(price).push(label);
     }
+    levels.get(Math.round(strike))?.push('Strike');
     return [...levels].sort(([a],[b]) => a-b).map(([price,labels]) =>
       ({price, label:labels.join(' / '), highlight:price===next}));
   }
@@ -120,7 +152,7 @@
     ];
     if (!rows.some(r=>Number.isFinite(r.total))) return prices.map(([label,v,c])=>[label,v,c,.25]);
     return [...prices,
-      ['Invested USD',range('invested',money),'#854D0E',.148],
+      ['Invested USD',range('invested',pdfAmount),'#854D0E',.148],
       [values('dailyAverage').some(Boolean)?'Avg / day':'Shares/day',range('daily'),'#4338CA',.106],
       [values('monthlyAverage').some(Boolean)?'Avg / month':'Shares/month',range('monthly'),'#0F766E',.128],
       ['Total shares / days',range('total')+' / '+range('days'),'#86198F',.196]
@@ -155,7 +187,8 @@
   }
 
   const format = {
-    pdfIdentity, pdfFooter, pdfDate, pdfFields, pdfPriceText, bosTarget, priceLevels, aboveKo,
+    pdfIdentity, pdfFooter, pdfDate, pdfFields, pdfPriceText, pdfAmount, pdfPnl, pdfPercent, pdfReturn,
+    pdfScenarioPrice, bosTarget, priceLevels, aboveKo,
     money, signedMoney, returnMoney, price, rate, quote, signedRate, pdfTimestamp, pdfTerms,
     shares: value => Number.isFinite(value) ? integer.format(value === 0 ? 0 : value) : dash
   };

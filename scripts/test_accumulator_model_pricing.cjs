@@ -176,7 +176,7 @@ for (let i = 0; i < 2; i++) {
 assert.equal(report.pages.slice(2).flatMap(page => page.values).length,
   sources.flatMap(s => s.rows).filter(r => r.cents !== null).length);
 assert.deepEqual(report.pages.find(page => page.title.endsWith('100 bps')).values[0],
-  ['120%', '$150', '1', '86.85%', '$109', '13.15%', '19', '12', '228', '3,012', '$25K', '$327K']);
+  ['120%', '$150', '1', '86.85%', '$109', '13.15%', '19', '12', '228', '3,012', '$24,800', '$327,000']);
 console.log('PASS summary and complete PDF, minimum and full sizing, supplied and estimated observation days');
 assert.equal(amounts(referenceRow, 100, 217993.50).dailyShares, 10, 'An exact whole lot needs no extra share');
 assert.equal(amounts(referenceRow, 100, 217993.51).dailyShares, 11, 'A one-cent shortfall adds a share');

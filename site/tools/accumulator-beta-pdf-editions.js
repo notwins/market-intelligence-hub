@@ -3,6 +3,9 @@
   const symbol = window.AccumulatorBetaProfile?.symbol ?? 'NVDA';
   const fmt = window.AccumulatorFormat;
   const sharePrice = symbol === 'NVDA' ? fmt.money : fmt.price;
+  const amount = value => symbol === 'NVDA' ? fmt.pdfAmount(value) : fmt.money(value);
+  const pnl = value => symbol === 'NVDA' ? fmt.pdfPnl(value) : fmt.returnMoney(value);
+  const rate = value => symbol === 'NVDA' ? fmt.pdfReturn(value) : fmt.signedRate(value);
   const iso = value => new Date(value + 'T00:00:00Z');
   const date = value => Number.isFinite(iso(value).getTime()) ?
     new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}).format(iso(value)) : 'Unavailable';
@@ -173,6 +176,15 @@
     return {page, heading, write, paragraph, cards, table, chart, note, source, left, width, stamp};
   }
 
+  function scenarioSale(model, spot, outright) {
+    const {exit, ko, koDay, payment} = model;
+    if (symbol!=='NVDA') return {price:exit.price,total:exit.profit,rate:exit.rate,outright:outright?.pnl};
+    const price = koDay ? Math.round(ko) : exit.price===spot ? Math.round(spot) : fmt.pdfScenarioPrice(exit.price);
+    const total = exit.profit + (price-exit.price)*exit.shares;
+    return {price,total,rate:100*total/payment,
+      sofr:model.sofr?.total, outright:outright ? window.AccumulatorBenchmark.buyAndHold(payment,spot,price).pnl : undefined};
+  }
+
   function client(w, live, market) {
     const {quote, spot, simulation, scenarioResults} = live;
     const gap = Math.round((spot - simulation.strike) * 100) / 100;
@@ -184,21 +196,28 @@
     w.cards([
       {label:gap >= 0 ? 'ENTRY DISCOUNT' : 'ENTRY PREMIUM',value:discount,
         note:sharePrice(simulation.strike) + ' strike vs ' + sharePrice(spot) + ' starting price'},
-      {label:'UPFRONT CASH REQUIRED',value:fmt.money(simulation.payment),note:'USD  /  ' + fmt.shares(simulation.maximum) + ' shares per ' + (simulation.dailyShares ? 'trading day' : 'month')}
+      {label:'UPFRONT CASH REQUIRED',value:amount(simulation.payment),note:'USD  /  ' + fmt.shares(simulation.maximum) + ' shares per ' + (simulation.dailyShares ? 'trading day' : 'month')}
     ], 47, {height:33, size:27});
     w.write('Daily knock-out  ' + sharePrice(simulation.ko), w.left, 89, {size:10.5, weight:'bold', tone:'tertiary'});
     w.heading('Three possible outcomes', 103);
     const order = ['fall', 'recover', 'rally'];
     const outcomes = [...scenarioResults].sort((a,b) => order.indexOf(a.s.id) - order.indexOf(b.s.id));
-    const columns = [{label:'Illustration',width:64},{label:symbol + ' at exit',width:34,align:'right'},
-      {label:'Gross P&L',width:44,align:'right'},{label:'Return',width:w.width - 142,align:'right'}];
+    const withSofr = symbol==='NVDA' && outcomes.some(({m})=>m.sofr);
+    const columns = symbol==='NVDA' ? [{label:'Illustration',width:withSofr?48:64},{label:'NVDA sale',width:32,align:'right'},
+      ...(withSofr ? [{label:'SOFR',width:26,align:'right'}] : []),
+      {label:'Total P&L',width:withSofr?34:46,align:'right'},
+      {label:'Return on capital',width:w.width - (withSofr?140:142),align:'right'}] :
+      [{label:'Illustration',width:64},{label:symbol + ' at exit',width:34,align:'right'},
+        {label:'Gross P&L',width:44,align:'right'},{label:'Return',width:w.width - 142,align:'right'}];
     w.table(109, columns, outcomes.map(({s,m}) => {
-      const {exit} = m;
-      const tone = exit.profit < 0 ? 'negative' : 'positive';
+      const sale = scenarioSale(m,spot);
+      const tone = sale.total < 0 ? 'negative' : 'positive';
       return [s.id === 'rally' ? (m.koDay ? 'Rally / KO day ' + m.koDay : 'Rally to maturity') : s.name,
-        sharePrice(exit.price), {text:fmt.returnMoney(exit.profit),tone,bold:true}, {text:fmt.signedRate(exit.rate),tone,bold:true}];
+        sharePrice(sale.price), ...(withSofr ? [amount(sale.sofr)] : []),
+        {text:pnl(sale.total),tone,bold:true}, {text:rate(sale.rate),tone,bold:true}];
     }), {rowHeight:11,size:11});
-    w.paragraph('Gross illustrations on upfront cash, assuming disposal at the modelled exit price.', 160, {size:8.8});
+    w.paragraph(symbol==='NVDA' ? 'Illustrative return on upfront cash uses the sale price shown and the original path for purchase timing.' :
+      'Gross illustrations on upfront cash, assuming disposal at the modelled exit price.', 160, {size:8.8});
     const points = history(market);
     w.heading(symbol + ' price history  /  3 years', 173);
     w.chart([{tone:'accent',values:points}], 180, 60);
@@ -207,5 +226,5 @@
     w.note('Capital at risk', riskText, 253, 22);
   }
 
-  window.AccumulatorPdfEditions = {writer, client, history, date, riskText};
+  window.AccumulatorPdfEditions = {writer, client, scenarioSale, history, date, riskText};
 })();

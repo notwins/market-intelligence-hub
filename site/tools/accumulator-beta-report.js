@@ -17,7 +17,6 @@
     if (!window.jspdf?.jsPDF) throw Error('The PDF library is still loading. Please try again.');
     const fmt = window.AccumulatorFormat;
     const market = window.AccumulatorMarket.getState();
-    const description = row => symbol==='NVDA' ? fmt.pdfPriceText(row.description) : row.description;
     const identity = symbol === 'NVDA' ? fmt.pdfIdentity(state.notes.map(({quote,target,terms}) =>
       ({quote,capital:target,simulation:terms,spot:state.spot})),generatedAt,'comparison') : null;
     const doc = new window.jspdf.jsPDF({format:'a4', unit:'mm', compress:true, putOnlyUsedFonts:true});
@@ -117,10 +116,30 @@
     }
 
     const name=n=>n.letter+'  '+n.quote.product+(n.quote.template?' model':'');
-    const profit=v=>({value:fmt.returnMoney(v),bold:true,color:v<0?rose:forest});
-    const asPrice=symbol==='NVDA'?fmt.money:fmt.price, quantity=fmt.shares, cash=fmt.money;
-    const netRate=fmt.signedRate;
+    const pnl=symbol==='NVDA'?fmt.pdfPnl:fmt.returnMoney;
+    const profit=v=>({value:pnl(v),bold:true,color:v<0?rose:forest});
+    const asPrice=symbol==='NVDA'?fmt.money:fmt.price, quantity=fmt.shares, cash=symbol==='NVDA'?fmt.pdfAmount:fmt.money;
+    const netRate=symbol==='NVDA'?fmt.pdfReturn:fmt.signedRate;
+    const scenarioPrice=value=>asPrice(symbol==='NVDA' && value!==state.spot ? fmt.pdfScenarioPrice(value) : value);
+    function description(row) {
+      if (symbol!=='NVDA') return row.description;
+      const {rampDay,earlyDay,lateDay,nearReferenceLabel}=state.settings;
+      if (row.id==='flat') return 'NVDA stays at the trade-day spot of '+asPrice(state.spot)+' throughout.';
+      if (row.id==='down') return 'NVDA falls toward '+scenarioPrice(state.settings.down)+' by trading day '+rampDay+'.';
+      if (row.id==='near') return 'NVDA moves to just below '+nearReferenceLabel+' by trading day '+rampDay+'.';
+      if (row.id==='early'||row.id==='late') {
+        return 'NVDA rallies near '+scenarioPrice(state.settings.rally)+' on trading day '+(row.id==='early'?earlyDay:lateDay)+'.';
+      }
+      if (row.id.startsWith('ko-')) {
+        return row.month ? 'Each note knocks out after the scheduled purchases for month '+row.month+'.' :
+          'Each note knocks out on the first trading day. The guarantee determines shares bought.';
+      }
+      return 'Shares remaining after the original structure ends are valued near '+scenarioPrice(state.settings.laterSpot)+'.';
+    }
     const pathFor=(row,n)=>row.notePaths ? row.notePaths[n.index] : row.path;
+    function salePrice(value,n,row) {
+      return symbol==='NVDA' && row.exits[n.index]?.koDay ? asPrice(n.terms.ko) : scenarioPrice(value);
+    }
     function exitTiming(n,i,row) {
       const event=row.exits[i];
       if (!event) return '';
@@ -138,7 +157,7 @@
       const best=comparable && row.winners.includes(n.index);
       const worst=comparable && row.losers.includes(n.index);
       const rank=best&&worst?'ALL TIED':best?'BEST':worst?'WORST':'';
-      return {value:[fmt.returnMoney(v.pnl),netRate(v.rate),v.shareLabel,rank].filter(Boolean).join('\n'),
+      return {value:[pnl(v.pnl),netRate(v.rate),v.shareLabel,rank].filter(Boolean).join('\n'),
         bold:!!rank,fill:best&&worst?paper:best?mint:worst?blush:null,color:best&&worst?ink:best?forest:worst?rose:ink};
     }
     function overview() {
@@ -165,11 +184,11 @@
       const periods=t.dailyShares?t.days:q.months;
       const interval=t.dailyShares?'trading days':'months';
       y=box('How '+example.letter+' is sized',
-        cash(state.target)+' ÷ '+asPrice(t.strike)+' ÷ '+periods+' '+interval+' gives '+quantity(t.maximum)+' shares per '+(t.dailyShares?'day':'month')+' after rounding. '+quantity(t.maximum)+' × '+asPrice(t.strike)+' × '+periods+' = '+asPrice(t.committed)+'. Payment rounds up to '+cash(t.payment)+'. The difference is refundable.',y);
+        cash(state.target)+' ÷ '+asPrice(t.strike)+' ÷ '+periods+' '+interval+' gives '+quantity(t.maximum)+' shares per '+(t.dailyShares?'day':'month')+' after rounding. '+quantity(t.maximum)+' × '+asPrice(t.strike)+' × '+periods+' = '+cash(t.committed)+'. Payment rounds up to '+cash(t.payment)+'. The difference is refundable.',y);
       const gap=state.spot-t.strike;
       y=wrap('At the trade-day price, '+example.letter+' buys each scheduled share '+asPrice(Math.abs(gap))+(gap>=0?' below':' above')+' spot. If all shares are bought, a sale at '+asPrice(t.strike)+' breaks even before costs. A knock-out returns unused cash and ends further purchases.',margin,y,width,9.7,ink,false,4.5)+5;
       y=heading('Best and worst at the end of each note',y);
-      const metric=state.metric, display=metric==='rate'?netRate:fmt.returnMoney;
+      const metric=state.metric, display=metric==='rate'?netRate:pnl;
       function scenarioExtreme(n,key) {
         const matches=state.ranges[n.index][key];
         const first=state.rows[matches[0]];
@@ -201,29 +220,35 @@
       y=matrix(y,'USD unless stated',42,[
         detail('Structure ends',(v,n)=>exitTiming(n,n.index,r)),
         detail('Shares bought',v=>v.shareLabel || quantity(v.shares)),
-        detail(symbol + ' at exit',v=>cash(v.exitSpot)),
+        detail((symbol==='NVDA'?'Approx. ':'')+symbol+' at exit',(v,n)=>salePrice(v.exitSpot,n,r)),
         detail('Cash refunded',v=>cash(v.refund)),
+        ...(symbol==='NVDA' && r.exits.some(exit=>Number.isFinite(exit?.sofr))
+          ? [detail('SOFR in refund',(v,n)=>cash(r.exits[n.index]?.sofr))] : []),
         detail('Sale proceeds',v=>cash(v.proceeds)),
         detail('Value of shares held',v=>cash(v.retainedValue)),
         detail('Total value',v=>({value:cash(v.nav),bold:true})),
-        detail('P&L since investment',v=>profit(v.pnl)),
+        detail(symbol==='NVDA'?'Total P&L':'P&L since investment',v=>profit(v.pnl)),
+        ...(symbol==='NVDA'?[detail('Return on capital',v=>netRate(v.rate))]:[]),
         detail('Buy ' + symbol + ' outright · P&L',v=>profit(v.direct.pnl)),
         detail('Note minus direct stock',v=>profit(v.direct.noteAdvantage))
       ],{rowHeight:9});
-      wrap('Direct stock uses each note’s payment to buy whole shares at the starting price, keeps spare cash and measures P&L at the same valuation point. Cash earns 0%. Dividends, fees and tax are excluded.',margin,y,width,9.1,muted,false,4.2);
+      wrap((symbol==='NVDA'?'Cash flows use original path prices. ':'')+
+        'Direct stock buys whole shares at the starting price using each note’s payment and keeps the spare cash. Cash earns 0%. Dividends, fees and tax are excluded.',margin,y,width,9.1,muted,false,4.2);
     }
     function payouts() {
       let y=startPage('Cash at knock-out or maturity','A rally can release cash for the next investment. Separate the refund of unused capital from proceeds on shares assumed sold at knock-out (KO) or maturity.');
       for (const row of [rows['ko-0'],rows['ko-3'],rows.down]) {
         y=heading(row.name,y+1);
         y=wrap(description(row),margin,y+1,width,9.2,muted,false,4.2);
-        y=table(y,['Structure / exit','Shares\nbought','Sale\nprice','Sale\nproceeds','Cash\nrefunded','Total value','P&L'],[32,16,22,28,26,29,27],
-          group.map(n=>{const v=row.values[n.index]; if (!v) return [name(n),'','','','','','']; const ko=row.exits[n.index].koDay;return [
-            {value:name(n)+'\n'+exitTiming(n,n.index,row),bold:!!ko,fill:ko?mint:null},quantity(v.shares),cash(v.exitSpot),
-            cash(v.proceeds),{value:cash(v.refund),bold:v.refund>0,fill:v.refund>0?mint:null},cash(v.nav),profit(v.pnl)];}),
+        y=table(y,['Structure / exit','Shares\nbought','Sale\nprice','Sale\nproceeds','Cash\nrefunded','Total value',symbol==='NVDA'?'Total P&L\nReturn':'P&L'],[32,16,22,28,26,29,27],
+          group.map(n=>{const v=row.values[n.index]; if (!v) return [name(n),'','','','','','']; const {koDay:ko,sofr}=row.exits[n.index];return [
+            {value:name(n)+'\n'+exitTiming(n,n.index,row),bold:!!ko,fill:ko?mint:null},quantity(v.shares),salePrice(v.exitSpot,n,row),
+            cash(v.proceeds),{value:cash(v.refund)+(symbol==='NVDA' && Number.isFinite(sofr)?'\nSOFR '+cash(sofr):''),
+              bold:v.refund>0,fill:v.refund>0?mint:null},cash(v.nav),symbol==='NVDA'?{...profit(v.pnl),value:pnl(v.pnl)+'\n'+netRate(v.rate)}:profit(v.pnl)];}),
           {headerHeight:9,rowHeight:8.25,bodySize:9});
       }
-      wrap('Refund = payment less the cost of shares bought. A lower sale price can increase the loss. Each outcome depends on the assumed path.',margin,y,width,9.2,muted,false,4.3);
+      wrap(symbol==='NVDA'?'Refund includes unused capital and any accrued SOFR. Approximate share prices are shown. Cash flows and returns use the original path.' :
+        'Refund = payment less the cost of shares bought. A lower sale price can increase the loss. Each outcome depends on the assumed path.',margin,y,width,9.2,muted,false,4.3);
     }
 
     function niceStep(raw) {
@@ -327,20 +352,20 @@
       const show=(label,get)=>[label,...group.map(n=>get(n,n.index))];
       y=matrix(y,'Valuation point',46,[
         show('Original structure ends',(n,i)=>exitTiming(n,i,basis)),
-        show(symbol + ' at original exit',(n,i)=>cash(basis.values[i].exitSpot)),
+        show(symbol + ' at original exit',(n,i)=>salePrice(basis.values[i].exitSpot,n,basis)),
         show('Value at original exit',(n,i)=>cash(basis.values[i].nav)),
         show('Shares still held',(n,i)=>quantity(hold.values[i].retained)),
-        show('Later ' + symbol + ' price',()=>cash(s.laterSpot)),
+        show('Later ' + symbol + ' price',()=>scenarioPrice(s.laterSpot)),
         show('Later total value',(n,i)=>({value:cash(hold.values[i].nav),bold:true})),
         show('Change since exit',(n,i)=>profit(hold.values[i].change)),
         show('P&L since investment',(n,i)=>profit(hold.values[i].pnl))
       ],{rowHeight:8});
       const example=group[0],i=example.index,held=hold.values[i],original=basis.values[i];
       y=box('How the change is calculated · '+example.letter,
-        asPrice(held.nav)+' later total value less '+asPrice(original.nav)+' at exit = '+asPrice(held.change)+'. '+
-        (held.retained?quantity(held.retained)+' shares × ('+asPrice(s.laterSpot)+' later price less '+asPrice(original.exitSpot)+' at exit) gives the same change.':'The model already sold the shares at KO. Cash stays flat after exit.'),y);
+        cash(held.nav)+' later total value less '+cash(original.nav)+' at exit = '+cash(held.change)+'. '+
+        (held.retained?quantity(held.retained)+' shares × ('+scenarioPrice(s.laterSpot)+' later price less '+salePrice(original.exitSpot,example,basis)+' at exit), using the unrounded path prices.':'The model already sold the shares at KO. Cash stays flat after exit.'),y);
       y=heading('If you use a decumulator sale',y+1);
-      y=wrap('Assume up to '+quantity(s.saleUnits)+' shares per structure sell at '+asPrice(s.saleStrike)+'. Remaining shares are valued at '+asPrice(s.laterSpot)+'. A prior KO keeps its original cash proceeds.',margin,y+1,width,9.3,muted,false,4.4);
+      y=wrap('Assume up to '+quantity(s.saleUnits)+' shares per structure sell at '+scenarioPrice(s.saleStrike)+'. Remaining shares are valued at '+scenarioPrice(s.laterSpot)+'. A prior KO keeps its original cash proceeds.',margin,y+1,width,9.3,muted,false,4.4);
       y=matrix(y,'Sale and remaining shares',46,[
         show('Shares sold / kept',(n,i)=>quantity(dec.values[i].sold)+' / '+quantity(dec.values[i].retained)),
         show('Sale proceeds',(n,i)=>cash(dec.values[i].proceeds)),
@@ -356,7 +381,7 @@
       let y=startPage('What would a sharp fall require?',profile ? 'Use past GLD closes to compare the size of a possible decline.' : 'Use past stock moves to judge the size of a decline. Use reported earnings to see which valuation would support the test price.');
       const input=document.getElementById('nv-stress-price');
       const valid=input && input.value!=='' && input.checkValidity() && Number.isSafeInteger(Math.round(input.valueAsNumber*100)) && input.valueAsNumber>=0;
-      const test=valid?input.valueAsNumber:null;
+      const test=valid?(symbol==='NVDA'?fmt.pdfScenarioPrice(input.valueAsNumber):input.valueAsNumber):null;
       const close=market.latest?Math.round(market.latest[1]*100)/100:null;
       const finance=window.AccumulatorNvdaFinancialData;
       const history=window.AccumulatorHistoryRisk;
@@ -368,7 +393,7 @@
       y=heading('From the dated close to your test price',y+2);
       const change=Math.abs(test/close-1)*100;
       const direction=test<close?'decline':test>close?'increase':'change';
-      const basis=asPrice(close)+' dated '+market.latest[0]+' to '+asPrice(test)+' is a '+change.toFixed(2)+'% '+direction+'.';
+      const basis=asPrice(close)+' dated '+market.latest[0]+' to '+asPrice(test)+' is a '+(symbol==='NVDA'?fmt.pdfPercent(change):change.toFixed(2)+'%')+' '+direction+'.';
       y=wrap(basis+' This uses the market close even when the trade-day price was entered manually.',margin,y+2,width,10,ink,false,4.8)+5;
       const plotted=window.AccumulatorMarket.getStressContext?.();
       const example=all.find(n=>n.quote.id===plotted?.quoteId)||all[0];
@@ -379,7 +404,7 @@
         const proceedsCents=shares*Math.round(test*100)+Math.round(refund*100);
         const proceeds=proceedsCents/100;
         const pnl=(proceedsCents-payment*100)/100;
-        y=wrap(name(example)+' · If no knock-out occurs, '+quantity(shares)+' shares sold at '+asPrice(test)+' plus '+cash(refund)+' refunded gives '+cash(proceeds)+'. Against '+cash(payment)+' paid, P&L is '+fmt.returnMoney(pnl)+'.',margin,y,width,10,ink,true,4.6)+4;
+        y=wrap(name(example)+' · If no knock-out occurs, '+quantity(shares)+' shares sold at '+asPrice(test)+' plus '+cash(refund)+' refunded gives '+cash(proceeds)+'. Against '+cash(payment)+' paid, P&L is '+profit(pnl).value+'.',margin,y,width,10,ink,true,4.6)+4;
       }else{
         y=wrap('For '+name(example)+', the test close reaches the daily KO at '+asPrice(example.terms.ko)+'. The trading day of the first trigger determines the shares acquired and the refund.',margin,y,width,9.8,ink,false,4.5)+3;
       }
