@@ -159,128 +159,6 @@
   </div>
   <button type="button" class="primary" id="beta-quick-open" aria-haspopup="dialog" disabled>Quick PDF</button>
 </div>
-<section class="panel" id="full-page-pdf" aria-labelledby="full-page-title" data-full-page-form>
-  <div class="heading">
-    <div>
-      <h2 id="full-page-title">Accumulator Simulator &amp; Full Report</h2>
-      <p id="full-page-mode" aria-live="polite">Build the <span id="full-page-length"></span>NVDA report with company research or turn on Traded to review an executed accumulator.</p>
-    </div>
-    <button type="button" id="full-page-copy" disabled>Use current pricing</button>
-  </div>
-  <form id="full-page-form" class="full-page-form">
-    <div class="full-page-product">
-      <fieldset>
-        <legend>Product</legend>
-        <label><input type="radio" name="product" value="SI"> Structured investment (SI)</label>
-        <label><input type="radio" name="product" value="SN" checked> Structured note (SN)</label>
-      </fieldset>
-      <label class="trade-toggle"><input name="traded" type="checkbox" role="switch" aria-controls="trade-fields"> Traded</label>
-      <label class="trade-toggle" hidden id="trade-sofr"><input name="tradeSofr" type="checkbox" role="switch"> Include SOFR estimate</label>
-      <output id="full-page-interest" aria-live="polite">With SOFR · No</output>
-      <label id="full-page-rate-field" hidden>SOFR assumption · % p.a.
-        <input name="rate" type="number" value="4.25" min="0" max="100" step="0.01" required disabled>
-      </label>
-    </div>
-    <fieldset id="trade-fields" hidden disabled>
-      <legend>Executed trade</legend>
-      <div class="trade-entry">
-        <label>Trade date <input type="date" name="tradeDate" required aria-describedby="trade-source"></label>
-        <label>Executed spot · USD <input type="number" name="executedSpot" min="0.01" max="100000" step="0.0001" required aria-describedby="trade-source"></label>
-        <button type="button" id="trade-edit">Edit spot</button>
-        <button type="button" id="trade-reset" disabled>Use open</button>
-      </div>
-      <p id="trade-source" class="small" role="status"></p>
-      <p class="small">Check the terms against the trade confirmation. The first observation is the next trading day.</p>
-      <div class="trade-funding">
-        <label>Funding basis
-          <select name="fundingMode" aria-describedby="trade-basis-note">
-            <option value="booked">Booked amount</option>
-            <option value="target">Target budget · round up</option>
-          </select>
-        </label>
-        <p id="trade-basis-note" class="small"></p>
-      </div>
-      <details id="trade-plan-details">
-        <summary>Daily shares, KO plan and issuer settlement</summary>
-        <div class="trade-plan-grid">
-          <label>Shares per day<input name="dailyShares" type="number" min="1" max="1000000000" step="1" placeholder="Estimate from booking"></label>
-          <label>Sale above KO · %<input name="salePct" type="number" min="0.01" max="1000" step="0.01" value="5" required></label>
-          <label>Rollover below KO · USD<input name="rollover" type="number" min="0.01" step="0.01" placeholder="1% below KO"></label>
-        </div>
-        <div id="trade-settlement">
-          <p class="small">If the issuer has confirmed settlement, enter all three figures below. Otherwise leave them blank for an estimate.</p>
-          <div class="trade-plan-grid">
-            <label>Confirmed shares<input name="settledShares" type="number" min="0" max="1000000000" step="1"></label>
-            <label>Principal refund · USD<input name="refund" type="number" min="0" max="1000000000" step="0.01" placeholder="Excludes interest"></label>
-            <label>Settlement date<input name="settlementDate" type="date"></label>
-          </div>
-        </div>
-      </details>
-    </fieldset>
-    <div class="full-page-inputs">
-      <label>Spot · USD <input name="spot" type="number" min="0.01" max="100000" step="0.01" required></label>
-      <div class="full-page-level">
-        <label>Strike <input name="strike" type="number" min="0.01" max="1000" step="0.01" required></label>
-        <label>Strike unit <select name="strikeBasis"><option value="percent">% of spot</option><option value="usd">USD</option></select></label>
-      </div>
-      <div class="full-page-level">
-        <label>Knock-out (KO) <input name="ko" type="number" min="0.01" max="1000" step="0.01" required></label>
-        <label>KO unit <select name="koBasis"><option value="percent">% of spot</option><option value="usd">USD</option></select></label>
-      </div>
-      <label>Guaranteed months (GM) <input name="minimum" type="number" min="0" max="24" step="1" required></label>
-      <label>Total months <input name="months" type="number" min="1" max="24" step="1" required></label>
-      <label><span id="full-page-capital-label">Target budget · USD</span> <input name="capital" aria-describedby="full-page-budget-note" type="number" min="0.01" max="1000000000" step="0.01" required></label>
-      <label>Trade start <input name="startDate" type="date" min="0001-01-01" max="9997-12-31" required></label>
-      <label>Share sizing
-        <select name="sizing">
-          <option value="monthly">Hub monthly sizing</option>
-          <option value="daily">Daily whole shares</option>
-        </select>
-      </label>
-    </div>
-    <label hidden>Shares per day (optional)
-      <input name="modelShares" type="number" min="1" max="1000000000" step="1" placeholder="Size from budget" disabled>
-    </label>
-    <div id="full-page-budget-help" hidden>
-      <p class="small" id="full-page-budget-note" role="status"></p>
-      <div class="inline">
-        <button type="button" id="full-page-one-share"></button>
-        <button type="button" id="full-page-thousands"></button>
-      </div>
-    </div>
-    <div class="full-page-summary termstrip" id="full-page-summary" hidden></div>
-    <div id="trade-result" hidden role="status"></div>
-    <fieldset class="pack-styles" id="full-page-style">
-      <legend>Report style</legend>
-      <label><input type="radio" name="packStyle" value="classic-ivory" checked>Classic Ivory</label>
-      <label><input type="radio" name="packStyle" value="clean-purple">Clean Purple</label>
-    </fieldset>
-    <div class="inline actions">
-      <button type="button" id="full-page-simulate" class="primary" hidden>Run simulation</button>
-      <button type="submit" id="full-page-download" class="primary">Download Full Page PDF</button>
-      <button type="button" id="full-page-preview" aria-expanded="false" aria-controls="nvda-pack-report">Preview PDF</button>
-      <div id="accumulator-links" class="inline">
-        <button type="button" data-accumulator-link="setup">Copy simulation link</button>
-        <button type="button" data-accumulator-link="pdf">Copy PDF preview link</button>
-      </div>
-      <small>Anyone with the link can see the values you entered.</small>
-      <input id="accumulator-share-url" type="url" readonly hidden aria-label="Shareable accumulator URL" style="width:100%;min-width:0">
-      <span id="full-page-status" class="small" role="status"></span>
-    </div>
-  </form>
-  <div id="nvda-pack-report" class="nvda-pack-report" hidden>
-    <div class="nvda-pack-navigation">
-      <strong id="nvda-pack-edition"></strong>
-      <div class="nvda-pack-pages">
-        <button type="button" id="nvda-pack-prev" aria-label="Previous page">‹</button>
-        <select id="nvda-pack-page" aria-label="PDF page"></select>
-        <button type="button" id="nvda-pack-next" aria-label="Next page">›</button>
-      </div>
-    </div>
-    <div id="nvda-pack-feedback" role="status"></div>
-    <div id="nvda-pack-view" class="nvda-pack-viewport"></div>
-  </div>
-</section>
 <section class="panel" aria-labelledby="setup"><div class="heading"><h2 id="setup">Pricing &amp; capital</h2><a href="#accumulator-guide">How to use</a></div>
 <div class="inputs" id="pricing-inputs">
 <div id="quote-field">
@@ -511,6 +389,128 @@
 </div>
 <section class="panel" aria-labelledby="after"><div class="heading"><h2 id="after">If you receive shares below strike</h2></div><p>Your purchase price is the strike. After delivery you own NVIDIA shares. The price can recover or fall further. Decide how much stock you want to keep and what sale price you would accept.</p><div class="aftergrid"><article><h3>Keep the shares</h3><p>You retain the full effect of later price moves. A fall below the strike is a loss at today’s valuation, even if you continue to hold.</p></article><article><h3>Write a covered call</h3><p>A call premium can offset part of the loss. You keep the stock downside and may have to sell at the call strike if assigned, giving up a larger rebound on those shares.</p></article><article><h3>Consider a decumulator</h3><p>A separate sale note can sell share-equivalent quantities at an agreed price over time. You may sell below a rising market. Check funding, remaining exposure and issuer risk.</p></article></div><p class="risk"><strong>Capital is at risk.</strong> If the normal note runs to maturity, the investor purchases the full scheduled share quantity. A falling share price reduces its value, and worthless shares can mean losing the amount invested in them. Issuer default can cause a total loss. Early exit can return less than the capital committed.</p></section>
 
+<section class="panel" id="full-page-pdf" aria-labelledby="full-page-title" data-full-page-form>
+  <div class="heading">
+    <div>
+      <h2 id="full-page-title">Full Page PDF</h2>
+      <p id="full-page-mode" aria-live="polite">Build the <span id="full-page-length"></span>NVDA report with company research or turn on Traded to review an executed accumulator.</p>
+    </div>
+    <button type="button" id="full-page-copy" disabled>Use current pricing</button>
+  </div>
+  <form id="full-page-form" class="full-page-form">
+    <div class="full-page-product">
+      <fieldset>
+        <legend>Product</legend>
+        <label><input type="radio" name="product" value="SI"> Structured investment (SI)</label>
+        <label><input type="radio" name="product" value="SN" checked> Structured note (SN)</label>
+      </fieldset>
+      <label class="trade-toggle"><input name="traded" type="checkbox" role="switch" aria-controls="trade-fields"> Traded</label>
+      <label class="trade-toggle" hidden id="trade-sofr"><input name="tradeSofr" type="checkbox" role="switch"> Include SOFR estimate</label>
+      <output id="full-page-interest" aria-live="polite">With SOFR · No</output>
+      <label id="full-page-rate-field" hidden>SOFR assumption · % p.a.
+        <input name="rate" type="number" value="4.25" min="0" max="100" step="0.01" required disabled>
+      </label>
+    </div>
+    <fieldset id="trade-fields" hidden disabled>
+      <legend>Executed trade</legend>
+      <div class="trade-entry">
+        <label>Trade date <input type="date" name="tradeDate" required aria-describedby="trade-source"></label>
+        <label>Executed spot · USD <input type="number" name="executedSpot" min="0.01" max="100000" step="0.0001" required aria-describedby="trade-source"></label>
+        <button type="button" id="trade-edit">Edit spot</button>
+        <button type="button" id="trade-reset" disabled>Use open</button>
+      </div>
+      <p id="trade-source" class="small" role="status"></p>
+      <p class="small">Check the terms against the trade confirmation. The first observation is the next trading day.</p>
+      <div class="trade-funding">
+        <label>Funding basis
+          <select name="fundingMode" aria-describedby="trade-basis-note">
+            <option value="booked">Booked amount</option>
+            <option value="target">Target budget · round up</option>
+          </select>
+        </label>
+        <p id="trade-basis-note" class="small"></p>
+      </div>
+      <details id="trade-plan-details">
+        <summary>Daily shares, KO plan and issuer settlement</summary>
+        <div class="trade-plan-grid">
+          <label>Shares per day<input name="dailyShares" type="number" min="1" max="1000000000" step="1" placeholder="Estimate from booking"></label>
+          <label>Sale above KO · %<input name="salePct" type="number" min="0.01" max="1000" step="0.01" value="5" required></label>
+          <label>Rollover below KO · USD<input name="rollover" type="number" min="0.01" step="0.01" placeholder="1% below KO"></label>
+        </div>
+        <div id="trade-settlement">
+          <p class="small">If the issuer has confirmed settlement, enter all three figures below. Otherwise leave them blank for an estimate.</p>
+          <div class="trade-plan-grid">
+            <label>Confirmed shares<input name="settledShares" type="number" min="0" max="1000000000" step="1"></label>
+            <label>Principal refund · USD<input name="refund" type="number" min="0" max="1000000000" step="0.01" placeholder="Excludes interest"></label>
+            <label>Settlement date<input name="settlementDate" type="date"></label>
+          </div>
+        </div>
+      </details>
+    </fieldset>
+    <div class="full-page-inputs">
+      <label>Spot · USD <input name="spot" type="number" min="0.01" max="100000" step="0.01" required></label>
+      <div class="full-page-level">
+        <label>Strike <input name="strike" type="number" min="0.01" max="1000" step="0.01" required></label>
+        <label>Strike unit <select name="strikeBasis"><option value="percent">% of spot</option><option value="usd">USD</option></select></label>
+      </div>
+      <div class="full-page-level">
+        <label>Knock-out (KO) <input name="ko" type="number" min="0.01" max="1000" step="0.01" required></label>
+        <label>KO unit <select name="koBasis"><option value="percent">% of spot</option><option value="usd">USD</option></select></label>
+      </div>
+      <label>Guaranteed months (GM) <input name="minimum" type="number" min="0" max="24" step="1" required></label>
+      <label>Total months <input name="months" type="number" min="1" max="24" step="1" required></label>
+      <label><span id="full-page-capital-label">Target budget · USD</span> <input name="capital" aria-describedby="full-page-budget-note" type="number" min="0.01" max="1000000000" step="0.01" required></label>
+      <label>Trade start <input name="startDate" type="date" min="0001-01-01" max="9997-12-31" required></label>
+      <label>Share sizing
+        <select name="sizing">
+          <option value="monthly">Hub monthly sizing</option>
+          <option value="daily">Daily whole shares</option>
+        </select>
+      </label>
+    </div>
+    <label hidden>Shares per day (optional)
+      <input name="modelShares" type="number" min="1" max="1000000000" step="1" placeholder="Size from budget" disabled>
+    </label>
+    <div id="full-page-budget-help" hidden>
+      <p class="small" id="full-page-budget-note" role="status"></p>
+      <div class="inline">
+        <button type="button" id="full-page-one-share"></button>
+        <button type="button" id="full-page-thousands"></button>
+      </div>
+    </div>
+    <div class="full-page-summary termstrip" id="full-page-summary" hidden></div>
+    <div id="trade-result" hidden role="status"></div>
+    <fieldset class="pack-styles" id="full-page-style">
+      <legend>Report style</legend>
+      <label><input type="radio" name="packStyle" value="classic-ivory" checked>Classic Ivory</label>
+      <label><input type="radio" name="packStyle" value="clean-purple">Clean Purple</label>
+    </fieldset>
+    <div class="inline actions">
+      <button type="button" id="full-page-simulate" class="primary" hidden>Run simulation</button>
+      <button type="submit" id="full-page-download" class="primary">Download Full Page PDF</button>
+      <button type="button" id="full-page-preview" aria-expanded="false" aria-controls="nvda-pack-report">Preview PDF</button>
+      <div id="accumulator-links" class="inline">
+        <button type="button" data-accumulator-link="setup">Copy simulation link</button>
+        <button type="button" data-accumulator-link="pdf">Copy PDF preview link</button>
+      </div>
+      <small>Anyone with the link can see the values you entered.</small>
+      <input id="accumulator-share-url" type="url" readonly hidden aria-label="Shareable accumulator URL" style="width:100%;min-width:0">
+      <span id="full-page-status" class="small" role="status"></span>
+    </div>
+  </form>
+  <div id="nvda-pack-report" class="nvda-pack-report" hidden>
+    <div class="nvda-pack-navigation">
+      <strong id="nvda-pack-edition"></strong>
+      <div class="nvda-pack-pages">
+        <button type="button" id="nvda-pack-prev" aria-label="Previous page">‹</button>
+        <select id="nvda-pack-page" aria-label="PDF page"></select>
+        <button type="button" id="nvda-pack-next" aria-label="Next page">›</button>
+      </div>
+    </div>
+    <div id="nvda-pack-feedback" role="status"></div>
+    <div id="nvda-pack-view" class="nvda-pack-viewport"></div>
+  </div>
+</section>
 <section class="panel" id="pricing-archive"><h2>Pricing archive</h2>
 <details id="pricing-2026-12-07-sn"><summary>2026-12-07 · SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="SN archived strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><th scope="row">12M</th><td>251</td><td>130%</td><td>88.75%</td><td>89.59%</td><td>90.66%</td></tr>
 <tr><th scope="row">12M</th><td>251</td><td>125%</td><td>87.47%</td><td>88.67%</td><td>90.09%</td></tr>
