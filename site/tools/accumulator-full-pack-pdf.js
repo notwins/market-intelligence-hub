@@ -44,7 +44,7 @@
   // Full Page already renders valuation and the terms-specific volatility cone.
   // The trade review has implied volatility and uses the appendix for the historical cone.
   const coveredResearch = report => report.review ? ['earnings-book'] : ['earnings-book','volatility'];
-  const pageCount = (report = {}) => corePages(report) + window.AccumulatorCompanyPages.selected(coveredResearch(report)).length;
+  const pageCount = (report = {}) => corePages(report) + window.AccumulatorCompanyPages.selected(coveredResearch(report)).length + 1;
 
   function writer(doc, report, identity, theme) {
     const C = theme.colors;
@@ -118,12 +118,13 @@
       if (n === 1) doc.deletePage(1); // Replace jsPDF's initial page with this section's size.
       doc.outline.add(null, n + ' | ' + label, {pageNumber:n});
       const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-      const contextPage = report.review?.koDate && n >= 3;
-      rect(0, 0, W, H, contextPage ? C.wash : C.paper);
+      rect(0, 0, W, H, C.paper);
+      if (theme.id === 'swiss-grid') rect(0,0,W,1.6,C.teal);
+      if (theme.id === 'decision-brief') rect(0,0,W,40,C.termsWash);
       text('NVDA', x, 11, {size:17, color:C.nvda, bold:true});
       text('/ ' + report.type + ' ACCUMULATOR', x+21, 11, {size:11.5, bold:true});
       text(label.toUpperCase(), W-x, 11, {size:11, color:C.muted, align:'right', max:87});
-      line(x, 15, W-x, 15);
+      line(x, 15, W-x, 15,C.ruleStrong ?? C.line);
       text(title, x, 28, {size:29, face:theme.titleFont, weight:theme.titleWeight});
       if (C.accent) line(x, 30.5, x+width*.12, 30.5, C.accent, .5);
       paragraph(detail, 37);
@@ -139,7 +140,7 @@
     }
     function researchLink(y) {
       const first = corePages(report) + 1;
-      const last = pageCount(report);
+      const last = pageCount(report)-1;
       const label = first === last ? 'Page ' + first : 'Pages ' + first + '-' + last;
       rect(x, y, width, 11, C.tealWash, 1.8);
       text('Customer revenue and earnings  /  '+label, x+width/2, y+7, {size:13, color:C.teal, bold:true, align:'center'});
@@ -147,6 +148,11 @@
     }
     function heading(value, y, left = x, max = width) {
       text(value, left, y, {size:18, bold:true, max});
+    }
+    function notesLink(y) {
+      text('Terms and calculation notes',x,y,{size:12,bold:true,color:C.teal});
+      if (!measuring) doc.link(x,y-4,58,6,{pageNumber:pageCount(report)});
+      return y+2;
     }
     function metricStrip(items, y, h = 32, left = x, span = width) {
       const gap = 3;
@@ -170,9 +176,7 @@
       doc.setFontSize(size);
       const rows = doc.splitTextToSize(clean(detail), max-9).length;
       const h = 14 + rows * size * .44;
-      const background = color === C.strike ? C.riskWash : color === C.ko ? C.positiveWash : C.wash;
-      rect(left, y, max, h, color === C.accent ? C.violet : background, 2);
-      rect(left, y, 1.2, h, color);
+      line(left,y,left+max,y,C.line);
       text(title, left+4.5, y+7.3, {size:16, bold:true, color, max:max-9});
       paragraph(detail, y+14.2, {left:left+4.5, max:max-9, size, color:C.ink});
       return y+h;
@@ -229,7 +233,7 @@
       });
     }
     const api = {
-      tradePrice, sharePrice, reportNumber, roundNote, marketCards, fit, begin, footer, researchLink, text, paragraph, line, rect, trace, dot, heading, metricStrip, callout, table, links, key, x, colors:C,
+      tradePrice, sharePrice, reportNumber, roundNote, marketCards, fit, begin, footer, researchLink, notesLink, text, paragraph, line, rect, trace, dot, heading, metricStrip, callout, table, links, key, x, colors:C, theme,
       width
     };
     return api;
@@ -772,9 +776,7 @@
       const v = r.review;
       y=w.callout('Trade review through '+date(v.end),v.checked+' observations / '+shareCount(v.shares)+' accumulated / '+total(v.value)+' at the latest close. Pages 5-17 illustrate scenarios from inception.',y);
     } else y=w.callout('Selected price path',selText,y);
-    y=w.callout('Capital at risk',
-      'A daily close at or above KO stops eligible future purchases, subject to the guarantee. Share purchases can continue above market when NVDA falls below the strike.',y+5,{color:C.strike});
-    return w.paragraph('Illustration before fees, tax, financing, FX and dividends. Confirm the final quote, trading dates and settlement terms.',y+8,{size:12.5});
+    return w.notesLink(y+8);
   }
 
   const uniqueSorted = a => [...new Set(a)].sort((a,b)=>a-b);
@@ -793,94 +795,169 @@
     });
   }
 
-  function outcomeTable(w,r,item,rows,top) {
+  function outcomeMetrics(w,items,top,{fill=false,term=false} = {}) {
+    const {x,width,colors:C} = w;
+    const span = width/items.length;
+    if (fill) w.rect(x,top,width,18,C.termsWash ?? C.violet,1.6);
+    items.forEach(([label,value,color=C.ink],index)=>{
+      const left = x+span*index;
+      if (index) w.line(left,top+3,left,top+15);
+      const inset = index || fill ? 3 : 0;
+      w.text(label,left+inset,top+5.5,{size:11,bold:true,color:C.muted,max:span-6});
+      const serif = term && w.theme.id==='private-bank';
+      w.text(value,left+inset,top+14.5,{size:term?23:20,color,bold:true,max:span-6,
+        face:serif?w.theme.titleFont:w.theme.font,weight:serif?w.theme.titleWeight:'bold'});
+    });
+    return top+18;
+  }
+
+  function outcomeSummary(w,r,next,top) {
+    const {x,width,colors:C,theme} = w;
+    const cards = theme.id==='decision-brief';
+    const bank = theme.id==='private-bank';
+    const summary = [['A  Sell',next.sell,C.sell ?? C.teal],['B  Hold',next.hold,C.hold ?? C.blue]];
+    if (bank) w.line(x,top,x+width,top,C.ruleStrong ?? C.line);
+    w.text(usd(next.price),x,top+9,{size:bank?28:23,bold:true,color:C.ko,max:44,
+      face:bank?theme.titleFont:theme.font,weight:bank?theme.titleWeight:'bold'});
+    w.text('First scenario above KO',x,top+14.5,{size:11,bold:true,color:C.muted,max:43});
+    const start = cards ? x : x+49;
+    const span = (width-(start-x)-4)/2;
+    const y = top+(cards?17:2);
+    summary.forEach(([label,value,color],i)=>{
+      const left = start+i*(span+4);
+      const ink = cards ? C.white : C.ink;
+      if (cards) w.rect(left,y,span,23,color,2);
+      else w.line(left,y,left,y+17,color,.55);
+      w.text(label,left+3,y+5,{size:11.5,bold:true,color:cards?C.white:color,max:span-6});
+      w.text(pnl(value)+'  '+asReturn(value,r),left+3,y+12.8,{size:21,bold:true,color:ink,max:span-6,
+        face:bank?theme.titleFont:theme.font,weight:bank?theme.titleWeight:'bold'});
+      w.text(total(r.basis+value)+' incl. principal',left+3,y+18.5,{size:11,color:cards?C.white:C.muted,max:span-6});
+    });
+    if (bank) w.line(x,top+23,x+width,top+23,C.ruleStrong ?? C.line);
+    return top+(cards?42:24);
+  }
+
+  function rowLabel(w,price,label,highlight,left,span,y,height,stacked) {
     const C = w.colors;
-    const {x,width} = w;
-    const row = 10.1;
-    const shared = r.withSofr ? 3 : 2;
-    const cols = r.withSofr ? [37,30,19,30,19,30,19] : [40,34,33,22,33,22];
-    const edge = [x];
-    cols.forEach(n=>edge.push(edge.at(-1)+n));
-    function band(first,last,title,color) {
-      const span = edge[last]-edge[first];
-      w.rect(edge[first],top,span,9.5,color);
-      w.text(title,edge[first]+span/2,top+6.5,{size:14,bold:true,color:C.white,align:'center',max:span-3});
-    }
-    band(0,shared,'Shared inputs',C.ink);
-    band(shared,shared+2,'A  Sell',C.teal);
-    band(shared+2,cols.length,'B  Hold',C.blue);
-    const head = ['Price','Share P&L',...(r.withSofr?['SOFR']:[]),'Total P&L','Return','Total P&L*','Return*'];
-    w.rect(x,top+9.5,width,9.5,C.wash);
-    head.forEach((title,j)=>w.text(title,j ? edge[j+1]-2 : x+2,top+16,{
-      size:13.5,bold:true,max:cols[j]-3.5,align:j?'right':'left',color:C.ink
-    }));
-    const rate = gain => asReturn(gain,r);
-    rows.forEach(({price,label,highlight,raw,sell,hold},i)=>{
-      const y = top+19+i*row;
-      const tint = label.includes('BOS') ? C.violet : label ? C.tealWash : i%2 ? C.paper : C.white;
-      w.rect(x,y,width,row,highlight ? C.ko : tint);
-      const values = [usd(price),pnl(raw),...(r.withSofr?[total(item.sofr)]:[]),
-        pnl(sell),rate(sell),pnl(hold),rate(hold)];
-      values.forEach((value,j)=>{
-        const color = highlight ? C.white : !j ? C.ink : r.withSofr && j===2 ? C.teal :
-          value.startsWith('-') ? C.strike : C.ko;
-        w.text(value,j ? edge[j+1]-2 : x+2,y+7.1,{
-          size:j?17.5:18.5, bold:highlight || !j || Boolean(label), color,
-          align:j?'right':'left',max:!j && label ? 19 : cols[j]-3.5
+    const right = left+span;
+    w.text(usd(price),left+2,y+(stacked?4.4:5.5),{size:19,bold:true,max:!stacked && label ? 14 : span-4,
+      color:highlight?(C.focusInk ?? C.ko):C.ink});
+    if (!label) return;
+    const tags = label.split(' / ');
+    const color = highlight ? (C.focusInk ?? C.ko) : label.includes('BOS') || label.includes('Spot') ? C.nvda :
+      label.includes('Strike') ? C.strike : C.ko;
+    if (stacked) {
+      w.text(label,left+2,y+8.3,{size:10.2,bold:true,color,max:span-4});
+    } else {
+      const size = tags.length===1?10.6:8.6;
+      tags.forEach((tag,index)=>{
+        w.text(tag,right-1.8,y+height/2+1.2+(index-(tags.length-1)/2)*3,{
+          size,bold:true,color,max:span-20,align:'right'
         });
       });
-      if (label) {
-        // Several reference levels can round to the same dollar. Stack their
-        // labels so the shared row stays legible, even when it is also the target.
-        const tags = label.split(' / ');
-        const lines = tags.length <= 3 ? tags :
-          [tags.slice(0,2).join(' / '),tags.slice(2,-1).join(' / '),tags.at(-1)];
-        const size = [0,11,10.5,8][lines.length];
-        lines.forEach((tag,k)=>{
-          const color = highlight ? C.white : tag.includes('BOS') || tag==='Spot' ? C.nvda :
-            tag==='Strike' ? C.strike : C.ko;
-          const baseline = y+row/2+size*.125+(k-(lines.length-1)/2)*size*.37;
-          w.text(tag,edge[1]-1,baseline,{size,bold:true,color,align:'right',max:cols[0]-22});
+    }
+  }
+
+  function outcomeTable(w,r,item,rows,top) {
+    const {x,width,colors:C,theme} = w;
+    const stacked = theme.id==='mobile-ledger';
+    const shadeGroups = theme.id==='decision-brief';
+    const cols = stacked ? [38,42,52,52] : r.withSofr ? [35,31,18,31,18,31,20] : [40,34,33,22,33,22];
+    const shared = stacked ? 2 : r.withSofr ? 3 : 2;
+    const edge = [x];
+    cols.forEach(n=>edge.push(edge.at(-1)+n));
+    const head = stacked ? ['Sale price','Share P&L','A  Sell','B  Hold'] :
+      ['Sale price','Share P&L',...(r.withSofr?['SOFR']:[]),'Total P&L','Return','Total P&L','Return'];
+    const height = stacked ? 10.6 : 7.8;
+    const headerHeight = stacked ? 8.5 : 15;
+    const sellColor = C.sell ?? C.teal;
+    const holdColor = C.hold ?? C.blue;
+    w.line(x,top,x+width,top,C.ruleStrong ?? C.line);
+    if (stacked) {
+      w.rect(x,top,width,headerHeight,C.termsWash ?? C.violet,1);
+    } else {
+      [[0,shared,'Shared inputs',C.muted],[shared,shared+2,'A  Sell',sellColor],[shared+2,cols.length,'B  Hold',holdColor]]
+        .forEach(([first,last,label,color])=>{
+          const span=edge[last]-edge[first];
+          if (shadeGroups && first) w.rect(edge[first],top,span,7.5,first===shared?C.termsWash:C.tealWash);
+          w.text(label,first?(edge[first]+edge[last])/2:x+2,top+5.2,{
+            size:12.2,bold:true,color,align:first?'center':'left',max:span-4
+          });
+        });
+      w.line(x,top+7.5,x+width,top+7.5);
+    }
+    head.forEach((label,j)=>{
+      const left = stacked || j===0;
+      w.text(label,left?edge[j]+2:edge[j+1]-2,top+(stacked?5.8:12.9),{
+        size:12,bold:true,color:stacked && j>1 ? (j===2?sellColor:holdColor):C.muted,align:left?'left':'right',max:cols[j]-4
+      });
+    });
+    w.line(x,top+headerHeight,x+width,top+headerHeight);
+    rows.forEach(({price,label,highlight,raw,sell,hold},i)=>{
+      const y = top+headerHeight+i*height;
+      if (highlight) {
+        w.rect(x,y,width,height,C.focus ?? C.positiveWash);
+        w.rect(x,y,.85,height,C.focusInk ?? C.ko);
+      } else if (label.includes('BOS')) w.rect(x,y,width,height,C.violet);
+      w.line(x,y+height,x+width,y+height,C.line,.18);
+      rowLabel(w,price,label,highlight,x,cols[0],y,height,stacked);
+      const color = value => value<0 ? C.strike : C.ko;
+      if (stacked) {
+        [[raw,C.muted,r.withSofr?'SOFR '+total(item.sofr):''],
+          [sell,color(sell),asReturn(sell,r)],[hold,color(hold),asReturn(hold,r)]]
+          .forEach(([value,secondary,sub],idx)=>{
+            const left=edge[idx+1]+2;
+            w.text(pnl(value),left,y+4.4,{size:idx?18:16,bold:true,color:color(value),max:cols[idx+1]-4});
+            if (sub) w.text(sub,left,y+8.7,{size:11.7,bold:idx>0,color:secondary,max:cols[idx+1]-4});
+          });
+      } else {
+        const values = [[pnl(raw),color(raw)],...(r.withSofr?[[total(item.sofr),C.teal]]:[]),
+          [pnl(sell),color(sell)],[asReturn(sell,r),color(sell)],[pnl(hold),color(hold)],[asReturn(hold,r),color(hold)]];
+        values.forEach(([value,fill],idx)=>{
+          const j=idx+1;
+          w.text(value,edge[j+1]-2,y+5.5,{
+            size:j>=shared && (j-shared)%2===1?15:17.5,bold:highlight||j>=shared,color:fill,align:'right',max:cols[j]-2.8
+          });
         });
       }
-      w.line(x,y+row,x+width,y+row,C.line,.18);
     });
-    return top+19+rows.length*row;
+    if (!stacked && theme.id!=='private-bank') [shared,shared+2].forEach(idx=>w.line(edge[idx],top,edge[idx],top+headerHeight+rows.length*height));
+    return top+headerHeight+rows.length*height;
   }
 
   function outcome(w,r,item,index) {
-    const C = w.colors;
-    const {run,shares,shareCost,unused,sofr,fd,fdDays} = item;
-    const {strike,ko,spot,withSofr} = r;
-    const title = run.koDay ? 'KO in month '+run.koMonth+' / day '+run.koDay : 'No KO through maturity';
-    w.begin(5+index,'Outcome 0'+(index+1),title,
-      'Spot '+sharePrice(spot)+'   /   Strike '+tradePrice(strike)+'   /   KO '+tradePrice(ko)+'   /   BOS target '+usd(format.bosTarget));
-    w.metricStrip([
-      ['SHARES',count(shares),run.koDay?'After guarantee':'Full allocation',C.nvda],
-      ['SHARE COST',total(shareCost),'At contract strike'],
-      ['UNUSED CASH',total(unused),'Principal',C.teal],
-      withSofr ? ['REFUND',total(item.refunded),'Incl. '+total(sofr)+' SOFR',C.teal] :
-        ['CASH LEFT',total(unused+r.reserve),'With reserve',C.teal]
-    ],44,28);
-    w.heading('Sell or hold to maturity',82);
+    const {colors:C,theme,x,width} = w;
+    const {run,shares,sofr,fd} = item;
+    const {strike,ko,spot,withSofr,months,selection} = r;
+    const title = run.koDay ? 'Month '+run.koMonth+' knock-out' : 'No KO through maturity';
+    const detail = [run.koDay?'Trading day '+run.koDay:'Full tenor',months+'-month tenor',selection.quote.minimum+'-month guarantee'].join('  /  ');
+    w.begin(5+index,'Outcome 0'+(index+1),title,detail);
+    let y = outcomeMetrics(w,[
+      ['Spot',sharePrice(spot),C.nvda],['Strike',tradePrice(strike),C.strike],
+      ['Knock-out',tradePrice(ko),C.ko],['BOS target',usd(format.bosTarget),C.nvda]
+    ],42,{term:true,fill:theme.id==='mobile-ledger'});
+    w.line(x,y+1,x+width,y+1);
+    y = outcomeMetrics(w,[
+      ['Invested',total(r.basis)],['Delivered',shareCount(shares)],['Cash refund',total(item.refunded)],
+      ...(withSofr?[['SOFR',total(sofr),C.teal]]:[]),['FD interest',total(fd),C.teal]
+    ],y+4);
     const rows = outcomeRows(r,item);
     const next = rows.find(row=>row.highlight);
-    const y = outcomeTable(w,r,item,rows,86);
-    const end = w.callout(usd(next.price)+' is the first scenario price above KO',
-      'Total value incl. principal   /   A Sell '+total(r.basis+next.sell)+'   /   B Hold '+total(r.basis+next.hold),
-      y+5,{color:C.ko,size:13.5});
-    let foot = w.paragraph('A   Share P&L'+(withSofr?' + '+total(sofr)+' SOFR over '+item.interestDays+' days':'')+
-      '. Estimated release '+date(item.release)+'.',end+8,{size:13});
-    foot = w.paragraph("B   Adds optional fixed deposit interest to A's total P&L. Return = total P&L / "+total(r.basis)+' invested.',foot+1,{size:13});
-    foot = w.paragraph(fdDays ? '* '+percent(r.deposit)+' fixed deposit (FD) on released principal for '+fdDays+' days adds '+total(fd)+'.' :
-      '* No time remains for a fixed deposit (FD), so both choices give the same result.',foot+1,{size:13});
-    return w.paragraph('Sale scenarios use $10 steps below $200 and $25 steps from $200. Spot and KO are shown to the nearest dollar. P&L uses the displayed sale price and exact strike. Amounts over $10,000 are shown to the nearest $100.',foot+1,{size:12.5});
+    const summaryAfter = theme.id==='swiss-grid'||theme.id==='classic-ivory';
+    if (!summaryAfter) y=outcomeSummary(w,r,next,y+3);
+    w.heading('Sell or hold',y+7);
+    w.text('USD  /  Return on capital',x+width,y+7,{size:11,color:C.muted,align:'right'});
+    y=outcomeTable(w,r,item,rows,y+11);
+    if (summaryAfter) y=outcomeSummary(w,r,next,y+4);
+    y=w.paragraph('A sells the shares at the price shown. B holds the NVDA shares and puts the full refund'+
+      (withSofr?', including SOFR,':'')+' into a fixed deposit until maturity.',y+7,{size:12.5});
+    return w.notesLink(y+1);
   }
 
   function cash(w,r) {
     const C = w.colors;
     w.begin(10,r.withSofr?'Cash and SOFR':'Cash and redeployment','Where the capital goes',
-      'Five outcomes on '+total(r.basis)+' of portfolio capital. Released principal can be redeployed or placed in a deposit.');
+      'Five outcomes on '+total(r.basis)+' of portfolio capital. B Hold puts the full cash refund into a fixed deposit.');
     w.heading('Capital deployed and released',57);
     r.outcomes.forEach((item,i)=>{
       const y=69+i*21;
@@ -895,16 +972,11 @@
     });
     w.key([['Share cost',C.accent ? C.muted : C.nvda],['Released principal',C.teal],['Outside cash',C.reserve]],174);
     w.heading('Cash and interest by outcome',189);
-    w.table(195,[['Outcome',1.15],['Unused principal',1.03],...(r.withSofr?[['SOFR estimate',1],['Cash refunded',1.05]]:[]),['Optional FD',.9],['FD days',.7]],
-      r.outcomes.map(o=>[o.label,total(o.unused),...(r.withSofr?[total(o.sofr),total(o.refunded)]:[]),total(o.fd),count(o.fdDays)]),
+    w.table(195,[['Outcome',1.15],...(r.withSofr?[['Unused principal',1.03],['SOFR',.78]]:[]),
+      ['Full refund / FD basis',1.22],['FD interest',.92],['FD days',.7]],
+      r.outcomes.map(o=>[o.label,...(r.withSofr?[total(o.unused),total(o.sofr)]:[]),total(o.refunded),total(o.fd),count(o.fdDays)]),
       {row:10,font:r.withSofr?13.5:15.5,emphasis:1});
-    let y=265;
-    if(r.withSofr) {
-      y=w.paragraph('SOFR uses '+percent(r.rate)+' p.a. simple ACT/360 on funded principal. Cash is debited at each completed monthly share settlement. SOFR accrues to KO or maturity and is included in the refund. Actual crediting and settlement dates may differ.',y,{size:13.5})+5;
-      w.links([['New York Fed benchmark methodology','https://www.newyorkfed.org/markets/reference-rates/sofr']],y);
-      y+=7;
-    }
-    return w.paragraph('Optional FD uses '+percent(r.deposit)+' p.a. simple ACT/365 on released principal until the final modelled observation. Outside cash, share-sale proceeds and interest earned are excluded from this estimate.',y,{size:13.5});
+    return w.notesLink(265);
   }
 
   function pathBox(w,r,anchors,box,extra = [],small = false,daily = null) {
@@ -1079,7 +1151,7 @@
 
   function workings(w,r) {
     const C = w.colors;
-    const {selection:s,withSofr}=r;
+    const {withSofr}=r;
     const first=r.outcomes[0],last=r.outcomes.at(-1);
     w.begin(16,'Risk and calculation basis','Know the commitment',
       'Gross share value depends on the shares delivered and their sale price.');
@@ -1087,17 +1159,54 @@
     let y=w.callout('Full-tenor downside','At zero, full accumulation loses '+total(last.shareCost)+' on shares. At '+usd(stressPrice)+' the share P&L would be '+pnl(valueAt(last,stressPrice,r.strike))+'. KO can end future purchases while existing holdings remain exposed.',46,{color:C.strike});
     y=w.callout('Cash after early KO',shareCount(first.shares)+(first.shares===1?' costs ':' cost ')+total(first.shareCost)+'. Released principal '+total(first.unused)+
       ' / outside cash '+total(r.reserve)+(withSofr?' / cash refunded '+total(first.refunded)+' incl. '+total(first.sofr)+' SOFR':'')+
-      ' / optional FD '+total(first.fd)+'.',y+5);
+      ' / B Hold FD interest '+total(first.fd)+'.',y+5);
     w.heading('Monthly price paths / USD per share',y+12);
     // Months run down the page. All six paths stay side by side for every tenor.
     const columns=[['Month',.85],...r.paths.map((_,i)=>['Path '+(i+1),1])];
     const prices=Array.from({length:r.months+1},(_,m)=>['M'+m,...r.paths.map(p=>usd(p.anchors[m]))]);
     y=w.table(y+17,columns,prices,{row:9.5,font:14.5});
-    const qty=s.simulation.dailyShares?'fixed whole shares per day':'whole monthly shares apportioned across eligible observations';
-    y=w.paragraph('Monthly scenarios use $10 steps below $200 and $25 steps from $200, with spot at trade entry. The model interpolates daily closes from these prices. Allocations use '+qty+'. KO uses the first close at or above the barrier.',y+9,{size:14});
-    y=w.paragraph('Release dates are calendar estimates from the modelled trade start and purchase schedule. Exact monthly settlement, any KO+1 cycle, trade-start lag and fees follow the issued terms.',y+3,{size:14});
-    if(withSofr) return w.paragraph('SOFR uses constant simple ACT/360 on a declining eligible balance. FD uses simple ACT/365 after release. Only the FD estimate depends on redepositing cash.',y+3,{size:14});
-    return w.paragraph('The optional FD estimate uses released principal and simple ACT/365 from modelled release to the final observation.',y+3,{size:14});
+    return w.notesLink(y+9);
+  }
+
+  function calculationNotes(w,r) {
+    w.begin(pageCount(r),'Appendix','Terms and calculation notes',
+      'Settlement, interest and return assumptions for this report.');
+    const withOutcomes = !shortReview(r);
+    const sections = [];
+    if (withOutcomes) {
+      sections.push(['Sell and hold',
+        'A sells delivered shares at the scenario price. A total P&L includes the share gain or loss'+
+        (r.withSofr?' and SOFR earned before release.':'.')+
+        ' B keeps the NVDA shares until maturity and places the full cash refund'+
+        (r.withSofr?', including SOFR,':'')+
+        ' into a fixed deposit (FD). B total P&L adds FD interest. Return on capital divides total P&L by unrounded invested capital.']);
+      sections.push(['Cash refund and fixed deposit',
+        'The full refund consists of unused principal'+(r.withSofr?' plus accrued SOFR.':'.')+
+        ' FD interest = full refund x '+format.quote(r.deposit)+' p.a. x actual days from estimated release to maturity / 365. '+
+        'An outcome with cash released at maturity earns zero FD interest. Cash outside the structure and share sale proceeds are excluded from the FD balance.']);
+    }
+    if (r.withSofr || r.review?.interest != null) {
+      sections.push(['SOFR on eligible cash',
+        'The report uses '+format.quote(r.rate)+' p.a. simple ACT/360 on eligible funded cash. '+
+        'Monthly share settlements reduce the balance. SOFR accrues to KO or maturity and is included in the modeled cash refund. Actual cash crediting can differ.']);
+    }
+    sections.push(['Price levels and display rounding',
+      'Spot, strike and KO are shown to the nearest dollar. Cash flow uses the exact trade terms. Scenario sale prices use $10 steps below $200 and $25 steps from $200. '+
+      'Returns show one decimal below 10% and whole percentages from 10%. Cash amounts over $10,000 are displayed to the nearest $100. Calculations use unrounded cash amounts.']);
+    sections.push(['Settlement and capital at risk',
+      'A daily close at or above KO stops eligible purchases subject to the guarantee. The structure can continue buying shares above market if NVDA trades below the strike. '+
+      'Release dates are model estimates. Confirm the executed quote, observation dates, settlement cycle and fees. Illustrations exclude fees, tax, financing, FX and dividends.']);
+    let y=48;
+    for (const [heading,detail] of sections) {
+      w.line(w.x,y,w.x+w.width,y);
+      w.heading(heading,y+8);
+      y=w.paragraph(detail,y+16,{size:14,color:w.colors.ink})+8;
+    }
+    if (r.withSofr || r.review?.interest != null) {
+      w.links([['New York Fed SOFR benchmark methodology','https://www.newyorkfed.org/markets/reference-rates/sofr']],y);
+      y+=5;
+    }
+    return y;
   }
 
   function prepare(report, sources, now) {
@@ -1126,8 +1235,9 @@
     const target = sources.fairValue?.value === format.bosTarget ? sources.fairValue :
       {value:format.bosTarget,reference:true};
     const identity = format.pdfIdentity([report.selection],now);
-    pdf.accumulatorFilename = identity.filename;
-    pdf.setProperties({title:identity.filename,subject:report.review?'Trade Review':'Full Page'});
+    pdf.accumulatorFilename = themes.select(theme.id).id === theme.id
+      ? identity.filename.replace(/\.pdf$/,' '+theme.id+'.pdf') : identity.filename;
+    pdf.setProperties({title:pdf.accumulatorFilename,subject:report.review?'Trade Review':'Full Page'});
     const w=writer(pdf,report,identity,theme);
     if (report.review?.koDate) {
       window.AccumulatorKoPages.summary(w,report,sources.prices,target);
@@ -1158,6 +1268,7 @@
     }
     // Keep all existing strategy page references stable, including the option comparison on p.17.
     window.AccumulatorCompanyPages.append(pdf, w.footer, coveredResearch(report), {accumulator:true, comparison, number:reportNumber, date});
+    w.fit(calculationNotes,report);
     return pdf;
   }
 

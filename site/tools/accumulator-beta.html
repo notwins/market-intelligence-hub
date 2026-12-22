@@ -127,7 +127,7 @@
 <link rel="stylesheet" href="../stocks-beta3-quarterly-charts.css?v=20261127.revenue-labels">
 <link rel="stylesheet" href="accumulator-beta-nvda-analysis.css?v=20261214-peer-financials">
 <link rel="stylesheet" href="accumulator-beta-appearance.css?v=20261222-names">
-<link rel="stylesheet" href="accumulator-full-pack.css?v=20261218-flat-overview">
+<link rel="stylesheet" href="accumulator-full-pack.css?v=20261223-report-designs">
 <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261127.atlas2"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.peer.charts"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="../company-fundamentals.css?v=20261201.explorer">
@@ -228,9 +228,11 @@
   <div class="client-sheet-controls">
     <div class="report-actions inline"><button type="button" class="primary" id="sheet-pricing" aria-label="Download 1-page PDF" disabled>1-page PDF</button><button type="button" id="sheet-research" disabled>With research</button><button type="button" id="sheet-full" disabled>Full Page</button></div>
     <fieldset class="pack-styles">
-      <legend>Full Page style</legend>
-      <label><input type="radio" name="sheetStyle" value="classic-ivory" checked>Classic Ivory</label>
-      <label><input type="radio" name="sheetStyle" value="clean-purple">Clean Purple</label>
+      <legend>Full PDF design</legend>
+      <label data-design="swiss-grid"><input type="radio" name="sheetStyle" value="swiss-grid" checked>Swiss Grid</label>
+      <label data-design="private-bank"><input type="radio" name="sheetStyle" value="private-bank">Private Bank</label>
+      <label data-design="decision-brief"><input type="radio" name="sheetStyle" value="decision-brief">Decision Brief</label>
+      <label data-design="mobile-ledger"><input type="radio" name="sheetStyle" value="mobile-ledger">Mobile Ledger</label>
     </fieldset>
     <p class="small" id="sheet-status" role="status"></p>
     <p class="small" id="sheet-full-status" role="status"></p>
@@ -485,9 +487,23 @@
     <div class="full-page-summary termstrip" id="full-page-summary" hidden></div>
     <div id="trade-result" hidden role="status"></div>
     <fieldset class="pack-styles" id="full-page-style">
-      <legend>Report style</legend>
-      <label><input type="radio" name="packStyle" value="classic-ivory" checked>Classic Ivory</label>
-      <label><input type="radio" name="packStyle" value="clean-purple">Clean Purple</label>
+      <legend>Report design</legend>
+      <label data-design="swiss-grid">
+        <input type="radio" name="packStyle" value="swiss-grid" checked>
+        <span><strong>Swiss Grid</strong><small>Open table with fine rules</small></span>
+      </label>
+      <label data-design="private-bank">
+        <input type="radio" name="packStyle" value="private-bank">
+        <span><strong>Private Bank</strong><small>Ivory paper and serif headings</small></span>
+      </label>
+      <label data-design="decision-brief">
+        <input type="radio" name="packStyle" value="decision-brief">
+        <span><strong>Decision Brief</strong><small>Sell and hold results up front</small></span>
+      </label>
+      <label data-design="mobile-ledger">
+        <input type="radio" name="packStyle" value="mobile-ledger">
+        <span><strong>Mobile Ledger</strong><small>Stacked figures for phones</small></span>
+      </label>
     </fieldset>
     <div class="inline actions">
       <button type="button" id="full-page-simulate" class="primary" hidden>Run simulation</button>
@@ -2067,13 +2083,13 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../company-research-pdf.js?v=20261222-whole-usd" defer></script>
 <script src="accumulator-company-pages.js?v=20261222-footer" defer></script>
 <script src="options-lab/calculator.js?v=1" defer></script>
-<script src="accumulator-full-pack-model.js?v=20261223-return-grid" defer></script>
+<script src="accumulator-full-pack-model.js?v=20261223-report-designs" defer></script>
 <script src="accumulator-full-pack-market.js?v=20261222-footer" defer></script>
-<script src="accumulator-full-pack-themes.js?v=20261218-results-table" defer></script>
+<script src="accumulator-full-pack-themes.js?v=20261223-report-designs" defer></script>
 <script src="accumulator-ko-pages.js?v=20261223-return-grid" defer></script>
-<script src="accumulator-full-pack-pdf.js?v=20261223-return-grid" defer></script>
+<script src="accumulator-full-pack-pdf.js?v=20261223-report-designs" defer></script>
 <script src="accumulator-model-pricing.js?v=20261222-direct" defer></script>
-<script src="accumulator-full-pack-ui.js?v=20261222-linked-ko-month" defer></script>
+<script src="accumulator-full-pack-ui.js?v=20261223-report-designs" defer></script>
 <script src="accumulator-beta-report.js?v=20261223-return-grid" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>

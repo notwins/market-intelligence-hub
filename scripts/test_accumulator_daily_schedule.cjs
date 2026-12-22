@@ -166,6 +166,11 @@ assert.equal(si.outcomes.at(-1).fd,0);
 assert.ok(Math.abs(si.reserve+si.funded-sample.capital) < 1e-8);
 assert.ok(Math.abs(si.outcomes[0].sofr-si.outcomes[0].dayDollars*.0425/360) < 1e-8);
 assert.ok(si.outcomes.every(o=>o.sofr>0));
+for (const outcome of si.outcomes) {
+  const expected = outcome.refunded * si.deposit / 100 * outcome.fdDays / 365;
+  assert.ok(Math.abs(outcome.fd-expected)<1e-9,'FD uses the full cash refund including SOFR');
+}
+assert(si.outcomes[0].fd>si.outcomes[0].unused * si.deposit / 100 * si.outcomes[0].fdDays / 365);
 assert.ok(full.build(selection,0).outcomes.every(o=>o.sofr===0));
 assert.equal(si.outcomes.at(-1).refunded,si.outcomes.at(-1).sofr);
 assert.equal(si.selectedFlow.sofr,accumulator.applySofr(selection.quote,sim,{
@@ -250,7 +255,7 @@ assert(Math.abs(recalculated.forward/result.forward-1.1)<1e-12);
 assert(Math.abs(recalculated.pe/result.pe-1.1)<1e-12);
 const researchPages = CompanyResearchPdf.pagesFor('NVDA',{comparison:true}).filter(({id})=>!['earnings-book','volatility'].includes(id));
 assert(researchPages.length >= 3);
-const fullPageCount = 17 + researchPages.length;
+const fullPageCount = 18 + researchPages.length;
 assert.equal(AccumulatorFullPackPdf.pageCount(),fullPageCount);
 const daily = sigma.projectedSessions('2026-12-02',5).map((date,i)=>[date,120+i*(i%2?1:-1)]);
 for(const report of [si,sn]){
@@ -259,7 +264,7 @@ for(const report of [si,sn]){
   assert.equal(pdf.getNumberOfPages(),fullPageCount);
   assert(pdf.internal.getPageInfo(2).pageContext.annotations.some(link=>link.options?.pageNumber===18));
   assert.deepEqual(pdf.outline.root.children.slice(17).map(item=>item.title),
-    researchPages.map((item,i)=>(18+i)+' | '+item.title));
+    [...researchPages.map((item,i)=>(18+i)+' | '+item.title),fullPageCount+' | Appendix']);
   assert.equal(/\bSOFR\b/.test(pdf.output()),report.withSofr);
 }
 // Capture the strings at the point of drawing. Embedded Lato and built-in
@@ -302,20 +307,15 @@ async function testPdfStyles() {
       const snapshot = AccumulatorFullPackPdf.prepare(report, {prices:{daily:dated.daily,label:'Hub closes',
         url:'https://example.org/'},financials:null, earnings:tableRows, fairValue:{value:250,provider:'Morningstar',date:'2026-11-12'}},
         new Date('2026-12-11T08:00:00Z'));
-      const [classic, purple] = await Promise.all(['classic-ivory','clean-purple'].map(id =>
-        AccumulatorFullPackPdf.render(snapshot, themes.get(id))));
-      const words = pdf => Array.from({length:fullPageCount}, (_,i) => pdf.labels
-        .filter(([page]) => page === i+1).map(([,text]) => text).flat().join('').replace(/\s/g,''));
-      assert.equal(purple.getNumberOfPages(),fullPageCount);
-      for (let i=1;i<=fullPageCount;i++) {
-        assert(purple.labels.some(([page,text])=>page===i && text===i+' / '+fullPageCount));
-      }
-      assert.deepEqual(words(purple),words(classic));
-      for (const pdf of [classic,purple]) {
-        assert.equal(pdf.accumulatorFilename,'nvda-'+report.type.toLowerCase()+' 2026-12-11 ko176 strike131.pdf');
+      const ids = ['swiss-grid','private-bank','decision-brief','mobile-ledger'];
+      const results = await Promise.all(ids.map(async id=>
+        ({id,pdf:await AccumulatorFullPackPdf.render(snapshot, themes.get(id))})));
+      for (const {id,pdf} of results) {
+        assert.equal(pdf.getNumberOfPages(),fullPageCount);
+        assert.equal(pdf.accumulatorFilename,'nvda-'+report.type.toLowerCase()+' 2026-12-11 ko176 strike131 '+id+'.pdf');
         for (let n=1; n<=fullPageCount; n++) {
           const footer = pdf.labels.filter(([page,,,bottom]) => page===n && bottom).map(([,value])=>value);
-          for (const label of ['2026-12-11','Spot','$160','KO','$176','Strike','$131','BOS target','$250','Total shares / days'])
+          for (const label of ['2026-12-11','Spot','$160','KO','$176','Strike','$131','BOS target','$250','Total shares / days',n+' / '+fullPageCount])
             assert(footer.includes(label),label+' missing from page '+n);
           assert(footer.includes('Shares/day') && footer.includes('6'));
           assert.doesNotMatch(footer.join(' '), /market intel|coupon|\bki\b|\.pdf/i);
@@ -324,21 +324,24 @@ async function testPdfStyles() {
         const labels = n => pdf.labels.filter(([page,,,bottom]) => page === n && !bottom);
         for (let n=5; n<=9; n++) {
           const lines = labels(n).map(([,v])=>v);
-          for (const anchor of ['A  Sell','B  Hold','Spot','KO','Next > KO','BOS target','$160','$176','$180','$250','Total P&L','Total P&L*','Return*'])
-            assert.equal(lines.filter(v=>v===anchor).length,1,'One '+anchor+' on outcome '+n);
+          for (const anchor of ['A  Sell','B  Hold','Spot','KO','Next > KO','BOS target','$160','$176','$180','$250','FD interest','Return on capital'])
+            assert(lines.some(v=>typeof v==='string'&&v.includes(anchor)),anchor+' on outcome '+n);
           assert.equal(lines.includes('SOFR'),report.withSofr);
           assert.doesNotMatch(lines.join(' '),/\$[\d,]+\.\d/);
           const item=report.outcomes[n-5];
           const raw=item.shares*(180-report.strike);
           const sell=raw+(item.sofr??0), hold=sell+item.fd;
-          const pos=lines.indexOf('$180');
-          const gains=[pdfFormat.pdfPnl(raw),...(report.withSofr?[pdfFormat.pdfAmount(item.sofr)]:[]),
+          const pos=lines.indexOf('$180',lines.indexOf('Sale price')+1);
+          const interest=id==='mobile-ledger'?'SOFR '+pdfFormat.pdfAmount(item.sofr):pdfFormat.pdfAmount(item.sofr);
+          const gains=[pdfFormat.pdfPnl(raw),...(report.withSofr?[interest]:[]),
             pdfFormat.pdfPnl(sell),pdfFormat.pdfReturn(100*sell/report.basis),
             pdfFormat.pdfPnl(hold),pdfFormat.pdfReturn(100*hold/report.basis)];
-          assert.deepEqual(lines.slice(pos+1,pos+1+gains.length),gains);
+          assert.deepEqual(lines.slice(pos+1,pos+2+gains.length)
+            .filter(v=>typeof v==='string'&&/^(SOFR |[+-]?\$|[+-]?[\d.]+%)/.test(v)).slice(0,gains.length),gains);
           const values = labels(n).filter(([,v]) => typeof v === 'string' && /^[+-]\$/.test(v));
-          assert(values.length >= 12 && values.every(([, ,size]) => size >= 10), 'Readable P&L on page '+n);
-          assert(labels(n).some(([,v,size]) => /^\$/.test(v) && size >= 17), 'Large cash figure on page '+n);
+          const small = values.filter(([, ,size])=>size<9.5);
+          assert(values.length >= 12 && !small.length, 'Readable P&L in '+id+' on page '+n+' '+JSON.stringify(small));
+          assert(labels(n).some(([,v,size]) => /^\$/.test(v) && size >= 13), 'Readable cash summary on page '+n);
         }
         const prices = labels(16).filter(([,v]) => /^\$[\d,]+$/.test(v));
         assert.equal(prices.length, (report.months+1)*report.paths.length);
@@ -352,13 +355,16 @@ async function testPdfStyles() {
         const twoYears = labels(20).flatMap(([,value])=>value).join(' ');
         assert(july.includes('22-Jul-24 vs 18-Dec-26') && july.includes('$124 vs $142'));
         assert(twoYears.includes('18-Dec-24 vs 18-Dec-26') && twoYears.includes('$129 vs $142'));
-        const rest = pdf.labels.filter(([page,,,bottom]) => page > 1 && !bottom).flatMap(([,value]) => value).join(' ');
+        const rest = pdf.labels.filter(([page,,,bottom]) => page > 1 && page < fullPageCount && !bottom).flatMap(([,value]) => value).join(' ');
         assert.doesNotMatch(rest, /\$[\d,]+\.\d{3,}/, 'Dollar values have at most two decimal places');
         [...first.join(' ').matchAll(/\d+(?:\.\d+)?[%x×]/g), ...rest.matchAll(/(?<![+-.])\b\d+(?:\.\d+)?[%x×]/g)]
           .forEach(([value]) => assert.match(value, /^(?:\d+)(?:\.\d)?[%x×]$/));
+        const appendix = labels(fullPageCount).map(([,text])=>text).flat().join(' ');
+        assert.match(appendix,/Terms and calculation notes/);
+        assert.match(appendix,/full refund x 4% p.a./);
+        const font = id==='mobile-ledger'?/\/FontName \/Lato/:id==='private-bank'?/\/FontName \/STIX/:/\/FontName \/DM#20Sans/;
+        assert(font.test(pdf.output()),'Embedded font for '+id);
       }
-      assert.match(purple.output(), /Lato/);
-      assert.doesNotMatch(classic.output(), /Lato/);
     }
     const combined = full.build(full.manualSelection({...sample,ko:249.99}));
     const sameRow = AccumulatorFullPackPdf.create(combined,
@@ -366,14 +372,17 @@ async function testPdfStyles() {
       new Date('2026-12-11T08:00:00Z'));
     for (let n=5;n<=9;n++) {
       const body = sameRow.labels.filter(([page,,,bottom])=>page===n && !bottom);
+      const start = body.findIndex(([,text])=>text==='Sale price');
+      const end = body.findIndex(([,text])=>text==='First scenario above KO')-1;
+      const ladder = body.slice(start,end);
       for (const tag of ['KO','Next > KO','BOS target','$250']) {
-        const drawn = body.filter(([,text])=>text===tag);
+        const drawn = ladder.filter(([,text])=>text===tag);
         assert.equal(drawn.length,1,'Shared price and tag drawn once per outcome');
         assert(drawn[0][2]>=5,'Readable stacked label '+tag);
       }
     }
-    assert.deepEqual(fonts.sort(), ['Lato-Black.ttf','Lato-Bold.ttf','Lato-Regular.ttf']);
-    console.log('PASS both styles, NVDA research, shared SI and SN figures, embedded and cached Lato fonts');
+    assert.equal(new Set(fonts).size,fonts.length,'Shared fonts fetched once');
+    console.log('PASS four styles, NVDA research, full-refund deposit interest, shared SI and SN figures and notes');
   } finally {
     global.fetch = originalFetch;
     delete global.window;

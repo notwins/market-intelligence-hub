@@ -239,13 +239,14 @@
       const unused = Math.max(0, difference(funded, exit.spent));
       const {sofr: interest} = model.applySofr(quote, run, {startDate, observations, rate, funded});
       const sofr = interest?.total ?? null;
+      const refunded = unused + (sofr ?? 0);
       const fdDays = elapsed(release, lastObservation);
       return {
         shareCost: exit.spent, shares: exit.shares, unused, releaseDay, release,
         daysToRelease: elapsed(startDate, release),
         dayDollars: interest?.weightedCashDays ?? 0, interestDays: interest?.accruedDays ?? 0,
-        sofr, refunded: unused + (sofr ?? 0),
-        fdDays, fd: unused * DEPOSIT / 100 * fdDays / 365
+        sofr, refunded,
+        fdDays, fd: refunded * DEPOSIT / 100 * fdDays / 365
       };
     }
 

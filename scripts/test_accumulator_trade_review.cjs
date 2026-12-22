@@ -144,12 +144,12 @@ for (const [review,pages,input=selection] of [[live,17],[closed,5],[gap,3],[firs
   [bookedSI,5,pack.manualSelection({...booked,type:'SI'})],[settled,5,pack.manualSelection(proof)]]) {
   const report = {...pack.build(input),review};
   const pdf = AccumulatorFullPackPdf.create(report,{prices:{...prices,daily:history.filter(([d])=>d<=review.asOf)},financials:null},new Date());
-  assert.equal(pdf.getNumberOfPages(),pages+researchPages.length);
+  assert.equal(pdf.getNumberOfPages(),pages+researchPages.length+1);
   assert.equal(AccumulatorFullPackPdf.pageCount(report),pdf.getNumberOfPages());
   const companyPage = review.koDate ? 5 : 3;
   assert(pdf.internal.getPageInfo(companyPage).pageContext.annotations.some(link=>link.options?.pageNumber===pages+1));
   assert.deepEqual(pdf.outline.root.children.slice(pages).map(item=>item.title),
-    researchPages.map((item,i)=>(pages+i+1)+' | '+item.title));
+    [...researchPages.map((item,i)=>(pages+i+1)+' | '+item.title),pdf.getNumberOfPages()+' | Appendix']);
   for (let i=pages+1;i<=pdf.getNumberOfPages();i++) {
     pdf.setPage(i);
     assert(pdf.internal.pageSize.getHeight()>pdf.internal.pageSize.getWidth(), 'Portrait research appendix');

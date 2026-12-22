@@ -52,7 +52,7 @@
     observer.observe(target.closest('main'));
     setTimeout(stop, 10000);
   }
-  let style = themes.get(url.searchParams.get('reportStyle') || storage.read('nvdaReportStyle', 'classic-ivory'));
+  let style = themes.select(url.searchParams.get('reportStyle') || storage.read('nvdaReportStyle', 'swiss-grid'));
   let recent, previewPack, viewer;
   let previewVersion = 0;
   const format = new Intl.NumberFormat('en-US', {maximumFractionDigits: 6});
@@ -277,7 +277,7 @@
     currentButton.setAttribute('aria-label', currentButton.title);
   }
 
-  // Keep the price series, option values and model output together for both designs.
+  // Each design renders the same dated inputs and scenario calculations.
   async function prepare(selection, rate) {
     const now = new Date();
     const key = JSON.stringify([selection, rate, market.getState().latest, window.MarketPrices?.version?.(), Math.floor(now.getTime() / 60000)]);
@@ -316,7 +316,7 @@
     viewer?.clear();
   }
 
-  async function showPreview(pack) {
+  async function showPreview(pack, page = 1) {
     const version = ++previewVersion;
     const theme = style;
     previewPack = pack;
@@ -328,19 +328,19 @@
     feedback.textContent = 'Loading report preview…';
     try {
       const [module, pdf] = await Promise.all([
-        import('./accumulator-full-pack-preview.mjs?v=20261218-traded'), documentFor(pack, theme)
+        import('./accumulator-full-pack-preview.mjs?v=20261223-report-designs'), documentFor(pack, theme)
       ]);
       if (version !== previewVersion) return;
       viewer ??= module.createPreview({view, feedback, picker:document.getElementById('nvda-pack-page'),
         previous:document.getElementById('nvda-pack-prev'), next:document.getElementById('nvda-pack-next')});
-      await viewer.load(pdf.output('arraybuffer'));
+      await viewer.load(pdf.output('arraybuffer'), page);
     } catch (error) {
       if (version === previewVersion) feedback.textContent = error.message || 'Preview unavailable. Try the PDF download.';
     }
   }
 
   styles.forEach(input => input.addEventListener('change', () => {
-    style = themes.get(input.value);
+    style = themes.select(input.value);
     setStyle();
     const saved = storage.write('nvdaReportStyle', style.id);
     if (url.searchParams.has('reportStyle')) {
@@ -349,7 +349,7 @@
       history.replaceState(history.state, '', current);
     }
     if (!busy && !waitingForPrices && !saved) status.textContent = sheetStatus.textContent = 'This browser could not remember the PDF style.';
-    if (previewPack) showPreview(previewPack);
+    if (previewPack) showPreview(previewPack, Number(document.getElementById('nvda-pack-page').value) || 1);
   }));
 
   function formInput() {
@@ -755,7 +755,9 @@
         toggleTrade();
       }
       for (const key of linkKeys) {
-        if (typeof saved.values[key] === 'string' && saved.values[key].length <= 48) fields[key].value = saved.values[key];
+        if (key !== 'packStyle' && typeof saved.values[key] === 'string' && saved.values[key].length <= 48) {
+          fields[key].value = saved.values[key];
+        }
       }
       if (saved.traded === true) {
         const capital = fields.capital.value;
@@ -784,7 +786,7 @@
           saved.path.daily.every(price => Number.isFinite(price) && price >= 0 && price <= 1000000)) {
         sharedPath = {daily:saved.path.daily, label:typeof saved.path.label === 'string' ? saved.path.label.slice(0, 180) : undefined};
       }
-      style = themes.get(fields.packStyle.value || style.id);
+      if (typeof saved.values.packStyle === 'string') style = themes.select(saved.values.packStyle);
       setStyle();
       render();
       openSharedPdf = fragment.get('view') === 'pdf';

@@ -112,7 +112,7 @@ export function createPreview({view, picker, previous, next, feedback}) {
     previous.disabled = next.disabled = picker.disabled = true;
   }
 
-  async function load(data) {
+  async function load(data, initialPage = 1) {
     picker.disabled = false;
     width = view.clientWidth;
     view.setAttribute('aria-busy', 'true');
@@ -127,6 +127,7 @@ export function createPreview({view, picker, previous, next, feedback}) {
     if (task !== current) return;
     picker.replaceChildren();
     for (let page = 1; page <= numPages; page++) picker.add(new Option(page + ' / ' + numPages, page));
+    picker.value = Math.max(1, Math.min(numPages, initialPage));
     return paint();
   }
   return {clear, load};
