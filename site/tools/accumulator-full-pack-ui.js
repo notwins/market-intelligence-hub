@@ -544,7 +544,7 @@
     if (!form.reportValidity()) return;
     try {
       const selection = manualSelection();
-      if (selection.manual) window.AccumulatorBetaScenario.loadManualTerms(selection, formInput(), fields.rate.valueAsNumber);
+      if (selection.manual) window.AccumulatorBetaScenario.loadManualTerms(selection, formInput(), fields.rate.valueAsNumber, sharedPath);
       else document.getElementById('overview').scrollIntoView({block:'start'});
     } catch (error) {
       status.textContent = error.message;
@@ -612,6 +612,10 @@
       if (quote.sizing !== 'daily') terms.set('z', 'monthly');
       if (model.product(quote) === 'SI' && fields.rate.valueAsNumber !== model.SOFR && !fields.rate.disabled) {
         terms.set('r', fields.rate.value);
+      }
+      const scenarioMonth = /^KO at month (\d+)$/.exec(selection.path || '')?.[1];
+      if (scenarioMonth && simulation.koDay === simulation.monthEnds[Number(scenarioMonth) - 1]) {
+        terms.set('km', scenarioMonth);
       }
       if (action === 'pdf') terms.set('pdf', '1');
       else if (anchor === 'report') terms.set('report', '1');
@@ -696,12 +700,25 @@
     }
     render();
     if (!form.checkValidity()) throw Error('The linked values are outside the supported range.');
+    const koMonth = read('km') ? Number(read('km')) : null;
+    if (koMonth !== null) {
+      const {simulation} = manualSelection();
+      const triggerDay = simulation.monthEnds[koMonth - 1];
+      if (!Number.isInteger(koMonth) || koMonth < 1 || !triggerDay) {
+        throw Error('The linked KO month must be within the tenor.');
+      }
+      const triggerPrice = (Math.floor(simulation.ko * 100 + 1e-8) + 1) / 100;
+      const belowKO = Math.max(0, Math.min(spot, (Math.ceil(simulation.ko * 100 - 1e-8) - 1) / 100));
+      const daily = Array.from({length: simulation.days}, (_, i) => i + 1 >= triggerDay ? triggerPrice : belowKO);
+      sharedPath = {daily, label: 'KO at month ' + koMonth, month: koMonth};
+    }
     const selection = manualSelection();
     openSharedPdf = read('pdf') === '1';
     if (!openSharedPdf && read('report') !== '1' && selection.quote.months <= 12) {
-      window.AccumulatorBetaScenario.loadManualTerms(selection, formInput(), fields.rate.valueAsNumber);
-      document.getElementById('setup').scrollIntoView({block:'start'});
-      document.getElementById('accumulator-setup-link-status').textContent = 'Linked terms loaded.';
+      window.AccumulatorBetaScenario.loadManualTerms(selection, formInput(), fields.rate.valueAsNumber, sharedPath);
+      if (koMonth === null) document.getElementById('setup').scrollIntoView({block:'start'});
+      document.getElementById('accumulator-setup-link-status').textContent =
+        koMonth === null ? 'Linked terms loaded.' : 'Linked KO scenario · month ' + koMonth + '.';
     } else {
       document.getElementById('full-page-pdf').scrollIntoView({block:'start'});
       status.textContent = 'Linked terms loaded.';
