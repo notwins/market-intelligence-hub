@@ -10,10 +10,10 @@
   const decimal = (value, places = 3) => Number.isFinite(value) ?
     value.toLocaleString('en-GB', {maximumFractionDigits:places}) : '—';
   const count = n => n.toLocaleString('en-GB');
-  const fxView = 'holdings-fx', sharesView = 'holdings-shares', privateView = 'holdings-private';
+  const fxView = 'holdings-fx', sharesView = 'holdings-shares', privateView = 'holdings-private', historyView = 'holdings-history';
   const names = {
     holdings:'Bonds', watchlist:'Temasek & U.S. Treasuries', sgd:'SGD bonds', usd:'USD bonds',
-    [fxView]:'FX pairs', [sharesView]:'Shares', [privateView]:'Private bonds'
+    [fxView]:'FX pairs', [sharesView]:'Shares', [privateView]:'Private bonds', [historyView]:'Price History'
   };
   const marketViews = new Set(['watchlist','sgd','usd']);
   const state = () => view===privateView ? legacy : crm;
@@ -39,7 +39,7 @@
     const bookList = list.schemaVersion === 2;
     const commonFields = 'schemaVersion sourceDate bonds currencies fx';
     require((bookList || list.schemaVersion === 1) && date(list.sourceDate) &&
-      fields(list, bookList ? commonFields+' checkedOn shares' : commonFields));
+      fields(list, bookList ? commonFields+' checkedOn shares history' : commonFields));
     require(Array.isArray(list.bonds) && Array.isArray(list.currencies) && Array.isArray(list.fx));
     require(list.currencies.every(validCode));
     if (bookList) require(MarketCore.validDate(list.checkedOn) && Array.isArray(list.shares));
@@ -74,6 +74,7 @@
       require(!unique.has(item.pair));
       unique.add(item.pair);
     }
+    if (bookList) WatchlistHistoryData.validate(list.history, list);
     return list;
   }
   async function getFX() {
@@ -110,10 +111,10 @@
     if (bookList) {
       $('choose').textContent = has ? 'Replace list' : 'Open list';
       $('forget').hidden = !has;
-      $('local-state').textContent = has ? 'CRM Book Holdings' : 'Open your private watchlist';
+      $('local-state').textContent = has ? 'Saved watchlist' : 'Open your private watchlist';
       $('local-hint').textContent = has
         ? 'Checked '+day(client.checkedOn)+'. Saved open positions.'
-        : 'Choose the CRM watchlist saved on this device. It opens in this browser.';
+        : 'Choose the watchlist saved on this device. It opens in this browser.';
       return;
     }
     $('forget').hidden = !has;
@@ -214,7 +215,7 @@
       const next = validate(JSON.parse(await file.text()));
       if (marketViews.has(view) || selected!==state()) return;
       if (next.schemaVersion!==selected.version) {
-        notice('file-error', selected===crm ? 'Choose a CRM Book Holdings watchlist file.' : 'Choose a bond and FX list.');
+        notice('file-error', selected===crm ? 'Choose a My Watchlist file.' : 'Choose a bond and FX list.');
         return;
       }
       setList(next);
@@ -287,6 +288,14 @@
     else if (field==='rate') td.textContent = decimal(value,6);
     else if (['unit','method','currency','vendorType'].includes(field)) td.textContent = value || '—';
     else td.textContent = decimal(value,field==='coupon'?5:4);
+    if (['holdings',sharesView,fxView].includes(view) &&
+        ['name','security','pair'].includes(field) && (row.isin || row.pair)) {
+      const chart = part('button','Chart','history-link');
+      chart.type = 'button';
+      chart.setAttribute('aria-label','Price history for '+(row.name || row.security || row.pair));
+      chart.onclick = () => WatchlistHistory.open(row);
+      td.append(chart);
+    }
     return td;
   };
   function compare(a,b) {
@@ -371,7 +380,12 @@
     $('count-shares').textContent = crm.list ? count(crm.list.shares.length) : '';
     $('count-fx').textContent = crm.list ? count(crm.list.fx.length) : '';
     for (const id of ['watchlist','sgd','usd']) $('count-'+id).textContent = book[id].length ? count(book[id].length) : '—';
-    $('list').hidden = !market && !client;
+    $('list').hidden = view===historyView || (!market && !client);
+    WatchlistHistory.show(crm.list, view===historyView);
+    if (view===historyView) {
+      $('rows').replaceChildren();
+      return;
+    }
     const searchLabel = view===fxView ? 'Currency or pair' :
       view===sharesView ? 'Name, ISIN, currency or type' : 'Name, ISIN or currency';
     const search = $('search');

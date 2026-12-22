@@ -33,7 +33,7 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 .qa .view-anchor { position:absolute; inset:0 auto auto 0; width:1px; height:1px; }
 .qa .section-head > div { display:flex; flex-wrap:wrap; gap:5px 16px; }
 .qa .section-head a,.qa .fx-heading a { font-weight:600; font-size:14px; }
-.qa .views { grid-template-columns:repeat(3,minmax(0,1fr)); margin:14px 0 0; gap:0; border:1px solid #c6d5dc; background:white; border-radius:9px; overflow:hidden; }
+.qa .views { grid-template-columns:repeat(4,minmax(0,1fr)); margin:14px 0 0; gap:0; border:1px solid #c6d5dc; background:white; border-radius:9px; overflow:hidden; }
 .qa .views a { display:flex; align-items:center; justify-content:center; padding:13px 8px; gap:9px; font-size:16px; color:var(--ink); font-weight:650; text-decoration:none; }
 .qa .views a+a { border-left:1px solid var(--rule); }
 .qa .views a:hover { background:#edf7f5; }
@@ -90,6 +90,22 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 .qa #pairs strong { font-size:18px; font-weight:650; }
 .qa #pairs span { font-size:13px; font-weight:650; color:var(--ink); }
 .qa #fx-note { margin-top:9px; }
+.qa #price-history { margin-top:14px; padding:18px 20px; border:1px solid var(--rule); background:white; border-radius:10px; min-width:0; }
+.qa .history-head,.qa .history-controls { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.qa .history-controls { display:grid; grid-template-columns:minmax(0,3fr) minmax(120px,1fr); margin:14px 0 9px; }
+.qa .history-controls label,.qa .history-date { color:var(--quiet); font-size:13px; font-weight:650; }
+.qa .history-controls select { display:block; width:100%; min-width:0; padding:8px 10px; margin-top:4px; border:1px solid #b5c8d2; border-radius:6px; background:white; color:var(--ink); font:inherit; }
+.qa .history-controls select:focus-visible { outline:3px solid #1577b9; outline-offset:2px; }
+.qa #history-series { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr)); gap:7px; margin:10px 0; }
+.qa .history-stat { border:1px solid var(--rule); border-left:4px solid #08756b; padding:8px 11px; background:#f5faf9; border-radius:6px; }
+.qa .history-stat.estimated { border-left-color:#72519a; background:#f7f4fb; }
+.qa .history-stat span,.qa .history-stat small { display:block; color:var(--quiet); font-size:12px; }
+.qa .history-stat strong { font-size:21px; color:var(--ink); }
+.qa #history-plot { display:block; width:100%; height:clamp(218px,36vw,372px); }
+.qa .history-date { display:flex; align-items:center; gap:12px; }
+.qa .history-date input { flex:1; min-width:0; accent-color:var(--accent); }
+.qa #history-reading { display:block; margin:5px 0; font-size:13px; }
+.qa .history-link { display:block; padding:2px 0; margin-top:4px; color:#135968; border:0; font-size:12px; text-decoration:underline; }
 @media(min-width:1021px) and (max-width:1250px) {
   .qa .shortcuts a { padding-inline:10px 20px; gap:7px; font-size:15px; }
   .qa .shortcuts a::after { right:6px; }
@@ -111,8 +127,9 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
   .qa .section-head,.qa .view-anchor { scroll-margin-top:12px; }
   .qa .section-head > div { column-gap:12px; }
   .qa .section-head a,.qa .fx-heading a { font-size:12px; }
-  .qa .views { margin-top:11px; }
+  .qa .views { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:11px; }
   .qa .views a { padding:11px 3px; gap:6px; font-size:13px; min-height:44px; }
+  .qa .views a:nth-child(n+3) { border-top:1px solid var(--rule); }
   .qa .views span { font-size:11px; padding:2px 5px; }
   .qa #private-view,.qa #list { padding:13px 12px 9px; margin-top:10px; }
   .qa .list-controls { flex-direction:column; align-items:stretch; }
@@ -133,6 +150,10 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
   .qa .page-bar { flex-wrap:wrap; }
   .qa .file-actions { width:100%; }
   .qa .file-actions label { width:100%; }
+  .qa #price-history { padding:12px; }
+  .qa .history-head { align-items:flex-start; }
+  .qa .history-head button { padding:6px 9px; font-size:12px; flex:none; }
+  .qa .history-controls { grid-template-columns:minmax(0,1fr) minmax(92px,.45fr); gap:7px; }
 }
 @media(max-width:370px) {
   .qa .views a { flex-direction:column; gap:2px; }

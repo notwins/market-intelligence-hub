@@ -8,11 +8,17 @@
   <meta name="description" content="Open your private My Watchlist, Daily PDFs, Cross-Asset Returns, My Calls and NVIDIA tools.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/quick-access-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/quick-access-180.png">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2">
-  <link rel="stylesheet" href="quick-access.css?v=20261222.book.holdings">
+  <link rel="stylesheet" href="quick-access.css?v=watchlist.price.history">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.compact.bar2"></script>
   <script defer src="v3-core.js"></script>
+  <script defer src="bonds-beta-data.js"></script>
+  <script defer src="Bond%20Prices%20-%20Type%20JS%20-%2016-Nov-03.10.js"></script>
+  <script defer src="stocks-beta2-charts.js"></script>
+  <script defer src="share-prices.js?v=watchlist.recent.closes" data-price-render-only></script>
   <script defer src="quick-access-data.js?v=20261222.book.holdings"></script>
-  <script defer src="quick-access.js?v=20261222.book.holdings"></script>
+  <script defer src="watchlist-history-data.js?v=1"></script>
+  <script defer src="watchlist-history.js?v=1"></script>
+  <script defer src="quick-access.js?v=watchlist.price.history"></script>
 </head>
 <body>
   <main class="qa" id="main">
@@ -37,6 +43,7 @@
     <div class="section-head" id="holdings">
       <span id="holdings-fx" class="view-anchor"></span>
       <span id="holdings-shares" class="view-anchor"></span>
+      <span id="holdings-history" class="view-anchor"></span>
       <span id="holdings-private" class="view-anchor"></span>
       <h2>My Watchlist</h2>
       <div><a href="#watchlist">Market bond lists</a><a href="carry-trade.html#swiss-data">Swiss yields</a><a href="fred-feed.html">50Y Treasury &amp; FX history</a><a href="credit-yields.html">Credit &amp; Yields · USD / SGD</a><a href="bonds-beta.html">Bond charts</a><a href="v4.html#master/pivot">Master Pivot</a></div>
@@ -45,6 +52,7 @@
       <a href="#holdings">Bonds <span id="count-holdings"></span></a>
       <a href="#holdings-fx">FX <span id="count-fx"></span></a>
       <a href="#holdings-shares">Shares <span id="count-shares"></span></a>
+      <a href="#holdings-history">Price History</a>
     </nav>
     <nav class="bond-views" aria-label="Market bond lists" hidden>
       <a href="#watchlist">Temasek &amp; UST <span id="count-watchlist"></span></a>
@@ -85,10 +93,30 @@
       </div>
       <div class="page-bar"><span id="results" role="status"></span><div id="pages" hidden><button id="previous" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button></div></div>
     </section>
+    <section id="price-history" aria-labelledby="history-title" hidden>
+      <div class="history-head">
+        <div><h3 id="history-title">Price History</h3><p id="history-updated" class="caption" role="status"></p></div>
+        <button id="history-refresh" type="button">Check latest prices</button>
+      </div>
+      <div class="history-controls">
+        <label>Instrument<select id="history-instrument"></select></label>
+        <label>Range<select id="history-period"><option value="1">1 month</option><option value="3">3 months</option><option value="12">1 year</option><option value="60" selected>5 years</option></select></label>
+      </div>
+      <p id="history-empty" class="caption"></p>
+      <div id="history-chart" hidden>
+        <p id="history-unit" class="caption"></p>
+        <div id="history-series" aria-label="Latest values in the selected period"></div>
+        <canvas id="history-plot" role="img" aria-label="Historical price chart" aria-describedby="history-unit history-reading"></canvas>
+        <label class="history-date">Observation date<input id="history-date" type="range" min="0" step="1" max="0" value="0"></label>
+        <output id="history-reading" for="history-date"></output>
+        <p id="history-model-note" class="caption" hidden>Dashed prices use same-day Treasury yields. The Treasury curve covers newer dates when available. <a href="https://fred.stlouisfed.org/series/DGS10" rel="noreferrer">FRED</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" rel="noreferrer">U.S. Treasury</a></p>
+        <p id="history-strip-note" class="caption" hidden>Principal STRIPS use a single payment at maturity. The modeled window starts from compatible Treasury issue terms. The STRIP creation date is unavailable.</p>
+      </div>
+    </section>
     <details class="notes">
       <summary>Sources &amp; definitions</summary>
       <p>Temasek and U.S. Treasury prices come from the bond watchlist. Bid and ask are quoted per 100 of face value. The yield basis appears below each yield. A retained price is the most recent saved observation after an unsuccessful check.</p>
-      <p>My Watchlist lists unique securities with an open quantity in the saved CRM Book Holdings. FX pairs reference foreign holding currencies against SGD. The Shares tab includes listed ETFs.</p>
+      <p>My Watchlist lists unique securities from the saved open positions. FX pairs reference foreign currencies against SGD. The Shares tab includes listed ETFs.</p>
       <p>Security prices match by exact ISIN and currency. Master Pivot prices are undated. Fixed AR is the advance rate in the file. A dash marks unavailable data.</p>
       <p>FX reference rates come from the Federal Reserve H.10 snapshot. The rate is in units of the second currency per unit of the first. Cross rates use observations from the same date. <a href="fred-feed.html">History and CSV downloads</a>.</p>
       <p>Booked FX references use the Hub’s Friday-ending Federal Reserve H.10 data.</p>

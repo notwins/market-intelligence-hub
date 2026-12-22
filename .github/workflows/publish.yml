@@ -195,6 +195,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: python3 scripts/refresh_market_history.py
+      - name: Refresh recent official Treasury par yields for price estimates
+        if: steps.fred_weekly.outcome == 'success' || steps.fred_weekly.outcome == 'failure'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: python3 scripts/refresh_treasury_curve_latest.py
       - name: Check completed Swiss month and retry pending SNB releases
         id: swiss_history
         if: steps.sgs_mode.outputs.enabled != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 0 * * *')
