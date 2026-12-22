@@ -363,20 +363,33 @@
     const download = document.getElementById('pricing-download');
     const exportStatus = document.getElementById('pricing-export-status');
     const pdfStyle = document.getElementById('pricing-pdf-style');
+    const pdfButtons = [...main.querySelectorAll('[data-pdf]')];
+    function updateDownloadLabels() {
+      const {value:id, label} = pdfStyle.selectedOptions[0];
+      for (const button of pdfButtons) {
+        const action = button.dataset.pdf === 'summary' ? 'Download 2-page summary' : 'Download PDF';
+        button.querySelector('[data-pdf-label]').textContent = action + ' · ' + label;
+        button.dataset.pdfStyle = id;
+      }
+    }
+    pdfStyle.addEventListener('change', updateDownloadLabels);
+    updateDownloadLabels();
+
     let exporting = false;
-    for (const button of main.querySelectorAll('[data-pdf]')) {
+    for (const button of pdfButtons) {
       button.addEventListener('click', async () => {
         const summaryOnly = button.dataset.pdf === 'summary';
         if (exporting || (!summaryOnly && (!spot() || !target()))) return;
+        const design = root.AccumulatorFullPackThemes.select(pdfStyle.value);
         exporting = true;
         button.parentElement.append(exportStatus);
-        exportStatus.textContent = 'Preparing PDF…';
+        exportStatus.textContent = 'Preparing ' + design.label + '…';
         try {
           const edition = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Singapore'}).format(new Date());
           const report = await root.Accumulator3DPdf.render({
             jsPDF: root.jspdf.jsPDF, pricing: api, sources, edition, summaryOnly,
             spot: spot(), target: target(), closeDate: customSpot ? null : closeDate
-          }, pdfStyle.value);
+          }, design.id);
           const url = URL.createObjectURL(new Blob([report.bytes], {type: 'application/pdf'}));
           const link = document.createElement('a');
           link.href = url;
@@ -385,7 +398,7 @@
           link.click();
           link.remove();
           setTimeout(() => URL.revokeObjectURL(url), 60000);
-          exportStatus.textContent = report.pages.length + '-page PDF ready.';
+          exportStatus.textContent = report.pages.length + '-page PDF ready · ' + design.label;
         } catch (error) {
           console.error('Accumulator PDF', error);
           exportStatus.textContent = 'PDF unavailable. Refresh the page and try again.';

@@ -271,8 +271,9 @@
 
   function setStyle() {
     styles.forEach(input => { input.checked = input.value === style.id; });
-    submit.textContent = (fields.traded.checked ? 'Download Trade Review — ' : 'Download PDF — ') + style.label;
-    submit.dataset.pdfStyle = preview.dataset.pdfStyle = style.id;
+    submit.textContent = (fields.traded.checked ? 'Download Trade Review · ' : 'Download Full Page PDF · ') + style.label;
+    currentButton.textContent = 'Full Page · ' + style.label;
+    submit.dataset.pdfStyle = preview.dataset.pdfStyle = currentButton.dataset.pdfStyle = style.id;
     currentButton.title = (fields.traded.checked ? 'Download Trade Review — ' : 'Download ' + fullPageLength + 'Full Page PDF — ') + style.label;
     currentButton.setAttribute('aria-label', currentButton.title);
   }

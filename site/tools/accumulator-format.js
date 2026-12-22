@@ -84,27 +84,25 @@
 
   const pdfReturn = value => (Number.isFinite(value) && value >= .05 ? '+' : '') + pdfPercent(value);
 
-  const scenarioStep = price => price < 200 ? 10 : 25;
   function pdfScenarioPrice(price) {
-    const step = scenarioStep(price);
-    return Math.round(price / step) * step;
+    const tens = Math.round(price / 10) * 10;
+    const twentyFives = Math.round(price / 25) * 25;
+    return Math.abs(price - tens) <= Math.abs(price - twentyFives) ? tens : twentyFives;
   }
 
-  // The next scenario level must clear the actual barrier, including on-grid KOs.
-  function aboveKo(ko) {
-    const step = scenarioStep(ko);
-    return (Math.floor(ko / step) + 1) * step;
-  }
+  // The next $10 increment must clear the actual barrier, including on-grid KOs.
+  const aboveKo = ko => (Math.floor(ko / 10) + 1) * 10;
+  const pdfStrikePrice = value => '$' + oneDecimal.format(Math.ceil(value * 10 - 1e-9) / 10);
+  const pdfKoPrice = value => money(Math.ceil(value - 1e-9));
 
   function priceLevels({spot, strike, ko}, examples = []) {
     const levels = new Map(examples.filter(Number.isFinite).map(price => [pdfScenarioPrice(price), []]));
     const next = aboveKo(ko);
-    for (const [value,label] of [[spot,'Spot'],[ko,'KO'],[next,'Next > KO'],[bosTarget,'BOS target']]) {
+    for (const [value,label] of [[strike,'Strike'],[spot,'Spot'],[ko,'KO'],[next,'Next > KO'],[bosTarget,'BOS target']]) {
       const price = Math.round(value);
       if (!levels.has(price)) levels.set(price,[]);
       levels.get(price).push(label);
     }
-    levels.get(Math.round(strike))?.push('Strike');
     return [...levels].sort(([a],[b]) => a-b).map(([price,labels]) =>
       ({price, label:labels.join(' / '), highlight:price===next}));
   }
@@ -133,10 +131,10 @@
     const name = rows.length === 1
       ? `nvda-${r.product} ${date} ko${Math.round(r.ko)} strike${Math.round(r.strike)}`
       : `nvda ${date} ${edition}`;
-    return {filename:name+'.pdf', date, fields:pdfFields(rows)};
+    return {filename:name+'.pdf', date, fields:pdfFields(rows, edition === 'full-page')};
   }
 
-  function pdfFields(rows) {
+  function pdfFields(rows, fullPage = false) {
     const values = key => rows.map(r => r[key]);
     const range = (key, format = n => n.toLocaleString('en-US',{maximumFractionDigits:2})) => {
       const a = values(key).filter(Number.isFinite);
@@ -145,14 +143,14 @@
       return low === high ? low : low+'-'+high;
     };
     const prices = [
-      ['Spot',range('spot',money),'#6D28D9',.092],
-      ['KO',range('ko',money),'#166534',.112],
-      ['Strike',range('strike',money),'#B91C1C',.112],
-      ['BOS target',money(bosTarget),'#155E75',.106]
+      ['Spot',range('spot',fullPage ? price : money),'#6D28D9',.092],
+      ['KO',range('ko',fullPage ? pdfKoPrice : money),'#166534',.112],
+      ['Strike',range('strike',fullPage ? pdfStrikePrice : money),'#B91C1C',.112],
+      [fullPage ? 'BOS Price Target' : 'BOS target',money(bosTarget),'#155E75',.106]
     ];
     if (!rows.some(r=>Number.isFinite(r.total))) return prices.map(([label,v,c])=>[label,v,c,.25]);
     return [...prices,
-      ['Invested USD',range('invested',pdfAmount),'#854D0E',.148],
+      ['Invested USD',range('invested',fullPage ? money : pdfAmount),'#854D0E',.148],
       [values('dailyAverage').some(Boolean)?'Avg / day':'Shares/day',range('daily'),'#4338CA',.106],
       [values('monthlyAverage').some(Boolean)?'Avg / month':'Shares/month',range('monthly'),'#0F766E',.128],
       ['Total shares / days',range('total')+' / '+range('days'),'#86198F',.196]
@@ -188,7 +186,7 @@
 
   const format = {
     pdfIdentity, pdfFooter, pdfDate, pdfFields, pdfPriceText, pdfAmount, pdfPnl, pdfPercent, pdfReturn,
-    pdfScenarioPrice, bosTarget, priceLevels, aboveKo,
+    pdfScenarioPrice, pdfStrikePrice, pdfKoPrice, bosTarget, priceLevels, aboveKo,
     money, signedMoney, returnMoney, price, rate, quote, signedRate, pdfTimestamp, pdfTerms,
     shares: value => Number.isFinite(value) ? integer.format(value === 0 ? 0 : value) : dash
   };

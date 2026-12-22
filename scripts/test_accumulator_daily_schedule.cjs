@@ -193,12 +193,16 @@ assert.equal(new Set(monthlyIdentity.fields.map(([,,colour])=>colour)).size,8);
 assert.equal(pdfFormat.aboveKo(120),130);
 assert.equal(pdfFormat.aboveKo(120.99),130);
 assert.equal(pdfFormat.aboveKo(199.99),200);
-assert.equal(pdfFormat.aboveKo(200),225);
+assert.equal(pdfFormat.aboveKo(200),210);
 const levels = pdfFormat.priceLevels({spot:100,strike:95.2,ko:120.7},[100,121,250,251]);
-assert.deepEqual(levels.map(l=>l.price),[100,120,121,130,250]);
+assert.deepEqual(levels.map(l=>l.price),[95,100,120,121,130,250]);
+assert.equal(levels[0].label,'Strike');
+assert.deepEqual([124.27,148.29,173.5].map(pdfFormat.pdfScenarioPrice),[125,150,175]);
+assert.equal(pdfFormat.pdfStrikePrice(132.577336),'$132.6');
+assert.equal(pdfFormat.pdfKoPrice(148.281),'$149');
 assert.deepEqual(levels.filter(l=>l.highlight).map(l=>l.price),[130]);
-assert.equal(levels[3].label,'Next > KO');
-assert.equal(levels[4].label,'BOS target');
+assert.equal(levels[4].label,'Next > KO');
+assert.equal(levels[5].label,'BOS target');
 assert.deepEqual([9965,10049,10050,-263652].map(pdfFormat.pdfAmount),['$9,965','$10,000','$10,100','-$263,700']);
 assert.deepEqual([0,1,1.543,-8.23,9.95,10,15.48,-15.58].map(pdfFormat.pdfReturn),
   ['0.0%','+1.0%','+1.5%','-8.2%','+10%','+10%','+15%','-16%']);
@@ -315,7 +319,7 @@ async function testPdfStyles() {
         assert.equal(pdf.accumulatorFilename,'nvda-'+report.type.toLowerCase()+' 2026-12-11 ko176 strike131 '+id+'.pdf');
         for (let n=1; n<=fullPageCount; n++) {
           const footer = pdf.labels.filter(([page,,,bottom]) => page===n && bottom).map(([,value])=>value);
-          for (const label of ['2026-12-11','Spot','$160','KO','$176','Strike','$131','BOS target','$250','Total shares / days',n+' / '+fullPageCount])
+          for (const label of ['2026-12-11','Spot','$160.00','KO',pdfFormat.pdfKoPrice(report.ko),'Strike',pdfFormat.pdfStrikePrice(report.strike),'BOS Price Target','$250','Total shares / days',n+' / '+fullPageCount])
             assert(footer.includes(label),label+' missing from page '+n);
           assert(footer.includes('Shares/day') && footer.includes('6'));
           assert.doesNotMatch(footer.join(' '), /market intel|coupon|\bki\b|\.pdf/i);
@@ -327,15 +331,16 @@ async function testPdfStyles() {
           for (const anchor of ['A  Sell','B  Hold','Spot','KO','Next > KO','BOS target','$160','$176','$180','$250','FD interest','Return on capital'])
             assert(lines.some(v=>typeof v==='string'&&v.includes(anchor)),anchor+' on outcome '+n);
           assert.equal(lines.includes('SOFR'),report.withSofr);
-          assert.doesNotMatch(lines.join(' '),/\$[\d,]+\.\d/);
+          assert.doesNotMatch(lines.join(' '),/\$[\d,]+\.\d{3,}/);
+          assert(lines.includes(pdfFormat.money(report.basis)), 'Capital displayed to the nearest dollar');
           const item=report.outcomes[n-5];
           const raw=item.shares*(180-report.strike);
           const sell=raw+(item.sofr??0), hold=sell+item.fd;
           const pos=lines.indexOf('$180',lines.indexOf('Sale price')+1);
-          const interest=id==='mobile-ledger'?'SOFR '+pdfFormat.pdfAmount(item.sofr):pdfFormat.pdfAmount(item.sofr);
-          const gains=[pdfFormat.pdfPnl(raw),...(report.withSofr?[interest]:[]),
-            pdfFormat.pdfPnl(sell),pdfFormat.pdfReturn(100*sell/report.basis),
-            pdfFormat.pdfPnl(hold),pdfFormat.pdfReturn(100*hold/report.basis)];
+          const interest=id==='mobile-ledger'?'SOFR '+pdfFormat.money(item.sofr):pdfFormat.money(item.sofr);
+          const gains=[pdfFormat.signedMoney(raw),...(report.withSofr?[interest]:[]),
+            pdfFormat.signedMoney(sell),pdfFormat.pdfReturn(100*sell/report.basis),
+            pdfFormat.signedMoney(hold),pdfFormat.pdfReturn(100*hold/report.basis)];
           assert.deepEqual(lines.slice(pos+1,pos+2+gains.length)
             .filter(v=>typeof v==='string'&&/^(SOFR |[+-]?\$|[+-]?[\d.]+%)/.test(v)).slice(0,gains.length),gains);
           const values = labels(n).filter(([,v]) => typeof v === 'string' && /^[+-]\$/.test(v));
@@ -349,10 +354,10 @@ async function testPdfStyles() {
         assert.equal(prices.length, (report.months+1)*report.paths.length);
         assert(prices.every(([, ,size]) => size >= 9), 'Readable monthly price grid');
         const first = labels(1).map(([,value]) => value).flat();
-        assert(first.includes('$131') && first.includes('$176') && first.includes('$250') && first.includes('6-MONTH CLOSING HIGH') && first.includes('6-MONTH CLOSING LOW') && first.includes('BOS $250') && first.includes('MARKET CAP'));
-        assert(first.includes('Strike $131') && first.includes('KO $176'));
+        assert(first.includes(pdfFormat.pdfStrikePrice(report.strike)) && first.includes(pdfFormat.pdfKoPrice(report.ko)) && first.includes('$250') && first.includes('6-MONTH CLOSING HIGH') && first.includes('6-MONTH CLOSING LOW') && first.includes('BOS $250') && first.includes('MARKET CAP'));
+        assert(first.includes('Strike '+pdfFormat.pdfStrikePrice(report.strike)) && first.includes('KO '+pdfFormat.pdfKoPrice(report.ko)));
         assert(!first.includes('BOS as of') && !first.includes('02-Nov-26'));
-        assert(first.includes('17-Nov-26') && first.includes('$2.70') && first.includes(pdfFormat.money(result.close)) && first.includes('11x'));
+        assert(first.includes('17-Nov-26') && first.includes('$2.70') && first.includes(pdfFormat.price(result.close).replace(/\.00$/,'')) && first.includes('11x'));
         const july = labels(19).flatMap(([,value])=>value).join(' ');
         const twoYears = labels(20).flatMap(([,value])=>value).join(' ');
         assert(july.includes('22-Jul-24 vs 18-Dec-26') && july.includes('$124 vs $142'));

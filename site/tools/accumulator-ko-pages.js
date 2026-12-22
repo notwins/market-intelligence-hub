@@ -9,7 +9,7 @@
   });
   const count = n => fixed(n, 0);
   const format = window.AccumulatorFormat;
-  const {pdfAmount:usd,pdfPnl:money,pdfPercent:percent,pdfReturn:change} = format;
+  const {money:usd,signedMoney:money,pdfPercent:percent,pdfReturn:change} = format;
 
   function tradeTotal(plan, shareGain, interest) {
     return shareGain + plan.cost + plan.refund + interest - plan.capital;
@@ -66,7 +66,7 @@
       w.line(left, y(price), right, y(price), color, .45, dash);
       const xx = w.x+i*w.width/3;
       w.line(xx, bottom+15, xx+8, bottom+15, color, .7, dash);
-      const amount = label === 'Fixing' ? w.sharePrice(price) : w.tradePrice(price);
+      const amount = label === 'Strike' ? w.strikePrice(price) : label === 'KO' ? w.koPrice(price) : w.sharePrice(price);
       w.text(label+' '+amount, xx+10, bottom+16.7, {size:13.5, bold:true, color, max:w.width/3-11});
     });
     const points = rows.map(([,value], i) => [x(i),y(value)]);
@@ -95,7 +95,7 @@
     const excess = Number((v.koPrice-r.ko).toFixed(6));
     const spread = excess === 0 ? 'at' : (excess < 1 ? 'less than $1' : usd(excess))+' above';
     w.begin(1,'Trade review','Knock-out on '+date(v.koDate),
-      'NVDA closed at '+w.tradePrice(v.koPrice)+', '+spread+' the '+w.tradePrice(r.ko)+' barrier.', end+69);
+      'NVDA closed at '+w.sharePrice(v.koPrice)+', '+spread+' the '+w.koPrice(r.ko)+' barrier.', end+69);
     const left = w.x, right = w.x+w.width;
     const funding = quote.fundingMode === 'booked' ? 'Booked amount' : 'Modelled funding';
     const origin = p.confirmed ? 'Issuer settlement' : 'Est. release';
@@ -128,7 +128,7 @@
     const terms = [
       [funding, usd(p.capital), 'Share cost', usd(p.cost)],
       ['Fixing',w.sharePrice(r.spot), 'Value at KO',usd(v.koValue)],
-      ['Strike',w.tradePrice(r.strike), 'KO level',w.tradePrice(r.ko)],
+      ['Strike',w.strikePrice(r.strike), 'KO level',w.koPrice(r.ko)],
       ['Tenor',r.months+'M', 'Guarantee', quote.minimum+'M'],
     ];
     terms.forEach((row,i) => {
@@ -235,7 +235,7 @@
     const step = w.width/3;
     const timeline = [
       ['TRADE', date(r.selection.startDate),w.sharePrice(r.spot)+' fixing',C.blue],
-      ['KNOCK-OUT', date(v.koDate),w.tradePrice(v.koPrice)+' close',C.ko],
+      ['KNOCK-OUT', date(v.koDate),w.sharePrice(v.koPrice)+' close',C.ko],
       [expected,date(v.release),p.confirmed ? 'Issuer figures' : 'Confirm with issuer',C.paid]
     ];
     timeline.forEach(([label,when,detail,color],i) => {
@@ -265,9 +265,9 @@
     };
     if (sell) {
       action(130,v.mark >= salePrice ? '1   /   Sale level reached' : '1   /   If NVDA rises','Sale at '+w.sharePrice(salePrice),C.teal);
-      w.text('Illustrative sale '+percent(100*(salePrice/r.ko-1))+' above the '+w.tradePrice(r.ko)+' KO barrier.',left,139,
+      w.text('Illustrative sale '+percent(100*(salePrice/r.ko-1))+' above the '+w.koPrice(r.ko)+' KO barrier.',left,139,
         {size:14.5});
-      w.text('From the '+w.tradePrice(v.koPrice)+' KO close    '+money(salePrice-v.koPrice)+' ('+change(100*(salePrice/v.koPrice-1))+')    /    From strike    '+
+      w.text('From the '+w.sharePrice(v.koPrice)+' KO close    '+money(salePrice-v.koPrice)+' ('+change(100*(salePrice/v.koPrice-1))+')    /    From strike    '+
         money(salePrice-r.strike)+' ('+change(100*(salePrice/r.strike-1))+')',left,148,{size:14.5,bold:true});
       metrics(w,154,[
         ['SHARE P&L',money(gainAtSale),tone(C,gainAtSale)],
