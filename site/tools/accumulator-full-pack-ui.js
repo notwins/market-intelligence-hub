@@ -34,8 +34,6 @@
   const linkKeys = ['product', 'spot', 'capital', 'startDate', 'strike', 'strikeBasis', 'ko', 'koBasis',
     'minimum', 'months', 'sizing', 'modelShares', 'rate', 'packStyle', 'tradeDate', 'executedSpot',
     'fundingMode', 'dailyShares', 'salePct', 'rollover', 'settledShares', 'refund', 'settlementDate'];
-  const fragment = new URLSearchParams(url.hash.slice(1));
-  const shared = fragment.get('accu');
   let openSharedPdf = false;
 
   // Charts above the form expand as data arrives. Keep a fresh deep link
@@ -595,9 +593,8 @@
   document.addEventListener('accumulator:chart-selection', () => {
     if (!dirty && !busy) queueMicrotask(() => loadCurrent());
   });
-  linkPanel.addEventListener('click', async event => {
-    const action = event.target.dataset.accumulatorLink;
-    if (!action || !form.reportValidity()) return;
+  async function copyShareLink(action, output, feedback, anchor) {
+    if (!form.reportValidity()) return;
     try {
       const selection = manualSelection();
       const values = {};
@@ -614,23 +611,48 @@
       const target = new URL(location.pathname, location.origin);
       target.hash = new URLSearchParams({accu: JSON.stringify({
         version: 1, values, schedule, path, traded: fields.traded.checked, tradeSofr: fields.tradeSofr.checked
-      }), view: action});
-      linkOutput.value = target.href;
-      linkOutput.hidden = false;
-      linkOutput.select();
+      }), view: action, anchor});
+      output.value = target.href;
+      output.hidden = false;
+      output.select();
       try {
         await navigator.clipboard.writeText(target.href);
-        status.textContent = action === 'pdf' ? 'PDF preview link copied.' : 'Simulation link copied.';
+        feedback.textContent = action === 'pdf' ? 'PDF preview link copied.' : 'Simulation link copied.';
       } catch {
-        status.textContent = 'Select and copy the link above.';
+        feedback.textContent = 'Select and copy the link above.';
       }
     } catch (error) {
-      status.textContent = error.message;
+      feedback.textContent = error.message;
     }
+  }
+
+  linkPanel.addEventListener('click', event => {
+    const action = event.target.dataset.accumulatorLink;
+    if (action) copyShareLink(action, linkOutput, status, 'report');
   });
 
+  for (const button of document.querySelectorAll('[data-current-accumulator-link]')) {
+    button.addEventListener('click', () => {
+      const feedback = document.getElementById('accumulator-setup-link-status');
+      const selection = market.getClientSelection();
+      if (!selection) {
+        feedback.textContent = 'Enter valid pricing before creating a link.';
+        return;
+      }
+      loadCurrent(true);
+      fields.rate.value = selection.quote.sofrRate ?? model.SOFR;
+      copyShareLink(button.dataset.currentAccumulatorLink,
+        document.getElementById('accumulator-current-share-url'), feedback, 'simulator');
+    });
+  }
+
   function restoreSharedLink() {
+    const fragment = new URLSearchParams(location.hash.slice(1));
+    const shared = fragment.get('accu');
     if (!shared) return;
+    closePreview();
+    openSharedPdf = false;
+    sharedPath = undefined;
     try {
       if (shared.length > 28000) throw Error('Invalid accumulator link.');
       const saved = JSON.parse(shared);
@@ -640,6 +662,10 @@
       dirty = true;
       linked = null;
       linkedValues = null;
+      if (fields.traded.checked && saved.traded !== true) {
+        fields.traded.checked = false;
+        toggleTrade();
+      }
       for (const key of linkKeys) {
         if (typeof saved.values[key] === 'string' && saved.values[key].length <= 48) fields[key].value = saved.values[key];
       }
@@ -662,9 +688,16 @@
       style = themes.get(fields.packStyle.value || style.id);
       setStyle();
       render();
-      document.getElementById('full-page-pdf').scrollIntoView({block:'start'});
-      status.textContent = 'Linked terms loaded.';
       openSharedPdf = fragment.get('view') === 'pdf';
+      if (!openSharedPdf && fragment.get('anchor') === 'simulator' &&
+          !fields.traded.checked && months <= 12 && form.checkValidity()) {
+        window.AccumulatorBetaScenario.loadManualTerms(manualSelection(), formInput(), fields.rate.valueAsNumber, sharedPath);
+        document.getElementById('setup').scrollIntoView({block:'start'});
+        document.getElementById('accumulator-setup-link-status').textContent = 'Linked terms loaded.';
+      } else {
+        document.getElementById('full-page-pdf').scrollIntoView({block:'start'});
+        status.textContent = 'Linked terms loaded.';
+      }
     } catch {
       loadCurrent(true);
       status.textContent = 'This accumulator link could not be loaded.';
@@ -692,6 +725,10 @@
   setStyle();
   loadCurrent();
   restoreSharedLink();
+  window.addEventListener('hashchange', () => {
+    restoreSharedLink();
+    if (!waitingForPrices) openLinkedReport();
+  });
   // Current pricing starts with the saved series. Let the existing initial
   // refresh settle before capturing the first report, with a bounded offline wait.
   if (waitingForPrices) {
