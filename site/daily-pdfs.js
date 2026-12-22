@@ -14,6 +14,11 @@ function describe({name}) {
     const grey = /gr[ae]yscale/i.test(name);
     return ['Market', 'chart', 'Daily Market Intel', grey ? 'Grayscale' : 'Colour'];
   }
+  const pricing = plain.match(/^nvda (\d{4}-\d\d-\d\d) pricing (swiss-grid|private-bank|decision-brief|mobile-ledger)$/i);
+  if (pricing) {
+    const design = pricing[2].toLowerCase().split('-').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ');
+    return ['Accumulator', 'steps', 'NVDA SN & SI pricing', design+' · '+pricing[1]];
+  }
   if (/Accumulator/i.test(name)) {
     const terms = plain.match(/(\d+GM)-(\d+M)-KO([\d.]+)/i);
     return ['Accumulator', 'steps', 'NVDA Accumulator', terms ? terms[1]+' · '+terms[2]+' · KO '+terms[3]+'%' : plain];

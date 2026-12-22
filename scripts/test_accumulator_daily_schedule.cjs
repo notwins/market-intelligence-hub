@@ -341,7 +341,9 @@ async function testPdfStyles() {
           const values = labels(n).filter(([,v]) => typeof v === 'string' && /^[+-]\$/.test(v));
           const small = values.filter(([, ,size])=>size<9.5);
           assert(values.length >= 12 && !small.length, 'Readable P&L in '+id+' on page '+n+' '+JSON.stringify(small));
-          assert(labels(n).some(([,v,size]) => /^\$/.test(v) && size >= 13), 'Readable cash summary on page '+n);
+          assert(labels(n).some(([,v,size]) => /^\$/.test(v) && size >= 12), 'Readable cash summary on page '+n);
+          assert.equal(lines[lines.indexOf('Cash refund')+2],'Placed into time deposit');
+          assert(!lines.includes('Terms and calculation notes'));
         }
         const prices = labels(16).filter(([,v]) => /^\$[\d,]+$/.test(v));
         assert.equal(prices.length, (report.months+1)*report.paths.length);

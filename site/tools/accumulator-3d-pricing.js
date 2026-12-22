@@ -362,16 +362,21 @@
     mountSummaries(sources, spot, target);
     const download = document.getElementById('pricing-download');
     const exportStatus = document.getElementById('pricing-export-status');
+    const pdfStyle = document.getElementById('pricing-pdf-style');
+    let exporting = false;
     for (const button of main.querySelectorAll('[data-pdf]')) {
-      button.addEventListener('click', () => {
+      button.addEventListener('click', async () => {
         const summaryOnly = button.dataset.pdf === 'summary';
-        if (!summaryOnly && (!spot() || !target())) return;
+        if (exporting || (!summaryOnly && (!spot() || !target()))) return;
+        exporting = true;
+        button.parentElement.append(exportStatus);
+        exportStatus.textContent = 'Preparing PDF…';
         try {
           const edition = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Singapore'}).format(new Date());
-          const report = root.Accumulator3DPdf.build({
+          const report = await root.Accumulator3DPdf.render({
             jsPDF: root.jspdf.jsPDF, pricing: api, sources, edition, summaryOnly,
             spot: spot(), target: target(), closeDate: customSpot ? null : closeDate
-          });
+          }, pdfStyle.value);
           const url = URL.createObjectURL(new Blob([report.bytes], {type: 'application/pdf'}));
           const link = document.createElement('a');
           link.href = url;
@@ -384,8 +389,9 @@
         } catch (error) {
           console.error('Accumulator PDF', error);
           exportStatus.textContent = 'PDF unavailable. Refresh the page and try again.';
+        } finally {
+          exporting = false;
         }
-        button.parentElement.append(exportStatus);
       });
     }
     function withAmounts(rows) {

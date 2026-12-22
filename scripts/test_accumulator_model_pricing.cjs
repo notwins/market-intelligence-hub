@@ -8,7 +8,7 @@ require('../site/tools/accumulator-full-pack-model.js');
 const {si: reference, catalog, scenario, manual} = require('../site/tools/accumulator-model-pricing.js');
 const {flatten, modelRows, amounts} = require('../site/tools/accumulator-3d-pricing.js');
 const pricing = require('../site/tools/accumulator-3d-pricing.js');
-const {build} = require('../site/tools/accumulator-3d-pdf.js');
+const {build,render} = require('../site/tools/accumulator-3d-pdf.js');
 const {jsPDF} = require('../site/vendor/jspdf-4.2.0.umd.min.js');
 
 const sandbox = {window:{}};
@@ -186,3 +186,25 @@ assert.equal(amounts({...referenceRow, days: undefined}, 125, 300000).nominal, n
 assert.equal(amounts({...referenceRow, cents: null}, 125, 300000).dailyShares, null);
 assert.equal(JSON.stringify(tables), original, 'The issuer grids and historical SI sheet must remain unchanged');
 console.log('PASS SI/SN reference pricing, editable terms, spread scenarios, daily sizing, KO and SI interest');
+
+async function testPricingDesigns() {
+  const {basename,join} = require('node:path');
+  global.document = {currentScript:{src:'https://example.org/tools/accumulator-full-pack-themes.js'}};
+  const originalFetch = global.fetch;
+  global.fetch = async url => new Response(fs.readFileSync(join(__dirname,'../site/assets/nvda-report',basename(url.pathname))));
+  try {
+    for (const style of ['swiss-grid','private-bank','decision-brief','mobile-ledger']) {
+      const themed = await render(config,style);
+      assert.equal(themed.filename,'nvda 2026-12-22 pricing '+style+'.pdf');
+      assert.deepEqual(themed.pages.slice(0,2),report.pages.slice(0,2));
+      assert.deepEqual(themed.pages.slice(2).flatMap(page=>page.values),report.pages.slice(2).flatMap(page=>page.values));
+      assert(themed.bytes.length<3_000_000);
+      if (style==='mobile-ledger') assert(themed.pages.length>report.pages.length,'Ledger spacing may use extra pages');
+    }
+    console.log('PASS four NVDA pricing designs preserve SN, SI and model grid coverage');
+  } finally {
+    global.fetch=originalFetch;
+    delete global.document;
+  }
+}
+testPricingDesigns().catch(error=>{console.error(error);process.exitCode=1;});

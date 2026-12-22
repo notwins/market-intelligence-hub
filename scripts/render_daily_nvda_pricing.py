@@ -1,0 +1,177 @@
+"""Render the four daily SN and SI pricing PDFs to a private output directory."""
+
+import argparse
+from base64 import b64decode
+from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import subprocess
+from urllib.request import urlopen
+
+from pypdf import PdfReader
+
+SITE = "https://notwins.github.io/market-intelligence-hub/"
+PRICES = "https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/"
+DESIGNS = ("swiss-grid", "private-bank", "decision-brief", "mobile-ledger")
+NODE = r"""
+const fs = require('node:fs');
+const path = require('node:path');
+const {pathToFileURL,fileURLToPath} = require('node:url');
+const {site,tables,styles,...inputs} = JSON.parse(fs.readFileSync(0,'utf8'));
+const tool = name => path.join(site,'tools',name+'.js');
+global.document = {currentScript:{src:pathToFileURL(tool('accumulator-full-pack-themes')).href}};
+// The renderer uses its own installed font assets in the pinned checkout.
+global.fetch = async url => {
+  const fontDir = path.join(site,'assets','nvda-report');
+  const file = fileURLToPath(url);
+  if (path.dirname(file) !== fontDir) throw Error('Unexpected asset path');
+  return new Response(fs.readFileSync(file));
+};
+global.AccumulatorFullPackThemes = require(tool('accumulator-full-pack-themes'));
+const {jsPDF} = require(path.join(site,'vendor','jspdf-4.2.0.umd.min.js'));
+const pricing = require(tool('accumulator-3d-pricing'));
+const {si} = require(tool('accumulator-model-pricing'));
+const {render} = require(tool('accumulator-3d-pdf'));
+const sources = pricing.pricingSources(tables,si);
+const counts = sources.map(source=>source.rows.filter(row=>row.cents!==null).length);
+Promise.all(styles.map(async style=>{
+  const {filename,bytes,pages} = await render({...inputs,jsPDF,pricing,sources},style);
+  return {filename,pages,pdf:Buffer.from(bytes).toString('base64')};
+})).then(reports=>process.stdout.write(JSON.stringify({counts,reports}))).catch(error=>{
+  console.error(error.message);
+  process.exitCode=1;
+});
+"""
+
+
+def read(url, limit=12_000_000):
+    with urlopen(url, timeout=30) as response:
+        blob = response.read(limit+1)
+    if not blob or len(blob)>limit:
+        raise ValueError("Missing or oversized input")
+    return blob
+
+
+def market_file(ref):
+    path = ref["path"]
+    if not re.fullmatch(r"[-\w/.]+", path, re.ASCII) or ".." in path or path.startswith("/"):
+        raise ValueError("Invalid market file path")
+    blob = read(PRICES+path)
+    if sha256(blob).hexdigest()!=ref["sha256"]:
+        raise ValueError("Market file digest differs from the manifest")
+    return json.loads(blob)
+
+
+def close_for(edition):
+    manifest = json.loads(read(PRICES+"manifest.json"))
+    if (manifest.get("public_display_approved") is not True
+            or not manifest.get("public_display_basis")
+            or manifest.get("schema_version")!=1 or manifest.get("mode")!="daily_close"):
+        raise ValueError("Unapproved or unsupported closing-price feed")
+    instrument, = [item for item in market_file(manifest["register"])["instruments"]
+                   if item["ticker"]=="NVDA" and item["currency"]=="USD"]
+    quote = market_file(manifest["latest"])["quotes"][instrument["id"]]
+    as_of = date.fromisoformat(quote["date"])
+    spot = Decimal(str(quote["close"])).quantize(Decimal(".01"),rounding=ROUND_HALF_UP)
+    # At the 09:00 Singapore cutoff the US local close is from an earlier date.
+    if not (0<spot<=100000 and as_of<edition):
+        raise ValueError("NVDA close is ineligible for the morning edition")
+    return float(spot), as_of.isoformat()
+
+
+def quote_tables(edition):
+    source = read(SITE+"tools/accumulator-quotes.js",200_000).decode("utf-8")
+    parts = source.split("window.AccumulatorQuotes =",1)
+    if len(parts)!=2:
+        raise ValueError("Missing desk quotes")
+    tables = json.loads(parts[1].strip().removesuffix(";"))
+    if sorted(t["id"] for t in tables)!=["si","sn"] or any(date.fromisoformat(t["asOf"])>edition for t in tables):
+        raise ValueError("Incomplete or future desk grids")
+    return tables
+
+
+def display_day(iso):
+    stamp = date.fromisoformat(iso)
+    return f"{stamp.day} {stamp.strftime('%b %Y')}"
+
+
+def verify(report, counts, payload, name):
+    if report["filename"]!=name:
+        raise ValueError("Unexpected attachment name")
+    blob = b64decode(report["pdf"],validate=True)
+    pdf = PdfReader(BytesIO(blob))
+    pages = report["pages"]
+    if not (0<len(blob)<3_000_000 and len(pdf.pages)==len(pdf.outline)==len(pages)>=7):
+        raise ValueError("Invalid PDF size, page count or bookmarks")
+    if len(counts)!=5 or min(counts)<1 or len(set(counts[2:]))!=1:
+        raise ValueError("Incomplete desk or indicative model coverage")
+    titles = ["SN desk","SI desk","Model | 100 bps","Model | 200 bps","Model | 300 bps"]
+    desk_dates = [display_day(next(item["asOf"] for item in payload["tables"] if item["id"]==k)) for k in ("sn","si")]
+    spot = Decimal(str(payload["spot"])).quantize(Decimal("1"),rounding=ROUND_HALF_UP)
+    totals = [0]*5
+    last = -1
+    for i, (page,meta) in enumerate(zip(pdf.pages,pages)):
+        text = " ".join(page.extract_text().split())
+        title = " ".join(meta["title"].split())
+        if title not in text or payload["edition"] not in text:
+            raise ValueError(f"Missing heading or edition date on page {i+1}")
+        if i<2:
+            if (title!=("SN" if i==0 else "SI")+" | Strike summary"
+                    or desk_dates[i] not in text or text.count("Desk 100 bps 200 bps 300 bps")!=3):
+                raise ValueError("Incomplete SN or SI strike summary")
+            summary = text.split("TENOR",1)[1].split("The ",1)[0]
+            if re.findall(r"\b\d+(?:\.\d+)?%",summary)!=meta["values"]:
+                raise ValueError("Strike summary cells do not reconcile")
+        else:
+            section = next(j for j,label in enumerate(titles) if title.startswith(label))
+            if section<last or (section<2 and desk_dates[section] not in text):
+                raise ValueError("Incorrect pricing section order or desk date")
+            last = section
+            if (f"NVDA ${spot:,.0f}" not in text or "Close "+display_day(payload["closeDate"]) not in text
+                    or "Target $300,000" not in text):
+                raise ValueError("Missing NVDA close or sizing amount")
+            for row in meta["values"]:
+                if len(row)!=12 or " ".join(row) not in text:
+                    raise ValueError(f"Missing pricing or sizing cell on page {i+1}")
+            totals[section]+=len(meta["values"])
+    if totals!=counts:
+        raise ValueError("Pricing rows do not reconcile to the quote grids")
+    return blob
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--edition", type=date.fromisoformat, required=True, help="scheduled 09:00 SGT edition date")
+    parser.add_argument("--out-dir", type=Path, required=True)
+    args = parser.parse_args()
+    site = Path(__file__).resolve().parents[1]/"site"
+    spot, as_of = close_for(args.edition)
+    edition = args.edition.isoformat()
+    payload = dict(site=str(site),tables=quote_tables(args.edition),styles=DESIGNS,
+                   spot=spot,target=300000,closeDate=as_of,edition=edition)
+    done = subprocess.run(["node","-e",NODE],input=json.dumps(payload),text=True,
+                          capture_output=True,check=True,timeout=60)
+    result = json.loads(done.stdout)
+    reports = result["reports"]
+    if len(reports)!=len(DESIGNS):
+        raise ValueError("Missing pricing design")
+    verified = []
+    for style, report in zip(DESIGNS,reports):
+        name = f"nvda {edition} pricing {style}.pdf"
+        blob = verify(report,result["counts"],payload,name)
+        verified.append((name,blob,len(report["pages"])))
+    args.out_dir.mkdir(parents=True,exist_ok=True)
+    for name,blob,pages in verified:
+        out = args.out_dir/name
+        pending = out.with_suffix(".pdf.tmp")
+        pending.write_bytes(blob)
+        pending.replace(out)
+        print(f"{name} | {pages} pages | {len(blob):,} bytes | close {as_of} | USD {spot:.2f}")
+
+
+if __name__=="__main__":
+    main()

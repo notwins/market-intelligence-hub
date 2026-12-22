@@ -49,6 +49,13 @@
       <button type="button" id="pricing-reset-spot" hidden>Use close</button>
     </div>
     <div class="pricing-downloads">
+      <label for="pricing-pdf-style">PDF design</label>
+      <select id="pricing-pdf-style">
+        <option value="swiss-grid">Swiss Grid</option>
+        <option value="private-bank">Private Bank</option>
+        <option value="decision-brief">Decision Brief</option>
+        <option value="mobile-ledger">Mobile Ledger</option>
+      </select>
       <button type="button" id="pricing-download" data-pdf="full" aria-describedby="pricing-pdf-info">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download PDF
       </button>
@@ -250,8 +257,9 @@
 <script src="accumulator-model-pricing.js?v=20261222.3d"></script>
 <script defer src="../vendor/jspdf-4.2.0.umd.min.js"></script>
 <script defer src="accumulator-format.js?v=20261223-return-grid"></script>
-<script defer src="accumulator-3d-pdf.js?v=20261223-return-grid"></script>
-<script src="accumulator-3d-pricing.js?v=20261222-footer"></script>
+<script defer src="accumulator-full-pack-themes.js?v=20261223-report-designs"></script>
+<script defer src="accumulator-3d-pdf.js?v=20261223-pricing-designs"></script>
+<script src="accumulator-3d-pricing.js?v=20261223-pricing-designs"></script>
 <script>
 const pricing = window.Accumulator3DPricing.mount(updateDetails);
 const productLabels = new Map(window.AccumulatorQuotes.map(table => [table.id, table.label]));

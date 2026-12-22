@@ -798,17 +798,19 @@
   function outcomeMetrics(w,items,top,{fill=false,term=false} = {}) {
     const {x,width,colors:C} = w;
     const span = width/items.length;
+    const height = items.some(([, , ,note])=>note) ? 23 : 18;
     if (fill) w.rect(x,top,width,18,C.termsWash ?? C.violet,1.6);
-    items.forEach(([label,value,color=C.ink],index)=>{
+    items.forEach(([label,value,color=C.ink,note],index)=>{
       const left = x+span*index;
-      if (index) w.line(left,top+3,left,top+15);
+      if (index) w.line(left,top+3,left,top+height-3);
       const inset = index || fill ? 3 : 0;
       w.text(label,left+inset,top+5.5,{size:11,bold:true,color:C.muted,max:span-6});
       const serif = term && w.theme.id==='private-bank';
-      w.text(value,left+inset,top+14.5,{size:term?23:20,color,bold:true,max:span-6,
+      w.text(value,left+inset,top+14.5,{size:term?22:19,color,bold:true,max:span-6,
         face:serif?w.theme.titleFont:w.theme.font,weight:serif?w.theme.titleWeight:'bold'});
+      if (note) w.text(note,left+inset,top+20,{size:10,color:C.muted,max:span-6});
     });
-    return top+18;
+    return top+height;
   }
 
   function outcomeSummary(w,r,next,top) {
@@ -829,7 +831,7 @@
       if (cards) w.rect(left,y,span,23,color,2);
       else w.line(left,y,left,y+17,color,.55);
       w.text(label,left+3,y+5,{size:11.5,bold:true,color:cards?C.white:color,max:span-6});
-      w.text(pnl(value)+'  '+asReturn(value,r),left+3,y+12.8,{size:21,bold:true,color:ink,max:span-6,
+      w.text(pnl(value)+'  '+asReturn(value,r),left+3,y+12.8,{size:20,bold:true,color:ink,max:span-6,
         face:bank?theme.titleFont:theme.font,weight:bank?theme.titleWeight:'bold'});
       w.text(total(r.basis+value)+' incl. principal',left+3,y+18.5,{size:11,color:cards?C.white:C.muted,max:span-6});
     });
@@ -840,7 +842,7 @@
   function rowLabel(w,price,label,highlight,left,span,y,height,stacked) {
     const C = w.colors;
     const right = left+span;
-    w.text(usd(price),left+2,y+(stacked?4.4:5.5),{size:19,bold:true,max:!stacked && label ? 14 : span-4,
+    w.text(usd(price),left+2,y+(stacked?4.4:5.5),{size:18,bold:true,max:!stacked && label ? 14 : span-4,
       color:highlight?(C.focusInk ?? C.ko):C.ink});
     if (!label) return;
     const tags = label.split(' / ');
@@ -868,7 +870,7 @@
     cols.forEach(n=>edge.push(edge.at(-1)+n));
     const head = stacked ? ['Sale price','Share P&L','A  Sell','B  Hold'] :
       ['Sale price','Share P&L',...(r.withSofr?['SOFR']:[]),'Total P&L','Return','Total P&L','Return'];
-    const height = stacked ? 10.6 : 7.8;
+    const height = stacked ? 10.8 : 8;
     const headerHeight = stacked ? 8.5 : 15;
     const sellColor = C.sell ?? C.teal;
     const holdColor = C.hold ?? C.blue;
@@ -907,8 +909,8 @@
           [sell,color(sell),asReturn(sell,r)],[hold,color(hold),asReturn(hold,r)]]
           .forEach(([value,secondary,sub],idx)=>{
             const left=edge[idx+1]+2;
-            w.text(pnl(value),left,y+4.4,{size:idx?18:16,bold:true,color:color(value),max:cols[idx+1]-4});
-            if (sub) w.text(sub,left,y+8.7,{size:11.7,bold:idx>0,color:secondary,max:cols[idx+1]-4});
+            w.text(pnl(value),left,y+4.4,{size:idx?17:15.5,bold:true,color:color(value),max:cols[idx+1]-4});
+            if (sub) w.text(sub,left,y+8.7,{size:11.2,bold:idx>0,color:secondary,max:cols[idx+1]-4});
           });
       } else {
         const values = [[pnl(raw),color(raw)],...(r.withSofr?[[total(item.sofr),C.teal]]:[]),
@@ -916,7 +918,7 @@
         values.forEach(([value,fill],idx)=>{
           const j=idx+1;
           w.text(value,edge[j+1]-2,y+5.5,{
-            size:j>=shared && (j-shared)%2===1?15:17.5,bold:highlight||j>=shared,color:fill,align:'right',max:cols[j]-2.8
+            size:j>=shared && (j-shared)%2===1?14.5:16.5,bold:highlight||j>=shared,color:fill,align:'right',max:cols[j]-3
           });
         });
       }
@@ -938,7 +940,8 @@
     ],42,{term:true,fill:theme.id==='mobile-ledger'});
     w.line(x,y+1,x+width,y+1);
     y = outcomeMetrics(w,[
-      ['Invested',total(r.basis)],['Delivered',shareCount(shares)],['Cash refund',total(item.refunded)],
+      ['Invested',total(r.basis)],['Delivered',shareCount(shares)],
+      ['Cash refund',total(item.refunded),C.ink,'Placed into time deposit'],
       ...(withSofr?[['SOFR',total(sofr),C.teal]]:[]),['FD interest',total(fd),C.teal]
     ],y+4);
     const rows = outcomeRows(r,item);
@@ -949,9 +952,7 @@
     w.text('USD  /  Return on capital',x+width,y+7,{size:11,color:C.muted,align:'right'});
     y=outcomeTable(w,r,item,rows,y+11);
     if (summaryAfter) y=outcomeSummary(w,r,next,y+4);
-    y=w.paragraph('A sells the shares at the price shown. B holds the NVDA shares and puts the full refund'+
-      (withSofr?', including SOFR,':'')+' into a fixed deposit until maturity.',y+7,{size:12.5});
-    return w.notesLink(y+1);
+    return y+2;
   }
 
   function cash(w,r) {

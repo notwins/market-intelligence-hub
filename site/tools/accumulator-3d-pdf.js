@@ -1,8 +1,6 @@
 // Shared vector report for the browser and the regular market edition.
 (function (root) {
   'use strict';
-  const ink = '#172e43', blue = '#25496e', muted = '#46596b', teal = '#1c5c4d';
-  const line = '#d3dfe5', lilac = '#eae4f3', plum = '#3f285b', cool = '#eaf1f7';
   const heat = [
     ['#14623e', '#e0f2e6'], ['#3d632a', '#e9f2df'], ['#74560e', '#f7eed2'],
     ['#924818', '#f9e8da'], ['#a1263a', '#f7e1e7']
@@ -16,23 +14,30 @@
   const products = {sn:'SN | Structured Note', si:'SI | OCBC Structured Investment'};
   const within = (value, maximum) => Number.isFinite(value) && value > 0 && value <= maximum;
 
-  function build({jsPDF, pricing, sources, edition, closeDate, spot, target, summaryOnly = false, generatedAt = new Date()}) {
+  function newDocument(jsPDF) {
+    return new jsPDF({unit:'pt', format:'a4', orientation:'portrait', compress:true, putOnlyUsedFonts:true, floatPrecision:3});
+  }
+
+  function build({jsPDF, pricing, sources, edition, closeDate, spot, target, summaryOnly = false, doc = newDocument(jsPDF), theme}) {
     if (!summaryOnly && (!within(spot, 100000) || !within(target, 1e9))) throw Error('Invalid trade inputs');
     if (sources.map(s => s.id).join('/') !== 'sn/si/100/200/300') throw Error('Invalid pricing sources');
     if (sources.some(source => !source.rows.some(row => Number.isInteger(row.cents)))) throw Error('Empty pricing grid');
-    const doc = new jsPDF({unit:'pt', format:'a4', orientation:'portrait', compress:true, putOnlyUsedFonts:true, floatPrecision:3});
+    const C = theme?.colors;
+    const ink=C?.ink ?? '#172e43', blue=C?.blue ?? '#25496e', muted=C?.muted ?? '#46596b', teal=C?.teal ?? '#1c5c4d';
+    const line=C?.line ?? '#d3dfe5', lilac=C?.violet ?? '#eae4f3', plum=C?.nvda ?? '#3f285b', cool=C?.wash ?? '#eaf1f7';
+    const stacked = theme?.id==='mobile-ledger';
     const width = doc.internal.pageSize.getWidth();
     const left = 26, right = width - left, span = right - left;
     const pages = [];
     const format = root.AccumulatorFormat ?? require('./accumulator-format.js');
-    const date = format.pdfDate(generatedAt);
-    const filename = 'nvda '+date+(summaryOnly ? ' strike summary' : ' pricing')+'.pdf';
+    const filename = 'nvda '+edition+(summaryOnly ? ' strike summary' : ' pricing')+(theme?' '+theme.id:'')+'.pdf';
     const footers = [];
     const models = sources.slice(2).map(s => s.rows);
     const colour = cents => heat[pricing.heatBand(cents)];
-    doc.setProperties({title:'NVDA Accumulator | ' + day(edition), subject:'Strike pricing and trade sizing'});
-    function text(value, x, y, size = 9, fg = ink, bold = false, align = 'left', max = span) {
-      doc.setFont('helvetica', bold ? 'bold' : 'normal').setFontSize(size).setTextColor(fg);
+    doc.setProperties({title:'NVDA Accumulator | ' + day(edition), subject:'Strike pricing and trade sizing'+(theme?' | '+theme.label:'')});
+    function text(value, x, y, size = 9, fg = ink, bold = false, align = 'left', max = span, title = false) {
+      doc.setFont((title?theme?.titleFont:theme?.font) ?? 'helvetica',
+        title?(theme?.titleWeight ?? 'bold'):bold?'bold':'normal').setFontSize(size).setTextColor(fg);
       const str = String(value);
       const length = doc.getTextWidth(str);
       if (length > max) doc.setFontSize(size * max / length);
@@ -46,10 +51,13 @@
       doc.outline.add(null, title, {pageNumber:pages.length + 1});
       const page = {title, values:[]};
       pages.push(page);
-      rect(0, 0, width, 5, teal);
+      if (C) rect(0,0,width,doc.internal.pageSize.getHeight(),C.paper);
+      if (theme?.id==='decision-brief') rect(0,0,width,86,C.termsWash);
+      if (theme?.id==='private-bank') rect(left,37,span,1,C.ruleStrong);
+      else rect(0,0,width,theme?.id==='swiss-grid'?3:5,teal);
       text('NVDA ACCUMULATOR', left, 28, 9, teal, true);
       text(day(edition) + '   |   SGT', right, 28, 9, muted, true, 'right');
-      text(title, left, 57, 21, ink, true);
+      text(title, left, 62, theme?.id==='private-bank'?25:21, ink, true, 'left', span, true);
       text(subtitle, left, 78, 10, blue, true);
       text(tag, right, 78, 9, muted, false, 'right');
       return page;
@@ -150,10 +158,15 @@
       }))));
       const page = header(name + part, desk ? products[source.id] : 'SI reference  /  SN illustration',
         desk ? 'Desk quotes ' + day(source.asOf) : 'Illustrative model pricing');
-      rect(left, 89, span, 30, '#edf4f1');
-      text('NVDA  ' + usd(spot), left + 8, 108, 10.4, teal, true, 'left', 130);
-      text(closeDate ? 'Close ' + day(closeDate) : 'Custom price', left + 146, 108, 9.2, muted);
-      text('Target  ' + format.pdfAmount(target), right - 8, 108, 10.4, teal, true, 'right', 190);
+      const brief = theme?.id==='decision-brief';
+      const fill = C?.termsWash ?? '#edf4f1';
+      if (brief) {
+        rect(left,89,span/2-3,30,C.sell);
+        rect(left+span/2+3,89,span/2-3,30,C.hold);
+      } else rect(left,89,span,30,fill);
+      text('NVDA  ' + usd(spot), left + 8, 108, 10.4, brief?C.white:teal, true, 'left', 128);
+      text(closeDate ? 'Close ' + day(closeDate) : 'Custom price', left + 124, 108, 9.2, brief?C.white:muted);
+      text('Target  ' + format.pdfAmount(target), right - 8, 108, 10.4, brief?C.white:teal, true, 'right', 190);
       const estimated = rows.some(row => row.estimated);
       const columns = [
         ['KO', '%', 35], ['KO', 'USD', 48], ['GM', 'mo', 26], ['Strike', '%', 45],
@@ -163,18 +176,23 @@
       const scale = span / columns.reduce((n, col) => n + col[2], 0);
       let x = left, y = 129;
       const bounds = columns.map(([a, b, weight], i) => {
-        const w = weight * scale;
-        rect(x, y, w - .5, 26, i < 3 ? cool : i < 6 ? lilac : i < 10 ? '#e0eee9' : cool);
+        const w = stacked?span/6:weight*scale;
+        const top = y+(stacked && i>=6?18:0);
+        if (stacked && i===6) x=left;
+        rect(x,top,w-.5,stacked?17:26,i<3?cool:i<6?lilac:i<10?(C?.tealWash ?? '#e0eee9'):cool);
         const fg = i < 3 || i >= 10 ? blue : i < 6 ? plum : teal;
-        text(a, x + w - 4, y + 10.5, 8.1, fg, true, 'right', w - 6);
-        text(b, x + w - 4, y + 21, 8, fg, false, 'right');
+        if (stacked) text(a+' '+b,x+w-5,top+11.7,9,fg,true,'right',w-9);
+        else {
+          text(a,x+w-4,top+10.5,8.1,fg,true,'right',w-6);
+          text(b,x+w-4,top+21,8,fg,false,'right');
+        }
         x += w;
         return [x - w, w];
       });
-      y += 27;
+      y += stacked?37:27;
       const tenors = [...new Set(rows.map(row => row.tenor))];
-      const rh = Math.min(25, (740 - y - 16 * tenors.length) / rows.length);
-      const size = Math.min(9.3, rh * .79);
+      const rh = Math.min(stacked?33:25, (740 - y - 16 * tenors.length) / rows.length);
+      const size = stacked?11.4:Math.min(9.3,rh*.79);
       for (const tenor of tenors) {
         const group = rows.filter(row => row.tenor === tenor);
         rect(left, y, span, 15, '#e8eef2');
@@ -187,15 +205,18 @@
             usd(row.strikePrice), row.discount.toFixed(2) + '%', row.guaranteeDays, count(row.dailyShares),
             count(row.minShares), count(row.fullShares), format.pdfAmount(row.minCost), format.pdfAmount(row.nominal)
           ];
-          if (i % 2 === 1) rect(left, y, span, rh, '#f5f7f8');
+          if (i % 2 === 1 || stacked) rect(left,y,span,rh,C?.wash ?? '#f5f7f8');
+          const sub = stacked?rh/2:rh;
           values.forEach((value, j) => {
             const [start, w] = bounds[j];
             const highlight = j === 3 || j === 4;
-            if (highlight) rect(start, y, w, rh - .5, bg);
+            const top = y+(stacked && j>=6?sub:0);
+            if (highlight) rect(start,top,w,sub-.5,bg);
             const color = highlight ? fg : j < 2 ? blue : [7, 8].includes(j) ? teal : ink;
-            text(value, start + w - 4, y + rh / 2 + size * .31, size, color,
+            text(value, start + w - 4, top + sub / 2 + size * .31, size, color,
               highlight || j === 7 || j === 8 || j === 11, 'right', w - 6.5);
           });
+          if (stacked) rect(left,y+rh-1,span,1,C.line);
           page.values.push(values.map(String));
           y += rh;
         });
@@ -220,18 +241,26 @@
       if (rows.some(row => !(row.days > 0 && row.guaranteeDays > 0 && row.guaranteeDays <= row.days &&
           Number.isSafeInteger(row.fullShares) && Number.isSafeInteger(row.minShares)))) throw Error('Missing sizing schedule');
       // Split any larger future grids without shrinking the schedule to unreadable text.
-      const parts = Math.ceil(rows.length / 50), length = Math.ceil(rows.length / parts);
+      const parts = Math.ceil(rows.length / (stacked?24:50)), length = Math.ceil(rows.length / parts);
       for (let i = 0; i < parts; i++) {
         details(source, rows.slice(i * length, (i + 1) * length), parts > 1 ? '  (' + (i + 1) + '/' + parts + ')' : '');
       }
     }
     pages.forEach((page, i) => {
       doc.setPage(i + 1);
-      format.pdfFooter(doc,{date,fields:footers[i]},i+1,pages.length,'',left*25.4/72);
+      format.pdfFooter(doc,{date:edition,fields:footers[i]},i+1,pages.length,theme?.label ?? '',left*25.4/72);
     });
     return {filename,bytes:new Uint8Array(doc.output('arraybuffer')), pages};
   }
 
-  if (typeof module === 'object' && module.exports) module.exports = {build};
-  else root.Accumulator3DPdf = {build};
+  async function render(options, style) {
+    const themes = root.AccumulatorFullPackThemes ?? require('./accumulator-full-pack-themes.js');
+    const theme = themes.select(style);
+    const doc = newDocument(options.jsPDF);
+    await themes.installFonts(doc,theme);
+    return build({...options,doc,theme});
+  }
+
+  if (typeof module === 'object' && module.exports) module.exports = {build,render};
+  else root.Accumulator3DPdf = {build,render};
 })(globalThis);
