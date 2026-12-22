@@ -8,7 +8,7 @@
   <meta name="description" content="Open your private My Watchlist, Daily PDFs, Cross-Asset Returns, My Calls and NVIDIA tools.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/quick-access-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/quick-access-180.png">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2">
-  <link rel="stylesheet" href="quick-access.css?v=watchlist.price.history">
+  <link rel="stylesheet" href="quick-access.css?v=watchlist.fedinvest">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.compact.bar2"></script>
   <script defer src="v3-core.js"></script>
   <script defer src="bonds-beta-data.js"></script>
@@ -16,9 +16,9 @@
   <script defer src="stocks-beta2-charts.js"></script>
   <script defer src="share-prices.js?v=watchlist.recent.closes" data-price-render-only></script>
   <script defer src="quick-access-data.js?v=20261222.book.holdings"></script>
-  <script defer src="watchlist-history-data.js?v=1"></script>
-  <script defer src="watchlist-history.js?v=1"></script>
-  <script defer src="quick-access.js?v=watchlist.price.history"></script>
+  <script defer src="watchlist-history-data.js?v=2"></script>
+  <script defer src="watchlist-history.js?v=2"></script>
+  <script defer src="quick-access.js?v=watchlist.fedinvest"></script>
 </head>
 <body>
   <main class="qa" id="main">
@@ -112,12 +112,17 @@
         <p id="history-model-note" class="caption" hidden>Dashed prices use same-day Treasury yields. The Treasury curve covers newer dates when available. <a href="https://fred.stlouisfed.org/series/DGS10" rel="noreferrer">FRED</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" rel="noreferrer">U.S. Treasury</a></p>
         <p id="history-strip-note" class="caption" hidden>Principal STRIPS use a single payment at maturity. The modeled window starts from compatible Treasury issue terms. The STRIP creation date is unavailable.</p>
       </div>
+      <details id="history-gaps" class="notes" hidden>
+        <summary>Price feed gaps</summary>
+        <div id="history-gaps-list"></div>
+      </details>
     </section>
     <details class="notes">
       <summary>Sources &amp; definitions</summary>
       <p>Temasek and U.S. Treasury prices come from the bond watchlist. Bid and ask are quoted per 100 of face value. The yield basis appears below each yield. A retained price is the most recent saved observation after an unsuccessful check.</p>
       <p>My Watchlist lists unique securities from the saved open positions. FX pairs reference foreign currencies against SGD. The Shares tab includes listed ETFs.</p>
       <p>Security prices match by exact ISIN and currency. Master Pivot prices are undated. Fixed AR is the advance rate in the file. A dash marks unavailable data.</p>
+      <p>FedInvest closes are dated TreasuryDirect end-of-day prices. Price History includes recent closes and Treasury yield estimates. <a href="https://www.treasurydirect.gov/GA-FI/FedInvest/todaySecurityPriceDate.htm" rel="noreferrer">TreasuryDirect FedInvest</a></p>
       <p>FX reference rates come from the Federal Reserve H.10 snapshot. The rate is in units of the second currency per unit of the first. Cross rates use observations from the same date. <a href="fred-feed.html">History and CSV downloads</a>.</p>
       <p>Booked FX references use the Hub’s Friday-ending Federal Reserve H.10 data.</p>
     </details>

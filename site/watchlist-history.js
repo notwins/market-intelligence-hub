@@ -14,12 +14,15 @@
   const formatDate = day => dates.format(new Date(day+'T00:00:00Z'));
   const color = ['#08756b', '#72519a', '#305d95'];
   const seeded = window.QuickAccessBundle?.historyMarket ?? {};
+  const checkInterval = 30 * 60000;
   let current, instruments = [], observed = new Map(), strips = new Map(), selectedKey;
   let treasury = seeded.treasury && BondsBetaData.treasuryCatalogue(seeded.treasury);
   let fed = seeded.fed, supplemental = seeded.supplemental ?? [], marketBonds = new Map(), mas = seeded.mas;
+  let fedInvest = data.fromFedInvest(seeded.fedInvest), checkingFedInvest, fedInvestCheckedAt = 0;
   let shareCloses = new Map();
   let readings = [], chartDates = [], plot, cache = new Map();
   let refreshing, checkedAt = 0;
+  let bondFeedsChecked = false, shareFeedChecked = false;
 
   const amount = value => value.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits:5 });
   const node = (tag, content, className) => {
@@ -38,8 +41,32 @@
     return response.json();
   }
 
+  async function refreshFedInvest(force = false) {
+    if (checkingFedInvest) return checkingFedInvest;
+    if (!force && Date.now() - fedInvestCheckedAt < checkInterval) return;
+    checkingFedInvest = feed('fedinvest-eod.json').then(payload => {
+      const next = data.fromFedInvest(payload);
+      if (!next || (fedInvest && next.date < fedInvest.date)) throw Error('FedInvest prices unavailable');
+      fedInvest = next;
+      fedInvestCheckedAt = Date.now();
+      window.dispatchEvent(new Event('watchlist-fedinvest-updated'));
+    }).finally(() => {
+      checkingFedInvest = null;
+    });
+    return checkingFedInvest;
+  }
+
+  function latestFedInvest(item) {
+    const key = data.quoteId(item);
+    const saved = observed.get(key);
+    const savedPrice = saved?.source === 'FedInvest' ? saved.points.at(-1) : null;
+    const published = fedInvest?.series.get(key)?.at(-1);
+    const point = published && (!savedPrice || published[0] >= savedPrice[0]) ? published : savedPrice;
+    return point ? { date:point[0], price:point[1] } : null;
+  }
+
   function refresh(force = false) {
-    if (!current || refreshing || (!force && Date.now() - checkedAt < 30 * 60000)) return;
+    if (!current || refreshing || (!force && Date.now() - checkedAt < checkInterval)) return;
     $('history-refresh').disabled = true;
     $('history-updated').textContent = 'Checking published price feeds…';
     const first = current.history?.start ?? DailyBondPrices.offsetMonth(new Date(), -60).toISOString().slice(0,10);
@@ -69,16 +96,22 @@
       if (payload?.schema_version !== 1 || !Array.isArray(payload.observations)) throw Error('SGS snapshot unavailable');
       mas = payload;
     });
+    const bondFeeds = Promise.all([bonds, sgs, refreshFedInvest(force)]);
     const shares = MarketPrices.refresh(force).then(async () => {
       if (!MarketPrices.instruments().length) throw Error('Share feed unavailable');
       shareCloses = await MarketPrices.recentCloses();
     });
-    refreshing = Promise.allSettled([rates, terms, latestCurves, bonds, sgs, shares]).then(outcomes => {
+    refreshing = Promise.allSettled([rates, terms, latestCurves, bondFeeds, shares]).then(outcomes => {
       checkedAt = Date.now();
+      bondFeedsChecked = outcomes[3].status === 'fulfilled';
+      shareFeedChecked = outcomes[4].status === 'fulfilled';
       $('history-updated').textContent = outcomes.some(result => result.status === 'rejected')
         ? 'Some feeds were unavailable. Available dates are shown below.'
         : 'Market feeds checked. Each series shows its latest observation date.';
-      if (!panel.hidden) render();
+      if (!panel.hidden) {
+        render();
+        renderGaps();
+      }
     }).finally(() => {
       $('history-refresh').disabled = false;
       refreshing = null;
@@ -106,6 +139,37 @@
     return { source:quote.sourceLabel, points:data.mergePoints(shareCloses.get(matches[0].id) ?? [], [[quote.date,quote.close]]) };
   }
 
+  function renderGaps() {
+    const dailySGS = mas?.observations?.at(-1);
+    const latestSGS = new Set((dailySGS?.issues ?? []).flatMap((issue, index) => {
+      const price = dailySGS.prices?.[index];
+      return issue?.instrument_type === 'bond' && Number.isFinite(price) && price > 0 ? [issue.issue_code] : [];
+    }));
+    const missingBonds = [], missingShares = [], currencies = [];
+    for (const item of instruments) {
+      const saved = observed.get(item.key);
+      if (item.group === 'Bonds' && bondFeedsChecked && !fedInvest?.series.has(item.key) &&
+          ![...(marketBonds.get(item.key)?.rows.values() ?? [])].some(quote => quote.bid > 0) &&
+          !(saved?.source === 'MAS' && latestSGS.has(saved.ticker))) missingBonds.push(item);
+      if (item.group === 'Shares' && shareFeedChecked && !lastClose(item, saved)) missingShares.push(item);
+      if (item.group === 'FX') currencies.push(item);
+    }
+    const groups = [
+      ['Bonds without a matched daily price feed', missingBonds],
+      ['Shares and ETFs without a matched daily close', missingShares],
+      ['FX pairs on weekly H.10 updates', currencies]
+    ];
+    const entries = groups.filter(([, rows]) => rows.length).map(([label, rows]) => {
+      const section = node('div');
+      const list = node('ul');
+      list.append(...rows.map(row => node('li', row.pair ?? row.name+' · '+row.currency)));
+      section.append(node('strong', label+' · '+rows.length), list);
+      return section;
+    });
+    $('history-gaps-list').replaceChildren(...entries);
+    $('history-gaps').hidden = !checkedAt || !entries.length;
+  }
+
   function seriesFor(item) {
     if (item.group === 'FX') {
       const fx = fed?.fx.find(row => row.key === item.key);
@@ -123,6 +187,13 @@
       }
     }
     if (item.group === 'Bonds') {
+      const published = fedInvest?.series.get(item.key);
+      if (published?.length) {
+        const entry = { source:'FedInvest', basis:'TreasuryDirect end-of-day price', points:published };
+        if (saved?.source === 'FedInvest') {
+          series[0] = { ...entry, points:data.mergePoints(saved.points, published) };
+        } else series.push(entry);
+      }
       if (saved?.source === 'MAS' && saved.ticker) {
         const latest = saved.points.at(-1)[0];
         series[0] = { ...saved, points:data.mergePoints(saved.points, sgsPoints(saved.ticker).filter(([day]) => day > latest)) };
@@ -219,13 +290,15 @@
 
   function show(list, visible) {
     panel.hidden = !visible;
-    if (!visible && list) return;
     if (list !== current) {
       current = list;
       observed = new Map(list?.history?.observed.map(entry => [entry.key,entry]) ?? []);
       strips = new Map(list?.history?.strips?.map(entry => [entry.key,entry]) ?? []);
       cache = new Map();
       instruments = [];
+      $('history-gaps').open = false;
+      $('history-gaps').hidden = true;
+      $('history-gaps-list').replaceChildren();
       const groups = [
         ['Bonds',list?.bonds ?? []], ['FX',list?.fx ?? []], ['Shares',list?.shares ?? []]
       ];
@@ -242,12 +315,14 @@
         return options;
       }));
     }
+    if (!visible && list) return;
     const wanted = instruments.findIndex(item => item.key === selectedKey);
     select.value = String(wanted >= 0 ? wanted : 0);
     select.disabled = !instruments.length;
     period.disabled = !instruments.length;
     $('history-refresh').disabled = !instruments.length || !!refreshing;
     render();
+    renderGaps();
     refresh();
   }
 
@@ -273,6 +348,6 @@
   });
   window.setInterval(() => {
     if (!document.hidden && !panel.hidden) refresh();
-  }, 30 * 60000);
-  window.WatchlistHistory = { show, open };
+  }, checkInterval);
+  window.WatchlistHistory = { show, open, latestFedInvest, refreshFedInvest };
 })();
