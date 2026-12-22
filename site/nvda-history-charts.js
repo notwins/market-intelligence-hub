@@ -69,7 +69,8 @@
       canvas.width = fullWidth;
       canvas.height = fullHeight;
     }
-    const ctx = canvas.getContext("2d");
+    const raw = canvas.getContext("2d");
+    const ctx = output?.commands ? recordChart(raw,output.commands) : raw;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
     const { floor, ceil, step } = limits;
@@ -309,6 +310,89 @@
     if (index >= 0) select(container, index);
   }
 
+  // Keep the chart's original geometry when the export target is jsPDF.
+  // A WeakMap avoids copying these drawing records into the DOM or across downloads.
+  const printDrawings = new WeakMap();
+  function recordChart(ctx, commands) {
+    let path = [];
+    function stroke() {
+      return { ink:ctx.strokeStyle, width:ctx.lineWidth, join:ctx.lineJoin, cap:ctx.lineCap, dash:ctx.getLineDash(), alpha:ctx.globalAlpha };
+    }
+    const record = {
+      beginPath() { path = []; },
+      moveTo(x,y) { path.push({ op:"m", c:[x,y] }); },
+      lineTo(x,y) { path.push({ op:"l", c:[x,y] }); },
+      arc(x,y,r) { path = [{ op:"circle", c:[x,y,r] }]; },
+      fillRect(x,y,w,h) { commands.push({ kind:"rect", x,y,w,h, ink:ctx.fillStyle }); },
+      stroke() { if (path.length) commands.push({ kind:"stroke", path, ...stroke() }); },
+      fill() { if (path.length) commands.push({ kind:"fill", path, ink:ctx.fillStyle }); },
+      fillText(value,x,y) {
+        commands.push({ kind:"text", value:String(value), x,y, ink:ctx.fillStyle, align:ctx.textAlign,
+          size:Number(ctx.font.match(/([\d.]+)px/)?.[1]) || 16, width:ctx.measureText(value).width });
+      }
+    };
+    // The canvas still produces the exact PNG used by browser print and older consumers.
+    return new Proxy(ctx, {
+      get(target,key) {
+        const value = target[key];
+        if (typeof value !== "function") return value;
+        return (...args) => { record[key]?.(...args); return value.apply(target,args); };
+      },
+      set(target,key,value) { target[key] = value; return true; }
+    });
+  }
+
+  function drawPdfChart(pdf, image, left, top, width, height) {
+    const source = printDrawings.get(image);
+    if (!source || !(width>0 && height>0)) return false;
+    // If the chart ever includes non-Latin labels, prefer its exact lossless snapshot.
+    if (source.commands.some(c=>c.kind==="text" && /[^\x20-\xff€–—−‘’“”•…]/.test(c.value))) return false;
+    const sx=width/source.width, sy=height/source.height;
+    const x=v=>left+v*sx, y=v=>top+v*sy;
+    const oldText=pdf.getTextColor(), oldSize=pdf.getFontSize(), oldFont=pdf.getFont();
+    pdf.saveGraphicsState();
+    try {
+      for (const c of source.commands) {
+        if (c.kind==="text") {
+          pdf.setFont("helvetica","bold");
+          pdf.setFontSize(c.size*sy*pdf.internal.scaleFactor);
+          pdf.setTextColor(c.ink);
+          const label = c.value.replaceAll("−","-"), w=c.width*sx;
+          const offset = c.align==="right"?w:c.align==="center"?w/2:0;
+          if (w>0) pdf.text(label,x(c.x)-offset,y(c.y+c.size*.34),{ horizontalScale:w/pdf.getTextWidth(label) });
+        } else if (c.kind==="rect") {
+          pdf.setFillColor(c.ink);
+          pdf.rect(x(c.x),y(c.y),c.w*sx,c.h*sy,"F");
+        } else {
+          const fill=c.kind==="fill";
+          if (fill) pdf.setFillColor(c.ink);
+          else {
+            if(c.alpha<1) {
+              pdf.saveGraphicsState();
+              pdf.setGState(new pdf.GState({"stroke-opacity":c.alpha}));
+            }
+            pdf.setDrawColor(c.ink);
+            pdf.setLineWidth(c.width*sx);
+            pdf.setLineCap(c.cap); pdf.setLineJoin(c.join);
+            pdf.setLineDashPattern(c.dash.map(v=>v*sx),0);
+          }
+          if (c.path[0].op==="circle") {
+            const [cx,cy,r]=c.path[0].c;
+            pdf.ellipse(x(cx),y(cy),r*sx,r*sy,fill?"F":"S");
+          } else {
+            pdf.path(c.path.map(({op,c:[px,py]})=>({op,c:[x(px),y(py)]})));
+            if(fill) pdf.fill(); else pdf.stroke();
+          }
+          if (!fill && c.alpha<1) pdf.restoreGraphicsState();
+        }
+      }
+    } finally {
+      pdf.restoreGraphicsState();
+      pdf.setTextColor(oldText); pdf.setFontSize(oldSize); pdf.setFont(oldFont.fontName,oldFont.fontStyle);
+    }
+    return true;
+  }
+
   function printChart(container, { width = 490, height = 275, transform } = {}) {
     const plot = plots.get(container);
     if (!plot?.model.limits) return null;
@@ -320,12 +404,14 @@
     if (!model.limits) return null;
     const fontFamily = getComputedStyle(container).getPropertyValue("--nv-sans").trim();
     const printModel = { ...model, axis: value => formatPdfBillions(model.axis(value), false) };
-    redraw({ canvas, model: printModel, active: model.printActive ?? plot.active }, { width, height, fontFamily });
+    const commands = [];
+    redraw({ canvas, model: printModel, active: model.printActive ?? plot.active }, { width, height, fontFamily, commands });
     const image = document.createElement("img");
     image.src = canvas.toDataURL("image/png");
     image.alt = model.title;
+    printDrawings.set(image,{ width,height,commands });
     return { image, caption: model.printCaption, series: model.series.map(({ label, color, dash }) => ({ label, color, dash })) };
   }
 
-  window.NvidiaCharts = { render, date, select, seek, printChart, formatPdfBillions };
+  window.NvidiaCharts = { render, date, select, seek, printChart, drawPdfChart, formatPdfBillions };
 })();

@@ -157,7 +157,9 @@
       const result = window.NvidiaCharts.printChart(element, { width: 720, height: 240 });
       if (!result) return;
       ensure(68);
-      pdf.addImage(result.image.src, "PNG", left, y, width, 60);
+      if (!window.NvidiaCharts.drawPdfChart?.(pdf, result.image, left, y, width, 60)) {
+        pdf.addImage(result.image.src, "PNG", left, y, width, 60);
+      }
       y += 64;
       if (includeValues) {
         line(element.querySelector(".nv-chart-values")?.innerText, 9);

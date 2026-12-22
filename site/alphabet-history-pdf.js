@@ -159,7 +159,9 @@
         if (figure) {
           const height = width * 290 / 820;
           room(height + 18);
-          pdf.addImage(figure.image.src, 'PNG', margin, y, width, height);
+          if (!window.NvidiaCharts.drawPdfChart?.(pdf, figure.image, margin, y, width, height)) {
+            pdf.addImage(figure.image.src, 'PNG', margin, y, width, height);
+          }
           y += height + 5;
         }
       } else if (node.matches('table')) {

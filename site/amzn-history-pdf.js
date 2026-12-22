@@ -44,7 +44,7 @@
       if (element.matches(".amzn-chart")) {
         const output = window.NvidiaCharts.printChart(element, { width: 740, height: 280 });
         if (output) blocks.push({
-          kind: "chart", image: output.image.src,
+          kind: "chart", image: output.image,
           series: output.series, current: [...element.querySelectorAll(".nv-chart-values > span")].map(text).join(" · "),
         });
         return;
@@ -174,7 +174,9 @@
     function chart(block) {
       const height = width / 740 * 280;
       need(height + 21);
-      pdf.addImage(block.image, "PNG", margin, y, width, height);
+      if (!window.NvidiaCharts.drawPdfChart?.(pdf, block.image, margin, y, width, height)) {
+        pdf.addImage(block.image.src, "PNG", margin, y, width, height);
+      }
       y += height + 2;
       font(8, true);
       let x = margin;

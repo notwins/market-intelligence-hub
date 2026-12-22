@@ -476,6 +476,195 @@
     return panel;
   }
 
+  // Read the print layout after fonts and logos are available. Preserve browser line
+  // breaks, rectangles and chart coordinates without photographing a whole page.
+  function pageRenderer(pdf, stage) {
+    const { doc, report } = stage;
+    const view = doc.defaultView;
+    const ink = doc.createElement("canvas").getContext("2d");
+    const range = doc.createRange(), pictures = new Map();
+    const px = value => parseFloat(value) || 0;
+    const rgb = (value, opacity = 1) => {
+      if (!value || value === "transparent") return null;
+      const values = value.match(/[\d.]+/g)?.map(Number);
+      if (!values || values.length < 3) return null;
+      const alpha = opacity * (values[3] ?? 1);
+      if (!alpha) return null;
+      return values.slice(0,3).map(c => Math.round(255 + (c-255)*alpha));
+    };
+    let bounds, scale;
+    const X = x => margin + (x-bounds.left)*scale, Y = y => top + (y-bounds.top)*scale;
+
+    function image(key, draw, x, y, width, height) {
+      if (!pictures.has(key)) {
+        const canvas=doc.createElement("canvas");
+        draw(canvas);
+        pictures.set(key, { data:canvas.toDataURL("image/png"), alias:"nv-print-img-" + pictures.size });
+      }
+      const {data,alias}=pictures.get(key);
+      pdf.addImage(data,"PNG",X(x),Y(y),width*scale,height*scale,alias,"FAST");
+    }
+
+    function picture(el, box, style) {
+      if (!el.naturalWidth || !el.naturalHeight) return;
+      let {left,top,width,height}=box;
+      if (style.objectFit === "contain") {
+        const factor=Math.min(width/el.naturalWidth, height/el.naturalHeight);
+        const w=el.naturalWidth*factor, h=el.naturalHeight*factor;
+        left+=(width-w)/2; top+=(height-h)/2; width=w; height=h;
+      }
+      if (window.NvidiaCharts.drawPdfChart?.(pdf, el.sourceChart, X(left), Y(top), width*scale, height*scale)) return;
+      image(el.currentSrc || el.src, canvas => {
+        canvas.width=el.naturalWidth; canvas.height=el.naturalHeight;
+        canvas.getContext("2d").drawImage(el,0,0);
+      },left,top,width,height);
+    }
+
+    const needsGlyph = str => /[^\x20-\xff€–—‘’“”•…−]/.test(str);
+    function label(str, style, r, opacity=1) {
+      if (!str || !(r.width>0 && r.height>0)) return;
+      const color=rgb(style.color,opacity);
+      if (!color) return;
+      const size=px(style.fontSize), face=style.fontFamily, weight=+style.fontWeight;
+      const bold=weight>=600, serif=/Georgia|Times|STIX|Lora|\bserif$/i.test(face) && !/sans-serif$/i.test(face);
+      const font=style.fontWeight+" "+size+"px "+face;
+      ink.font=font;
+      const metrics=ink.measureText(str);
+      const baseline=(r.height+(metrics.fontBoundingBoxAscent??size*.8)-(metrics.fontBoundingBoxDescent??size*.2))/2;
+      // Keep unsupported glyphs (e.g. ≈) lossless, independent of the searchable text around them.
+      if (needsGlyph(str)) {
+        const pad=2, width=Math.max(1,metrics.width), factor=r.width/width;
+        image([font,str,style.color].join("|"), canvas=>{
+          canvas.width=Math.ceil((width+2*pad)*4); canvas.height=Math.ceil((r.height+2*pad)*4);
+          const ctx=canvas.getContext("2d"); ctx.scale(4,4); ctx.font=font;
+          ctx.fillStyle=style.color; ctx.fillText(str,pad,baseline+pad);
+        },r.left-pad*factor,r.top-pad,r.width+2*pad*factor,r.height+2*pad);
+      } else {
+        pdf.setFont(serif?"times":"helvetica",bold?"bold":"normal");
+        pdf.setFontSize(size*scale*pdf.internal.scaleFactor);
+        pdf.setTextColor(...color);
+        const width=pdf.getTextWidth(str);
+        if (width>0) pdf.text(str,X(r.left),Y(r.top+baseline),{horizontalScale:r.width*scale/width});
+      }
+      if (style.textDecorationLine?.includes("underline")) {
+        pdf.setDrawColor(...color); pdf.setLineWidth(.12);
+        pdf.line(X(r.left),Y(r.top+baseline+1),X(r.left+r.width),Y(r.top+baseline+1));
+      }
+    }
+
+    function lines(node,style) {
+      if (!node.data.trim()) return;
+      range.selectNodeContents(node);
+      const rects = [...range.getClientRects()].filter(r=>r.width && r.height);
+      const normalize=s=>{
+        let value=s.replace(/\s+/g," ").replaceAll("−","-");
+        if (style.textTransform==="uppercase") value=value.toUpperCase();
+        if (style.textTransform==="lowercase") value=value.toLowerCase();
+        return value;
+      };
+      if (rects.length===1 && !needsGlyph(node.data) && !/^\s|\s$/.test(node.data)) {
+        label(normalize(node.data),style,rects[0]); return;
+      }
+      // The range of each character follows the actual print line, even in a
+      // wrapped table cell or a long unbroken source URL.
+      let current;
+      const flush=()=>{ if (current) label(normalize(current.str),style,current); };
+      for (let i=0; i<node.data.length;) {
+        const end=i+(node.data.codePointAt(i)>65535?2:1);
+        range.setStart(node,i); range.setEnd(node,end);
+        const rect=range.getBoundingClientRect(), char=node.data.slice(i,end); i=end;
+        if (!(rect.width>0 && rect.height>0)) continue;
+        const glyph=needsGlyph(char) && !/\s/.test(char);
+        if (!current || glyph!==current.glyph || Math.abs(rect.top-current.top)>.5) {
+          flush(); current={ glyph, left:rect.left, top:rect.top, height:rect.height, width:0, str:"" };
+        }
+        current.str+=char; current.width=rect.right-current.left;
+      }
+      flush();
+    }
+
+    function box(r,s) {
+      const fill=rgb(s.backgroundColor);
+      const left=X(r.left), y=Y(r.top), width=r.width*scale, height=r.height*scale;
+      if (fill) {
+        pdf.setFillColor(...fill);
+        const radius=Math.min(px(s.borderTopLeftRadius)*scale,width/2,height/2);
+        if (radius>0) pdf.roundedRect(left,y,width,height,radius,radius,"F");
+        else pdf.rect(left,y,width,height,"F");
+      }
+      for (const [side,x1,y1,x2,y2] of [
+        ["Top",0,0,width,0], ["Right",width,0,width,height],
+        ["Bottom",0,height,width,height], ["Left",0,0,0,height]
+      ]) {
+        const weight=px(s["border"+side+"Width"])*scale;
+        if (!weight) continue;
+        const stroke=rgb(s["border"+side+"Color"]);
+        if (!stroke) continue;
+        const dashed=s["border"+side+"Style"]==="dashed";
+        pdf.setDrawColor(...stroke); pdf.setLineWidth(weight);
+        if (dashed) pdf.setLineDashPattern([weight*2,weight],0);
+        pdf.line(left+x1,y+y1,left+x2,y+y2);
+        if (dashed) pdf.setLineDashPattern([],0);
+      }
+    }
+
+    async function adornment(el,r) {
+      const s=view.getComputedStyle(el,"::before");
+      if (el.dataset.watermark && s.content!=="none") {
+        ink.font=s.fontWeight+" "+s.fontSize+" "+s.fontFamily;
+        const w=Math.min(r.width,ink.measureText(el.dataset.watermark).width), h=px(s.fontSize);
+        label(el.dataset.watermark,s,{left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h},Number(s.opacity));
+      }
+      if (el.matches(".nv-statement-bar-track")) {
+        const stroke=rgb(s.backgroundColor);
+        if (stroke) {
+          pdf.setFillColor(...stroke);
+          pdf.rect(X(r.left+px(s.left)),Y(r.top),px(s.width)*scale,r.height*scale,"F");
+        }
+      }
+      if (el.matches(".nv-debt-bars i")) {
+        const bar=view.getComputedStyle(el,"::after"), fill=rgb(bar.backgroundColor);
+        if (fill) {
+          pdf.setFillColor(...fill);
+          pdf.rect(X(r.left),Y(r.top),px(bar.width)*scale,r.height*scale,"F");
+        }
+      }
+      const mask=s.maskImage?.match(/^url\("(data:image\/svg\+xml[^"]+)"\)$/);
+      if (!mask || !px(s.height)) return;
+      const src=mask[1], key=src+s.backgroundColor;
+      const w=px(s.width)||px(s.height), h=px(s.height);
+      let icon;
+      if (!pictures.has(key)) {
+        icon=new Image(); icon.src=src;
+        try { await icon.decode(); } catch { return; }
+      }
+      image(key, canvas=>{
+        canvas.width=canvas.height=96;
+        const ctx=canvas.getContext("2d"); ctx.drawImage(icon,0,0,96,96);
+        ctx.globalCompositeOperation="source-in"; ctx.fillStyle=s.backgroundColor; ctx.fillRect(0,0,96,96);
+      },r.left,r.top+(r.height-h)/2,w,h);
+    }
+
+    async function paint(el) {
+      const s=view.getComputedStyle(el);
+      if (s.display==="none" || s.visibility==="hidden" || s.opacity==="0") return;
+      const r=el.getBoundingClientRect();
+      if (r.width && r.height) {
+        box(r,s);
+        if (el.tagName==="IMG") return picture(el,r,s);
+        if (el.matches("h2,h3,.nv-print-group,.nv-print-caption,[data-watermark],.nv-statement-bar-track,.nv-debt-bars i")) await adornment(el,r);
+      }
+      for (const child of el.childNodes) {
+        if (child.nodeType===Node.TEXT_NODE) lines(child,s);
+        else if (child.nodeType===Node.ELEMENT_NODE) await paint(child);
+      }
+    }
+    return async (area,ratio) => {
+      bounds=area; scale=ratio; pdf.saveGraphicsState();
+      try { await paint(report); } finally { pdf.restoreGraphicsState(); }
+    };
+  }
+
   function addSearchText(pdf, doc, report, bounds, scale) {
     const walker = doc.createTreeWalker(report, NodeFilter.SHOW_TEXT);
     const range = doc.createRange();
@@ -498,20 +687,31 @@
     const { doc, report } = stage;
     report.replaceChildren(...nodes.map(node => doc.importNode(node, true)));
     const images = [...report.querySelectorAll("img")];
-    images.forEach(img => { img.loading = "eager"; });
+    const originals=nodes.flatMap(node=>[...node.querySelectorAll("img")]);
+    images.forEach((img,i) => { img.loading = "eager"; img.sourceChart=originals[i]; });
     await Promise.allSettled(images.map(img => img.decode()));
   }
 
-  async function addReportPage(pdf, stage, nodes, destinations, imageTools, fontEmbedCSS) {
+  async function addReportPage(pdf, stage, nodes, destinations, render, fallback) {
     const { doc, report } = stage;
     await showPage(stage, nodes);
     const bounds = report.getBoundingClientRect();
     const height = Math.ceil(bounds.height);
     const scale = Math.min(paperWidth / bounds.width, paperHeight / height);
-    const image = await imageTools.toJpeg(report, { width: Math.ceil(bounds.width), height, pixelRatio: 1.6,
-      backgroundColor: "#ffffff", quality: .89, fontEmbedCSS });
-    pdf.addImage(image, "JPEG", margin, top, bounds.width * scale, height * scale, undefined, "FAST");
-    addSearchText(pdf, doc, report, bounds, scale);
+    try {
+      await render(bounds,scale);
+    } catch (error) {
+      // A future unsupported layout must never leave part of a page in the output.
+      console.warn("NVIDIA vector layout unavailable, using the original page renderer.",error);
+      pdf.deletePage(pdf.getNumberOfPages());
+      pdf.addPage();
+      const imageTools = await fallback();
+      const fontEmbedCSS = await imageTools.getFontEmbedCSS(report, { preferredFontFormat: "woff2" });
+      const image = await imageTools.toJpeg(report, { width: Math.ceil(bounds.width), height, pixelRatio: 1.6,
+        backgroundColor: "#ffffff", quality: .89, fontEmbedCSS });
+      pdf.addImage(image, "JPEG", margin, top, bounds.width * scale, height * scale, undefined, "FAST");
+      addSearchText(pdf, doc, report, bounds, scale);
+    }
     for (const link of report.querySelectorAll("a[href]")) {
       const target = destinations.get(link.getAttribute("href"));
       const options = target ? { pageNumber: target } : { url: link.href };
@@ -524,11 +724,9 @@
 
   async function save(report, { rankings, companyMark, asOf, status }) {
     const generatedAt = new Date();
-    const [JsPdf, imageTools] = await Promise.all([
-      load("vendor/jspdf-4.2.0.umd.min.js", () => window.jspdf?.jsPDF),
-      load("vendor/html-to-image-1.11.13.min.js", () => window.htmlToImage),
-    ]);
-    const pdf = new JsPdf({ orientation: "portrait", format: "a4", unit: "mm", compress: true, putOnlyUsedFonts: true });
+    const JsPdf=await load("vendor/jspdf-4.2.0.umd.min.js", () => window.jspdf?.jsPDF);
+    const fallback=()=>load("vendor/html-to-image-1.11.13.min.js", () => window.htmlToImage);
+    const pdf = new JsPdf({ orientation: "portrait", format: "a4", unit: "mm", compress: true, putOnlyUsedFonts: true, floatPrecision: 4 });
     pdf.setProperties({ title: "NVIDIA historical dashboard", subject: "Financial history and peer rankings" });
     const stage = await mountStage();
     try {
@@ -536,12 +734,12 @@
       await stage.doc.fonts.ready;
       const { pages, destinations, bookmarks } = await plan(report, rankings, companyMark, stage);
       await showPage(stage, pages[0].nodes);
-      const fontEmbedCSS = await imageTools.getFontEmbedCSS(stage.report, { preferredFontFormat: "woff2" });
+      const render = pageRenderer(pdf,stage);
       for (const [i, page] of pages.entries()) {
         if (i) pdf.addPage();
         status("Preparing PDF · " + (i + 1) + " of " + pages.length + " pages");
         if (page.research) await window.CompanyResearchPdf.draw(pdf, page.research);
-        else await addReportPage(pdf, stage, page.nodes, destinations, imageTools, fontEmbedCSS);
+        else await addReportPage(pdf, stage, page.nodes, destinations, render, fallback);
         text(pdf, "NVDA  /  MARKET INTELLIGENCE HUB", margin, pageHeight - 5, { size: 7, color: muted });
         text(pdf, i + 1, pageWidth - margin, pageHeight - 5, { size: 8, color: muted, align: "right" });
       }

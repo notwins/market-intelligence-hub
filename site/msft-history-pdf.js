@@ -81,7 +81,9 @@
         return;
       }
       space(height + 13);
-      pdf.addImage(snapshot.image.src, "PNG", left, y, width, height);
+      if (!window.NvidiaCharts.drawPdfChart?.(pdf, snapshot.image, left, y, width, height)) {
+        pdf.addImage(snapshot.image.src, "PNG", left, y, width, height);
+      }
       y += height + 4;
       const labels = [...node.querySelectorAll(".nv-chart-values > *")].map(element => clean(element.textContent));
       paragraphs(labels.join("  /  ") || snapshot.series.map(series => series.label).join("  /  "), {size: 9});
