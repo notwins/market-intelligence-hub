@@ -315,7 +315,7 @@ async function testPdfStyles() {
           assert(footer.includes('Shares/day') && footer.includes('6'));
           assert.doesNotMatch(footer.join(' '), /market intel|coupon|\bki\b|\.pdf/i);
         }
-        // The footer uses exact contract terms, independent of chart rounding.
+        // Inspect the body independently of the repeated footer levels.
         const labels = n => pdf.labels.filter(([page,,,bottom]) => page === n && !bottom);
         for (let n=5; n<=9; n++) {
           const lines = labels(n).map(([,v])=>v);
@@ -352,6 +352,18 @@ async function testPdfStyles() {
       }
       assert.match(purple.output(), /Lato/);
       assert.doesNotMatch(classic.output(), /Lato/);
+    }
+    const combined = full.build(full.manualSelection({...sample,ko:249.99}));
+    const sameRow = AccumulatorFullPackPdf.create(combined,
+      {prices:{daily,label:'Closing prices',url:'https://example.org/'},financials:null},
+      new Date('2026-12-11T08:00:00Z'));
+    for (let n=5;n<=9;n++) {
+      const body = sameRow.labels.filter(([page,,,bottom])=>page===n && !bottom);
+      for (const tag of ['KO','Next > KO','BOS target','$250']) {
+        const drawn = body.filter(([,text])=>text===tag);
+        assert.equal(drawn.length,1,'Shared price and tag drawn once per outcome');
+        assert(drawn[0][2]>=5,'Readable stacked label '+tag);
+      }
     }
     assert.deepEqual(fonts.sort(), ['Lato-Black.ttf','Lato-Bold.ttf','Lato-Regular.ttf']);
     console.log('PASS both styles, NVDA research, shared SI and SN figures, embedded and cached Lato fonts');

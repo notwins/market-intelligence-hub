@@ -829,9 +829,18 @@
         });
       });
       if (label) {
-        const color = highlight ? C.white : label.includes('BOS') ? C.nvda :
-          label==='Strike' ? C.strike : label==='Spot' ? C.nvda : C.ko;
-        w.text(label,edge[1]-1,y+6.6,{size:11,bold:true,color,align:'right',max:cols[0]-23});
+        // Several reference levels can round to the same dollar. Stack their
+        // labels so the shared row stays legible, even when it is also the target.
+        const tags = label.split(' / ');
+        const lines = tags.length <= 3 ? tags :
+          [tags.slice(0,2).join(' / '),tags.slice(2,-1).join(' / '),tags.at(-1)];
+        const size = [0,11,10.5,8][lines.length];
+        lines.forEach((tag,k)=>{
+          const color = highlight ? C.white : tag.includes('BOS') || tag==='Spot' ? C.nvda :
+            tag==='Strike' ? C.strike : C.ko;
+          const baseline = y+row/2+size*.125+(k-(lines.length-1)/2)*size*.37;
+          w.text(tag,edge[1]-1,baseline,{size,bold:true,color,align:'right',max:cols[0]-22});
+        });
       }
       w.line(x,y+row,x+width,y+row,C.line,.18);
     });
@@ -862,7 +871,7 @@
     let foot = w.paragraph('A   Sell '+(run.koDay?'after KO':'at maturity')+'. '+(withSofr ?
       'Includes '+total(sofr)+' SOFR over '+item.interestDays+' days. ' : '')+
       'Estimated release '+date(item.release)+'.',end+8,{size:13});
-    foot = w.paragraph('B   Hold to maturity. '+(withSofr?'The last column adds optional deposit interest to share P&L and SOFR.':'The last two columns include optional deposit interest.'),foot+1,{size:13});
+    foot = w.paragraph('B   Hold to maturity. '+(withSofr?'The last column includes share P&L, SOFR and FD interest.':'The last two columns include optional deposit interest.'),foot+1,{size:13});
     foot = w.paragraph(fdDays ? '* A '+percent(r.deposit)+' fixed deposit (FD) on released principal for '+fdDays+' days adds '+total(fd)+'.' :
       '* No time remains for a fixed deposit (FD), so both choices give the same result.',foot+1,{size:13});
     return w.paragraph('Each row uses the sale price shown and the exact strike. Spot, strike and KO labels are rounded. The actual KO barrier determines when purchases stop.',foot+1,{size:12.5});
@@ -940,7 +949,7 @@
     }
     w.paragraph(r.selection.path+' / '+outName(sel,'Maturity')+' / '+shareCount(sel.exit.shares)+' / share P&L '+
       pnl(valueAt(r.selectedFlow,sel.exit.price,r.strike))+'.',259,{size:15,bold:true,color:C.ink});
-    w.paragraph('The selected path includes modelled daily closes. A close at or above KO triggers the barrier. A later reversal leaves delivered shares exposed.',274,{size:14});
+    w.paragraph('Path returns use unrounded daily closes. The tables on pages 5 to 9 use whole-dollar sale prices. A close at or above KO triggers the barrier. Delivered shares remain exposed to a reversal.',274,{size:14});
   }
 
   function eventMonth(sim, day) {
