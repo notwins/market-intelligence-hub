@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "series": [
+    {
+      "ticker": "NVDA",
+      "currency": "USD",
+      "source": "AlphaQuery mean options IV",
+      "source_url": "https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean",
+      "rows": [
+        ["2026-12-17", 56.9133, null, null],
+        ["2026-12-18", 51.1073, null, null],
+        ["2026-12-21", 47.0918, null, null],
+        ["2026-12-22", 49.4741, null, null]
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "currency": "USD",
+      "source": "AlphaQuery mean options IV",
+      "source_url": "https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/90-day/iv-mean",
+      "rows": [
+        ["2026-12-17", null, 55.71, null],
+        ["2026-12-18", null, 51.8553, null],
+        ["2026-12-21", null, 49.4384, null],
+        ["2026-12-22", null, 51.3642, null]
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "currency": "USD",
+      "source": "AlphaQuery mean options IV",
+      "source_url": "https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/180-day/iv-mean",
+      "rows": [
+        ["2026-12-17", null, null, 53.5617],
+        ["2026-12-18", null, null, 50.7067],
+        ["2026-12-21", null, null, 48.963],
+        ["2026-12-22", null, null, 50.2337]
+      ]
+    }
+  ]
+}
