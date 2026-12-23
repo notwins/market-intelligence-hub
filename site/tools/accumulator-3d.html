@@ -34,8 +34,9 @@
 </style><meta name="description" content="Compare NVDA accumulator model strikes and desk quotes, size trades and explore structured note and investment pricing in 3D."><link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261123.tools3d"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261123.tools3d"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="accumulator-3d-pricing.css?v=20261223.iv-review">
+<link rel="stylesheet" href="sn-strike.css?v=20261223">
 </head><body data-tool-art="pricing-3d" data-tool-style="analytical"><main id="accumulator-3d"><header class="tool-cover"><div><div class="kicker">NVDA / Indicative pricing</div><h1>Accumulator pricing in 3D</h1><p>Compare SN and SI strikes by spread, knock-out, guaranteed months and tenor.</p></div><div class="tool-plate" aria-hidden="true"></div></header>
-<nav class="tool-jumps" aria-label="Tool sections"><a href="#iv-strike-review">IV &amp; strike changes</a><a href="#strike-summary">SN &amp; SI summaries</a><a href="#pricing-tables">Pricing &amp; sizing</a><a href="#issuer-charts">3D charts</a><a href="#pricing-archive">Pricing archive</a></nav>
+<nav class="tool-jumps" aria-label="Tool sections"><a href="#sn-strike-calculator">SN strike calculator</a><a href="#iv-strike-review">IV &amp; strike changes</a><a href="#strike-summary">SN &amp; SI summaries</a><a href="#pricing-tables">Pricing &amp; sizing</a><a href="#issuer-charts">3D charts</a><a href="#pricing-archive">Pricing archive</a><a href="#sn-strike-math">Math &amp; clauses</a></nav>
 <section class="iv-strike-review" id="iv-strike-review" aria-labelledby="iv-strike-title">
   <div class="iv-strike-heading">
     <h2 id="iv-strike-title">NVDA volatility and strike changes</h2>
@@ -71,7 +72,58 @@
     </article>
   </div>
   <p class="iv-strike-note"><strong>300 bp</strong> · 48 of 48 strikes quoted in both tables rose, with a median of +2.40 pp. Three earlier strikes had no later quote. The 6m and 3m day counts differed. <strong>200 bp</strong> · 12 of 12 matched 12m strikes rose, by +1.55 to +4.88 pp.</p>
-  <p class="iv-strike-note">Strikes are percentages of fixing. The 300 bp request is dated 21 Dec Singapore time. Email quote times are unavailable. Measuring the effect of IV on strike requires the dealer’s timestamped inputs and volatility by strike and expiry. <a href="../data/nvda-reviewed-iv.json">Options IV sources</a></p>
+  <p class="iv-strike-note">Strikes are percentages of fixing. <a href="#sn-strike-math">Quote timing and model clauses</a></p>
+</section>
+<section class="sn-strike-section" id="sn-strike-calculator" aria-labelledby="sn-strike-title">
+  <div class="sn-strike-heading">
+    <h2 id="sn-strike-title">NVDA SN strike calculator</h2>
+    <a href="#sn-strike-math">Math &amp; clauses</a>
+  </div>
+  <form>
+    <div class="sn-strike-controls">
+      <label>Flat IV · %<input type="number" name="iv" value="49.4741" min="0" max="200" step="any" inputmode="decimal" required></label>
+      <label>Spread · bp<input type="number" name="spread" value="300" min="0" max="1000" step="any" inputmode="decimal" required></label>
+      <label>Knock-out · % of fixing<input type="number" name="ko" value="105" min="100" max="300" step="any" inputmode="decimal" required></label>
+      <label>Tenor<select name="tenor"><option value="3">3 months</option><option value="6">6 months</option><option value="9">9 months</option><option value="12" selected>12 months</option></select></label>
+      <label>Guaranteed months<select name="gm"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></label>
+    </div>
+    <div class="sn-strike-actions" aria-label="NVDA market IV presets">
+      <span>30-day IV at U.S. close</span>
+      <button type="button" data-sn-model-iv="56.9133">17 Dec · 56.91%</button>
+      <button type="button" data-sn-model-iv="49.4741">22 Dec · 49.47%</button>
+    </div>
+    <details class="sn-strike-details">
+      <summary>Rates and trading sessions</summary>
+      <div class="sn-strike-controls sn-strike-advanced">
+        <label>USD rate · % p.a.<input type="number" name="rate" value="4" min="-10" max="30" step="any" inputmode="decimal" required></label>
+        <label>Dividend yield · % p.a.<input type="number" name="dividend" value="0" min="0" max="30" step="any" inputmode="decimal" required></label>
+        <label>Observation sessions<input type="number" name="days" min="3" max="300" step="1" placeholder="By tenor" inputmode="numeric"></label>
+        <label>Guaranteed sessions<input type="number" name="gmDays" min="1" max="300" step="1" placeholder="By guaranteed months" inputmode="numeric"></label>
+      </div>
+    </details>
+  </form>
+  <div class="sn-strike-readings" aria-live="polite">
+    <div class="sn-strike-answer"><span>Quote-adjusted strike</span><strong id="sn-strike-level">—</strong><small id="sn-strike-usd"></small></div>
+    <div><span>Change vs reference</span><strong id="sn-strike-change">—</strong><small id="sn-strike-discount">—</small></div>
+    <div><span>Model-only strike</span><strong id="sn-strike-raw">—</strong><small id="sn-strike-status" role="status"></small></div>
+    <div><span>Expected purchases</span><strong id="sn-strike-expected">—</strong><small id="sn-strike-ko-chance">—</small></div>
+  </div>
+  <div class="sn-strike-reference">
+    <label>Reference quote<select id="sn-strike-reference"></select></label>
+    <button type="button" id="sn-strike-load-reference">Use reference terms</button>
+    <div class="sn-strike-reference-value"><strong id="sn-strike-ref-level">—</strong><span id="sn-strike-ref-iv">—</span></div>
+  </div>
+  <p class="sn-strike-note" id="sn-strike-matched" role="status"></p>
+  <details class="sn-strike-details">
+    <summary>Add pricing data</summary>
+    <p class="sn-strike-note">Enter the quote date as YYYY-MM-DD, then add IV, spread, KO, tenor, guaranteed months and strike. The last two CSV columns take exact session counts when available. Imported quotes stay in this browser and can be selected as references.</p>
+    <div class="sn-strike-actions">
+      <button type="button" id="sn-strike-template">Download example CSV</button>
+      <label>Import CSV <input type="file" id="sn-strike-import" accept=".csv,text/csv"></label>
+      <button type="button" id="sn-strike-export" disabled>Export saved quotes</button>
+    </div>
+    <p class="sn-strike-note" id="sn-strike-data-status" role="status"></p>
+  </details>
 </section>
 <section class="pricing-inputs" aria-label="Pricing inputs">
   <div class="pricing-input-line">
@@ -297,14 +349,49 @@
 <details><summary>2 December 2026 · JPM SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7 · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="2 December archived JPM strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><th scope="row">12M</th><td>251</td><td>130%</td><td>90.78%</td><td>91.31%</td><td>92.05%</td></tr><tr><th scope="row">12M</th><td>251</td><td>125%</td><td>89.54%</td><td>90.32%</td><td>91.35%</td></tr><tr><th scope="row">12M</th><td>251</td><td>120%</td><td>88.51%</td><td>89.69%</td><td>91.1%</td></tr><tr><th scope="row">12M</th><td>251</td><td>115%</td><td>87.88%</td><td>89.68%</td><td>91.56%</td></tr><tr><th scope="row">12M</th><td>251</td><td>110%</td><td>88.76%</td><td>91.49%</td><td>93.76%</td></tr><tr><th scope="row">12M</th><td>251</td><td>105%</td><td>94.67%</td><td>97.72%</td><td>99.73%</td></tr><tr><th scope="row">9M</th><td>188</td><td>130%</td><td>93.76%</td><td>94.38%</td><td>95.23%</td></tr><tr><th scope="row">9M</th><td>188</td><td>125%</td><td>92.57%</td><td>93.46%</td><td>94.61%</td></tr><tr><th scope="row">9M</th><td>188</td><td>120%</td><td>91.53%</td><td>92.85%</td><td>94.37%</td></tr><tr><th scope="row">9M</th><td>188</td><td>115%</td><td>90.86%</td><td>92.8%</td><td>94.73%</td></tr><tr><th scope="row">9M</th><td>188</td><td>110%</td><td>91.56%</td><td>94.34%</td><td>96.74%</td></tr><tr><th scope="row">9M</th><td>188</td><td>105%</td><td>96.45%</td><td>99.64%</td><td>No strike supplied</td></tr><tr><th scope="row">6M</th><td>124</td><td>130%</td><td>97.29%</td><td>98.21%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>125%</td><td>96.22%</td><td>97.47%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>120%</td><td>95.19%</td><td>96.9%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>115%</td><td>94.53%</td><td>96.87%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>110%</td><td>94.92%</td><td>97.95%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>124</td><td>105%</td><td>98.73%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>130%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>125%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>120%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>115%</td><td>99.54%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>110%</td><td>99.65%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>60</td><td>105%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr></tbody></table></div></details>
 <details><summary>30 November 2026 · JPM SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7 · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="30 November archived JPM strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><th scope="row">12M</th><td>251</td><td>130%</td><td>88.31%</td><td>89.19%</td><td>90.3%</td></tr><tr><th scope="row">12M</th><td>251</td><td>125%</td><td>86.95%</td><td>88.22%</td><td>89.69%</td></tr><tr><th scope="row">12M</th><td>251</td><td>120%</td><td>85.77%</td><td>87.62%</td><td>89.54%</td></tr><tr><th scope="row">12M</th><td>251</td><td>115%</td><td>85.23%</td><td>87.88%</td><td>90.29%</td></tr><tr><th scope="row">12M</th><td>251</td><td>110%</td><td>86.37%</td><td>90.09%</td><td>92.86%</td></tr><tr><th scope="row">12M</th><td>251</td><td>105%</td><td>92.65%</td><td>96.6%</td><td>98.97%</td></tr><tr><th scope="row">9M</th><td>187</td><td>130%</td><td>91.75%</td><td>92.76%</td><td>94%</td></tr><tr><th scope="row">9M</th><td>187</td><td>125%</td><td>90.42%</td><td>91.85%</td><td>93.45%</td></tr><tr><th scope="row">9M</th><td>187</td><td>120%</td><td>89.29%</td><td>91.31%</td><td>93.33%</td></tr><tr><th scope="row">9M</th><td>187</td><td>115%</td><td>88.69%</td><td>91.5%</td><td>93.94%</td></tr><tr><th scope="row">9M</th><td>187</td><td>110%</td><td>89.49%</td><td>93.22%</td><td>96.05%</td></tr><tr><th scope="row">9M</th><td>187</td><td>105%</td><td>95.01%</td><td>98.97%</td><td>No strike supplied</td></tr><tr><th scope="row">6M</th><td>125</td><td>130%</td><td>95.53%</td><td>96.91%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>125%</td><td>94.34%</td><td>96.18%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>120%</td><td>93.27%</td><td>95.75%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>115%</td><td>92.65%</td><td>95.89%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>110%</td><td>93.37%</td><td>97.3%</td><td>Not shown</td></tr><tr><th scope="row">6M</th><td>125</td><td>105%</td><td>97.66%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>130%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>125%</td><td>99.64%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>120%</td><td>98.91%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>115%</td><td>98.48%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>110%</td><td>98.88%</td><td>Not shown</td><td>Not shown</td></tr><tr><th scope="row">3M</th><td>62</td><td>105%</td><td>No strike supplied</td><td>Not shown</td><td>Not shown</td></tr></tbody></table></div></details>
 <details><summary>27 November 2026 · JPM SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7 · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="27 November archived JPM strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><td>12M</td><td>251</td><th scope="row">125%</th><td>85.65%</td><td>87.06%</td><td>88.99%</td></tr><tr><td>12M</td><td>251</td><th scope="row">120%</th><td>84.42%</td><td>86.44%</td><td>88.92%</td></tr><tr><td>12M</td><td>251</td><th scope="row">115%</th><td>83.91%</td><td>86.77%</td><td>89.84%</td></tr><tr><td>12M</td><td>251</td><th scope="row">105%</th><td>91.19%</td><td>95.55%</td><td>98.52%</td></tr><tr><td>9M</td><td>187</td><th scope="row">130%</th><td>90.52%</td><td>91.66%</td><td>93.32%</td></tr><tr><td>9M</td><td>187</td><th scope="row">125%</th><td>89.15%</td><td>90.73%</td><td>No strike supplied</td></tr><tr><td>9M</td><td>187</td><th scope="row">120%</th><td>88.01%</td><td>90.22%</td><td>92.85%</td></tr><tr><td>9M</td><td>187</td><th scope="row">115%</th><td>87.35%</td><td>90.4%</td><td>No strike supplied</td></tr><tr><td>9M</td><td>187</td><th scope="row">105%</th><td>93.8%</td><td>98.18%</td><td>No strike supplied</td></tr><tr><td>6M</td><td>124</td><th scope="row">130%</th><td>94.6%</td><td>96.13%</td><td>98.64%</td></tr><tr><td>6M</td><td>124</td><th scope="row">125%</th><td>93.36%</td><td>95.38%</td><td>No strike supplied</td></tr><tr><td>6M</td><td>124</td><th scope="row">120%</th><td>92.27%</td><td>94.97%</td><td>98.48%</td></tr><tr><td>6M</td><td>124</td><th scope="row">115%</th><td>91.73%</td><td>95.24%</td><td>No strike supplied</td></tr><tr><td>6M</td><td>124</td><th scope="row">105%</th><td>96.94%</td><td>No strike supplied</td><td>No strike supplied</td></tr><tr><td>3M</td><td>62</td><th scope="row">130%</th><td>99.72%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><td>3M</td><td>62</td><th scope="row">120%</th><td>98.1%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><td>3M</td><td>62</td><th scope="row">105%</th><td>No strike supplied</td><td>No strike supplied</td><td>No strike supplied</td></tr></tbody></table></div></details>
-<details><summary>23 November 2026 · Previous indicative strikes</summary><h3>JPM SN</h3><div style='overflow-x:auto'><table><thead><tr><th>Tenor</th><th>Trading days</th><th>KO</th><th>1M guarantee</th><th>2M guarantee</th></tr></thead><tbody><tr><td>9M</td><td>186</td><td>120%</td><td>87.97%</td><td>90.30%</td></tr><tr><td>9M</td><td>186</td><td>105%</td><td>92.41%</td><td>97.27%</td></tr><tr><td>6M</td><td>124</td><td>120%</td><td>92.31%</td><td>95.12%</td></tr><tr><td>6M</td><td>124</td><td>105%</td><td>95.96%</td><td>—</td></tr><tr><td>3M</td><td>61</td><td>120%</td><td>98.24%</td><td>—</td></tr><tr><td>3M</td><td>61</td><td>105%</td><td>—</td><td>—</td></tr></tbody></table></div><h3>OCBC SI</h3><div style='overflow-x:auto'><table><thead><tr><th>Tenor</th><th>Trading days</th><th>KO</th><th>1M guarantee</th><th>2M guarantee</th><th>3M guarantee</th></tr></thead><tbody><tr><td>9M</td><td>186</td><td>120%</td><td>93.11%</td><td>94.82%</td><td>96.70%</td></tr><tr><td>9M</td><td>186</td><td>115%</td><td>92.73%</td><td>95.01%</td><td>97.20%</td></tr><tr><td>9M</td><td>186</td><td>110%</td><td>94.04%</td><td>96.62%</td><td>98.83%</td></tr><tr><td>6M</td><td>124</td><td>115%</td><td>—</td><td>98.05%</td><td>—</td></tr><tr><td>6M</td><td>124</td><td>110%</td><td>96.36%</td><td>—</td><td>—</td></tr><tr><td>3M</td><td>—</td><td>110%</td><td>—</td><td>—</td><td>—</td></tr><tr><td>3M</td><td>—</td><td>105%</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><p>— No numerical strike in the prior grid. The previous nine-month SI used 21, 41 and 61 guaranteed trading days for 1M, 2M and 3M respectively.</p></details><details><summary>Earlier sheet · 12-month JPM SN</summary><p>90.86% strike · 120% KO · 3-month guarantee · 251 trading days.</p></details></section></main>
+<details><summary>23 November 2026 · Previous indicative strikes</summary><h3>JPM SN</h3><div style='overflow-x:auto'><table><thead><tr><th>Tenor</th><th>Trading days</th><th>KO</th><th>1M guarantee</th><th>2M guarantee</th></tr></thead><tbody><tr><td>9M</td><td>186</td><td>120%</td><td>87.97%</td><td>90.30%</td></tr><tr><td>9M</td><td>186</td><td>105%</td><td>92.41%</td><td>97.27%</td></tr><tr><td>6M</td><td>124</td><td>120%</td><td>92.31%</td><td>95.12%</td></tr><tr><td>6M</td><td>124</td><td>105%</td><td>95.96%</td><td>—</td></tr><tr><td>3M</td><td>61</td><td>120%</td><td>98.24%</td><td>—</td></tr><tr><td>3M</td><td>61</td><td>105%</td><td>—</td><td>—</td></tr></tbody></table></div><h3>OCBC SI</h3><div style='overflow-x:auto'><table><thead><tr><th>Tenor</th><th>Trading days</th><th>KO</th><th>1M guarantee</th><th>2M guarantee</th><th>3M guarantee</th></tr></thead><tbody><tr><td>9M</td><td>186</td><td>120%</td><td>93.11%</td><td>94.82%</td><td>96.70%</td></tr><tr><td>9M</td><td>186</td><td>115%</td><td>92.73%</td><td>95.01%</td><td>97.20%</td></tr><tr><td>9M</td><td>186</td><td>110%</td><td>94.04%</td><td>96.62%</td><td>98.83%</td></tr><tr><td>6M</td><td>124</td><td>115%</td><td>—</td><td>98.05%</td><td>—</td></tr><tr><td>6M</td><td>124</td><td>110%</td><td>96.36%</td><td>—</td><td>—</td></tr><tr><td>3M</td><td>—</td><td>110%</td><td>—</td><td>—</td><td>—</td></tr><tr><td>3M</td><td>—</td><td>105%</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><p>— No numerical strike in the prior grid. The previous nine-month SI used 21, 41 and 61 guaranteed trading days for 1M, 2M and 3M respectively.</p></details><details><summary>Earlier sheet · 12-month JPM SN</summary><p>90.86% strike · 120% KO · 3-month guarantee · 251 trading days.</p></details></section>
+
+<section class="sn-strike-section sn-strike-math" id="sn-strike-math" aria-labelledby="sn-strike-math-title">
+  <h2 id="sn-strike-math-title">SN strike math &amp; clauses</h2>
+  <h3>How the strike is solved</h3>
+  <p>The model follows the NVDA share price on daily sessions under a lognormal process with flat annual IV, a USD discount rate r and dividend yield q. It propagates probabilities on a price grid aligned to the daily KO barrier. The model starts at the fixing S₀.</p>
+  <p>At observation i, tᵢ = i ÷ 252. Before KO, the buyer accumulates one share per surviving daily close. The first close at or above the KO stops regular purchases. If i is within the guarantee G, the model allocates the outstanding G − i + 1 guaranteed shares at that close. Qᵢ is the number of shares allocated at observation i.</p>
+  <div class="sn-strike-formulas">
+    <code>A = E[Σ e<sup>−r tᵢ</sup> Qᵢ Sᵢ/S₀]</code>
+    <code>B = E[Σ e<sup>−r tᵢ</sup> Qᵢ]</code>
+    <code>F = N × spread bp ÷ 10,000</code>
+    <code>Model strike (% of fixing) = 100 × A ÷ (B − F)</code>
+  </div>
+  <p>A is the discounted stock value in units of fixing. B is the discounted purchase quantity and N is the full scheduled count. The spread convention targets a buyer PV of −spread × N × strike, with spread expressed as a fraction. A positive spread therefore raises the strike for a given stock path distribution. A model strike requires B &gt; F.</p>
+  <p>The quote adjustment is the selected dealer strike minus the model strike for the same reference terms. The calculator adds that fixed difference to the new model strike. The reference and scenario share the displayed rate and dividend yield. Matching imported quotes show the estimate minus the quoted strike for a separate check.</p>
+  <dl class="sn-strike-workings" aria-label="Current pricing calculation">
+    <div><dt>Discounted stock A</dt><dd id="sn-strike-asset">—</dd></div>
+    <div><dt>Discounted quantity B</dt><dd id="sn-strike-units">—</dd></div>
+    <div><dt>Spread deduction F</dt><dd id="sn-strike-deduction">—</dd></div>
+    <div><dt>Zero-spread strike</dt><dd id="sn-strike-raw-zero">—</dd></div>
+    <div><dt>Reference model strike</dt><dd id="sn-strike-ref-raw">—</dd></div>
+    <div><dt>Quote adjustment</dt><dd id="sn-strike-correction">—</dd></div>
+  </dl>
+  <h3>Clauses and pricing assumptions</h3>
+  <ul>
+    <li><strong>Normal SN.</strong> One unit per active observation, including when the share price is below strike. A below-strike market price creates a loss on those purchases. The guarantee is a minimum number of units.</li>
+    <li><strong>Observation and settlement.</strong> The standard counts follow the 17 Dec sheet for 3, 6, 9 and 12 months. When exact guarantee dates are unavailable, the model apportions the session count by month. It values units at their observation or KO closes. Monthly settlement, the KO+1 cycle, offsets and final allocations follow the actual term sheet.</li>
+    <li><strong>IV and quote timing.</strong> The 17 and 22 Dec presets use published 30-day options IV at the U.S. close as a flat model input. The 300 bp quote request is dated 21 Dec Singapore time. Email quote times and dealer volatility inputs by strike and expiry are unavailable.</li>
+    <li><strong>Interpretation.</strong> These strikes are indicative estimates. Dealer marks can reflect skew, earnings, funding, hedge costs and the actual fee base. A reference quote gives one adjustment. Its accuracy on other structures can be checked against additional dated quotes.</li>
+  </ul>
+  <p><a href="../data/nvda-reviewed-iv.json">NVDA IV observations</a> · <a href="https://www.hkma.gov.hk/media/eng/doc/key-information/guidelines-and-circular/2010/20101222e1.pdf#page=5">HKMA accumulator contract features</a></p>
+</section>
+</main>
 <script src="accumulator-quotes.js?v=20261222-si-sn"></script>
 <script src="accumulator-spread-quotes.js?v=20261223-spread-grids"></script>
 <script defer src="../vendor/jspdf-4.2.0.umd.min.js"></script>
 <script defer src="accumulator-format.js?v=20261223-return-grid"></script>
 <script defer src="accumulator-full-pack-themes.js?v=20261223-report-designs"></script>
 <script defer src="accumulator-3d-pdf.js?v=20261223-spread-grids"></script>
-<script src="accumulator-3d-pricing.js?v=20261223-spread-grids"></script>
+<script src="accumulator-3d-pricing.js?v=20261223-sn-model"></script>
+<script defer src="accumulator-model.js"></script>
+<script defer src="sn-strike-model.js?v=20261223"></script>
+<script defer src="sn-strike-panel.js?v=20261223"></script>
 <script>
 const pricing = window.Accumulator3DPricing.mount(updateDetails);
 const productLabels = new Map(window.AccumulatorQuotes.map(table => [table.id, table.label]));
