@@ -7,7 +7,7 @@
   ];
   const link = 'https://notwins.github.io/market-intelligence-hub/tools/accumulator-3d.html';
   const count = n => n.toLocaleString('en-US');
-  const usd = n => '$' + n.toLocaleString('en-US', {maximumFractionDigits: 0});
+  const usd = n => n.toLocaleString('en-US', {style: 'currency', currency: 'USD'});
   const day = iso => new Intl.DateTimeFormat('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
   }).format(new Date(iso + 'T12:00:00Z'));
@@ -20,7 +20,8 @@
 
   function build({jsPDF, pricing, sources, edition, closeDate, spot, target, summaryOnly = false, doc = newDocument(jsPDF), theme}) {
     if (!summaryOnly && (!within(spot, 100000) || !within(target, 1e9))) throw Error('Invalid trade inputs');
-    if (sources.map(s => s.id).join('/') !== 'sn/si/100/200/300') throw Error('Invalid pricing sources');
+    const expected = ['sn', 'si', ...pricing.summarySpreads.flatMap(bps => ['sn-' + bps, 'si-' + bps])];
+    if (sources.map(s => s.id).join('/') !== expected.join('/')) throw Error('Invalid pricing sources');
     if (sources.some(source => !source.rows.some(row => Number.isInteger(row.cents)))) throw Error('Empty pricing grid');
     const C = theme?.colors;
     const ink=C?.ink ?? '#172e43', blue=C?.blue ?? '#25496e', muted=C?.muted ?? '#46596b', teal=C?.teal ?? '#1c5c4d';
@@ -32,7 +33,6 @@
     const format = root.AccumulatorFormat ?? require('./accumulator-format.js');
     const filename = 'nvda '+edition+(summaryOnly ? ' strike summary' : ' pricing')+(theme?' '+theme.id:'')+'.pdf';
     const footers = [];
-    const models = sources.slice(2).map(s => s.rows);
     const colour = cents => heat[pricing.heatBand(cents)];
     doc.setProperties({title:'NVDA Accumulator | ' + day(edition), subject:'Strike pricing and trade sizing'+(theme?' | '+theme.label:'')});
     function text(value, x, y, size = 9, fg = ink, bold = false, align = 'left', max = span, title = false) {
@@ -46,10 +46,10 @@
     function rect(x, y, w, h, bg) {
       doc.setFillColor(bg).rect(x, y, w, h, 'F');
     }
-    function header(title, subtitle, tag) {
+    function header(title, subtitle, tag, sourceId) {
       if (pages.length) doc.addPage();
       doc.outline.add(null, title, {pageNumber:pages.length + 1});
-      const page = {title, values:[]};
+      const page = {title, sourceId, values:[]};
       pages.push(page);
       if (C) rect(0,0,width,doc.internal.pageSize.getHeight(),C.paper);
       if (theme?.id==='decision-brief') rect(0,0,width,86,C.termsWash);
@@ -71,20 +71,22 @@
       text('Indicative levels only. Confirm terms with the desk.', width / 2, 784, 8, muted, false, 'center');
     }
     function summary(source) {
-      const sections = pricing.summaryRows([source.rows, ...models]);
+      const productSources = sources.filter(s => s.issuer === source.issuer);
+      const grids = productSources.map(s => s.rows);
+      const sections = pricing.summaryRows(grids);
       const reference = Number.isFinite(spot) ? spot : null;
-      const available = [source.rows,...models].flat().filter(row=>Number.isFinite(row.cents));
+      const available = grids.flat().filter(row=>Number.isFinite(row.cents));
       footers.push(format.pdfFields(reference ? available.map(row=>({
         spot:reference, ko:reference*row.ko/100, strike:reference*row.cents/10000
       })) : []));
       const page = header(source.id.toUpperCase() + '  |  Strike summary', products[source.id],
-        'Desk quotes ' + day(source.asOf));
-      text('KO = knock-out     /     GM = guaranteed months     /     Model spreads in bps', left, 99, 8.7, muted);
+        'Desk ' + day(source.asOf) + '  /  Spreads ' + day(productSources[1].asOf), source.id);
+      text('KO = knock-out     /     GM = guaranteed months     /     Pricing spreads in bps', left, 99, 8.7, muted);
       text('Lower', right - 88, 99, 8.2, heat[0][0], true, 'right');
       heat.forEach(([fg], i) => rect(right - 82 + i * 9, 92, 8, 7, fg));
       text('Higher', right, 99, 8.2, heat[4][0], true, 'right');
       const koWidth = 46, cell = (span - koWidth) / 12;
-      const labels = ['Desk', '100 bps', '200 bps', '300 bps'];
+      const labels = ['Desk', ...pricing.summarySpreads.map(bps => bps + ' bps')];
       let y = 110;
       rect(left, y, koWidth - 1, 35, cool);
       text('KO', left + koWidth - 6, y + 21, 9.2, blue, true, 'right');
@@ -123,10 +125,9 @@
         }
       }
       footer([
-        source.id === 'sn' ? 'The SN illustration uses the SI reference strikes for the 100 bps model.' :
-          'The 100 bps model uses the published SI reference strikes.',
-        'The 200 and 300 bps models add 1 and 2 percentage points. A dash means the strike was unavailable.',
-        'Strike percentages are rounded to one decimal. Colours and sizing use the original levels.'
+        'The spread columns show supplied ' + source.id.toUpperCase() + ' strikes for ' + day(productSources[1].asOf) + '.',
+        '300 bps = 3%, 200 bps = 2%, 100 bps = 1%. A dash marks an unavailable strike.',
+        'Strike percentages are shown to two decimals.'
       ], true);
     }
 
@@ -150,14 +151,14 @@
     }
 
     function details(source, rows, part) {
-      const desk = !!source.asOf;
-      const name = desk ? source.label + '  |  Pricing & sizing' : 'Model  |  ' + source.label;
+      const desk = source.spreadBps === null;
+      const name = source.label + '  |  Pricing & sizing';
       footers.push(format.pdfFields(rows.map(row => ({
         spot, ko:row.koPrice, strike:row.strikePrice, invested:row.nominal, daily:row.dailyShares, monthly:row.fullShares/row.tenor,
         monthlyAverage:true, total:row.fullShares, days:row.days
       }))));
-      const page = header(name + part, desk ? products[source.id] : 'SI reference  /  SN illustration',
-        desk ? 'Desk quotes ' + day(source.asOf) : 'Illustrative model pricing');
+      const page = header(name + part, products[source.issuer],
+        (desk ? 'Desk quotes ' : 'Spread quotes ') + day(source.asOf), source.id);
       const brief = theme?.id==='decision-brief';
       const fill = C?.termsWash ?? '#edf4f1';
       if (brief) {
@@ -228,8 +229,7 @@
       footer([
         schedule,
         'Daily shares round up using the unrounded strike. Full shares and nominal assume no early knock-out. Amounts above $10K round to $100.',
-        desk ? 'GM = guaranteed months. Discount is relative to NVDA spot. Only supplied desk strikes appear here.' :
-          'The 100 bps SI reference is also used for SN. The 200 and 300 bps models add 1 and 2 percentage points.'
+        'GM = guaranteed months. Discount is relative to NVDA spot. Rows show supplied strike percentages.'
       ], false);
     }
 
@@ -241,7 +241,7 @@
       if (rows.some(row => !(row.days > 0 && row.guaranteeDays > 0 && row.guaranteeDays <= row.days &&
           Number.isSafeInteger(row.fullShares) && Number.isSafeInteger(row.minShares)))) throw Error('Missing sizing schedule');
       // Split any larger future grids without shrinking the schedule to unreadable text.
-      const parts = Math.ceil(rows.length / (stacked?24:50)), length = Math.ceil(rows.length / parts);
+      const parts = Math.ceil(rows.length / (stacked?20:50)), length = Math.ceil(rows.length / parts);
       for (let i = 0; i < parts; i++) {
         details(source, rows.slice(i * length, (i + 1) * length), parts > 1 ? '  (' + (i + 1) + '/' + parts + ')' : '');
       }

@@ -5,15 +5,17 @@ const vm = require('node:vm');
 const sessions = require('../site/nvda-sigma-chart.js');
 const model = require('../site/tools/accumulator-beta-model.js');
 require('../site/tools/accumulator-full-pack-model.js');
-const {si: reference, catalog, scenario, manual} = require('../site/tools/accumulator-model-pricing.js');
-const {flatten, modelRows, amounts} = require('../site/tools/accumulator-3d-pricing.js');
+const {catalog, scenario, manual} = require('../site/tools/accumulator-model-pricing.js');
 const pricing = require('../site/tools/accumulator-3d-pricing.js');
+const {flatten, amounts} = pricing;
 const {build,render} = require('../site/tools/accumulator-3d-pdf.js');
 const {jsPDF} = require('../site/vendor/jspdf-4.2.0.umd.min.js');
 
 const sandbox = {window:{}};
 vm.runInNewContext(fs.readFileSync(require.resolve('../site/tools/accumulator-quotes.js'), 'utf8'), sandbox);
+vm.runInNewContext(fs.readFileSync(require.resolve('../site/tools/accumulator-spread-quotes.js'), 'utf8'), sandbox);
 const tables = sandbox.window.AccumulatorQuotes;
+const snapshot = sandbox.window.AccumulatorSpreadQuotes;
 const original = JSON.stringify(tables);
 const sn = tables.find(t => t.id === 'sn');
 const {entries, snDate} = catalog(tables);
@@ -117,34 +119,45 @@ for (const invalid of [{minimum:-1}, {minimum:1.5}, {months:3,minimum:4}, {month
   {months:2.5}, {strike:null}, {strike:0}, {ko:NaN}, {ko:-1}, {product:'other'}]) {
   assert.throws(() => custom(invalid));
 }
-const referenceInput = JSON.stringify(reference);
-const baseSpread = modelRows(reference, 100);
-const referenceRow = baseSpread.find(row => row.tenor === 12 && row.ko === 120 && row.g === 1);
-assert.equal(referenceRow.cents, 8685);
-assert.equal(baseSpread.filter(row => row.cents !== null).length, 29);
-for (const bps of [200, 300]) {
-  const repriced = modelRows(reference, bps);
-  assert.deepEqual(repriced, baseSpread.map(row => ({
-    ...row, cents: row.cents === null ? null : row.cents + bps - 100
-  })));
+const sources = pricing.pricingSources(tables, snapshot);
+assert.deepEqual(sources.map(s => s.id), ['sn','si','sn-300','si-300','sn-200','si-200','sn-100','si-100']);
+assert.deepEqual(sources.slice(2).map(s => s.rows.filter(row => row.cents !== null).length), [51,24,53,32,53,36]);
+const findQuote = (source, tenor, ko, g) => source.rows.find(row => row.tenor === tenor && row.ko === ko && row.g === g);
+for (const source of sources.slice(2)) {
+  assert.equal(source.asOf, '2026-12-17');
+  assert.equal(source.rows.length, 54);
+  for (const {months, days, guarantees} of snapshot.tenors) {
+    snapshot.knockOuts.forEach((ko, index) => guarantees.forEach((g, i) => {
+      const quote = findQuote(source, months, ko, g);
+      const strike = snapshot.strikes[source.issuer][source.spreadBps][months][index][i];
+      assert.equal(quote.cents, strike === null ? null : Math.round(strike * 100));
+      assert.equal(quote.days, days);
+      assert.equal(quote.spreadBps, source.spreadBps);
+      assert.equal(quote.estimated, source.issuer === 'sn');
+      if (source.issuer === 'si') assert.equal(quote.guaranteeDays, 20 * g);
+    }));
+  }
 }
-assert.equal(JSON.stringify(reference), referenceInput, 'Spread scenarios leave the reference sheet intact');
+const si300 = sources.find(s => s.id === 'si-300');
+const referenceRow = findQuote(si300, 12, 120, 1);
+assert.equal(findQuote(si300, 3, 115, 1).cents, null);
+assert.equal(findQuote(sources.find(s => s.id === 'si-200'), 3, 115, 1).cents, 9879);
+const sn100 = sources.find(s => s.id === 'sn-100');
+assert.equal(findQuote(sn100, 6, 105, 2).cents, null);
 assert.equal(flatten(sn).filter(row => row.cents !== null).length, priced('sn').length);
 const sized = amounts(referenceRow, 125, 300000);
-assert.equal(sized.strikePrice, 108.5625);
+assert.equal(sized.strikePrice, 112.875);
 assert.equal(sized.koPrice, 150);
-assert.equal(sized.dailyShares, 12);
-assert.equal(sized.nominal, 326990.25);
-assert.equal(sized.guaranteeDays, 19);
+assert.equal(sized.dailyShares, 11);
+assert.equal(sized.nominal, 311647.875);
+assert.equal(sized.guaranteeDays, 20);
 assert.equal(sized.estimated, false);
-assert.equal(sized.minShares, 228);
-assert.equal(sized.fullShares, 3012);
-assert.equal(sized.minCost, 24752.25);
-assert.equal(sized.discount, 13.15);
+assert.equal(sized.minShares, 220);
+assert.equal(sized.fullShares, 2761);
+assert.equal(sized.minCost, 24832.5);
+assert.equal(sized.discount, 9.7);
 assert.equal(amounts(referenceRow, 125, null).minShares, null);
 assert.equal(amounts(referenceRow, null, 300000).fullShares, null);
-const sources = pricing.pricingSources(tables, reference);
-assert.deepEqual(sources.map(s => s.id), ['sn','si','100','200','300']);
 const sampleTerms = {months:9, days:186, ko:120, strikes:[95.89,96.89,98.25]};
 const sampleTable = {id:'si', guarantees:[1,2,3], rows:[sampleTerms], guaranteeDays:{9:[21,40,61]}};
 const quoted = amounts(flatten(sampleTable)[1], 125, 300000);
@@ -153,8 +166,8 @@ assert.equal(quoted.minShares, 40 * quoted.dailyShares);
 const estimate = amounts(flatten({...sampleTable, guaranteeDays:undefined})[1], 125, 300000);
 assert.equal(estimate.estimated, true);
 assert.equal(estimate.minShares, 41 * estimate.dailyShares);
-assert.equal(pricing.summaryStrike(8685), '86.9%');
-assert.equal(pricing.summaryStrike(9001), '90.0%');
+assert.equal(pricing.summaryStrike(8685), '86.85%');
+assert.equal(pricing.summaryStrike(9001), '90.01%');
 assert.equal(pricing.heatBand(8849), 0);
 assert.equal(pricing.heatBand(8850), 1);
 const config = {pricing, jsPDF, sources, spot:125, target:300000, edition:'2026-12-22'};
@@ -165,21 +178,21 @@ assert.deepEqual(report.pages.slice(0, 2).map(page => page.title.trim().slice(0,
 assert.deepEqual(build({...config, summaryOnly:true, spot:null, target:null}).pages, report.pages.slice(0, 2));
 assert.throws(() => build({...config, target:null}), /Invalid trade inputs/);
 for (let i = 0; i < 2; i++) {
-  const grids = [sources[i], ...sources.slice(2)].map(s => s.rows);
+  const grids = sources.filter(s => s.issuer === sources[i].issuer).map(s => s.rows);
   const expectedCount = grids.flat().filter(r => r.cents !== null).length;
   const sections = pricing.summaryRows(grids);
   assert.equal(report.pages[i].values.length, expectedCount + sections.reduce((total, t) => total + t.rows.length, 0));
   const row = sections.find(s => s.tenor === 12).rows.find(r => r.ko === 120);
-  assert.deepEqual(row.cells.slice(1, 4).map(c => c.cents), [8685, 8785, 8885]);
+  assert.deepEqual(row.cells.slice(1, 4).map(c => c.cents), i === 0 ? [8340, 8161, 7990] : [9030, 8825, 8625]);
   assert.equal(row.cells.length, 12);
 }
 assert.equal(report.pages.slice(2).flatMap(page => page.values).length,
   sources.flatMap(s => s.rows).filter(r => r.cents !== null).length);
-assert.deepEqual(report.pages.find(page => page.title.endsWith('100 bps')).values[0],
-  ['120%', '$150', '1', '86.85%', '$109', '13.15%', '19', '12', '228', '3,012', '$24,800', '$327,000']);
+assert.deepEqual(report.pages.find(page => page.sourceId === 'si-300').values[0],
+  ['120%', '$150.00', '1', '90.30%', '$112.88', '9.70%', '20', '11', '220', '2,761', '$24,800', '$311,600']);
 console.log('PASS summary and complete PDF, minimum and full sizing, supplied and estimated observation days');
-assert.equal(amounts(referenceRow, 100, 217993.50).dailyShares, 10, 'An exact whole lot needs no extra share');
-assert.equal(amounts(referenceRow, 100, 217993.51).dailyShares, 11, 'A one-cent shortfall adds a share');
+assert.equal(amounts(referenceRow, 100, 226653).dailyShares, 10, 'An exact whole lot needs no extra share');
+assert.equal(amounts(referenceRow, 100, 226653.01).dailyShares, 11, 'A one-cent shortfall adds a share');
 assert.equal(amounts(referenceRow, 125, null).dailyShares, null);
 assert.equal(amounts(referenceRow, null, 300000).strikePrice, null);
 assert.equal(amounts({...referenceRow, days: undefined}, 125, 300000).nominal, null);
@@ -201,7 +214,7 @@ async function testPricingDesigns() {
       assert(themed.bytes.length<3_000_000);
       if (style==='mobile-ledger') assert(themed.pages.length>report.pages.length,'Ledger spacing may use extra pages');
     }
-    console.log('PASS four NVDA pricing designs preserve SN, SI and model grid coverage');
+    console.log('PASS four NVDA pricing designs preserve SN and SI desk and spread grid coverage');
   } finally {
     global.fetch=originalFetch;
     delete global.document;

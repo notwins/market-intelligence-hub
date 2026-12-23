@@ -1,40 +1,35 @@
 (function (root) {
   'use strict';
 
-  const referenceSpread = 100;
   const guarantees = [1, 2, 3];
-  const summarySpreads = [100, 200, 300];
+  const summarySpreads = [300, 200, 100];
+  const sourceId = (product, spreadBps) => spreadBps == null ? product : product + '-' + spreadBps;
   const cents = value => Math.round(value * 100);
   const integer = new Intl.NumberFormat('en-US');
   const dollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
   const date = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
   const percent = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
-  const summaryPercent = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   const money = value => value === null ? '—' : dollars.format(value);
+  const formatDay = iso => date.format(new Date(iso + 'T12:00:00Z'));
   // Use a common scale across spreads and desk quotes so a level keeps its colour.
   const heatBand = value => Math.min(4, Math.max(0, Math.floor((value - 8500) / 350)));
   const strikeHeat = value => 'strike-heat-' + heatBand(value);
-  const summaryStrike = value => summaryPercent.format(Math.floor((value + 5) / 10) / 10) + '%';
+  const summaryStrike = value => (value / 100).toFixed(2) + '%';
   const termKey = row => [row.tenor, row.ko, row.g].join('-');
   const koHeat = value => 'ko-heat-' + Math.min(5, Math.max(0, Math.round((value - 105) / 5)));
 
-  function flatten(table, strikeAdjustment = 0) {
+  function flatten(table) {
     return table.rows.flatMap(row => row.strikes.map((strike, i) => {
       const g = (row.guarantees ?? table.guarantees)[i];
       const known = (row.ends ?? table.guaranteeDays?.[row.months])?.[g - 1];
       // Match the Hub observation schedule when a desk supplies months but no fixing calendar.
       const guaranteeDays = known ?? (row.days ? Math.round(row.days * g / row.months) : null);
       return {
-        issuer: table.id, tenor: row.months, days: row.days, ko: row.ko, g,
+        issuer: table.id, spreadBps: table.spreadBps ?? null, tenor: row.months, days: row.days, ko: row.ko, g,
         guaranteeDays, estimated: known == null && guaranteeDays !== null,
-        cents: strike == null ? null : cents(strike) + strikeAdjustment
+        cents: strike == null ? null : cents(strike)
       };
     }));
-  }
-
-  function modelRows(reference, spread) {
-    const rows = reference.flatMap(({months, days, ends, rows}) => rows.map(row => ({...row, months, days, ends})));
-    return flatten({id: 'model', guarantees, rows}, spread - referenceSpread);
   }
 
   function amounts(row, spot, target) {
@@ -77,14 +72,24 @@
     }));
   }
 
-  function pricingSources(tables, reference) {
-    const desk = ['sn', 'si'].map(id => {
+  function pricingSources(tables, snapshot) {
+    const products = ['sn', 'si'];
+    const desk = products.map(id => {
       const table = tables.find(t => t.id === id);
-      return {id, label: id.toUpperCase() + ' desk', asOf: table.asOf, rows: flatten(table)};
+      return {id, issuer: id, spreadBps: null, label: id.toUpperCase() + ' desk', asOf: table.asOf, rows: flatten(table)};
     });
-    return desk.concat(summarySpreads.map(bps => ({
-      id: String(bps), label: bps + ' bps', rows: modelRows(reference, bps)
-    })));
+    const spreads = summarySpreads.flatMap(spreadBps => products.map(issuer => {
+      const grid = snapshot.strikes[issuer][spreadBps];
+      const ends = snapshot.guaranteeDays[issuer];
+      const rows = snapshot.tenors.flatMap(tenor => snapshot.knockOuts.map((ko, i) => ({
+        ...tenor, ko, ends, strikes: grid[tenor.months][i]
+      })));
+      return {
+        id: sourceId(issuer, spreadBps), issuer, spreadBps, label: issuer.toUpperCase() + ' ' + spreadBps + ' bps',
+        asOf: snapshot.asOf, rows: flatten({id: issuer, spreadBps, rows})
+      };
+    }));
+    return desk.concat(spreads);
   }
 
   function koLabel(row) {
@@ -211,26 +216,29 @@
     }).join('');
   }
 
-  function summaryMarkup(grids, headingId) {
+  function summaryMarkup(sources, headingId) {
+    const columns = sources.length;
     const colgroups = '<colgroup><col class="pricing-summary-ko-col"></colgroup>' +
-      '<colgroup span="4"></colgroup>'.repeat(guarantees.length);
-    const groups = guarantees.map(g => '<th scope="colgroup" colspan="4">GM ' + g + '</th>').join('');
-    const headings = ('<th scope="col" class="pricing-summary-desk">Desk</th>' +
-      summarySpreads.map(spread => '<th scope="col">' + spread + ' bps</th>').join('')).repeat(guarantees.length);
-    const sources = ['Desk', ...summarySpreads.map(bps => bps + ' bps')];
-    const body = summaryRows(grids).map(({tenor, rows: termRows}) => {
+      ('<colgroup span="' + columns + '"></colgroup>').repeat(guarantees.length);
+    const groups = guarantees.map(g => '<th scope="colgroup" colspan="' + columns + '">GM ' + g + '</th>').join('');
+    const headings = sources.map(source => source.spreadBps === null
+      ? '<th scope="col" class="pricing-summary-desk">Desk</th>'
+      : '<th scope="col">' + source.spreadBps + ' bps</th>').join('').repeat(guarantees.length);
+    const body = summaryRows(sources.map(s => s.rows)).map(({tenor, rows: termRows}) => {
       const rows = termRows.map(({ko, cells: levels}) => {
         const cells = levels.map(({key, cents: strike}, i) => {
           if (strike === null) return '<td class="pricing-missing" title="No strike available">—</td>';
           const display = summaryStrike(strike);
-          const label = tenor + 'M, KO ' + ko + '%, GM ' + (1 + Math.floor(i / 4)) + ', ' + sources[i % 4] + ', ' + display;
-          return '<td class="' + strikeHeat(strike) + '"><button type="button" data-compare="' + key +
+          const source = sources[i % columns];
+          const label = tenor + 'M, KO ' + ko + '%, GM ' + (1 + Math.floor(i / columns)) + ', ' + source.label + ', ' + display;
+          return '<td class="' + strikeHeat(strike) + '"><button type="button" data-compare="' + key + '" data-source="' + source.id +
             '" aria-haspopup="dialog" aria-label="Compare ' + label + '" tabindex="-1">' + display + '</button></td>';
         });
         return '<tr><th scope="row" class="pricing-summary-ko ' + koHeat(ko) + '">' +
           percent.format(ko) + '%</th>' + cells.join('') + '</tr>';
       });
-      return '<tbody data-summary-tenor="' + tenor + '"><tr class="pricing-summary-tenor"><th scope="rowgroup" colspan="13">' +
+      return '<tbody data-summary-tenor="' + tenor + '"><tr class="pricing-summary-tenor"><th scope="rowgroup" colspan="' +
+        (1 + columns * guarantees.length) + '">' +
         tenor + 'M tenor</th></tr>' + rows.join('') + '</tbody>';
     }).join('');
     return '<table class="pricing-summary-table" aria-labelledby="' + headingId + '">' + colgroups +
@@ -242,13 +250,12 @@
     const section = document.getElementById('strike-summary');
     const dialog = document.getElementById('pricing-compare');
     const grids = sources.map(source => new Map(source.rows.map(row => [termKey(row), row])));
-    const models = sources.slice(2).map(s => s.rows);
     const picker = document.getElementById('summary-tenor');
-    const formatDay = iso => date.format(new Date(iso + 'T12:00:00Z'));
     for (const product of section.querySelectorAll('[data-strike-summary]')) {
-      const table = sources.find(source => source.id === product.dataset.strikeSummary);
-      product.querySelector('.pricing-summary-date').textContent = 'Desk quote date ' + formatDay(table.asOf);
-      product.querySelector('.pricing-scroll').innerHTML = summaryMarkup([table.rows, ...models], product.querySelector('h3').id);
+      const productSources = sources.filter(source => source.issuer === product.dataset.strikeSummary);
+      const [desk, spread] = productSources;
+      product.querySelector('.pricing-summary-date').textContent = 'Desk ' + formatDay(desk.asOf) + ' · Spreads ' + formatDay(spread.asOf);
+      product.querySelector('.pricing-scroll').innerHTML = summaryMarkup(productSources, product.querySelector('h3').id);
     }
     const tables = [...section.querySelectorAll('.pricing-summary-table')];
     function filterTenor() {
@@ -315,13 +322,13 @@
         '<tr><th scope="row">' + name + '</th>' + rows.map(r => !r ? '<td>—</td>' :
           '<td class="' + (index < 2 ? strikeHeat(r.cents) : '') + '">' + format(r) + '</td>').join('') + '</tr>'
       ).join('');
-      dialog.querySelector('.compare-dates').textContent = 'SN desk ' + formatDay(sources[0].asOf) +
-        ' · SI desk ' + formatDay(sources[1].asOf) + ' · The three models use the SI reference.';
+      const deskDates = sources.filter(s => s.spreadBps === null).map(s => s.label + ' ' + formatDay(s.asOf));
+      dialog.querySelector('.compare-dates').textContent = deskDates.join(' · ') +
+        ' · Spread quotes ' + formatDay(sources.find(s => s.spreadBps !== null).asOf);
       dialog.showModal();
       const scroller = dialog.querySelector('.pricing-scroll');
       scroller.scrollLeft = 0;
-      const index = button.parentElement.cellIndex - 1;
-      const sourceIndex = index % 4 === 0 ? (button.closest('[data-strike-summary]').dataset.strikeSummary === 'sn' ? 0 : 1) : 1 + index % 4;
+      const sourceIndex = sources.findIndex(s => s.id === button.dataset.source);
       const selected = dialog.querySelector('thead tr').cells[sourceIndex + 1];
       selected.classList.add('compare-selected');
       scroller.scrollLeft = Math.max(0, selected.getBoundingClientRect().right - scroller.getBoundingClientRect().right + 12);
@@ -343,9 +350,8 @@
     const list = document.getElementById('pricing-list');
     const compact = document.getElementById('pricing-compact');
     const toggles = [...main.querySelectorAll('[data-pricing-toggle]')];
-    const sources = pricingSources(root.AccumulatorQuotes, root.AccumulatorModelPricing.si);
-    const desk = new Map(sources.slice(0, 2).map(source => [source.id, source]));
-    const quotes = [...desk.values()].flatMap(table => table.rows.filter(row => row.cents !== null));
+    const sources = pricingSources(root.AccumulatorQuotes, root.AccumulatorSpreadQuotes);
+    const quotes = sources.flatMap(source => source.rows.filter(row => row.cents !== null));
     const renderList = sortableTable(list, 'Strike pricing');
     const issuerLists = [...main.querySelectorAll('.plots [data-issuer]')].map(card => [
       card.dataset.issuer,
@@ -420,15 +426,12 @@
     }
 
     function renderPricing() {
-      const isModel = dataset.value === 'model';
       const asMatrix = layout.querySelector(':checked').value === 'matrix';
-      const table = desk.get(dataset.value);
-      spread.hidden = !isModel;
-      const sourceNote = isModel
-        ? 'Illustrative pricing. The 100 bps model uses published SI reference strikes. Each extra 100 bps adds 1 percentage point to the strike.'
-        : 'Indicative desk quotes · ' + date.format(new Date(table.asOf + 'T12:00:00Z')) + '.';
+      const selection = spread.querySelector(':checked').value;
+      const table = sources.find(s => s.id === sourceId(dataset.value, selection === 'desk' ? null : Number(selection)));
+      const sourceNote = table.label + ' · ' + formatDay(table.asOf) + ' · Indicative pricing.';
       if (basis.textContent !== sourceNote) basis.textContent = sourceNote;
-      const raw = isModel ? sources.find(s => s.id === spread.querySelector(':checked').value).rows : table.rows;
+      const raw = table.rows;
       matrix.hidden = !asMatrix;
       list.hidden = asMatrix;
       if (asMatrix) matrix.innerHTML = matrixMarkup(withAmounts(raw));
@@ -524,7 +527,7 @@
     };
   }
 
-  const api = {flatten, modelRows, amounts, pricingSources, summaryRows, summaryStrike, heatBand};
+  const api = {flatten, amounts, pricingSources, summarySpreads, summaryRows, summaryStrike, heatBand};
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {

@@ -34,7 +34,7 @@
 </style><meta name="description" content="Compare NVDA accumulator model strikes and desk quotes, size trades and explore structured note and investment pricing in 3D."><link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261123.tools3d"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261123.tools3d"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
 <link rel="stylesheet" href="accumulator-3d-pricing.css?v=20261222.pdf1">
-</head><body data-tool-art="pricing-3d" data-tool-style="analytical"><main id="accumulator-3d"><header class="tool-cover"><div><div class="kicker" id="pricing-kicker">NVDA / Indicative desk quotes</div><h1>Accumulator pricing in 3D</h1><p>Compare NVDA model strikes and desk quotes by knock-out, guaranteed months and tenor. Each dot on the 3D charts represents one desk quote.</p></div><div class="tool-plate" aria-hidden="true"></div></header>
+</head><body data-tool-art="pricing-3d" data-tool-style="analytical"><main id="accumulator-3d"><header class="tool-cover"><div><div class="kicker">NVDA / Indicative pricing</div><h1>Accumulator pricing in 3D</h1><p>Compare SN and SI strikes by spread, knock-out, guaranteed months and tenor.</p></div><div class="tool-plate" aria-hidden="true"></div></header>
 <nav class="tool-jumps" aria-label="Tool sections"><a href="#strike-summary">SN &amp; SI summaries</a><a href="#pricing-tables">Pricing &amp; sizing</a><a href="#issuer-charts">3D charts</a><a href="#pricing-archive">Pricing archive</a></nav>
 <section class="pricing-inputs" aria-label="Pricing inputs">
   <div class="pricing-input-line">
@@ -74,6 +74,14 @@
   <p class="pricing-help" role="status" id="pricing-input-status" hidden></p>
 </section>
 <section class="controls" aria-label="Chart controls">
+  <label class="control" for="chart-spread">Chart pricing
+    <select id="chart-spread" aria-describedby="chart-pricing-note">
+      <option value="300">3% · 300 bps</option>
+      <option value="200">2% · 200 bps</option>
+      <option value="100">1% · 100 bps</option>
+      <option value="desk">Desk quotes</option>
+    </select>
+  </label>
   <fieldset class="tenor-control" aria-describedby="tenor-note">
     <legend>Contract lengths shown</legend>
     <div class="tenor-buttons" id="tenor-buttons"></div>
@@ -90,7 +98,7 @@
     <label for="tilt">Tilt <input id="tilt" type="range" min="0" max="60" value="23" step="1"></label>
   </div>
 </section>
-<p class="help">Toggle a contract length to hide or show it. Drag or swipe sideways to rotate both charts. Tap a dot to compare across products.</p>
+<p class="help"><strong id="chart-pricing-note" aria-live="polite"></strong> · Drag to rotate both charts. Tap a dot to compare across products.</p>
 <noscript><p class="help">Enable JavaScript to view the charts and pricing tables.</p></noscript>
 <div class="plots" id="issuer-charts">
   <article class="card sn" data-issuer="sn">
@@ -136,7 +144,7 @@
     <h3 id="si-strike-heading">SI · OCBC structured investment <span class="pricing-summary-date"></span></h3>
     <div class="pricing-scroll" role="region" aria-labelledby="si-strike-heading" tabindex="0"></div>
   </div>
-  <p class="pricing-help pricing-workings">GM means guaranteed months. The 100 bps model uses the published SI reference for both products, including the SN illustration. The 200 and 300 bps models add 1 and 2 percentage points. A dash marks an unavailable strike.</p>
+  <p class="pricing-help pricing-workings">GM means guaranteed months. A dash marks an unavailable strike. The spread grids are for normal accumulators with monthly settlement and a KO+1 settlement cycle.</p>
 </section>
 <dialog id="pricing-compare" aria-labelledby="compare-title">
   <div class="pricing-heading-line"><h2 id="compare-title"></h2><button type="button" autofocus>Close</button></div>
@@ -150,19 +158,19 @@
 <section class="pricing-tables" id="pricing-tables" aria-labelledby="pricing-heading">
   <h2 id="pricing-heading">Accumulator pricing tables</h2>
   <div class="pricing-table-controls">
-    <label class="control" for="pricing-dataset">Pricing source
+    <label class="control" for="pricing-dataset">Product
       <select id="pricing-dataset">
-        <option value="model">Model pricing</option>
-        <option value="sn">Structured note quotes</option>
-        <option value="si">OCBC SI quotes</option>
+        <option value="sn">Structured note (SN)</option>
+        <option value="si">OCBC structured investment (SI)</option>
       </select>
     </label>
     <fieldset id="pricing-spread">
-      <legend>Model spread</legend>
+      <legend>Pricing source</legend>
       <div class="pricing-options">
-        <label><input type="radio" name="pricing-spread" value="100" checked>100 bps</label>
-        <label><input type="radio" name="pricing-spread" value="200">200 bps</label>
-        <label><input type="radio" name="pricing-spread" value="300">300 bps</label>
+        <label><input type="radio" name="pricing-spread" value="300" checked>3% · 300 bps</label>
+        <label><input type="radio" name="pricing-spread" value="200">2% · 200 bps</label>
+        <label><input type="radio" name="pricing-spread" value="100">1% · 100 bps</label>
+        <label><input type="radio" name="pricing-spread" value="desk">Desk quotes</label>
       </div>
     </fieldset>
     <fieldset id="pricing-layout">
@@ -254,28 +262,25 @@
 <details><summary>27 November 2026 · JPM SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · KO+1 settlement cycle · Quoted offset 7 · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="27 November archived JPM strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><td>12M</td><td>251</td><th scope="row">125%</th><td>85.65%</td><td>87.06%</td><td>88.99%</td></tr><tr><td>12M</td><td>251</td><th scope="row">120%</th><td>84.42%</td><td>86.44%</td><td>88.92%</td></tr><tr><td>12M</td><td>251</td><th scope="row">115%</th><td>83.91%</td><td>86.77%</td><td>89.84%</td></tr><tr><td>12M</td><td>251</td><th scope="row">105%</th><td>91.19%</td><td>95.55%</td><td>98.52%</td></tr><tr><td>9M</td><td>187</td><th scope="row">130%</th><td>90.52%</td><td>91.66%</td><td>93.32%</td></tr><tr><td>9M</td><td>187</td><th scope="row">125%</th><td>89.15%</td><td>90.73%</td><td>No strike supplied</td></tr><tr><td>9M</td><td>187</td><th scope="row">120%</th><td>88.01%</td><td>90.22%</td><td>92.85%</td></tr><tr><td>9M</td><td>187</td><th scope="row">115%</th><td>87.35%</td><td>90.4%</td><td>No strike supplied</td></tr><tr><td>9M</td><td>187</td><th scope="row">105%</th><td>93.8%</td><td>98.18%</td><td>No strike supplied</td></tr><tr><td>6M</td><td>124</td><th scope="row">130%</th><td>94.6%</td><td>96.13%</td><td>98.64%</td></tr><tr><td>6M</td><td>124</td><th scope="row">125%</th><td>93.36%</td><td>95.38%</td><td>No strike supplied</td></tr><tr><td>6M</td><td>124</td><th scope="row">120%</th><td>92.27%</td><td>94.97%</td><td>98.48%</td></tr><tr><td>6M</td><td>124</td><th scope="row">115%</th><td>91.73%</td><td>95.24%</td><td>No strike supplied</td></tr><tr><td>6M</td><td>124</td><th scope="row">105%</th><td>96.94%</td><td>No strike supplied</td><td>No strike supplied</td></tr><tr><td>3M</td><td>62</td><th scope="row">130%</th><td>99.72%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><td>3M</td><td>62</td><th scope="row">120%</th><td>98.1%</td><td>No strike supplied</td><td>Not shown</td></tr><tr><td>3M</td><td>62</td><th scope="row">105%</th><td>No strike supplied</td><td>No strike supplied</td><td>No strike supplied</td></tr></tbody></table></div></details>
 <details><summary>23 November 2026 · Previous indicative strikes</summary><h3>JPM SN</h3><div style='overflow-x:auto'><table><thead><tr><th>Tenor</th><th>Trading days</th><th>KO</th><th>1M guarantee</th><th>2M guarantee</th></tr></thead><tbody><tr><td>9M</td><td>186</td><td>120%</td><td>87.97%</td><td>90.30%</td></tr><tr><td>9M</td><td>186</td><td>105%</td><td>92.41%</td><td>97.27%</td></tr><tr><td>6M</td><td>124</td><td>120%</td><td>92.31%</td><td>95.12%</td></tr><tr><td>6M</td><td>124</td><td>105%</td><td>95.96%</td><td>—</td></tr><tr><td>3M</td><td>61</td><td>120%</td><td>98.24%</td><td>—</td></tr><tr><td>3M</td><td>61</td><td>105%</td><td>—</td><td>—</td></tr></tbody></table></div><h3>OCBC SI</h3><div style='overflow-x:auto'><table><thead><tr><th>Tenor</th><th>Trading days</th><th>KO</th><th>1M guarantee</th><th>2M guarantee</th><th>3M guarantee</th></tr></thead><tbody><tr><td>9M</td><td>186</td><td>120%</td><td>93.11%</td><td>94.82%</td><td>96.70%</td></tr><tr><td>9M</td><td>186</td><td>115%</td><td>92.73%</td><td>95.01%</td><td>97.20%</td></tr><tr><td>9M</td><td>186</td><td>110%</td><td>94.04%</td><td>96.62%</td><td>98.83%</td></tr><tr><td>6M</td><td>124</td><td>115%</td><td>—</td><td>98.05%</td><td>—</td></tr><tr><td>6M</td><td>124</td><td>110%</td><td>96.36%</td><td>—</td><td>—</td></tr><tr><td>3M</td><td>—</td><td>110%</td><td>—</td><td>—</td><td>—</td></tr><tr><td>3M</td><td>—</td><td>105%</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div><p>— No numerical strike in the prior grid. The previous nine-month SI used 21, 41 and 61 guaranteed trading days for 1M, 2M and 3M respectively.</p></details><details><summary>Earlier sheet · 12-month JPM SN</summary><p>90.86% strike · 120% KO · 3-month guarantee · 251 trading days.</p></details></section></main>
 <script src="accumulator-quotes.js?v=20261222-si-sn"></script>
-<script src="accumulator-model-pricing.js?v=20261222.3d"></script>
+<script src="accumulator-spread-quotes.js?v=20261223-spread-grids"></script>
 <script defer src="../vendor/jspdf-4.2.0.umd.min.js"></script>
 <script defer src="accumulator-format.js?v=20261223-return-grid"></script>
 <script defer src="accumulator-full-pack-themes.js?v=20261223-report-designs"></script>
-<script defer src="accumulator-3d-pdf.js?v=20261223-pricing-designs"></script>
-<script src="accumulator-3d-pricing.js?v=20261223-style-label"></script>
+<script defer src="accumulator-3d-pdf.js?v=20261223-spread-grids"></script>
+<script src="accumulator-3d-pricing.js?v=20261223-spread-grids"></script>
 <script>
 const pricing = window.Accumulator3DPricing.mount(updateDetails);
 const productLabels = new Map(window.AccumulatorQuotes.map(table => [table.id, table.label]));
 const allQuotes = pricing.quotes;
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
-const latestQuoteDate = window.AccumulatorQuotes.map(issuer => issuer.asOf).sort().at(-1);
-document.getElementById('pricing-kicker').textContent +=
-  ' / Latest ' + dateFormat.format(new Date(latestQuoteDate + 'T00:00:00Z'));
-const quoteDates = window.AccumulatorQuotes.map(issuer =>
+const spreadDate = dateFormat.format(new Date(window.AccumulatorSpreadQuotes.asOf + 'T00:00:00Z'));
+const deskDates = window.AccumulatorQuotes.map(issuer =>
   issuer.label + ' ' + dateFormat.format(new Date(issuer.asOf + 'T00:00:00Z')));
-document.getElementById('pricing-source').textContent = quoteDates.join(' · ') + '. ' +
-  allQuotes.length + ' indicative Normal quotes.';
+document.getElementById('pricing-source').textContent = 'Spread quotes ' + spreadDate + ' · Desk quotes ' + deskDates.join(' · ') + '.';
 const tenorColours = new Map([[3, '#59636f'], [6, '#883d77'], [9, '#235e9b'], [12, '#217157']]);
 const visibleTenors = new Set(tenorColours.keys());
 const strikeFloor = Math.floor(Math.min(85, ...allQuotes.map(q => q.cents / 100)) / 5) * 5;
-const strikeCeiling = 100;
+const strikeCeiling = Math.ceil(Math.max(100, ...allQuotes.map(q => q.cents / 100)) / 5) * 5;
 const strikeMidpoint = (strikeFloor + strikeCeiling) / 2;
 const strikeTicks = Array.from({length: (strikeCeiling - strikeFloor) / 5 + 1}, (_, i) => strikeFloor + i * 5);
 const quoteKey = ({tenor, ko, g}) => [tenor, ko, g].join('-');
@@ -383,7 +388,7 @@ function makePlot(quotes, camera, selection) {
   const selected = marks.find(mark => mark.selected);
   if (selected) {
     const {q,p} = selected;
-    parts.push(line(pt(q.ko,q.g,85),p,'#94634c',1.5,'stroke-dasharray="3 3" pointer-events="none"'));
+    parts.push(line(pt(q.ko,q.g,strikeFloor),p,'#94634c',1.5,'stroke-dasharray="3 3" pointer-events="none"'));
   }
   parts.push(...edges.sort((a,b)=>a.d-b.d).map(e=>e.html));
   for (const {q,p,selected} of marks) {
@@ -407,6 +412,9 @@ const plots = [...document.querySelectorAll('.plots .card')].map(card => ({
   quotes: []
 }));
 const tenorButtons = document.getElementById('tenor-buttons');
+const chartSpread = document.getElementById('chart-spread');
+const chartPricingNote = document.getElementById('chart-pricing-note');
+const tenorNote = document.getElementById('tenor-note');
 const pairControl = document.getElementById('pair');
 const currentView = document.getElementById('current-view');
 const turn = document.getElementById('turn'), tilt = document.getElementById('tilt');
@@ -434,10 +442,6 @@ showAll.addEventListener('click', () => {
   updateVisibleQuotes();
 });
 tenorButtons.append(showAll);
-const unquotedTenors = [...tenorColours.keys()].filter(tenor => !allQuotes.some(q => q.tenor === tenor));
-if (unquotedTenors.length) {
-  document.getElementById('tenor-note').textContent = 'No quoted strikes for '+unquotedTenors.map(tenor => tenor+'M').join(', ')+'.';
-}
 
 function draw() {
   for (const {svg, quotes} of plots) {
@@ -494,7 +498,14 @@ function choose(key) {
   updateDetails();
 }
 function updateVisibleQuotes() {
-  const visibleQuotes = allQuotes.filter(q => visibleTenors.has(q.tenor)).sort(compareQuotes);
+  const spread = chartSpread.value === 'desk' ? null : Number(chartSpread.value);
+  const chartQuotes = allQuotes.filter(q => q.spreadBps === spread);
+  const visibleQuotes = chartQuotes.filter(q => visibleTenors.has(q.tenor)).sort(compareQuotes);
+  const unquotedTenors = [...tenorColours.keys()].filter(tenor => !chartQuotes.some(q => q.tenor === tenor));
+  tenorNote.textContent = unquotedTenors.length
+    ? 'No quoted strikes for ' + unquotedTenors.map(tenor => tenor + 'M').join(', ') + '.'
+    : '';
+  chartPricingNote.textContent = spread === null ? 'Desk quotes · ' + deskDates.join(' · ') : spread + ' bps · ' + spreadDate;
   const options = new Map(visibleQuotes.map(q => [quoteKey(q), q]));
   for (const button of tenorButtons.querySelectorAll('[data-tenor]')) {
     button.setAttribute('aria-pressed', visibleTenors.has(Number(button.dataset.tenor)));
@@ -528,6 +539,7 @@ function updateVisibleQuotes() {
   choose(options.has(selection) ? selection : fallback ? quoteKey(fallback) : '');
 }
 
+chartSpread.addEventListener('change', updateVisibleQuotes);
 pairControl.addEventListener('change', () => choose(pairControl.value));
 turn.addEventListener('input', () => rotate(Number(turn.value),camera.tilt));
 tilt.addEventListener('input', () => rotate(camera.turn,Number(tilt.value)));
