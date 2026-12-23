@@ -60,6 +60,7 @@
       ticker, currency, rows,
       name: verified ? observations.item.name : ticker,
       closeUrl: verified ? D.safeSource(observations.item.history_url) || manifestUrl : '',
+      closeQuote: verified ? observations.quote : null,
       hasCloses: points.length > 0,
       optionsSourceUnavailable: ticker === 'NVDA' && sourceResults.some(result => result.status === 'rejected')
     };
@@ -110,6 +111,10 @@
     if (viewed.date < asOf) information.push('latest saved session on or before the selected date');
     if (viewed.close !== null) {
       information.push('close ' + viewed.close.toLocaleString('en-SG', {maximumFractionDigits: 4}));
+      const quote = selected.closeQuote;
+      if (quote?.date === viewed.date && ['basis_review', 'source_unverified', 'fetch_failed'].includes(quote.status)) {
+        information.push(prices.quoteStatus(quote).replace('; ', ' · '));
+      }
     } else if (!selected.hasCloses) information.push('share closes unavailable');
     if (viewed.iv.every(value => !value)) information.push('options IV unavailable for this session');
     if (selected.optionsSourceUnavailable) information.push('part of the NVDA options archive is temporarily unavailable');
