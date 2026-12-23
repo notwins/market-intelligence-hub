@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "9b168ea1df065cad9580c783fa5e62a18b40c18b",
-  "built_at": "2026-12-22T06:14:59.047091+00:00",
+  "source_commit": "7aa007532f6bf99a9ebe2606586692947e22edb2",
+  "built_at": "2026-12-23T00:06:24.744526+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -3272,7 +3272,9 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "f6e7d5a5b7e846347cfe"
+      ],
       "research_href": "search.html?q=MSFT"
     },
     {
@@ -8644,12 +8646,11 @@
         }
       ],
       "news_ids": [
+        "3732989b0bb879ccd28d",
+        "1944121ad6267ba066bb",
+        "4336bf3cac4df79c419e",
         "1ce8513cbce1e8d338f2",
-        "b1ba8cf50bb5f61509c9",
-        "cb94e56e015e12100adc",
-        "9e19ca60da7392b417b7",
-        "242d70a02843d9102e83",
-        "ff20ab88efbcf9c5b142"
+        "9e19ca60da7392b417b7"
       ],
       "research_href": "search.html?q=NVDA"
     },
@@ -11785,6 +11786,9 @@
         }
       ],
       "news_ids": [
+        "c94939e4ccd32ab3ba2f",
+        "cfd478e6a85ad13ddba1",
+        "f6e7d5a5b7e846347cfe",
         "c7628b30842ff003a9a3"
       ],
       "research_href": "search.html?q=GOOGL"
@@ -15080,7 +15084,10 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "54656c48f86755d920a0",
+        "1de7329c9a6d1f9ffb3c"
+      ],
       "research_href": "search.html?q=AMZN"
     },
     {
@@ -30917,7 +30924,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-22T04:04:07.336725Z",
+      "checked_at": "2026-12-22T06:18:30.619350Z",
       "last_attempt": null,
       "history": [
         {
@@ -31054,7 +31061,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-22T04:04:07.336725Z",
+      "checked_at": "2026-12-22T06:18:30.619350Z",
       "last_attempt": null,
       "history": [
         {
@@ -31191,7 +31198,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-22T04:04:07.336725Z",
+      "checked_at": "2026-12-22T06:18:30.619350Z",
       "last_attempt": null,
       "history": [
         {
@@ -31328,7 +31335,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-22T04:04:07.336725Z",
+      "checked_at": "2026-12-22T06:18:30.619350Z",
       "last_attempt": null,
       "history": [
         {
@@ -31812,10 +31819,10 @@
   ],
   "news": [
     {
-      "id": "1ce8513cbce1e8d338f2",
-      "title": "US Senate passes export-control legislation amid Nvidia concerns",
-      "href": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxONG93STZKakpfLXJJbVdVZTJUYnRCbXQ2WnUzQTFnSjVITnhqLVNFYWRyejBxQnVTNnl2cDJMRl9DT0x1SEE2djRVVFVRZldMa2VXQlRrS0VSY3hFN0Z4cW53YXdNa0Faazl2dWFCUHFkWE9FS2NaYXkzc1QtR2JMZnlZZ2lkaWhTS09uOHA4R1BjQ1RscFZyRzlVZlF2aWlSQTdaaHVQUlgta0lhOWpFYlFVMFBxVnoz?oc=5",
-      "published_at": "2026-12-21T01:55:30+00:00",
+      "id": "3732989b0bb879ccd28d",
+      "title": "Chinese regulator to penalise fintech company over how it disclosed Nvidia chip purchase",
+      "href": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOMHhybTZnWTZ2RFNMTlBHWVQtYTQtTXpSUU5HZnVvbktmLWpRWFdvRkZid3J4NTF1WjRYcUlIUHlUb0oxMkJERk9jZkJUUVcwa3dCa1dpZlliYzkyOFdReTdYVElsNXRUZFgwY2kyMHVmTjJKeVBpc0F0N0t1bzhzWUFIck1Jb3paZjVhTThqRV92V3M3SUNkWE5RYkFlbUFlQWFpYzNCdmJUWlcxU1Fwd1NFRUJMRGhmT2RKUlBwTzZnS21mNmJfOTNMYmMtdktzRk1pVnJjNHJ0RkZCa241YU8tY3g1dVU?oc=5",
+      "published_at": "2026-12-22T02:05:22+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31824,10 +31831,95 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "b1ba8cf50bb5f61509c9",
-      "title": "Shares rise in Asia, inflation and Nvidia remain a risk",
-      "href": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOaEs4ajAyYThWM3d2VUlLWng0NlA2WGFYT1cwRzVGcUdhci1Xd2plbWNLYmE5X3NWRFdxTGE5aGw5Q1BudTFKLUY3UFZwaktuZkZCSU40cGwwSE5Rb3FBYzJMTF9KektwRTE2cFZ5NVNmMUl5ZTVwSmtFZUVTMzJVdTlwSQ?oc=5",
-      "published_at": "2026-12-21T00:51:27+00:00",
+      "id": "c94939e4ccd32ab3ba2f",
+      "title": "Wall St closes higher for fourth straight day as Alphabet, Meta climb",
+      "href": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNWXk2dnJNUWtkYWdybzhjRHZERDdvY2tFYWphQTVaUU5henFWSGJWakF5ZklnZUtWS0k3dWxnNTk3aWNILUlKOFlqcmd6eHp6WUljWVJLaDlnZHV6VTJzSWUtSUd5ckJSYTNYYmJzQ21ZVGhQSnMxaDlIVzVWajc2Ukp6T0MxajVWaEc0MGpLMTU4T0RQdnVZUExDS0J2ZFFWcGU2bVRuX01TWjhINmc?oc=5",
+      "published_at": "2026-12-22T00:04:07+00:00",
+      "tickers": [
+        "GOOGL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "cfd478e6a85ad13ddba1",
+      "title": "Dutch prosecutors say ShinyHunters hacking probe suspect ordered murder of Google researcher",
+      "href": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQMlFSYU5ObWktQlBYNmpwVnBrbjdiY205SENmdmhVcFRpYUhLSUV1bFFxRG8xM0RmZmFzSHNMQmt0Wkp6VW9qWURJX3pGNl9ZLWhkZFJwVS1RX2hCY0dJNERRd1pHWG9kUXRzVWVieWlHNzg5a0NvYURXV3NJQnlxb1MxV3hfRGdSOS13S1pBcjRoYnBMTFk0QjN6Z1Z6eG80VXFtQmJLcEMtQVd1ZEktLXd2SExvaEFDaXQzTHRSRGdsU2R1M0cwS2NxOA?oc=5",
+      "published_at": "2026-12-21T22:48:56+00:00",
+      "tickers": [
+        "GOOGL"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "1944121ad6267ba066bb",
+      "title": "US Senator Warren urges DOJ scrutiny of Nvidia's $13 billion Hugging Face acquisition",
+      "href": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQUGRBVUdVUWdDcm9yTEt1R0xNMVc3Y1B4TjJLcmlGLUpwSHEtWmxNOExqd1hZZGU4X3NGZ1ZZQlhiNzd2R2JRUzNDZTloZjZfRjRleXFJS2JzNnJWb2Q3ci05T1EwQk1SYVd4c0hCLXhMNmxsLWlyWWpvTm11UjY4dVRDUWhDY25pdTF5bmhfeUl6dXJKTHRQRHI1OXctOWpLWXpheUZadHZBVnR6a3I1aVhRal9hdmVjbHFwQ3J1VllDRWxMQWRYTko5cFNyUQ?oc=5",
+      "published_at": "2026-12-21T21:54:06+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "54656c48f86755d920a0",
+      "title": "Amazon accused of illegally thwarting union drive by Chicago-area delivery drivers",
+      "href": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQYTlTYnVkZERreDByQk5ZUVpuc2o3LUs3NVc1Y0pSWERTZnFzNFFPSzNQZ05lTGlKUll4UklVcUlNdW1YV0Rzazl6ZUNza2ZjY0d1dzRaSnc1MVBWT0dSVk9ZZWVNOUN0U1RFanB1ZkRVNWNid1NBaWRXOTRtX1g2c19pTjZDRnRiU0E1NExYUVcwS0ZXSVdoU1ZMaG1EN2oweDJzODR4alNCc0g0SGtJUkpxTWdiZ2xtQW5VUTNFRUQ2aXN0MEcxb3JkMFY?oc=5",
+      "published_at": "2026-12-21T21:18:36+00:00",
+      "tickers": [
+        "AMZN"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "f6e7d5a5b7e846347cfe",
+      "title": "Italy regulator probes Google and Microsoft over AI and Xbox gaming",
+      "href": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPUnlFTlhEeV9kd3V5aWFqT1Nub2lRMEd4Yjh2SzBUTllMazVDM2RZY1UxZ29IYkw2YzNjUUxaS0hoMzRFV1NVVmhmSXJ0dGc1a19feXcwVC1VZFlUZVNHTEZXLTc4LWpPMU9nSS1DWFI4ZEo0bGloSUxQdHRXYlFxa3dRT0J4YkwtaEFYVjJCZV9qM1A2dnhONzVHQWltV0Fucnd1RTJDSQ?oc=5",
+      "published_at": "2026-12-21T21:06:14+00:00",
+      "tickers": [
+        "GOOGL",
+        "MSFT"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "1de7329c9a6d1f9ffb3c",
+      "title": "Vistra, Amazon-backed X-energy sign agreement on proposed US nuclear project",
+      "href": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOS2lWVldzcHo0bHIxSThFX0NnTnFGdVE0R2FQYlRuaU1LQzYtdUdsejQzYllQR0tyNlAwTmxWS3ZuNlFkQVZidUFIUkxFckJ5X01ITFRMTnFnN0ZzMC1aTEtuV3J4RUZHbnAxWEFtWTc3dEpmOHRpOWIzVjJFblV4b3BtM2N0R2h5SDlITk1RQ3pEeHV3LWFTRkxhNjBwdTM5VnNENGs3TGZpU3RIa2JaWVllRXJHVjRhUE9aRDR2VGpHOGs?oc=5",
+      "published_at": "2026-12-21T17:09:40+00:00",
+      "tickers": [
+        "AMZN"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "4336bf3cac4df79c419e",
+      "title": "Morning Bid: Nvidia aims for sleeper hit of the holidays",
+      "href": "https://news.google.com/rss/articles/CBMif0FVX3lxTFA2WnM1YS1uZzFGR04zZFNEdzlCWnVWMVcxZVlFNjlWSW0xOVFWcEJodmhPem1OUVUtOEtjYnM1bVNRWTIwem5HUlJQYU0tT25QOXEyY21uYlZ1MkE3Z1hOY1dwTHp5bkl6REdfeWFidU9NWkxMUXY0NzBzM25tM3M?oc=5",
+      "published_at": "2026-12-21T05:34:52+00:00",
+      "tickers": [
+        "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "1ce8513cbce1e8d338f2",
+      "title": "US Senate passes export-control legislation amid Nvidia concerns",
+      "href": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxONG93STZKakpfLXJJbVdVZTJUYnRCbXQ2WnUzQTFnSjVITnhqLVNFYWRyejBxQnVTNnl2cDJMRl9DT0x1SEE2djRVVFVRZldMa2VXQlRrS0VSY3hFN0Z4cW53YXdNa0Faazl2dWFCUHFkWE9FS2NaYXkzc1QtR2JMZnlZZ2lkaWhTS09uOHA4R1BjQ1RscFZyRzlVZlF2aWlSQTdaaHVQUlgta0lhOWpFYlFVMFBxVnoz?oc=5",
+      "published_at": "2026-12-20T19:55:00+00:00",
       "tickers": [
         "NVDA"
       ],
@@ -31839,21 +31931,9 @@
       "id": "c7628b30842ff003a9a3",
       "title": "Alphabet pays $362 mln in EU tax outside Ireland despite $100 bln in European sales",
       "href": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQTXFBNGJDZkRISTdwUURZRHFyTFAySHpXekU4eHlTcEs5SWQ0NGJzaElxc3FRZ0Q4Z3VER2Y3SEtuNHo5X2FiTXNQOWRwNlJ4Y2w5UnpzN2d0YjRkX3k2ZjdaNHFkSEJfVXlQRnc1eFczY0FpSjJ4SWVVdUVEcF9VdEU1b2NBajgzaE5XcHAtZ1VrVWY3eTdpMjlRakwtdElCR1ZGWU1DZ2lCX1V3UnI3cG1QRm5FREo3M3FubjVzN05zeVJlS1dRaVRtd0l1RktGVVE?oc=5",
-      "published_at": "2026-12-20T19:05:22+00:00",
+      "published_at": "2026-12-20T14:15:00+00:00",
       "tickers": [
         "GOOGL"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "cb94e56e015e12100adc",
-      "title": "Nvidia board consulted US national security officials before Huang's return",
-      "href": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPZ2J2X3lSUzFUUGRYT1d5U1ZuTGx1YjJEMWJvV3VqNThaYzloZ0pEbUVUV2dndDdodUVqQnlRZXJhTzB1TWZuTnU0bTg3ZWlKZVBmTzRlUzE5c1l4dXFLWHJ2cmh4ZDdDSktWR0dFMVFCeHpVN3NHMmM4TVluVzA4QnMtSC1MUjJhUVFJdEo3WWM3bnZGY1NGUDNrTUUwWll3WjF5WWJab0w2bWJDX2VRYzVWQXg5VU84VDdqUFJpNA?oc=5",
-      "published_at": "2026-12-18T23:29:20+00:00",
-      "tickers": [
-        "NVDA"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
@@ -31870,33 +31950,9 @@
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "242d70a02843d9102e83",
-      "title": "COMMENTARY: Morning Bid: Is Nvidia off Santa's naughty list?",
-      "href": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQNjBhVDRXdU4zNFU4emJGbUw4WFR0bVBnVEhHOTQ5a0NFYnQtcHQ1Y2NCaG1vcXhZR2I3dUEzUkp6YldJNGx1RlA3MnloSXVOci12YUlwVGFQMjRjcGRJQ3hSOGJFYk5nVEpEcWJiSDcwSXo3aVdqcVZ3YUw5UTFRSzlmNXZ2WGNtTEZwNUNpODVfMmhoX3RZ?oc=5",
-      "published_at": "2026-12-18T11:41:50+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "ff20ab88efbcf9c5b142",
-      "title": "COMMENTARY: Trading Day: Nvidia supercharges Wall Street surge",
-      "href": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNcG15d3ZHazZ2ZHpLaE5PbXVxOWViYlptcHVKdS0zdnZfMmdPN1kyTDNlcXZqaEZOMmhqN2N3U2d1UzJaMnBwZ3NPMzF1TS1La1VXQWs2Q0c4MTVLMjNUYmxEczloWkNFRzlCUFU5QmtWU2ZqeDBSaDh3d1hOa1h2cmlSSmszQkE5N3QtUFZMenhkZ1JSajE3MWRVYmRpcDItVTlYeFhR?oc=5",
-      "published_at": "2026-12-17T22:01:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-21T12:59:05+08:00",
+  "news_generated_at": "2026-12-22T14:18:29+08:00",
   "news_status": "ok",
   "calls": [
     {
