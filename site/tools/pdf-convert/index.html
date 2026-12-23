@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; style-src 'self' 'sha256-vtsVrtawaTTZftHS9uEdnFnBIu82FlsWY/4WtLDRBxA='; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Convert &amp; compress PDF · Market Intel</title>
+  <meta name="description" content="Convert PDFs to Word, Excel or PowerPoint, compress large pictures or rebuild scans as selectable text and tables. Runs on your device.">
+  <link rel="icon" type="image/png" sizes="32x32" href="pdf-convert-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="pdf-convert-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../../vendor/pdf-lib-1.17.1.min.js"></script>
+  <script defer src="vendor/jszip.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<svg hidden width="0" height="0" class="pdf-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6m-6 4h4"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 3l7 7M4 10h6V4M21 21l-7-7m6 0h-6v6M16 4h4v4M4 16v4h4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 16v4h16v-4"/></symbol>
+</svg>
+<div class="studio">
+  <header><div class="wrap bar">
+    <a class="brand" href="../../quick-access.html"><img src="convert.svg" width="36" height="36" alt="">PDF Tools</a>
+    <nav aria-label="Related tools"><a href="../pdf-merge/">PDF Merge</a><a href="../../quick-access.html">Quick Access</a></nav>
+    <span class="private"><svg><use href="#lock"/></svg>Files stay on your device</span>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><h1 id="title">Convert a PDF</h1><p id="lead">Turn a PDF into an Office file, or make a smaller copy for sharing.</p></div>
+    <nav id="choices" aria-label="Output format">
+      <a href="#word" aria-current="page"><b class="fileicon">W</b><span>Word<small>Editable text &amp; tables</small></span></a>
+      <a href="#excel"><b class="fileicon">X</b><span>Excel<small>Rows &amp; columns</small></span></a>
+      <a href="#powerpoint"><b class="fileicon">P</b><span>PowerPoint<small>One slide per page</small></span></a>
+      <a href="#compress"><b class="fileicon"><svg><use href="#shrink"/></svg></b><span>Reduce size<small>Smaller PDF</small></span></a>
+    </nav>
+    <div class="layout">
+      <div id="work">
+        <section class="drop" id="drop">
+          <div class="art" aria-hidden="true"><i></i><i></i><div><span>PDF</span></div></div>
+          <h2>Drop a PDF here</h2>
+          <p>Choose one file from your device.</p>
+          <button class="primary" id="pick"><svg><use href="#upload"/></svg>Choose PDF</button>
+          <input type="file" hidden id="input" accept="application/pdf,.pdf">
+          <button class="link" id="sample">Try a sample with a scanned table</button>
+        </section>
+        <section class="panel preview" hidden id="viewer" aria-label="Page preview">
+          <div class="file"><svg><use href="#doc"/></svg><div><h2 id="file"></h2><p id="meta"></p></div><button class="link" id="clear">Remove</button></div>
+          <div class="tools">
+            <div class="switch"><button id="source" aria-pressed="true">Original</button><button hidden id="data">Extracted</button><button hidden id="result">Smaller PDF</button></div>
+            <div class="pager"><button id="prev" aria-label="Previous page">‹</button><label><input id="page" type="number" min="1" value="1" aria-label="Page number"> <span id="total"></span></label><button id="next" aria-label="Next page">›</button></div>
+          </div>
+          <div class="paper" id="paper" tabindex="0"><canvas id="canvas"></canvas><div id="grid" hidden></div></div>
+          <div class="caption"><span id="kind"></span><button class="link" id="zoom" aria-pressed="false">Enlarge</button></div>
+        </section>
+        <details id="tips"><summary>How to choose an output</summary>
+          <p><strong>For a statement</strong> &nbsp; Choose Excel to get editable cells. Compare the extracted rows with the PDF before using any amounts.</p>
+          <p><strong>For a letter</strong> &nbsp; Word rebuilds paragraphs and simple tables. Complex columns can change reading order.</p>
+          <p><strong>For a presentation</strong> &nbsp; PowerPoint keeps the page appearance as a picture or makes editable text boxes without graphics.</p>
+          <p><strong>For a smaller file</strong> &nbsp; Keep the layout for photos and charts. Choose a text rebuild for scans when only words and table values matter. Always keep the signed original.</p>
+          <p>Files are processed in this tab. Recognition software and language files load from Market Intel as needed. <a href="credits.txt">Open-source credits</a></p>
+        </details>
+      </div>
+      <section class="panel options" aria-labelledby="output">
+        <div class="heading"><h2 id="output">Word document</h2><span id="format">.docx</span></div>
+        <fieldset id="controls">
+          <div id="pptSettings" hidden><label for="ppt">Slide content</label><select id="ppt"><option value="picture">Keep layout as a picture</option><option value="text">Editable text boxes</option></select></div>
+          <div id="excelSettings" hidden><label for="excel">Worksheets</label><select id="excel"><option value="separate">One sheet per page</option><option value="one">Combine with page numbers</option></select>
+            <label class="tick"><input id="numbers" type="checkbox" checked>Convert amounts and % to numbers</label></div>
+          <div id="compressSettings" hidden>
+            <label for="strategy">Compression method</label>
+            <select id="strategy"><option value="keep">Keep layout · optimise images</option><option value="search">Searchable scan · retain pictures</option><option value="rebuild">Rebuild as text &amp; tables</option></select>
+            <div id="qualityField"><label for="quality">Image quality</label><select id="quality"><option value="high">High · more detail</option><option value="balanced" selected>Balanced · everyday sharing</option><option value="small">Small · lower resolution</option></select></div>
+          </div>
+          <p class="hint" id="note">Editable text and simple tables. Pictures and complex layouts are omitted.</p>
+          <div id="rangeField"><label for="range">Pages <small>Leave blank for all</small></label><input id="range" type="text" placeholder="All pages" autocomplete="off" spellcheck="false"></div>
+          <div id="readSettings">
+            <label for="ocr">Text recognition (OCR)</label>
+            <select id="ocr"><option value="auto">Automatic on scans</option><option value="force">Read every page as an image</option><option value="off">Use existing text only</option></select>
+            <div id="languageField"><label for="lang">Scan language</label><select id="lang"><option value="eng">English</option><option value="chi_sim+eng">Simplified Chinese + English</option></select></div>
+          </div>
+          <div id="nameField" hidden><label for="name">Output filename</label><div class="name"><input id="name" type="text" maxlength="140" spellcheck="false" autocomplete="off"><span id="suffix"></span></div></div>
+        </fieldset>
+        <button class="primary" id="run" disabled><span id="action">Convert to Word</span><svg><use href="#arrow"/></svg></button>
+        <div class="busy" id="busy" hidden><progress id="progress" max="100"></progress><button class="link" id="cancel">Cancel</button></div>
+        <p id="status" role="status" aria-live="polite">Add a PDF to start. Unlock protected files first.</p>
+        <section class="ready" id="ready" hidden>
+          <div class="sizes"><div><small id="beforeLabel">Original PDF</small><strong id="before"></strong></div><svg><use href="#arrow"/></svg><div><small id="afterLabel">Output</small><strong id="after"></strong></div></div>
+          <p id="saving"></p>
+          <a class="primary" id="download" download><svg><use href="#save"/></svg><span id="downloadLabel"></span></a>
+        </section>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to convert PDFs in your browser.</noscript>
+  </main>
+</div>
+</body></html>

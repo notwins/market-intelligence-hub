@@ -113,6 +113,8 @@
     ['Options Lab', 'tools/options-lab/'],
     ['Theta Surface', 'tools/theta-surface/']
   ];
+  const pdfConvert = ['PDF to Office', 'tools/pdf-convert/'];
+  const pdfReduce = ['Reduce PDF size', 'tools/pdf-convert/#compress'];
   const pdfMerge = ['PDF Merge', 'tools/pdf-merge/'];
   const japaneseColors = ['Japanese Color Templates', 'tools/japanese-colors.html'];
   const nvidiaGoldSection = 'NVIDIA & Gold';
@@ -136,7 +138,7 @@
     ['NVDA Normal accumulator capital', 'tools/accumulator-capital.html'],
     ['NVDA SI Capital Flow & SOFR', 'tools/accumulator-si-flow.html']
   ];
-  const highlightedToolRoutes = new Set([pdfMerge, ...nvidiaGoldShortcuts].map(([, href]) => href));
+  const highlightedToolRoutes = new Set([pdfMerge, pdfConvert, pdfReduce, ...nvidiaGoldShortcuts].map(([, href]) => href));
   const financeToolLinks = [
     ['Mortgage Amortisation', 'tools/mortgage.html'],
     ['Single Bond Cashflow', 'bond-cashflow.html'],
@@ -159,6 +161,7 @@
   ];
   const crossAssetReturns = ['Cross-Asset Returns', 'cross-asset-returns.html'];
   const quickAccessLinks = [
+    pdfMerge, pdfConvert, pdfReduce,
     ['Daily PDFs', 'daily-pdfs.html'],
     crossAssetReturns,
     ['USD/CHF Carry Trade', 'carry-trade.html'],
@@ -213,7 +216,7 @@
   ];
   const moreLinks = [
     ['Quick Access', quickAccessLinks, 'blue', 'quick-access'],
-    ['Tools', [...optionsTools, pdfMerge, japaneseColors, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
+    ['Tools', [...optionsTools, pdfMerge, pdfConvert, pdfReduce, japaneseColors, siPrivateLink, ...financeToolLinks], 'blue', 'tools'],
     ['News and research', [
       ...newsLinks, ['Hourly news', 'v4.html#hourly'], ['Research archive', 'archive.html'],
       ['Research editions', 'research-editions.html'], ['Search library', 'search.html']
@@ -247,7 +250,7 @@
   const subsections = new Map([
     ['Quick Access', quickAccessLinks],
     ['Home', [['Daily desk', 'desk.html#daily'], ['Daily automation reports', 'desk.html#daily-dashboards'], ['Daily publication status', 'automation-dashboard.html'], ['Watchlist news', 'desk.html#watchlist-end-day'], ['Article archive', 'desk.html#archive']]],
-    ['Tools', [crossAssetReturns, ...optionsTools, pdfMerge, japaneseColors, ...financeToolLinks]],
+    ['Tools', [crossAssetReturns, ...optionsTools, pdfMerge, pdfConvert, pdfReduce, japaneseColors, ...financeToolLinks]],
     [nvidiaGoldSection, nvidiaGoldLinks],
     ['News', newsLinks],
     ['Shares', [
@@ -437,6 +440,8 @@
     "tools/cpf-life-ra.html": "calc",
     "tools/mortgage.html": "calc",
     "tools/pdf-merge/": "folio",
+    "tools/pdf-convert/": "matrix",
+    "tools/pdf-convert/#compress": "folio",
     "tools/japanese-colors.html": "palette",
     "v4.html#tools": "tools",
     "v4.html#nvidia-gold": "gold",
