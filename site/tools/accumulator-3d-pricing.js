@@ -462,6 +462,7 @@
     function updateSpot() {
       refreshAmounts();
       onSpotChange();
+      document.dispatchEvent(new Event('accumulator:3d-spot'));
     }
 
     spotInput.addEventListener('input', () => {

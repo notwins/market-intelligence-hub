@@ -16,6 +16,43 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../site/tools/accumulator-qu
 vm.runInNewContext(fs.readFileSync(require.resolve('../site/tools/accumulator-spread-quotes.js'), 'utf8'), sandbox);
 const tables = sandbox.window.AccumulatorQuotes;
 const snapshot = sandbox.window.AccumulatorSpreadQuotes;
+{
+  const strike = require('../site/tools/sn-strike-model.js');
+  const base = {iv:56.9133, spread:300, ko:105, tenor:12, gm:1, rate:4, dividend:0};
+  const quotes = strike.published(snapshot, base.iv);
+  const anchor = quotes.find(q => q.spread===300 && q.ko===105 && q.tenor===12 && q.gm===1);
+  const initial = strike.compare(base, anchor);
+  assert.equal(initial.strike, anchor.strike);
+  assert.equal(initial.change, 0);
+  const after = strike.compare({...base, iv:49.4741}, anchor);
+  assert.equal(after.strike.toFixed(2), '93.56');
+  assert(Math.abs(after.pricing.strike - strike.price({...base, iv:49.4741}, 24).strike) < .006);
+  assert(strike.compare({...base, spread:200}, anchor).strike < initial.strike);
+  assert.notEqual(strike.compare({...base, ko:120}, anchor).strike, initial.strike);
+  assert.notEqual(strike.compare({...base, gm:3}, anchor).strike, initial.strike);
+  assert.notEqual(strike.compare({...base, tenor:6}, anchor).strike, initial.strike);
+
+  const zero = {...base, iv:0, rate:0, ko:150};
+  const noKo = strike.price(zero);
+  assert.equal(noKo.knockOut, 0);
+  assert.equal(noKo.expectedShares, 251);
+  assert.equal(noKo.zeroSpreadStrike, 100);
+  assert(Math.abs(noKo.strike - 100/.97) < 1e-10);
+  const first = strike.price({...zero, ko:100, spread:0});
+  assert.equal(first.knockOut, 1);
+  assert.equal(first.expectedShares, 21, 'first-day KO allocates the guarantee and skips an ordinary purchase');
+  assert.equal(first.strike, 100);
+  const full = strike.price({...base, tenor:3, gm:3});
+  assert(Math.abs(full.expectedShares - 60) < 1e-8, 'full guarantee fixes the quantity across knock-out outcomes');
+  assert.throws(() => strike.price({...zero, ko:100, spread:1000}), /spread exceeds/);
+
+  assert.deepEqual(strike.parseQuotes(strike.quoteCsv([anchor])), [anchor]);
+  const compact = 'date,iv_pct,spread_bps,ko_pct,tenor_months,gm_months,strike_pct\n2026-12-22,49.4741,300,105,12,1,94.51';
+  assert.equal(strike.parseQuotes(compact)[0].gmDays, 21);
+  assert.throws(() => strike.parseQuotes(compact.replace('2026-12-22','2026-02-31')), /Row 2/);
+  assert.throws(() => strike.parseQuotes(compact.replace(',105,12,',',,12,')), /Row 2/);
+  console.log('PASS SN strike model, exact reference, daily knock-out, guarantee, spread convention and quote CSV');
+}
 const original = JSON.stringify(tables);
 const sn = tables.find(t => t.id === 'sn');
 const {entries, snDate} = catalog(tables);
