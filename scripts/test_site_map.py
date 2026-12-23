@@ -38,6 +38,8 @@ class SiteMapTests(unittest.TestCase):
         self.assertIn('tools/gld-accumulator-beta.html', current)
         self.assertIn('tools/gld-accumulator-beta3.html', current)
         self.assertIn('tools/pdf-merge/', current)
+        self.assertIn('tools/pdf-convert/', current)
+        self.assertIn('tools/pdf-convert/#compress', current)
         self.assertIn('automation-dashboard.html', current)
         self.assertIn('tools/options-lab/', current)
         self.assertIn('tools/theta-surface/', current)
@@ -47,7 +49,7 @@ class SiteMapTests(unittest.TestCase):
             'quick-access.html#sgd', 'quick-access.html#usd', 'nvda-history.html',
             'tools/nvda-options.html', 'tools/nvda-options.html#nvda-sn-pricing', 'si-beta2.html#si-library',
         })
-        self.assertEqual(len(current), 117)
+        self.assertEqual(len(current), 119)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):

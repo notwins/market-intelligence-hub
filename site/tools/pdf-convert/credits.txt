@@ -1,0 +1,23 @@
+Market Intel PDF tools
+Document data is processed in your browser. All runtime scripts, fonts, OCR models
+and WebAssembly used here are served from the same site.
+
+Mozilla PDF.js (Apache-2.0) and pdf-lib 1.17.1 (MIT) are shared with PDF Merge.
+https://github.com/mozilla/pdf.js   ../pdf-merge/vendor/pdfjs-LICENSE.txt
+https://github.com/Hopding/pdf-lib  ../../vendor/pdf-lib-LICENSE.md
+
+Browser libraries in vendor/
+docx 9.6.1 (MIT) https://github.com/dolanmiu/docx  docx-LICENSE.txt
+PptxGenJS 4.0.1 (MIT) https://github.com/gitbrent/PptxGenJS  pptxgenjs-LICENSE.txt
+JSZip 3.10.1 (MIT option) https://github.com/Stuk/jszip  jszip-LICENSE.txt
+Tesseract.js 7.0.0 (Apache-2.0) https://github.com/naptha/tesseract.js  tesseract.js-LICENSE.txt
+Tesseract.js-core 7.0.0 (Apache-2.0) https://github.com/naptha/tesseract.js-core  tesseract.js-core-LICENSE.txt
+See the accompanying *.LICENSE.txt files for bundled components.
+English and Simplified Chinese LSTM models from https://github.com/tesseract-ocr/tessdata_fast
+Apache-2.0, see tesseract.js-core-LICENSE.txt. Unmodified Git blobs
+eng.traineddata      bbef4675053b5b468cdb477053e28b1c698ba08e
+chi_sim.traineddata  388bac276d033d06e5ed5ba7a7ad14ae58f97dab
+
+Reading order, cell grouping, XLSX packaging, layout reconstruction and PDF
+image optimisation are implemented by this tool. Recognition and grouping are
+estimates. Keep the source PDF to verify the results.
