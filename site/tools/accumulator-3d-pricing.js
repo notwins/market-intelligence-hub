@@ -528,10 +528,45 @@
     };
   }
 
+  // Compact simulator uses the same summaries and PDF renderer, without mounting 3D plots.
+  function mountSummary(spot, target) {
+    const sources = pricingSources(root.AccumulatorQuotes, root.AccumulatorSpreadQuotes);
+    mountSummaries(sources, spot, target);
+    const button = document.querySelector('#strike-summary [data-pdf="summary"]');
+    const status = document.createElement('span');
+    status.className = 'pricing-help';
+    status.setAttribute('role', 'status');
+    button.after(status);
+    button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      status.textContent = 'Preparing Swiss Grid…';
+      try {
+        const edition = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Singapore'}).format(new Date());
+        const report = await root.Accumulator3DPdf.render({
+          jsPDF: root.jspdf.jsPDF, pricing: api, sources, edition, summaryOnly: true,
+          spot: spot(), target: target(), closeDate: null
+        }, 'swiss-grid');
+        const url = URL.createObjectURL(new Blob([report.bytes], {type:'application/pdf'}));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = report.filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        status.textContent = report.pages.length + '-page PDF ready · Swiss Grid';
+      } catch (error) {
+        console.error('Accumulator summary PDF', error);
+        status.textContent = 'PDF unavailable. Refresh the page and try again.';
+      } finally { button.disabled = false; }
+    });
+  }
+
   const api = {flatten, amounts, pricingSources, summarySpreads, summaryRows, summaryStrike, heatBand};
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {
-    root.Accumulator3DPricing = {mount};
+    root.Accumulator3DPricing = {mount, mountSummary};
   }
 })(globalThis);
