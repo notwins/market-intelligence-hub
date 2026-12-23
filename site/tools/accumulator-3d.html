@@ -3,8 +3,7 @@
 :root{--paper:#f7f6f0;--white:#fffefa;--ink:#17384b;--forest:#205b4d;--muted:#42606a;--edge:#cfd9d2;--rose:#89583f;--ui:#e9eee7}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.47 "Segoe UI",Inter,Arial,sans-serif}button,input,select{font:inherit}main{max-width:1190px;margin:auto;padding:30px clamp(13px,3.2vw,40px) 26px}header{border-top:3px solid var(--forest);padding-top:15px}h1,h2,p{margin:0}h1{font:600 clamp(2.15rem,5.5vw,4.15rem)/1.06 Georgia,serif;letter-spacing:-.043em;margin:7px 0 9px}h2{font-size:clamp(1.06rem,2.4vw,1.3rem);line-height:1.2}header p{max-width:78ch;color:var(--muted);font-size:1.02rem}.kicker,.label{font-size:.78rem;color:var(--forest);font-weight:750;letter-spacing:.075em;text-transform:uppercase}.controls{display:flex;align-items:end;flex-wrap:wrap;gap:10px 25px;margin:22px 0 14px;padding:12px 0 16px;border-block:1px solid var(--edge)}label.control{display:grid;gap:5px;font-weight:650;font-size:.83rem}select,button{color:var(--ink);border:1px solid #adbeb4;border-radius:6px;background:var(--white);min-height:39px;font-size:.94rem}select{padding:6px 28px 6px 9px}button{padding:6px 12px;cursor:pointer}select:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:3px}.camera{display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px;margin:0 0 0 auto}.camera label{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:7px}.camera input{width:82px;accent-color:var(--forest);margin:0}.camera button{min-height:32px;font-size:.8rem}.help{font-size:.92rem;color:var(--muted);margin:2px 0 13px}.plots{display:grid;grid-template-columns:1fr 1fr;gap:17px}.card{min-width:0;border:1px solid var(--edge);border-top:3px solid #244b65;border-radius:10px;background:var(--white);overflow:hidden;display:flex;flex-direction:column}.card.si{border-top-color:var(--forest)}.cardheader{padding:16px 17px 0;display:flex;justify-content:space-between;align-items:baseline;gap:7px;flex-wrap:wrap}.cardheader .count{font-size:.81rem;color:var(--muted)}.si h2{color:var(--forest)}.plot{width:100%;position:relative;aspect-ratio:460/350;display:flex;align-items:center;justify-content:center}.plot svg{display:block;width:100%;height:100%;cursor:grab}.plot svg:active{cursor:grabbing}.plot svg:focus-visible{outline:2px solid var(--rose);outline-offset:-2px}.plot svg g:focus-visible{outline:none}.plot svg g:focus-visible circle:last-child{stroke:#111;stroke-width:3}.plot svg g[data-quote]{cursor:pointer}.empty{margin:12%;color:var(--muted);text-align:center}.readout{display:flex;align-items:center;gap:13px;background:#eff2f0;padding:10px 17px}.si .readout{background:#eaf1e9}.value{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.035em}.si .value{color:var(--forest)}.value.missing{font-size:1.2rem}.readout .terms{display:block;color:var(--muted);font-size:.84rem}.key{display:block;font-size:.71rem;color:#455a60;font-weight:700;letter-spacing:.04em;text-transform:uppercase}details{border-top:1px solid var(--edge);padding:10px 17px}summary{cursor:pointer;font-weight:650;font-size:.87rem}table{border-collapse:collapse;width:100%;margin-top:8px;font-size:.84rem;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 0;border-top:1px solid var(--edge)}th:first-child,td:first-child{text-align:left}th{font-size:.75rem;color:var(--muted)}.comparison{margin-top:14px;background:#ebeee4;border-left:3px solid var(--forest);padding:11px 15px;font-weight:650}.notes{margin-top:13px;color:var(--muted);font-size:.88rem}.notes p+p{margin-top:4px}footer{margin-top:20px;padding-top:11px;border-top:1px solid var(--edge);color:var(--muted);font-size:.79rem}a{color:var(--forest)}[hidden]{display:none!important}
 .controls{align-items:start;column-gap:26px}
 .controls .camera{width:100%;justify-content:flex-start;margin-left:0}
-.tenor-control{min-width:0;margin:0;padding:0;border:0}
-.tenor-control legend{margin-bottom:5px;padding:0;font-weight:650;font-size:.83rem}
+.tenor-control{min-width:0;margin:0}
 .tenor-buttons{display:flex;flex-wrap:wrap;gap:6px}
 .tenor-buttons button{min-height:44px;padding:5px 9px;font-size:.83rem}
 .tenor-buttons button:disabled{opacity:.58;cursor:default}
@@ -33,9 +32,10 @@
 @media print{body{background:white}.camera,.help,details{display:none}.plots{grid-template-columns:1fr 1fr}main{padding:0}.controls{border-top:0}h1{font-size:32pt}.card{break-inside:avoid}}
 </style><meta name="description" content="Compare NVDA accumulator model strikes and desk quotes, size trades and explore structured note and investment pricing in 3D."><link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261123.tools3d"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261123.tools3d"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
-<link rel="stylesheet" href="accumulator-3d-pricing.css?v=20261223.iv-review">
-<link rel="stylesheet" href="sn-strike.css?v=20261223">
+<link rel="stylesheet" href="accumulator-3d-pricing.css?v=20261223-controls">
+<link rel="stylesheet" href="sn-strike.css?v=20261223-controls">
 </head><body data-tool-art="pricing-3d" data-tool-style="analytical"><main id="accumulator-3d"><header class="tool-cover"><div><div class="kicker">NVDA / Indicative pricing</div><h1>Accumulator pricing in 3D</h1><p>Compare SN and SI strikes by spread, knock-out, guaranteed months and tenor.</p></div><div class="tool-plate" aria-hidden="true"></div></header>
+<label class="pricing-rounding"><input type="checkbox" id="pricing-display-rounding" checked><span><strong>Round page values</strong> <small>Percentages to 1 decimal · USD prices to whole dollars</small></span></label>
 <nav class="tool-jumps" aria-label="Tool sections"><a href="#sn-strike-calculator">SN strike calculator</a><a href="#iv-strike-review">IV &amp; strike changes</a><a href="#strike-summary">SN &amp; SI summaries</a><a href="#pricing-tables">Pricing &amp; sizing</a><a href="#issuer-charts">3D charts</a><a href="#pricing-archive">Pricing archive</a><a href="#sn-strike-math">Math &amp; clauses</a></nav>
 <section class="iv-strike-review" id="iv-strike-review" aria-labelledby="iv-strike-title">
   <div class="iv-strike-heading">
@@ -81,11 +81,34 @@
   </div>
   <form>
     <div class="sn-strike-controls">
-      <label>Flat IV · %<input type="number" name="iv" value="49.4741" min="0" max="200" step="any" inputmode="decimal" required></label>
-      <label>Spread · bp<input type="number" name="spread" value="300" min="0" max="1000" step="any" inputmode="decimal" required></label>
-      <label>Knock-out · % of fixing<input type="number" name="ko" value="105" min="100" max="300" step="any" inputmode="decimal" required></label>
-      <label>Tenor<select name="tenor"><option value="3">3 months</option><option value="6">6 months</option><option value="9">9 months</option><option value="12" selected>12 months</option></select></label>
-      <label>Guaranteed months<select name="gm"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></label>
+      <div class="strike-entry">
+        <button class="strike-entry-title" type="button" id="sn-iv-history-open" aria-haspopup="dialog" aria-label="Flat IV. View NVDA price and IV history">
+          Flat IV · % <span aria-hidden="true">▥</span>
+        </button>
+        <div class="sn-iv-entry-value">
+          <span class="strike-entry-value"><input aria-label="Flat IV, percent" type="number" name="iv" value="49.4741" min="0" max="200" step="any" inputmode="decimal" data-round-format="percent" required><span data-rounded-value aria-hidden="true"></span></span>
+          <button type="button" class="sn-iv-edit" id="sn-iv-edit" aria-label="Edit flat IV">Edit</button>
+        </div>
+      </div>
+      <label class="strike-entry"><span class="strike-entry-title">Spread · bp</span><input type="number" name="spread" value="300" min="0" max="1000" step="any" inputmode="decimal" required></label>
+      <label class="strike-entry"><span class="strike-entry-title">Knock-out · % of fixing</span><span class="strike-entry-value"><input type="number" name="ko" value="105" min="100" max="300" step="any" inputmode="decimal" data-round-format="percent" required><span data-rounded-value aria-hidden="true"></span></span></label>
+      <div class="strike-entry strike-months" role="group" aria-labelledby="sn-tenor-label">
+        <span class="strike-entry-title" id="sn-tenor-label">Tenor · months</span>
+        <div class="strike-segments">
+          <label><input type="radio" name="tenor" value="3"><span>3</span></label>
+          <label><input type="radio" name="tenor" value="6"><span>6</span></label>
+          <label><input type="radio" name="tenor" value="9"><span>9</span></label>
+          <label><input type="radio" name="tenor" value="12" checked><span>12</span></label>
+        </div>
+      </div>
+      <div class="strike-entry strike-months" role="group" aria-labelledby="sn-gm-label">
+        <span class="strike-entry-title" id="sn-gm-label">Guaranteed months</span>
+        <div class="strike-segments">
+          <label><input type="radio" name="gm" value="1" checked><span>1</span></label>
+          <label><input type="radio" name="gm" value="2"><span>2</span></label>
+          <label><input type="radio" name="gm" value="3"><span>3</span></label>
+        </div>
+      </div>
     </div>
     <div class="sn-strike-actions" aria-label="NVDA market IV presets">
       <span>30-day IV at U.S. close</span>
@@ -95,10 +118,10 @@
     <details class="sn-strike-details">
       <summary>Rates and trading sessions</summary>
       <div class="sn-strike-controls sn-strike-advanced">
-        <label>USD rate · % p.a.<input type="number" name="rate" value="4" min="-10" max="30" step="any" inputmode="decimal" required></label>
-        <label>Dividend yield · % p.a.<input type="number" name="dividend" value="0" min="0" max="30" step="any" inputmode="decimal" required></label>
-        <label>Observation sessions<input type="number" name="days" min="3" max="300" step="1" placeholder="By tenor" inputmode="numeric"></label>
-        <label>Guaranteed sessions<input type="number" name="gmDays" min="1" max="300" step="1" placeholder="By guaranteed months" inputmode="numeric"></label>
+        <label class="strike-entry"><span class="strike-entry-title">USD rate · % p.a.</span><span class="strike-entry-value"><input type="number" name="rate" value="4" min="-10" max="30" step="any" inputmode="decimal" data-round-format="percent" required><span data-rounded-value aria-hidden="true"></span></span></label>
+        <label class="strike-entry"><span class="strike-entry-title">Dividend yield · % p.a.</span><span class="strike-entry-value"><input type="number" name="dividend" value="0" min="0" max="30" step="any" inputmode="decimal" data-round-format="percent" required><span data-rounded-value aria-hidden="true"></span></span></label>
+        <label class="strike-entry"><span class="strike-entry-title">Observation sessions</span><input type="number" name="days" min="3" max="300" step="1" placeholder="By tenor" inputmode="numeric"></label>
+        <label class="strike-entry"><span class="strike-entry-title">Guaranteed sessions</span><input type="number" name="gmDays" min="1" max="300" step="1" placeholder="By GM" inputmode="numeric"></label>
       </div>
     </details>
   </form>
@@ -109,7 +132,7 @@
     <div><span>Expected purchases</span><strong id="sn-strike-expected">—</strong><small id="sn-strike-ko-chance">—</small></div>
   </div>
   <div class="sn-strike-reference">
-    <label>Reference quote<select id="sn-strike-reference"></select></label>
+    <label class="strike-entry"><span class="strike-entry-title">Reference quote</span><select id="sn-strike-reference"></select></label>
     <button type="button" id="sn-strike-load-reference">Use reference terms</button>
     <div class="sn-strike-reference-value"><strong id="sn-strike-ref-level">—</strong><span id="sn-strike-ref-iv">—</span></div>
   </div>
@@ -119,32 +142,58 @@
     <p class="sn-strike-note">Enter the quote date as YYYY-MM-DD, then add IV, spread, KO, tenor, guaranteed months and strike. The last two CSV columns take exact session counts when available. Imported quotes stay in this browser and can be selected as references.</p>
     <div class="sn-strike-actions">
       <button type="button" id="sn-strike-template">Download example CSV</button>
-      <label>Import CSV <input type="file" id="sn-strike-import" accept=".csv,text/csv"></label>
+      <label class="strike-entry"><span class="strike-entry-title">Import CSV</span><input type="file" id="sn-strike-import" accept=".csv,text/csv"></label>
       <button type="button" id="sn-strike-export" disabled>Export saved quotes</button>
     </div>
     <p class="sn-strike-note" id="sn-strike-data-status" role="status"></p>
   </details>
 </section>
+<dialog id="sn-iv-history" class="sn-iv-history" aria-labelledby="sn-iv-history-title">
+  <div class="sn-strike-heading">
+    <h2 id="sn-iv-history-title">NVDA price and IV history</h2>
+    <button type="button" data-history-close autofocus>Close</button>
+  </div>
+  <div class="sn-iv-ranges" role="group" aria-label="History range">
+    <button type="button" data-history-months="1" aria-pressed="false">1M</button>
+    <button type="button" data-history-months="3" aria-pressed="true">3M</button>
+    <button type="button" data-history-months="12" aria-pressed="false">1Y</button>
+    <button type="button" data-history-months="0" aria-pressed="false">Full</button>
+  </div>
+  <p id="sn-iv-history-status" role="status"></p>
+  <div id="sn-iv-history-plots" hidden>
+    <p class="sn-iv-reading" id="sn-iv-reading" data-rounding-ignore></p>
+    <section class="sn-iv-plot" aria-labelledby="sn-iv-price-title">
+      <h3 id="sn-iv-price-title">NVDA close · USD</h3>
+      <canvas tabindex="0" aria-label="NVDA historical closing price. Use left and right arrows to change date."></canvas>
+    </section>
+    <section class="sn-iv-plot" aria-labelledby="sn-iv-vol-title">
+      <h3 id="sn-iv-vol-title">30-day options IV</h3>
+      <p id="sn-iv-band-label" data-rounding-ignore></p>
+      <canvas tabindex="0" aria-label="NVDA 30-day implied volatility and its one-standard-deviation band. Use left and right arrows to change date."></canvas>
+      <p id="sn-iv-history-empty" hidden>No 30-day IV observations in this range.</p>
+    </section>
+  </div>
+  <p class="sn-iv-sources"><a href="https://stockanalysis.com/stocks/nvda/history/">NVDA closes</a> · <a href="https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean">AlphaQuery 30-day mean options IV</a> · <a href="../equity-volatility.html?ticker=NVDA">Full IV data</a></p>
+</dialog>
 <section class="pricing-inputs" aria-label="Pricing inputs">
   <div class="pricing-input-line">
-    <label class="control" for="pricing-spot">NVDA price · USD
-      <input id="pricing-spot" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" value="141.22" data-as-of="2026-12-18" required>
+    <label class="strike-entry" for="pricing-spot"><span class="strike-entry-title">NVDA price · USD</span>
+      <span class="strike-entry-value"><input id="pricing-spot" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" value="141.22" data-as-of="2026-12-18" data-round-format="usd" required><span data-rounded-value aria-hidden="true"></span></span>
     </label>
-    <label class="control" for="pricing-amount">Trade amount · USD
-      <input id="pricing-amount" type="number" inputmode="decimal" min="0.01" max="1000000000" step="0.01" value="300000" required>
+    <label class="strike-entry" for="pricing-amount"><span class="strike-entry-title">Trade amount · USD</span>
+      <span class="strike-entry-value"><input id="pricing-amount" type="number" inputmode="decimal" min="0.01" max="1000000000" step="0.01" value="300000" data-round-format="usd" required><span data-rounded-value aria-hidden="true"></span></span>
     </label>
     <div class="pricing-close">
       <p id="close-date">NVDA regular close · 18 Dec 2026 · $141.22</p>
       <button type="button" id="pricing-reset-spot" hidden>Use close</button>
     </div>
     <div class="pricing-downloads">
-      <label for="pricing-pdf-style">PDF design</label>
-      <select id="pricing-pdf-style">
+      <label class="strike-entry" for="pricing-pdf-style"><span class="strike-entry-title">PDF design</span><select id="pricing-pdf-style">
         <option value="swiss-grid">Swiss Grid</option>
         <option value="private-bank">Private Bank</option>
         <option value="decision-brief">Decision Brief</option>
         <option value="mobile-ledger">Mobile Ledger</option>
-      </select>
+      </select></label>
       <button type="button" id="pricing-download" data-pdf="full" aria-describedby="pricing-pdf-info">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-pdf-label>Download PDF · Swiss Grid</span>
       </button>
@@ -160,10 +209,10 @@
     <button type="button" data-pricing-toggle="nominal" aria-pressed="true">USD nominal</button>
     <button type="button" id="pricing-compact" aria-pressed="false">Strike % only</button>
   </div>
-  <p class="pricing-help" role="status" id="pricing-input-status" hidden></p>
+  <p class="pricing-help" role="status" id="pricing-input-status" data-rounding-ignore hidden></p>
 </section>
 <section class="controls" aria-label="Chart controls">
-  <label class="control" for="chart-spread">Chart pricing
+  <label class="strike-entry" for="chart-spread"><span class="strike-entry-title">Chart pricing</span>
     <select id="chart-spread" aria-describedby="chart-pricing-note">
       <option value="300">3% · 300 bps</option>
       <option value="200">2% · 200 bps</option>
@@ -171,20 +220,20 @@
       <option value="desk">Desk quotes</option>
     </select>
   </label>
-  <fieldset class="tenor-control" aria-describedby="tenor-note">
-    <legend>Contract lengths shown</legend>
+  <div class="tenor-control strike-entry" role="group" aria-labelledby="chart-tenor-label" aria-describedby="tenor-note">
+    <span class="strike-entry-title" id="chart-tenor-label">Contract lengths shown</span>
     <div class="tenor-buttons" id="tenor-buttons"></div>
     <p class="tenor-note" id="tenor-note"></p>
-  </fieldset>
-  <label class="control" for="pair">Highlight these terms<select id="pair"></select></label>
+  </div>
+  <label class="strike-entry" for="pair"><span class="strike-entry-title">Highlight these terms</span><select id="pair"></select></label>
   <div class="camera" role="group" aria-label="Camera controls">
     <button type="button" id="next-view" class="view-picker" aria-label="Next view">
       <span id="current-view" aria-live="polite">3D view</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <button type="button" id="reset">Reset view</button>
-    <label for="turn">Rotate <input id="turn" type="range" min="-180" max="180" value="31" step="1"></label>
-    <label for="tilt">Tilt <input id="tilt" type="range" min="0" max="60" value="23" step="1"></label>
+    <label class="strike-entry" for="turn"><span class="strike-entry-title">Rotate</span><input id="turn" type="range" min="-180" max="180" value="31" step="1"></label>
+    <label class="strike-entry" for="tilt"><span class="strike-entry-title">Tilt</span><input id="tilt" type="range" min="0" max="60" value="23" step="1"></label>
   </div>
 </section>
 <p class="help"><strong id="chart-pricing-note" aria-live="polite"></strong> · Drag to rotate both charts. Tap a dot to compare across products.</p>
@@ -213,16 +262,15 @@
   <div class="pricing-heading-line">
     <h2 id="strike-summary-title">Strike summaries</h2>
     <div class="summary-actions">
-      <label for="summary-tenor">Tenor</label>
-      <select id="summary-tenor">
+      <label class="strike-entry" for="summary-tenor"><span class="strike-entry-title">Tenor</span><select id="summary-tenor">
         <option value="all">All tenors</option><option value="12">12M</option><option value="9">9M</option><option value="6">6M</option><option value="3">3M</option>
-      </select>
+      </select></label>
       <button type="button" data-pdf="summary"><span data-pdf-label>Download 2-page summary · Swiss Grid</span></button>
     </div>
   </div>
   <div class="pricing-key">
     <span>Choose a strike to compare prices, minimum shares and costs. Use arrow keys to move between strikes.</span>
-    <span class="pricing-heat-key"><span class="strike-heat-0">Lower strike</span><span class="strike-heat-4">Higher strike</span></span>
+    <span class="pricing-heat-key" aria-label="Strike heat scale"><span class="strike-heat-0">&lt;85%</span><span class="strike-heat-2">85% to &lt;90%</span><span class="strike-heat-3">90% to 95%</span><span class="strike-heat-4">&gt;95%</span></span>
     <a href="#si-strike-heading">Jump to SI ↓</a>
   </div>
   <div class="pricing-summary-product" data-strike-summary="sn">
@@ -233,7 +281,7 @@
     <h3 id="si-strike-heading">SI · OCBC structured investment <span class="pricing-summary-date"></span></h3>
     <div class="pricing-scroll" role="region" aria-labelledby="si-strike-heading" tabindex="0"></div>
   </div>
-  <p class="pricing-help pricing-workings">GM means guaranteed months. A dash marks an unavailable strike. The spread grids are for normal accumulators with monthly settlement and a KO+1 settlement cycle.</p>
+  <p class="pricing-help pricing-workings">GM means guaranteed months. A dash marks an unavailable strike. Desk 200 and 100 estimates use the same terms as Desk 300. <a href="#desk-estimate-math">Desk estimate math</a></p>
 </section>
 <dialog id="pricing-compare" aria-labelledby="compare-title">
   <div class="pricing-heading-line"><h2 id="compare-title"></h2><button type="button" autofocus>Close</button></div>
@@ -247,36 +295,38 @@
 <section class="pricing-tables" id="pricing-tables" aria-labelledby="pricing-heading">
   <h2 id="pricing-heading">Accumulator pricing tables</h2>
   <div class="pricing-table-controls">
-    <label class="control" for="pricing-dataset">Product
+    <label class="strike-entry" for="pricing-dataset"><span class="strike-entry-title">Product</span>
       <select id="pricing-dataset">
         <option value="sn">Structured note (SN)</option>
         <option value="si">OCBC structured investment (SI)</option>
       </select>
     </label>
-    <fieldset id="pricing-spread">
-      <legend>Pricing source</legend>
+    <div class="strike-entry" id="pricing-spread" role="group" aria-labelledby="pricing-spread-label">
+      <span class="strike-entry-title" id="pricing-spread-label">Pricing source</span>
       <div class="pricing-options">
         <label><input type="radio" name="pricing-spread" value="300" checked>3% · 300 bps</label>
         <label><input type="radio" name="pricing-spread" value="200">2% · 200 bps</label>
         <label><input type="radio" name="pricing-spread" value="100">1% · 100 bps</label>
-        <label><input type="radio" name="pricing-spread" value="desk">Desk quotes</label>
+        <label><input type="radio" name="pricing-spread" value="desk">Desk 300 bp</label>
+        <label><input type="radio" name="pricing-spread" value="desk-200">Desk 200 bp est.</label>
+        <label><input type="radio" name="pricing-spread" value="desk-100">Desk 100 bp est.</label>
       </div>
-    </fieldset>
-    <fieldset id="pricing-layout">
-      <legend>Table view</legend>
+    </div>
+    <div class="strike-entry" id="pricing-layout" role="group" aria-labelledby="pricing-layout-label">
+      <span class="strike-entry-title" id="pricing-layout-label">Table view</span>
       <div class="pricing-options">
         <label><input type="radio" name="pricing-layout" value="matrix" checked>KO × GM matrix</label>
         <label><input type="radio" name="pricing-layout" value="list">Sortable list</label>
       </div>
-    </fieldset>
+    </div>
   </div>
   <p id="pricing-basis" class="pricing-help" aria-live="polite"></p>
   <div class="pricing-key">
     <span>GM = guaranteed months</span>
-    <span class="pricing-heat-key"><span class="strike-heat-0">Lower strike</span><span class="strike-heat-4">Higher strike</span></span>
+    <span class="pricing-heat-key" aria-label="Strike heat scale"><span class="strike-heat-0">&lt;85%</span><span class="strike-heat-2">85% to &lt;90%</span><span class="strike-heat-3">90% to 95%</span><span class="strike-heat-4">&gt;95%</span></span>
     <a href="#pricing-spot">Edit price or sizing ↑</a>
   </div>
-  <div id="pricing-matrix"></div>
+  <div id="pricing-matrix" class="pricing-scroll" role="region" aria-label="Knock-out by guaranteed months pricing matrix" tabindex="0"></div>
   <div id="pricing-list" class="pricing-scroll" role="region" aria-label="Sortable pricing table" tabindex="0" hidden></div>
   <p class="pricing-help pricing-workings">Shares/day round up from trade amount ÷ (unrounded strike price × trading days). Minimum shares use the guaranteed days. Where the desk gives months only, ≈ marks an estimate using the nearest whole trading day. Full shares and USD nominal assume no early knock-out. Costs display to the nearest $1K.</p>
 </section>
@@ -372,6 +422,10 @@
     <div><dt>Reference model strike</dt><dd id="sn-strike-ref-raw">—</dd></div>
     <div><dt>Quote adjustment</dt><dd id="sn-strike-correction">—</dd></div>
   </dl>
+  <h3 id="desk-estimate-math">Desk spread estimates and IV band</h3>
+  <p>For each published desk strike, treat the quoted spread as 300 bp. Add the model change from 300 bp to 200 or 100 bp for the same knock-out, tenor and guarantee, using 30-day NVDA options IV on the desk quote date, a 4% USD rate and 0% dividend yield. SI uses the same incremental spread adjustment on its own desk strike and observation schedule. Rows require a desk strike and dated IV.</p>
+  <p><code>Desk estimate(f) = Desk strike(300 bp) + Model strike(f) − Model strike(300 bp)</code></p>
+  <p>The IV chart band is the sample mean plus and minus one sample standard deviation of the available 30-day IV observations in the selected date range.</p>
   <h3>Clauses and pricing assumptions</h3>
   <ul>
     <li><strong>Normal SN.</strong> One unit per active observation, including when the share price is below strike. A below-strike market price creates a loss on those purchases. The guarantee is a minimum number of units.</li>
@@ -388,10 +442,13 @@
 <script defer src="accumulator-format.js?v=20261223-return-grid"></script>
 <script defer src="accumulator-full-pack-themes.js?v=20261223-report-designs"></script>
 <script defer src="accumulator-3d-pdf.js?v=20261223-spread-grids"></script>
-<script src="accumulator-3d-pricing.js?v=20261223-sn-model"></script>
-<script defer src="accumulator-model.js"></script>
-<script defer src="sn-strike-model.js?v=20261223"></script>
-<script defer src="sn-strike-panel.js?v=20261223"></script>
+<script src="accumulator-3d-display.js?v=20261223-controls"></script>
+<script src="sn-iv-history.js?v=20261223-controls"></script>
+<script src="../stocks-beta2-charts.js?v=20261223-iv"></script>
+<script src="accumulator-model.js"></script>
+<script src="sn-strike-model.js?v=20261223"></script>
+<script src="accumulator-3d-pricing.js?v=20261223-controls"></script>
+<script defer src="sn-strike-panel.js?v=20261223-controls"></script>
 <script>
 const pricing = window.Accumulator3DPricing.mount(updateDetails);
 const productLabels = new Map(window.AccumulatorQuotes.map(table => [table.id, table.label]));
@@ -713,6 +770,7 @@ if (/^https?:$/.test(location.protocol)) {
       const latest = daily.at(-1);
       if (item.ticker==='NVDA' && item.currency==='USD' && latest?.[0]>=document.getElementById('pricing-spot').dataset.asOf && Number(latest[1])>0) {
         pricing.setClose(Number(latest[1]), latest[0]);
+        Accumulator3DHistory.setPrices(daily);
       }
     } catch { /* Keep the dated close available offline. */ }
   };
