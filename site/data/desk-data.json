@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "5d6ba6b313fa9c77d13b21fa6babd8d6af696fee",
-  "built_at": "2026-12-23T03:12:38.749131+00:00",
+  "source_commit": "48d79a1035ba801ca99ffeca22073adc948ddda3",
+  "built_at": "2026-12-23T03:31:13.448384+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
