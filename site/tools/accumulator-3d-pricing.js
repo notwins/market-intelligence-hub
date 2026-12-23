@@ -3,6 +3,7 @@
 
   const guarantees = [1, 2, 3];
   const summarySpreads = [300, 200, 100];
+  const deskSpreads = [200, 100];
   const sourceId = (product, spreadBps) => spreadBps == null ? product : product + '-' + spreadBps;
   const cents = value => Math.round(value * 100);
   const integer = new Intl.NumberFormat('en-US');
@@ -10,9 +11,10 @@
   const date = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
   const percent = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
   const money = value => value === null ? '—' : dollars.format(value);
+  const usdAttr = value => value === null ? '' : ' data-usd-value="' + value + '"';
   const formatDay = iso => date.format(new Date(iso + 'T12:00:00Z'));
   // Use a common scale across spreads and desk quotes so a level keeps its colour.
-  const heatBand = value => Math.min(4, Math.max(0, Math.floor((value - 8500) / 350)));
+  const heatBand = value => value > 9500 ? 4 : value >= 9000 ? 3 : value >= 8500 ? 2 : 0;
   const strikeHeat = value => 'strike-heat-' + heatBand(value);
   const summaryStrike = value => (value / 100).toFixed(2) + '%';
   const termKey = row => [row.tenor, row.ko, row.g].join('-');
@@ -92,14 +94,38 @@
     return desk.concat(spreads);
   }
 
+  function deskSpreadEstimates(desk, iv, model) {
+    const rows = desk.rows.map(row => {
+      if (!Number.isFinite(iv) || row.cents === null || !row.days) return null;
+      try {
+        return model.price({
+          iv, rate: 4, dividend: 0, spread: 300, ko: row.ko, tenor: row.tenor, gm: row.g,
+          days: row.days, gmDays: row.guaranteeDays
+        });
+      } catch {
+        return null;
+      }
+    });
+    return deskSpreads.map(spreadBps => ({
+      ...desk, id: desk.id + '-desk-' + spreadBps, spreadBps, iv,
+      label: desk.label + ' ' + spreadBps + ' bp est.', theoretical: true,
+      rows: desk.rows.map((row, i) => {
+        const basis = rows[i];
+        const strike = basis ? 100 * basis.asset / (basis.units - basis.days * spreadBps / 10000) : null;
+        const adjusted = strike === null ? null : row.cents + 100 * (strike - basis.strike);
+        return {...row, spreadBps, cents: adjusted > 0 ? adjusted : null};
+      })
+    }));
+  }
+
   function koLabel(row) {
     return '<span class="pricing-percent">' + percent.format(row.ko) + '%</span>' +
-      '<small data-price-detail="prices">' + money(row.koPrice) + '</small>';
+      '<small data-price-detail="prices"' + usdAttr(row.koPrice) + '>' + money(row.koPrice) + '</small>';
   }
 
   function strikeLabel(row) {
-    return '<span class="pricing-percent">' + percent.format(row.cents / 100) + '%</span>' +
-      '<small data-price-detail="prices">' + money(row.strikePrice) + '</small>';
+    return '<span class="pricing-percent" data-percent-value="' + (row.cents / 100) + '">' + percent.format(row.cents / 100) + '%</span>' +
+      '<small data-price-detail="prices"' + usdAttr(row.strikePrice) + '>' + money(row.strikePrice) + '</small>';
   }
 
   function nominalLabel(value, title = 'Full-tenor cost') {
@@ -218,20 +244,26 @@
 
   function summaryMarkup(sources, headingId) {
     const columns = sources.length;
+    const withEstimates = sources.some(source => source.theoretical);
     const colgroups = '<colgroup><col class="pricing-summary-ko-col"></colgroup>' +
       ('<colgroup span="' + columns + '"></colgroup>').repeat(guarantees.length);
     const groups = guarantees.map(g => '<th scope="colgroup" colspan="' + columns + '">GM ' + g + '</th>').join('');
-    const headings = sources.map(source => source.spreadBps === null
-      ? '<th scope="col" class="pricing-summary-desk">Desk</th>'
-      : '<th scope="col">' + source.spreadBps + ' bps</th>').join('').repeat(guarantees.length);
+    const headings = sources.map(source => {
+      if (source.spreadBps === null) return '<th scope="col" class="pricing-summary-desk">Desk' + (withEstimates ? ' 300' : '') + '</th>';
+      if (source.theoretical) return '<th scope="col" class="pricing-summary-estimate" title="Estimated desk strike at ' +
+        source.spreadBps + ' bp">Est. ' + source.spreadBps + '</th>';
+      return '<th scope="col">' + source.spreadBps + ' bp</th>';
+    }).join('').repeat(guarantees.length);
     const body = summaryRows(sources.map(s => s.rows)).map(({tenor, rows: termRows}) => {
       const rows = termRows.map(({ko, cells: levels}) => {
         const cells = levels.map(({key, cents: strike}, i) => {
-          if (strike === null) return '<td class="pricing-missing" title="No strike available">—</td>';
+          const edge = (i + 1) % columns === 0 ? ' pricing-summary-edge' : '';
+          if (strike === null) return '<td class="pricing-missing' + edge + '" title="No strike available">—</td>';
           const display = summaryStrike(strike);
           const source = sources[i % columns];
           const label = tenor + 'M, KO ' + ko + '%, GM ' + (1 + Math.floor(i / columns)) + ', ' + source.label + ', ' + display;
-          return '<td class="' + strikeHeat(strike) + '"><button type="button" data-compare="' + key + '" data-source="' + source.id +
+          return '<td class="' + strikeHeat(strike) + edge + '"><button type="button" data-compare="' + key + '" data-source="' + source.id +
+            '" data-percent-value="' + (strike / 100) +
             '" aria-haspopup="dialog" aria-label="Compare ' + label + '" tabindex="-1">' + display + '</button></td>';
         });
         return '<tr><th scope="row" class="pricing-summary-ko ' + koHeat(ko) + '">' +
@@ -246,20 +278,13 @@
       '</tr><tr>' + headings + '</tr></thead>' + body + '</table>';
   }
 
-  function mountSummaries(sources, spot, target) {
+  function mountSummaries(spot, target) {
     const section = document.getElementById('strike-summary');
     const dialog = document.getElementById('pricing-compare');
-    const grids = sources.map(source => new Map(source.rows.map(row => [termKey(row), row])));
     const picker = document.getElementById('summary-tenor');
-    for (const product of section.querySelectorAll('[data-strike-summary]')) {
-      const productSources = sources.filter(source => source.issuer === product.dataset.strikeSummary);
-      const [desk, spread] = productSources;
-      product.querySelector('.pricing-summary-date').textContent = 'Desk ' + formatDay(desk.asOf) + ' · Spreads ' + formatDay(spread.asOf);
-      product.querySelector('.pricing-scroll').innerHTML = summaryMarkup(productSources, product.querySelector('h3').id);
-    }
-    const tables = [...section.querySelectorAll('.pricing-summary-table')];
+    let sources = [], grids = [], withEstimates = false;
     function filterTenor() {
-      for (const table of tables) {
+      for (const table of section.querySelectorAll('.pricing-summary-table')) {
         for (const body of table.tBodies) body.hidden = picker.value !== 'all' && body.dataset.summaryTenor !== picker.value;
         const previous = table.querySelector('[data-compare][tabindex="0"]');
         if (previous) previous.tabIndex = -1;
@@ -268,7 +293,6 @@
       }
     }
     picker.addEventListener('change', filterTenor);
-    filterTenor();
 
     // One tab stop per table. Arrow keys follow only available strikes.
     section.addEventListener('focusin', event => {
@@ -317,14 +341,15 @@
         ['Above target', r => money(r.nominal === null ? null : r.nominal - trade)]
       ];
       dialog.querySelector('thead').innerHTML = '<tr><th scope="col">Terms</th>' +
-        sources.map(s => '<th scope="col">' + s.label + '</th>').join('') + '</tr>';
+        sources.map(s => '<th scope="col">' + s.label + (withEstimates && s.spreadBps === null ? ' 300 bp' : '') + '</th>').join('') + '</tr>';
       dialog.querySelector('tbody').innerHTML = metrics.map(([name, format], index) =>
         '<tr><th scope="row">' + name + '</th>' + rows.map(r => !r ? '<td>—</td>' :
           '<td class="' + (index < 2 ? strikeHeat(r.cents) : '') + '">' + format(r) + '</td>').join('') + '</tr>'
       ).join('');
       const deskDates = sources.filter(s => s.spreadBps === null).map(s => s.label + ' ' + formatDay(s.asOf));
       dialog.querySelector('.compare-dates').textContent = deskDates.join(' · ') +
-        ' · Spread quotes ' + formatDay(sources.find(s => s.spreadBps !== null).asOf);
+        ' · Spread quotes ' + formatDay(sources.find(s => s.spreadBps !== null && !s.theoretical).asOf) +
+        (withEstimates ? ' · Est. indicates a modelled strike.' : '');
       dialog.showModal();
       const scroller = dialog.querySelector('.pricing-scroll');
       scroller.scrollLeft = 0;
@@ -333,6 +358,27 @@
       selected.classList.add('compare-selected');
       scroller.scrollLeft = Math.max(0, selected.getBoundingClientRect().right - scroller.getBoundingClientRect().right + 12);
     });
+    return function render(nextSources) {
+      sources = nextSources;
+      withEstimates = sources.some(source => source.theoretical);
+      grids = sources.map(source => new Map(source.rows.map(row => [termKey(row), row])));
+      const focus = document.activeElement.dataset;
+      for (const product of section.querySelectorAll('[data-strike-summary]')) {
+        const productSources = sources.filter(source => source.issuer === product.dataset.strikeSummary);
+        const desk = productSources.find(source => source.spreadBps === null);
+        const spread = productSources.find(source => source.spreadBps !== null && !source.theoretical);
+        product.querySelector('.pricing-summary-date').textContent =
+          (withEstimates ? 'Desk & estimates ' : 'Desk ') + formatDay(desk.asOf) + ' · Spread quotes ' + formatDay(spread.asOf);
+        const scroll = product.querySelector('.pricing-scroll');
+        const {scrollLeft, scrollTop} = scroll;
+        scroll.innerHTML = summaryMarkup(productSources, product.querySelector('h3').id);
+        scroll.scrollLeft = scrollLeft;
+        scroll.scrollTop = scrollTop;
+      }
+      filterTenor();
+      if (focus?.compare) section.querySelector('[data-compare="' + focus.compare + '"][data-source="' + focus.source + '"]')
+        ?.focus({preventScroll: true});
+    };
   }
 
   function mount(onSpotChange) {
@@ -365,7 +411,14 @@
     const valueOf = input => input.validity.valid && input.valueAsNumber > 0 ? input.valueAsNumber : null;
     const spot = () => valueOf(spotInput);
     const target = () => valueOf(amountInput);
-    mountSummaries(sources, spot, target);
+    const desks = sources.filter(source => source.spreadBps === null);
+    const renderSummaries = mountSummaries(spot, target);
+    let estimates = desks.flatMap(desk => deskSpreadEstimates(desk));
+    const summarized = () => desks.flatMap(desk => [
+      desk, ...estimates.filter(source => source.issuer === desk.issuer),
+      ...sources.filter(source => source.issuer === desk.issuer && source.spreadBps !== null)
+    ]);
+    renderSummaries(summarized());
     const download = document.getElementById('pricing-download');
     const exportStatus = document.getElementById('pricing-export-status');
     const pdfStyle = document.getElementById('pricing-pdf-style');
@@ -428,8 +481,13 @@
     function renderPricing() {
       const asMatrix = layout.querySelector(':checked').value === 'matrix';
       const selection = spread.querySelector(':checked').value;
-      const table = sources.find(s => s.id === sourceId(dataset.value, selection === 'desk' ? null : Number(selection)));
-      const sourceNote = table.label + ' · ' + formatDay(table.asOf) + ' · Indicative pricing.';
+      const table = selection.startsWith('desk-') ?
+        estimates.find(source => source.id === dataset.value + '-' + selection) :
+        sources.find(source => source.id === sourceId(dataset.value, selection === 'desk' ? null : Number(selection)));
+      const label = table.label + (table.spreadBps === null ? ' 300 bp' : '');
+      const sourceNote = label + ' · ' + formatDay(table.asOf) + (table.theoretical ?
+        (Number.isFinite(table.iv) ? ' · Based on ' + summaryStrike(table.iv * 100) + ' 30-day IV.' : ' · Dated IV unavailable.') :
+        ' · Indicative pricing.');
       if (basis.textContent !== sourceNote) basis.textContent = sourceNote;
       const raw = table.rows;
       matrix.hidden = !asMatrix;
@@ -494,6 +552,11 @@
 
     syncToggles();
     refreshAmounts();
+    root.Accumulator3DHistory.load().then(({iv}) => {
+      estimates = desks.flatMap(desk => deskSpreadEstimates(desk, iv.get(desk.asOf), root.SNStrikeModel));
+      renderSummaries(summarized());
+      if (spread.querySelector(':checked').value.startsWith('desk-')) renderPricing();
+    });
     return {
       quotes, spot,
       usdTerms(row) {
@@ -531,7 +594,7 @@
   // Compact simulator uses the same summaries and PDF renderer, without mounting 3D plots.
   function mountSummary(spot, target) {
     const sources = pricingSources(root.AccumulatorQuotes, root.AccumulatorSpreadQuotes);
-    mountSummaries(sources, spot, target);
+    mountSummaries(spot, target)(sources);
     const button = document.querySelector('#strike-summary [data-pdf="summary"]');
     const status = document.createElement('span');
     status.className = 'pricing-help';
@@ -563,7 +626,7 @@
     });
   }
 
-  const api = {flatten, amounts, pricingSources, summarySpreads, summaryRows, summaryStrike, heatBand};
+  const api = {flatten, amounts, pricingSources, deskSpreadEstimates, summarySpreads, summaryRows, summaryStrike, heatBand};
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {

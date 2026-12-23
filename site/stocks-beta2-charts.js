@@ -187,7 +187,10 @@
     return value > upper1 ? 'Between +1 and +2 SD' : 'Between −1 and −2 SD';
   }
 
-  function drawPlot(canvas, series, dates, { from, to, cursor, axis }, { cone, bands, researchTarget, isPrice, formatAxis, axisGutter = 0, scenario, calendarGrid = false } = {}) {
+  function drawPlot(canvas, series, dates, { from, to, cursor, axis }, {
+    cone, bands, researchTarget, isPrice, formatAxis, axisGutter = 0, scenario, calendarGrid = false,
+    historicalBand, priceFloor
+  } = {}) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return null;
     const narrow = width < 500 && axis !== 'days';
@@ -200,6 +203,7 @@
     const levels = coneLevels(cone, bands);
     const values = series.flatMap(line => line.points.map(point => point.value));
     values.push(...levels.map(level => level.value));
+    if (historicalBand) values.push(historicalBand.lower, historicalBand.upper);
     if (researchTarget) values.push(researchTarget.value);
     if (series.some(line => line.area)) values.push(0);
     if (scenario) {
@@ -208,9 +212,10 @@
     }
     const low = Math.min(...values), high = Math.max(...values);
     const pad = low === high ? Math.max(Math.abs(low) / 10, .1) : 0;
-    const step = niceStep(high - low + 2 * pad, 4);
-    const min = Math.floor((low - pad) / step) * step;
-    const max = Math.ceil((high + pad) / step) * step;
+    const floor = Number.isFinite(priceFloor) && priceFloor <= low - pad ? priceFloor : null;
+    const step = niceStep(high - (floor ?? low) + 2 * pad, 4);
+    const min = floor ?? Math.floor((low - pad) / step) * step;
+    const max = min + Math.ceil((high + pad - min) / step) * step;
     const labels = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => min + step * i);
     const first = time(dates[from][2]), last = time(cone?.anchor.quote || dates[to][2]);
     const labelValue = formatAxis || (value => isPrice && (!narrow || Math.abs(value) < 1000) ? priceLabel(value) : axisNumber(value));
@@ -243,6 +248,16 @@
       ctx.fillStyle = '#f2f5fa';
       ctx.fillRect(historicalRight, top, right - historicalRight, bottom - top);
       tick(historicalRight, top, historicalRight, bottom, '#a5b5ca');
+    }
+    if (historicalBand) {
+      const {lower, mean, upper} = historicalBand;
+      ctx.fillStyle = '#e6edf7';
+      ctx.fillRect(left, y(upper), historicalRight - left, y(lower) - y(upper));
+      tick(left, y(upper), historicalRight, y(upper), '#91a9c7');
+      tick(left, y(lower), historicalRight, y(lower), '#91a9c7');
+      ctx.setLineDash([4, 4]);
+      tick(left, y(mean), historicalRight, y(mean), '#53769c');
+      ctx.setLineDash([]);
     }
     ctx.fillStyle = '#4e6569';
     ctx.textAlign = 'right';

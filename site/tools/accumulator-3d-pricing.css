@@ -19,19 +19,6 @@
   flex: 0 1 170px;
 }
 
-.pricing-input-line input {
-  width: 100%;
-  min-height: 42px;
-  padding: 6px 10px;
-  border: 1px solid #9eaea9;
-  border-radius: 6px;
-  background: #fff;
-  color: #214c7b;
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-}
-
-.pricing-input-line input[aria-invalid="true"] { border-color: #a42c39; }
 .pricing-close {
   display: flex;
   flex-wrap: wrap;
@@ -111,9 +98,6 @@
 }
 
 .pricing-table-controls { margin-block: 14px 8px; }
-.pricing-table-controls fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
-.pricing-table-controls legend { padding: 0; margin-bottom: 5px; font-size: .83rem; font-weight: 650; }
-.pricing-table-controls select { max-width: 100%; min-height: 42px; }
 .pricing-options { gap: 5px; }
 .pricing-options label {
   display: flex;
@@ -142,7 +126,7 @@
   margin-block: 12px 6px;
 }
 .pricing-key a { margin-inline-start: auto; }
-.pricing-heat-key { display: inline-flex; gap: 4px; }
+.pricing-heat-key { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .pricing-heat-key span {
   padding: 2px 7px;
   border-radius: 4px;
@@ -153,7 +137,6 @@
 }
 
 .strike-heat-0 { --heat-ink: #14623e; --heat-bg: #e0f2e6; }
-.strike-heat-1 { --heat-ink: #3d632a; --heat-bg: #e9f2df; }
 .strike-heat-2 { --heat-ink: #74560e; --heat-bg: #f7eed2; }
 .strike-heat-3 { --heat-ink: #924818; --heat-bg: #f9e8da; }
 .strike-heat-4 { --heat-ink: #a1263a; --heat-bg: #f7e1e7; }
@@ -165,6 +148,7 @@
 .ko-heat-5 { --heat-ink: #183a71; }
 
 .pricing-matrix {
+  min-width: 355px;
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 3px;
@@ -191,6 +175,12 @@
 }
 .pricing-matrix thead th { background: #f6f2f9; color: #51415d; }
 .pricing-matrix tbody th { background: #edf3f7; }
+.pricing-matrix :is(thead th:first-child, tbody th[scope="row"]) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  box-shadow: 1px 0 var(--edge);
+}
 .pricing-matrix tbody td { background: var(--heat-bg, #f5f5f0); }
 .pricing-matrix tbody th, .pricing-matrix tbody td, .pricing-flat td { color: var(--heat-ink, var(--ink)); }
 .pricing-matrix :is(tbody th, td) > small, .pricing-flat small {
@@ -230,6 +220,7 @@
   border-collapse: separate;
   border-spacing: 2px;
 }
+.pricing-summary-table:has(.pricing-summary-estimate) { min-width: 1280px; }
 .pricing-summary-ko-col { width: 56px; }
 .pricing-summary-table :is(th, td) {
   border: 0;
@@ -241,6 +232,7 @@
 .pricing-summary-table thead th { text-align: center; color: #3f285b; background: #f4f0f8; }
 .pricing-summary-table thead th[scope="colgroup"] { background: #eae4f3; }
 .pricing-summary-table thead .pricing-summary-desk { background: #e8eff5; color: #244b65; }
+.pricing-summary-table thead .pricing-summary-estimate { background: #e6f1ef; color: #24594e; }
 .pricing-summary-table .pricing-summary-ko {
   position: sticky;
   inset-inline-start: 0;
@@ -279,15 +271,23 @@
   font-variant-numeric: tabular-nums;
   scroll-margin-inline-start: 62px;
 }
-.pricing-summary-table :is(td, th):nth-child(4n+5):not(:last-child) { border-right: 2px solid #fff; }
+.pricing-summary-table .pricing-summary-edge:not(:last-child) { border-right: 2px solid #fff; }
 .pricing-summary-table [data-compare]:is(:focus-visible, :hover) {
   outline: 2px solid currentColor;
   outline-offset: -2px;
   text-decoration: underline;
 }
 .pricing-summary-table tbody tr:has([data-compare]:is(:focus-visible, :hover)) th { background: #d8e6f2; }
-.pricing-summary-product .pricing-scroll, #pricing-list { max-height: 82vh; }
-.pricing-summary-table thead, .pricing-flat thead { position: sticky; top: 0; z-index: 2; background: white; }
+.pricing-summary-product .pricing-scroll, #pricing-list, #pricing-matrix {
+  max-height: min(76dvh, 650px);
+  overflow: auto;
+}
+.pricing-summary-table thead, .pricing-flat thead, .pricing-matrix thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+}
 .pricing-flat thead { background: #edf2f4; }
 .pricing-summary-product .pricing-scroll { scrollbar-gutter: stable; }
 .pricing-summary-table .pricing-summary-tenor th { padding-block: 6px; }
@@ -315,11 +315,18 @@
 #pricing-compare tbody tr:is(:first-child, :nth-child(6), :nth-child(7), :nth-child(10)) { font-weight: 750; }
 #pricing-compare .pricing-help { margin-top: 8px; }
 
-.pricing-flat { margin-bottom: 6px; }
+.pricing-flat { margin-bottom: 6px; border-collapse: separate; border-spacing: 0; }
 .pricing-flat thead { background: #edf2f4; }
 .pricing-flat th, .pricing-flat td { padding: 5px 7px; white-space: nowrap; }
 .pricing-flat td { vertical-align: top; }
 .pricing-flat tbody tr:nth-child(even) { background: #f6f6f1; }
+.pricing-flat :is(th, td):first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: #edf2f4;
+  box-shadow: 1px 0 var(--edge);
+}
 .pricing-flat thead button {
   padding: 3px 1px;
   border: 0;
@@ -400,5 +407,5 @@
 }
 @media print {
   .pricing-downloads, .summary-actions, .pricing-display { display: none; }
-  .pricing-summary-product .pricing-scroll, #pricing-list { max-height: none; overflow: visible; }
+  .pricing-summary-product .pricing-scroll, #pricing-list, #pricing-matrix { max-height: none; overflow: visible; }
 }

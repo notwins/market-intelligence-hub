@@ -205,8 +205,29 @@ assert.equal(estimate.estimated, true);
 assert.equal(estimate.minShares, 41 * estimate.dailyShares);
 assert.equal(pricing.summaryStrike(8685), '86.85%');
 assert.equal(pricing.summaryStrike(9001), '90.01%');
-assert.equal(pricing.heatBand(8849), 0);
-assert.equal(pricing.heatBand(8850), 1);
+for (const [strike, band] of [[8499, 0], [8500, 2], [8999, 2], [9000, 3], [9500, 3], [9501, 4]]) {
+  assert.equal(pricing.heatBand(strike), band);
+}
+{
+  const strikeModel = require('../site/tools/sn-strike-model.js');
+  const desk = sources.find(s => s.id === 'sn');
+  const [desk200, desk100] = pricing.deskSpreadEstimates(desk, 49.4741, strikeModel);
+  const anchor = findQuote(desk, 12, 105, 1);
+  const terms = {tenor:12, ko:105, gm:1, days:anchor.days, gmDays:anchor.guaranteeDays, rate:4, dividend:0, iv:49.4741};
+  const base = strikeModel.price({...terms, spread:300}).strike;
+  for (const estimate of [desk200, desk100]) {
+    const spread = estimate.spreadBps;
+    const expected = anchor.cents + 100 * (strikeModel.price({...terms, spread}).strike - base);
+    assert.equal(findQuote(estimate, 12, 105, 1).cents, expected);
+    assert.equal(estimate.asOf, desk.asOf);
+    assert.equal(estimate.theoretical, true);
+    assert.equal(estimate.rows.filter(row => row.cents === null).length, desk.rows.filter(row => row.cents === null).length);
+  }
+  assert(findQuote(desk100, 12, 105, 1).cents < findQuote(desk200, 12, 105, 1).cents);
+  assert(pricing.deskSpreadEstimates(desk).every(estimate => estimate.rows.every(row => row.cents === null)));
+}
+assert.equal(require('../site/tools/accumulator-3d-display.js').compactText('91.60% to 94.51%, +2.91 pp and $134.93'),
+  '91.6% to 94.5%, +2.9 pp and $135');
 const config = {pricing, jsPDF, sources, spot:125, target:300000, edition:'2026-12-22'};
 const report = build(config);
 assert.equal(Buffer.from(report.bytes.slice(0, 5)).toString(), '%PDF-');

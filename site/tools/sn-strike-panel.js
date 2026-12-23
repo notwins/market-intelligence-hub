@@ -14,7 +14,6 @@
   const storageKey = 'market-intel-sn-strike-references-v1';
   const dayLabel = new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeZone: 'UTC'});
   const digits = new Intl.NumberFormat('en-SG', {maximumFractionDigits: 2, minimumFractionDigits: 2});
-  const usd = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 2});
   const pct = value => digits.format(value) + '%';
   const points = value => (value > .005 ? '+' : value < -.005 ? '−' : '') + digits.format(Math.abs(value)) + ' pp';
   const numberFields = ['iv', 'spread', 'ko', 'tenor', 'gm', 'rate', 'dividend', 'days', 'gmDays'];
@@ -68,8 +67,9 @@
 
   function readUsd() {
     const price = spot.valueAsNumber;
+    const usd = window.Accumulator3DDisplay.usd;
     byId('usd').textContent = result && Number.isFinite(price) && price > 0 ?
-      usd.format(price * result.strike / 100) + ' per share at ' + usd.format(price) + ' fixing' : '';
+      usd(price * result.strike / 100) + ' per share at ' + usd(price) + ' fixing' : '';
   }
 
   function update() {
@@ -82,10 +82,14 @@
       if (strike <= 0) throw new Error('The quote adjustment is outside the model’s usable range here.');
       result = {strike};
       status.textContent = pricing.days + ' modeled sessions · ' + pricing.gmDays + ' guaranteed';
+      byId('level').dataset.percentValue = strike;
+      byId('raw').dataset.percentValue = pricing.strike;
+      byId('discount').dataset.roundingIgnore = '';
       byId('level').textContent = pct(strike);
       byId('change').textContent = points(change);
       byId('change').dataset.direction = change > .005 ? 'up' : change < -.005 ? 'down' : '';
-      byId('discount').textContent = pct(Math.abs(100 - strike)) + (strike <= 100 ? ' below fixing' : ' above fixing');
+      byId('discount').textContent = window.Accumulator3DDisplay.percent(Math.abs(100 - strike)) +
+        (strike <= 100 ? ' below fixing' : ' above fixing');
       byId('raw').textContent = pct(pricing.strike);
       byId('ref-level').textContent = pct(selected.strike);
       byId('ref-iv').textContent = pct(selected.iv) + ' reference IV';
@@ -115,11 +119,12 @@
       byId('matched').textContent = '';
       readUsd();
     }
+    document.dispatchEvent(new Event('accumulator:sn-model'));
   }
 
   function schedule(event) {
-    if (event?.target === fields.tenor) fields.days.value = '';
-    if ([fields.tenor, fields.gm].includes(event?.target)) fields.gmDays.value = '';
+    if (event.target.name === 'tenor') fields.days.value = '';
+    if (['tenor', 'gm'].includes(event.target.name)) fields.gmDays.value = '';
     clearTimeout(timer);
     timer = setTimeout(update, 90);
   }
@@ -146,7 +151,7 @@
   });
   byId('load-reference').addEventListener('click', () => {
     const selected = [...published, ...imported].find(quote => key(quote) === reference.value);
-    for (const name of ['iv', 'spread', 'ko', 'tenor', 'gm', 'days', 'gmDays']) fields[name].value = selected[name];
+    for (const name of ['iv', 'spread', 'ko', 'tenor', 'gm', 'days', 'gmDays']) fields[name].value = String(selected[name]);
     update();
   });
   byId('template').addEventListener('click', () => download([anchor17], 'nvda-sn-quotes-example.csv'));
@@ -174,6 +179,11 @@
     }
   });
   document.addEventListener('accumulator:3d-spot', readUsd);
+  document.addEventListener('accumulator:3d-display', () => {
+    readUsd();
+    if (result) byId('discount').textContent = window.Accumulator3DDisplay.percent(Math.abs(100 - result.strike)) +
+      (result.strike <= 100 ? ' below fixing' : ' above fixing');
+  });
 
   listReferences(key(anchor17));
   update();
