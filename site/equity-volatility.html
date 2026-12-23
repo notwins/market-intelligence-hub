@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dated options IV and price-based volatility estimates for Market Intel's Earnings Quality Top 30.">
+  <title>Top 30 share volatility · Market Intelligence Hub</title>
+  <link rel="icon" href="assets/page-icons/source-32.png" type="image/png">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js"></script>
+  <link rel="stylesheet" href="share-prices.css">
+  <link rel="stylesheet" href="equity-volatility.css?v=20261223">
+  <script defer src="cross-asset-engine.js"></script>
+  <script defer src="share-prices.js"></script>
+  <script defer src="equity-volatility-data.js?v=20261223"></script>
+  <script defer src="equity-volatility.js?v=20261223"></script>
+</head>
+<body>
+<main class="volatility-page">
+  <header class="volatility-header">
+    <nav aria-label="Related pages">
+      <a href="external-sources.html">Data Sources</a>
+      <a href="cross-asset-returns.html#compare">Top 30 comparisons</a>
+      <a href="tools/accumulator-3d.html#iv-strike-review">NVDA IV and strike review</a>
+    </nav>
+    <h1>Top 30 share volatility</h1>
+    <p>Check options IV and price-based volatility for any saved session.</p>
+  </header>
+
+  <section class="volatility-panel" aria-label="Dated volatility">
+    <div class="volatility-controls">
+      <label>Company<select id="vol-stock"></select></label>
+      <label>As of <input id="vol-date" type="date"></label>
+      <button type="button" id="vol-latest">Latest session</button>
+    </div>
+    <p class="volatility-status" id="vol-status" role="status">Loading the Hub daily archive…</p>
+    <div id="vol-readings" class="volatility-readings" hidden>
+      <table>
+        <caption>Annualized volatility (%)</caption>
+        <thead><tr><th scope="col">Tenor</th><th scope="col">Options IV</th><th scope="col">Price-based estimate</th></tr></thead>
+        <tbody id="vol-levels"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="volatility-panel" aria-labelledby="vol-chart-title">
+    <div class="volatility-controls volatility-plot-head">
+      <h2 id="vol-chart-title">Volatility history</h2>
+      <label>Tenor <select id="vol-tenor"><option value="0">30 days</option><option value="1">90 days</option><option value="2">180 days</option></select></label>
+      <label>Period <select id="vol-period"><option value="92">3 months</option><option value="366">1 year</option><option value="0">Full history</option></select></label>
+    </div>
+    <div class="volatility-legend"><span class="volatility-dot">Options IV</span><span class="volatility-dash">Price-based estimate</span></div>
+    <div id="vol-chart" class="volatility-chart" aria-labelledby="vol-chart-title"></div>
+    <p class="volatility-muted" id="vol-coverage"></p>
+    <div class="volatility-controls volatility-exports">
+      <button type="button" id="vol-download" disabled>Download company CSV</button>
+      <button type="button" id="vol-download-all" disabled>Download Top 30 CSV</button>
+    </div>
+    <p class="volatility-status" id="vol-export-status" role="status"></p>
+  </section>
+
+  <details class="volatility-panel volatility-sources">
+    <summary>Data sources and method</summary>
+    <p>Options IV uses dated market options observations, with blanks where a tenor is unavailable. NVDA has an ongoing 30-day archive and reviewed 90- and 180-day readings for the December comparison.</p>
+    <p>The price-based estimate is the sample standard deviation of daily log close-to-close returns, multiplied by √252. The 30-, 90- and 180-day estimates use 21, 63 and 126 saved trading-session returns, respectively. The date lookup uses each listing’s own closing sessions.</p>
+    <p>CSV files retain the closing price, date, listing currency, separate options IV and estimate columns, and source references. Estimates use the daily observations in the Hub archive.</p>
+    <ul id="vol-links">
+      <li><a href="https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/manifest.json">Hub daily share closes</a></li>
+      <li><a href="tools/accumulator-trade-market.json">NVDA 30-day options archive</a></li>
+      <li><a href="data/nvda-reviewed-iv.json">Reviewed NVDA options observations</a></li>
+      <li><a href="https://datashop.cboe.com/volatility-surfaces">Cboe historical options surfaces</a></li>
+    </ul>
+  </details>
+  <details class="volatility-panel volatility-sources">
+    <summary>Load an options IV file</summary>
+    <p>Load a provider export converted to the <a href="data/nvda-reviewed-iv.json">options JSON format</a>. Each row contains an exchange session date followed by 30-, 90- and 180-day IV percentages. Use <code>null</code> for a missing tenor. Imports stay in this tab and are included in its CSV exports.</p>
+    <label class="volatility-import">Options IV JSON <input id="vol-import" type="file" accept=".json,application/json"></label>
+    <p class="volatility-status" id="vol-import-status" role="status"></p>
+  </details>
+</main>
+</body>
+</html>

@@ -33,9 +33,46 @@
 @media print{body{background:white}.camera,.help,details{display:none}.plots{grid-template-columns:1fr 1fr}main{padding:0}.controls{border-top:0}h1{font-size:32pt}.card{break-inside:avoid}}
 </style><meta name="description" content="Compare NVDA accumulator model strikes and desk quotes, size trades and explore structured note and investment pricing in 3D."><link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261123.tools3d"><script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261123.tools3d"></script><link rel="stylesheet" href="../market-editions.css?v=1">
 <link rel="stylesheet" href="../tool-editions.css?v=1">
-<link rel="stylesheet" href="accumulator-3d-pricing.css?v=20261222.pdf1">
+<link rel="stylesheet" href="accumulator-3d-pricing.css?v=20261223.iv-review">
 </head><body data-tool-art="pricing-3d" data-tool-style="analytical"><main id="accumulator-3d"><header class="tool-cover"><div><div class="kicker">NVDA / Indicative pricing</div><h1>Accumulator pricing in 3D</h1><p>Compare SN and SI strikes by spread, knock-out, guaranteed months and tenor.</p></div><div class="tool-plate" aria-hidden="true"></div></header>
-<nav class="tool-jumps" aria-label="Tool sections"><a href="#strike-summary">SN &amp; SI summaries</a><a href="#pricing-tables">Pricing &amp; sizing</a><a href="#issuer-charts">3D charts</a><a href="#pricing-archive">Pricing archive</a></nav>
+<nav class="tool-jumps" aria-label="Tool sections"><a href="#iv-strike-review">IV &amp; strike changes</a><a href="#strike-summary">SN &amp; SI summaries</a><a href="#pricing-tables">Pricing &amp; sizing</a><a href="#issuer-charts">3D charts</a><a href="#pricing-archive">Pricing archive</a></nav>
+<section class="iv-strike-review" id="iv-strike-review" aria-labelledby="iv-strike-title">
+  <div class="iv-strike-heading">
+    <h2 id="iv-strike-title">NVDA volatility and strike changes</h2>
+    <a href="../equity-volatility.html?ticker=NVDA">Full volatility history and CSV</a>
+  </div>
+  <div class="iv-strike-panels">
+    <article class="iv-strike-panel">
+      <h3>30-day IV fell 7.44 points</h3>
+      <p>56.91% on 17 Dec → 49.47% on 22 Dec 2026. It rebounded 2.38 points from the 21 Dec close.</p>
+      <table>
+        <caption>Options IV at the U.S. close</caption>
+        <thead><tr><th scope="col">Tenor</th><th scope="col">17 Dec</th><th scope="col">21 Dec</th><th scope="col">22 Dec</th><th scope="col">Change vs 17</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">30d</th><td>56.91%</td><td>47.09%</td><td>49.47%</td><td>−7.44 pp</td></tr>
+          <tr><th scope="row">90d</th><td>55.71%</td><td>49.44%</td><td>51.36%</td><td>−4.35 pp</td></tr>
+          <tr><th scope="row">180d</th><td>53.56%</td><td>48.96%</td><td>50.23%</td><td>−3.33 pp</td></tr>
+        </tbody>
+      </table>
+    </article>
+    <article class="iv-strike-panel">
+      <h3>Illustrative 12m SN strike rose 2.91 points</h3>
+      <p>At 105% KO and 300 bp, the discount to fixing narrowed from 8.40% to 5.49%.</p>
+      <table>
+        <caption>12m SN with 1 month guaranteed</caption>
+        <thead><tr><th scope="col">KO · fee</th><th scope="col">17 Dec Excel</th><th scope="col">Later email</th><th scope="col">Change</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">105% · 300 bp</th><td>91.60%</td><td>94.51%</td><td>+2.91 pp</td></tr>
+          <tr><th scope="row">105% · 200 bp</th><td>86.65%</td><td>90.44%</td><td>+3.79 pp</td></tr>
+          <tr><th scope="row">120% · 300 bp</th><td>83.40%</td><td>87.10%</td><td>+3.70 pp</td></tr>
+          <tr><th scope="row">120% · 200 bp</th><td>81.61%</td><td>86.49%</td><td>+4.88 pp</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </div>
+  <p class="iv-strike-note"><strong>300 bp</strong> · 48 of 48 strikes quoted in both tables rose, with a median of +2.40 pp. Three earlier strikes had no later quote. The 6m and 3m day counts differed. <strong>200 bp</strong> · 12 of 12 matched 12m strikes rose, by +1.55 to +4.88 pp.</p>
+  <p class="iv-strike-note">Strikes are percentages of fixing. Email quote times are unavailable. Measuring the effect of IV on strike requires the dealer’s timestamped inputs and volatility by strike and expiry. <a href="../data/nvda-reviewed-iv.json">Options IV sources</a></p>
+</section>
 <section class="pricing-inputs" aria-label="Pricing inputs">
   <div class="pricing-input-line">
     <label class="control" for="pricing-spot">NVDA price · USD

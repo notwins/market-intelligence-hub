@@ -23,6 +23,42 @@ const workflow=fs.readFileSync('.github/workflows/share-prices.yml','utf8');
 assert(workflow.includes('HEAD:market-prices'));assert(!/deploy-pages|upload-pages-artifact|build_pages_artifact/.test(workflow));
 console.log('Shared price mathematics, missing-baseline handling and integration contract passed.');
 
+// The price-based estimate and options IV must retain their own dates and provenance.
+{
+ const vol = require('../site/equity-volatility-data.js');
+ const engine = require('../site/cross-asset-engine.js');
+ const listings = new Map(engine.roster.map(ticker => [ticker, engine.currencyFor(ticker)]));
+ assert.equal(listings.size, 30);
+ const points = Array.from({length: 128}, (_, index) => [
+  new Date(Date.UTC(2021, 0, 1 + index)).toISOString().slice(0, 10),
+  100 * Math.exp(index % 2 ? .01 : 0)
+ ]);
+ const series = {
+  ticker: 'NVDA', currency: 'USD', source: 'Options provider', source_url: 'https://example.com/daily-iv',
+  rows: [[points[21][0], 40, null, null], ['2021-06-01', null, 50, 55]]
+ };
+ const observations = vol.optionsIndex({schema_version: 1, series: [series]}, listings);
+ const rows = vol.history(points, observations.get(vol.key('NVDA', 'USD')));
+ assert.deepEqual(rows[20].rv, [null, null, null]);
+ assert.deepEqual(rows[21].iv.map(point => point?.value ?? null), [40, null, null]);
+ assert(Math.abs(rows[21].rv[0] - 100 * Math.sqrt(252 * .0001 * 22 / 21)) < 1e-9);
+ assert.deepEqual(rows[22].iv, [null, null, null], 'options IV cannot carry forward');
+ assert.equal(rows[125].rv[2], null);
+ assert(Math.abs(rows[126].rv[2] - 100 * Math.sqrt(252 * .0001 * 126 / 125)) < 1e-9);
+ assert.equal(rows.at(-1).close, null, 'options-only dates cannot synthesize a share close');
+ assert.deepEqual(rows.at(-1).rv, [null, null, null], 'options-only dates cannot carry a price estimate forward');
+ assert.throws(() => vol.optionsIndex({schema_version: 1, series: [{...series, currency: 'JPY'}]}, listings),
+  /exact Top 30 ticker/);
+ assert.throws(() => vol.optionsIndex({schema_version: 1, series: [{...series, rows: [series.rows[0], series.rows[0]]}]}, listings),
+  /Invalid options IV observation/);
+ const csv = vol.csv([{ticker: 'NVDA', currency: 'USD', closeUrl: 'https://example.com/close', rows: [rows[21]]}]);
+ assert(csv.startsWith('ticker,currency,session_date,close,close_source_url,iv30_pct,iv30_source,iv30_source_url,rv30_pct'));
+ assert(csv.includes(',40,"Options provider","https://example.com/daily-iv",'));
+ const reviewed = JSON.parse(fs.readFileSync('site/data/nvda-reviewed-iv.json', 'utf8'));
+ const nvda = vol.optionsIndex(reviewed, listings).get('NVDA|USD');
+ assert.deepEqual(nvda.get('2026-12-22').map(point => point.value), [49.4741, 51.3642, 50.2337]);
+}
+
 // Exercise both real readers together: refresh ordering, source selection and
 // an unavailable history endpoint must never change the source arrays.
 const vm=require('node:vm'),crypto=require('node:crypto');

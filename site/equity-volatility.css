@@ -1,0 +1,63 @@
+:root {
+  color-scheme: light;
+  --vol-ink: #172f44;
+  --vol-muted: #4d6475;
+  --vol-edge: #ccdae3;
+  --vol-blue: #1d6199;
+  --vol-estimate: #8e571a;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #f2f6f8; color: var(--vol-ink); font: 1rem/1.5 system-ui, sans-serif; }
+a { color: #175a80; }
+.volatility-page { width: min(100%, 1050px); margin: auto; padding: 24px clamp(12px, 3vw, 28px) 44px; }
+.volatility-header { padding-block: 2px 14px; }
+.volatility-header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .86rem; }
+.volatility-header h1 { margin: 9px 0 0; font-size: clamp(1.75rem, 4.8vw, 2.7rem); letter-spacing: -.035em; line-height: 1.12; }
+.volatility-header p { margin: 6px 0 0; color: var(--vol-muted); }
+.volatility-panel {
+  min-width: 0; margin: 0 0 13px; padding: clamp(11px, 2vw, 19px);
+  border: 1px solid var(--vol-edge); border-radius: 10px; background: #fff;
+}
+.volatility-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 9px 12px; }
+.volatility-controls label, .volatility-import { display: grid; min-width: 0; gap: 3px; font-size: .83rem; font-weight: 650; }
+.volatility-page select, .volatility-page input, .volatility-page button {
+  max-width: 100%; min-height: 42px; font: inherit; color: var(--vol-ink);
+}
+.volatility-page select, .volatility-page input[type="date"], .volatility-page button {
+  padding: 6px 9px; border: 1px solid #9bb2c1; background: #f8fbfd; border-radius: 6px;
+}
+.volatility-page button { font-size: .86rem; font-weight: 650; cursor: pointer; }
+.volatility-page button:disabled { cursor: default; opacity: .55; }
+.volatility-page :is(button, select, input, a, summary):focus-visible { outline: 3px solid #236da4; outline-offset: 2px; }
+.volatility-status { min-height: 1.15em; margin: 8px 0 2px; color: var(--vol-muted); font-size: .85rem; }
+.volatility-status:empty { min-height: 0; margin: 0; }
+.volatility-readings table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.volatility-readings caption { margin-bottom: 4px; text-align: left; font-weight: 650; }
+.volatility-readings :is(th, td) { padding: 7px 8px; border-top: 1px solid var(--vol-edge); text-align: right; }
+.volatility-readings :is(th, td):first-child { text-align: left; }
+.volatility-readings thead th { font-size: .8rem; color: var(--vol-muted); background: #f5f8fb; }
+.volatility-readings .options { color: var(--vol-blue); font-weight: 700; }
+.volatility-readings .estimate { color: var(--vol-estimate); font-weight: 600; }
+.volatility-plot-head h2 { flex: 1 1 11rem; margin: 0; font-size: 1.14rem; }
+.volatility-legend { display: flex; flex-wrap: wrap; gap: 4px 19px; margin-block: 8px 2px; font-size: .82rem; }
+.volatility-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.volatility-dot::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--vol-blue); }
+.volatility-dash::before { content: ""; width: 1rem; border-top: 2px dashed var(--vol-estimate); }
+.volatility-chart .mp-chart { display: block; width: 100%; max-height: 320px; }
+.volatility-chart polyline.mp-line-0 { display: none; }
+.volatility-chart polyline.mp-line-1 { stroke-dasharray: 5 3; }
+.volatility-chart circle.mp-line-0 { fill: var(--vol-blue); stroke: #fff; stroke-width: .7; opacity: 1; r: 2.7px; }
+.volatility-chart circle.mp-line-1 { fill: var(--vol-estimate); opacity: 0; }
+.volatility-chart circle.mp-line-1:hover { opacity: 1; }
+.volatility-muted { margin: 7px 0; color: var(--vol-muted); font-size: .84rem; }
+.volatility-exports { margin-top: 12px; }
+.volatility-sources summary { cursor: pointer; font-weight: 700; }
+.volatility-sources p { margin: 8px 0; max-width: 83ch; font-size: .89rem; }
+.volatility-sources ul { margin-bottom: 0; padding-left: 18px; font-size: .89rem; }
+
+@media (max-width: 530px) {
+  .volatility-controls label:has(#vol-stock) { flex: 1 1 100%; }
+  .volatility-plot-head h2 { flex-basis: 100%; }
+  .volatility-readings :is(th, td) { padding-inline: 5px; }
+}
