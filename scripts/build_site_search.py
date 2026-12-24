@@ -146,6 +146,7 @@ def navigation_entries(root):
   'stocks-beta3.html': ('Shares Beta 3 · 10-K filings', ''),
   'bonds-beta.html': ('Bonds BETA', ''),
   'si-beta2.html': ('SI BETA 2', 'Structured investment pricing and references'),
+  'global-macro.html': ('Global Macro Dashboard', 'GDP, inflation, employment, FX heatmaps and sovereign yield curves for the US, Singapore, Switzerland, China and Australia'),
   'cross-asset-returns.html': ('Cross-Asset Returns', 'Monthly and cumulative USD returns, volatility, company size, equities, indices and Treasuries'),
   'cross-market-history.html': ('Cross-Market History', 'UST, SGS and stock market history'),
   'cross-market-history-beta2.html': ('Cross-Market History Beta 2', ''),

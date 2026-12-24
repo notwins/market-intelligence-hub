@@ -1,0 +1,1977 @@
+{
+ "checked": "2026-12-24",
+ "quarters": [
+  "2026-09",
+  "2026-06",
+  "2026-03",
+  "2025-12",
+  "2025-09",
+  "2025-06"
+ ],
+ "countries": {
+  "US": {
+   "gdp": {
+    "ref": [
+     "g4"
+    ],
+    "v": [
+     [
+      "2026-09",
+      2.28256
+     ],
+     [
+      "2026-09",
+      2.28256
+     ],
+     [
+      "2026-06",
+      2.19157
+     ],
+     [
+      "2026-03",
+      2.63917
+     ],
+     [
+      "2025-12",
+      2.04604
+     ],
+     [
+      "2025-09",
+      2.60068
+     ],
+     [
+      "2025-06",
+      2.42061
+     ]
+    ]
+   },
+   "cpi": {
+    "ref": [
+     "oecd2"
+    ],
+    "v": [
+     [
+      "2026-11",
+      3.67701
+     ],
+     [
+      "2026-09",
+      3.73768
+     ],
+     [
+      "2026-06",
+      3.53143
+     ],
+     [
+      "2026-03",
+      3.25642
+     ],
+     [
+      "2025-12",
+      2.67708
+     ],
+     [
+      "2025-09",
+      3.01268
+     ],
+     [
+      "2025-06",
+      2.66921
+     ]
+    ]
+   },
+   "unemp": {
+    "ref": [
+     "lab2"
+    ],
+    "v": [
+     [
+      "2026-11",
+      4.0
+     ],
+     [
+      "2026-09",
+      4.2
+     ],
+     [
+      "2026-06",
+      4.2
+     ],
+     [
+      "2026-03",
+      4.3
+     ],
+     [
+      "2025-12",
+      4.4
+     ],
+     [
+      "2025-09",
+      4.4
+     ],
+     [
+      "2025-06",
+      4.1
+     ]
+    ]
+   },
+   "emp": {
+    "ref": [
+     "lab2"
+    ],
+    "v": [
+     [
+      "2026-11",
+      59.3
+     ],
+     [
+      "2026-09",
+      59.2
+     ],
+     [
+      "2026-06",
+      59.0
+     ],
+     [
+      "2026-03",
+      59.2
+     ],
+     [
+      "2025-12",
+      59.7
+     ],
+     [
+      "2025-09",
+      59.7
+     ],
+     [
+      "2025-06",
+      59.7
+     ]
+    ]
+   },
+   "reserves": {
+    "ref": [
+     "USAil"
+    ],
+    "v": [
+     [
+      "2026-11",
+      1194.65055
+     ],
+     [
+      "2026-09",
+      1333.56941
+     ],
+     [
+      "2026-06",
+      1293.02834
+     ],
+     [
+      "2026-03",
+      1446.36169
+     ],
+     [
+      "2025-12",
+      1385.44711
+     ],
+     [
+      "2025-09",
+      1244.76203
+     ],
+     [
+      "2025-06",
+      1104.30273
+     ]
+    ]
+   },
+   "policy": {
+    "ref": [
+     "policy"
+    ],
+    "v": [
+     [
+      "2026-12-21",
+      4.125
+     ],
+     [
+      "2026-09-30",
+      3.875
+     ],
+     [
+      "2026-06-30",
+      3.625
+     ],
+     [
+      "2026-03-31",
+      3.625
+     ],
+     [
+      "2025-12-31",
+      3.625
+     ],
+     [
+      "2025-09-30",
+      4.125
+     ],
+     [
+      "2025-06-30",
+      4.375
+     ]
+    ]
+   },
+   "on": {
+    "ref": [
+     "sofr"
+    ],
+    "v": [
+     [
+      "2026-12-22",
+      4.17
+     ],
+     [
+      "2026-09-30",
+      3.9
+     ],
+     [
+      "2026-06-30",
+      3.68
+     ],
+     [
+      "2026-03-31",
+      3.68
+     ],
+     [
+      "2025-12-31",
+      3.87
+     ],
+     [
+      "2025-09-30",
+      4.24
+     ],
+     [
+      "2025-06-30",
+      4.45
+     ]
+    ]
+   },
+   "jobs": {
+    "ref": [
+     "uslabor"
+    ],
+    "v": [
+     [
+      "2026-11",
+      -6.0
+     ],
+     [
+      "2026-09",
+      3.0
+     ],
+     [
+      "2026-06",
+      31.0
+     ],
+     [
+      "2026-03",
+      214.0
+     ],
+     [
+      "2025-12",
+      -17.0
+     ],
+     [
+      "2025-09",
+      76.0
+     ],
+     [
+      "2025-06",
+      -20.0
+     ]
+    ]
+   },
+   "core": {
+    "ref": [
+     "uscpi"
+    ],
+    "v": [
+     [
+      "2026-11",
+      2.8881
+     ],
+     [
+      "2026-09",
+      2.56436
+     ],
+     [
+      "2026-06",
+      2.59407
+     ],
+     [
+      "2026-03",
+      2.59501
+     ],
+     [
+      "2025-12",
+      2.63938
+     ],
+     [
+      "2025-09",
+      3.01922
+     ],
+     [
+      "2025-06",
+      2.93446
+     ]
+    ]
+   },
+   "pce": {
+    "ref": [
+     "uspc",
+     "u3",
+     "u2",
+     "u1",
+     "u7",
+     "u5",
+     "u6"
+    ],
+    "v": [
+     [
+      "2026-11",
+      3.8
+     ],
+     [
+      "2026-09",
+      3.6
+     ],
+     [
+      "2026-06",
+      3.7
+     ],
+     [
+      "2026-03",
+      3.5
+     ],
+     [
+      "2025-12",
+      2.9
+     ],
+     [
+      "2025-09",
+      2.8
+     ],
+     [
+      "2025-06",
+      2.6
+     ]
+    ]
+   },
+   "corepce": {
+    "ref": [
+     "uspc",
+     "u3",
+     "u2",
+     "u1",
+     "u7",
+     "u5",
+     "u6"
+    ],
+    "v": [
+     [
+      "2026-11",
+      3.4
+     ],
+     [
+      "2026-09",
+      3.1
+     ],
+     [
+      "2026-06",
+      3.3
+     ],
+     [
+      "2026-03",
+      3.2
+     ],
+     [
+      "2025-12",
+      3.0
+     ],
+     [
+      "2025-09",
+      2.8
+     ],
+     [
+      "2025-06",
+      2.8
+     ]
+    ]
+   }
+  },
+  "SG": {
+   "cpi": {
+    "ref": [
+     "M213781"
+    ],
+    "v": [
+     [
+      "2026-11",
+      2.3
+     ],
+     [
+      "2026-09",
+      2.2
+     ],
+     [
+      "2026-06",
+      1.9
+     ],
+     [
+      "2026-03",
+      1.8
+     ],
+     [
+      "2025-12",
+      1.2
+     ],
+     [
+      "2025-09",
+      0.7
+     ],
+     [
+      "2025-06",
+      0.8
+     ]
+    ]
+   },
+   "gdp": {
+    "ref": [
+     "M015631"
+    ],
+    "v": [
+     [
+      "2026-09",
+      6.1
+     ],
+     [
+      "2026-09",
+      6.1
+     ],
+     [
+      "2026-06",
+      6.4
+     ],
+     [
+      "2026-03",
+      6.3
+     ],
+     [
+      "2025-12",
+      5.7
+     ],
+     [
+      "2025-09",
+      4.5
+     ],
+     [
+      "2025-06",
+      5.4
+     ]
+    ]
+   },
+   "core": {
+    "ref": [
+     "M213891"
+    ],
+    "v": [
+     [
+      "2026-11",
+      1.9
+     ],
+     [
+      "2026-09",
+      2.0
+     ],
+     [
+      "2026-06",
+      1.6
+     ],
+     [
+      "2026-03",
+      1.7
+     ],
+     [
+      "2025-12",
+      1.2
+     ],
+     [
+      "2025-09",
+      0.4
+     ],
+     [
+      "2025-06",
+      0.6
+     ]
+    ]
+   },
+   "unemp": {
+    "ref": [
+     "M182342"
+    ],
+    "v": [
+     [
+      "2026-09",
+      2.0
+     ],
+     [
+      "2026-09",
+      2.0
+     ],
+     [
+      "2026-06",
+      1.9
+     ],
+     [
+      "2026-03",
+      2.0
+     ],
+     [
+      "2025-12",
+      2.0
+     ],
+     [
+      "2025-09",
+      2.0
+     ],
+     [
+      "2025-06",
+      2.0
+     ]
+    ]
+   },
+   "jobs": {
+    "ref": [
+     "M183891"
+    ],
+    "v": [
+     [
+      "2026-09",
+      29.4
+     ],
+     [
+      "2026-09",
+      29.4
+     ],
+     [
+      "2026-06",
+      14.7
+     ],
+     [
+      "2026-03",
+      13.0
+     ],
+     [
+      "2025-12",
+      20.8
+     ],
+     [
+      "2025-09",
+      30.2
+     ],
+     [
+      "2025-06",
+      12.9
+     ]
+    ]
+   },
+   "reserves": {
+    "ref": [
+     "M701211"
+    ],
+    "v": [
+     [
+      "2026-11",
+      424.2613
+     ],
+     [
+      "2026-09",
+      433.4124
+     ],
+     [
+      "2026-06",
+      426.2474
+     ],
+     [
+      "2026-03",
+      419.8801
+     ],
+     [
+      "2025-12",
+      409.2759
+     ],
+     [
+      "2025-09",
+      393.1349
+     ],
+     [
+      "2025-06",
+      404.9629
+     ]
+    ]
+   },
+   "on": {
+    "ref": [
+     "M700071",
+     "mas"
+    ],
+    "v": [
+     [
+      "2026-12-23",
+      1.7994
+     ],
+     [
+      "2026-09",
+      1.4015
+     ],
+     [
+      "2026-06",
+      1.1886
+     ],
+     [
+      "2026-03",
+      0.9954
+     ],
+     [
+      "2025-12",
+      0.8949
+     ],
+     [
+      "2025-09",
+      1.199
+     ],
+     [
+      "2025-06",
+      1.5598
+     ]
+    ]
+   },
+   "emp": {
+    "ref": [
+     "sgemp"
+    ],
+    "v": [
+     [
+      "2026-06",
+      65.4
+     ],
+     null,
+     [
+      "2026-06",
+      65.4
+     ],
+     null,
+     null,
+     null,
+     [
+      "2025-06",
+      65.7
+     ]
+    ]
+   },
+   "policy": {
+    "ref": [
+     "masoct",
+     "masjul",
+     "masapr",
+     "masjan",
+     "masoct25",
+     "masjul25"
+    ],
+    "v": [
+     [
+      "2026-10-14",
+      "Hold"
+     ],
+     [
+      "2026-07-27",
+      "Tighten"
+     ],
+     [
+      "2026-04-14",
+      "Tighten"
+     ],
+     [
+      "2026-01-29",
+      "Hold"
+     ],
+     [
+      "2025-10-14",
+      "Hold"
+     ],
+     [
+      "2025-07-30",
+      "Hold"
+     ],
+     [
+      "2025-04",
+      "Ease"
+     ]
+    ]
+   }
+  },
+  "CH": {
+   "gdp": {
+    "ref": [
+     "g4"
+    ],
+    "v": [
+     [
+      "2026-09",
+      2.6028
+     ],
+     [
+      "2026-09",
+      2.6028
+     ],
+     [
+      "2026-06",
+      2.29686
+     ],
+     [
+      "2026-03",
+      0.62455
+     ],
+     [
+      "2025-12",
+      1.02501
+     ],
+     [
+      "2025-09",
+      0.91245
+     ],
+     [
+      "2025-06",
+      1.80853
+     ]
+    ]
+   },
+   "unemp": {
+    "ref": [
+     "lab2"
+    ],
+    "v": [
+     [
+      "2026-09",
+      5.32963
+     ],
+     [
+      "2026-09",
+      5.32963
+     ],
+     [
+      "2026-06",
+      5.11069
+     ],
+     [
+      "2026-03",
+      5.07257
+     ],
+     [
+      "2025-12",
+      5.0847
+     ],
+     [
+      "2025-09",
+      4.84458
+     ],
+     [
+      "2025-06",
+      4.86331
+     ]
+    ]
+   },
+   "emp": {
+    "ref": [
+     "lab2"
+    ],
+    "v": [
+     [
+      "2026-09",
+      63.58741
+     ],
+     [
+      "2026-09",
+      63.58741
+     ],
+     [
+      "2026-06",
+      63.84708
+     ],
+     [
+      "2026-03",
+      63.64949
+     ],
+     [
+      "2025-12",
+      63.90894
+     ],
+     [
+      "2025-09",
+      64.01632
+     ],
+     [
+      "2025-06",
+      64.09321
+     ]
+    ]
+   },
+   "jobs": {
+    "ref": [
+     "lab2"
+    ],
+    "v": [
+     [
+      "2026-09",
+      -1.395
+     ],
+     [
+      "2026-09",
+      -1.395
+     ],
+     [
+      "2026-06",
+      13.8
+     ],
+     [
+      "2026-03",
+      0.136
+     ],
+     [
+      "2025-12",
+      0.831
+     ],
+     [
+      "2025-09",
+      3.48
+     ],
+     [
+      "2025-06",
+      -2.401
+     ]
+    ]
+   },
+   "reserves": {
+    "ref": [
+     "CHEil"
+    ],
+    "v": [
+     [
+      "2026-10",
+      1065.84366
+     ],
+     [
+      "2026-09",
+      1077.96547
+     ],
+     [
+      "2026-06",
+      1087.54371
+     ],
+     [
+      "2026-03",
+      1069.96743
+     ],
+     [
+      "2025-12",
+      1075.68006
+     ],
+     [
+      "2025-09",
+      1054.49678
+     ],
+     [
+      "2025-06",
+      1019.1323
+     ]
+    ]
+   },
+   "policy": {
+    "ref": [
+     "policy",
+     "snb"
+    ],
+    "v": [
+     [
+      "2026-12-23",
+      0.0
+     ],
+     [
+      "2026-09-30",
+      0.0
+     ],
+     [
+      "2026-06-30",
+      0.0
+     ],
+     [
+      "2026-03-31",
+      0.0
+     ],
+     [
+      "2025-12-31",
+      0.0
+     ],
+     [
+      "2025-09-30",
+      0.0
+     ],
+     [
+      "2025-06-30",
+      0.0
+     ]
+    ]
+   },
+   "cpi": {
+    "ref": [
+     "chcpi"
+    ],
+    "v": [
+     [
+      "2026-11",
+      1.39752
+     ],
+     [
+      "2026-09",
+      0.99006
+     ],
+     [
+      "2026-06",
+      0.4512
+     ],
+     [
+      "2026-03",
+      0.31465
+     ],
+     [
+      "2025-12",
+      0.06324
+     ],
+     [
+      "2025-09",
+      0.22443
+     ],
+     [
+      "2025-06",
+      0.07792
+     ]
+    ]
+   },
+   "on": {
+    "ref": [
+     "snb",
+     "chdata"
+    ],
+    "v": [
+     [
+      "2026-12-22",
+      -0.04
+     ],
+     [
+      "2026-09",
+      -0.06799
+     ],
+     [
+      "2026-06",
+      -0.0439
+     ],
+     [
+      "2026-03",
+      -0.06642
+     ],
+     [
+      "2025-12",
+      -0.07923
+     ],
+     [
+      "2025-09",
+      -0.04508
+     ],
+     [
+      "2025-06",
+      -0.03173
+     ]
+    ]
+   },
+   "core": {
+    "ref": [
+     "q20252.pdf",
+     "q20253.pdf",
+     "q20254.pdf",
+     "q20261.pdf",
+     "q20262.pdf",
+     "q20263.pdf",
+     "q20264.pdf"
+    ],
+    "v": [
+     [
+      "2026-11",
+      0.6
+     ],
+     [
+      "2026-08",
+      0.4
+     ],
+     [
+      "2026-05",
+      0.3
+     ],
+     [
+      "2026-02",
+      0.4
+     ],
+     [
+      "2025-11",
+      0.4
+     ],
+     [
+      "2025-08",
+      0.7
+     ],
+     [
+      "2025-05",
+      0.5
+     ]
+    ]
+   }
+  },
+  "CN": {
+   "gdp": {
+    "ref": [
+     "g4"
+    ],
+    "v": [
+     [
+      "2026-09",
+      4.5
+     ],
+     [
+      "2026-09",
+      4.5
+     ],
+     [
+      "2026-06",
+      4.3
+     ],
+     [
+      "2026-03",
+      5.0
+     ],
+     [
+      "2025-12",
+      4.5
+     ],
+     [
+      "2025-09",
+      4.8
+     ],
+     [
+      "2025-06",
+      5.2
+     ]
+    ]
+   },
+   "cpi": {
+    "ref": [
+     "oecd2"
+    ],
+    "v": [
+     [
+      "2026-11",
+      0.6
+     ],
+     [
+      "2026-09",
+      0.9
+     ],
+     [
+      "2026-06",
+      1.0
+     ],
+     [
+      "2026-03",
+      1.0
+     ],
+     [
+      "2025-12",
+      0.8
+     ],
+     [
+      "2025-09",
+      -0.3
+     ],
+     [
+      "2025-06",
+      0.1
+     ]
+    ]
+   },
+   "reserves": {
+    "ref": [
+     "CHNil",
+     "safepdf"
+    ],
+    "v": [
+     [
+      "2026-11",
+      3738.316
+     ],
+     null,
+     [
+      "2026-06",
+      3786.11083
+     ],
+     [
+      "2026-03",
+      3751.13794
+     ],
+     [
+      "2025-12",
+      3748.74495
+     ],
+     [
+      "2025-09",
+      3689.3031
+     ],
+     [
+      "2025-06",
+      3627.58037
+     ]
+    ]
+   },
+   "unemp": {
+    "ref": [
+     "employment202612",
+     "employment202610",
+     "employment202607",
+     "employment202604",
+     "employment202601",
+     "employment202510",
+     "employment202507"
+    ],
+    "v": [
+     [
+      "2026-11",
+      5.1
+     ],
+     [
+      "2026-09",
+      5.2
+     ],
+     [
+      "2026-06",
+      5.0
+     ],
+     [
+      "2026-03",
+      5.4
+     ],
+     [
+      "2025-12",
+      5.1
+     ],
+     [
+      "2025-09",
+      5.2
+     ],
+     [
+      "2025-06",
+      5.0
+     ]
+    ]
+   },
+   "core": {
+    "ref": [
+     "core202612",
+     "core202610",
+     "core202607",
+     "core202604",
+     "core202601",
+     "core202510",
+     "core202507"
+    ],
+    "v": [
+     [
+      "2026-11",
+      0.8
+     ],
+     [
+      "2026-09",
+      1.0
+     ],
+     [
+      "2026-06",
+      1.0
+     ],
+     [
+      "2026-03",
+      1.1
+     ],
+     [
+      "2025-12",
+      1.2
+     ],
+     [
+      "2025-09",
+      1.0
+     ],
+     [
+      "2025-06",
+      0.7
+     ]
+    ]
+   },
+   "lpr1": {
+    "ref": [
+     "lprs",
+     "policy"
+    ],
+    "v": [
+     [
+      "2026-12-21",
+      3.0
+     ],
+     [
+      "2026-09-20",
+      3.0
+     ],
+     [
+      "2026-06-22",
+      3.0
+     ],
+     [
+      "2026-03-20",
+      3.0
+     ],
+     [
+      "2025-12-31",
+      3.0
+     ],
+     [
+      "2025-09-30",
+      3.0
+     ],
+     [
+      "2025-06-30",
+      3.0
+     ]
+    ]
+   },
+   "lpr5": {
+    "ref": [
+     "lprs",
+     "pmq"
+    ],
+    "v": [
+     [
+      "2026-12-21",
+      3.5
+     ],
+     [
+      "2026-09-20",
+      3.5
+     ],
+     [
+      "2026-06-22",
+      3.5
+     ],
+     [
+      "2026-03-20",
+      3.5
+     ],
+     null,
+     null,
+     [
+      "2025-06",
+      3.5
+     ]
+    ]
+   },
+   "policy": {
+    "ref": [
+     "p2026-10-26",
+     "p2026-09-07",
+     "p2026-06-11",
+     "p2026-03-31",
+     "p2025-11-07",
+     "p2025-08-26",
+     "pp2025-06-18"
+    ],
+    "v": [
+     [
+      "2026-10-26",
+      1.4
+     ],
+     [
+      "2026-09-07",
+      1.4
+     ],
+     [
+      "2026-06-11",
+      1.4
+     ],
+     [
+      "2026-03-31",
+      1.4
+     ],
+     [
+      "2025-11-07",
+      1.4
+     ],
+     [
+      "2025-08-26",
+      1.4
+     ],
+     [
+      "2025-06-18",
+      1.4
+     ]
+    ]
+   },
+   "on": {
+    "ref": [
+     "pbc24"
+    ],
+    "v": [
+     [
+      "2026-12-24",
+      1.25
+     ],
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "emp": {
+    "ref": [
+     "cnj"
+    ],
+    "v": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "jobs": {
+    "ref": [
+     "cnj"
+    ],
+    "v": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  "AU": {
+   "gdp": {
+    "ref": [
+     "g4"
+    ],
+    "v": [
+     [
+      "2026-09",
+      1.90921
+     ],
+     [
+      "2026-09",
+      1.90921
+     ],
+     [
+      "2026-06",
+      1.99101
+     ],
+     [
+      "2026-03",
+      2.33304
+     ],
+     [
+      "2025-12",
+      2.53336
+     ],
+     [
+      "2025-09",
+      2.42613
+     ],
+     [
+      "2025-06",
+      2.31897
+     ]
+    ]
+   },
+   "cpi": {
+    "ref": [
+     "oecd2"
+    ],
+    "v": [
+     [
+      "2026-10",
+      4.92049
+     ],
+     [
+      "2026-09",
+      4.34
+     ],
+     [
+      "2026-06",
+      3.75229
+     ],
+     [
+      "2026-03",
+      4.57329
+     ],
+     [
+      "2025-12",
+      3.76118
+     ],
+     [
+      "2025-09",
+      3.58401
+     ],
+     [
+      "2025-06",
+      1.88562
+     ]
+    ]
+   },
+   "unemp": {
+    "ref": [
+     "lab2"
+    ],
+    "v": [
+     [
+      "2026-11",
+      4.83083
+     ],
+     [
+      "2026-09",
+      4.74237
+     ],
+     [
+      "2026-06",
+      4.45071
+     ],
+     [
+      "2026-03",
+      4.28917
+     ],
+     [
+      "2025-12",
+      4.10585
+     ],
+     [
+      "2025-09",
+      4.44903
+     ],
+     [
+      "2025-06",
+      4.34008
+     ]
+    ]
+   },
+   "emp": {
+    "ref": [
+     "lab2"
+    ],
+    "v": [
+     [
+      "2026-11",
+      63.31613
+     ],
+     [
+      "2026-09",
+      63.57113
+     ],
+     [
+      "2026-06",
+      63.98949
+     ],
+     [
+      "2026-03",
+      63.91475
+     ],
+     [
+      "2025-12",
+      63.95092
+     ],
+     [
+      "2025-09",
+      63.93388
+     ],
+     [
+      "2025-06",
+      64.01904
+     ]
+    ]
+   },
+   "jobs": {
+    "ref": [
+     "lab2"
+    ],
+    "v": [
+     [
+      "2026-11",
+      17.9
+     ],
+     [
+      "2026-09",
+      -43.88
+     ],
+     [
+      "2026-06",
+      75.09
+     ],
+     [
+      "2026-03",
+      19.86
+     ],
+     [
+      "2025-12",
+      42.95
+     ],
+     [
+      "2025-09",
+      13.68
+     ],
+     [
+      "2025-06",
+      -29.52
+     ]
+    ]
+   },
+   "reserves": {
+    "ref": [
+     "AUSil"
+    ],
+    "v": [
+     [
+      "2026-11",
+      68.02113
+     ],
+     [
+      "2026-09",
+      74.47996
+     ],
+     [
+      "2026-06",
+      67.98231
+     ],
+     [
+      "2026-03",
+      70.57732
+     ],
+     [
+      "2025-12",
+      72.63271
+     ],
+     [
+      "2025-09",
+      67.60259
+     ],
+     [
+      "2025-06",
+      63.76804
+     ]
+    ]
+   },
+   "policy": {
+    "ref": [
+     "rf"
+    ],
+    "v": [
+     [
+      "2026-12-23",
+      4.85
+     ],
+     [
+      "2026-09-30",
+      4.6
+     ],
+     [
+      "2026-06-30",
+      4.35
+     ],
+     [
+      "2026-03-31",
+      4.1
+     ],
+     [
+      "2025-12-31",
+      3.6
+     ],
+     [
+      "2025-09-30",
+      3.6
+     ],
+     [
+      "2025-06-30",
+      3.85
+     ]
+    ]
+   },
+   "on": {
+    "ref": [
+     "rf"
+    ],
+    "v": [
+     [
+      "2026-12-23",
+      4.85
+     ],
+     [
+      "2026-09-30",
+      4.6
+     ],
+     [
+      "2026-06-30",
+      4.35
+     ],
+     [
+      "2026-03-31",
+      4.1
+     ],
+     [
+      "2025-12-31",
+      3.6
+     ],
+     [
+      "2025-09-30",
+      3.59
+     ],
+     [
+      "2025-06-30",
+      3.84
+     ]
+    ]
+   },
+   "core": {
+    "ref": [
+     "rba"
+    ],
+    "v": [
+     [
+      "2026-09",
+      3.7
+     ],
+     [
+      "2026-09",
+      3.7
+     ],
+     [
+      "2026-06",
+      3.6
+     ],
+     [
+      "2026-03",
+      3.5
+     ],
+     [
+      "2025-12",
+      3.4
+     ],
+     [
+      "2025-09",
+      2.9
+     ],
+     [
+      "2025-06",
+      2.7
+     ]
+    ]
+   }
+  }
+ },
+ "fx": [
+  [
+   "2026-12-23",
+   1.0678,
+   1.3894,
+   0.9249,
+   7.1575,
+   1.6437
+  ],
+  [
+   "2026-09-23",
+   1.1411,
+   1.4587,
+   0.939,
+   7.6538,
+   1.6146
+  ],
+  [
+   "2026-06-23",
+   1.1392,
+   1.4763,
+   0.9225,
+   7.7303,
+   1.6423
+  ],
+  [
+   "2026-03-23",
+   1.1596,
+   1.4791,
+   0.9124,
+   7.9916,
+   1.6519
+  ],
+  [
+   "2025-12-23",
+   1.1786,
+   1.5153,
+   0.9287,
+   8.2833,
+   1.7607
+  ]
+ ],
+ "curves": {
+  "US": {
+   "date": "2026-12-23",
+   "ref": [
+    "us"
+   ],
+   "values": {
+    "1M": 4.35,
+    "3M": 4.46,
+    "6M": 4.66,
+    "1Y": 4.75,
+    "2Y": 4.86,
+    "5Y": 4.87,
+    "10Y": 5.03,
+    "20Y": 5.45,
+    "30Y": 5.42
+   }
+  },
+  "SG": {
+   "date": "2026-12-23",
+   "ref": [
+    "sgsHub"
+   ],
+   "values": {
+    "6M": 2.14,
+    "1Y": 2.13,
+    "2Y": 2.05,
+    "5Y": 2.07,
+    "10Y": 2.22,
+    "15Y": 2.29,
+    "20Y": 2.29,
+    "30Y": 2.33,
+    "50Y": 2.51
+   }
+  },
+  "CH": {
+   "date": "2026-11-30",
+   "ref": [
+    "snby",
+    "snb"
+   ],
+   "values": {
+    "1Y": 0.259,
+    "2Y": 0.376,
+    "5Y": 0.494,
+    "10Y": 0.592,
+    "20Y": 0.657,
+    "30Y": 0.641
+   },
+   "dates": {
+    "10Y": "2026-12-23"
+   }
+  },
+  "CN": {
+   "date": "2026-12-24",
+   "ref": [
+    "ccurve"
+   ],
+   "values": {
+    "3M": 0.9631,
+    "6M": 1.0425,
+    "1Y": 1.0431,
+    "3Y": 1.1208,
+    "5Y": 1.2752,
+    "7Y": 1.348,
+    "10Y": 1.5367,
+    "30Y": 1.948
+   }
+  },
+  "AU": {
+   "date": "2026-12-23",
+   "ref": [
+    "au"
+   ],
+   "values": {
+    "1Y": 4.83,
+    "2Y": 4.6,
+    "5Y": 4.46,
+    "10Y": 4.82,
+    "20Y": 5.27,
+    "30Y": 5.38
+   }
+  }
+ },
+ "extras": {
+  "US": {
+   "meeting": "2027-01-26/27",
+   "pmi": [
+    55.4,
+    55.8
+   ],
+   "period": "2026-11",
+   "ref": [
+    "fedmon",
+    "usm",
+    "uss"
+   ]
+  },
+  "SG": {
+   "meeting": null,
+   "pmi": [
+    null,
+    null
+   ],
+   "period": "2026-11",
+   "ref": [
+    "sgpmi",
+    "sgp"
+   ]
+  },
+  "CH": {
+   "meeting": "2027-03-18",
+   "pmi": [
+    null,
+    null
+   ],
+   "period": "2026-11",
+   "ref": [
+    "snbt"
+   ]
+  },
+  "CN": {
+   "meeting": null,
+   "pmi": [
+    49.4,
+    49.7
+   ],
+   "period": "2026-11",
+   "ref": [
+    "pmi202612"
+   ]
+  },
+  "AU": {
+   "meeting": "2027-02-08/09",
+   "pmi": [
+    null,
+    null
+   ],
+   "period": "2026-11",
+   "ref": [
+    "rbaca"
+   ]
+  }
+ },
+ "sources": {
+  "g4": "https://sdmx.oecd.org/public/rest/v1/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1/?format=csvfile&startPeriod=2025-Q1",
+  "oecd2": "https://sdmx.oecd.org/public/rest/v1/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/AUS+CHE+USA+CHN..N.CPI.PA..N.GY.?startPeriod=2025-04&format=csvfile",
+  "lab2": "https://sdmx.oecd.org/public/rest/v1/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_INDIC,1.0/AUS+CHE+USA+CHN........?startPeriod=2025-01&format=csvfile",
+  "USAil": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IL/~/USA?startPeriod=2026-06",
+  "CHEil": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IL/~/CHE?startPeriod=2026-06",
+  "CHNil": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IL/~/CHN?startPeriod=2026-06",
+  "safepdf": "https://www.safe.gov.cn/en/file/file/20261207/98745280e8cf40f4a831a96e7230f13b.pdf",
+  "AUSil": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IL/~/AUS?startPeriod=2026-06",
+  "policy": "https://data.bis.org/static/bulk/WS_CBPOL_csv_flat.zip",
+  "snb": "https://www.snb.ch/en",
+  "rf": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+  "sofr": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate=2025-05-01&endDate=2026-12-24",
+  "uslabor": "https://api.bls.gov/publicAPI/v2/timeseries/data/CES0000000001",
+  "uscpi": "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0L1E",
+  "uspc": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+  "u3": "https://www.bea.gov/news/2026/personal-income-and-outlays-september-2026",
+  "u2": "https://www.bea.gov/news/2026/personal-income-and-outlays-june-2026",
+  "u1": "https://www.bea.gov/news/2026/personal-income-and-outlays-march-2026",
+  "u7": "https://www.bea.gov/news/2026/personal-income-and-outlays-december-2025",
+  "u5": "https://www.bea.gov/news/2025/personal-income-and-outlays-september-2025",
+  "u6": "https://www.bea.gov/news/2025/personal-income-and-outlays-june-2025",
+  "M213781": "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M213781",
+  "M015631": "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M015631",
+  "M213891": "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M213891",
+  "M182342": "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M182342",
+  "M183891": "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M183891",
+  "M701211": "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M701211",
+  "M700071": "https://tablebuilder.singstat.gov.sg/api/table/tabledata/M700071",
+  "mas": "https://eservices.mas.gov.sg/statistics/dir/DomesticInterestRates.aspx",
+  "sgemp": "https://stats.mom.gov.sg/publications/report-labour-force-in-singapore-advance-release-2026/",
+  "masoct": "https://www.channelnewsasia.com/singapore/mas-monetary-policy-inflation-economy-6454831",
+  "masjul": "https://www.channelnewsasia.com/singapore/mas-monetary-policy-inflation-economy-outlook-6275571",
+  "masapr": "https://www.channelnewsasia.com/singapore/mas-monetary-policy-exchange-rate-inflation-forecast-6053166",
+  "masjan": "https://www.channelnewsasia.com/singapore/monetary-policy-mas-economy-inflation-5891821",
+  "masoct25": "https://www.channelnewsasia.com/watch/singapores-economy-grew-29-in-q3-2025-mas-keep-monetary-policy-unchanged-5401741",
+  "masjul25": "https://www.channelnewsasia.com/singapore/mas-monetary-policy-singapore-unchanged-sneer-5266101",
+  "chcpi": "https://data.snb.ch/api/cube/plkopr/data/csv/en",
+  "chdata": "https://data.snb.ch/api/cube/zimoma/data/csv/en",
+  "q20252.pdf": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/quarterly-bulletin/2025/quartbul_2025_2_komplett/publications0_en/quartbul_2025_2_komplett.en.pdf",
+  "q20253.pdf": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/quarterly-bulletin/2025/quartbul_2025_3_komplett/publications0_en/quartbul_2025_3_komplett.en.pdf",
+  "q20254.pdf": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/quarterly-bulletin/2025/quartbul_2025_4_komplett/publications0_en/quartbul_2025_4_komplett.en.pdf",
+  "q20261.pdf": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/quarterly-bulletin/2026/quartbul_2026_1_komplett/publications0_en/quartbul_2026_1_komplett.en.pdf",
+  "q20262.pdf": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/quarterly-bulletin/2026/quartbul_2026_2_komplett/publications0_en/quartbul_2026_2_komplett.en.pdf",
+  "q20263.pdf": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/quarterly-bulletin/2026/quartbul_2026_3_komplett/publications0_en/quartbul_2026_3_komplett.en.pdf",
+  "q20264.pdf": "https://www.snb.ch/public/asset/en/www-snb-ch/publications/quarterly-bulletin/2026/quartbul_2026_4_komplett/publications0_en/quartbul_2026_4_komplett.en.pdf",
+  "rba": "https://www.rba.gov.au/statistics/tables/csv/g1-data.csv",
+  "employment202612": "https://www.stats.gov.cn/english/PressRelease/202612/t20261215_1966085.html",
+  "employment202610": "https://www.stats.gov.cn/english/PressRelease/202610/t20261019_1965619.html",
+  "employment202607": "https://www.stats.gov.cn/english/PressRelease/202607/t20260715_1964120.html",
+  "employment202604": "https://www.stats.gov.cn/english/PressRelease/202604/t20260416_1963326.html",
+  "employment202601": "https://www.stats.gov.cn/english/PressRelease/202601/t20260119_1962328.html",
+  "employment202510": "https://www.stats.gov.cn/english/PressRelease/202510/t20251020_1961608.html",
+  "employment202507": "https://www.stats.gov.cn/english/PressRelease/202507/t20250715_1960408.html",
+  "core202612": "https://www.stats.gov.cn/english/PressRelease/202612/t20261210_1966056.html",
+  "core202610": "https://www.stats.gov.cn/english/PressRelease/202610/t20261015_1965500.html",
+  "core202607": "https://www.stats.gov.cn/english/PressRelease/202607/t20260710_1964094.html",
+  "core202604": "https://www.stats.gov.cn/english/PressRelease/202604/t20260413_1963288.html",
+  "core202601": "https://www.stats.gov.cn/english/PressRelease/202601/t20260112_1962292.html",
+  "core202510": "https://www.stats.gov.cn/english/PressRelease/202510/t20251016_1961568.html",
+  "core202507": "https://www.stats.gov.cn/english/PressRelease/202507/t20250716_1960442.html",
+  "lprs": "https://www.chinamoney.com.cn/ags/ms/cm-u-bk-currency/LprHis?lang=EN&startDate=2025-05-01&endDate=2026-12-24&pageNum=1&pageSize=30",
+  "pmq": "https://www.pbc.gov.cn/en/3688229/3688353/3688356/202670/2026120715412634129/index.html",
+  "p2026-10-26": "https://www.pbc.gov.cn/en/3688229/3688335/3730267/5844654/2026102610502897741/index.html",
+  "p2026-09-07": "https://www.pbc.gov.cn/en/3688229/3688335/3730267/5844654/2026090714121027785/index.html",
+  "p2026-06-11": "https://www.pbc.gov.cn/en/3688229/3688335/3730267/5844654/2026061115302323414/index.html",
+  "p2026-03-31": "https://www.pbc.gov.cn/en/3688229/3688335/3730267/5844654/2026033114111791603/index.html",
+  "p2025-11-07": "https://www.pbc.gov.cn/en/3688229/3688335/3730267/5844654/2025112114594230539/index.html",
+  "p2025-08-26": "https://www.pbc.gov.cn/en/3688229/3688335/3730267/5844654/2025112114594123313/index.html",
+  "pp2025-06-18": "https://www.pbc.gov.cn/en/3688229/3688335/3730267/5844654/2025112114593971711/index.html",
+  "pbc24": "https://www.pbc.gov.cn/en/3688229/3688335/3730267/5844654/2026122416493973346/index.html",
+  "cnj": "https://www.stats.gov.cn/english/PressRelease/",
+  "fx": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip",
+  "us": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026",
+  "sgsHub": "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx",
+  "snby": "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en?fromDate=2026-12-01",
+  "ccurve": "https://yield.chinabond.com.cn/cbweb-cbrc-web/cbrc/historyQuery?startDate=2026-12-23&endDate=2026-12-24&gjqx=0&qxId=hzsylqx&locale=en_US",
+  "au": "https://www.rba.gov.au/statistics/tables/csv/f2-data.csv",
+  "fedmon": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+  "usm": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/pmi/november/",
+  "uss": "https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/services/november/",
+  "sgpmi": "https://pmi.sipmm.edu.sg/",
+  "sgp": "https://www.mas.gov.sg/monetary-policy/mas-monetary-policy-statements",
+  "snbt": "https://www.snb.ch/en/services-events/digital-services/event-schedule",
+  "pmi202612": "https://www.stats.gov.cn/english/PressRelease/202612/t20261201_1965979.html",
+  "rbaca": "https://www.rba.gov.au/schedules-events/calendar/"
+ }
+}
