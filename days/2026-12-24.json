@@ -1,0 +1,94 @@
+{
+  "checks": {
+    "1000": {
+      "checked_at_sgt": "2026-12-24T16:33:26+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-24T12:04:10+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-12-23",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "5 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "AMAT"
+            },
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "MU"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 188,
+          "refreshed_sgt": "2026-12-24T14:33:31.757494+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-23",
+          "quotes": 6,
+          "state": "passed",
+          "verified_on_sgt": "2026-12-24"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-24",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-24T07:08:32+08:00",
+          "id": "central-banks-policy-full-2026-12-24",
+          "recorded_sgt": "2026-12-24T09:00:07+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 24 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-24/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-24T09:57:08+08:00",
+          "id": "standalone-rba-gold-aud-selloff-2026-12-24",
+          "recorded_sgt": "2026-12-24T09:57:44+08:00",
+          "title": "RBA’s A$7.2bn Gold Sale & the Australian Dollar Sell-off",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-rba-gold-aud-selloff-2026-12-24/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/51546474506",
+      "scheduled_sgt": "10:00"
+    }
+  },
+  "day": "2026-12-24",
+  "schema_version": 1
+}
