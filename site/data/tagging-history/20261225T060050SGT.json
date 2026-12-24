@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "20261225T060050SGT",
+  "checkedAt": "2026-12-25T06:00:50+08:00",
+  "sources": {
+    "hub": "aad9256e27c47aea2f8b80820f2ce24d7e18a76f",
+    "content": "80e9eb440975c46783e12af5f463693cee135fcf"
+  },
+  "baseline": "20261224T180630SGT",
+  "rollbackCommit": null,
+  "comparison": "Previous sweep snapshot",
+  "checked": 535,
+  "sections": [
+    {
+      "section": "Research",
+      "subsection": "Independent reports",
+      "checked": 153,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Market Understanding",
+      "checked": 2,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Research archive",
+      "checked": 60,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Calls",
+      "checked": 3,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "checked": 317,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    }
+  ],
+  "changes": []
+}
