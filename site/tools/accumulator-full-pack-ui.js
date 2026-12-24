@@ -63,6 +63,8 @@
   let dirty = false;
   let busy = false;
   let waitingForPrices = Boolean(market.historyReady);
+  let hubRefreshPending = waitingForPrices;
+  let pendingHubHash = "";
 
   const tradeFields = document.getElementById('trade-fields');
   const tradeSource = document.getElementById('trade-source');
@@ -662,7 +664,7 @@
     const sizing = read('z') === 'monthly' ? 'monthly' : 'daily';
     const shares = read('q') ? Number(read('q')) : null;
     const amount = Number(read('a'));
-    const spot = read('s') ? Number(read('s')) : hubSpot;
+    const spot = usesHubSpot(fragment) ? hubSpot : Number(read('s'));
     const date = read('d');
     const parsedDate = new Date(date + 'T00:00:00Z');
     if (!['SN', 'SI'].includes(product) || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
@@ -736,13 +738,23 @@
     const compact = fragment.get('v') === '2';
     if (!shared && !compact) return;
     const useHubSpot = usesHubSpot(fragment);
-    if (useHubSpot && waitingForPrices) return;
-    const hubSpot = useHubSpot ? market.getClientSelection()?.spot : undefined;
+    if (useHubSpot && (waitingForPrices || hubRefreshPending)) {
+      pendingHubHash = location.hash;
+      return;
+    }
+    const hubState = useHubSpot ? market.getState() : undefined;
+    const latest = hubState?.latest;
+    const hubSpot = Array.isArray(latest) && typeof latest[0] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(latest[0])
+      && Number.isFinite(latest[1]) && latest[1] > 0 ? Number(latest[1].toFixed(2)) : undefined;
     closePreview();
     openSharedPdf = false;
     sharedPath = undefined;
     try {
-      if (compact) return restoreCompactTerms(fragment, hubSpot);
+      if (compact) {
+        restoreCompactTerms(fragment, hubSpot);
+        if (useHubSpot) describeLinkedHubSpot(hubState);
+        return;
+      }
       if (shared.length > 28000) throw Error('Invalid accumulator link.');
       const saved = JSON.parse(shared);
       if (saved?.version !== 1 || !saved.values || !['SI', 'SN'].includes(saved.values.product)) {
@@ -800,10 +812,21 @@
         document.getElementById('full-page-pdf').scrollIntoView({block:'start'});
         status.textContent = 'Linked terms loaded.';
       }
+      if (useHubSpot && saved.traded !== true) describeLinkedHubSpot(hubState);
     } catch {
       loadCurrent(true);
       status.textContent = 'This accumulator link could not be loaded.';
     }
+  }
+
+  function describeLinkedHubSpot(state) {
+    if (!state?.latest) return;
+    const source = state.source === 'Hub feed' ? 'Hub close' : 'Saved Hub close (refresh unavailable)';
+    const note = source + ' · ' + state.latest[0] + ' · $' + Number(state.latest[1]).toFixed(2);
+    const setupStatus = document.getElementById('accumulator-setup-link-status');
+    setupStatus.textContent = note;
+    status.textContent = note;
+    if (state.source !== 'Hub feed') openSharedPdf = false;
   }
 
   function validSchedule(schedule, months) {
@@ -824,10 +847,26 @@
     else status.textContent = 'Check the linked inputs, then select Preview PDF.';
   }
 
+  function cancelPendingHubLink() {
+    if (!pendingHubHash) return;
+    pendingHubHash = '';
+    const note = 'Linked Hub refresh cancelled by your edit. Reopen the link to load current pricing.';
+    status.textContent = document.getElementById('accumulator-setup-link-status').textContent = note;
+  }
+  // Do not let a delayed feed overwrite user-entered values or a different link.
+  for (const type of ['input', 'change']) {
+    document.addEventListener(type, event => {
+      if (event.isTrusted && (event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLSelectElement)) cancelPendingHubLink();
+    }, true);
+  }
+  copy.addEventListener('click', cancelPendingHubLink);
+  simulate.addEventListener('click', cancelPendingHubLink);
   setStyle();
   loadCurrent();
   restoreSharedLink();
   window.addEventListener('hashchange', () => {
+    pendingHubHash = '';
     restoreSharedLink();
     if (!waitingForPrices) openLinkedReport();
   });
@@ -838,14 +877,30 @@
     currentButton.disabled = submit.disabled = previewButton.disabled = true;
     const message = 'Loading current pricing…';
     status.textContent = sheetStatus.textContent = message;
-    Promise.race([market.historyReady, new Promise(resolve => setTimeout(resolve, 10000))]).finally(() => {
+    const refresh = Promise.resolve(market.historyReady).catch(() => {}).then(() => {
+      hubRefreshPending = false;
+      if (!waitingForPrices && pendingHubHash === location.hash && pendingHubHash) {
+        pendingHubHash = '';
+        restoreSharedLink();
+        openLinkedReport();
+      }
+    });
+    Promise.race([refresh, new Promise(resolve => setTimeout(resolve, 10000))]).finally(() => {
       waitingForPrices = false;
       currentButton.removeAttribute('aria-busy');
       currentButton.disabled = !market.getClientSelection();
       submit.disabled = previewButton.disabled = false;
       if (status.textContent === message) status.textContent = '';
       if (sheetStatus.textContent === message) sheetStatus.textContent = '';
-      if (usesHubSpot(new URLSearchParams(location.hash.slice(1)))) restoreSharedLink();
+      if (pendingHubHash && pendingHubHash === location.hash) {
+        if (hubRefreshPending) {
+          const note = 'Linked Hub price still loading. No linked terms applied yet; you can enter a fixed price.';
+          status.textContent = document.getElementById('accumulator-setup-link-status').textContent = note;
+        } else {
+          pendingHubHash = '';
+          restoreSharedLink();
+        }
+      }
       openLinkedReport();
     });
   } else openLinkedReport();

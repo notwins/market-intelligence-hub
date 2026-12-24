@@ -161,3 +161,48 @@ for (const [review,pages,input=selection] of [[live,17],[closed,5],[gap,3],[firs
     titles.map((title,i)=>(i+1)+' | '+title));
 }
 console.log('PASS traded sizing, calendars, no KO, barrier equality, reversal, missing sessions, guarantees, SOFR and review PDFs');
+// Regression: execute the same client-sheet function from both production pages.
+{
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const path = require('node:path');
+  const site = path.join(__dirname, '../site/tools');
+  for (const page of ['accumulator.html', 'accumulator-beta.html']) {
+    const source = fs.readFileSync(path.join(site, page), 'utf8');
+    const method = source.slice(source.indexOf('function updateClientSheet(){'), source.indexOf('window.AccumulatorMarket.getClientSelection='));
+    const items = new Map();
+    const el = id => { if (!items.has(id)) items.set(id, {hasAttribute:()=>false}); return items.get(id); };
+    const ctx = {el, simulation: null, activeQuote: null, startDate: '2026-12-23', spot: 134.93,
+      sheetDate: {format:v=>v}, nvdaChart: {day:v=>v}, exact:String,
+      averageShares:new Intl.NumberFormat('en-US',{maximumFractionDigits:2}), count:new Intl.NumberFormat('en-US')};
+    vm.createContext(ctx); vm.runInContext(method, ctx);
+    for (const [maximum, days, months, daily, expected] of [
+      [44,19,1,true,['44','836','836']], [10,41,2,true,['10','205','410']],
+      [7,42,2,true,['7','147','294']], [100,40,2,false,['5','100','200']],
+      [9,41,2,true,['9','184.5','369']]
+    ]) {
+      ctx.simulation = {maximum,days,strike:121.437,ko:161.916,observations:['2027-01-22'],...(daily?{dailyShares:maximum}:{})};
+      ctx.activeQuote = {months,minimum:1}; vm.runInContext('updateClientSheet()',ctx);
+      assert.deepEqual(['daily','monthly','total'].map(k=>el('sheet-'+k+'-shares').textContent),expected,page);
+    }
+  }
+  // Current spot is the latest dated market observation, never the previous linked form value.
+  const src = fs.readFileSync(path.join(site,'accumulator-full-pack-ui.js'),'utf8');
+  const method = src.slice(src.indexOf('  function usesHubSpot('),src.indexOf('  function validSchedule('));
+  const c = {URLSearchParams, location:{hash:''}, waitingForPrices:false, hubRefreshPending:false, pendingHubHash:'', describeLinkedHubSpot(){},
+    market:{getState:()=>({latest:c.latest}), getClientSelection:()=>({spot:120})}, latest:['2026-12-22',134.93],
+    closePreview(){}, openSharedPdf:false, sharedPath:null, restoreCompactTerms:(f,v)=>{c.actual=v;}, loadCurrent(){}, status:{}};
+  vm.createContext(c); vm.runInContext(method,c);
+  for (const [hash,latest,expected] of [['#v=2&s=120',['2026-12-22',134.93],undefined],
+    ['#v=2',['2026-12-22',134.92999267578125],134.93],['#v=2&spot=hub&s=120',['2026-12-23',140.81],140.81],
+    ['#v=2',null,undefined],['#v=2',['bad',134.93],undefined],['#v=2',['2026-12-23',0],undefined]]) {
+    c.location.hash=hash; c.latest=latest; c.actual='not called'; vm.runInContext('restoreSharedLink()',c);
+    assert.equal(c.actual,expected,hash);
+  }
+  c.waitingForPrices=true; c.actual='not called'; vm.runInContext('restoreSharedLink()',c); assert.equal(c.actual,'not called');
+  c.waitingForPrices=false; c.hubRefreshPending=true; c.location.hash='#v=2&spot=hub'; c.actual='not called';
+  vm.runInContext('restoreSharedLink()',c); assert.equal(c.actual,'not called'); assert.equal(c.pendingHubHash,c.location.hash);
+  c.hubRefreshPending=false; c.latest=['2026-12-23',140.81]; vm.runInContext('restoreSharedLink()',c); assert.equal(c.actual,140.81);
+  assert.match(src,/const spot = usesHubSpot\(fragment\) \? hubSpot : Number\(read\('s'\)\);/);
+}
+console.log('PASS main/Beta client-share quantities, monthly average, compact fixed-to-Hub price, missing close and loading gate');

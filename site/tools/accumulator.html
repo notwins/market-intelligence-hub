@@ -227,7 +227,7 @@
       <div class="sheet-strike"><dt>Strike</dt><dd id="sheet-strike"></dd></div>
       <div class="sheet-ko"><dt>Daily KO</dt><dd id="sheet-ko"></dd></div>
       <div class="sheet-shares"><dt title="Scheduled shares divided by trading days. Actual daily purchases use whole shares.">Shares/day avg.</dt><dd id="sheet-daily-shares"></dd></div>
-      <div class="sheet-shares"><dt>Shares/month</dt><dd id="sheet-monthly-shares"></dd></div>
+      <div class="sheet-shares"><dt title="Total scheduled shares divided by tenor months; daily-sized purchases vary with the number of trading days.">Shares/month avg.</dt><dd id="sheet-monthly-shares"></dd></div>
       <div class="sheet-shares"><dt>Total shares</dt><dd id="sheet-total-shares"></dd></div>
       <div class="sheet-tenor"><dt aria-label="Guaranteed months" title="Guaranteed months">GM</dt><dd id="sheet-gm"></dd></div>
       <div class="sheet-tenor"><dt>Total months</dt><dd id="sheet-months"></dd></div>
@@ -838,11 +838,11 @@ function updateClientSheet(){
   if(simulation){
     const {maximum,days,strike,ko,observations}=simulation;
     const {months,minimum}=activeQuote;
-    const scheduledShares=maximum*months;
+    const scheduledShares=maximum*(simulation.dailyShares?days:months);
     const values={
       start:sheetDate.format(nvdaChart.day(startDate)),end:sheetDate.format(nvdaChart.day(observations.at(-1))),
       spot:exact(spot),strike:exact(strike),ko:exact(ko),'daily-shares':averageShares.format(scheduledShares/days),
-      'monthly-shares':count.format(maximum),'total-shares':count.format(scheduledShares),gm:minimum,months
+      'monthly-shares':averageShares.format(scheduledShares/months),'total-shares':count.format(scheduledShares),gm:minimum,months
     };
     for(const [key,value] of Object.entries(values))el('sheet-'+key).textContent=value;
   }
@@ -1806,7 +1806,7 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-ko-pages.js?v=20261223-full-page-rounding" defer></script>
 <script src="accumulator-full-pack-pdf.js?v=20261223-full-page-rounding" defer></script>
 <script src="accumulator-model-pricing.js?v=20261222-direct" defer></script>
-<script src="accumulator-full-pack-ui.js?v=20261223-style-label" defer></script>
+<script src="accumulator-full-pack-ui.js?v=20261225-share-spot-fix3" defer></script>
 <script src="accumulator-beta-report.js?v=20261223-return-grid" defer></script>
 <script src="accumulator-history-risk.js?v=20261127-test-price" defer></script>
 <script src="accumulator-nvda-context.js?v=20261127-test-price" defer></script>
