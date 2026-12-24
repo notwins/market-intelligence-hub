@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "6b1b9f41bd78b9a4f8b6f443dc1fd71bc06358bc",
-  "built_at": "2026-12-24T00:02:05.603995+00:00",
+  "source_commit": "e9a3034a5d624868787681822ec29202ad71a8ca",
+  "built_at": "2026-12-24T03:05:54.546090+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -30913,22 +30913,18 @@
     {
       "id": "ust-2y",
       "label": "US Treasury 2Y",
-      "value": 4.86,
+      "value": 4.85,
       "unit": "%",
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-23T05:38:24.126105Z",
+      "checked_at": "2026-12-24T00:05:54.877466Z",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-11-06",
-          "value": 4.51
-        },
         {
           "date": "2026-11-09",
           "value": 4.56
@@ -31044,6 +31040,10 @@
         {
           "date": "2026-12-21",
           "value": 4.86
+        },
+        {
+          "date": "2026-12-22",
+          "value": 4.85
         }
       ]
     },
@@ -31052,20 +31052,16 @@
       "label": "US Treasury 5Y",
       "value": 4.86,
       "unit": "%",
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-23T05:38:24.126105Z",
+      "checked_at": "2026-12-24T00:05:54.877466Z",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-11-06",
-          "value": 4.64
-        },
         {
           "date": "2026-11-09",
           "value": 4.67
@@ -31181,6 +31177,10 @@
         {
           "date": "2026-12-21",
           "value": 4.86
+        },
+        {
+          "date": "2026-12-22",
+          "value": 4.86
         }
       ]
     },
@@ -31189,20 +31189,16 @@
       "label": "US Treasury 10Y",
       "value": 5.02,
       "unit": "%",
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-23T05:38:24.126105Z",
+      "checked_at": "2026-12-24T00:05:54.877466Z",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-11-06",
-          "value": 4.86
-        },
         {
           "date": "2026-11-09",
           "value": 4.88
@@ -31318,6 +31314,10 @@
         {
           "date": "2026-12-21",
           "value": 5.02
+        },
+        {
+          "date": "2026-12-22",
+          "value": 5.02
         }
       ]
     },
@@ -31326,20 +31326,16 @@
       "label": "US Treasury 30Y",
       "value": 5.41,
       "unit": "%",
-      "as_of": "2026-12-21",
+      "as_of": "2026-12-22",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-23T05:38:24.126105Z",
+      "checked_at": "2026-12-24T00:05:54.877466Z",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-11-06",
-          "value": 5.26
-        },
         {
           "date": "2026-11-09",
           "value": 5.26
@@ -31454,6 +31450,10 @@
         },
         {
           "date": "2026-12-21",
+          "value": 5.41
+        },
+        {
+          "date": "2026-12-22",
           "value": 5.41
         }
       ]
