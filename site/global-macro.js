@@ -63,7 +63,7 @@ try{
     return `<tr><th scope="row"><button class="measure" data-country="${c}" data-key="${k}" title="View exact observations and sources">${keyName(c,k)}</button></th>${values.map((p,i)=>{
      const prev=prior(values,i), st=style(c,k,p,prev,scale);
      const shown=p?val(c,k,p[1],places):dash, info=p?`${p[0]} · exact ${exact(p[1])} · ${st.meaning}${prev?' · prior '+prev[0]+': '+exact(prev[1]):''}`:'Unverified';
-     const mark=st.mark?`<span class="trend-mark" aria-hidden="true">${st.mark}</span><span class="sr-only">${st.meaning} </span>`:'';
+     const mark=st.mark?`<span class="trend-mark" aria-hidden="true">${st.mark}</span>`:'';
      return `<td class="${horizonClass(i)} ${st.cls}" title="${esc(info)}"><button class="datum" data-country="${c}" data-key="${k}" data-index="${i}" aria-label="${esc(keyName(c,k)+' '+periodName(i)+' '+info)}">${mark}${shown}</button></td>`+(i?'':`<td class="asof">${p?date(p[0],p[0].slice(0,4)!==d.checked.slice(0,4)):dash}</td>`);
     }).join('')}</tr>`;
    }).join('')}</tbody></table></div></section>`;

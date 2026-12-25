@@ -34,7 +34,7 @@ body{margin:0;background:#f1f5f9;color:var(--ink);font:14px/1.35 system-ui,-appl
 .macro .measure,.macro .datum,.macro .yield-value,.macro .fx-value{padding:0;border:0;background:none;text-align:inherit;border-radius:0;color:inherit;font:inherit;font-variant-numeric:tabular-nums;max-width:100%;cursor:pointer}
 .macro .measure{text-align:left;color:#334155;font-weight:500;white-space:normal;line-height:1.2}
 .macro .datum:hover,.macro .yield-value:hover,.macro .fx-value:hover,.macro .measure:hover{text-decoration:underline}
-.macro .datum,.macro .yield-value,.macro .fx-value{width:100%}
+.macro .datum,.macro .yield-value,.macro .fx-value{width:100%;position:relative}
 .history .latest{background:#f1f5f9;font-weight:750}.up{color:#166534}.down{color:#b91c1c}.move{color:#1e40af}.flat{color:var(--muted)}.missing{color:#64748b}
 .heat-low{font-weight:500}.heat-mid{font-weight:600}.heat-high{font-weight:750}
 .trend-mark{font-size:.78em;margin-right:1px}.history td:not(.latest):not(.move) .trend-mark{display:none}
