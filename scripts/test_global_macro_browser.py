@@ -24,6 +24,9 @@ def ready(page):
     assert page.locator('#print').is_enabled() and page.locator('#print-gray').is_enabled()
 def no_overflow(page):
     size=page.evaluate('''()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth})''')
+    if size['s']>size['w']+2:
+        overflow=page.evaluate('''()=>[...document.querySelectorAll('*')].filter(e=>{let r=e.getBoundingClientRect();return r.right>document.documentElement.clientWidth+2&&r.width>0}).slice(0,25).map(e=>[e.tagName,e.className,Math.round(e.getBoundingClientRect().right),getComputedStyle(e).overflowX])''')
+        print('Page overflow candidates:',overflow)
     assert size['s']<=size['w']+2,size
 def test_pdf(path):
     doc=fitz.open(path); assert len(doc)==1, f'{path}: {len(doc)} pages'
@@ -53,6 +56,10 @@ with sync_playwright() as pw:
         if width<=390:
             overflow=page.locator('.scroll').first.evaluate('(e)=>({scroll:e.scrollWidth,client:e.clientWidth,sticky:getComputedStyle(e.querySelector("th")).position})')
             assert overflow['scroll']>overflow['client'] and overflow['sticky']=='sticky',overflow
+            scroll=page.locator('.scroll').first
+            assert scroll.evaluate('(e)=>{e.scrollLeft=e.scrollWidth;return e.scrollLeft}')>0
+            page.screenshot(path=str(out/f'full-history-{width}.png'),animations='disabled')
+            scroll.evaluate('(e)=>{e.scrollLeft=0}')
         no_overflow(page)
         page.locator('#compact').click()
         page.locator('.nation.US .measure[data-key="policy"]').click()
