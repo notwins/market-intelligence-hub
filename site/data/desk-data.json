@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "99b4b32d254f4b31f138432a7125d29eaa7358c2",
-  "built_at": "2026-12-24T05:39:35.064102+00:00",
+  "source_commit": "dcdef5b61fe0dc64f7e396811aa5dc5ee1c8b951",
+  "built_at": "2026-12-25T00:05:09.788765+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -1942,9 +1942,7 @@
           "additional_review": true
         }
       ],
-      "news_ids": [
-        "dc42847fdbaba3610587"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=AAPL"
     },
     {
@@ -8646,12 +8644,10 @@
         }
       ],
       "news_ids": [
-        "f66ef3e110d597184ee7",
+        "02c94a9935ee7991dc2d",
         "06c46711e444450661d2",
         "38a71a894a66f8ebad49",
-        "3732989b0bb879ccd28d",
-        "1944121ad6267ba066bb",
-        "d5771d2c57de3a8c5ded"
+        "f66ef3e110d597184ee7"
       ],
       "research_href": "search.html?q=NVDA"
     },
@@ -11787,7 +11783,7 @@
         }
       ],
       "news_ids": [
-        "c94939e4ccd32ab3ba2f",
+        "3846ea2315780463b34e",
         "cfd478e6a85ad13ddba1"
       ],
       "research_href": "search.html?q=GOOGL"
@@ -30922,7 +30918,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-24T04:03:50.124312Z",
+      "checked_at": "2026-12-24T05:42:29.506875Z",
       "last_attempt": null,
       "history": [
         {
@@ -31059,7 +31055,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-24T04:03:50.124312Z",
+      "checked_at": "2026-12-24T05:42:29.506875Z",
       "last_attempt": null,
       "history": [
         {
@@ -31196,7 +31192,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-24T04:03:50.124312Z",
+      "checked_at": "2026-12-24T05:42:29.506875Z",
       "last_attempt": null,
       "history": [
         {
@@ -31333,7 +31329,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-24T04:03:50.124312Z",
+      "checked_at": "2026-12-24T05:42:29.506875Z",
       "last_attempt": null,
       "history": [
         {
@@ -31833,12 +31829,24 @@
   ],
   "news": [
     {
-      "id": "f66ef3e110d597184ee7",
-      "title": "S&P 500, Nasdaq end lower on chip-export curbs, Nvidia downgrade",
-      "href": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWHgwTDBtbDl5UnlKTnhOS3p5bjBBV1JMUHpkRzJZWV9Ra3EwejlwUEg1R2F4RmlkNDExV2hKRnJOOWpDYmg2V1FOazVjd0Itd21GSkxUSzBYZEFMbXU2TjBnanoxanZvQnJIZUE3X19IdjVzMkdKMXR1Mm9QSWVDOWtKd2lod2M0NzVsYTdlak1MM2s2X3ljcXcyMnc5VENpZGdVT0d0WHFPYk5Tbllqdnh1UnZjYzdZ?oc=5",
-      "published_at": "2026-12-23T00:22:05+00:00",
+      "id": "02c94a9935ee7991dc2d",
+      "title": "Wall St ends higher on Nvidia but trade choppy as inflation data spurs caution",
+      "href": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNRkh3N2FNMUlBWm9nSTJVYlRjeUpiUGlZYm9BZ1ozVXhkMFFzRU02VFVzejBEYlBkMW40dFl4WUxvUEd4N25WVUttTGUzbE9nY0lLZkZPMFFqSWl4cVhWcVZHd1l4QW1scnNYREZJWkZmSUNocVkyeThEbUVEYmR4MEwwZVEwMGdyS2w4WTVuRTZkSmNsS1VWeVpOSWlNRWk0a3ZUMXRyRzlwVEE?oc=5",
+      "published_at": "2026-12-24T00:33:24+00:00",
       "tickers": [
         "NVDA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "3846ea2315780463b34e",
+      "title": "US senator warns Meta, Google, OpenAI, SpaceX against whistleblower retaliation",
+      "href": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPNVJaWkQ4Njh4ZUpDMWc2dk02XzJpbjRqVFhPQkpIeGJXc0JCcldfWm5XRzQ5WXpiaGIxUTJfNklZMHhaakFkYXJsQW9nZ1IwemktTG9xWFhxS2E2eW5OUzRKNmtZZHpPUU9NNW5GYzVmbEt5R3owUkdmZTgweGxZOS1mQmc0ekYxVzl3MngzcGhYRExjQ3pwa21FaUVCS1hwQ1JSZTVPTHpIWldfVFhXM3ZUS1ZnM2ZiWUVlUDRyb2lFT01UYWRoSA?oc=5",
+      "published_at": "2026-12-23T18:02:20+00:00",
+      "tickers": [
+        "GOOGL"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
@@ -31869,18 +31877,6 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "dc42847fdbaba3610587",
-      "title": "Apple says security flaw exploited in 'extremely sophisticated attack'",
-      "href": "https://news.google.com/rss/articles/CBMisgFBVV95cUxORlpjRlZtVHI1cm9MQXhpZnY5OWRGTzVRbnRBVE1UZy1kRHRiMlBzX1NjM001NWg0ZmV3MGt5LTVIWVlPUDBMOWhORWx4VHdTa2x4LUtMMjBXZ1l5THo4OHRnX1Z1UlZKWmFPMVN4R1VTcm1kSGZ3N1VaUWV3bTg4a05zdWV0TEFyYldHV1R6OWIxSVNkb2VzRktDYndkamsydno1b3UtY1A0YXMtelh0SXNB?oc=5",
-      "published_at": "2026-12-22T20:37:32+00:00",
-      "tickers": [
-        "AAPL"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
       "id": "38a71a894a66f8ebad49",
       "title": "Nvidia forms interim team to keep firm running in a crisis, CEO Huang says",
       "href": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPODJvWXBGU2lrdERMakdPdVBmUlpKZ1F6UnRjSmtUNnF2dm1xMS1rdnNwcm5QNVdyQ2Uta0VfN2JYUU5TdFVETGZ2c1lUOWs3dDlRRWxrSGtscGItcURaeFNaVGJTRVpLcms2R20ydFVReFFwOVBzRjlaSEQ2eUlnN3VCYTdSaFFLX1ZSUHp6RlJ6eDFwUjV1TXF2dmVQZVZIVG4yZFY0NDM2NVNxWUQ5VFkwdzZUbVdUYlkyNEZB?oc=5",
@@ -31893,24 +31889,12 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "3732989b0bb879ccd28d",
-      "title": "Chinese regulator to penalise fintech company over how it disclosed Nvidia chip purchase",
-      "href": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOMHhybTZnWTZ2RFNMTlBHWVQtYTQtTXpSUU5HZnVvbktmLWpRWFdvRkZid3J4NTF1WjRYcUlIUHlUb0oxMkJERk9jZkJUUVcwa3dCa1dpZlliYzkyOFdReTdYVElsNXRUZFgwY2kyMHVmTjJKeVBpc0F0N0t1bzhzWUFIck1Jb3paZjVhTThqRV92V3M3SUNkWE5RYkFlbUFlQWFpYzNCdmJUWlcxU1Fwd1NFRUJMRGhmT2RKUlBwTzZnS21mNmJfOTNMYmMtdktzRk1pVnJjNHJ0RkZCa241YU8tY3g1dVU?oc=5",
-      "published_at": "2026-12-22T02:05:00+00:00",
+      "id": "f66ef3e110d597184ee7",
+      "title": "S&P 500, Nasdaq end lower on chip-export curbs, Nvidia downgrade",
+      "href": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWHgwTDBtbDl5UnlKTnhOS3p5bjBBV1JMUHpkRzJZWV9Ra3EwejlwUEg1R2F4RmlkNDExV2hKRnJOOWpDYmg2V1FOazVjd0Itd21GSkxUSzBYZEFMbXU2TjBnanoxanZvQnJIZUE3X19IdjVzMkdKMXR1Mm9QSWVDOWtKd2lod2M0NzVsYTdlak1MM2s2X3ljcXcyMnc5VENpZGdVT0d0WHFPYk5Tbllqdnh1UnZjYzdZ?oc=5",
+      "published_at": "2026-12-22T10:12:00+00:00",
       "tickers": [
         "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "c94939e4ccd32ab3ba2f",
-      "title": "Wall St closes higher for fourth straight day as Alphabet, Meta climb",
-      "href": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNWXk2dnJNUWtkYWdybzhjRHZERDdvY2tFYWphQTVaUU5henFWSGJWakF5ZklnZUtWS0k3dWxnNTk3aWNILUlKOFlqcmd6eHp6WUljWVJLaDlnZHV6VTJzSWUtSUd5ckJSYTNYYmJzQ21ZVGhQSnMxaDlIVzVWajc2Ukp6T0MxajVWaEc0MGpLMTU4T0RQdnVZUExDS0J2ZFFWcGU2bVRuX01TWjhINmc?oc=5",
-      "published_at": "2026-12-22T00:04:07+00:00",
-      "tickers": [
-        "GOOGL"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
@@ -31927,33 +31911,9 @@
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "1944121ad6267ba066bb",
-      "title": "US Senator Warren urges DOJ scrutiny of Nvidia's $13 billion Hugging Face acquisition",
-      "href": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQUGRBVUdVUWdDcm9yTEt1R0xNMVc3Y1B4TjJLcmlGLUpwSHEtWmxNOExqd1hZZGU4X3NGZ1ZZQlhiNzd2R2JRUzNDZTloZjZfRjRleXFJS2JzNnJWb2Q3ci05T1EwQk1SYVd4c0hCLXhMNmxsLWlyWWpvTm11UjY4dVRDUWhDY25pdTF5bmhfeUl6dXJKTHRQRHI1OXctOWpLWXpheUZadHZBVnR6a3I1aVhRal9hdmVjbHFwQ3J1VllDRWxMQWRYTko5cFNyUQ?oc=5",
-      "published_at": "2026-12-21T21:54:06+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "d5771d2c57de3a8c5ded",
-      "title": "Nvidia's troubles spur shareholder push for boardroom changes",
-      "href": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPR1h0ZnhZZE9jOEFOZ0duR3FmNWY1UW1wVlB0WGJ1cGw1TVRMSk1JcERrcXNqdjAzTVVLMC1idFhBVWllNml6VmZlZXRyZFRDWlg1T2NCeFVfaXlLdDFwTUV1MHRoSURDRE9wTlVIdTR3V2JTNFIyRW1HU2pPbFVtOXU3VjNvV0xVRUdXeUJFODVZaGROSy1kcWY2a1JoVFFmSjZ0WHZrRUdETDM2clE?oc=5",
-      "published_at": "2026-12-21T21:37:25+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-23T13:38:23+08:00",
+  "news_generated_at": "2026-12-24T13:42:28+08:00",
   "news_status": "ok",
   "calls": [
     {
