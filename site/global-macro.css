@@ -64,6 +64,9 @@ body{margin:0;background:#f1f5f9;color:var(--ink);font:14px/1.35 system-ui,-appl
 #foot{padding-top:12px;flex-wrap:wrap}#notes{border:none;border-radius:14px;max-width:min(620px,94%);width:100%;color:var(--ink);max-height:85vh;padding:22px;overflow-wrap:anywhere}#notes::backdrop{background:#172a4280}#notes form{float:right}#notes a{color:#1e40af}#notes li{margin:6px 0}#notes .selected-detail{background:#eff6ff;font-weight:650}#notes .formula{overflow-wrap:anywhere}#notes table{font-size:14px;white-space:normal}#notes h2{margin-right:70px}
 @media screen and (max-width:1490px){:root{--num-size:14px}.layout{grid-template-columns:minmax(0,1fr)}.macro{max-width:1180px}.matrix table{font-size:calc(14px * var(--font-scale))}}
 @media screen and (max-width:760px){
+ html,body{width:100%;max-width:100vw;overflow-x:hidden}
+ /* Scope the shared mobile navigation to the viewport on this page only. */
+ html .bottom-nav.hub-primary{width:100vw;max-width:100vw;min-width:0;left:0;right:auto}
  :root{--num-size:13px}.macro{padding:12px 9px 30px;max-width:100%;overflow-x:clip}.macro .layout,.macro article,.macro .nation{min-width:0;max-width:100%}.macro .nation{overflow-x:clip}.mast h1{font-size:25px}.actions{font-size:12px;justify-content:start;gap:7px}.actions span{flex-basis:100%}
  .tabs{justify-content:flex-start;gap:4px}.tabs a{font-size:12px;padding:8px 9px;min-height:36px}
  .actions button,.view-controls button,.view-controls select,.fx-toolbar button{min-height:40px}

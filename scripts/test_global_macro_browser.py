@@ -23,7 +23,7 @@ def ready(page):
     assert page.locator('.fx-value').count()==80
     assert page.locator('#print').is_enabled() and page.locator('#print-gray').is_enabled()
 def no_overflow(page):
-    size=page.evaluate('''()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth})''')
+    size=page.evaluate('''()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth,inner:innerWidth,body:document.body.scrollWidth,visual:visualViewport.width,nav:document.querySelector('.hub-primary')?.getBoundingClientRect().width})''')
     if size['s']>size['w']+2:
         overflow=page.evaluate('''()=>[...document.querySelectorAll('*')].filter(e=>{let r=e.getBoundingClientRect();return r.right>document.documentElement.clientWidth+2&&r.width>0}).slice(0,25).map(e=>[e.tagName,e.className,Math.round(e.getBoundingClientRect().right),getComputedStyle(e).overflowX])''')
         print('Page overflow candidates:',overflow)
