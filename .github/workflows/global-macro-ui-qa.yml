@@ -6,7 +6,7 @@ on:
       - 'site/global-macro.css'
       - 'site/global-macro.js'
       - 'scripts/test_global_macro_ui.cjs'
-      - 'scripts/test_global_macro_browser.py'
+      - 'scripts/check_global_macro_browser.py'
       - '.github/workflows/global-macro-ui-qa.yml'
   workflow_dispatch:
 permissions:
@@ -32,7 +32,7 @@ jobs:
       - name: Test desktop, mobile and both A3 editions
         run: |
           python -m http.server 8765 --directory site > /tmp/macro-server.log 2>&1 &
-          python scripts/test_global_macro_browser.py --out macro-ui-evidence
+          python scripts/check_global_macro_browser.py --out macro-ui-evidence
       - name: Verify published dashboard (main only)
         if: github.ref == 'refs/heads/main'
         run: |
@@ -47,7 +47,7 @@ jobs:
               time.sleep(12)
           else: raise SystemExit('Expected dashboard version not yet published')
           PY
-          python scripts/test_global_macro_browser.py --url https://notwins.github.io/market-intelligence-hub/global-macro.html --out macro-live-evidence
+          python scripts/check_global_macro_browser.py --url https://notwins.github.io/market-intelligence-hub/global-macro.html --out macro-live-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
