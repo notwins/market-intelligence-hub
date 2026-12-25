@@ -70,9 +70,11 @@ body{margin:0;background:#f1f5f9;color:var(--ink);font:14px/1.35 system-ui,-appl
  .view-controls{gap:5px}.view-controls label{margin-left:3px}
  .maps,.splits{grid-template-columns:minmax(0,1fr)}.right{grid-template-columns:minmax(0,1fr)}.macro article{padding:9px}.macro h2{font-size:17px}
  .stitle{flex-wrap:wrap;gap:2px}.stitle small,.country small{font-size:11px}.country small{max-width:38%;text-align:right}
- :root[data-history="full"] .swipe-hint{display:block}
+ :root[data-history="full"] .swipe-hint,:root[data-font="large"] .swipe-hint{display:block}
  .history{min-width:710px}.history th:first-child{position:sticky;left:0;background:white;box-shadow:1px 0 #d6e1eb;z-index:1}
  :root[data-history="compact"] .history th:first-child{position:static;box-shadow:none}
+ :root[data-history="compact"][data-font="large"] .history{min-width:380px}
+ :root[data-history="compact"][data-font="large"] .history th:first-child{position:sticky;left:0;box-shadow:1px 0 #d6e1eb}
  .history .measure,.history .datum{min-height:30px}.history :is(td,th){padding:3px 3px}
  :root[data-history="compact"] .history{font-size:calc(12px * var(--font-scale))}.history .quarter{font-size:.82em}
  :root[data-history="compact"] .history th:first-child{width:31%}:root[data-history="compact"] .history th:nth-child(2){width:18%}
@@ -83,7 +85,7 @@ body{margin:0;background:#f1f5f9;color:var(--ink);font:14px/1.35 system-ui,-appl
  .guide{font-size:11px}.country h3{font-size:14px}.extra :is(td,th){white-space:normal;overflow-wrap:anywhere}.extra{table-layout:fixed}.extra th:first-child{width:27%}
  .fx-scale{font-size:10px;flex-wrap:wrap}.fx-toolbar small{font-size:11px}
 }
-@media screen and (max-width:360px){.macro{padding-inline:5px}.macro article{padding:7px}.country h3{font-size:13px}.matrix table{font-size:11px}.history .quarter{font-size:9px}.macro .datum{letter-spacing:-.25px}.macro .trend-mark{font-size:.65em}}
+@media screen and (max-width:360px){:root[data-history="compact"] .history{min-width:325px}:root[data-history="compact"] .history th:first-child{position:sticky;left:0;box-shadow:1px 0 #d6e1eb}.swipe-hint{display:block}.macro{padding-inline:5px}.macro article{padding:7px}.country h3{font-size:13px}.matrix table{font-size:11px}.history .quarter{font-size:9px}.macro .datum{letter-spacing:-.25px}.macro .trend-mark{font-size:.65em}}
 @page{size:A3 landscape;margin:7mm}
 @media print{
  html,body{background:#fff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}

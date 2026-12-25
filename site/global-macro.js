@@ -97,7 +97,7 @@ try{
  $('content').innerHTML=`<div class="layout">
  <article id="fund">${title('Economic fundamentals','% unless noted · inflation YoY')}
  <div class="guide">Latest + six quarter-ends <span class="up">▲ Improving</span> <span class="down">▼ Weakening</span> <span class="move">↑ Tighter &nbsp; ↓ Easier</span><span class="flat">— Unavailable</span></div>
- <p class="swipe-hint">Swipe each full table sideways to view all six quarters.</p>
+ <p class="swipe-hint">Swipe a table sideways to view the remaining values.</p>
  ${codes.map(country).join('')}
  <p class="caption">Latest can match a quarter-end; 3–18M labels denote calendar quarter snapshots. Swiss core CPI uses the prior month. Tap figures for exact dates and values.</p></article>
  <div class="right"><article id="fx">${title('Currency strength','ECB reference cross rates')}
