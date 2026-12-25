@@ -1,0 +1,58 @@
+name: Global Macro UI and print QA
+on:
+  push:
+    paths:
+      - 'site/global-macro.html'
+      - 'site/global-macro.css'
+      - 'site/global-macro.js'
+      - 'scripts/test_global_macro_ui.cjs'
+      - 'scripts/test_global_macro_browser.py'
+      - '.github/workflows/global-macro-ui-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  macro-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validate data and independent content contract
+        run: |
+          python scripts/test_global_macro.py
+          node scripts/test_content_delivery.cjs
+          node scripts/test_global_macro_ui.cjs
+      - name: Install Chromium and PDF inspection tools
+        run: |
+          python -m pip install playwright pymupdf
+          python -m playwright install --with-deps chromium
+      - name: Test desktop, mobile and both A3 editions
+        run: |
+          python -m http.server 8765 --directory site > /tmp/macro-server.log 2>&1 &
+          python scripts/test_global_macro_browser.py --out macro-ui-evidence
+      - name: Verify published dashboard (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python - <<'PY'
+          import time,urllib.request
+          url='https://notwins.github.io/market-intelligence-hub/global-macro.html'
+          for i in range(50):
+              try:
+                  with urllib.request.urlopen(url+'?qa='+str(time.time()),timeout=10) as r:
+                      if 'global-macro.js?v=2.0' in r.read().decode(): break
+              except Exception: pass
+              time.sleep(12)
+          else: raise SystemExit('Expected dashboard version not yet published')
+          PY
+          python scripts/test_global_macro_browser.py --url https://notwins.github.io/market-intelligence-hub/global-macro.html --out macro-live-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: global-macro-ui-evidence
+          path: |
+            macro-ui-evidence/
+            macro-live-evidence/
+          retention-days: 7

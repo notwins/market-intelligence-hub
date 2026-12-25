@@ -6,15 +6,19 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/dashboard-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/dashboard-180.png">
 <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2">
-<link rel="stylesheet" href="global-macro.css?v=1">
+<link rel="stylesheet" href="global-macro.css?v=2.0">
 <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261224.macro"></script>
-<script defer src="global-macro.js?v=1"></script></head>
+<script defer src="global-macro.js?v=2.0"></script></head>
 <body><main id="main" class="macro">
 <header class="mast">
 <div><a href="quick-access.html" class="brand">Market Intel / Quick Access</a><h1>Global Macro Dashboard</h1></div>
-<div class="actions"><span id="checked"></span><button id="sources">Sources &amp; methods</button><button id="print" disabled>Print / Save PDF</button></div>
+<div class="actions"><span id="checked"></span><button id="sources">Sources &amp; methods</button><button id="print" disabled>Colour PDF</button><button id="print-gray" disabled>Grayscale PDF</button></div>
 </header>
 <nav class="tabs" aria-label="Dashboard sections"><a href="#fund">Economies</a><a href="#fx">Currencies</a><a href="#rates">Yields</a><a href="#context">Signals</a></nav>
+<div class="view-controls" aria-label="Display options">
+ <fieldset><legend>History</legend><button type="button" id="full" aria-pressed="true">Full</button><button type="button" id="compact" aria-pressed="false">Compact</button></fieldset>
+ <label for="font-size">Text size</label><select id="font-size"><option value="small">Small</option><option value="normal" selected>Standard</option><option value="large">Large</option></select>
+</div>
 <div id="content" aria-live="polite">Loading official observations…</div>
 <footer id="foot"></footer>
 </main>
