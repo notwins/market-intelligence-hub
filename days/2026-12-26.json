@@ -205,6 +205,109 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/51947715373",
       "scheduled_sgt": "14:00"
+    },
+    "1800": {
+      "checked_at_sgt": "2026-12-27T00:03:20+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-26T12:07:59+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-12-24",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "8 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "0857-HK"
+            },
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "1398-HK"
+            },
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "6082-HK"
+            },
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "AMAT"
+            },
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "MU"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 188,
+          "refreshed_sgt": "2026-12-26T14:26:59.640179+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-24",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-12-25"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-26",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-26T07:00:00+08:00",
+          "id": "bond-credit-full-2026-12-26",
+          "recorded_sgt": "2026-12-26T09:17:37+08:00",
+          "title": "Weekly Corporate Credit",
+          "url": "https://notwins.github.io/market-intelligence-content/research/bond-credit-full-2026-12-26/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-26T07:13:34+08:00",
+          "id": "central-banks-policy-full-2026-12-26",
+          "recorded_sgt": "2026-12-26T09:23:34+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 26 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-26/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/51972302339",
+      "scheduled_sgt": "18:00"
     }
   },
   "day": "2026-12-26",
