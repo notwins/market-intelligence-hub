@@ -189,17 +189,19 @@
 
   function drawPlot(canvas, series, dates, { from, to, cursor, axis }, {
     cone, bands, researchTarget, isPrice, formatAxis, axisGutter = 0, scenario, calendarGrid = false,
-    historicalBand, priceFloor
+    historicalBand, priceFloor, size
   } = {}) {
-    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const { width, height, scale = Math.min(root.devicePixelRatio || 1, 2) } = size ?? {
+      width: canvas.clientWidth, height: canvas.clientHeight
+    };
     if (!width || !height) return null;
     const narrow = width < 500 && axis !== 'days';
-    const scale = Math.min(root.devicePixelRatio || 1, 2);
     canvas.width = width * scale;
     canvas.height = height * scale;
     const ctx = canvas.getContext('2d');
     ctx.scale(scale, scale);
-    ctx.font = '12px "Segoe UI", Arial, sans-serif';
+    const timeFont = '12px "Segoe UI", Arial, sans-serif';
+    ctx.font = calendarGrid ? '600 14px "Segoe UI", Arial, sans-serif' : timeFont;
     const levels = coneLevels(cone, bands);
     const values = series.flatMap(line => line.points.map(point => point.value));
     values.push(...levels.map(level => level.value));
@@ -259,7 +261,7 @@
       tick(left, y(mean), historicalRight, y(mean), '#53769c');
       ctx.setLineDash([]);
     }
-    ctx.fillStyle = '#4e6569';
+    ctx.fillStyle = calendarGrid ? '#203943' : '#4e6569';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     let previousLabel;
@@ -278,7 +280,7 @@
       instant = Date.UTC(start.getUTCFullYear(), month += spacing, 1)) {
       if (instant < first) continue;
       const yearStart = month % 12 === 0;
-      if (calendarGrid) tick(x(instant), top, x(instant), bottom, yearStart ? '#a4b8bc' : '#e4ecee');
+      if (calendarGrid) tick(x(instant), top, x(instant), bottom, yearStart ? '#d1dee2' : '#eef3f4');
       if (axis === 'month' || axis === 'quarter' || yearStart) datesOnAxis.push(instant);
     }
     if (axis === 'days') {
@@ -289,6 +291,8 @@
     }
     if (!datesOnAxis.length) datesOnAxis.push(first);
     ctx.textAlign = 'center';
+    ctx.font = timeFont;
+    const dateTickColor = calendarGrid ? '#d1dee2' : '#a6b8b5';
     const formatTick = instant => {
       if (axis === 'days') return dateFormat.format(instant).replace(/ \d{4}$/, '');
       return (calendarGrid && yearStartTick(instant)) || (axis === 'year' && last - first > 365 * 86400000)
@@ -300,20 +304,20 @@
     let endLabel = -Infinity;
     ticks.forEach((instant, i) => {
       const at = x(instant);
-      if (!narrow) tick(at, bottom, at, bottom + 5, '#a6b8b5');
+      if (!narrow) tick(at, bottom, at, bottom + 5, dateTickColor);
       const text = formatTick(instant);
       const major = calendarGrid && axis !== 'days' && yearStartTick(instant);
-      ctx.font = (major ? 'bold ' : '') + '12px "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = major ? '#31516a' : '#4e6569';
+      ctx.font = (major ? 'bold ' : '') + timeFont;
+      ctx.fillStyle = calendarGrid ? (major ? '#566e76' : '#63777d') : '#4e6569';
       const half = ctx.measureText(text).width / 2;
       const center = Math.max(left + half, Math.min(historicalRight - half, at));
       if (narrow && i > 0 && instant !== last && center + half + 7 > lastLabelLeft) return;
       if (center - half < endLabel + 7) return;
-      if (narrow) tick(at, bottom, at, bottom + 5, '#a6b8b5');
+      if (narrow) tick(at, bottom, at, bottom + 5, dateTickColor);
       ctx.fillText(text, center, height - 10);
       endLabel = center + half;
     });
-    ctx.font = '12px "Segoe UI", Arial, sans-serif';
+    ctx.font = timeFont;
     if (cursor >= from && cursor <= to && (!cone || cursor <= cone.anchor.index)) {
       tick(x(time(dates[cursor][2])), top, x(time(dates[cursor][2])), bottom, '#9aafad');
     }

@@ -10,12 +10,12 @@
   <link rel="stylesheet" href="stocks-beta.css">
   <link rel="stylesheet" href="stocks-beta2.css?v=20261121.8">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261214.bonds-live">
-  <link rel="stylesheet" href="bonds-beta.css?v=20261214.bond-calendar-yields">
+  <link rel="stylesheet" href="bonds-beta.css?v=20261227.bond-card-pdf">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261214.bonds-live&amp;bondipo=1"></script>
-  <script defer src="stocks-beta2-charts.js?v=20261214.bond-calendar-yields"></script>
+  <script defer src="stocks-beta2-charts.js?v=20261227.bond-card-pdf"></script>
   <script defer data-price-model-only src="Bond%20Prices%20-%20Type%20JS%20-%2016-Nov-03.10.js?v=20261214.bonds-live"></script>
   <script defer src="bonds-beta-data.js?v=20261214.bond-calendar-yields"></script>
-  <script defer src="bonds-beta.js?v=20261214.bond-calendar-yields"></script>
+  <script defer src="bonds-beta.js?v=20261227.bond-card-pdf"></script>
 <link rel="stylesheet" href="market-editions.css?v=1">
 </head>
 <body data-market="bonds" data-edition="exchange">
@@ -111,6 +111,7 @@
         <button type="button" id="bb-zoom-out" disabled>Zoom out</button>
         <button type="button" id="bb-zoom-reset" disabled>Reset zoom</button>
       </div>
+      <label class="bb-extrema-toggle"><input type="checkbox" id="bb-price-extrema" checked> Show yearly price highs and lows</label>
       <fieldset id="bb-layout"><legend>Cards per row</legend>
         <div class="bb-layout-buttons">
           <button type="button" data-columns="auto" aria-pressed="true">Auto</button>
@@ -145,8 +146,16 @@
     <article class="sb2-panel bb-card">
       <header class="bb-card-head">
         <div><h2></h2><p class="bb-id"></p></div>
-        <button class="bb-remove" type="button">Remove</button>
+        <div class="bb-card-actions">
+          <button class="bb-print" type="button" title="Download landscape PDF" aria-label="Download landscape PDF">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 12h1"/>
+            </svg>
+          </button>
+          <button class="bb-remove" type="button">Remove</button>
+        </div>
       </header>
+      <p class="bb-pdf-status" role="status"></p>
       <a class="bb-cashflow" href="bond-cashflow.html">Explore cashflow</a>
       <section class="bb-wsj" aria-label="Latest saved WSJ quote" hidden>
         <header>
@@ -176,7 +185,7 @@
           <span class="bb-equal-key" hidden><span aria-hidden="true">◆</span> Year high and low</span>
         </p>
         <div class="bb-plot">
-          <canvas tabindex="0" role="img" data-plot="bid" aria-label="Bond price history with yearly high and low markers. Use arrow keys to move between dates."></canvas>
+          <canvas tabindex="0" role="img" data-plot="bid" aria-label="Bond price history. Use arrow keys to move between dates."></canvas>
           <div class="bb-plot-cursor" aria-hidden="true" hidden></div>
         </div>
         <p class="bb-no-data" hidden>No prices in this range.</p>

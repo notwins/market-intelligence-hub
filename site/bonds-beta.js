@@ -13,6 +13,8 @@
   const singaporeDate = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Singapore' });
   const dateLabel = date => date ? formatDate.format(new Date(`${date}T00:00:00Z`)) : '—';
   const decimal = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+  const extremaNumber = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const formatExtremum = (field, value) => `${extremaNumber.format(value)}${field === 'yield' ? '%' : ''}`;
   const shortNumber = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
   const percent = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
   const displayNumber = value => Number.isFinite(value) ? decimal.format(value) : '—';
@@ -329,7 +331,7 @@
     }
     if (own) detail.push(...sources[own.source]);
     if (date && card.extrema) {
-      for (const {basis, high, low} of [...card.extrema.bid, ...card.extrema.yield]) {
+      for (const {basis, high, low} of [...yearlyHighlights(card, 'bid'), ...yearlyHighlights(card, 'yield')]) {
         if (high.quote === date) detail.push(basis + (high === low ? ' · Year high and low' : ' · Year high'));
         else if (low.quote === date) detail.push(basis + ' · Year low');
       }
@@ -435,8 +437,24 @@
     ctx.restore();
   }
 
+  function yearlyHighlights(card, field) {
+    return field === 'bid' && !get('price-extrema').checked ? [] : card.extrema[field];
+  }
+
+  function updateExtremaControls(card, key) {
+    const years = yearlyHighlights(card, key.dataset.seriesKey);
+    const distinct = years.some(({high, low}) => high !== low);
+    key.querySelector('.bb-high-key').hidden = !distinct;
+    key.querySelector('.bb-low-key').hidden = !distinct;
+    key.querySelector('.bb-equal-key').hidden = !years.some(({high, low}) => high === low);
+    key.hidden = Array.from(key.children).every(item => item.hidden);
+    const details = key.closest('figure').querySelector('[data-yearly-extrema]');
+    details.hidden = !years.length;
+    if (!details.hidden && details.open) fillYearlyExtrema(details, years);
+  }
+
   function fillYearlyExtrema(details, rows) {
-    const format = details.dataset.yearlyExtrema === 'yield' ? displayYield : displayNumber;
+    const field = details.dataset.yearlyExtrema;
     details.querySelector('tbody').replaceChildren(...rows.map(({year, basis, high, low}) => {
       const row = document.createElement('tr');
       const heading = document.createElement('th');
@@ -448,13 +466,29 @@
         const cell = row.insertCell();
         const value = document.createElement('strong');
         value.className = kind === 'high' ? 'bb-high-key' : 'bb-low-key';
-        value.textContent = format(point.value);
+        value.textContent = formatExtremum(field, point.value);
         const date = document.createElement('small');
         date.textContent = dateLabel(point.quote);
         cell.append(value, date);
       }
       return row;
     }));
+  }
+
+  function drawBondChart(card, canvas, field, size, cursorIndex = -1) {
+    const data = card.series[field];
+    if (!data.length || !dates.length) return null;
+    const plotFrom = Math.min(...data.map(line => line.points[0].index));
+    const plotTo = Math.max(...data.map(line => line.points.at(-1).index));
+    const axisSpan = Date.parse(dates[plotTo]) - Date.parse(dates[plotFrom]);
+    const axis = axisSpan < 55 * 86400000 ? 'days' : axisSpan < 550 * 86400000 ? 'month' :
+      axisSpan < 4 * 365 * 86400000 ? 'quarter' : 'year';
+    const plot = StocksBeta2Charts.drawPlot(canvas, data, dateRows,
+      { from: plotFrom, to: plotTo, cursor: cursorIndex, axis }, { axisGutter: 58, calendarGrid: true, size });
+    if (!plot) return null;
+    const highlights = yearlyHighlights(card, field);
+    if (highlights.length) drawYearlyExtrema(canvas.getContext('2d'), plot, highlights, value => formatExtremum(field, value));
+    return { ...plot, from: plotFrom, to: plotTo };
   }
 
   function drawCard(card) {
@@ -472,19 +506,12 @@
       const width = canvas.clientWidth, height = canvas.clientHeight;
       let position = card.positions[field];
       if (!position || position.data !== data || position.width !== width || position.height !== height) {
-        const plotFrom = Math.min(...data.map(line => line.points[0].index));
-        const plotTo = Math.max(...data.map(line => line.points.at(-1).index));
-        const axisSpan = Date.parse(dates[plotTo]) - Date.parse(dates[plotFrom]);
-        const axis = axisSpan < 55 * 86400000 ? 'days' : axisSpan < 550 * 86400000 ? 'month' :
-          axisSpan < 4 * 365 * 86400000 ? 'quarter' : 'year';
         // Plot the series once. The shared date marker updates independently.
-        const plot = StocksBeta2Charts.drawPlot(canvas, data, dateRows,
-          { from: plotFrom, to: plotTo, cursor: -1, axis }, { axisGutter: 58, calendarGrid: true });
+        const plot = drawBondChart(card, canvas, field);
         if (!plot) {
           card.positions[field] = null;
           continue;
         }
-        drawYearlyExtrema(canvas.getContext('2d'), plot, card.extrema[field], field === 'yield' ? displayYield : displayNumber);
         const markers = new Map();
         for (const line of data) {
           if (line.connector) continue;
@@ -493,7 +520,7 @@
             markers.get(point.index).push({ y: plot.forValue(point.value) - plot.top, color: line.color });
           }
         }
-        position = { ...plot, from: plotFrom, to: plotTo, data, width, height, markers };
+        position = { ...plot, data, width, height, markers };
         card.positions[field] = position;
         const indicator = canvas.nextElementSibling;
         indicator.style.top = plot.top + 'px';
@@ -583,9 +610,28 @@
       updateMatchOptions(); refreshDates(); renderCards(); get('add').focus();
     });
     const card = { key, instrument, element, near: false, positions: {} };
+    const print = element.querySelector('.bb-print');
+    print.setAttribute('aria-label', `Download landscape PDF for ${instrument.name}`);
+    print.addEventListener('click', async () => {
+      const status = element.querySelector('.bb-pdf-status');
+      print.disabled = true;
+      status.textContent = '';
+      try {
+        const { downloadBondCard } = await import('./bonds-beta-pdf.js?v=20261227.bond-card-pdf');
+        if (!element.isConnected) return;
+        updatePoint(card);
+        await downloadBondCard(element, (canvas, field, size) => drawBondChart(card, canvas, field, size, cursor),
+          `Bond-${instrument.isin}-${instrument.currency}.pdf`);
+      } catch (error) {
+        status.textContent = 'Could not create the PDF. Select the print icon to try again.';
+        console.error('Bond PDF export failed', error);
+      } finally {
+        print.disabled = false;
+      }
+    });
     for (const details of element.querySelectorAll('[data-yearly-extrema]')) {
       details.addEventListener('toggle', () => {
-        if (details.open && card.extrema) fillYearlyExtrema(details, card.extrema[details.dataset.yearlyExtrema]);
+        if (details.open && !details.hidden && card.extrema) fillYearlyExtrema(details, yearlyHighlights(card, details.dataset.yearlyExtrema));
       });
     }
     for (const canvas of element.querySelectorAll('canvas')) {
@@ -617,19 +663,11 @@
         card.series[field] = lines;
         const modelInRange = lines.some(line => line.color === modelColor);
         const peerInRange = lines.some(line => line.color === peerModelColor);
-        const years = yearlyExtrema(own);
-        card.extrema[field] = years;
-        key.hidden = !years.length && !modelInRange && !peerInRange;
+        card.extrema[field] = yearlyExtrema(own);
         key.querySelector('.bb-model-key').hidden = !modelInRange;
         key.querySelector('.bb-peer-model-key').hidden = !peerInRange;
         key.querySelector('.bb-observed-key').hidden = !lines.some(line => line.color === quoteColors[field]);
-        const distinct = years.some(({high, low}) => high !== low);
-        key.querySelector('.bb-high-key').hidden = !distinct;
-        key.querySelector('.bb-low-key').hidden = !distinct;
-        key.querySelector('.bb-equal-key').hidden = !years.some(({high, low}) => high === low);
-        const details = key.closest('figure').querySelector('[data-yearly-extrema]');
-        details.hidden = !years.length;
-        if (details.open) fillYearlyExtrema(details, years);
+        updateExtremaControls(card, key);
       }
       fillReturns(card);
     }
@@ -970,6 +1008,13 @@
   get('zoom-reset').addEventListener('click', () => {
     zoomRange = undefined;
     dateRange(); showSeries();
+  });
+  get('price-extrema').addEventListener('change', () => {
+    for (const card of cards) {
+      updateExtremaControls(card, card.element.querySelector('[data-series-key="bid"]'));
+      card.positions.bid = null;
+    }
+    queueRedraw();
   });
   get('overlay').addEventListener('change', () => { refreshDates(); showSeries(); });
   get('layout').addEventListener('click', event => {
