@@ -23,11 +23,11 @@
       .sort(([left], [right]) => left.localeCompare(right));
   }
 
-  function writer({doc, colour, stamp, logo, printText}) {
+  function writer({doc, colour, stamp, logo, printText, drawBilingual, append = false}) {
     const left = 15;
     const pageWidth = doc.internal.pageSize.getWidth();
     const width = pageWidth - 2 * left;
-    let rendered = false;
+    let rendered = append;
 
     const format = (size, tone, weight = 'normal', family = 'helvetica') => {
       doc.setFont(family, weight);
@@ -38,6 +38,7 @@
       if (value === null || value === undefined) return;
       const line = printText(String(value));
       format(size, tone, weight, family);
+      if (drawBilingual?.(line, x, y, {size, span, align})) return;
       if (span && doc.getTextWidth(line) > span) doc.setFontSize(size * span / doc.getTextWidth(line));
       doc.text(line, x, y, {align});
     };

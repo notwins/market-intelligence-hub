@@ -14,6 +14,7 @@
   const sectionControls = form.querySelector('fieldset');
   const whole = byId('beta-quick-all');
   const appendix = byId('beta-quick-appendix');
+  const chinese = byId('beta-quick-chinese');
   const list = byId('beta-quick-sections');
   const status = byId('beta-quick-status');
   const open = byId('beta-quick-open');
@@ -35,7 +36,7 @@
       help:profile ? 'Include the client sheet, accumulator analysis, GLD price history and selected supporting tables.' : 'Include the client sheet, accumulator analysis, NVIDIA equity report and competitor analysis.'}
   };
 
-  const skip = 'script, style, [hidden], [aria-hidden="true"], dialog, nav, .report-actions, .heading > a, .quote-actions a, .cmp-tools a, [data-cmp-plot]';
+  const skip = 'script, style, [hidden], [aria-hidden="true"], .accumulator-zh, dialog, nav, .report-actions, .heading > a, .quote-actions a, .cmp-tools a, [data-cmp-plot]';
   const inline = /^(A|ABBR|B|BR|BUTTON|CODE|EM|I|INPUT|OUTPUT|SELECT|SMALL|SPAN|STRONG|SUB|SUP|TIME)$/;
   const tidy = value => value.replace(/\s+/g, ' ').trim();
   const visible = node => !node.matches(skip) && getComputedStyle(node).display !== 'none';
@@ -86,7 +87,7 @@
       .map(panel => {
         const heading = panel.querySelector('h2, .walkthrough > summary');
         const title = panel.id === 'accumulator-guide' ? 'Step-by-step guide' :
-          tidy(heading?.textContent || panel.getAttribute('aria-label') || '');
+          tidy(heading ? textOf(heading) : panel.getAttribute('aria-label') || '');
         return {panel, heading, title, key: panel.id || panel.getAttribute('aria-labelledby')};
       }).filter(section => section.title);
     list.replaceChildren(...sections.map(({title, key}) => {
@@ -102,6 +103,7 @@
     status.textContent = '';
     updateSelection();
     modal.showModal();
+    modal.scrollTop = 0;
   });
 
   modal.addEventListener('change', event => {
@@ -272,7 +274,7 @@
     .replace(/\u2265/g, '>=').replace(/\u2264/g, '<=')
     .replace(/\u2713/g, '[selected]').replace(/\u25b2/g, '+').replace(/\u25bc/g, '-');
 
-  async function createPdf(mode, style, colour, view, snapshot, market, live, stress, generatedAt) {
+  async function createPdf(mode, style, colour, view, snapshot, market, live, stress, generatedAt, bilingual) {
     if (!window.jspdf?.jsPDF) throw new Error('The PDF library could not load. Reload the page and try again.');
     const doc = new window.jspdf.jsPDF({format: 'a4', unit: 'mm', compress: true, putOnlyUsedFonts: true});
     const margin = 13;
@@ -282,12 +284,13 @@
     const width = pageWidth - 2 * margin;
     const stamp = fmt.pdfTimestamp(generatedAt) + ' SGT';
     const needsResearch = !profile && ['equity', 'competitors', 'pack'].includes(mode);
-    const [logos, images, research] = await Promise.all([
+    const [logos, images, research, drawBilingual] = await Promise.all([
       Promise.all([symbol, profile ? 'JPM' : 'O39.SI'].map(async name =>
         [name, await rasterize({url: profile && name === symbol ? profile.mark : '../assets/company-logos/' + name + '.webp'}).catch(() => null)])).then(Object.fromEntries),
       Promise.all(snapshot.flatMap(section => section.content).filter(block => block.kind === 'image')
         .map(async block => [block, await rasterize(block).catch(() => null)])).then(rows => new Map(rows)),
-      needsResearch ? window.AccumulatorPdfResearch.load() : null
+      needsResearch ? window.AccumulatorPdfResearch.load() : null,
+      bilingual ? window.AccumulatorBetaChinese.pdfWriter(doc) : null
     ]);
     const missedFigures = Array.from(images.values()).filter(image => !image).length;
     let y = 0;
@@ -405,17 +408,21 @@
     const packBookmark = (title, pageNumber = doc.getNumberOfPages() + 1) => {
       if (mode === 'pack') doc.outline?.add(null, title, {pageNumber});
     };
-    const writer = window.AccumulatorPdfEditions.writer({doc, colour, stamp, logo, printText});
+    const writerOptions = {doc, colour, stamp, logo, printText, drawBilingual};
+    const writer = window.AccumulatorPdfEditions.writer(writerOptions);
     packBookmark('Client one-pager', 1);
     if (mode === 'client' || mode === 'pack') window.AccumulatorPdfEditions.client(writer, live, market);
     if (mode === 'brief' || mode === 'pack') {
       packBookmark('Accumulator analysis');
       const brief = mode === 'pack' ? {...view, deal:false} : view;
-      window.AccumulatorQuickBrief.render({doc, colour, view:brief, style, stamp, logo, printText, append:mode === 'pack'});
+      window.AccumulatorQuickBrief.render({...writerOptions, view:brief, style, append:mode === 'pack'});
     }
     if (needsResearch && (mode === 'equity' || mode === 'pack')) {
       packBookmark('NVIDIA equity report');
       window.AccumulatorPdfResearch.equity(writer, research, market, stress);
+    }
+    if (bilingual && mode === 'brief' && view.stress && window.AccumulatorNvdaFinancialData) {
+      window.AccumulatorPdfResearch.statements(window.AccumulatorPdfEditions.writer({...writerOptions, append:true}));
     }
     // The section brief includes research only when the user selects NVIDIA fundamentals.
     if (!profile && (mode === 'equity' || mode === 'pack' || (mode === 'brief' && view.stress))) {
@@ -514,7 +521,8 @@
       title: version.title, detail: [style, terms].filter(Boolean).join(' - '),
       edition: pricing ? live?.quote.asOf : undefined, editionType: 'Quote'
     }, generatedAt) ?? fallback;
-    doc.save(identity?.filename ?? filename);
+    const downloadName = identity?.filename ?? filename;
+    doc.save(bilingual ? downloadName.replace(/\.pdf$/i, ' - EN+CH.pdf') : downloadName);
     return Boolean(missedFigures || research?.partial);
   }
 
@@ -526,9 +534,11 @@
     if (busy || (mode === 'brief' && !chosen.length) || (['client', 'pack'].includes(mode) && !live)) return;
     busy = true;
     const generatedAt = new Date();
+    const bilingual = Boolean(chinese?.checked);
     sectionControls.disabled = true;
     edition.disabled = true;
     appendix.disabled = true;
+    if (chinese) chinese.disabled = true;
     close.disabled = true;
     updateSelection();
     status.textContent = 'Preparing PDF…';
@@ -541,16 +551,17 @@
       const snapshot = reportWithSections && appendix.checked ?
         chosen.map(section => collect(section, selected)).filter(section => section.content.length) : [];
       const stress = mode === 'equity' || mode === 'pack' ? window.AccumulatorQuickBrief.captureStress() : null;
-      const missed = await createPdf(mode, style, colours, view, snapshot, window.AccumulatorMarket.getState(), live, stress, generatedAt);
+      const missed = await createPdf(mode, style, colours, view, snapshot, window.AccumulatorMarket.getState(), live, stress, generatedAt, bilingual);
       status.textContent = missed ? 'PDF downloaded. Some source data or figures were unavailable.' : 'PDF downloaded.';
     } catch (error) {
-      status.textContent = error instanceof Error && error.message.startsWith('The PDF library') ?
+      status.textContent = error instanceof Error && /^(The PDF library|The Chinese PDF font)/.test(error.message) ?
         error.message : 'The PDF could not be created. Please try again.';
     } finally {
       busy = false;
       sectionControls.disabled = false;
       edition.disabled = false;
       appendix.disabled = false;
+      if (chinese) chinese.disabled = false;
       close.disabled = false;
       updateSelection();
     }

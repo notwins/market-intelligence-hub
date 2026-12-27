@@ -18,9 +18,11 @@
   const finance = window.AccumulatorNvdaFinancialData;
   const byId = id => document.getElementById(id);
   const includeExample = mount.hasAttribute('data-stress-price-evidence');
+  const chinese = window.AccumulatorBetaChinese?.markup ?? (() => '');
+  const label = value => escape(value) + chinese(value);
   let customTestPrice = false;
 
-  mount.innerHTML = `<h2>NVIDIA at the stress price</h2>
+  mount.innerHTML = `<h2>${label('NVIDIA at the stress price')}</h2>
     <p class="nv-intro">Choose a sale price to see the cash you would receive. Compare the required move with other periods of the same length and see how that price looks under different earnings assumptions.</p>
     <div class="nv-price-tools"><label for="nv-stress-price">Test sale price · USD per share<input id="nv-stress-price" type="number" min="0" step="0.01" inputmode="decimal"></label><button type="button" id="nv-use-69">Test $69.00</button><button type="button" id="nv-use-path">Use decline scenario</button></div>
     <div id="nv-stress-result" class="nv-outcome" aria-live="polite"></div>
@@ -44,8 +46,8 @@
   const card = (name,value,formula) => '<details class="nv-card"><summary>'+escape(name)+'<strong>'+escape(value)+'</strong></summary><p>'+escape(formula)+'</p></details>';
 
   function statement(name, rows, supporting) {
-    const lines=values=>'<dl>'+values.map(([caption,value,perShare])=>'<div><dt>'+escape(caption)+'</dt><dd>'+(perShare?amount(value):number(value))+'</dd></div>').join('')+'</dl>';
-    return '<details class="nv-statement" open><summary>'+escape(name)+'</summary>'+lines(rows)+
+    const lines=values=>'<dl>'+values.map(([caption,value,perShare])=>'<div><dt>'+label(caption)+'</dt><dd>'+(perShare?amount(value):number(value))+'</dd></div>').join('')+'</dl>';
+    return '<details class="nv-statement" open><summary>'+label(name)+'</summary>'+lines(rows)+
       '<details class="nv-supporting"><summary>Supporting line items</summary>'+lines(supporting)+'</details></details>';
   }
   function renderAccounts() {
@@ -66,8 +68,8 @@
       '<p>The fair value estimate assumes earnings equal the trailing four quarters. A change in earnings, growth expectations or the return investors require changes the estimated value. The share price can fall below book value.</p>'+
       '<p>Dollar and percentage displays use rounded values. Calculations use the underlying figures.</p>'+
       '<p>Sources · '+[...sourceLinks,historySource].join(' · ')+'</p>';
-    target.innerHTML = '<h3>What earnings would support the test price?</h3><div id="nv-valuation-scenarios"></div>'+
-      '<h3>NVIDIA’s three financial statements</h3><p>'+finance.quarter+' operating cash flow was <strong>'+billions.format(c.operating/1000)+'bn</strong> on <strong>'+billions.format(i.netIncome/1000)+'bn</strong> of net income. That is about '+rate(c.operating/i.netIncome*100)+' of reported profit in cash from operations. Future earnings and the multiple investors pay for them can both fall.</p>'+
+    target.innerHTML = '<h3>'+label('What earnings would support the test price?')+'</h3><div id="nv-valuation-scenarios"></div>'+
+      '<h3>'+label('NVIDIA’s three financial statements')+'</h3><p>'+finance.quarter+' operating cash flow was <strong>'+billions.format(c.operating/1000)+'bn</strong> on <strong>'+billions.format(i.netIncome/1000)+'bn</strong> of net income. That is about '+rate(c.operating/i.netIncome*100)+' of reported profit in cash from operations. Future earnings and the multiple investors pay for them can both fall.</p>'+
       '<p>'+dates+' · Published '+shortDate(finance.published)+'.</p><div class="nv-statements">'+
       statement('Income statement',[
         ['Revenue',i.revenue],['Cost of revenue',i.costOfRevenue],['Gross profit',i.grossProfit],
