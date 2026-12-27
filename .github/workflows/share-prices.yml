@@ -1,5 +1,11 @@
 name: Daily closing prices (data only)
 on:
+  # Validate and populate the archive immediately when its importer changes.
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/equity_iv.py'
+      - '.github/workflows/share-prices.yml'
   workflow_dispatch:
   schedule:
     # 08:30 Singapore, after the US close and provider finalization buffer.
