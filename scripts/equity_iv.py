@@ -19,6 +19,8 @@ DAYS = (30, 90, 180)
 SOURCE = 'AlphaQuery mean options IV'
 NY = ZoneInfo('America/New_York')
 FILE = 'updates/equity-iv.json'
+FILE60 = 'updates/equity-iv-60.json'
+PRIORITY = 'NVDA AVGO TSM ASML GOOGL AAPL AMZN MSFT META'.split()
 
 
 def provider(ticker):
@@ -39,7 +41,7 @@ def fetch(ticker, days):
         return json.loads(response.read(1_000_000))
 
 
-def sessions(root, now):
+def sessions(root, now, symbols=SYMBOLS):
     """Use the verified close calendar of each exact listing, never a provisional session."""
     manifest = load(root / 'manifest.json')
     instruments = read_ref(root, manifest['register'])['instruments']
@@ -48,7 +50,7 @@ def sessions(root, now):
     local = now.astimezone(NY)
     cutoff = local.date() - dt.timedelta(days=int(local.hour < 18))
     accepted = {}
-    for ticker in SYMBOLS:
+    for ticker in symbols:
         match = [r for r in instruments if r['ticker'] == ticker and r['currency'] == 'USD'
                  and r.get('exchange') in ('NasdaqGS', 'NYSE') and r.get('asset_type') == 'equity'
                  and r.get('basis') == BASELINE_BASIS]
@@ -165,6 +167,93 @@ def refresh(root, now, get=fetch, pause=time.sleep):
     return result
 
 
+def unpack60(doc, today):
+    """Separate optional 60-day sidecar; existing 30/90/180 payload remains unchanged."""
+    if doc.get('schema_version') != 1 or not isinstance(doc.get('series'), list):
+        raise ValueError('Invalid 60-day IV archive')
+    saved = {}
+    for entry in doc['series']:
+        ticker = entry.get('ticker')
+        if (ticker not in PRIORITY or ticker in saved or entry.get('days') != 60
+                or entry.get('currency') != 'USD' or entry.get('source') != SOURCE
+                or entry.get('source_url') != link(ticker, 60) or not entry.get('rows')):
+            raise ValueError('60-day IV identity mismatch')
+        series = saved[ticker] = {}
+        for date, value in entry['rows']:
+            session = dt.date.fromisoformat(date)
+            if (session.isoformat() != date or session > today or session.weekday() >= 5 or date in series
+                    or type(value) not in (float, int) or not math.isfinite(value) or value <= 0):
+                raise ValueError('Invalid saved 60-day IV observation')
+            series[date] = value
+    return saved
+
+
+def pack60(ticker, series):
+    return {'ticker': ticker, 'currency': 'USD', 'days': 60, 'source': SOURCE,
+            'source_url': link(ticker, 60), 'rows': [[date, value] for date, value in sorted(series.items())]}
+
+
+def refresh60(root, now, get=fetch, pause=time.sleep):
+    path = root / FILE60
+    saved = {}
+    if path.exists():
+        doc = load(path)
+        saved = unpack60(doc, now.astimezone(NY).date())
+        checked = dt.datetime.fromisoformat(doc['checked_at'])
+        if checked.tzinfo is None or checked > now:
+            raise ValueError('Invalid previous 60-day IV refresh date')
+        if checked.astimezone(SGT).date() == now.astimezone(SGT).date():
+            return doc
+    active = sessions(root, now, PRIORITY)
+    checks = []
+    stop = None
+    deadline = time.monotonic() + 55
+    next_request = 0
+    for ticker in PRIORITY:
+        calendar = active.get(ticker)
+        last_close = max(calendar) if calendar else None
+        series = saved.setdefault(ticker, {})
+        last = max(series, default=None)
+        if not calendar:
+            status = 'unverified_listing'
+        elif last and last >= last_close:
+            status = 'matched_close' if last == last_close else 'price_lag'
+        elif stop or time.monotonic() >= deadline:
+            status = stop or 'time_limit'
+        else:
+            try:
+                pause(max(0, next_request - time.monotonic()))
+                next_request = time.monotonic() + 1
+                payload = get(ticker, 60)
+                if not isinstance(payload, list):
+                    raise ValueError('Expected dated 60-day IV series')
+                cutoff = dt.date.fromisoformat(last_close) + dt.timedelta(days=1)
+                valid = rows([r for r in payload if r['value'] is not None], 'iv60', cutoff)
+                recent = {date: value for date, value in valid if date in calendar and value > 0}
+                if not recent or (last and max(recent) < last):
+                    status = 'provider_lag'
+                elif last and (last not in recent or any(series[d] != recent[d] for d in series.keys() & recent.keys())):
+                    status = 'basis_review'
+                else:
+                    series.update(recent)
+                    status = 'updated' if max(recent) == last_close else 'provider_lag'
+            except urllib.error.HTTPError as error:
+                status = 'fetch_failed'
+                if error.code in (401, 403, 429):
+                    stop = status = 'access_limited'
+            except Exception:
+                status = 'fetch_failed'
+        checks.append({'ticker': ticker, 'days': 60, 'status': status, 'last_date': max(series, default=None)})
+    result = {'schema_version': 1, 'checked_at': now.astimezone(UTC).isoformat(), 'checks': checks,
+              'series': [pack60(ticker, values) for ticker, values in saved.items() if values]}
+    unpack60(result, now.astimezone(NY).date())
+    path.parent.mkdir(exist_ok=True, parents=True)
+    temp = root / '.equity-iv-60.tmp'
+    temp.write_text(dumps(result) + '\n', encoding='utf-8')
+    temp.replace(path)
+    return result
+
+
 if __name__ == '__main__':
     report = refresh(Path(sys.argv[1]), dt.datetime.now(UTC))
     missing = [f"{check['ticker']}/{check['days']}D {check['status']}" for check in report['checks']
@@ -172,3 +261,15 @@ if __name__ == '__main__':
     print('Options IV archive:', len(report['series']), 'series, checked', report['checked_at'])
     if missing:
         print('::warning::Options IV gaps or retained dates: ' + ', '.join(missing))
+    if not any(c['status'] == 'access_limited' for c in report['checks']):
+        # Keep at least one second between the legacy phase and the sidecar's first request.
+        time.sleep(1)
+        extra = refresh60(Path(sys.argv[1]), dt.datetime.now(UTC))
+        missing60 = [f"{c['ticker']}: {c['status']}" for c in extra['checks']
+                     if c['status'] not in ('updated', 'matched_close')]
+        print('Group 1 60-day IV archive:', len(extra['series']), 'series, checked', extra['checked_at'])
+        if missing60:
+            print('::warning::60-day IV gaps or retained dates: ' + ', '.join(missing60))
+    else:
+        print('::warning::60-day IV refresh skipped after provider access limit; retained existing observations.')
+

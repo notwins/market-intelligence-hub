@@ -179,5 +179,16 @@
     return {pe: [], pb: [], statements: [], annual: [], ratioLabels: ['P/E', 'P/B'],
       ...values.value, ...reports.value, partial: values.status === 'rejected' || reports.status === 'rejected'};
   }
-  root.EquityFundamentals = {load};
+  // Matrix rows require separate trailing and forward histories, never a fallback
+  // that displays one basis under the other basis's label.
+  async function matrixRatios(ticker, currency) {
+    if ((!E.roster.includes(ticker) && ticker !== 'GOOGL') || E.currencyFor(ticker) !== currency) throw Error('Unknown listing');
+    const [prior, monthly, editions] = await Promise.all([
+      peers.has(ticker) ? read(archive).then(doc => historical(ticker, currency, doc)) : null,
+      json('stocks-beta2-monthly-history'), recent(ticker, currency)
+    ]);
+    const projected = forward(ticker, currency, monthly, editions);
+    return { trailing: prior?.pe || [], forward: projected.pe || [] };
+  }
+  root.EquityFundamentals = {load, matrixRatios};
 })(typeof window === 'undefined' ? globalThis : window);

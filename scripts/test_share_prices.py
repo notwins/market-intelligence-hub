@@ -226,6 +226,27 @@ class OptionsArchiveTests(unittest.TestCase):
         self.assertEqual(updated['series'][0]['rows'][-1][0], '2026-12-23')
         self.assertEqual(updated['checks'][0]['status'], 'updated')
 
+    def test_priority_60_sidecar_identity_and_retention(self):
+        old = self.run_feed()
+        side = equity_iv.refresh60(self.root, self.now, get=self.sample, pause=lambda seconds: None)
+        self.assertEqual(equity_iv.load(self.root / equity_iv.FILE), old)
+        self.assertEqual([entry['ticker'] for entry in side['series']], ['NVDA', 'GOOGL'])
+        self.assertTrue(all(entry['days'] == 60 for entry in side['series']))
+        self.assertEqual(side['series'][0]['rows'][0], ['2026-12-18', 34.5678])
+        self.assertEqual(side['series'][0]['rows'][-1], ['2026-12-22', 42])
+        with patch('equity_iv.sessions', side_effect=AssertionError('repeated request')):
+            self.assertEqual(equity_iv.refresh60(self.root, self.now, get=self.sample), side)
+        self.calendar.add('2026-12-23')
+        def unavailable(*args):
+            raise OSError()
+        next_day = self.now + dt.timedelta(days=1)
+        retained = equity_iv.refresh60(self.root, next_day, get=unavailable, pause=lambda seconds: None)
+        self.assertEqual(retained['series'], side['series'])
+        self.assertEqual(retained['checks'][0]['status'], 'fetch_failed')
+        retained['series'][0]['days'] = 180
+        with self.assertRaises(ValueError):
+            equity_iv.unpack60(retained, next_day.date())
+
     def test_bad_series_and_access_limit(self):
         def damaged(ticker, days):
             items = self.sample(ticker, days)
@@ -262,3 +283,4 @@ class OptionsArchiveTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

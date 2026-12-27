@@ -92,6 +92,43 @@
   ]);}
   let sources=loadOptions();
 
+  function validate60(payload) {
+    if(payload?.schema_version!==1||!Array.isArray(payload.series))throw Error('Unsupported 60-day options file');
+    const histories=new Map();
+    for(const entry of payload.series){
+      const ticker=entry?.ticker;
+      const expected='https://www.alphaquery.com/stock/'+ticker+'/volatility-option-statistics/60-day/iv-mean';
+      if(!groupApi.priority.includes(ticker)||entry.currency!=='USD'||entry.days!==60||
+         entry.source!=='AlphaQuery mean options IV'||entry.source_url!==expected||histories.has(ticker)||
+         !Array.isArray(entry.rows)||!entry.rows.length)throw Error('Invalid exact 60-day IV identity');
+      const series=new Map();
+      for(const row of entry.rows){
+        if(!Array.isArray(row)||row.length!==2||!D.validDate(row[0])||row[0]>today()||series.has(row[0])||
+           !finite(row[1])||row[1]<=0)throw Error('Invalid 60-day IV observation');
+        series.set(row[0],row[1]);
+      }
+      histories.set(ticker,series);
+    }
+    return histories;
+  }
+  let sixtySources;
+  async function options60(ticker){
+    const base60=window.MARKET_PRICE_BASE||'https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/';
+    const sources60=sixtySources??=Promise.allSettled([
+      fetch(base60+'updates/equity-iv-60.json',{cache:'no-cache',signal:window.AbortSignal?.timeout?.(8000)})
+        .then(r=>{if(!r.ok)throw Error('60-day live archive unavailable');return r.json();}).then(validate60),
+      getJson('data/equity-iv-60.json').then(validate60)
+    ]);
+    const [live,seed]=await sources60;
+    const dynamic=live.status==='fulfilled'?live.value.get(ticker):null;
+    const fallback=seed.status==='fulfilled'?seed.value.get(ticker):null;
+    const series=new Map(dynamic||fallback||[]);
+    // Retain exact older seed observations, but do not blend conflicting values or bases.
+    if(dynamic&&fallback&&![...fallback].some(([d,v])=>dynamic.has(d)&&dynamic.get(d)!==v))
+      for(const [d,v] of fallback)if(!series.has(d))series.set(d,v);
+    return [...series].sort(([a],[b])=>a.localeCompare(b));
+  }
+
   async function loadHistory(ticker, extra) {
     const currency = listings.get(ticker);
     const identity = D.key(ticker, currency);
@@ -465,7 +502,7 @@
     pinned=!!date.value;if(!pinned)date.value=selected?.rows.at(-1)?.date||'';
     render();
   };
-  el('latest').onclick=()=>{pinned=false;date.value='';ivRefresh=null;sources=loadOptions();prices.refresh(true);showStock();};
+  el('latest').onclick=()=>{pinned=false;date.value='';ivRefresh=null;sixtySources=null;sources=loadOptions();prices.refresh(true);showStock();};
   function save(datasets, fileName) {
     const blob = new Blob(['\ufeff', D.csv(datasets)], {type: 'text/csv;charset=utf-8'});
     const url = URL.createObjectURL(blob);
@@ -547,6 +584,7 @@
     el('rank-basis').textContent=rankNote;
     el('priority').disabled=batchBusy;
     el('batch-standard').disabled=el('batch-detailed').disabled=batchBusy||!count;
+    if(el('batch-cover'))el('batch-cover').disabled=batchBusy;
   }
   el('priority').onclick=()=>{chosen=new Set([1]);paintGroups();};
   el('pdf-groups').onchange=e=>{
@@ -566,6 +604,16 @@
     tickers:()=>reportGroups.filter(g=>chosen.has(g.id)).flatMap(g=>g.tickers),
     config:()=>({date:pinned?date.value:'',period:state.period,periodTitle:periodTitle(),interval:interval(),frequency:state.frequency,settings:prefs()}),
     load:(ticker,config)=>reportFor(ticker,imported,config),
+    async matrix(ticker){
+      if(!groupApi.priority.includes(ticker)||listings.get(ticker)!=='USD')throw Error('Unknown Group 1 listing');
+      const [history,ratios,iv60] = await Promise.all([
+        loadHistory(ticker,imported),
+        window.EquityFundamentals.matrixRatios(ticker,listings.get(ticker))
+          .catch(()=>({trailing:[],forward:[]})),
+        options60(ticker).catch(()=>[])
+      ]);
+      return {ticker,history,trailing:ratios.trailing,forward:ratios.forward,iv60};
+    },
     busy(value){batchBusy=value;paintGroups();}
   };
   showStock();

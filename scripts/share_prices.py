@@ -471,7 +471,7 @@ if __name__ == '__main__':
                 # Isolate the optional IV import so a provider outage cannot block closes.
                 try:
                     subprocess.run([sys.executable, str(Path(__file__).with_name('equity_iv.py')), str(args.feed_dir)],
-                                   check=True, timeout=120)
+                                   check=True, timeout=180)
                 except (OSError, subprocess.SubprocessError) as exc:
                     print(f'::warning::Options refresh failed ({type(exc).__name__}). Prior observations retained.')
             elif args.command == 'supplement':
@@ -485,3 +485,4 @@ if __name__ == '__main__':
             print(dumps(result))
     finally:
         lock.unlink()
+
