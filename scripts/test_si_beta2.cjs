@@ -2,6 +2,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),C=require('../s
 const p={...C.blank(),shares:[{symbol:'TEST',fixing:100,name:'Example',description:''}],ko:100,ki:69.31,strike:88.06,step:2,months:11,coupon:7};
 assert.deepEqual(C.validate(p),[]);assert.equal(C.finalKO(p),80);assert.equal(C.finalKO({...p,firstStep:3}),82);assert.equal(C.finalKO({...p,step:0}),100);assert.equal(C.finalKO({...p,step:null}),null);assert.equal(C.finalKO({...p,tenorUnit:'unconfirmed'}),null);
 const l=C.levels(p,431.95);assert(Math.abs(l.strike-380.37517)<1e-9);assert.equal(C.levels(p,null).strike,null);assert(C.validate({...p,step:15}).length);assert(C.validate({...p,shares:[p.shares[0],p.shares[0]]}).length);assert(C.validate({...p,coupon:null}).length);assert(C.validate({...p,date:'2026-02-31'}).length);
+assert.deepEqual([151.3408, 124.8208, 268.53, 105, .123456, null].map(C.quotePrice),
+ ['151.34','124.82','268.53','105','0.1235','—']);
 assert.equal(C.symbol('MSFT UQ'),'MSFT');assert.equal(C.symbol('939 HK'),'0939.HK');assert.equal(C.symbol('6146'),'6146');
 const original=JSON.parse(fs.readFileSync('site/data/si-pricing-reference.json','utf8')),before=JSON.stringify(original),imported=C.fromReference(original.rows[0]);assert.equal(imported.couponBasis,'unconfirmed');assert.equal(imported.tenorUnit,'months');assert.equal(imported.step,null);assert.equal(imported.date,'');assert.equal(imported.source.reference,'SI-001');assert.equal(JSON.stringify(original),before);
 require('../site/si-reference-table.js');
@@ -44,6 +46,15 @@ for(const values of [[62.5,258.2],[.0001,.0004],[100,100],[100000,10000000],[100
 }
 assert.equal(C.monthLabel(Date.parse('2026-11-13T12:00Z')),'Nov-2026');
 const chart=C.svg(p,{TEST:{points:[['2025-11-01',50],['2026-04-30',180],['2026-05-01',100],['2026-11-01',110]]}});assert(chart.includes('Final KO'));
+assert.match(chart,/stroke="#497c31"[^>]*stroke-dasharray="2 3"><title>Final KO · 80<\/title>/);
+const peChart=C.svg(p,{TEST:{
+ points:[['2025-11-01',50],['2026-11-01',110]],
+ earnings:[{date:'2026-04-01',pe:42,forward:16},{date:'2026-05-01',pe:21,forward:28}]
+}});
+assert.match(peChart,/fill="#136149"[^>]*>21×<\/text>/);
+assert.match(peChart,/fill="#136149"[^>]*>16×<\/text>/);
+assert.match(peChart,/fill="#8f2334"[^>]*>42×<\/text>/);
+assert.match(peChart,/fill="#8f2334"[^>]*>28×<\/text>/);
 assert.match(chart,/class="si-price-extrema"[^>]*>[\s\S]*?>6M High: 110\.0<\/text>[\s\S]*?>6M Low: 100\.0<\/text>/);
 const grid=chart.match(/class="si-price-grid">([^<]*(?:<line[^>]+>[^<]*)*)<\/g>/)?.[1];
 assert.equal((grid.match(/<line/g)||[]).length,5);
