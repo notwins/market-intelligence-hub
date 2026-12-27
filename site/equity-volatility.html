@@ -3,81 +3,121 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Dated options IV and price-based volatility estimates for Market Intel's Earnings Quality Top 30.">
+  <meta name="description" content="Top 30 shares. Compare closing prices, valuation multiples, dated options IV and financial statements.">
   <title>Top 30 share volatility · Market Intelligence Hub</title>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/history-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/history-180.png">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js"></script>
-  <link rel="stylesheet" href="share-prices.css">
-  <link rel="stylesheet" href="equity-volatility.css?v=20261223">
+  <link rel="stylesheet" href="equity-volatility.css?v=20261227c">
   <script defer src="cross-asset-engine.js"></script>
+  <script defer src="financial-history.js"></script>
+  <script defer src="bos-equity.js"></script>
   <script defer src="share-prices.js"></script>
   <script defer src="equity-volatility-data.js?v=20261223"></script>
-  <script defer src="equity-volatility.js?v=20261223"></script>
+  <script defer src="equity-fundamentals.js?v=20261227c"></script>
+  <script defer src="equity-plots.js?v=20261227c"></script>
+  <script defer src="equity-volatility.js?v=20261227c"></script>
+  <script defer src="equity-report.js?v=20261227c"></script>
 </head>
 <body>
-<main class="volatility-page">
-  <header class="volatility-header">
-    <nav aria-label="Related pages">
-      <a href="external-sources.html">Data Sources</a>
-      <a href="cross-asset-returns.html#compare">Top 30 comparisons</a>
-      <a href="tools/accumulator-3d.html#iv-strike-review">NVDA IV and strike review</a>
-    </nav>
-    <h1>Top 30 share volatility</h1>
-    <p>Check options IV and price-based volatility for any saved session.</p>
+<main class="volatility-page" id="vol-app">
+  <header class="mast">
+    <div class="headline">
+      <div class="trail"><a href="desk.html">Market Intel</a> <span>/</span> <a href="cross-asset-returns.html#compare">Top 30 shares</a></div>
+      <h1>Price, valuation &amp; volatility</h1>
+    </div>
+    <div class="actions">
+      <button id="vol-settings" aria-expanded="false" aria-controls="vol-prefs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Settings</button>
+      <button class="primary" id="vol-pdf" title="Include expanded financial statements in the PDF" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save PDF</button>
+    </div>
   </header>
-
-  <section class="volatility-panel" aria-label="Dated volatility">
-    <div class="volatility-controls">
-      <label>Company<select id="vol-stock"></select></label>
-      <label>As of <input id="vol-date" type="date"></label>
-      <button type="button" id="vol-latest">Latest session</button>
-    </div>
-    <p class="volatility-status" id="vol-status" role="status">Loading the Hub daily archive…</p>
-    <div id="vol-readings" class="volatility-readings" hidden>
-      <table>
-        <caption>Annualized volatility (%)</caption>
-        <thead><tr><th scope="col">Tenor</th><th scope="col">Options IV</th><th scope="col">Price-based estimate</th></tr></thead>
-        <tbody id="vol-levels"></tbody>
-      </table>
-    </div>
+  <section hidden id="vol-prefs" class="panel" aria-label="Display settings">
+    <label>Font size <output id="vol-size-value"></output><input type="range" id="vol-size" min="14" max="21" step="1"></label>
+    <label>Text weight <output id="vol-weight-value"></output><input type="range" id="vol-weight" min="400" max="700" step="100"></label>
+    <label>Line thickness <output id="vol-width-value"></output><input type="range" id="vol-width" min="1.5" max="5" step="0.5"></label>
+    <button id="vol-reset">Reset settings</button>
   </section>
-
-  <section class="volatility-panel" aria-labelledby="vol-chart-title">
-    <div class="volatility-controls volatility-plot-head">
-      <h2 id="vol-chart-title">Volatility history</h2>
-      <label>Tenor <select id="vol-tenor"><option value="0">30 days</option><option value="1">90 days</option><option value="2">180 days</option></select></label>
-      <label>Period <select id="vol-period"><option value="92">3 months</option><option value="366">1 year</option><option value="0">Full history</option></select></label>
+  <section class="panel main-card">
+    <div class="company-row">
+      <div class="identity">
+        <img width="52" height="52" alt="" id="vol-logo">
+        <div class="symbol">
+          <label class="picker"><span id="vol-name">Company</span><span class="chevron"></span><select aria-label="Company" id="vol-stock"></select></label>
+          <div class="small" id="vol-listing"></div>
+        </div>
+      </div>
+      <div class="date-group">
+        <label>As of <input id="vol-date" type="date"></label>
+        <button id="vol-latest">Latest</button>
+      </div>
     </div>
-    <div class="volatility-legend"><span class="volatility-dot">Options IV</span><span class="volatility-dash">Price-based estimate</span></div>
-    <div id="vol-chart" class="volatility-chart" aria-labelledby="vol-chart-title"></div>
-    <p class="volatility-muted" id="vol-coverage"></p>
-    <div class="volatility-controls volatility-exports">
-      <button type="button" id="vol-download" disabled>Download company CSV</button>
-      <button type="button" id="vol-download-all" disabled>Download Top 30 CSV</button>
+    <div class="filters">
+      <div class="control"><span>Period</span><div class="segments" id="vol-period" role="group" aria-label="Chart period">
+        <button data-key="3">3M</button><button data-key="6">6M</button><button data-key="12">1Y</button><button data-key="36">3Y</button><button data-key="60">5Y</button><button data-key="0">All</button>
+      </div></div>
+      <div class="control"><span>Highs &amp; lows</span><div class="segments" id="vol-hilo" role="group" aria-label="Calendar highs and lows">
+        <button data-key="0">Off</button><button data-key="12">Year</button><button data-key="6">Half-year</button><button data-key="3">Quarter</button>
+      </div></div>
     </div>
-    <p class="volatility-status" id="vol-export-status" role="status"></p>
+    <p id="vol-status" role="status">Loading share history…</p>
+    <div id="vol-price" class="chart-block"></div>
   </section>
-
-  <details class="volatility-panel volatility-sources">
-    <summary>Data sources and method</summary>
-    <p>Options IV uses dated market options observations, with blanks where a tenor is unavailable. NVDA has an ongoing 30-day archive and reviewed 90- and 180-day readings for the December comparison.</p>
-    <p>The price-based estimate is the sample standard deviation of daily log close-to-close returns, multiplied by √252. The 30-, 90- and 180-day estimates use 21, 63 and 126 saved trading-session returns, respectively. The date lookup uses each listing’s own closing sessions.</p>
-    <p>CSV files retain the closing price, date, listing currency, separate options IV and estimate columns, and source references. Estimates use the daily observations in the Hub archive.</p>
-    <ul id="vol-links">
-      <li><a href="https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/manifest.json">Hub daily share closes</a></li>
-      <li><a href="tools/accumulator-trade-market.json">NVDA 30-day options archive</a></li>
-      <li><a href="data/nvda-reviewed-iv.json">Reviewed NVDA options observations</a></li>
-      <li><a href="https://datashop.cboe.com/volatility-surfaces">Cboe historical options surfaces</a></li>
-    </ul>
+  <div class="pair">
+    <section class="panel chart-block" id="vol-pe"></section>
+    <section class="panel chart-block" id="vol-pb"></section>
+  </div>
+  <section class="panel">
+    <div class="section-row">
+      <h2 id="vol-chart-title">Implied volatility</h2>
+      <div class="segments" role="group" id="vol-mode" aria-label="Volatility measure">
+        <button data-key="iv">Options IV</button><button data-key="rv">Realised</button>
+      </div>
+    </div>
+    <div id="vol-tenors"></div>
+    <div class="iv-tools"><span class="small" id="vol-coverage"></span><button id="vol-zoom" hidden>Zoom to shared dates</button></div>
+    <div class="chart-block" id="vol-chart"></div>
+    <details id="vol-readings" class="under">
+      <summary>Compare IV and realised volatility <span id="vol-level-date"></span></summary>
+      <table><thead><tr><th>Tenor</th><th>Options IV</th><th>Realised</th></tr></thead><tbody id="vol-levels"></tbody></table>
+    </details>
+  </section>
+  <details id="vol-extremes" class="panel" hidden>
+    <summary id="vol-extreme-label">Highs and lows</summary>
+    <div id="vol-extreme-table"></div>
   </details>
-  <details class="volatility-panel volatility-sources">
-    <summary>Load an options IV file</summary>
-    <p>Load a provider export converted to the <a href="data/nvda-reviewed-iv.json">options JSON format</a>. Each row contains an exchange session date followed by 30-, 90- and 180-day IV percentages. Use <code>null</code> for a missing tenor. Imports stay in this tab and are included in its CSV exports.</p>
-    <label class="volatility-import">Options IV JSON <input id="vol-import" type="file" accept=".json,application/json"></label>
-    <p class="volatility-status" id="vol-import-status" role="status"></p>
+  <section class="panel" id="vol-finances">
+    <div class="section-row">
+      <h2>Financial statements</h2>
+      <div class="actions">
+        <div class="segments" id="vol-frequency" role="group" aria-label="Financial statement periods">
+          <button data-key="annual">Annual</button><button data-key="statements">Quarterly</button>
+        </div>
+        <button id="vol-all">Open all</button>
+      </div>
+    </div>
+    <div class="small" id="vol-basis"></div>
+    <div id="vol-groups"></div>
+  </section>
+  <details class="panel" id="vol-data">
+    <summary>Sources &amp; data downloads</summary>
+    <div class="data-body">
+      <p id="vol-sources"></p><p id="vol-method"></p>
+      <div id="vol-links"></div>
+      <div class="actions">
+        <button id="vol-download" disabled>Company CSV</button>
+        <button id="vol-download-all" disabled>Top 30 CSV</button>
+      </div>
+      <p id="vol-export-status" role="status"></p>
+      <label for="vol-import">Load additional options IV from a <a href="data/nvda-reviewed-iv.json">JSON file</a> in this tab</label>
+      <input type="file" id="vol-import" accept=".json,application/json">
+      <p id="vol-import-status" role="status"></p>
+    </div>
   </details>
+  <nav class="related" aria-label="Related pages">
+    <a href="stocks-beta2.html">Stock history</a><a href="si-beta2.html">SI &amp; FCN</a><a href="tools/accumulator-3d.html#iv-strike-review">NVDA IV &amp; strike</a><a href="external-sources.html">Data sources</a>
+  </nav>
+  <div class="toast" id="vol-feedback" role="status" hidden></div>
 </main>
 </body>
 </html>

@@ -1,63 +1,158 @@
-:root {
-  color-scheme: light;
-  --vol-ink: #172f44;
-  --vol-muted: #4d6475;
-  --vol-edge: #ccdae3;
-  --vol-blue: #1d6199;
-  --vol-estimate: #8e571a;
+:root{color-scheme:light;--ink:#102c45;--sub:#4e6475;--edge:#d8e2e7;--sea:#0e7490;--navy:#143951;--up:#166534;--down:#ac3935}
+body{margin:0;background:#f2f5f7;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.volatility-page{--size:16px;--weight:400;--medium:550;--strong:700;box-sizing:border-box;font-size:var(--size);font-weight:var(--weight);font-variant-numeric:tabular-nums;max-width:1216px;width:100%;margin:auto;padding:24px clamp(12px,3vw,34px) 56px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.volatility-page *{box-sizing:border-box;min-width:0}
+.volatility-page [hidden]{display:none!important}
+.volatility-page :is(h1,h2,h3,p){margin:0}
+.volatility-page :is(h1,h2,h3,summary,strong){font-weight:var(--strong);letter-spacing:-.025em}
+.volatility-page h1{font-size:clamp(1.42em,2.5vw,1.9em);line-height:1.25;letter-spacing:-.038em}
+.volatility-page h2{font-size:1.24em;line-height:1.3}
+.volatility-page h3{font-size:1.05em}
+.volatility-page a{color:#165d78;text-underline-offset:3px}
+.volatility-page :is(button,input,select){font:inherit;color:inherit;max-width:100%;cursor:pointer}
+.volatility-page :is(button,input[type=date]){min-height:39px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--navy);background:white;border:1px solid #c9d6de;padding:7px 13px;font-size:.86em;font-weight:var(--medium);border-radius:9px;line-height:1.3}
+.volatility-page button:hover,.volatility-page button[aria-expanded=true]{background:#e9f3f6;border-color:#90b5c4}
+.volatility-page button.primary{background:var(--navy);border-color:var(--navy);color:white}
+.volatility-page button.primary:hover{background:#0e5269}
+.volatility-page button:disabled{cursor:default;opacity:.54}
+.volatility-page :focus-visible,.picker:focus-within{outline:3px solid #2688ae;outline-offset:3px}
+.volatility-page button svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}
+.mast,.actions,.section-row,.company-row,.identity,.filters,.control,.date-group,.iv-tools,.metric,.related,.trail,.capline,.statement-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mast,.company-row,.filters,.iv-tools,.capline,.section-row,.statement-heading{justify-content:space-between}
+.mast{margin-bottom:2px;gap:16px}
+.trail,.small,.capline,.related,.data-body,.under,.volatility-page #vol-status,.volatility-page .empty{font-size:.83em;line-height:1.5;color:var(--sub)}
+.trail{gap:9px;margin-bottom:4px;font-weight:var(--medium)}
+.trail a,.related a{text-decoration:none}
+.trail a:hover,.related a:hover{text-decoration:underline}
+.volatility-page .panel{padding:20px 22px;border:1px solid var(--edge);border-radius:16px;background:white;box-shadow:0 3px 6px #102f4404}
+.volatility-page .main-card{padding-top:18px}
+.identity{flex:1;flex-wrap:nowrap;gap:14px}
+.identity img{object-fit:contain;border-radius:9px;flex:none}
+.symbol{flex:1}
+.picker{display:inline-flex;align-items:center;position:relative;gap:16px;font-size:1.58em;line-height:1.26;font-weight:var(--strong);letter-spacing:-.035em;max-width:100%;border-radius:4px}
+.picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+.chevron,.volatility-page summary::before{display:inline-block;content:"";flex:none;width:8px;height:8px;border:solid #587385;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px;margin-bottom:4px}
+#vol-listing{margin-top:3px;font-weight:var(--medium)}
+.date-group label,.control>span{font-size:.82em;font-weight:var(--medium);color:var(--sub)}
+.date-group label{display:flex;gap:10px;align-items:center}
+.volatility-page input[type=date]{font-size:1.05em;min-width:146px;padding:6px 10px;min-height:39px}
+.filters{border-top:1px solid #e3eaee;margin-top:16px;padding:15px 0 6px}
+.segments{display:inline-flex;align-items:stretch;background:#edf2f5;gap:2px;padding:3px;border-radius:10px}
+.volatility-page .segments button{font-size:.82em;font-weight:var(--medium);min-height:32px;padding:6px 12px;flex:auto;border:0;border-radius:7px;background:transparent;color:#425d70}
+.volatility-page .segments button:hover{background:#fff}
+.volatility-page .segments button[aria-pressed=true]{background:var(--navy);color:white;box-shadow:0 1px 3px #0d283c21}
+#vol-prefs{display:flex;flex-wrap:wrap;align-items:center;gap:15px 26px;background:#fcfeff}
+#vol-prefs label{font-size:.88em;flex:1 1 155px;font-weight:var(--medium)}
+#vol-prefs output{float:right;color:#0e6a82}
+#vol-prefs input{display:block;width:100%;accent-color:var(--sea);margin:9px 0 0}
+.volatility-page #vol-status:not(:empty){margin-block:10px;color:#855311}
+.chart-block{container-type:inline-size}
+#vol-price{margin-top:12px}
+.metric{gap:5px 12px;align-items:baseline;justify-content:space-between}
+.metric .readout{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.readout strong{font-size:1.5em;line-height:1.12;letter-spacing:-.04em}
+#vol-price .readout strong{font-size:1.92em}
+.readout .return{font-size:.91em;font-weight:var(--strong);background:#edf6f0;padding:2px 8px;border-radius:5px;color:var(--up)}
+.readout .negative{background:#fbefeb;color:var(--down)}
+.ch-title{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ch-title small{font-size:.8em;color:var(--sub);font-weight:var(--medium)}
+.pair,.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.plot{position:relative;width:100%;margin:9px 0 2px;touch-action:pan-y;outline-offset:1px;cursor:crosshair}
+.plot svg{display:block;width:100%;overflow:visible;font-family:inherit}
+.capline{gap:4px 10px;margin-top:6px;font-size:.79em}
+.plot .tooltip{position:absolute;z-index:4;top:6px;max-width:96%;padding:9px 12px;pointer-events:none;box-shadow:0 3px 14px #14375226;background:#102c45f5;border-radius:9px;font-size:.84em;color:white;line-height:1.6;white-space:pre-line}
+.plot .cursor{position:absolute;inset:8px auto 25px;pointer-events:none;width:1px;background:#476075;opacity:.7}
+#vol-tenors{display:flex;margin:15px 0 10px;gap:10px}
+.volatility-page #vol-tenors button{flex:1 1 0;background:#fff;border-radius:10px;flex-wrap:wrap;gap:3px 12px;justify-content:flex-start;padding:11px 14px;border-color:var(--edge);text-align:left;color:var(--ink)}
+#vol-tenors button[aria-pressed=false]{opacity:.56;background:#f5f7f8}
+#vol-tenors button strong{font-size:1.36em;color:var(--key);line-height:1.2}
+#vol-tenors button span{display:flex;align-items:center;gap:7px}
+#vol-tenors button small{font-size:.92em;color:var(--sub);flex:1 1 100%}
+#vol-tenors i{width:19px;height:0;border-top:3px solid var(--key)}
+#vol-tenors button:nth-child(2) i{border-top-style:dashed}
+#vol-tenors button:nth-child(3) i{border-top-style:dotted}
+#vol-zoom{font-size:.8em;min-height:32px;padding:6px 10px}
+.volatility-page details summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;color:var(--navy)}
+.volatility-page summary::-webkit-details-marker{display:none}
+.volatility-page details:not([open])>summary:before{transform:rotate(-45deg);margin-bottom:0}
+.volatility-page .under{border-top:1px solid #e6edf1;margin-top:15px;padding-top:12px}
+.volatility-page .under summary{font-weight:var(--medium);letter-spacing:0}
+#vol-level-date{margin-left:auto;color:var(--sub)}
+.volatility-page table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95em}
+.volatility-page th,.volatility-page td{text-align:right;border-bottom:1px solid var(--edge);padding:9px 6px}
+.volatility-page th:first-child,.volatility-page td:first-child{text-align:left}
+.volatility-page thead{color:var(--sub)}
+#vol-extreme-table{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;font-size:.86em}
+.volatility-page caption{text-align:left;color:var(--sea);font-weight:var(--strong)}
+.volatility-page td small{display:block;font-size:.91em;color:var(--sub)}
+#vol-basis{margin:6px 0 4px}
+#vol-groups>details{border-top:1px solid var(--edge);margin-top:15px;padding-top:15px}
+#vol-groups>details>summary span{margin-left:auto;font-size:.82em;color:var(--sub);font-weight:var(--weight);letter-spacing:0}
+#vol-groups .bars{margin:15px 0 0;gap:14px}
+#vol-groups .bars article{background:#fafcfd;border:1px solid #e0e8ed;border-radius:11px;padding:15px}
+#vol-groups .bars article:last-child:nth-child(odd){grid-column:1/-1}
+#vol-groups .readout strong{font-size:1.2em}
+#vol-groups .metric{gap:6px 12px}
+.volatility-page .empty{padding:24px 0 10px}
+.volatility-page .data-body{margin-top:14px;display:grid;gap:12px;overflow-wrap:anywhere}
+.volatility-page .data-body :empty:not(input){display:none}
+#vol-links,.related{display:flex;gap:10px 22px;flex-wrap:wrap}
+.related{justify-content:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:900;background:var(--ink);color:white;box-shadow:0 4px 20px #11283925;border-radius:12px;font-size:.9em;padding:12px 18px;width:max-content;max-width:92vw}
+@media(max-width:850px){
+  .volatility-page{padding-top:17px;gap:12px}
+  .volatility-page .panel{padding:16px}
+  .pair,.bars{grid-template-columns:1fr;gap:12px}
+  .control{flex:1 1 100%;justify-content:space-between}
+  .filters{gap:10px}
+  .company-row{gap:15px}
+  .volatility-page .segments button{padding:6px 10px}
+  .mast{gap:10px}
 }
-
-* { box-sizing: border-box; }
-body { margin: 0; background: #f2f6f8; color: var(--vol-ink); font: 1rem/1.5 system-ui, sans-serif; }
-a { color: #175a80; }
-.volatility-page { width: min(100%, 1050px); margin: auto; padding: 24px clamp(12px, 3vw, 28px) 44px; }
-.volatility-header { padding-block: 2px 14px; }
-.volatility-header nav { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .86rem; }
-.volatility-header h1 { margin: 9px 0 0; font-size: clamp(1.75rem, 4.8vw, 2.7rem); letter-spacing: -.035em; line-height: 1.12; }
-.volatility-header p { margin: 6px 0 0; color: var(--vol-muted); }
-.volatility-panel {
-  min-width: 0; margin: 0 0 13px; padding: clamp(11px, 2vw, 19px);
-  border: 1px solid var(--vol-edge); border-radius: 10px; background: #fff;
+@media(max-width:620px){
+  .volatility-page{padding:15px 10px 36px}
+  .mast{margin-inline:3px}
+  .mast h1{font-size:1.34em}
+  .volatility-page .panel{padding:14px 12px;border-radius:12px}
+  .mast .actions{width:100%;gap:8px}
+  .mast .actions button{flex:1}
+  .identity,.date-group{flex:1 1 100%}
+  .identity img{width:43px;height:43px}
+  .picker{font-size:1.4em}
+  .date-group label{flex:1}
+  .date-group input{flex:1}
+  .control{gap:4px}
+  .segments{flex:1;max-width:100%}
+  .filters .segments{flex:1 1 100%}
+  .volatility-page .segments button{padding:6px 4px;min-height:35px;font-size:max(12px,.77em);overflow-wrap:anywhere}
+  .volatility-page .actions{gap:6px}
+  .volatility-page .actions button:not([data-key]){padding:7px 9px}
+  #vol-price .readout strong{font-size:1.66em}
+  #vol-tenors{gap:5px}
+  .volatility-page #vol-tenors button{padding:9px 6px;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;font-size:.78em}
+  #vol-tenors button strong{font-size:1.15em;overflow-wrap:anywhere}
+  #vol-tenors i{width:13px}
+  #vol-tenors button span{gap:4px}
+  #vol-tenors button small{font-size:.89em}
+  .section-row>.actions{width:100%}
+  .volatility-page #vol-groups .bars article{padding:12px 9px}
+  .volatility-page table{font-size:.89em}
+  .volatility-page input[type=date]{min-width:126px}
+  .volatility-page .under summary{font-size:1em}
+  .volatility-page th,.volatility-page td{padding-inline:3px}
 }
-.volatility-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 9px 12px; }
-.volatility-controls label, .volatility-import { display: grid; min-width: 0; gap: 3px; font-size: .83rem; font-weight: 650; }
-.volatility-page select, .volatility-page input, .volatility-page button {
-  max-width: 100%; min-height: 42px; font: inherit; color: var(--vol-ink);
+#vol-chart.compare{display:grid;grid-template-columns:1.85fr 1fr;gap:20px}
+.shared-view{padding:10px 12px 7px;background:#f5f9fb;border:1px solid #dbe6eb;border-radius:12px}
+.shared-view h3{font-size:.91em}
+.shared-view .capline{margin-top:1px}
+#vol-chart{margin-top:8px}
+@media(max-width:780px){
+  #vol-chart.compare{grid-template-columns:1fr;gap:14px}
+  #vol-chart.compare .shared-view{order:-1}
 }
-.volatility-page select, .volatility-page input[type="date"], .volatility-page button {
-  padding: 6px 9px; border: 1px solid #9bb2c1; background: #f8fbfd; border-radius: 6px;
-}
-.volatility-page button { font-size: .86rem; font-weight: 650; cursor: pointer; }
-.volatility-page button:disabled { cursor: default; opacity: .55; }
-.volatility-page :is(button, select, input, a, summary):focus-visible { outline: 3px solid #236da4; outline-offset: 2px; }
-.volatility-status { min-height: 1.15em; margin: 8px 0 2px; color: var(--vol-muted); font-size: .85rem; }
-.volatility-status:empty { min-height: 0; margin: 0; }
-.volatility-readings table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.volatility-readings caption { margin-bottom: 4px; text-align: left; font-weight: 650; }
-.volatility-readings :is(th, td) { padding: 7px 8px; border-top: 1px solid var(--vol-edge); text-align: right; }
-.volatility-readings :is(th, td):first-child { text-align: left; }
-.volatility-readings thead th { font-size: .8rem; color: var(--vol-muted); background: #f5f8fb; }
-.volatility-readings .options { color: var(--vol-blue); font-weight: 700; }
-.volatility-readings .estimate { color: var(--vol-estimate); font-weight: 600; }
-.volatility-plot-head h2 { flex: 1 1 11rem; margin: 0; font-size: 1.14rem; }
-.volatility-legend { display: flex; flex-wrap: wrap; gap: 4px 19px; margin-block: 8px 2px; font-size: .82rem; }
-.volatility-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.volatility-dot::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--vol-blue); }
-.volatility-dash::before { content: ""; width: 1rem; border-top: 2px dashed var(--vol-estimate); }
-.volatility-chart .mp-chart { display: block; width: 100%; max-height: 320px; }
-.volatility-chart polyline.mp-line-0 { display: none; }
-.volatility-chart polyline.mp-line-1 { stroke-dasharray: 5 3; }
-.volatility-chart circle.mp-line-0 { fill: var(--vol-blue); stroke: #fff; stroke-width: .7; opacity: 1; r: 2.7px; }
-.volatility-chart circle.mp-line-1 { fill: var(--vol-estimate); opacity: 0; }
-.volatility-chart circle.mp-line-1:hover { opacity: 1; }
-.volatility-muted { margin: 7px 0; color: var(--vol-muted); font-size: .84rem; }
-.volatility-exports { margin-top: 12px; }
-.volatility-sources summary { cursor: pointer; font-weight: 700; }
-.volatility-sources p { margin: 8px 0; max-width: 83ch; font-size: .89rem; }
-.volatility-sources ul { margin-bottom: 0; padding-left: 18px; font-size: .89rem; }
-
-@media (max-width: 530px) {
-  .volatility-controls label:has(#vol-stock) { flex: 1 1 100%; }
-  .volatility-plot-head h2 { flex-basis: 100%; }
-  .volatility-readings :is(th, td) { padding-inline: 5px; }
+@media(max-width:370px){
+  .volatility-page .segments button{font-size:12px}
+  .date-group label{flex-wrap:wrap;gap:5px}
+  .date-group{align-items:end}
+  .volatility-page #vol-tenors button{font-size:min(.77em,14px)}
 }

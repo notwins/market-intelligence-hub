@@ -1,31 +1,68 @@
-(function () {
+(function(){
   'use strict';
-
-  const D = window.EquityVolatilityData;
-  const E = window.CrossAssetEngine;
-  const prices = window.MarketPrices;
-  const base = new URL('.', document.currentScript.src);
-  const manifestUrl = 'https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/manifest.json';
-  const nvdaIvUrl = 'https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean';
-  const listings = new Map(E.roster.map(ticker => [ticker, E.currencyFor(ticker)]));
-  const el = id => document.getElementById('vol-' + id);
-  const stock = el('stock'), date = el('date'), tenor = el('tenor'), period = el('period');
-  const status = el('status'), plot = el('chart'), coverage = el('coverage');
-  const download = el('download'), downloadAll = el('download-all');
-  const exportStatus = el('export-status'), importStatus = el('import-status');
-  const day = 86400000;
-  const dateText = new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeZone: 'UTC'});
-  const percent = value => value === null ? '—' :
-    value.toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-  let selected = null, requestId = 0, imported = new Map(), exportInProgress = false;
-
+  const {plot,svg,number,short,fmt,esc,extremes,clamp}=window.EquityPlots;
+  const D=window.EquityVolatilityData, E=window.CrossAssetEngine, prices=window.MarketPrices;
+  const base=new URL('.',document.currentScript.src);
+  const manifestUrl='https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/manifest.json';
+  const nvdaIvUrl='https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean';
+  const listings=new Map(E.roster.map(t=>[t,E.currencyFor(t)]));
+  const el=id=>document.getElementById('vol-'+id);
+  const app=el('app'),stock=el('stock'),date=el('date'),status=el('status');
+  const download=el('download'),downloadAll=el('download-all'),exportStatus=el('export-status'),importStatus=el('import-status');
+  let selected=null,requestId=0,imported=new Map(),exportInProgress=false;
+  const state={period:'36',hilo:'12',mode:'iv',frequency:'annual',zoom:false,visible:[true,true,true]};
+  const preferences={size:16,weight:400,width:3};
+  const openSections=new Set();
+  const defaults={...preferences}, key='market-intel-equity-view-1';
+  const finite=Number.isFinite;
+  const colors=['#135e9d','#0b806c','#b25c18'];
+  const controlNames=['period','hilo','mode','frequency'];
+  const resetTips=()=>{for(const box of app.querySelectorAll('.cursor,.tooltip'))box.hidden=true;};
+  app.addEventListener('pointerdown',resetTips,true);
+  const today=()=>new Date(Date.now()+28800000).toISOString().slice(0,10);
+  const periodTitle=()=>state.period==='0'?'Full history':state.period<12?state.period+'M':Number(state.period)/12+'Y';
+  const interval=()=>({0:'Off',12:'Yearly',6:'Half-yearly',3:'Quarterly'})[state.hilo];
+  const clip=(series,from,end)=>series.filter(([d,n])=>d>=from&&d<=end&&finite(n));
+  function back(d,m){
+    if(!+m)return '0000-01-01';
+    const x=new Date(d),day=x.getUTCDate();
+    x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()-m);
+    x.setUTCDate(Math.min(day,new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate()));
+    return x.toISOString().slice(0,10);
+  }
+  function prefs(){
+    return {font:Math.max(12,preferences.size-3),weight:Math.min(750,preferences.weight+100),line:preferences.width,hilo:+state.hilo};
+  }
+  function readSettings(values){
+    for(const k of Object.keys(preferences)){
+      const input=el(k);
+      input.value=finite(values[k])?values[k]:defaults[k];
+      preferences[k]=input.valueAsNumber;
+      el(k+'-value').value=input.value+(k==='weight'?'':' px');
+    }
+    app.style.setProperty('--size',preferences.size+'px');
+    for(const [k,n] of [['weight',0],['medium',150],['strong',300]])app.style.setProperty('--'+k,Math.min(850,preferences.weight+n));
+  }
+  function settings(values){
+    readSettings(values);
+    try{localStorage.setItem(key,JSON.stringify(preferences));}catch{}
+    redraw();
+  }
+  try{readSettings(JSON.parse(localStorage.getItem(key))||defaults);}catch{readSettings(defaults);}
+  for(const k of Object.keys(preferences))el(k).oninput=()=>settings({...preferences,[k]:el(k).valueAsNumber});
+  el('reset').onclick=()=>settings(defaults);
+  el('settings').onclick=()=>{
+    el('prefs').hidden=!el('prefs').hidden;
+    el('settings').setAttribute('aria-expanded',String(!el('prefs').hidden));
+  };
+  const percent = v=>number(v,'vol');
   async function getJson(path) {
     const response = await fetch(new URL(path, base), {cache: 'no-cache'});
     if (!response.ok) throw new Error('Data unavailable.');
     return response.json();
   }
 
-  const sources = Promise.allSettled([
+  function loadOptions(){return Promise.allSettled([
     getJson('tools/accumulator-trade-market.json').then(report => {
       if (report.ticker !== 'NVDA' || report.currency !== 'USD' || !Array.isArray(report.iv30)) {
         throw new Error('Unexpected NVDA IV data.');
@@ -42,13 +79,14 @@
       }, listings);
     }),
     getJson('data/nvda-reviewed-iv.json').then(data => D.optionsIndex(data, listings))
-  ]);
+  ]);}
+  let sources=loadOptions();
 
   async function loadHistory(ticker, extra) {
     const currency = listings.get(ticker);
     const identity = D.key(ticker, currency);
     const [observations, sourceResults] = await Promise.all([
-      prices.series(ticker).catch(() => null),
+      prices.series(ticker,{allowSaved:true}).catch(() => null),
       sources
     ]);
     const verified = observations?.item?.ticker === ticker && observations.item.currency === currency;
@@ -61,7 +99,7 @@
       name: verified ? observations.item.name : ticker,
       closeUrl: verified ? D.safeSource(observations.item.history_url) || manifestUrl : '',
       closeQuote: verified ? observations.quote : null,
-      hasCloses: points.length > 0,
+      hasCloses: points.length > 0, saved: !!observations?.saved,
       optionsSourceUnavailable: ticker === 'NVDA' && sourceResults.some(result => result.status === 'rejected')
     };
   }
@@ -92,67 +130,311 @@
     el('levels').replaceChildren(...rows);
   }
 
-  function render() {
-    const rows = selected?.rows || [];
-    const asOf = D.validDate(date.value) ? date.value : rows.at(-1)?.date;
-    const viewed = rows.findLast(row => row.date <= asOf);
-    coverage.textContent = '';
-    plot.replaceChildren();
-    el('readings').hidden = !viewed;
-    if (!viewed) {
-      status.textContent = rows.length ?
-        'First saved session · ' + dateText.format(new Date(rows[0].date)) :
-        'No validated volatility or closing history is available for ' + stock.value + '.';
+
+  function tipText(model,date){
+    const entries=model.series.flatMap(s=>{
+      const p=s.index.get(date);
+      if(!finite(p))return [];
+      const val=model.bars?'USD '+fmt(p*model.scale,2):
+        (model.kind==='price'?selected.currency+' ':'')+fmt(p,model.kind==='price'?4:6)+(model.kind==='vol'?'%':model.kind==='multiple'?'×':'');
+      return [s.name+'   '+val];
+    });
+    return [model.bars?model.labels[date]+' · '+short(date):short(date),...entries].join('\n');
+  }
+  function draw(host,model){
+    const width=Math.floor(host.clientWidth);
+    if(!width)return;
+    const h=(model.title==='All three tenors'?207:model.bars?186:model.kind==='price'?width>700?290:234:model.kind==='vol'?240:205)+Math.max(0,preferences.size-16)*7;
+    const graph=plot(model,width,h,model.title==='All three tenors'?{...prefs(),hilo:0}:prefs());
+    if(!graph)return;
+    host.innerHTML=svg(graph,model.title+' · '+model.unit+' · '+model.range)+
+      '<div class="cursor" hidden></div><div class="tooltip" hidden></div>';
+    const cursor=host.querySelector('.cursor'),tip=host.querySelector('.tooltip');
+    const dates=graph.dates,positions=dates.map(graph.x);
+    let ix=dates.length-1;
+    function inspect(i){
+      ix=clamp(i,0,dates.length-1);
+      const x=positions[ix];
+      const text=tipText(model,dates[ix]);
+      cursor.style.left=x+'px';cursor.hidden=false;
+      tip.textContent=text;tip.hidden=false;
+      const w=tip.offsetWidth;
+      tip.style.left=clamp(x+w+14<width?x+10:x-w-10,0,width-w)+'px';
+      host.setAttribute('aria-label',text.replaceAll('\n',' · '));
+    }
+    function hover(e){
+      const pos=e.clientX-host.getBoundingClientRect().left;
+      let a=0,b=dates.length-1;
+      while(a<b){const m=(a+b)>>1;if(pos>(positions[m]+positions[m+1])/2)a=m+1;else b=m;}
+      inspect(a);
+    }
+    function reset(){cursor.hidden=tip.hidden=true;}
+    host.onpointerdown=hover;
+    host.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)hover(e);};
+    host.onpointerleave=e=>{if(e.pointerType==='mouse')reset();};
+    host.onblur=reset;
+    host.onkeydown=e=>{
+      const k=e.key;
+      if(k==='Escape')reset();
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(k))return;
+      e.preventDefault();inspect(k==='Home'?0:k==='End'?dates.length-1:ix+(k==='ArrowLeft'?-1:1));
+    };
+  }
+  const models=new Map();
+  function redraw(){
+    for(const [host,m] of models)if(host.isConnected&&host.clientWidth)draw(host,m);
+  }
+  let nextFrame=0,lastWidth;
+  new ResizeObserver(()=>{
+    if(lastWidth===app.clientWidth)return;
+    lastWidth=app.clientWidth;
+    cancelAnimationFrame(nextFrame);nextFrame=requestAnimationFrame(redraw);
+  }).observe(app);
+  const rangeText=(a,b)=>a===b?short(a):short(a)+' – '+short(b);
+  function drawBlock(container,m){
+    const multi=m.kind==='vol';
+    const all=m.series.flatMap(s=>s.points.map(p=>p[0])).sort();
+    m.range=all.length?rangeText(all[0],all.at(-1)):'';
+    for(const s of m.series)s.index=new Map(s.points);
+    const last=m.series[0]?.points.at(-1),value=last?number(last[1],m.kind):'—';
+    m.value=value;
+    const title=`<div class="ch-title"><${m.bars?'h3':'h2'}>${esc(m.title)}</${m.bars?'h3':'h2'}><small>${esc(m.unit)}</small></div>`;
+    const change=m.returnText?`<span title="Price change, first to last close in view" class="return ${m.negative?'negative':''}">${esc(m.returnText)}</span>`:'';
+    const head=multi?'':`<div class="metric">${title}<div class="readout"><strong>${value}</strong>${change}</div></div>`;
+    if(!all.length){
+      container.innerHTML=head+'<p class="empty">'+esc(m.empty||'No observations in this period.')+'</p>';return;
+    }
+    container.innerHTML=head+`<div class="plot" tabindex="0" aria-label="${esc(m.title)}. Use left and right arrows to read values."></div><div class="capline"><span>${esc(m.range)}</span><span>${esc(m.source)}</span></div>`;
+    const host=container.querySelector('.plot');models.set(host,m);draw(host,m);
+  }
+  function chart(kind,title,unit,source,points,color,empty){
+    return {kind,title,unit,source,empty,series:[{points,name:title,color,maxGap:kind==='multiple'?55:9}]};
+  }
+  function computeVolatility(rows){
+    const isIV=state.mode==='iv';
+    const matched=rows.filter(r=>r.iv.every(Boolean));
+    el('zoom').hidden=!isIV||matched.length<2||matched.length===rows.filter(r=>r.iv.some(Boolean)).length;
+    if(el('zoom').hidden)state.zoom=false;
+    el('zoom').textContent=state.zoom?'Show full period':'Zoom to shared dates';
+    const active=state.zoom?matched:rows;
+    const sources=new Set();
+    const series=D.horizons.map(({days},i)=>{
+      const breaks=new Set(),points=[];
+      let gap=false;
+      for(const r of active){
+        const v=isIV?r.iv[i]?.value:r.rv[i];
+        if(!finite(v)){gap=true;continue;}
+        if(isIV)sources.add(r.iv[i].source);
+        if(gap)breaks.add(r.date);
+        points.push([r.date,v]);gap=false;
+      }
+      return {name:days+'D',color:colors[i],points,dash:['','8 5','2 5'][i],breaks,maxGap:8};
+    });
+    if(!series.some((s,i)=>state.visible[i]&&s.points.length))state.visible=[true,true,true];
+    const title=isIV?'Implied volatility':'Realised volatility';
+    el('chart-title').textContent=title;
+    el('tenors').innerHTML=series.map((s,i)=>{
+      const p=s.points.at(-1);
+      return `<button type="button" style="--key:${s.color}" data-i="${i}" aria-pressed="${state.visible[i]}" ${p?'':'disabled'}><span><i></i>${s.name}</span><strong>${p?number(p[1],'vol'):'—'}</strong><small>${p?short(p[0]):'No readings'}</small></button>`;
+    }).join('');
+    const counts=series.map(s=>s.points.length);
+    el('coverage').textContent=counts.some(Boolean)?(state.zoom?matched.length+' shared dates':`Observations · ${series.map((s,i)=>s.name+' '+counts[i]).join('  /  ')}`):'';
+    const source=isIV?([...sources].length===1?[...sources][0]:'Options archive & imports'):'21 / 63 / 126 trading sessions';
+    const model={title,kind:'vol',unit:'Annualised %',source,series:series.filter((s,i)=>state.visible[i]),
+      empty:isIV?'No options IV for this period. Select Realised to see volatility from closing prices.':'Not enough daily closes for this period.'};
+    const box=el('chart');
+    const compare=isIV&&!state.zoom&&matched.length>1&&model.series.length===3&&
+      Date.parse(matched.at(-1).date)-Date.parse(matched[0].date)<
+      .28*(Date.parse(active.findLast(r=>r.iv.some(Boolean)).date)-Date.parse(active.find(r=>r.iv.some(Boolean)).date));
+    box.classList.toggle('compare',compare);
+    if(compare){
+      box.innerHTML='<div class="full-view"></div><div class="shared-view"><h3>All three tenors</h3><div class="close-up"></div></div>';
+      drawBlock(box.querySelector('.full-view'),model);
+      model.detail={...model,title:'All three tenors',source:'',series:series.map((s,i)=>({...s,points:matched.map(r=>[r.date,r.iv[i].value])}))};
+      drawBlock(box.querySelector('.close-up'),model.detail);
+    }else drawBlock(box,model);
+    return model;
+  }
+  function highLows(charts){
+    const panels=[];
+    for(const m of charts)for(const s of m.series){
+      const rows=extremes(s.points,+state.hilo).reverse();
+      if(!rows.length)continue;
+      const caption=m.title+' '+(m.kind==='vol'?s.name:m.unit);
+      const cell=p=>`<td>${number(p[1],m.kind)}<small>${short(p[0])}</small></td>`;
+      panels.push(`<table><caption>${esc(caption)}</caption><thead><tr><th>Period</th><th>High</th><th>Low</th></tr></thead><tbody>`+
+        rows.map(r=>`<tr><th>${r.label}</th>${cell(r.hi)}${cell(r.lo)}</tr>`).join('')+'</tbody></table>');
+    }
+    el('extremes').hidden=!panels.length;
+    el('extreme-label').textContent=interval()+' highs and lows in view';
+    el('extreme-table').innerHTML=panels.join('');
+  }
+  const groups=[
+    ['Income statement',[['revenue','Revenue','#0369a1'],['netIncome','Net income','#13765f']]],
+    ['Balance sheet',[['assets','Total assets','#17698d'],['liabilities','Total liabilities','#8e3d49'],['equity','Net assets','#116e65']]],
+    ['Cash flow',[['operatingCashFlow','Operating cash flow','#0369a1'],['freeCashFlow','Free cash flow','#13765f']]]
+  ];
+  function syncGroups(){
+    const sections=[...el('groups').querySelectorAll('details')];
+    const full=sections.every(x=>x.open);
+    el('all').textContent=full?'Close all':'Open all';
+    el('all').disabled=!sections.length;
+    for(const d of sections){
+      if(d.open)openSections.add(d.dataset.group);else openSections.delete(d.dataset.group);
+    }
+  }
+  el('all').onclick=()=>{
+    const sections=[...el('groups').querySelectorAll('details')];
+    const next=sections.some(d=>!d.open);
+    for(const d of sections)d.open=next;
+    syncGroups();redraw();
+  };
+  function statements(f,end){
+    const root=el('groups');root.replaceChildren();
+    const annual=state.frequency==='annual';
+    const rows=f[state.frequency].filter(r=>r.date<=end).slice(annual?-10:-16);
+    const tables=[];
+    el('basis').textContent=rows.length?'USD · Fiscal period ends · '+rangeText(rows[0].date,rows.at(-1).date):'No matching statements for these dates.';
+    for(const [group,items] of groups){
+      const parts=items.filter(([k])=>rows.some(r=>finite(r[k])));
+      if(!parts.length)continue;
+      const section=document.createElement('details');
+      section.dataset.group=group;section.open=openSections.has(group);
+      section.innerHTML=`<summary>${group}<span>${parts.length} charts</span></summary><div class="bars"></div>`;
+      root.append(section);
+      section.ontoggle=()=>{if(section.isConnected){syncGroups();if(section.open)redraw();}};
+      for(const [k,title,color] of parts){
+        const obs=rows.filter(r=>finite(r[k]));
+        const max=Math.max(...obs.map(r=>Math.abs(r[k])));
+        const scale=max>=1e9?1e9:1e6,unit=scale===1e9?'USD bn':'USD m';
+        const points=obs.map(r=>[r.date,r[k]/scale]);
+        const last=obs.at(-1);
+        const m=chart('amount',title,unit,last.label,points,color);
+        m.tags={};m.labels={};m.scale=scale;m.bars=true;m.group=group;
+        for(const r of obs){
+          m.labels[r.date]=r.label;
+          m.tags[r.date]=annual?r.label.replace(/^FY\s*/,''):r.label.replace(/ (?:19|20)(\d\d)$/,' $1');
+        }
+        const box=document.createElement('article');section.querySelector('.bars').append(box);
+        drawBlock(box,m);tables.push(m);
+      }
+    }
+    syncGroups();
+    return tables;
+  }
+  function links(f,rows,end){
+    const refs=new Map();
+    const add=(name,url)=>{if(url)refs.set(url,name);};
+    add('Closing prices',selected.closeUrl||manifestUrl);
+    add(f.source,f.sourceUrl);
+    for(const r of rows)for(const iv of r.iv)if(iv)add(iv.source+' · '+D.horizons[r.iv.indexOf(iv)].days+'D',iv.url);
+    for(const s of f[state.frequency].findLast(r=>r.date<=end)?.sources||[])add(s.label,D.safeSource(s.url));
+    el('links').innerHTML=Array.from(refs,([url,name])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join('');
+    el('sources').textContent=[f.method,'Highs and lows use available observations in each calendar period.'].filter(Boolean).join(' ');
+    el('method').textContent='Annualised realised volatility uses 21, 63 and 126 daily log returns. Financials use fiscal period ends. Free cash flow is operating cash flow less capital spending.';
+  }
+  function render(){
+    if(!selected)return;
+    models.clear();
+    const rows=selected.rows,f=selected.f,cut=date.value||today();
+    const viewed=rows.findLast(r=>r.date<=cut);
+    const end=cut,start=back(end,+state.period);
+    const windowRows=rows.filter(r=>r.date>=start&&r.date<=end);
+    const points=windowRows.filter(r=>finite(r.close)).map(r=>[r.date,r.close]);
+    const last=points.at(-1);
+    const q=selected.closeQuote,info=[];
+    if(!selected.hasCloses)info.push('Daily closing prices unavailable');
+    else if(!viewed)info.push('First saved date · '+short(rows[0].date));
+    else if(last&&last[0]!==cut)info.push('Last close · '+short(last[0]));
+    if(q&&last&&q.date===last[0]&&['source_unverified','basis_review','fetch_failed','provider_lag'].includes(q.status))info.push(prices.quoteStatus(q));
+    if(selected.saved)info.push('Showing saved prices');
+    if(selected.optionsSourceUnavailable)info.push('Part of the options archive is unavailable');
+    if(f.partial)info.push('Some valuation or statement data could not load');
+    status.textContent=info.join(' · ');
+    const price=chart('price','Closing price',selected.currency,'Market Intel · Daily close',points,'#0e7490','No closing prices in this period.');
+    if(points.length>=2){
+      const change=(last[1]/points[0][1]-1)*100;
+      price.returnText=(change>0?'+':'')+number(change,'vol');price.negative=change<0;
+    }
+    drawBlock(el('price'),price);
+    const list=[price];
+    for(const [i,k] of ['pe','pb'].entries()){
+      const ps=clip(f[k],start,end);
+      const m=chart('multiple',f.ratioLabels[i],i?'Price / book value':'Price / earnings',f.source||'',ps,i?'#167466':'#235896',
+        f[k].length?'No observations in this period. Choose a longer range.':'No matched '+k.toUpperCase().split('').join('/')+' history for this listing.');
+      drawBlock(el(k),m);list.push(m);
+    }
+    const vol=computeVolatility(windowRows);list.push(vol);
+    el('readings').hidden=!viewed;
+    if(viewed){el('level-date').textContent=short(viewed.date);levels(viewed);}
+    highLows(list);
+    const financial=statements(f,cut);
+    links(f,windowRows,cut);
+    el('pdf').disabled=!list.some(m=>m.range)&&!financial.length;
+    window.EquityReportData=()=>({charts:list,financial:financial.filter(m=>openSections.has(m.group)),name:el('name').textContent,
+      ticker:selected.ticker,asOf:cut,period:periodTitle(),interval:interval(),frequency:state.frequency,settings:prefs(),info:status.textContent});
+  }
+  async function showStock(){
+    const id=++requestId,t=stock.value;
+    selected=null;models.clear();window.EquityReportData=null;el('chart').classList.remove('compare');
+    el('logo').src='assets/company-logos/'+encodeURIComponent(t)+'.webp';
+    el('logo').hidden=false;el('logo').onerror=()=>{el('logo').hidden=true;};
+    el('name').textContent=names[t]||t;
+    el('listing').textContent=t+' · '+listings.get(t);
+    status.textContent='Loading '+t+'…';
+    for(const k of ['price','pe','pb','chart','tenors','groups','levels','coverage','links','method','sources','basis'])el(k).replaceChildren();
+    for(const k of ['zoom','readings','extremes'])el(k).hidden=true;
+    download.disabled=el('pdf').disabled=el('all').disabled=true;
+    let history,f;
+    try{
+      [history,f]=await Promise.all([loadHistory(t,imported),window.EquityFundamentals.load(t,listings.get(t))]);
+    }catch{
+      if(id===requestId)status.textContent='Unable to load this listing. Select Latest to retry.';
       return;
     }
-
-    const listing = selected.name === selected.ticker ? selected.ticker : selected.name + ' (' + selected.ticker + ')';
-    const information = [listing + ' · ' + selected.currency, dateText.format(new Date(viewed.date))];
-    if (viewed.date < asOf) information.push('latest saved session on or before the selected date');
-    if (viewed.close !== null) {
-      information.push('close ' + viewed.close.toLocaleString('en-SG', {maximumFractionDigits: 4}));
-      const quote = selected.closeQuote;
-      if (quote?.date === viewed.date && ['basis_review', 'source_unverified', 'fetch_failed'].includes(quote.status)) {
-        information.push(prices.quoteStatus(quote).replace('; ', ' · '));
-      }
-    } else if (!selected.hasCloses) information.push('share closes unavailable');
-    if (viewed.iv.every(value => !value)) information.push('options IV unavailable for this session');
-    if (selected.optionsSourceUnavailable) information.push('part of the NVDA options archive is temporarily unavailable');
-    status.textContent = information.join(' · ');
-    levels(viewed);
-
-    const minTime = Number(period.value) ? Date.parse(viewed.date) - Number(period.value) * day : -Infinity;
-    const index = Number(tenor.value);
-    const inView = rows.filter(row => row.date <= viewed.date && Date.parse(row.date) >= minTime);
-    const market = inView.filter(row => row.iv[index]).map(row => [row.date, row.iv[index].value]);
-    const estimates = inView.filter(row => row.rv[index] !== null).map(row => [row.date, row.rv[index]]);
-    plot.innerHTML = prices.svg([
-      {name: 'Options IV', points: market},
-      {name: 'Price-based estimate', points: estimates}
-    ], [], [], {width: 920, maxWidth: 920, expanded: true,
-      seriesLabel: 'annualized volatility (%)', colors: ['#1d6199', '#8e571a']});
-    coverage.textContent = market.length.toLocaleString('en-SG') + ' options observations · ' +
-      estimates.length.toLocaleString('en-SG') + ' price-based estimates in view';
-  }
-
-  async function showStock() {
-    const request = ++requestId;
-    const ticker = stock.value;
-    selected = null;
-    download.disabled = true;
-    el('readings').hidden = true;
-    coverage.textContent = '';
-    plot.replaceChildren();
-    status.textContent = 'Loading ' + ticker + '…';
-    const history = await loadHistory(ticker, imported);
-    if (request !== requestId) return;
-    selected = history;
-    if (!date.value && selected.rows.length) date.value = selected.rows.at(-1).date;
-    download.disabled = !selected.rows.length;
-    downloadAll.disabled = exportInProgress;
+    if(id!==requestId)return;
+    selected={...history,f};
+    el('name').textContent=names[t]||selected.name;
+    if(!date.value)date.value=history.rows.at(-1)?.date||today();
+    download.disabled=!history.rows.length;
+    downloadAll.disabled=exportInProgress;
     render();
   }
-
+  for(const k of controlNames){
+    const group=el(k);
+    const paint=()=>{for(const b of group.children)b.setAttribute('aria-pressed',String(b.dataset.key===state[k]));};
+    paint();
+    group.onclick=e=>{
+      const b=e.target.closest('button');if(!b)return;
+      state[k]=b.dataset.key;
+      if(k==='mode'){state.visible=[true,true,true];state.zoom=false;}
+      paint();render();
+    };
+  }
+  el('tenors').onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    const i=+b.dataset.i;
+    if(state.visible[i]&&![...el('tenors').children].some((n,j)=>j!==i&&!n.disabled&&state.visible[j]))return;
+    state.visible[i]=!state.visible[i];render();el('tenors').children[i].focus({preventScroll:true});
+  };
+  el('zoom').onclick=()=>{state.zoom=!state.zoom;render();};
+  const names={"AAPL": "Apple", "NVDA": "NVIDIA", "MSFT": "Microsoft", "GOOG": "Alphabet", "AMZN": "Amazon", "TSM": "TSMC", "2222.SR": "Saudi Aramco", "SPCX": "SpaceX", "META": "Meta Platforms", "AVGO": "Broadcom", "TSLA": "Tesla", "BRK-B": "Berkshire Hathaway", "LLY": "Eli Lilly", "WMT": "Walmart", "005930.KS": "Samsung", "JPM": "JPMorgan Chase", "V": "Visa", "MU": "Micron Technology", "XOM": "Exxon Mobil", "AMD": "AMD", "JNJ": "Johnson & Johnson", "000660.KS": "SK Hynix", "MA": "Mastercard", "ASML": "ASML", "ABBV": "AbbVie", "TCEHY": "Tencent", "COST": "Costco", "601939.SS": "China Construction Bank", "688825.SS": "CXMT", "CVX": "Chevron"};
+  for(const t of E.roster)stock.add(new Option(t+' · '+names[t],t));
+  const preferred=new URL(location.href).searchParams.get('ticker');
+  stock.value=listings.has(preferred)?preferred:'NVDA';
+  let pinned=false;
+  stock.onchange=()=>{
+    state.zoom=false;state.visible=[true,true,true];
+    const url=new URL(location.href);url.searchParams.set('ticker',stock.value);
+    window.history.replaceState(null,'',url);if(!pinned)date.value='';showStock();
+  };
+  date.max=today();
+  date.onchange=()=>{
+    if(date.value>today())date.value=today();
+    pinned=!!date.value;if(!pinned)date.value=selected?.rows.at(-1)?.date||'';
+    render();
+  };
+  el('latest').onclick=()=>{pinned=false;date.value='';sources=loadOptions();prices.refresh(true);showStock();};
   function save(datasets, fileName) {
     const blob = new Blob(['\ufeff', D.csv(datasets)], {type: 'text/csv;charset=utf-8'});
     const url = URL.createObjectURL(blob);
@@ -163,15 +445,6 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  for (const ticker of E.roster) stock.add(new Option(ticker, ticker));
-  const preferred = new URL(location.href).searchParams.get('ticker');
-  stock.value = listings.has(preferred) ? preferred : 'NVDA';
-  stock.addEventListener('change', showStock);
-  for (const control of [date, tenor, period]) control.addEventListener('change', render);
-  el('latest').addEventListener('click', () => {
-    date.value = '';
-    showStock();
-  });
   download.addEventListener('click', () => {
     if (selected?.rows.length) save([selected], selected.ticker + '-volatility-history.csv');
   });
@@ -209,4 +482,6 @@
     }
   });
   showStock();
+
 })();
+
