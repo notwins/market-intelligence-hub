@@ -205,24 +205,116 @@ function createReader(entry) {
   return api;
 }
 
-viewer.onclose = () => expanded?.expand(false);
+let days = [], selectedSlot = '';
+const downloads = new Set();
+const pdfCount = n => n.toLocaleString('en-GB') + (n === 1 ? ' PDF' : ' PDFs');
+
+function closeReader() {
+  viewer.setAttribute('aria-label','Expanded PDF reader');
+  if (!expanded) return;
+  if (current) expanded.expand(false);
+  else {
+    expanded.destroy();
+    expanded = null;
+    $('cards').replaceChildren();
+  }
+}
+viewer.onclose = () => { if (!viewer.open) closeReader(); };
 viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
 
-function filter() {
-  const query = $('search').value.trim().toLowerCase();
-  for (const {article, entry} of readers) {
-    article.hidden = (kind !== 'All' && kind !== entry.info[0]) ||
-      ![entry.name,...entry.info].join(' ').toLowerCase().includes(query);
+function node(tag, parent, text, className) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  parent.append(el);
+  return el;
+}
+
+function buildCatalogue() {
+  const fragment = document.createDocumentFragment();
+  let day;
+  for (const edition of library) {
+    const {date,slot,names} = edition;
+    if (day?.date !== date) {
+      const section = node('section',fragment,'','catalogue-day');
+      section.dataset.date = date;
+      const h = node('h2',section,dateFormat.format(new Date(date)));
+      day = {date,section,count:node('span',h),editions:[]};
+      days.push(day);
+    }
+    const section = node('section',day.section,'','catalogue-edition');
+    section.dataset.slot = slot;
+    const header = node('header',section);
+    node('h3',header,time(slot)+' SGT');
+    const count = node('span',header);
+    const show = node('button',header,'View edition');
+    show.onclick = () => loadEdition(edition);
+    const list = node('ul',section);
+    const rows = names.map((name,index) => {
+      const row = $('file-row').content.firstElementChild.cloneNode(true);
+      const info = describe({name});
+      row.dataset.kind = info[0];
+      row.querySelector('use').setAttribute('href','#'+info[1]);
+      const open = row.querySelector('.filename'), save = row.querySelector('.save-file');
+      open.textContent = name;
+      open.setAttribute('aria-label','Open '+name);
+      save.setAttribute('aria-label','Download '+name);
+      save.title = 'Download original PDF';
+      open.onclick = () => openFile(edition,index,row,false);
+      save.onclick = () => openFile(edition,index,row,true);
+      list.append(row);
+      return {row,group:info[0],text:[name,...info,date,time(slot)].join(' ').toLowerCase()};
+    });
+    day.editions.push({slot,section,count,rows});
   }
-  $('no-match').hidden = readers.some(reader => !reader.article.hidden);
+  $('catalogue').replaceChildren(fragment);
+}
+
+function filter() {
+  const query = $('search').value.trim().toLowerCase().split(/\s+/);
+  const matches = (group,text) => (kind === 'All' || kind === group) && query.every(word => text.includes(word));
+  let total = 0;
+  if (current) {
+    for (const {article, entry} of readers) {
+      article.hidden = !matches(entry.info[0],[entry.name,...entry.info].join(' ').toLowerCase());
+      if (!article.hidden) total++;
+    }
+  } else {
+    const date = $('date').value;
+    for (const day of days) {
+      let dayCount = 0;
+      for (const group of day.editions) {
+        const include = (!date || day.date === date) && (!selectedSlot || selectedSlot === group.slot);
+        let count = 0;
+        for (const {row,group:category,text} of group.rows) {
+          row.hidden = !include || !matches(category,text);
+          if (!row.hidden) count++;
+        }
+        group.section.hidden = !count;
+        group.count.textContent = pdfCount(count);
+        dayCount += count;
+      }
+      day.section.hidden = !dayCount;
+      day.count.textContent = pdfCount(dayCount);
+      total += dayCount;
+    }
+    $('older').disabled = $('date').selectedIndex === $('date').length-1;
+    $('newer').disabled = $('date').selectedIndex === 0;
+    for (const button of $('slots').children) button.setAttribute('aria-pressed',button.dataset.slot === selectedSlot);
+  }
+  $('results').textContent = pdfCount(total) + (current ? ' in this edition' : ' shown');
+  $('reset').hidden = !(query[0] || kind !== 'All' || (!current && ($('date').value || selectedSlot)));
+  $('no-match').hidden = !!total;
   for (const button of $('kinds').children) button.setAttribute('aria-pressed', button.dataset.kind === kind);
 }
 function resetFilters() {
   $('search').value = '';
   kind = 'All';
+  selectedSlot = '';
+  if (!current) $('date').value = '';
   filter();
 }
-$('clear').onclick = resetFilters;
+$('clear').onclick = $('reset').onclick = resetFilters;
 $('search').oninput = filter;
 
 function choice(text, handler, selected) {
@@ -233,34 +325,67 @@ function choice(text, handler, selected) {
   return button;
 }
 function clearReaders() {
+  if (viewer.open) viewer.close();
+  closeReader();
   for (const reader of readers) reader.destroy();
   readers = [];
 }
-function display(edition) {
+function display(edition = null, preserve = false) {
   $('connect').hidden = true;
   $('collection').hidden = false;
   $('refresh').hidden = $('lock-device').hidden = !!offline;
   clearReaders();
   current = edition;
-  const {date,slot,items} = edition;
-  $('date').value = date;
-  $('older').disabled = $('date').selectedIndex === $('date').length-1;
-  $('newer').disabled = $('date').selectedIndex === 0;
-  $('latest').disabled = date === library[0].date && slot === library[0].slot;
-  $('slots').replaceChildren(...library.filter(item => item.date === date).reverse().map(item =>
-    choice(time(item.slot), () => loadEdition(item), item.slot === slot)));
-  $('zone').hidden = !slot;
-  const groups = ['All',...kinds].filter(key => key === 'All' || items.some(item => item.info[0] === key));
+  const catalogue = !edition;
+  $('all-pdfs').hidden = !library.every(item => item.names);
+  $('all-pdfs').setAttribute('aria-pressed',catalogue);
+  $('catalogue').hidden = !catalogue;
+  $('cards').hidden = catalogue;
+  $('search').placeholder = catalogue ? 'Search all filenames' : 'Find in this edition';
+  $('latest').disabled = !!edition && edition.date === library[0].date && edition.slot === library[0].slot;
+  $('latest').setAttribute('aria-pressed',$('latest').disabled);
+  const dates = [...new Set(library.map(item=>item.date))];
+  const previous = $('date').value;
+  $('date').replaceChildren(...dates.map(date => new Option(dateFormat.format(new Date(date)),date)));
+  let categories;
+  if (catalogue) {
+    $('date').prepend(new Option('All dates',''));
+    if (preserve && dates.includes(previous)) $('date').value = previous;
+    else $('date').value = '';
+    $('slots').replaceChildren(...['',...slots].map(slot => {
+      const button = choice(slot ? time(slot) : 'All', () => { selectedSlot = slot; filter(); }, !slot);
+      button.dataset.slot = slot;
+      return button;
+    }));
+    if (!days.length) buildCatalogue();
+    categories = days.flatMap(day => day.editions.flatMap(group => group.rows.map(item => item.group)));
+  } else {
+    const {date,slot,items} = edition;
+    $('date').value = date;
+    $('older').disabled = $('date').selectedIndex === $('date').length-1;
+    $('newer').disabled = $('date').selectedIndex === 0;
+    $('slots').replaceChildren(...library.filter(item => item.date === date).reverse().map(item =>
+      choice(time(item.slot), () => loadEdition(item), item.slot === slot)));
+    readers = items.map(createReader);
+    categories = items.map(item => item.info[0]);
+  }
+  $('zone').hidden = !catalogue && !edition.slot;
+  const groups = ['All',...kinds.filter(key => categories.includes(key))];
   $('kinds').replaceChildren(...groups.map(key => {
-    const count = items.filter(item => key === 'All' || item.info[0] === key).length;
+    const count = key === 'All' ? categories.length : categories.filter(category => category === key).length;
     const button = choice(key+' '+count, () => { kind = key; filter(); }, key === 'All');
     button.dataset.kind = key;
     return button;
   }));
-  readers = items.map(createReader);
-  resetFilters();
+  if (preserve) filter();
+  else resetFilters();
 }
 function changeDate(index) {
+  if (!current) {
+    $('date').selectedIndex = index;
+    filter();
+    return;
+  }
   const date = $('date').options[index].value;
   const options = library.filter(item => item.date === date);
   loadEdition(options.find(item => item.slot === current.slot) || options[0]);
@@ -269,6 +394,14 @@ $('date').onchange = () => changeDate($('date').selectedIndex);
 $('older').onclick = () => changeDate($('date').selectedIndex+1);
 $('newer').onclick = () => changeDate($('date').selectedIndex-1);
 $('latest').onclick = () => loadEdition(library[0]);
+$('all-pdfs').onclick = () => {
+  activeRequest?.abort();
+  activeRequest = null;
+  $('unlock').disabled = $('refresh').disabled = false;
+  activity();
+  notice();
+  display();
+};
 
 function notice(message = '') {
   $('notice').hidden = !message;
@@ -316,14 +449,18 @@ async function readObject(file, key, signal, label) {
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
 }
 
+const validName = name => typeof name === 'string' && /^[^/\\\x00-\x1f]+\.pdf$/i.test(name);
+
 async function readIndex(key, signal) {
   const {version, editions} = await readObject('index.bin',key,signal);
   if (version !== 1 || !Array.isArray(editions) || !editions.length) throw Error('Invalid index');
   const seen = new Set();
-  for (const {date,slot,file,count} of editions) {
+  for (const {date,slot,file,count,names} of editions) {
     if (!/^\d{4}-\d\d-\d\d$/.test(date) || new Date(date).toISOString().slice(0,10) !== date ||
         !slots.includes(slot) || !/^[0-9a-f]{64}\.bin$/.test(file) ||
         !Number.isSafeInteger(count) || count < 1 || seen.has(date+slot)) throw Error('Invalid edition');
+    if (names !== undefined && (!Array.isArray(names) || names.length !== count ||
+        !names.every(validName) || new Set(names).size !== count)) throw Error('Invalid catalogue');
     seen.add(date+slot);
   }
   return editions.sort((a,b) => (b.date+b.slot).localeCompare(a.date+a.slot));
@@ -331,15 +468,15 @@ async function readIndex(key, signal) {
 
 function listEditions(editions) {
   library = editions;
-  const dates = [...new Set(library.map(item=>item.date))];
-  $('date').replaceChildren(...dates.map(date => new Option(dateFormat.format(new Date(date)),date)));
+  days = [];
+  $('catalogue').replaceChildren();
   const count = library.reduce((sum,e)=>sum+e.count,0);
   $('totals').textContent = library.length+' edition'+(library.length===1?'':'s')+' · '+count+' PDF'+(count===1?'':'s');
 }
 
 function prepare(items) {
   for (const item of items) {
-    if (typeof item.name !== 'string' || !/^[^/\\\x00-\x1f]+\.pdf$/i.test(item.name) ||
+    if (!validName(item.name) ||
         typeof item.data !== 'string' || !item.data.startsWith('JVBERi0')) throw Error('Invalid PDF');
     const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(item.data) :
       Uint8Array.from(atob(item.data), c=>c.charCodeAt(0));
@@ -349,6 +486,60 @@ function prepare(items) {
   }
   return items.sort((a,b) => kinds.indexOf(a.info[0])-kinds.indexOf(b.info[0]) ||
     a.info[2].localeCompare(b.info[2]) || a.info[3].localeCompare(b.info[3]));
+}
+
+async function readBundle(edition,key,signal) {
+  const items = await readObject(edition.file,key,signal,edition.date+'/'+edition.slot);
+  if (!Array.isArray(items) || items.length !== edition.count ||
+      (edition.names && items.some((item,i) => item.name !== edition.names[i]))) {
+    throw Error('Attachment mismatch');
+  }
+  return items;
+}
+
+function forgetDownload(url) {
+  if (downloads.delete(url)) URL.revokeObjectURL(url);
+}
+
+async function openFile(edition,index,row,save) {
+  activeRequest?.abort();
+  const request = activeRequest = new AbortController();
+  const timer = setTimeout(()=>request.abort(),30000);
+  row.setAttribute('aria-busy','true');
+  const status = node('span',row,save ? 'Downloading…' : 'Opening…','file-status');
+  status.setAttribute('role','status');
+  notice();
+  try {
+    const items = await readBundle(edition,accessKey,request.signal);
+    if (activeRequest !== request || request.signal.aborted) return;
+    // Only decode the selected attachment. prepare() normally reorders card previews.
+    const [entry] = prepare([items[index]]);
+    if (save) {
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(entry.file);
+      downloads.add(url);
+      link.href = url;
+      link.download = entry.name;
+      link.click();
+      setTimeout(()=>forgetDownload(url),30000);
+    } else {
+      createReader(entry).expand(true);
+    }
+  } catch {
+    if (activeRequest === request) {
+      notice('This PDF could not be verified. Refresh the archive and try again.');
+      $('notice').scrollIntoView({block:'nearest'});
+    }
+  } finally {
+    clearTimeout(timer);
+    status.remove();
+    row.removeAttribute('aria-busy');
+    if (activeRequest === request) {
+      activeRequest = null;
+      $('unlock').disabled = $('refresh').disabled = false;
+      activity();
+    }
+  }
 }
 
 async function loadEdition(target, key = accessKey, remember = null, background = false) {
@@ -366,35 +557,36 @@ async function loadEdition(target, key = accessKey, remember = null, background 
   notice();
   try {
     const next = target ? library : await readIndex(key,signal);
-    if (activeRequest !== request) return;
+    if (activeRequest !== request || signal.aborted) return;
     const edition = target || next[0];
     // A background check must never interrupt a reader or replace the selected date.
-    if (background || (current?.file === edition.file && key === accessKey)) {
-      if (!library || next[0].file !== library[0].file) {
-        if (background) notice('A newer email edition is available. Select Refresh to read it.');
-      }
+    if (background) {
+      if (next.length !== library.length || next[0].file !== library[0].file)
+        notice('A new email edition is available. Select Refresh to read it.');
       lastCheck = Date.now();
       return;
     }
-    const items = await readObject(edition.file,key,signal,edition.date+'/'+edition.slot);
-    if (activeRequest !== request) return;
-    if (!Array.isArray(items) || items.length !== edition.count) throw Error('Missing attachments');
-    prepare(items);
+    const catalogue = !target && next.every(item => item.names);
+    const preserve = catalogue && !!library && !current;
+    const items = catalogue ? null : await readBundle(edition,key,signal);
+    if (activeRequest !== request || signal.aborted) return;
+    if (items) prepare(items);
     if (remember !== null) {
       try { await accessStore(remember ? 'put' : 'delete',key); }
       catch { notice('Access is available for this visit. Your browser could not save the preference.'); }
     }
-    if (activeRequest !== request) return;
+    if (activeRequest !== request || signal.aborted) return;
     accessKey = key;
     if (!target) {
       listEditions(next);
       lastCheck = Date.now();
     }
-    display({...edition,items});
+    display(catalogue ? null : {...edition,items},preserve);
+    if (target) $('collection').scrollIntoView({block:'start'});
   } catch (error) {
     if (activeRequest !== request) return;
-    if (current) {
-      $('date').value = current.date;
+    if (library) {
+      if (current) $('date').value = current.date;
       notice('The requested email edition could not be verified. Your current PDFs are still open. Try Refresh.');
     } else {
       $('connect').hidden = false;
@@ -432,13 +624,19 @@ $('lock-device').onclick = async () => {
   activeRequest?.abort();
   activeRequest = null;
   clearReaders();
+  for (const url of downloads) forgetDownload(url);
   current = library = accessKey = null;
+  days = [];
+  selectedSlot = '';
+  kind = 'All';
+  $('catalogue').replaceChildren();
+  $('results').textContent = '';
   $('date').replaceChildren();
   $('slots').replaceChildren();
   $('kinds').replaceChildren();
   $('totals').textContent = $('search').value = '';
   $('collection').hidden = $('lock-device').hidden = $('refresh').hidden = true;
-  $('unlock').disabled = false;
+  $('unlock').disabled = $('refresh').disabled = false;
   $('connect').hidden = false;
   activity();
   notice();
