@@ -29,6 +29,9 @@
   const extremeColors = { high: '#136a4b', low: '#a03740', equal: '#31516a' };
   const noOverlay = () => new Option('No overlay', '');
   const matchBatchSize = 100;
+  const viewKey = 'market-intel.bonds-beta.view.v1';
+  const savedView = readView();
+  const savedKeys = value => Array.isArray(value) ? value.filter(key => typeof key === 'string') : [];
   const shownMatches = new Set();
   let publicBonds = new Map();
   let wsjSamples;
@@ -40,7 +43,10 @@
   let temasekBenchmarks;
   let modeled = new WeakMap();
   let defaultKeys = [];
+  let addedKeys = savedKeys(savedView.addedKeys);
+  let removedKeys = new Set(savedKeys(savedView.removedKeys));
   let selected = [];
+  let comparison = typeof savedView.comparison === 'string' ? savedView.comparison : '';
   let matchingKeys = [];
   let originalTenor = 0;
   let group = 'all';
@@ -59,6 +65,62 @@
   let publicUnavailable = false;
   let historyMessage = '';
   let pendingFocus;
+
+  function readView() {
+    if (preview) return {};
+    try {
+      const value = JSON.parse(localStorage.getItem(viewKey));
+      if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+    } catch {
+      // A blocked or damaged storage entry should not prevent the page from opening.
+    }
+    return {};
+  }
+
+  function saveView(changes) {
+    if (preview) return;
+    try {
+      localStorage.setItem(viewKey, JSON.stringify({ ...readView(), ...changes }));
+    } catch {
+      // The controls still apply to the current visit when storage is unavailable.
+    }
+  }
+
+  function restoreView() {
+    selectColumns(savedView.columns ?? 'auto');
+    selectGroup(Array.from(document.querySelectorAll('[data-group]')).find(button =>
+      button.dataset.group === savedView.group)?.dataset.group ?? 'all');
+    get('include-matured').checked = savedView.includeMatured === true;
+    get('ace-only').checked = savedView.aceOnly !== false;
+    get('price-extrema').checked = savedView.priceExtrema !== false;
+    const range = get('range');
+    if (Array.from(range.options).some(option => option.value === savedView.period)) {
+      range.value = savedView.period;
+      if (range.value === 'custom' && Array.isArray(savedView.customRange)) {
+        get('from').value = savedView.customRange[0] ?? '';
+        get('to').value = savedView.customRange[1] ?? '';
+        customRange = [get('from').value, get('to').value];
+      }
+    }
+  }
+
+  function selectColumns(columns) {
+    const buttons = get('layout').querySelectorAll('[data-columns]');
+    if (!Array.from(buttons).some(button => button.dataset.columns === columns)) columns = 'auto';
+    get('cards').dataset.columns = columns;
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.columns === columns));
+  }
+
+  function updateSelected() {
+    // Keep the user's choices while the public feed, catalogue and saved history load independently.
+    selected = [...new Set([...addedKeys, ...defaultKeys])].filter(key => bonds.has(key) && !removedKeys.has(key));
+  }
+
+  function updateWatchlist() {
+    saveView({ addedKeys, removedKeys: [...removedKeys], group });
+    updateSelected();
+    updateMatchOptions(); refreshDates(); renderCards();
+  }
 
   function setHistoryBusy(busy) {
     for (const name of ['open', 'file', 'clear']) get(name).disabled = busy;
@@ -185,7 +247,7 @@
     return item && inMaturityScope(item, cutoff) && (!aceOnly || Number.isFinite(item.ar));
   }
 
-  function updateMatchOptions(count = 0, previousComparison = get('overlay').value) {
+  function updateMatchOptions(count = 0) {
     const overlay = get('overlay');
     const cutoff = maturityCutoff();
     const aceOnly = get('ace-only').checked;
@@ -199,7 +261,7 @@
       comparisonOptions.append(new Option(`${item.name} · ${item.currency}`, key));
       shownMatches.add(key);
     }
-    for (const key of new Set([...selected, previousComparison])) {
+    for (const key of new Set([...selected, comparison])) {
       const item = bonds.get(key);
       if (!shownMatches.has(key) && pickerEligible(item, cutoff, aceOnly)) {
         comparisonOptions.append(new Option(`${item.name} · ${item.currency}`, key));
@@ -207,7 +269,7 @@
     }
     get('match').append(matchOptions);
     overlay.append(comparisonOptions);
-    overlay.value = pickerEligible(bonds.get(previousComparison), cutoff, aceOnly) ? previousComparison : '';
+    overlay.value = pickerEligible(bonds.get(comparison), cutoff, aceOnly) ? comparison : '';
 
     if (!count) return;
     const total = matchingKeys.length;
@@ -254,11 +316,10 @@
     const matchSelect = get('match');
     const priorMatch = matchSelect.value;
     const overlay = get('overlay');
-    const previousComparison = overlay.value;
     shownMatches.clear();
     matchSelect.replaceChildren();
     overlay.replaceChildren(noOverlay());
-    updateMatchOptions(count, previousComparison);
+    updateMatchOptions(count);
     if (shownMatches.has(priorMatch)) matchSelect.value = priorMatch;
     if (!shownMatches.size) matchSelect.add(new Option('No matching bonds', ''));
     get('add').disabled = !shownMatches.size;
@@ -630,8 +691,10 @@
     const remove = element.querySelector('.bb-remove');
     remove.setAttribute('aria-label', `Remove ${instrument.name}`);
     remove.addEventListener('click', () => {
-      selected = selected.filter(item => item !== key);
-      updateMatchOptions(); refreshDates(); renderCards(); get('add').focus();
+      addedKeys = addedKeys.filter(item => item !== key);
+      removedKeys.add(key);
+      updateWatchlist();
+      get('add').focus();
     });
     const card = { key, instrument, element, near: false, positions: {} };
     const print = element.querySelector('.bb-print');
@@ -771,12 +834,11 @@
   function applyData() {
     bonds = mergeWSJSamples(mergeCatalogue(mergeHistory(publicBonds, localBonds), catalogue), wsjSamples);
     aceRatesAvailable = [...localBonds.values()].some(item => Number.isFinite(item.ar));
-    const previousDefaults = new Set(defaultKeys);
     defaultKeys = [...publicBonds.keys()];
     if (!defaultKeys.length) defaultKeys = [...localBonds].filter(([, item]) => item.isin === temasek ||
       [...item.rows.values()].some(quote => ['WSJ_ASK','BSM_YTM','BSM_YTW'].includes(quote.source))).map(([key]) => key);
     defaultKeys.sort((a, b) => Number(b.startsWith(temasek)) - Number(a.startsWith(temasek)));
-    selected = [...new Set([...selected.filter(key => bonds.has(key)), ...defaultKeys.filter(key => !previousDefaults.has(key))])];
+    updateSelected();
     get('controls').hidden = !bonds.size;
     get('clear').hidden = !localBonds.size && !remembered;
     showTenor();
@@ -954,9 +1016,11 @@
   get('search').addEventListener('input', () => populateControls(true));
   get('sort').addEventListener('change', () => populateControls(true));
   get('include-matured').addEventListener('change', () => {
+    saveView({ includeMatured: get('include-matured').checked });
     populateControls(true); refreshDates(); renderCards();
   });
   get('ace-only').addEventListener('change', () => {
+    saveView({ aceOnly: get('ace-only').checked });
     const previousComparison = get('overlay').value;
     populateControls(true);
     if (get('overlay').value !== previousComparison) {
@@ -1000,6 +1064,7 @@
     get('coupon-high').value = get('coupon-high').max;
     get('include-matured').checked = false;
     get('ace-only').checked = true;
+    saveView({ includeMatured: false, aceOnly: true });
     showTenor(); showCoupon(); populateControls(true); refreshDates(); renderCards();
     get('search').focus();
   });
@@ -1014,14 +1079,17 @@
   get('add').addEventListener('click', () => {
     const key = get('match').value;
     if (!bonds.has(key)) return;
-    selected = [...new Set([key, ...selected])];
-    selectGroup('all'); updateMatchOptions(); refreshDates(); renderCards();
+    addedKeys = [key, ...addedKeys.filter(item => item !== key)];
+    removedKeys.delete(key);
+    selectGroup('all');
+    updateWatchlist();
     pendingFocus = !inspectLatest(key) && !curves.length ? key : undefined;
     cards[0]?.element.scrollIntoView({ block: 'nearest' });
   });
   get('range').addEventListener('change', () => {
     for (const field of ['from', 'to']) get(field).setCustomValidity('');
     if (get('range').value === 'custom') customRange = [get('from').value, get('to').value];
+    saveView({ period: get('range').value, customRange });
     zoomRange = undefined;
     dateRange(); showSeries();
   });
@@ -1036,6 +1104,7 @@
       }
       customRange = [start.value, end.value];
       get('range').value = 'custom';
+      saveView({ period: 'custom', customRange });
       zoomRange = undefined;
       dateRange(); showSeries();
     });
@@ -1047,24 +1116,36 @@
     dateRange(); showSeries();
   });
   get('price-extrema').addEventListener('change', () => {
+    saveView({ priceExtrema: get('price-extrema').checked });
     for (const card of cards) {
       updateExtremaControls(card, card.element.querySelector('[data-series-key="bid"]'));
       card.positions.bid = null;
     }
     queueRedraw();
   });
-  get('overlay').addEventListener('change', () => { refreshDates(); showSeries(); });
+  get('overlay').addEventListener('change', () => {
+    comparison = get('overlay').value;
+    saveView({ comparison });
+    refreshDates(); showSeries();
+  });
   get('layout').addEventListener('click', event => {
     const button = event.target.closest('[data-columns]');
     if (!button) return;
-    get('cards').dataset.columns = button.dataset.columns;
-    for (const option of get('layout').querySelectorAll('[data-columns]')) option.setAttribute('aria-pressed', String(option === button));
+    selectColumns(button.dataset.columns);
+    saveView({ columns: button.dataset.columns });
     queueRedraw();
   });
   get('cursor').addEventListener('input', () => setCursor(Number(get('cursor').value)));
-  get('reset').addEventListener('click', () => { selected = [...defaultKeys]; selectGroup('all'); updateMatchOptions(); refreshDates(); renderCards(); });
+  get('reset').addEventListener('click', () => {
+    addedKeys = [];
+    removedKeys.clear();
+    selectGroup('all');
+    updateWatchlist();
+  });
   document.querySelectorAll('[data-group]').forEach(button => button.addEventListener('click', () => {
-    selectGroup(button.dataset.group); renderCards();
+    selectGroup(button.dataset.group);
+    saveView({ group });
+    renderCards();
   }));
   if (preview) {
     if (parent !== window) document.addEventListener('keydown', event => {
@@ -1072,7 +1153,10 @@
         parent.postMessage('close-treasury-chart', location.origin);
       }
     });
-  } else restoreHistory();
+  } else {
+    restoreView();
+    restoreHistory();
+  }
   loadWatchlist();
   loadWSJSamples();
   loadCatalogue();
