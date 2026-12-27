@@ -32,6 +32,14 @@ step-down copies into the new draft in percentage points. Blank source cells
 remain blank. New reference imports use the default first step-down month of 2. Source dates
 are not silently treated as issuer initial-fixing dates. Exact supplied manual
 percentages are retained. Barrier prices use reference times percentage/100.
+The one-pager displays reference, initial KO, monthly KO, final KO, KI and
+strike prices to up to two decimals from 1 and four decimals below 1. It
+drops trailing zeros and displays a nonzero price below 0.00005 as ≈0.
+Calculations use the unrounded values. Final KO uses a dotted green chart line
+and appears in the summary price table when a step-down is known.
+Positive trailing and forward P/E values use green for lower and red for
+higher multiples within each history row. Snapshot forward P/E compares the
+shares on the page. Missing, nonpositive and all-equal values are neutral.
 An exact daily reference close is required for a selected date; no nearest-date
 substitution occurs. Price charts use the existing hash-verified historical
 feed and dated BOS metrics use its existing verified listing mappings. Missing

@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="stocks-beta.css">
   <link rel="stylesheet" href="stocks-beta2.css?v=20261121.8">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261214.bonds-live">
-  <link rel="stylesheet" href="bonds-beta.css?v=20261227.bond-card-pdf">
+  <link rel="stylesheet" href="bonds-beta.css?v=20261227.temasek-model">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261214.bonds-live&amp;bondipo=1"></script>
   <script defer src="stocks-beta2-charts.js?v=20261227.bond-card-pdf"></script>
   <script defer data-price-model-only src="Bond%20Prices%20-%20Type%20JS%20-%2016-Nov-03.10.js?v=20261214.bonds-live"></script>
-  <script defer src="bonds-beta-data.js?v=20261214.bond-calendar-yields"></script>
+  <script defer src="bonds-beta-data.js?v=20261227.temasek-model"></script>
   <script defer src="bonds-beta.js?v=20261227.bond-vector-pdf"></script>
 <link rel="stylesheet" href="market-editions.css?v=1">
 </head>
@@ -134,7 +134,8 @@
       <p>The tenor picker uses the original term at auction, rounded to the nearest year for issues with an additional month component.</p>
       <p>The model starts up to 30 years before maturity using Friday-ending Federal Reserve history from December 1976, subject to each tenor’s first observation. Each estimate uses the last available observation in that week and its actual source date. The modeled yield discounts semiannual coupons and principal. The theoretical price is per 100 of face value and excludes accrued interest. Before issuance, both lines are hypothetical. <a href="data/fred-weekly-yields.csv" download>Download 30 years of weekly Treasury yields</a></p>
       <p>Each estimate uses the two published Treasury tenors that bracket the remaining maturity. The 15-year point sits halfway between 10 and 20 years. When the remaining maturity falls outside the available curve, the model uses the closest published tenor. The 30-year rate was suspended from February 2002 to February 2006. <a href="https://fred.stlouisfed.org/series/DGS10">FRED 10Y</a> · <a href="https://fred.stlouisfed.org/series/DGS20">FRED 20Y</a> · <a href="https://fred.stlouisfed.org/series/DGS30">FRED 30Y</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">Treasury rate availability</a></p>
-      <p>The price chart switches to the first saved bid. The yield chart switches to the first reported yield. A dotted connector marks each transition when the two dates are within seven calendar days. Larger gaps remain open.</p>
+      <p>For U.S. Treasury securities, the price chart switches to the first saved bid and the yield chart switches to the first reported yield. A dotted connector marks each transition when the two dates are within seven calendar days.</p>
+      <p>The Temasek 2070 model discounts semiannual coupons and principal to the 6 October 2070 maturity at the 30-year U.S. Treasury rate plus 50 bp. It shows clean USD prices per 100 face value using 30-day months and semiannual compounding to maturity. The pre-issue line assumes the coupon schedule was already in place. Weekly samples are supplemented with the first 2000 observation and the actual issue date. From February 2002 to February 2006 the model uses Treasury’s published extrapolation factor with the long-term average for bonds of at least 25 years, then with the 20-year constant-maturity yield from June 2004. <a href="https://www.temasek.com.sg/en/news-and-resources/news-room/news/2020/temasek-prices-usd275b-temasek-bonds">Temasek bond terms</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_long_term_rate">Treasury proxy method</a> · <a href="https://fred.stlouisfed.org/series/DLTA">FRED long-term average</a></p>
       <p>Yearly highs and lows use the selected bond’s plotted prices and yields within the selected range. The tables show dates for saved observations and FRED estimates separately.</p>
       <p>Yearly price change uses the first and last available bid in each calendar year within your selected range. It excludes coupons, accrued interest, fees and FX. ACE Fixed AR is the workbook snapshot percentage and has no historical time series.</p>
       <p>Quick picks use recorded ACE Fixed AR from your saved history CSV. A recorded 0% is included. Turn off <strong>ACE AR only</strong> to browse the full catalogue. <strong>Include matured bonds</strong> also reveals bonds with an unknown maturity. Maturity is checked against the current Singapore date.</p>
@@ -176,8 +177,10 @@
       <p class="bb-point"></p>
       <figure class="bb-figure">
         <figcaption>Price per 100</figcaption>
+        <p class="bb-temasek-method" hidden>Weekly clean price at 30Y U.S. Treasury + 50 bp. <a href="https://www.temasek.com.sg/en/news-and-resources/news-room/news/2020/temasek-prices-usd275b-temasek-bonds">Bond terms</a></p>
         <p class="bb-series-key" data-series-key="bid" hidden>
           <span class="bb-model-key">Theoretical FRED price</span>
+          <span class="bb-hypothetical-key" hidden>Pre-issue · Purely theoretical</span>
           <span class="bb-observed-key">Saved bid</span>
           <span class="bb-peer-model-key">Comparison FRED estimate</span>
           <span class="bb-high-key" hidden><span aria-hidden="true">▲</span> Year high</span>

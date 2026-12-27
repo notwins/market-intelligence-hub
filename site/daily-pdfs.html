@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Daily PDFs · Market Intel</title>
-  <meta name="description" content="Read the original PDFs from your scheduled Daily Market Intel emails by date and Singapore edition time.">
+  <meta name="description" content="Search and read the original PDFs from your scheduled Daily Market Intel emails by filename, date and Singapore time.">
   <script>
     // Clear private activation fragments before any other scripts run.
     if (location.hash.startsWith('#key=')) {
@@ -16,9 +16,9 @@
   </script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/folio-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/folio-180.png">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261218.pdf1">
-  <link rel="stylesheet" href="daily-pdfs.css?v=2">
+  <link rel="stylesheet" href="daily-pdfs.css?v=20261227-catalogue">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261218.pdf1"></script>
-  <script type="module" src="daily-pdfs.js?v=20261223-nvda-pricing"></script>
+  <script type="module" src="daily-pdfs.js?v=20261227-catalogue"></script>
 </head>
 <body>
 <main id="main" class="library">
@@ -52,19 +52,25 @@
   <section id="connect" aria-labelledby="connect-title" hidden>
     <div class="papers" aria-hidden="true"><svg><use href="#mail"/></svg></div>
     <div>
-      <h2 id="connect-title">Your scheduled email editions</h2>
-      <p>Open the private link in <strong>Open Daily PDFs.html</strong> once on this device, or use the access code inside it. New email attachments will appear here automatically.</p>
+      <h2 id="connect-title">Unlock your PDF archive</h2>
+      <p>On a trusted device, open <strong>Open Daily PDFs.html</strong> and follow its private link once. This browser will remember you. New email attachments appear automatically.</p>
+      <p>Or paste the 43-character access code from that file. The code decrypts your PDFs. Keep it private.</p>
       <div class="actions">
         <input id="access" type="password" placeholder="Private access code" aria-label="Private access code" autocomplete="off" spellcheck="false" maxlength="43">
         <button class="primary" id="unlock"><svg><use href="#lock"/></svg>Unlock</button>
       </div>
-      <label id="remember-label"><input id="remember" type="checkbox" checked> Remember this browser</label>
+      <label id="remember-label"><input id="remember" type="checkbox" checked> Remember this browser until I select Lock</label>
     </div>
   </section>
   <p id="activity" role="status">Checking for email editions…</p>
   <p id="notice" role="alert" hidden></p>
   <noscript>Enable JavaScript to read PDFs in these cards.</noscript>
   <div id="collection" hidden>
+    <div class="views">
+      <button id="all-pdfs" hidden>All PDFs</button>
+      <button id="latest">Latest edition</button>
+      <span id="results" role="status"></span>
+    </div>
     <section class="editions" aria-label="Email edition">
       <div class="days">
         <button id="older" aria-label="Previous date"><svg><use href="#prev"/></svg></button>
@@ -73,15 +79,23 @@
       </div>
       <div id="slots" role="group" aria-label="Edition time in Singapore"></div>
       <span class="zone" id="zone">SGT</span>
-      <button id="latest">Latest</button>
+      <button id="reset" hidden>Clear filters</button>
     </section>
     <div class="filters">
       <div id="kinds" role="group" aria-label="Filter PDFs"></div>
-      <label class="lookup"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="Find in this edition" aria-label="Search PDFs in this edition"></label>
+      <label class="lookup"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="Find a filename" aria-label="Search PDFs" autocomplete="off" spellcheck="false"></label>
     </div>
+    <section id="catalogue" aria-label="All emailed PDFs by date and time" hidden></section>
     <section id="cards" aria-label="PDF readers"></section>
-    <p id="no-match" hidden>No matching PDFs in this edition. <button id="clear">Clear filters</button></p>
+    <p id="no-match" hidden>No matching PDFs. <button id="clear">Clear filters</button></p>
   </div>
+  <template id="file-row">
+    <li class="pdf-row">
+      <span class="mark"><svg aria-hidden="true"><use/></svg></span>
+      <button class="filename"></button>
+      <button class="save-file"><svg aria-hidden="true"><use href="#save"/></svg><span>Download</span></button>
+    </li>
+  </template>
   <template id="reader">
     <article class="reader">
       <header>
