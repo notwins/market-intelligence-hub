@@ -383,7 +383,7 @@ function termsSvg(page,data={},number,total){
   if(i%2===0)rect(28,y-11,744,26,'#f4f8fa','#f4f8fa');
   text(39,y,share.symbol+(stock.currency?' · '+stock.currency:''),12,teal,true);
   text(39,y+11,[ref.basis,ref.date].filter(Boolean).join(' · '),9.5,muted);
-  [ref.value,levels.ko,levels.ki,levels.strike].forEach((value,j)=>text(ends[j],y,C.fmt(value,4),12,value===null?muted:ink[j],true,'end'));
+  [ref.value,levels.ko,levels.ki,levels.strike].forEach((value,j)=>text(ends[j],y,C.quotePrice(value),12,value===null?muted:ink[j],true,'end'));
  });
  heading(374,'2','Monthly knock-out levels');
  const final=C.finalKO(page);
@@ -406,7 +406,7 @@ function termsSvg(page,data={},number,total){
    text(39,y,month,11);text(185,y,C.pct(ko),11,C.barrierInk.ko,true,'end');
    referenceRows.forEach(({ref},i)=>{
     const value=Number.isFinite(ref.value)?ref.value*ko/100:null;
-    text(right[i],y,C.fmt(value,4),11,value===null?muted:C.barrierInk.ko,true,'end');
+    text(right[i],y,C.quotePrice(value),11,value===null?muted:C.barrierInk.ko,true,'end');
    });
   });
  }else{
