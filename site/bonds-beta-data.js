@@ -13,6 +13,9 @@
   const number = value => /^[-+]?\d+(\.\d+)?$/.test(value) && Number.isFinite(Number(value)) ? Number(value) : null;
   const identity = (isin, currency) => `${isin}|${currency}`;
   const validId = (isin, currency) => /^[A-Z]{2}[A-Z0-9]{9}\d$/.test(isin) && /^[A-Z]{3}$/.test(currency);
+  const temasek = Object.freeze({ isin: 'US87973RAW07', issueDate: '2020-10-06', maturity: '2070-10-06', coupon: 2.5 });
+  const temasekStart = '2000-01-03';
+  const isTemasek = item => item?.isin === temasek.isin && item.currency === 'USD';
 
   function historyMaturity(name) {
     if (/\b(?:PERP|PERPETUAL)\b/i.test(name)) return { isPerpetual: true };
@@ -46,7 +49,8 @@
             retained: data.checks?.[item.id]?.status === 'unavailable' };
         }
       }
-      return [identity(item.isin, item.currency), { ...item, rows, latestWSJ, ar: null, isTreasury: item.source === 'WSJ' }];
+      const terms = isTemasek(item) ? { issueDate: temasek.issueDate } : {};
+      return [identity(item.isin, item.currency), { ...item, ...terms, rows, latestWSJ, ar: null, isTreasury: item.source === 'WSJ' }];
     }));
   }
 
@@ -241,6 +245,63 @@
     return fredCurves(await response.json());
   }
 
+  async function loadTemasekBenchmarks() {
+    const response = await fetch('data/temasek-2070-treasury-history.json', { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw Error('Temasek benchmark history unavailable');
+    const data = await response.json();
+    if (data.schema_version !== 1 || !Array.isArray(data.anchors) || !Array.isArray(data.weekly_proxy_components)) {
+      throw Error('Unexpected Temasek benchmark history format');
+    }
+    return data;
+  }
+
+  function temasekCleanPrice(maturity, settlement, coupon, yieldPct, offsetMonth) {
+    const months = (maturity.getUTCFullYear() - settlement.getUTCFullYear()) * 12 +
+      maturity.getUTCMonth() - settlement.getUTCMonth();
+    const periods = 1 + Math.floor((months - Number(settlement.getUTCDate() >= maturity.getUTCDate())) / 6);
+    const previous = offsetMonth(maturity, -6 * periods);
+    const days = (settlement.getUTCFullYear() - previous.getUTCFullYear()) * 360 +
+      (settlement.getUTCMonth() - previous.getUTCMonth()) * 30 +
+      Math.min(30, settlement.getUTCDate()) - previous.getUTCDate();
+    const elapsed = days / 180;
+    const payment = coupon / 2;
+    const halfYield = yieldPct / 200;
+    const discount = -periods * Math.log1p(halfYield);
+    const annuity = halfYield === 0 ? periods : -Math.expm1(discount) / halfYield;
+    return (payment * annuity + 100 * Math.exp(discount)) * (1 + halfYield) ** elapsed - payment * elapsed;
+  }
+
+  function reconstructedTemasekPrices(instrument, curves, history, { offsetMonth }) {
+    if (!isTemasek(instrument) || instrument.maturity !== temasek.maturity || instrument.coupon !== temasek.coupon) return null;
+    const end = utcDate(temasek.maturity);
+    const benchmarks = new Map();
+    for (const { date, rates } of curves) {
+      const benchmarkRate = rates.find(([years]) => years === 30)?.[1];
+      if (date >= temasekStart && date < temasek.maturity && Number.isFinite(benchmarkRate)) {
+        benchmarks.set(date, { benchmarkRate, benchmark: 'UST 30Y' });
+      }
+    }
+    for (const [date, benchmarkRate] of history.anchors) {
+      if ([temasekStart, temasek.issueDate].includes(date) && Number.isFinite(benchmarkRate)) {
+        benchmarks.set(date, { benchmarkRate, benchmark: 'UST 30Y' });
+      }
+    }
+    for (const [date, base, adjustment] of history.weekly_proxy_components) {
+      if (dateOk(date) && date >= '2002-02-19' && date < '2006-02-09' &&
+          Number.isFinite(base) && Number.isFinite(adjustment)) {
+        benchmarks.set(date, { benchmarkRate: base + adjustment, benchmark: 'UST 30Y proxy' });
+      }
+    }
+    const points = new Map();
+    for (const date of [...benchmarks.keys()].sort()) {
+      const benchmark = benchmarks.get(date);
+      const rate = benchmark.benchmarkRate + 0.5;
+      const price = temasekCleanPrice(end, utcDate(date), temasek.coupon, rate, offsetMonth);
+      if (Number.isFinite(price) && price > 0) points.set(date, { ...benchmark, rate, price, preIssue: date < temasek.issueDate });
+    }
+    return { points, yields: new Map(), isTemasek: true };
+  }
+
   function yieldAt(rates, years) {
     const [lower, low] = rates.findLast(([tenor]) => tenor <= years) ?? rates[0];
     const [upper, high] = rates.find(([tenor]) => tenor >= years) ?? rates.at(-1);
@@ -319,7 +380,8 @@
   }
 
   const api = { sources, historyStorage, publicHistory, splitCsv, readHistory, mergeHistory, treasuryCatalogue, mergeCatalogue, mergeWSJSamples,
-    annualPriceChanges, fredCurves, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow, yearlyExtrema };
+    annualPriceChanges, fredCurves, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow, yearlyExtrema,
+    temasek, isTemasek, loadTemasekBenchmarks, reconstructedTemasekPrices };
   if (typeof module !== 'undefined') module.exports = api;
   root.BondsBetaData = api;
 })(globalThis);

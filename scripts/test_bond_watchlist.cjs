@@ -148,6 +148,23 @@ for (const instrument of betaList.values()) {
   assert.equal(JSON.stringify([...instrument.rows]), beforeRows);
 }
 assert.equal(modelCount, 29);
+const temasek2070 = betaList.get('US87973RAW07|USD');
+const temasekHistory = JSON.parse(fs.readFileSync('site/data/temasek-2070-treasury-history.json', 'utf8'));
+const temasekPrices = beta.reconstructedTemasekPrices(temasek2070, archive, temasekHistory, daily);
+assert.equal(temasek2070.issueDate, '2020-10-06');
+assert.equal(temasekPrices.points.keys().next().value, '2000-01-03');
+assert.equal(temasekPrices.points.get('2000-01-03').preIssue, true);
+assert.equal(temasekPrices.points.get('2020-10-02').preIssue, true);
+const issue = temasekPrices.points.get(temasek2070.issueDate);
+assert.equal(issue.preIssue, false);
+assert.equal(issue.rate, 2.06);
+assert(Math.abs(issue.price - 113.693552632896) < 1e-8);
+assert(Math.abs(temasekPrices.points.get('2002-02-22').benchmarkRate - 5.48) < 1e-8);
+assert.equal(temasekPrices.points.get('2006-02-08').benchmark, 'UST 30Y proxy');
+assert.equal(temasekPrices.points.get('2006-02-10').benchmark, 'UST 30Y');
+assert.equal(temasekPrices.yields.size, 0);
+assert([...temasek2070.rows.keys()].some(date => temasekPrices.points.has(date)));
+assert.equal(beta.reconstructedTemasekPrices(betaList.get(quoted.isin + '|USD'), archive, temasekHistory, daily), null);
 const oldest = beta.reconstructedPrices(betaList.get('US91282CJJ18|USD'), archive, daily);
 const first = oldest.points.values().next().value;
 assert.deepEqual([first.lower, first.upper], [20, 20]);
