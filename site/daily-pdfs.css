@@ -49,7 +49,29 @@ body { margin:0; background:#f3f6f8; color:#153548; font:15px/1.45 "Segoe UI",sy
 .library :is(.days,.controls) button,.library .enlarge { padding:6px; min-width:36px; }
 .library #slots button { border-color:transparent; background:#eef3f6; padding-inline:16px; }
 .library #slots [aria-pressed="true"] { background:var(--ink); color:white; }
-.library #latest { margin-left:auto; }
+.library .views { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.library .views [aria-pressed="true"] { background:var(--teal); color:white; border-color:transparent; opacity:1; }
+.library #results { margin-left:auto; color:var(--muted); font-size:14px; font-weight:600; }
+.library #reset { margin-left:auto; border-color:transparent; color:var(--teal); }
+.library #catalogue { max-width:1190px; margin:auto; }
+.library .catalogue-day { margin:22px 0 30px; }
+.library .catalogue-day h2 { display:flex; align-items:center; gap:12px; font-size:19px; margin-bottom:10px; }
+.library .catalogue-day h2 span { color:var(--teal); font-size:13px; letter-spacing:0; }
+.library .catalogue-edition { border:1px solid var(--line); margin:10px 0; border-radius:11px; background:white; }
+.library .catalogue-edition header { display:flex; align-items:center; gap:12px; background:#e5edf2; padding:5px 14px; border-radius:10px 10px 0 0; }
+.library .catalogue-edition h3 { margin:0; color:var(--ink); font-size:15px; }
+.library .catalogue-edition header span { font-size:13px; color:var(--muted); }
+.library .catalogue-edition header button { margin-left:auto; min-height:32px; padding:4px 9px; color:var(--teal); font-size:13px; }
+.library .catalogue-edition ul { list-style:none; margin:0; padding:0; }
+.library .pdf-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; border-top:1px solid #e4ecf0; padding:4px 14px; }
+.library .pdf-row .mark { width:30px; height:30px; border-radius:7px; }
+.library .pdf-row .mark svg { width:19px; height:19px; }
+.library .pdf-row .filename { justify-content:space-between; text-align:left; white-space:normal; overflow-wrap:anywhere; border:none; padding:7px 4px; font-weight:550; }
+.library .filename::after { content:"Open"; font-size:13px; font-weight:650; color:var(--teal); padding:0 7px; }
+.library .pdf-row .save-file { font-size:13px; color:var(--teal); padding:5px 10px; min-height:34px; }
+.library .pdf-row[aria-busy] { background:#e8f6f1; }
+.library .file-status { grid-column:2 / -1; padding-bottom:5px; color:var(--teal); font-size:13px; }
+.library #collection { scroll-margin-top:70px; }
 .library .filters { margin:15px 0; }
 .library #kinds { gap:5px; }
 .library #kinds button { border:1px solid transparent; background:transparent; font-size:14px; color:#436174; }
@@ -102,6 +124,17 @@ body:has(#viewer[open]) { overflow:hidden; }
   .library .lookup input { width:100%; }
 }
 @media(max-width:690px) {
+  .library .catalogue-day { margin:15px 0 22px; }
+  .library .catalogue-day h2 { font-size:17px; }
+  .library .catalogue-edition header { gap:8px; padding-inline:8px; }
+  .library .catalogue-edition h3 { font-size:14px; }
+  .library .pdf-row { grid-template-columns:minmax(0,1fr) auto; gap:5px; padding:3px 8px; }
+  .library .pdf-row .mark,.library .filename::after,.library .save-file span { display:none; }
+  .library .pdf-row .filename { font-size:14px; min-height:44px; color:var(--teal); }
+  .library .pdf-row .save-file { min-height:40px; }
+  .library .file-status { grid-column:1 / -1; }
+  .library #results { font-size:13px; }
+  .library .views button { padding-inline:9px; }
   .library #cards { grid-template-columns:minmax(0,1fr); }
   .library .topline { margin-bottom:12px; }
   .library .topline .actions { width:100%; }
@@ -124,6 +157,8 @@ body:has(#viewer[open]) { overflow:hidden; }
   .library .schedule span { margin-left:0; }
   .library #totals { width:100%; }
   .library #slots button,.library #latest { padding-inline:6px; }
+  .library .catalogue-edition header button { padding-inline:5px; }
+  .library #results { margin:0; }
   .library .controls,.library .reader header { padding-inline:7px; gap:4px; }
   .library #kinds { gap:2px; }
   .library #kinds button { font-size:13px; padding-inline:5px; }
