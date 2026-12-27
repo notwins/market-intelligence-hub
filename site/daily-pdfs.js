@@ -331,6 +331,8 @@ function clearReaders() {
   readers = [];
 }
 function display(edition = null, preserve = false) {
+  clearUnlockFields();
+  $('code-option').open = false;
   $('connect').hidden = true;
   $('collection').hidden = false;
   $('refresh').hidden = $('lock-device').hidden = !!offline;
@@ -397,7 +399,7 @@ $('latest').onclick = () => loadEdition(library[0]);
 $('all-pdfs').onclick = () => {
   activeRequest?.abort();
   activeRequest = null;
-  $('unlock').disabled = $('refresh').disabled = false;
+  setBusy(false);
   activity();
   notice();
   display();
@@ -416,6 +418,16 @@ let accessKey, activeRequest, lastCheck = 0;
 function activity(message = '') {
   $('activity').hidden = !message;
   $('activity').textContent = message;
+}
+
+function setBusy(busy) {
+  for (const id of ['refresh','unlock','unlock-password','access','password','remember']) {
+    $(id).disabled = busy;
+  }
+}
+
+function clearUnlockFields() {
+  $('password').value = $('access').value = '';
 }
 
 async function accessStore(action, key) {
@@ -536,7 +548,7 @@ async function openFile(edition,index,row,save) {
     row.removeAttribute('aria-busy');
     if (activeRequest === request) {
       activeRequest = null;
-      $('unlock').disabled = $('refresh').disabled = false;
+      setBusy(false);
       activity();
     }
   }
@@ -552,7 +564,7 @@ async function loadEdition(target, key = accessKey, remember = null, background 
   const request = activeRequest = new AbortController();
   const timer = setTimeout(()=>request.abort(),30000);
   const signal = request.signal;
-  $('refresh').disabled = $('unlock').disabled = true;
+  setBusy(true);
   if (!background) activity(target ? 'Opening '+time(target.slot)+' SGT…' : 'Checking for email editions…');
   notice();
   try {
@@ -598,31 +610,109 @@ async function loadEdition(target, key = accessKey, remember = null, background 
     clearTimeout(timer);
     if (activeRequest === request) {
       activeRequest = null;
-      $('unlock').disabled = $('refresh').disabled = false;
+      setBusy(false);
       activity();
     }
   }
 }
 
-async function unlock(code, remember) {
-  $('access').value = '';
-  if (!/^[A-Za-z0-9_-]{43}$/.test(code)) {
-    activity();
-    $('connect').hidden = false;
-    notice('Enter the private access code from Open Daily PDFs.html.');
-    return;
-  }
-  const raw = Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='), c=>c.charCodeAt(0));
-  const key = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-  raw.fill(0);
-  return loadEdition(null,key,remember);
+class UnlockError extends Error {}
+const denied = 'Could not unlock Daily PDFs. Check your password and try again.';
+
+function decodeBase64url(value) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+={0,2}$/.test(value)) throw Error('Invalid encoding');
+  return Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0));
 }
+
+async function importSecret(value, algorithm, usage) {
+  const raw = decodeBase64url(value);
+  try {
+    return await crypto.subtle.importKey('raw',raw,algorithm,false,[usage]);
+  } finally { raw.fill(0); }
+}
+
+async function exchange(message, signal) {
+  const response = await fetch('https://market-intel-daily-unlock.vercel.app/api/unlock', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(message),
+    credentials:'omit', redirect:'error', cache:'no-store', referrerPolicy:'no-referrer', signal
+  });
+  if (response.status === 409) throw new UnlockError('Password access is not set up yet. Run Set Daily PDFs Password on your PC once, or use your private access code.');
+  if (response.status === 429) throw new UnlockError('Too many attempts. Try later or use your private access code.');
+  if (response.status === 401 || response.status === 403) throw new UnlockError(denied);
+  if (!response.ok) throw Error('Unavailable');
+  return response.json();
+}
+
+async function passwordKey(password, signal) {
+  // Send only the OPAQUE protocol messages. The export key stays in this browser.
+  const opaque = await import('./tools/daily-pdfs/opaque.js');
+  await opaque.ready;
+  signal.throwIfAborted();
+  const {clientLoginState,startLoginRequest} = opaque.client.startLogin({password});
+  const {id,loginResponse} = await exchange({action:'login',startLoginRequest},signal);
+  if (typeof id !== 'string' || !id || typeof loginResponse !== 'string' || !loginResponse) throw Error('Invalid login');
+  const result = opaque.client.finishLogin({clientLoginState,loginResponse,password});
+  if (!result) throw new UnlockError(denied);
+  const {iv,wrapped} = await exchange({action:'finish',id,finishLoginRequest:result.finishLoginRequest},signal);
+  const nonce = decodeBase64url(iv), envelope = decodeBase64url(wrapped);
+  if (nonce.length !== 12 || envelope.length !== 48) throw Error('Invalid envelope');
+  const encoder = new TextEncoder();
+  const label = encoder.encode('Daily PDFs v1');
+  const secret = await importSecret(result.exportKey,'HKDF','deriveKey');
+  const wrappingKey = await crypto.subtle.deriveKey({
+    name:'HKDF', hash:'SHA-256', salt:label, info:encoder.encode('archive access')
+  },secret,{name:'AES-GCM',length:256},false,['unwrapKey']);
+  return crypto.subtle.unwrapKey('raw',envelope,wrappingKey,{
+    name:'AES-GCM', iv:nonce, additionalData:label
+  },'AES-GCM',false,['decrypt']);
+}
+
+async function unlock(value, remember, usePassword = false) {
+  if (offline || activeRequest) return;
+  clearUnlockFields();
+  const request = activeRequest = new AbortController();
+  const timer = setTimeout(()=>request.abort(),30000);
+  setBusy(true);
+  activity('Unlocking your PDFs…');
+  notice();
+  try {
+    if (!usePassword && !/^[A-Za-z0-9_-]{43}$/.test(value)) {
+      throw new UnlockError('Enter the 43-character private access code from Open Daily PDFs.html.');
+    }
+    const key = usePassword ? await passwordKey(value,request.signal) :
+      await importSecret(value,'AES-GCM','decrypt');
+    if (activeRequest !== request) return;
+    request.signal.throwIfAborted();
+    activeRequest = null;
+    return loadEdition(null,key,remember);
+  } catch (error) {
+    if (activeRequest !== request) return;
+    $('connect').hidden = false;
+    if (!usePassword) $('code-option').open = true;
+    notice(error instanceof UnlockError ? error.message : usePassword ?
+      'Password access is unavailable. Try again or use your private access code.' :
+      'Could not use that access code. Check the code and try again.');
+  } finally {
+    clearTimeout(timer);
+    if (activeRequest === request) {
+      activeRequest = null;
+      setBusy(false);
+      activity();
+    }
+  }
+}
+$('password-form').onsubmit = event => {
+  event.preventDefault();
+  unlock($('password').value,$('remember').checked,true);
+};
 $('unlock').onclick = () => unlock($('access').value.trim(),$('remember').checked);
 $('access').onkeydown = event => { if (event.key==='Enter') $('unlock').click(); };
 $('refresh').onclick = () => loadEdition();
 $('lock-device').onclick = async () => {
   activeRequest?.abort();
   activeRequest = null;
+  clearUnlockFields();
+  $('code-option').open = false;
   clearReaders();
   for (const url of downloads) forgetDownload(url);
   current = library = accessKey = null;
@@ -636,7 +726,7 @@ $('lock-device').onclick = async () => {
   $('kinds').replaceChildren();
   $('totals').textContent = $('search').value = '';
   $('collection').hidden = $('lock-device').hidden = $('refresh').hidden = true;
-  $('unlock').disabled = $('refresh').disabled = false;
+  setBusy(false);
   $('connect').hidden = false;
   activity();
   notice();
