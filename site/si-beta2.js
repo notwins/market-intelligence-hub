@@ -239,7 +239,11 @@ function render(){const p=active();
  renderEquityPreview();
  renderConeChecks();
  if(p){$('preview').innerHTML=renderPage(p,assets[p.id]||{},1,pdfCount([p]));$('preview').setAttribute('aria-labelledby','tab-'+p.id);}else{$('preview').removeAttribute('aria-labelledby');$('preview').innerHTML='<div class="empty-preview"><span>▤</span><h3>Your first one-pager starts here</h3><p>Complete the terms above or choose “Add page” from the reference list below.</p></div>';}
- $('preview-status').classList.toggle('dirty',dirty);$('preview-status').textContent=dirty?'The preview shows the last applied terms. Apply changes below before exporting.':p?(loading.has(p.id)?'Loading dated share data…':`Page ${pages.indexOf(p)+1} of ${pages.length} · ${p.shares.map(s=>s.symbol).join(' + ')} · ${storageOK?'saved in this browser':'not saved; download a collection backup'}`):'No pages yet.';preflight(p);buttons();}
+ const savedHistory=p?.shares.flatMap(s=>{
+  const day=assets[p.id]?.[s.symbol]?.historyAsOf;
+  return day?[s.symbol+' through '+C.displayDate(day)]:[];
+ });
+ $('preview-status').classList.toggle('dirty',dirty);$('preview-status').textContent=dirty?'The preview shows the last applied terms. Apply changes below before exporting.':p?(loading.has(p.id)?'Loading dated share data…':`Page ${pages.indexOf(p)+1} of ${pages.length} · ${p.shares.map(s=>s.symbol).join(' + ')} · ${storageOK?'saved in this browser':'not saved; download a collection backup'}${savedHistory.length?' · Saved history '+savedHistory.join(', '):''}`):'No pages yet.';preflight(p);buttons();}
 function reviewedListing(item){
  if(!item)return null;
  const keys=[item.ticker,...(item.aliases||[])];
@@ -287,36 +291,48 @@ async function enrich(p){
  const result={};
  await Promise.all(p.shares.map(async share=>{
   const ticker=C.symbol(share.symbol);
-  const item=window.MarketPrices.resolve(ticker)||window.BOSEquity?.itemFor(ticker);
-  const profile=window.ShareStaticData?.find(item||ticker);
+  const hongKong=/^(\d{1,4})(?:\.HK| HK)?$/.exec(ticker);
+  const publicTicker=hongKong?hongKong[1].padStart(4,'0')+'.HK':libraryAliases[ticker]||ticker;
+  const archiveTicker=hongKong?Number(hongKong[1])+' HK':ticker;
+  const priceListing=window.MarketPrices.resolve(publicTicker)||window.MarketPrices.resolve(archiveTicker);
+  const item=priceListing||window.BOSEquity?.itemFor(publicTicker)||window.BOSEquity?.itemFor(archiveTicker);
+  const profile=window.ShareStaticData?.find(item||archiveTicker)||(!item&&window.ShareStaticData?.find(publicTicker));
   const facts=profile?{name:profile.name,description:window.ShareStaticData.summary(profile),staticProfile:profile,profileImportedOn:window.ShareStaticData.metadata().importedOn}:{};
   const logo=companyLogo(item?.ticker,profile?.publicTicker,ticker);
   let market,valuation=window.BOSEquity?.valuationFor(item);
   const valuationHistory=bounded(chartHistory(item,valuation),'Valuation history timed out.',15000).catch(()=>null);
   try{
-   const data=await bounded(window.MarketPrices.series(ticker),'Share data timed out.');
+   const data=await bounded(window.MarketPrices.series(priceListing?.id||publicTicker,{allowSaved:true}),'Share data timed out.');
    const selected=window.MarketPrices.currentQuote?.(data.item);
    const quote=Number.isFinite(selected?.close)&&selected.close>0&&selected.date?selected:data.quote;
-   const from=C.yearsBefore(quote.date,8);
+   const through=data.saved?data.quote.date:quote.date;
+   const from=C.yearsBefore(through,8);
+   const points=window.MarketPrices.selectPoints(data.base,data.daily,from,through);
+   if(points.length<2)throw Error('Exact listing history unavailable.');
    valuation=window.BOSEquity?.valuationFor(data.item)||valuation;
    market={
     name:data.item.name||facts.name,currency:data.item.currency,provider:data.item.provider||'Shared historical price feed',
     quote:{close:quote.close,date:quote.date},quoteSource:quote.sourceLabel||data.item.provider||'Saved close',daily:data.daily,
-    points:window.MarketPrices.selectPoints(data.base,data.daily,from,quote.date),
-    comparisonPrices:[...data.base.monthly,...data.base.weekly,...data.daily].filter(p=>p[0]>=from),
+    points,comparisonPrices:[...data.base.monthly,...data.base.weekly,...data.daily].filter(p=>p[0]>=from),
     sourceUrl:window.MarketPrices.sourceUrl(data.item.history_url),basis:data.item.basis||''
    };
+   if(data.saved)market.historyAsOf=points.at(-1)[0];
+   else window.SIConeSources?.rememberHistory?.(publicTicker,data.item,market);
   }catch{
    const quote=window.MarketPrices.currentQuote?.(item);
-   market={error:'Exact listing history unavailable. No substitute listing is used.',
+   market={error:'Exact listing history unavailable.',
     ...(Number.isFinite(quote?.close)&&quote.close>0&&quote.date?{
      quote:{close:quote.close,date:quote.date},quoteSource:quote.sourceLabel||'Saved quote',currency:item?.currency,
     }:{})};
   }
+  if(!market.points||market.historyAsOf){
+   const saved=await bounded(Promise.resolve(window.SIConeSources?.savedHistory?.(publicTicker,item)),'Saved history timed out.',2000).catch(()=>null);
+   if(saved&&(!market.points||saved.historyAsOf>=market.historyAsOf))market=saved;
+  }
   const listing=valuation?.row||reviewedListing(item);
   const moaTicker=listing?.instrumentId||profile?.bbTicker||item?.bbTicker;
-  const moaCurrency=item?.currency||listing?.currency||profile?.currency;
-  const identity={...(item||{}),ticker:moaTicker||ticker,currency:moaCurrency};
+  const moaCurrency=item?.currency||listing?.currency||profile?.currency||(hongKong?'HKD':undefined);
+  const identity={...(item||{}),ticker:moaTicker||archiveTicker,currency:moaCurrency};
   const coneSources=bounded(Promise.resolve(window.SIConeSources?.histories(identity,market)),'Cone source comparison timed out.',15000).catch(()=>[]);
   const fundamentals=await bounded(Promise.resolve(window.CompanyFundamentals?.snapshot(identity)),'Company statements timed out.',12000).catch(()=>null);
   const events=window.SIEarnings?.load(fundamentals?.id||moaTicker||ticker,market.currency||moaCurrency)
@@ -325,13 +341,10 @@ async function enrich(p){
   const bbg=window.ShareEnrichment?.find(identity);
   const creditReports=await bounded(Promise.resolve(window.CompanyCreditData?.load()),'Credit research timed out.',12000).then(rows=>window.CompanyCreditData?.forListing(rows,moaTicker||ticker)||[]).catch(()=>[]);
   const coneHistories=await coneSources;
-  if(!market.points?.length&&market.quote){
-   const bos=coneHistories?.find(source=>source.id==='bos'&&source.splitAdjusted===true);
-   if(bos){
-    const from=C.yearsBefore(market.quote.date,8);
-    market.points=[...new Map(bos.points.filter(([date,value])=>typeof date==='string'&&date>=from&&date<=market.quote.date&&Number.isFinite(value)&&value>0)).entries()].sort((a,b)=>a[0].localeCompare(b[0]));
-    market.comparisonPrices=market.points;market.provider='Bank of Singapore archive';market.basis=bos.basis;
-    if(market.points.length)delete market.error;
+  if(!market.points||market.historyAsOf){
+   const fallback=window.SIConeSources?.archiveHistory?.(coneHistories,moaCurrency,market.quote);
+   if(fallback&&(!market.points||fallback.historyAsOf>market.historyAsOf)){
+    market={...fallback,quoteSource:market.quoteSource||fallback.provider};
    }
   }
   const history=await valuationHistory;
