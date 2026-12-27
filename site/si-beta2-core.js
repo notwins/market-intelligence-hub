@@ -343,7 +343,8 @@ function chartWindow(d,chart){
   for(const p of imported)if(Number.isFinite(p.value)&&!attributed.has(p.date))archival.set(p.date,p);
   overlays.archive=[...archival.values()].sort((a,b)=>a.date.localeCompare(b.date));
  }
- const end=[d.quote?.date,all.at(-1)?.[0],imported.at(-1)?.date,...selected.map(key=>overlays[key]?.at(-1)?.date)].filter(validDay).sort().at(-1);
+ const end=d.historyAsOf&&all.at(-1)?.[0]||
+  [d.quote?.date,all.at(-1)?.[0],imported.at(-1)?.date,...selected.map(key=>overlays[key]?.at(-1)?.date)].filter(validDay).sort().at(-1);
  const from=end?yearsBefore(end,chart.years):null;
  const inWindow=p=>p.date>=from&&p.date<=end;
  const series=Object.fromEntries(selected.map(key=>[key,(overlays[key]||[]).filter(inWindow)]));
@@ -499,7 +500,8 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  const plotBottom=y+block-(large?44:showCoverage?32:22)-(ratingHistory.length?16:0)-earnH;
  const plotRight=large?(ratioAxis?685:713):ratioAxis?417:437;
  text(plotLeft-5,chartY+4,'Price',7,navy,true,'end');
- text(plotLeft+5,chartY+4,`${chart.years}-year price history${d.currency?' · '+d.currency:''}`,8,navy,true);
+ const historyTitle=d.historyAsOf?'Saved prices through '+displayDate(d.historyAsOf):chart.years+'-year price history';
+ text(plotLeft+5,chartY+4,historyTitle+(d.currency?' · '+d.currency:''),8,navy,true);
  if(large&&pts.length)text(265,chartY+4,displayDate(pts[0][0])+' to '+displayDate(pts.at(-1)[0]),7.4,muted,false,'middle');
  const targetX=large?337:chartX+170;
  const targetText=target?`BOS · ${target.kind} ${priceCurrencyMarks[d.currency]||''}${extremaLabel(target.value)}${d.metricsDate?' · '+displayDate(d.metricsDate):''}`:'BOS target / fair value unavailable';

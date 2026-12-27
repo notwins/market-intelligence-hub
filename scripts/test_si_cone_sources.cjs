@@ -41,4 +41,16 @@ const p={...C.blank(),shares:[{symbol:'MU'}],ko:100,ki:70,strike:80,step:1,month
 const svg=C.svg(p,{MU:{quote:anchor,points:monthly,provider:'Yahoo Finance',coneHistories:[yahoo,bos,saved]}},1,1,{chart:{cone:true}});
 assert(svg.includes('si-probability-cone'));assert.equal((svg.match(/class="si-cone-comparison"/g)||[]).length,4);
 assert(svg.includes('data-source="bos"'));assert(svg.includes('data-source="saved"'));assert(!svg.includes('NaN'));
+const fallback=S.archiveHistory([{...bos,basis:'BOS split-adjusted history'}],'USD');
+assert.equal(fallback.quote.date,bos.points.at(-1)[0],'An exact archival listing can chart without a current quote');
+assert.equal(fallback.historyAsOf,bos.points.at(-1)[0]);
+const savedOnly=S.archiveHistory([{...saved,basis:'Saved Global Close'}],'USD');
+assert.equal(savedOnly.quote,undefined,'A monthly period label is not a daily fixing');
+assert.equal(savedOnly.points.length,monthly.length);
+assert.equal(S.archiveHistory([saved],''),null);
+const oldChart={...fallback,overlays:{pe:[{date:'2026-12-23',value:20}]},quote:{date:'2026-12-23',close:125}};
+assert.equal(C.chartWindow(oldChart,C.chartOptions({years:1,pe:true})).end,fallback.historyAsOf);
+const fallbackSvg=C.svg(p,{MU:oldChart},1,1,{chart:{years:1}});
+assert(fallbackSvg.includes('Saved prices through '+C.displayDate(fallback.historyAsOf)));
+assert(!fallbackSvg.includes('Price history unavailable'));
 console.log('PASS source cones: real rallies retained, full primary sample, fair shared dates, split normalization, disagreement flags and source-separated SVGs');

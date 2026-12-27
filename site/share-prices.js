@@ -24,13 +24,32 @@ function movement(points,start,latest,ko,fixing){const point=points.find(p=>p[0]
 function mergeDaily(history,chunks,id){const result=new Map(history.daily);for(const chunk of chunks)for(const point of chunk.series[id]||[])result.set(...point);return [...result].sort((a,b)=>a[0].localeCompare(b[0]));}
 function selectPoints(history,daily,from,to){const firstDaily=daily[0]?.[0]||'9999',weekly=history.weekly.filter(p=>p[0]<firstDaily),firstWeekly=weekly[0]?.[0]||firstDaily;return [...history.monthly.filter(p=>p[0]<firstWeekly),...weekly,...daily].filter(p=>p[0]>=from&&p[0]<=to);}
 async function read(ref){if(!ref||!/^[-a-zA-Z0-9_/.]+$/.test(ref.path)||ref.path.includes('..')||ref.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(ref.sha256))throw Error('Invalid price file reference');
- if(!cache.has(ref.sha256))cache.set(ref.sha256,(async()=>{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+ref.path,{cache:'force-cache'});if(!r.ok)throw Error('Price file unavailable');const bytes=await r.arrayBuffer();const actual=[...new Uint8Array(await root.crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');if(actual!==ref.sha256)throw Error('Price integrity check failed');return JSON.parse(new TextDecoder().decode(bytes));})().catch(e=>{cache.delete(ref.sha256);throw e;}));return cache.get(ref.sha256);}
-async function refresh(force=false){if(loadPromise)return loadPromise;root.BOSEquity?.refresh(force);if(!force&&manifest&&Date.now()-lastCheck<300000)return;loadPromise=(async()=>{try{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+'manifest.json',{cache:'no-cache'});if(!r.ok)throw Error('Closing-price feed unavailable');const next=await r.json();if(!['localhost','127.0.0.1','::1'].includes(root.location?.hostname)&&(next.public_display_approved!==true||!next.public_display_basis))throw Error('Public price feed awaits an approved source');if(next.schema_version!==1||next.mode!=='daily_close'||!next.months)throw Error('Unsupported price feed');
+ if(!cache.has(ref.sha256))cache.set(ref.sha256,(async()=>{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+ref.path,{cache:'force-cache',signal:root.AbortSignal?.timeout(8000)});if(!r.ok)throw Error('Price file unavailable');const bytes=await r.arrayBuffer();const actual=[...new Uint8Array(await root.crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');if(actual!==ref.sha256)throw Error('Price integrity check failed');return JSON.parse(new TextDecoder().decode(bytes));})().catch(e=>{cache.delete(ref.sha256);throw e;}));return cache.get(ref.sha256);}
+async function refresh(force=false){if(loadPromise)return loadPromise;root.BOSEquity?.refresh(force);if(!force&&manifest&&Date.now()-lastCheck<300000)return;loadPromise=(async()=>{try{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+'manifest.json',{cache:'no-cache',signal:root.AbortSignal?.timeout(8000)});if(!r.ok)throw Error('Closing-price feed unavailable');const next=await r.json();if(!['localhost','127.0.0.1','::1'].includes(root.location?.hostname)&&(next.public_display_approved!==true||!next.public_display_basis))throw Error('Public price feed awaits an approved source');if(next.schema_version!==1||next.mode!=='daily_close'||!next.months)throw Error('Unsupported price feed');
  const [reg,snapshot]=await Promise.all([read(next.register),read(next.latest)]);
  if(!Array.isArray(reg.instruments)||reg.instruments.length!==next.count||new Set(reg.instruments.map(x=>x.id)).size!==next.count||Object.keys(snapshot.quotes||{}).length!==next.count||reg.instruments.some(x=>!snapshot.quotes[x.id]||!validatePoints([[snapshot.quotes[x.id].date,snapshot.quotes[x.id].close]])))throw Error('Price feed failed validation');
  const changed=manifest?.latest.sha256!==next.latest.sha256||manifest?.register.sha256!==next.register.sha256||manifest?.events?.sha256!==next.events?.sha256;manifest=next;register=reg.instruments;quotes=snapshot.quotes;error='';lastCheck=Date.now();if(changed){histories.clear();if(root.document&&root.CustomEvent)root.document.dispatchEvent(new root.CustomEvent('market-prices-updated'));for(const el of root.document?.querySelectorAll('[data-price-symbol]')||[])delete el.dataset.priceVersion;}
  }catch(e){error=e.message;}finally{loadPromise=null;paintStatus();if(manifest)mount();else{hydrate();root.MarketShareCharts?.mount();}}})();return loadPromise;}
-async function history(item,from="0000-01-01"){const key=item.id+'|'+manifest.latest.sha256+'|'+from;if(!histories.has(key))histories.set(key,(async()=>{const base=await read(item.history);if(base.id!==item.id||base.basis!==item.basis||!['daily','weekly','monthly'].every(k=>validatePoints(base[k])))throw Error('Historical series failed checks');const chunks=await Promise.all(Object.entries(manifest.months).filter(([month])=>month>=from.slice(0,7)).map(async([month,ref])=>{const chunk=await read(ref);if(chunk.month!==month||Object.values(chunk.series).some(p=>!validatePoints(p)))throw Error('Price updates failed checks');return chunk;}));return {base,daily:mergeDaily(base,chunks,item.id)};})().catch(e=>{histories.delete(key);throw e;}));return histories.get(key);}
+async function history(item,from="0000-01-01",allowSaved=false){
+ const key=[item.id,manifest.latest.sha256,item.history.sha256,from,allowSaved].join('|');
+ if(!histories.has(key))histories.set(key,(async()=>{
+  const months=Object.entries(manifest.months).filter(([month])=>month>=from.slice(0,7));
+  const base=await read(item.history);
+  if(base.id!==item.id||base.basis!==item.basis||!['daily','weekly','monthly'].every(k=>validatePoints(base[k])))throw Error('Historical series failed checks');
+  const updates=months.map(async([month,ref])=>{
+   const chunk=await read(ref);
+   if(chunk.month!==month||!chunk.series||Object.values(chunk.series).some(p=>!validatePoints(p)))throw Error('Price updates failed checks');
+   return chunk;
+  });
+  if(!allowSaved)return {base,daily:mergeDaily(base,await Promise.all(updates),item.id)};
+  const settled=await Promise.allSettled(updates);
+  const chunks=settled.flatMap(update=>update.status==='fulfilled'?[update.value]:[]);
+  if(chunks.length===months.length)return {base,daily:mergeDaily(base,chunks,item.id)};
+  histories.delete(key);
+  return {base,daily:mergeDaily(base,chunks,item.id),saved:true};
+ })().catch(e=>{histories.delete(key);throw e;}));
+ return histories.get(key);
+}
 async function recentCloses() {
  const result = new Map();
  if (!manifest) return result;
@@ -64,7 +83,14 @@ function svg(lines,levels=[],events=[],opts={}){
  const format=v=>opts.percent?pct(v):money(v);
  return `<svg class="mp-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${E(lines.map(l=>l.name).join(' and '))} historical ${E(opts.percent?'percentage change':opts.seriesLabel||'closing prices')}"><title>${E(lines.map(l=>l.name).join(' and '))}: ${E(iso(new Date(t0)))} to ${E(iso(new Date(t1)))}. ${markers.length} earnings markers. Source series; see price-basis details.</title>${[0,.5,1].map(t=>{const value=min+(max-min)*t;return `<line class="mp-grid" x1="${left}" x2="${right}" y1="${y(value)}" y2="${y(value)}"/><text x="${left-8}" y="${y(value)+4}" text-anchor="end">${value.toLocaleString('en-US',{maximumFractionDigits:1})}${opts.percent?'%':''}</text>`;}).join('')}${opts.percent?`<line class="mp-zero" x1="${left}" x2="${right}" y1="${y(0)}" y2="${y(0)}"/>`:''}${levels.map(l=>`<line class="mp-barrier" x1="${left}" x2="${right}" y1="${y(l.value)}" y2="${y(l.value)}"/><text x="${right-4}" y="${y(l.value)-5}" text-anchor="end">${E(l.label)} ${l.value}%</text>`).join('')}${markers.map((e,i)=>`<g class="mp-earnings-marker" data-earnings-date="${E(e.date)}"><title>${E(e.ticker)} earnings · ${E(day(e.date))} · ${E(e.label)} (date only)</title><line x1="${x(e.date).toFixed(2)}" x2="${x(e.date).toFixed(2)}" y1="${top}" y2="${bottom}" stroke-dasharray="2 5"/><text x="${x(e.date).toFixed(2)}" y="${i%2?27:13}" text-anchor="middle">E</text></g>`).join('')}${opts.area?`<polygon class="mp-area" fill="${colors[0]}" points="${x(lines[0].points[0][0])},${bottom} ${lines[0].points.map(p=>x(p[0])+','+y(p[1])).join(' ')} ${x(lines[0].points.at(-1)[0])},${bottom}"/>`:''}${lines.map((line,i)=>`<polyline class="mp-line mp-line-${i}" style="stroke:${colors[i%colors.length]}" points="${line.points.map(p=>x(p[0]).toFixed(2)+','+y(p[1]).toFixed(2)).join(' ')}"/>${line.points.map(p=>`<circle aria-hidden="true" class="mp-point mp-line-${i}" cx="${x(p[0]).toFixed(2)}" cy="${y(p[1]).toFixed(2)}" r="4"><title>${E(line.name)} · ${E(day(p[0]))}: ${E(format(p[1]))}</title></circle>`).join('')}`).join('')}<text class="mp-chart-date" x="${left}" y="${height-9}">${E(day(iso(new Date(t0))))}</text><text class="mp-chart-date" x="${right}" y="${height-9}" text-anchor="end">${E(day(iso(new Date(t1))))}</text></svg>`;
 }
-async function series(symbol){await refresh();const item=resolve(symbol);if(!item)throw Error('This exact listing is not available in the shared price feed.');return {item,quote:quotes[item.id],...await history(item)};}
+async function series(symbol,{allowSaved=false}={}){
+ await refresh();
+ const item=resolve(symbol);
+ if(!item)throw Error('This exact listing is not available in the shared price feed.');
+ const quote=quotes[item.id];
+ const prices=await history(item,'0000-01-01',allowSaved);
+ return {item,quote,...prices,...(allowSaved&&error?{saved:true}:{})};
+}
 async function earnings(){if(!manifest?.events)return [];const data=await read(manifest.events);if(data.schema_version!==1||!Array.isArray(data.events)||data.events.some(e=>!resolve(e.ticker)||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)||!sourceUrl(e.source_url)||e.timing!=='date_only'))throw Error('Earnings dates failed validation');return data.events;}
 function status(q){
  if(q.status==='source_unverified')return 'Source identity could not be verified; retained close.';
