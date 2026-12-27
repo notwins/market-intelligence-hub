@@ -704,11 +704,9 @@
       print.disabled = true;
       status.textContent = '';
       try {
-        const { downloadBondCard } = await import('./bonds-beta-pdf.js?v=20261227.bond-card-pdf');
-        if (!element.isConnected) return;
-        updatePoint(card);
+        const { downloadBondCard } = await import('./bonds-beta-pdf.js?v=20261227.bond-vector-pdf');
         await downloadBondCard(element, (canvas, field, size) => drawBondChart(card, canvas, field, size, cursor),
-          `Bond-${instrument.isin}-${instrument.currency}.pdf`);
+          () => updatePoint(card));
       } catch (error) {
         status.textContent = 'Could not create the PDF. Select the print icon to try again.';
         console.error('Bond PDF export failed', error);

@@ -1,4 +1,8 @@
 const chartSize = { width: 1180, height: 224, scale: 1 };
+const fileDate = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Singapore', day: '2-digit', month: 'short', year: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+});
 let pdfLibrary;
 
 function loadPdfLibrary() {
@@ -19,26 +23,25 @@ function loadPdfLibrary() {
   return pdfLibrary;
 }
 
-function captureChart(figure, drawChart) {
-  const canvas = document.createElement('canvas');
-  const field = figure.querySelector('[data-plot]').dataset.plot;
-  const hasData = drawChart(canvas, field, chartSize);
-  const context = canvas.getContext('2d');
-  const keys = hasData ? Array.from(figure.querySelectorAll('.bb-series-key > span:not([hidden])'), key => {
-    context.fillStyle = getComputedStyle(key).color;
-    return { label: key.textContent.replace(/^[▲▼◆]\s*/, '').trim(), color: context.fillStyle };
-  }) : [];
-  if (hasData) {
-    context.globalCompositeOperation = 'destination-over';
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
+function bondFilename(title, isin) {
+  const { day, month, year, hour, minute, second } = Object.fromEntries(
+    fileDate.formatToParts(new Date()).map(({ type, value }) => [type, value]));
+  const name = title.replaceAll(' · ', ' - ').replace(/[<>:"\/\\|?*\u0000-\u001f]/g, '-').replace(/\s+/g, ' ').trim();
+  return `${name} - ${isin} - ${hour}.${minute}.${second} SGT ${day}-${month}-${year}.pdf`;
+}
+
+function writeChart(pdf, field, drawChart, x, y, scale) {
+  // Use the same plotting commands as the screen canvas, with a PDF context
+  // that writes paths and text directly into the page.
+  const context = pdf.context2d;
+  const canvas = { getContext: () => context };
+  context.save();
+  context.setTransform(scale, 0, 0, scale, x, y);
+  try {
+    return drawChart(canvas, field, chartSize);
+  } finally {
+    context.restore();
   }
-  return {
-    title: figure.querySelector('figcaption').textContent,
-    keys,
-    image: hasData ? canvas.toDataURL('image/jpeg', .7) : null,
-    empty: figure.querySelector('.bb-no-data').textContent
-  };
 }
 
 function writeTables(pdf, tables, title, margin, width, height) {
@@ -86,7 +89,10 @@ function writeTables(pdf, tables, title, margin, width, height) {
   }
 }
 
-export async function downloadBondCard(card, drawChart, filename) {
+export async function downloadBondCard(card, drawChart, refreshQuote) {
+  const JsPdf = await loadPdfLibrary();
+  if (!card.isConnected) return;
+  refreshQuote();
   const text = selector => card.querySelector(selector).textContent.trim();
   const title = text('h2');
   const id = text('.bb-id');
@@ -97,7 +103,6 @@ export async function downloadBondCard(card, drawChart, filename) {
   const quote = card.querySelector('.bb-wsj:not([hidden])');
   const quoteDetails = quote ? [text('.bb-wsj-date'), ...Array.from(quote.querySelectorAll('dl:not([hidden]) > div'), item =>
     `${item.firstElementChild.textContent} ${item.lastElementChild.textContent}`)].join('   |   ') : '';
-  const charts = Array.from(card.querySelectorAll('.bb-figure'), figure => captureChart(figure, drawChart));
   const tables = Array.from(card.querySelectorAll('details.bb-returns[open]:not([hidden])'), details => {
     const table = details.querySelector('table');
     return {
@@ -108,12 +113,15 @@ export async function downloadBondCard(card, drawChart, filename) {
     };
   }).filter(table => table.rows.length);
 
-  const JsPdf = await loadPdfLibrary();
   const pdf = new JsPdf({ orientation: 'landscape', format: 'a4', unit: 'pt', compress: true, putOnlyUsedFonts: true, floatPrecision: 4 });
-  pdf.setProperties({ title: `${title} | Bond Card`, creator: 'Market Intelligence Hub' });
+  pdf.setProperties({ title: `${title} | Bond Card` });
+  pdf.context2d.fontFaces = [400, 600, 700].map(weight => ({
+    family: 'Segoe UI', weight, ref: { name: 'helvetica', style: weight === 400 ? 'normal' : 'bold' }
+  }));
   const margin = 28;
   const height = pdf.internal.pageSize.getHeight();
   const width = pdf.internal.pageSize.getWidth() - 2 * margin;
+  const chartScale = width / chartSize.width;
   let y = 35;
   const write = (value, size, weight = 'normal', color = '#203943', gap = 0) => {
     pdf.setFont('helvetica', weight).setFontSize(size).setTextColor(color);
@@ -124,38 +132,43 @@ export async function downloadBondCard(card, drawChart, filename) {
 
   write(title, 19, 'bold', '#203943', 3);
   write(id, 9, 'normal', '#4c636c', 9);
-  if (quoteDetails) write(`Latest WSJ quote  |  ${quoteDetails}`, 10, 'normal', '#203943', 4);
-  write(mainValues, 10, 'bold', '#203943', 2);
-  write(point, 9, 'normal', '#4c636c', 3);
-  if (comparison) write(`Comparison: ${comparison}`, 9, 'normal', '#805510', 3);
 
-  for (const chart of charts) {
+  for (const figure of card.querySelectorAll('.bb-figure')) {
     y += 9;
     pdf.setDrawColor('#d6e1e3').setLineWidth(.6).line(margin, y, margin + width, y);
     y += 3;
-    write(chart.title, 11, 'bold', '#203943', 2);
-    if (chart.keys.length) {
+    write(figure.querySelector('figcaption').textContent, 11, 'bold', '#203943', 2);
+    const keys = figure.querySelectorAll('.bb-series-key:not([hidden]) > span:not([hidden])');
+    if (keys.length) {
       let x = margin;
       pdf.setFont('helvetica', 'normal').setFontSize(8);
-      for (const { label, color } of chart.keys) {
-        pdf.setTextColor(color).text(label, x, y + 8);
+      for (const key of keys) {
+        const label = key.textContent.replace(/^[▲▼◆]\s*/, '').trim();
+        pdf.setTextColor(getComputedStyle(key).color).text(label, x, y + 8);
         x += pdf.getTextWidth(label) + 14;
       }
       y += 10;
     }
-    if (chart.image) {
-      const chartHeight = width * chartSize.height / chartSize.width;
-      pdf.addImage(chart.image, 'JPEG', margin, y, width, chartHeight);
-      y += chartHeight;
-    } else write(chart.empty, 9, 'normal', '#4c636c', 6);
+    const field = figure.querySelector('[data-plot]').dataset.plot;
+    if (writeChart(pdf, field, drawChart, margin, y, chartScale)) y += chartSize.height * chartScale;
+    else write(figure.querySelector('.bb-no-data').textContent, 9, 'normal', '#4c636c', 6);
   }
+
+  y = Math.max(y + 11, height - margin - 65);
+  pdf.setDrawColor('#d6e1e3').setLineWidth(.6).line(margin, y, margin + width, y);
+  y += 6;
+  write(mainValues, 10, 'bold', '#203943', 2);
+  write(point, 9, 'normal', '#4c636c', 3);
+  if (quoteDetails) write(`Latest WSJ quote  |  ${quoteDetails}`, 10, 'normal', '#203943', 3);
+  if (comparison) write(`Comparison: ${comparison}`, 9, 'normal', '#805510', 3);
 
   if (tables.length) writeTables(pdf, tables, title, margin, width, height - 14);
   const pageCount = pdf.getNumberOfPages();
-  for (let page = 1; page <= pageCount; page++) {
-    pdf.setPage(page).setTextColor('#4c636c').setFont('helvetica', 'normal').setFontSize(8);
-    pdf.text('Market Intelligence Hub  |  Bonds Live', margin, height - 20);
-    if (pageCount > 1) pdf.text(`${page} / ${pageCount}`, margin + width, height - 20, { align: 'right' });
+  if (pageCount > 1) {
+    for (let page = 1; page <= pageCount; page++) {
+      pdf.setPage(page).setTextColor('#4c636c').setFont('helvetica', 'normal').setFontSize(8);
+      pdf.text(`${page} / ${pageCount}`, margin + width, height - 20, { align: 'right' });
+    }
   }
-  pdf.save(filename);
+  pdf.save(bondFilename(title, card.dataset.isin));
 }
