@@ -22,9 +22,7 @@ body { margin:0; background:#f3f6f8; color:#153548; font:15px/1.45 "Segoe UI",sy
 .library .schedule { margin-top:6px; color:var(--muted); font-size:14px; display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
 .library .schedule span { color:var(--teal); font-weight:650; margin-left:3px; }
 .library .schedule svg { width:16px; }
-.library #access { padding:9px 12px; max-width:100%; border:1px solid #b8ccd6; background:white; border-radius:8px; }
 .library #activity { color:var(--teal); padding:10px 0; font-size:14px; }
-.library #connect>div:last-child { max-width:100%; }
 .library .back { color:#316376; font-size:13px; font-weight:650; gap:2px; margin-bottom:4px; }
 .library .back:hover { text-decoration:underline; }
 .library .back svg { width:14px; }
@@ -32,13 +30,17 @@ body { margin:0; background:#f3f6f8; color:#153548; font:15px/1.45 "Segoe UI",sy
 .library .badge { padding:4px 9px; border-radius:15px; color:#126458; background:#dff1eb; font-size:12px; font-weight:650; gap:4px; }
 .library .badge svg { width:14px; height:14px; }
 .library #totals,.library .zone { color:var(--muted); font-size:14px; font-weight:600; margin-right:6px; }
-.library #connect { padding:clamp(32px,6vw,85px) 24px; display:flex; flex-direction:column; align-items:center; text-align:center; border:1px solid #cbdce2; border-radius:14px; background:linear-gradient(160deg,#f7fdfc,#fff 60%); }
-.library #connect p { max-width:465px; color:var(--muted); margin:10px auto 20px; }
-.library #connect .actions { justify-content:center; }
-.library #remember-label { display:block; margin-top:14px; font-size:13px; color:var(--muted); }
-.library #remember { vertical-align:middle; accent-color:var(--teal); }
-.library .papers { position:relative; isolation:isolate; margin:10px 0 28px; background:white; color:var(--teal); }
-.library .papers,.library .papers::before,.library .papers::after { width:75px; height:92px; border-radius:9px; border:1px solid #b6d5d2; box-shadow:0 6px 15px #123f4410; }
+.library #connect { padding:clamp(26px,5vw,60px) 16px; display:flex; flex-direction:column; align-items:center; text-align:center; border:1px solid #cbdce2; border-radius:14px; background:linear-gradient(160deg,#f7fdfc,#fff 60%); }
+.library #connect>div:last-child { width:min(400px,100%); }
+.library #connect p { color:var(--muted); margin:8px auto 18px; }
+.library #connect input[type=password] { flex:1 1 190px; padding:9px 12px; border:1px solid #b8ccd6; background:white; border-radius:8px; min-height:44px; font-size:16px; }
+.library #connect button { flex:0 0 110px; min-height:44px; }
+.library #remember-label { display:inline-flex; align-items:center; gap:8px; margin:14px 0 16px; font-size:14px; text-align:left; color:var(--muted); cursor:pointer; }
+.library #remember { flex:none; margin:0; width:16px; height:16px; accent-color:var(--teal); }
+.library #code-option { border-top:1px solid var(--line); font-size:14px; }
+.library #code-option summary { padding:13px 0 7px; font-weight:620; color:var(--teal); cursor:pointer; }
+.library .papers { position:relative; isolation:isolate; margin:8px 0 24px; background:white; color:var(--teal); }
+.library .papers,.library .papers::before,.library .papers::after { width:56px; height:68px; border-radius:9px; border:1px solid #b6d5d2; box-shadow:0 6px 15px #123f4410; }
 .library .papers::before,.library .papers::after { content:""; position:absolute; z-index:-1; inset:0; background:#dbedf0; transform:translate(-22px,3px) rotate(-14deg); }
 .library .papers::after { transform:translate(22px,3px) rotate(14deg); background:#d5eee7; }
 .library .papers svg { width:100%; height:100%; background:white; border-radius:inherit; padding:13px; stroke-width:1.4; }
@@ -153,6 +155,8 @@ body:has(#viewer[open]) { overflow:hidden; }
   .library #viewer .paper { padding:6px; }
 }
 @media(max-width:390px) {
+  .library #connect button { flex:1 0 100%; }
+  .library #remember-label { font-size:13px; }
   .library .schedule { font-size:13px; }
   .library .schedule span { margin-left:0; }
   .library #totals { width:100%; }
