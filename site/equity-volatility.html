@@ -9,16 +9,17 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/history-180.png">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js"></script>
-  <link rel="stylesheet" href="equity-volatility.css?v=20261227c">
+  <link rel="stylesheet" href="equity-volatility.css?v=20261227d">
   <script defer src="cross-asset-engine.js"></script>
   <script defer src="financial-history.js"></script>
   <script defer src="bos-equity.js"></script>
   <script defer src="share-prices.js"></script>
   <script defer src="equity-volatility-data.js?v=20261223"></script>
-  <script defer src="equity-fundamentals.js?v=20261227c"></script>
-  <script defer src="equity-plots.js?v=20261227c"></script>
-  <script defer src="equity-volatility.js?v=20261227c"></script>
-  <script defer src="equity-report.js?v=20261227c"></script>
+  <script defer src="equity-fundamentals.js?v=20261227d"></script>
+  <script defer src="equity-plots.js?v=20261227d"></script>
+  <script defer src="equity-groups.js?v=20261227d"></script>
+  <script defer src="equity-volatility.js?v=20261227d"></script>
+  <script defer src="equity-report.js?v=20261227d"></script>
 </head>
 <body>
 <main class="volatility-page" id="vol-app">
@@ -29,6 +30,7 @@
     </div>
     <div class="actions">
       <button id="vol-settings" aria-expanded="false" aria-controls="vol-prefs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>Settings</button>
+      <a class="batch-shortcut" href="#vol-batch">Group PDF ↓</a>
       <button class="primary" id="vol-pdf" title="Include expanded financial statements in the PDF" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save PDF</button>
     </div>
   </header>
@@ -37,6 +39,21 @@
     <label>Text weight <output id="vol-weight-value"></output><input type="range" id="vol-weight" min="400" max="700" step="100"></label>
     <label>Line thickness <output id="vol-width-value"></output><input type="range" id="vol-width" min="1.5" max="5" step="0.5"></label>
     <button id="vol-reset">Reset settings</button>
+  </section>
+  <section class="panel batch-card" id="vol-batch" aria-label="Multi-company PDF reports">
+    <div class="section-row">
+      <div><h2>Multi-company PDF</h2><p class="small">Choose groups for a single PDF. Group 1 is selected by default.</p></div>
+      <button id="vol-priority">Group 1 only</button>
+    </div>
+    <div id="vol-pdf-groups" class="pdf-groups"></div>
+    <div class="section-row batch-footer">
+      <div><p id="vol-group-summary" class="batch-total"></p><p id="vol-rank-basis" class="small"></p></div>
+      <div class="actions">
+        <button id="vol-batch-standard" class="primary" disabled>Full page PDF</button>
+        <button id="vol-batch-detailed" disabled>Detailed PDF · 3 pages/share</button>
+      </div>
+    </div>
+    <p class="small" id="vol-batch-progress" role="status"></p>
   </section>
   <section class="panel main-card">
     <div class="company-row">

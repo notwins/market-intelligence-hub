@@ -59,6 +59,25 @@ console.log('Shared price mathematics, missing-baseline handling and integration
  assert.deepEqual(nvda.get('2026-12-22').map(point => point.value), [49.4741, 51.3642, 50.2337]);
 }
 
+// Multi-company reports keep the exact requested group, one share class per issuer,
+// and separate non-USD listings. Missing cap observations rank after verified caps.
+{
+ const engine=require('../site/cross-asset-engine.js'),api=require('../site/equity-groups.js');
+ const roster=[...engine.roster,'GOOGL'];
+ const preferred=['NVDA','AVGO','TSM','ASML','GOOGL','AAPL','AMZN','MSFT','META'];
+ assert.deepEqual(api.priority,preferred);
+ const groups=api.groups(roster,{LLY:800,TSLA:1000,MA:400},engine.currencyFor);
+ assert.deepEqual(groups[0].tickers,preferred);
+ assert.deepEqual(groups.map(g=>g.tickers.length),[9,8,8,5]);
+ assert.deepEqual(groups[1].tickers.slice(0,3),['TSLA','LLY','MA']);
+ assert.equal(new Set(groups.flatMap(g=>g.tickers)).size,30);
+ assert(groups[3].tickers.every(t=>engine.currencyFor(t)!=='USD'));
+ assert(!groups.flatMap(g=>g.tickers).includes('GOOG'));
+ assert(api.groups(engine.roster,{},engine.currencyFor)[0].tickers.includes('GOOG'));
+ const html=fs.readFileSync('site/equity-volatility.html','utf8');
+ assert(html.includes('id="vol-batch"')&&html.includes('id="vol-batch-detailed"')&&html.includes('equity-groups.js'));
+}
+
 // Exercise both real readers together: refresh ordering, source selection and
 // an unavailable history endpoint must never change the source arrays.
 const vm=require('node:vm'),crypto=require('node:crypto');
@@ -106,3 +125,4 @@ function preferenceFixture(){
  assert.equal(cold.context.MarketPrices.currentQuote('AAPL').close,250);assert(cold.context.MarketPrices.currentDetails('AAPL').includes('Forward P/E'));
  console.log('PASS BOS primary/fallback reader integration, exact currencies, retained values, valuation basis and unchanged history.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+

@@ -160,11 +160,12 @@
     ['USD bonds', 'quick-access.html#usd']
   ];
   const crossAssetReturns = ['Cross-Asset Returns', 'cross-asset-returns.html'];
+  const equityVolatility = ['Share IV & valuation', 'equity-volatility.html'];
   const quickAccessLinks = [
     pdfMerge, pdfConvert, pdfReduce,
     ['Daily PDFs', 'daily-pdfs.html'],
     ['Global Macro Dashboard', 'global-macro.html'],
-    crossAssetReturns,
+    crossAssetReturns, equityVolatility,
     ['USD/CHF Carry Trade', 'carry-trade.html'],
     ['My Calls', 'my-calls.html'],
     ['Credit & Yields', 'credit-yields.html'],
@@ -362,6 +363,7 @@
     "daily-pdfs.html": "folio",
     "global-macro.html": "chart",
     "cross-asset-returns.html": "chart",
+    "equity-volatility.html": "chart",
     "my-calls.html": "calls",
     "carry-trade.html": "bonds",
     "quick-access.html": "quick-access",
@@ -576,8 +578,8 @@
     a.href = new URL(href, base);
     if (tone) a.dataset.navTone = tone;
     if (href === 'bonds-beta.html') a.classList.add('hub-bonds-live');
+    if (href === equityVolatility[1] || (toolMenu && highlightedToolRoutes.has(href))) a.classList.add('hub-tool-shortcut');
     if (toolMenu) {
-      if (highlightedToolRoutes.has(href)) a.classList.add('hub-tool-shortcut');
       const metal = toolMetals.get(href);
       if (metal) a.dataset.toolMetal = metal;
     }
@@ -1176,7 +1178,7 @@
     const nvidiaGold = nvidiaGoldLinks.some(([, href]) => href === relative) || relative + route === nvidiaGoldRoute;
     const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
-      : ['quick-access.html', 'carry-trade.html', 'daily-pdfs.html', 'global-macro.html', 'cross-asset-returns.html', 'my-calls.html', 'nvda-accu-logs.html', 'nvda-peer-charts.html'].includes(relative) ? 'Quick Access'
+      : ['quick-access.html', 'carry-trade.html', 'daily-pdfs.html', 'global-macro.html', 'cross-asset-returns.html', equityVolatility[1], 'my-calls.html', 'nvda-accu-logs.html', 'nvda-peer-charts.html'].includes(relative) ? 'Quick Access'
       : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
       : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'

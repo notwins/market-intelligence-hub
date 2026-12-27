@@ -9,6 +9,8 @@ import json
 import math
 from pathlib import Path
 import re
+import subprocess
+import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -465,6 +467,13 @@ if __name__ == '__main__':
                 result = initial(args.feed_dir, args.workbook, now, args.supplement)
             elif args.command == 'update':
                 result = update(args.feed_dir, now)
+                # The daily data workflow already commits updates/ while this lock is held.
+                # Isolate the optional IV import so a provider outage cannot block closes.
+                try:
+                    subprocess.run([sys.executable, str(Path(__file__).with_name('equity_iv.py')), str(args.feed_dir)],
+                                   check=True, timeout=120)
+                except (OSError, subprocess.SubprocessError) as exc:
+                    print(f'::warning::Options refresh failed ({type(exc).__name__}). Prior observations retained.')
             elif args.command == 'supplement':
                 result = supplement(args.feed_dir, now)
             elif args.command == 'upload':

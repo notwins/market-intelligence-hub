@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import share_prices
+import equity_iv
 from pathlib import Path
 from share_prices import write_snapshot, publish_manifest, load, merge, read_ref, validate_feed, upload, update, yahoo, import_events, UnverifiedProviderIdentity
 
@@ -177,6 +178,86 @@ class PriceFeedTests(unittest.TestCase):
             self.assertEqual(points, [['2026-11-13', 100]])
             points, _ = yahoo(item, '2026-11-12', self.now+dt.timedelta(hours=3))
             self.assertEqual(points, [['2026-11-13', 100], ['2026-11-14', 105]])
+
+
+class OptionsArchiveTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        # After the US close. Two editions in one Singapore day must not refetch.
+        self.now = dt.datetime(2026, 12, 23, 0, 30, tzinfo=dt.timezone.utc)
+        self.calendar = {'2026-12-18', '2026-12-21', '2026-12-22'}
+        calendar = patch('equity_iv.sessions', return_value={'NVDA': self.calendar, 'GOOGL': self.calendar})
+        calendar.start()
+        self.addCleanup(calendar.stop)
+
+    @staticmethod
+    def sample(ticker, days):
+        return [dict(x='2026-12-' + str(n) + 'T00:00:00Z', value=v)
+                for n, v in [(18, .345678), (21, .45), (22, .42), (23, .6)]]
+
+    def run_feed(self, advance=0, get=None):
+        return equity_iv.refresh(self.root, self.now + dt.timedelta(days=advance),
+                                 get=get or self.sample, pause=lambda seconds: None)
+
+    def test_exact_dates_tenors_and_retention(self):
+        report = self.run_feed()
+        self.assertEqual(len(report['series']), 6)
+        for entry in report['series']:
+            self.assertIn(entry['ticker'], ('NVDA', 'GOOGL'))
+            self.assertIn('/' + entry['ticker'] + '/', entry['source_url'])
+            self.assertIn('/' + str(entry['days']) + '-day/', entry['source_url'])
+            col = equity_iv.DAYS.index(entry['days']) + 1
+            self.assertEqual(entry['rows'][0][col], 34.5678)
+            self.assertEqual(entry['rows'][-1][0], '2026-12-22')
+            self.assertEqual(entry['rows'][-1][col], 42)
+            self.assertEqual(entry['rows'][-1].count(None), 2)
+        with patch('equity_iv.sessions', side_effect=AssertionError('repeated request')):
+            self.assertEqual(self.run_feed(), report)
+        self.calendar.add('2026-12-23')
+        def outage(*args):
+            raise OSError()
+        failed = self.run_feed(1, outage)
+        self.assertEqual(failed['series'], report['series'])
+        self.assertEqual(failed['checks'][0]['last_date'], '2026-12-22')
+        self.assertEqual(failed['checks'][0]['status'], 'fetch_failed')
+        updated = self.run_feed(2)
+        self.assertEqual(updated['series'][0]['rows'][-1][0], '2026-12-23')
+        self.assertEqual(updated['checks'][0]['status'], 'updated')
+
+    def test_bad_series_and_access_limit(self):
+        def damaged(ticker, days):
+            items = self.sample(ticker, days)
+            if days == 30:
+                items[0]['value'] = -1
+            if days == 90:
+                items.append(items[0])
+            if days == 180:
+                items[0]['value'] = None
+            return items
+        report = self.run_feed(get=damaged)
+        self.assertEqual([e['days'] for e in report['series']], [180, 180])
+        calls = []
+        def limited(ticker, days):
+            calls.append((ticker, days))
+            raise equity_iv.urllib.error.HTTPError('https://www.alphaquery.com', 429, '', {}, None)
+        self.assertEqual(self.run_feed(1, limited)['series'], report['series'])
+        self.assertEqual(calls, [('NVDA', 30)])
+
+    def test_changed_overlap_and_bad_archive(self):
+        original = self.run_feed()
+        self.calendar.add('2026-12-23')
+        def conflict(ticker, days):
+            items = self.sample(ticker, days)
+            items[1]['value'] = .99
+            return items
+        updated = self.run_feed(1, conflict)
+        self.assertEqual(updated['series'], original['series'])
+        self.assertEqual(updated['checks'][0]['status'], 'basis_review')
+        updated['series'][0]['currency'] = 'EUR'
+        with self.assertRaises(ValueError):
+            equity_iv.unpack(updated, self.now.date())
 
 
 if __name__ == '__main__':

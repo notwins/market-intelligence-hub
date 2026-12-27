@@ -156,3 +156,20 @@ body{margin:0;background:#f2f5f7;color:var(--ink);font:16px/1.45 system-ui,-appl
   .date-group{align-items:end}
   .volatility-page #vol-tenors button{font-size:min(.77em,14px)}
 }
+.batch-shortcut{font-size:.82em;font-weight:700;text-decoration:none;padding:6px 4px}
+.batch-card{scroll-margin-top:90px;background:#fffefa!important}
+.batch-card .section-row h2{margin-bottom:4px}
+.pdf-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0 12px}
+.pdf-group{display:flex;gap:9px;border:1px solid #d7e3e7;border-radius:12px;padding:13px 11px;cursor:pointer;align-items:flex-start;background:#fff;font-size:.85em}
+.pdf-group:has(input:focus-visible){outline:3px solid #2688ae}
+.pdf-group.checked{border-color:#358498;background:#edf6f7;box-shadow:inset 0 0 0 1px #358498}
+.pdf-group input{width:17px;height:17px;flex:none;accent-color:#0e7490;margin:2px 0 0}
+.pdf-group strong,.pdf-group small,.pdf-group b{display:block}
+.pdf-group strong{line-height:1.25}
+.pdf-group small{margin:7px 0 8px;font-size:.94em;line-height:1.55;color:var(--sub)}
+.pdf-group b{color:#166c82;font-size:.9em}
+.batch-total{font-size:.91em;font-weight:var(--strong)}
+.batch-footer{border-top:1px solid var(--edge);padding-top:12px}
+#vol-batch-progress:not(:empty){margin-top:10px;color:#166c82}
+@media(max-width:900px){.pdf-groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.pdf-groups{gap:7px}.pdf-group{padding:9px 7px;font-size:.78em}.pdf-group input{width:15px;height:15px}}

@@ -10,10 +10,10 @@
   function number(n,kind='price',condensed=false){
     if(!finite(n))return '—';
     const v=Math.abs(n);
-    const digits=kind==='price'?(v>=10000?0:v>=1?2:4):(v>=1000?1:2);
-    const d=condensed?(v>=100?0:v>=10?1:2):digits;
+    const digits=kind==='price'?(v>=10000?0:v>=20?1:v>=1?2:4):kind==='pe'||kind==='change'?1:(v>=1000?1:2);
+    const d=condensed?(kind==='price'&&v>=100?0:kind==='amount'&&v>=100?0:digits):digits;
     const s=fmt(n,Math.max(significant(n),d));
-    return (n!==0&&Number(s)===0? n.toExponential(2):s)+(kind==='multiple'?'×':kind==='vol'?'%':'');
+    return (n!==0&&Number(s)===0? n.toExponential(2):s)+(['multiple','pe'].includes(kind)?'×':['vol','change'].includes(kind)?'%':'');
   }
   function extremes(points,months){
     if(!months)return [];
@@ -167,8 +167,8 @@
             else dot(px,py,3.2,'#ffffff',color,1.8);
             if(dense&&p[1]!==Math.max(...s.points.map(q=>q[1]))&&p[1]!==Math.min(...s.points.map(q=>q[1])))continue;
             if(hi[1]===lo[1])continue;
-            const t=number(p[1],kind,true);
-            mark(px,py,t===number((high?lo:hi)[1],kind,true)?number(p[1],kind):t,high,color);
+            const format=model.formatKind||kind,t=number(p[1],format,true);
+            mark(px,py,t===number((high?lo:hi)[1],format,true)?number(p[1],format):t,high,color);
           }
         }
       }

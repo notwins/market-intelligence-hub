@@ -10,7 +10,7 @@
     'nvda-history/2026-11-27/monthly.json';
   // Exact quote symbols and currencies from the companion 2026-11-27-r2 financials.
   // ASML.AS (EUR) and GOOGL Class A must not stand in for ASML US and GOOG Class C.
-  const peers = new Map('NVDA AMD AVGO AMZN MSFT META AAPL TSM MU'.split(' ').map(t => [t, [t, 'USD']]));
+  const peers = new Map('NVDA AMD AVGO AMZN MSFT META AAPL TSM MU GOOGL'.split(' ').map(t => [t, [t, 'USD']]));
   peers.set('000660.KS', ['SKHY', 'KRW']);
   peers.set('005930.KS', ['005930', 'KRW']);
   const aliases = { GOOG: 'googl', '000660.KS': 'skhy', '005930.KS': '005930' };
@@ -172,8 +172,10 @@
   }
 
   async function load(ticker, currency) {
-    if (!E.roster.includes(ticker) || E.currencyFor(ticker) !== currency) throw Error('Unknown listing');
-    const [values, reports] = await Promise.allSettled([ratios(ticker, currency), filings(ticker)]);
+    if ((!E.roster.includes(ticker) && ticker !== 'GOOGL') || E.currencyFor(ticker) !== currency) throw Error('Unknown listing');
+    // Alphabet's issuer accounts are shared. Its Class A and Class C shares have distinct valuations.
+    const issuer = ticker === 'GOOGL' ? 'GOOG' : ticker;
+    const [values, reports] = await Promise.allSettled([ratios(ticker, currency), filings(issuer)]);
     return {pe: [], pb: [], statements: [], annual: [], ratioLabels: ['P/E', 'P/B'],
       ...values.value, ...reports.value, partial: values.status === 'rejected' || reports.status === 'rejected'};
   }
