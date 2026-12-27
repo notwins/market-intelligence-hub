@@ -69,11 +69,14 @@
 .bb-figure figcaption { font-size: .88rem; font-weight: 650; }
 .bb-series-key { display: flex; flex-wrap: wrap; gap: .15rem .9rem; margin: .35rem 0 0; font-size: .8rem; }
 .bb-model-key { color: #754298; }
+.bb-hypothetical-key { color: #3465a5; }
+.bb-temasek-method { margin: .25rem 0 0; color: var(--muted); font-size: .8rem; }
 .bb-peer-model-key { color: #a44c31; }
 [data-series-key="bid"] .bb-observed-key { color: #147875; }
 [data-series-key="yield"] .bb-observed-key { color: #536aa0; }
 .bb-series-key > span::before { content: ''; display: inline-block; width: 1.1rem; margin-right: .35rem; border-top: 2px solid currentColor; vertical-align: middle; }
 .bb-series-key > :is(.bb-model-key, .bb-peer-model-key)::before { border-top-style: dashed; }
+.bb-series-key > .bb-hypothetical-key::before { border-top-style: dotted; }
 .bb-high-key { color: #136a4b; }
 .bb-low-key { color: #a03740; }
 .bb-equal-key { color: #31516a; }

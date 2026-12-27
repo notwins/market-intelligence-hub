@@ -2,9 +2,10 @@
   'use strict';
 
   const { sources, historyStorage, publicHistory, readHistory, mergeHistory, treasuryCatalogue, mergeCatalogue, mergeWSJSamples,
-    annualPriceChanges, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow, yearlyExtrema } = BondsBetaData;
+    annualPriceChanges, loadFredCurves, reconstructedPrices, chartDateWindow, zoomDateWindow, yearlyExtrema,
+    temasek: temasekTerms, isTemasek, loadTemasekBenchmarks, reconstructedTemasekPrices } = BondsBetaData;
   const feedURL = 'data/Bond%20Prices%20-%20Type%20JSON%20-%2016-Nov-03.10.json';
-  const temasek = 'US87973RAW07';
+  const temasek = temasekTerms.isin;
   const previewIsin = new URLSearchParams(location.search).get('chart');
   const preview = previewIsin !== null;
   const previewKey = previewIsin + '|USD';
@@ -22,6 +23,9 @@
   const tenor = value => value < 1 ? `${Math.round(value * 12)}M` : `${value}Y`;
   const quoteColors = { bid: '#147875', yield: '#536aa0' };
   const modelColor = '#754298', peerColor = '#ac741d', peerModelColor = '#a44c31';
+  const preIssueColor = '#3465a5';
+  const temasekPriceBasis = 'Theoretical price · UST + 50 bp';
+  const preIssuePriceBasis = 'Pre-issue · Purely theoretical';
   const extremeColors = { high: '#136a4b', low: '#a03740', equal: '#31516a' };
   const noOverlay = () => new Option('No overlay', '');
   const matchBatchSize = 100;
@@ -33,6 +37,7 @@
   let catalogue = new Map();
   let bonds = new Map();
   let curves = [];
+  let temasekBenchmarks;
   let modeled = new WeakMap();
   let defaultKeys = [];
   let selected = [];
@@ -63,7 +68,7 @@
     if (preview) {
       get('status').hidden = publicBonds.has(previewKey);
       get('status').textContent = publicUnavailable ? 'The public bond chart could not load. Try again.' :
-        publicBonds.has(previewKey) ? '' : 'Waiting for the public Treasury chart…';
+        publicBonds.has(previewKey) ? '' : 'Waiting for the public bond chart…';
       return;
     }
     let status = 'Loading the bond watchlist…';
@@ -309,21 +314,27 @@
 
   function updatePoint(card) {
     const date = dates[cursor];
-    const own = card.instrument.rows.get(date);
+    const own = isTemasek(card.instrument) && date < temasekTerms.issueDate ? null : card.instrument.rows.get(date);
     const model = modeled.get(card.instrument);
     const price = model?.points.get(date);
+    const displayedPrice = model?.isTemasek && Number.isFinite(own?.bid) ? null : price;
     const yieldEstimate = model?.yields.get(date);
     const priceLabel = card.element.querySelector('[data-bb-price-label]');
     const priceValue = card.element.querySelector('[data-bb-price]');
-    priceLabel.textContent = price ? 'Theoretical price' : 'Bid price';
-    priceLabel.toggleAttribute('data-theoretical', !!price);
-    priceValue.textContent = displayNumber(price?.price ?? own?.bid);
-    priceValue.toggleAttribute('data-theoretical', !!price);
+    priceLabel.textContent = displayedPrice ? (price.preIssue ? 'Pre-issue theoretical price' : 'Theoretical price') : 'Bid price';
+    priceLabel.toggleAttribute('data-theoretical', !!displayedPrice);
+    priceValue.textContent = displayNumber(displayedPrice?.price ?? own?.bid);
+    priceValue.toggleAttribute('data-theoretical', !!displayedPrice);
     card.element.querySelector('[data-bb-yield-label]').textContent = yieldEstimate ? 'Modeled FRED yield' : 'Yield';
     card.element.querySelector('[data-bb-yield]').textContent = displayYield(yieldEstimate?.rate ?? own?.yield);
     const estimate = price ?? yieldEstimate;
     const detail = [date ? dateLabel(date) : 'No dated quotes available'];
-    if (estimate) {
+    if (price && model.isTemasek) {
+      if (!displayedPrice) detail.push(`Theoretical price ${displayNumber(price.price)}`);
+      if (price.preIssue) detail.push('Pre-issue · Purely theoretical');
+      else if (date === temasekTerms.issueDate) detail.push('Issue date');
+      detail.push(`${price.benchmark} ${displayYield(price.benchmarkRate)} + 50 bp = ${displayYield(price.rate)} model yield`);
+    } else if (estimate) {
       const bracket = estimate.lower === estimate.upper ? tenor(estimate.lower) : `${tenor(estimate.lower)}–${tenor(estimate.upper)}`;
       detail.push(`${shortNumber.format(estimate.years)} years left`, `FRED ${bracket}`,
         `${displayYield(estimate.rate)} ${price ? 'applied yield' : 'modeled yield'}`);
@@ -341,11 +352,12 @@
     const legend = card.element.querySelector('.bb-legend');
     legend.hidden = !card.peer;
     if (card.peer) {
-      const peer = card.peer.rows.get(date), peerModel = modeled.get(card.peer);
+      const peer = isTemasek(card.peer) && date < temasekTerms.issueDate ? null : card.peer.rows.get(date);
+      const peerModel = modeled.get(card.peer);
       const peerPrice = peerModel?.points.get(date), peerYield = peerModel?.yields.get(date);
       const values = [card.peer.name];
-      if (peerPrice) values.push(`Theoretical price ${displayNumber(peerPrice.price)}`);
-      else if (Number.isFinite(peer?.bid)) values.push(`Bid ${displayNumber(peer.bid)}`);
+      if (peerPrice) values.push(`${peerPrice.preIssue ? 'Pre-issue theoretical price' : 'Theoretical price'} ${displayNumber(peerPrice.price)}`);
+      if ((!peerPrice || peerModel?.isTemasek) && Number.isFinite(peer?.bid)) values.push(`Bid ${displayNumber(peer.bid)}`);
       if (peerYield) values.push(`Modeled FRED yield ${displayYield(peerYield.rate)}`);
       else if (Number.isFinite(peer?.yield)) values.push(`Yield ${displayYield(peer.yield)}`);
       if (peer) values.push(...sources[peer.source]);
@@ -359,6 +371,7 @@
     if (!bond) return [];
     const lines = new Map();
     for (const [date, quote] of bond.rows) {
+      if (isTemasek(bond) && date < temasekTerms.issueDate) continue;
       const index = dateIndices.get(date);
       if (index < from || index > to || !Number.isFinite(quote[field])) continue;
       const key = field === 'yield' ? sources[quote.source][1] : 'Saved bid';
@@ -379,6 +392,16 @@
       return index >= from && index <= to ? [{ index, quote, value: isPrice ? estimate.price : estimate.rate }] : [];
     });
     if (!points.length) return observed;
+    if (model.isTemasek) {
+      const split = points.findIndex(point => point.quote >= temasekTerms.issueDate);
+      const preIssue = split < 0 ? points : points.slice(0, split);
+      const issued = split < 0 ? [] : points.slice(split);
+      return [
+        { basis: preIssuePriceBasis, color: preIssueColor, dash: [2, 3], maxGapDays: 45, points: preIssue },
+        { basis: temasekPriceBasis, color: estimateColor, dash: [5, 3], maxGapDays: 45, points: issued },
+        ...observed
+      ].filter(line => line.points.length);
+    }
     const firstSaved = isPrice ? model.firstBid : model.firstYield;
     const last = points.at(-1), first = observed.find(line => line.points[0].quote === firstSaved)?.points[0];
     const handoff = first && Date.parse(first.quote) - Date.parse(last.quote) <= 7 * 86400000;
@@ -584,6 +607,7 @@
     element.querySelector('h2').innerHTML = DailyBondPrices.bondName(instrument.name);
     element.querySelector('.bb-id').textContent = [instrument.isin, instrument.currency,
       instrument.issueDate ? `Issued ${dateLabel(instrument.issueDate)}` : ''].filter(Boolean).join(' · ');
+    element.querySelector('.bb-temasek-method').hidden = !isTemasek(instrument);
     if (instrument.isTreasury) {
       const panel = element.querySelector('.bb-wsj');
       const quote = instrument.latestWSJ;
@@ -663,9 +687,16 @@
         card.series[field] = lines;
         const modelInRange = lines.some(line => line.color === modelColor);
         const peerInRange = lines.some(line => line.color === peerModelColor);
+        const preIssueInRange = lines.some(line => line.color === preIssueColor);
         card.extrema[field] = yearlyExtrema(own);
         key.querySelector('.bb-model-key').hidden = !modelInRange;
         key.querySelector('.bb-peer-model-key').hidden = !peerInRange;
+        if (field === 'bid') {
+          key.querySelector('.bb-hypothetical-key').hidden = !preIssueInRange;
+          if (isTemasek(card.instrument)) key.querySelector('.bb-model-key').textContent = temasekPriceBasis;
+          key.querySelector('.bb-peer-model-key').textContent = isTemasek(card.peer)
+            ? 'Comparison · UST + 50 bp' : 'Comparison FRED estimate';
+        }
         key.querySelector('.bb-observed-key').hidden = !lines.some(line => line.color === quoteColors[field]);
         updateExtremaControls(card, key);
       }
@@ -720,7 +751,11 @@
       const item = bonds.get(key);
       if (!item || (!preview && !inMaturityScope(item, cutoff))) continue;
       for (const date of item.rows.keys()) unique.add(date);
-      if (curves.length && !modeled.has(item)) modeled.set(item, reconstructedPrices(item, curves, window.DailyBondPrices));
+      if (curves.length && !modeled.has(item)) {
+        const model = isTemasek(item) ? temasekBenchmarks && reconstructedTemasekPrices(item, curves, temasekBenchmarks, DailyBondPrices)
+          : reconstructedPrices(item, curves, DailyBondPrices);
+        modeled.set(item, model);
+      }
       const model = modeled.get(item);
       if (!model) continue;
       for (const date of model.points.keys()) unique.add(date);
@@ -808,15 +843,17 @@
   async function loadCurve() {
     const status = get('model-status');
     try {
-      const data = await readCurveInBackground();
+      const [data, history] = await Promise.all([readCurveInBackground(), loadTemasekBenchmarks().catch(() => null)]);
       if (!data.length || !window.DailyBondPrices?.cleanPrice || !window.DailyBondPrices?.offsetMonth) throw Error('FRED history has no usable curves');
       curves = data;
+      temasekBenchmarks = history;
       modeled = new WeakMap();
       refreshDates();
       showSeries();
       if (pendingFocus) inspectLatest(pendingFocus);
       pendingFocus = undefined;
-      status.textContent = 'Weekly FRED estimates use the last available Treasury curve in each Friday-ending week. Estimates before issue are hypothetical. Saved bids and reported yields appear where available.';
+      status.textContent = history ? 'Weekly estimates use the last available Treasury rate in each Friday-ending week. Estimates before issue are hypothetical.'
+        : 'Weekly FRED Treasury estimates are available. The Temasek benchmark history could not load.';
     } catch {
       status.textContent = 'FRED price and yield reconstruction is unavailable. Saved quotes are shown where available.';
     }
@@ -830,7 +867,7 @@
       publicBonds = publicHistory(await response.json());
       if (preview) {
         const instrument = publicBonds.get(previewKey);
-        if (!instrument?.isTreasury) throw Error('No public Treasury watchlist chart for this ISIN');
+        if (!instrument?.isTreasury && !isTemasek(instrument)) throw Error('No public watchlist chart for this ISIN');
         publicBonds = new Map([[previewKey, instrument]]);
         document.title = instrument.name + ' · BONDS LIVE';
       }
