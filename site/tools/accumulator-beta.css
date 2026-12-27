@@ -366,3 +366,30 @@
   .delivery-sales th, .delivery-sales td { padding: 5px; }
   .delivery-sales label { min-height: 38px; }
 }
+@font-face {
+  font-family: "Accumulator Chinese";
+  src: url("../assets/nvda-report/nvda-accumulator-chinese.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.accumulator-zh[lang="zh-Hans"] {
+  display: inline-block;
+  margin-inline-start: .22em;
+  font-family: "Accumulator Chinese", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: .82em;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+#nvda-stress-context .nv-statement dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#nvda-stress-context .nv-statement dd {
+  flex: 0 0 auto;
+}

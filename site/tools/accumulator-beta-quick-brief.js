@@ -103,7 +103,7 @@
     return view;
   }
 
-  function render({doc, colour, view, style, stamp, logo, printText, append = false}) {
+  function render({doc, colour, view, style, stamp, logo, printText, drawBilingual, append = false}) {
     const w = doc.internal.pageSize.getWidth();
     const margin = 15;
     const width = w - 2 * margin;
@@ -133,9 +133,10 @@
       font(size, tone, weight, family);
       doc.text(printText(String(value)), x, baseline, {align});
     }
-    function fitted(value, x, baseline, span, size, tone = 'ink', family = 'helvetica') {
+    function fitted(value, x, baseline, span, size, tone = 'ink', family = 'helvetica', chinese) {
       font(size, tone, 'bold', family);
       const label = printText(String(value));
+      if (drawBilingual?.(label, x, baseline, {size, span, chinese})) return;
       const adjusted = Math.min(size, size * span / Math.max(span, doc.getTextWidth(label)));
       doc.setFontSize(adjusted);
       doc.text(label, x, baseline);
@@ -158,7 +159,7 @@
       fill('secondaryLight', w - 50, 2.2, 50, panelHeight);
       logo(symbol, w - 43, first ? 5.5 : 4, first ? 30 : 24);
       if (first) {
-        text(symbol + ' ACCUMULATOR  /  ' + edition.toUpperCase(), margin, 11.5, 8, 'accent', {weight:'bold'});
+        fitted(symbol + ' ACCUMULATOR  /  ' + edition.toUpperCase(), margin, 11.5, width - 39, 8, 'accent', 'helvetica', '累计认购');
         fitted(title, margin, 26.5, width - 39, 28, 'ink', 'times');
         wrap(subtitle || (style + ' colour style  /  ' + stamp), margin, 32, width - 40, 9, 'muted');
       } else fitted(title, margin, 21, width - 39, 27, 'ink', 'times');
@@ -170,7 +171,7 @@
     }
     function heading(title, description, height = 24) {
       space(height, title);
-      text(title, margin, y + 5.5, 19, 'ink', {weight:'bold', family:'times'});
+      fitted(title, margin, y + 5.5, width, 19, 'ink', 'times');
       y += 9;
       y = wrap(description, margin, y, width, 10, 'muted') + 4;
     }
