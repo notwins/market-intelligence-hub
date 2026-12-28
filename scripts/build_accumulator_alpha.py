@@ -19,7 +19,7 @@ def build():
 
     change('NVDA Accumulator Beta 2 |', 'SN Alpha · NVDA Accumulator |')
     html = html.replace('assets/page-icons/accumulator-beta-', 'assets/page-icons/accumulator-alpha-')
-    change('</head>', '<link rel="stylesheet" href="accumulator-alpha.css?v=1">\n</head>')
+    change('</head>', '<link rel="stylesheet" href="accumulator-alpha.css?v=20261229.tabs">\n</head>')
     change('class="accumulator-beta">', 'class="accumulator-beta sn-alpha">')
     change('<b aria-current="page">Beta 2</b>', '<a href="accumulator-beta.html">SN Beta</a>')
     change('<a href="accumulator-alpha.html">SN Alpha</a>', '<b aria-current="page">SN Alpha</b>')
@@ -27,7 +27,7 @@ def build():
     end = html.index('</header>', start) + len('</header>')
     navigation = html[html.index('<nav class="section-links"', start):html.index('</nav>', start) + 6]
     change(html[start:end], '''<header class="alpha-head">
-  <div class="alpha-title"><img src="accumulator-beta-icon.svg" width="36" height="36" alt="">
+  <div class="alpha-title">
     <h1>SN Alpha</h1><span>NVDA accumulator <small>· USD</small></span></div>
   <div class="alpha-links"><a href="accumulator-beta.html">SN Beta</a><a href="accumulator-3d.html">Full 3D pricing</a>
     <a href="accumulator-capital.html">Size capital</a><details id="alpha-links"><summary>All tools</summary>''' + navigation + '''</details></div>

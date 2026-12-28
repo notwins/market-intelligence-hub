@@ -159,6 +159,26 @@
  .sn-alpha .alpha-title small {display:none}
  .sn-alpha #alpha-explorer .alpha-view button {padding-inline:6px}
 }
+@media screen {
+ .sn-alpha .alpha-title h1 {display:inline-flex;align-items:center;gap:6px}
+}
+@media screen and (max-width:820px), screen and (pointer:coarse) {
+ .sn-alpha .alpha-tabs a {min-height:44px;display:flex;align-items:center;justify-content:center}
+}
+@media screen and (max-width:430px) {
+ .sn-alpha .alpha-title {gap:6px}
+ .sn-alpha .alpha-tabs a {font-size:13px;white-space:normal;line-height:1.25;text-wrap:balance;padding:5px 2px}
+ .sn-alpha .alpha-tabs .workspace-icon {display:none}
+}
+@media screen and (max-width:389px) {
+ .sn-alpha .alpha-title span {font-size:13px}
+ .sn-alpha .alpha-links .workspace-icon {display:none}
+ .sn-alpha .alpha-links > a,.sn-alpha .alpha-links > details > summary {min-height:40px;line-height:24px}
+}
+@media screen and (max-width:349px) {
+ .sn-alpha .beta-styles,.sn-alpha #beta-quick-open {width:100%}
+ .sn-alpha .beta-styles button {flex:1}
+}
 @media print {
  .sn-alpha .alpha-off {display:block}
  .sn-alpha main[data-view="pricing"] {display:block}
