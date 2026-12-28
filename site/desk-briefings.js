@@ -364,9 +364,53 @@
     const [prev,next] = pager.querySelectorAll('button');
     let index = 0, mode = 'grid', stride = 0, top = 0, frame = 0;
     let cards = [];
+    // Only the current desk supplies this optional index. Use the existing cards and page controls.
+    const chooser = section.querySelector('.hub-report-index');
+    let showAll = false, shortcuts = [], allButton, lastTitles;
+    function buildIndex() {
+      if (!chooser) return;
+      const titles = cards.map(card => card.querySelector('.brief-identity h3')?.textContent);
+      if (titles.length < 2 || titles.some(title => !title)) {
+        chooser.hidden = true;
+        return;
+      }
+      const signature = JSON.stringify(titles);
+      if (lastTitles !== signature) {
+        lastTitles = signature;
+        shortcuts = titles.map((title, i) => {
+          const button = node('button', title === 'Economy & Economic News' ? 'Economy' : title);
+          button.type = 'button';
+          button.setAttribute('aria-controls', track.id);
+          button.addEventListener('click', () => {
+            if (mode !== 'grid') {
+              go(i, true);
+            } else {
+              const card = cards[i];
+              card.scrollIntoView({block:'start', behavior:'instant'});
+              card.querySelector('.card-primary-action')?.focus({preventScroll:true});
+            }
+          });
+          return button;
+        });
+        allButton = node('button', 'All reports');
+        allButton.type = 'button';
+        allButton.setAttribute('aria-controls', track.id);
+        allButton.addEventListener('click', () => {
+          showAll = !showAll;
+          layout();
+          section.scrollIntoView({block:'start', behavior:'instant'});
+        });
+        chooser.replaceChildren(...shortcuts, allButton);
+      }
+      chooser.hidden = false;
+      allButton.hidden = !document.documentElement.classList.contains('desk-motion');
+      allButton.setAttribute('aria-pressed', String(showAll));
+      allButton.textContent = showAll ? 'Single card' : 'All reports';
+    }
     function select(i) {
       index = Math.max(0, Math.min(cards.length - 1, i));
       pager.querySelector('output').textContent = (index + 1) + ' / ' + cards.length;
+      shortcuts.forEach((button, n) => button.setAttribute('aria-pressed', String(mode !== 'grid' && n === index)));
       prev.disabled = index === 0;
       next.disabled = index >= cards.length - 1;
       cards.forEach((card,n) => { card.inert = mode !== 'grid' && n !== index; });
@@ -386,7 +430,8 @@
     }
     function layout() {
       cards = [...track.children];
-      const enhanced = document.documentElement.classList.contains('desk-motion') && cards.length > 1;
+      buildIndex();
+      const enhanced = !showAll && document.documentElement.classList.contains('desk-motion') && cards.length > 1;
       section.classList.toggle('briefing-deck', enhanced);
       pager.hidden = !enhanced;
       top = Math.max(0, parseFloat(getComputedStyle(tabbar).top) || 0) + tabbar.offsetHeight + 8;
@@ -401,13 +446,13 @@
       if (pinned) updateFromPage(true);
       else if (cards.length) track.scrollTo({left: enhanced ? left(index) : 0, behavior:'instant'});
     }
-    function go(i) {
+    function go(i, instant = false) {
       if (mode === 'grid' || i < 0 || i >= cards.length) return;
       if (mode === 'pinned') {
         window.scrollBy({top: section.getBoundingClientRect().top - top + i * stride, behavior:'instant'});
         updateFromPage();
       } else {
-        track.scrollTo({left:left(i), behavior:'smooth'});
+        track.scrollTo({left:left(i), behavior:instant ? 'instant' : 'smooth'});
       }
     }
     prev.addEventListener('click', () => go(index - 1));

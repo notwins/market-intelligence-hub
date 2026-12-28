@@ -14,4 +14,7 @@ a[data-ui-version]:focus-visible {outline:3px solid #305b89;outline-offset:2px}
  .hub-version-note {font-size:13px;padding:7px 10px 2px;gap:0}
  .hub-version-note a[data-ui-version] {display:flex;align-items:center;justify-content:center;width:100%;min-height:42px}
 }
+/* Keep the layout choice within reach when the directory has many groups. */
+.hub-menu-items:has([data-ui-version]) {align-content:start}
+.hub-primary-dropdown a[data-ui-version]:focus-visible,.hub-menu-items a[data-ui-version]:focus-visible {outline-offset:-3px}
 @media print {.hub-version-note {display:none}}

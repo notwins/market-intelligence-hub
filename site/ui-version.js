@@ -8,7 +8,8 @@
   const name = previous ? file.slice(prefix.length) : file;
   const pages = new Set([
     'si-beta2.html', 'si-beta2-pricing-lab.html', 'v4.html', 'quick-access.html',
-    'site-map.html', 'accumulator-beta.html', 'accumulator-3d.html', 'accumulator-alpha.html'
+    'site-map.html', 'accumulator-beta.html', 'accumulator-3d.html', 'accumulator-alpha.html',
+    'desk.html'
   ]);
   if (!pages.has(name)) return;
   const equivalent = new Map([
