@@ -11,7 +11,8 @@
     'site-map.html', 'accumulator-beta.html', 'accumulator-3d.html', 'accumulator-alpha.html',
     'desk.html',
     'nvda-history.html',
-    'aapl-history.html', 'alphabet-history.html', 'amzn-history.html', 'baba-history.html', 'msft-history.html', 'tsmc-history.html', 'cross-market-history.html', 'cross-market-history-beta2.html', 'usd-sgd-history.html', 'xau-history.html'
+    'aapl-history.html', 'alphabet-history.html', 'amzn-history.html', 'baba-history.html', 'msft-history.html', 'tsmc-history.html', 'cross-market-history.html', 'cross-market-history-beta2.html', 'usd-sgd-history.html', 'xau-history.html',
+    'bonds-beta.html', 'credit-yields.html', 'bond-cashflow.html', 'bond-ipo.html'
   ]);
   if (!pages.has(name)) return;
   const equivalent = new Map([

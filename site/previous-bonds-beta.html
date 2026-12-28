@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head><!-- Public layout 28 Dec 2026 / 1673331. Live data and access controls. --><link rel="stylesheet" href="return-sparks.css?v=1"><script src="return-sparks.js?v=1"></script><script data-price-render-only src="share-prices.js?sparks=1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare bond prices, yields and observed price returns for the Market Intel bond watchlist. Load your own monthly bond history in the browser.">
+  <title>BONDS LIVE · Market Intel</title>
+  <script>if (new URLSearchParams(location.search).has('chart')) document.documentElement.classList.add('bb-preview');</script>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/previous-bonds-beta-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/previous-bonds-beta-180.png">
+  <link rel="stylesheet" href="stocks-beta.css">
+  <link rel="stylesheet" href="stocks-beta2.css?v=20261121.8">
+  <link rel="stylesheet" href="previous-Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261214.bonds-live">
+  <link rel="stylesheet" href="bonds-beta.css?v=20261227.temasek-model">
+  <script defer src="previous-Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261214.bonds-live&amp;bondipo=1"></script>
+  <script defer src="stocks-beta2-charts.js?v=20261227.bond-card-pdf"></script>
+  <script defer data-price-model-only src="Bond%20Prices%20-%20Type%20JS%20-%2016-Nov-03.10.js?v=20261214.bonds-live"></script>
+  <script defer src="bonds-beta-data.js?v=20261227.temasek-model"></script>
+  <script defer src="bonds-beta.js?v=20261227.bond-vector-pdf"></script>
+<link rel="stylesheet" href="market-editions.css?v=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="canonical" href="bonds-beta.html">
+<link rel="stylesheet" href="ui-version.css?v=1"><script defer src="ui-version.js?v=fixed5"></script>
+</head>
+<body data-market="bonds" data-edition="exchange">
+  <a class="skip" href="#main">Skip to bond charts</a>
+  <header class="sb-mast">
+    <a href="desk.html"><b>M.</b> MARKET INTEL</a>
+    <nav aria-label="Bond section links">
+      <a href="bond-ipo.html">IPO BONDS</a>
+      <a href="v4.html#watchlist">Bond watchlist</a>
+      <a href="v4.html#ust">Treasury selection</a>
+      <a href="v4.html#history/yield">Yield history</a>
+    </nav>
+  </header>
+  <main id="main" class="sb2-main bb-main">
+    <header class="sb2-intro bb-intro market-cover">
+      <div><h1><span class="bb-live-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><use href="assets/navigation-atlas.svg?v=menu-art1#bonds"/></svg></span>BONDS LIVE</h1><p>Compare bond prices and yields for Temasek, U.S. Treasuries and your bond watchlist.</p></div>
+      <div class="bb-file-actions"><a class="bb-cashflow-open" href="bond-ipo.html">IPO BONDS</a><a class="bb-cashflow-open" href="#bb-cards">Jump to bond charts</a><a class="bb-cashflow-open" href="bond-cashflow.html">Bond Cashflow Studio</a>
+        <button id="bb-open" type="button">Open and remember CSV</button>
+        <input id="bb-file" type="file" accept=".csv,text/csv" hidden>
+        <button id="bb-clear" type="button" hidden>Forget history on this browser</button>
+      </div>
+    </header>
+    <p class="bb-source" id="bb-status" role="status" aria-live="polite">Loading the bond watchlist…</p>
+    <p class="bb-source" id="bb-catalogue-status" role="status">Loading the TreasuryDirect catalogue…</p>
+    <p class="bb-source" id="bb-model-status" role="status">Loading FRED Treasury yields for price and yield reconstruction…</p>
+    <button id="bb-retry" type="button" hidden>Retry watchlist</button>
+    <section id="bb-controls" class="sb2-panel bb-controls" aria-label="Watchlist controls" hidden>
+      <div class="bb-picker-filters">
+        <fieldset id="bb-tenors">
+          <legend>Original Treasury tenor</legend>
+          <div class="bb-tabs">
+            <button type="button" data-tenor="0" aria-pressed="true">All</button>
+            <button type="button" data-tenor="2" aria-pressed="false" disabled>2Y</button>
+            <button type="button" data-tenor="5" aria-pressed="false" disabled>5Y</button>
+            <button type="button" data-tenor="10" aria-pressed="false" disabled>10Y</button>
+            <button type="button" data-tenor="20" aria-pressed="false" disabled>20Y</button>
+            <button type="button" data-tenor="30" aria-pressed="false" disabled>30Y</button>
+          </div>
+        </fieldset>
+        <fieldset class="bb-coupon">
+          <legend>Coupon range</legend>
+          <div class="bb-coupon-values">
+            <label for="bb-coupon-low">Min <output id="bb-coupon-low-value" for="bb-coupon-low">0.00%</output></label>
+            <label for="bb-coupon-high">Max <output id="bb-coupon-high-value" for="bb-coupon-high"></output></label>
+          </div>
+          <div class="bb-coupon-slider" id="bb-coupon-slider">
+            <input id="bb-coupon-low" type="range" aria-label="Minimum coupon" min="0" max="20" step="0.25" value="0">
+            <input id="bb-coupon-high" type="range" aria-label="Maximum coupon" min="0" max="20" step="0.25" value="20">
+          </div>
+        </fieldset>
+        <div class="bb-picker-scope">
+          <label><input id="bb-include-matured" type="checkbox" autocomplete="off"> Include matured bonds</label>
+          <label><input id="bb-ace-only" type="checkbox" autocomplete="off" checked> ACE AR only</label>
+        </div>
+        <button id="bb-clear-filters" type="button" disabled>Clear filters</button>
+      </div>
+      <div class="bb-inputs">
+        <label>Find a bond<input id="bb-search" type="search" placeholder="Coupon, maturity or ISIN" autocomplete="off"></label>
+        <label>Sort by<select id="bb-sort">
+          <option value="">Default order</option>
+          <option value="maturity-asc">Maturity · earliest first</option>
+          <option value="maturity-desc">Maturity · latest first</option>
+          <option value="coupon-asc">Coupon · lowest first</option>
+          <option value="coupon-desc">Coupon · highest first</option>
+        </select></label>
+        <label>Matching bonds<select id="bb-match"></select></label>
+        <button id="bb-add" type="button">Add card</button>
+        <label>Compare with<select id="bb-overlay"></select></label>
+      </div>
+      <div class="bb-match-summary">
+        <p id="bb-match-count" role="status"></p>
+        <button id="bb-show-more" type="button" aria-controls="bb-match bb-overlay" hidden>Show more</button>
+        <p id="bb-ace-picker-help" hidden>Open your history CSV for ACE quick picks, or turn off ACE AR only to browse all bonds.</p>
+      </div>
+      <div class="bb-inputs bb-view-inputs">
+        <div class="bb-tabs" role="group" aria-label="Visible cards">
+          <button type="button" data-group="all" aria-pressed="true">All cards</button>
+          <button type="button" data-group="ust" aria-pressed="false">U.S. Treasuries</button>
+          <button type="button" data-group="temasek" aria-pressed="false">Temasek</button>
+          <button type="button" data-group="other" aria-pressed="false">Other bonds</button>
+        </div>
+        <button id="bb-reset" type="button">Reset watchlist</button>
+      </div>
+    </section>
+    <section id="bb-chart-controls" class="sb2-panel bb-chart-controls" aria-label="Bond chart controls" hidden>
+      <div class="bb-chart-period">
+        <label>Chart period<select id="bb-range"><option value="all">Full history</option><option value="ytd">This year (YTD)</option><option value="12">Last 12 months</option><option value="36">Last 3 years</option><option value="60">Last 5 years</option><option value="3">Last 3 months</option><option value="1">Last month</option><option value="custom">Custom dates</option></select></label>
+        <label>From<input type="date" id="bb-from"></label>
+        <label>To<input type="date" id="bb-to"></label>
+      </div>
+      <div class="bb-zoom" role="group" aria-label="Chart zoom">
+        <button type="button" id="bb-zoom-in">Zoom in</button>
+        <button type="button" id="bb-zoom-out" disabled>Zoom out</button>
+        <button type="button" id="bb-zoom-reset" disabled>Reset zoom</button>
+      </div>
+      <label class="bb-extrema-toggle"><input type="checkbox" id="bb-price-extrema" checked> Show yearly price highs and lows</label>
+      <fieldset id="bb-layout"><legend>Cards per row</legend>
+        <div class="bb-layout-buttons">
+          <button type="button" data-columns="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-columns="1" aria-pressed="false" aria-label="1 card per row">1</button>
+          <button type="button" data-columns="2" aria-pressed="false" aria-label="2 cards per row">2</button>
+          <button type="button" data-columns="3" aria-pressed="false" aria-label="3 cards per row">3</button>
+        </div>
+      </fieldset>
+    </section>
+    <section id="bb-inspect" class="bb-inspect" aria-label="Inspect shared chart date" hidden>
+      <label for="bb-cursor">Chart date</label><input type="range" id="bb-cursor" min="0" max="0" value="0">
+      <output id="bb-date" for="bb-cursor"></output>
+    </section>
+    <p id="bb-empty" hidden>No cards in this view.</p>
+    <div id="bb-cards" class="bb-cards" aria-label="Bond history cards"></div>
+    <details class="sb-coverage bb-method">
+      <summary>Price, yield and return definitions</summary>
+      <p>Bid prices are quoted per 100 face value in the bond currency. BOS and OCBC history uses the printed report date and reported yield to maturity. WSJ uses asked yields. Bondsupermart uses bid yields to maturity or to worst as labelled. A point represents the source observation only.</p>
+      <p>Choose a fixed-rate, noncallable U.S. Treasury note or bond to generate its history. TreasuryDirect supplies the coupon, issue date and maturity. <a href="https://www.treasurydirect.gov/auctions/auction-query/">TreasuryDirect auction data</a></p>
+      <p>The tenor picker uses the original term at auction, rounded to the nearest year for issues with an additional month component.</p>
+      <p>The model starts up to 30 years before maturity using Friday-ending Federal Reserve history from December 1976, subject to each tenor’s first observation. Each estimate uses the last available observation in that week and its actual source date. The modeled yield discounts semiannual coupons and principal. The theoretical price is per 100 of face value and excludes accrued interest. Before issuance, both lines are hypothetical. <a href="data/fred-weekly-yields.csv" download>Download 30 years of weekly Treasury yields</a></p>
+      <p>Each estimate uses the two published Treasury tenors that bracket the remaining maturity. The 15-year point sits halfway between 10 and 20 years. When the remaining maturity falls outside the available curve, the model uses the closest published tenor. The 30-year rate was suspended from February 2002 to February 2006. <a href="https://fred.stlouisfed.org/series/DGS10">FRED 10Y</a> · <a href="https://fred.stlouisfed.org/series/DGS20">FRED 20Y</a> · <a href="https://fred.stlouisfed.org/series/DGS30">FRED 30Y</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">Treasury rate availability</a></p>
+      <p>For U.S. Treasury securities, the price chart switches to the first saved bid and the yield chart switches to the first reported yield. A dotted connector marks each transition when the two dates are within seven calendar days.</p>
+      <p>The Temasek 2070 model discounts semiannual coupons and principal to the 6 October 2070 maturity at the 30-year U.S. Treasury rate plus 50 bp. It shows clean USD prices per 100 face value using 30-day months and semiannual compounding to maturity. The pre-issue line assumes the coupon schedule was already in place. Weekly samples are supplemented with the first 2000 observation and the actual issue date. From February 2002 to February 2006 the model uses Treasury’s published extrapolation factor with the long-term average for bonds of at least 25 years, then with the 20-year constant-maturity yield from June 2004. <a href="https://www.temasek.com.sg/en/news-and-resources/news-room/news/2020/temasek-prices-usd275b-temasek-bonds">Temasek bond terms</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_long_term_rate">Treasury proxy method</a> · <a href="https://fred.stlouisfed.org/series/DLTA">FRED long-term average</a></p>
+      <p>Yearly highs and lows use the selected bond’s plotted prices and yields within the selected range. The tables show dates for saved observations and FRED estimates separately.</p>
+      <p>Yearly price change uses the first and last available bid in each calendar year within your selected range. It excludes coupons, accrued interest, fees and FX. ACE Fixed AR is the workbook snapshot percentage and has no historical time series.</p>
+      <p>Quick picks use recorded ACE Fixed AR from your saved history CSV. A recorded 0% is included. Turn off <strong>ACE AR only</strong> to browse the full catalogue. <strong>Include matured bonds</strong> also reveals bonds with an unknown maturity. Maturity is checked against the current Singapore date.</p>
+      <p>Choose your history CSV once to load its price, yield and ACE data automatically on later visits in this browser. Use “Forget history on this browser” to remove the saved copy.</p>
+    </details>
+    <footer><b>Market Intelligence Hub</b><p><a href="desk.html">Home</a> · <a href="legal/index.html">Legal &amp; transparency</a></p></footer>
+  </main>
+  <template id="bb-template">
+    <article class="sb2-panel bb-card">
+      <header class="bb-card-head">
+        <div><h2></h2><p class="bb-id"></p></div>
+        <div class="bb-card-actions">
+          <button class="bb-print" type="button" title="Download landscape PDF" aria-label="Download landscape PDF">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 12h1"/>
+            </svg>
+          </button>
+          <button class="bb-remove" type="button">Remove</button>
+        </div>
+      </header>
+      <p class="bb-pdf-status" role="status"></p>
+      <a class="bb-cashflow" href="bond-cashflow.html">Explore cashflow</a>
+      <section class="bb-wsj" aria-label="Latest saved WSJ quote" hidden>
+        <header>
+          <a href="https://www.wsj.com/market-data/bonds/treasuries" target="_blank" rel="noopener noreferrer">Latest WSJ quote</a>
+          <span class="bb-wsj-date"></span>
+        </header>
+        <dl>
+          <div><dt>Bid / 100</dt><dd data-wsj-bid></dd></div>
+          <div><dt>Ask / 100</dt><dd data-wsj-ask></dd></div>
+          <div><dt>Asked yield</dt><dd data-wsj-yield></dd></div>
+        </dl>
+      </section>
+      <div class="bb-values">
+        <div><span data-bb-price-label>Bid price</span><strong data-bb-price>—</strong></div>
+        <div><span data-bb-yield-label>Yield</span><strong data-bb-yield>—</strong></div>
+        <div data-bb-ar hidden><span>ACE Fixed AR</span><strong></strong></div>
+      </div>
+      <p class="bb-point"></p>
+      <figure class="bb-figure">
+        <figcaption>Price per 100</figcaption>
+        <p class="bb-temasek-method" hidden>Weekly clean price at 30Y U.S. Treasury + 50 bp. <a href="https://www.temasek.com.sg/en/news-and-resources/news-room/news/2020/temasek-prices-usd275b-temasek-bonds">Bond terms</a></p>
+        <p class="bb-series-key" data-series-key="bid" hidden>
+          <span class="bb-model-key">Theoretical FRED price</span>
+          <span class="bb-hypothetical-key" hidden>Pre-issue · Purely theoretical</span>
+          <span class="bb-observed-key">Saved bid</span>
+          <span class="bb-peer-model-key">Comparison FRED estimate</span>
+          <span class="bb-high-key" hidden><span aria-hidden="true">▲</span> Year high</span>
+          <span class="bb-low-key" hidden><span aria-hidden="true">▼</span> Year low</span>
+          <span class="bb-equal-key" hidden><span aria-hidden="true">◆</span> Year high and low</span>
+        </p>
+        <div class="bb-plot">
+          <canvas tabindex="0" role="img" data-plot="bid" aria-label="Bond price history. Use arrow keys to move between dates."></canvas>
+          <div class="bb-plot-cursor" aria-hidden="true" hidden></div>
+        </div>
+        <p class="bb-no-data" hidden>No prices in this range.</p>
+        <details class="bb-returns bb-extremes" data-yearly-extrema="bid" hidden>
+          <summary>Yearly price highs and lows</summary>
+          <div class="bb-table-wrap">
+            <table class="bb-table">
+              <thead><tr><th scope="col">Year</th><th scope="col">Series</th><th scope="col">High per 100</th><th scope="col">Low per 100</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
+      <figure class="bb-figure">
+        <figcaption>Yield (%)</figcaption>
+        <p class="bb-series-key" data-series-key="yield" hidden>
+          <span class="bb-model-key">Modeled FRED yield</span>
+          <span class="bb-observed-key">Reported yield</span>
+          <span class="bb-peer-model-key">Comparison FRED yield</span>
+          <span class="bb-high-key" hidden><span aria-hidden="true">▲</span> Year high</span>
+          <span class="bb-low-key" hidden><span aria-hidden="true">▼</span> Year low</span>
+          <span class="bb-equal-key" hidden><span aria-hidden="true">◆</span> Year high and low</span>
+        </p>
+        <div class="bb-plot">
+          <canvas tabindex="0" role="img" data-plot="yield" aria-label="Yield history with yearly high and low markers. Use arrow keys to move between dates."></canvas>
+          <div class="bb-plot-cursor" aria-hidden="true" hidden></div>
+        </div>
+        <p class="bb-no-data" hidden>No yields in this range.</p>
+        <details class="bb-returns bb-extremes" data-yearly-extrema="yield" hidden>
+          <summary>Yearly yield highs and lows</summary>
+          <div class="bb-table-wrap">
+            <table class="bb-table">
+              <thead><tr><th scope="col">Year</th><th scope="col">Series</th><th scope="col">High (%)</th><th scope="col">Low (%)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </figure>
+      <p class="bb-legend" hidden></p>
+      <details class="bb-returns"><summary>Yearly price changes</summary>
+        <div class="bb-table-wrap"><table class="bb-table" data-return-sparks="bond-yearly-price-changes" data-return-provider="bond-beta"><thead><tr><th scope="col">Year</th><th scope="col">First date</th><th scope="col">Last date</th><th scope="col">First bid</th><th scope="col">Last bid</th><th scope="col">Price change</th></tr></thead><tbody></tbody></table></div>
+        <p class="bb-returns-empty" hidden>Two dated bids in the same year are needed for a price change.</p>
+      </details>
+    </article>
+  </template>
+</body>
+</html>

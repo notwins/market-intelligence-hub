@@ -1,0 +1,240 @@
+/* Screen-only actions. Retain native print tables, original series colours and report geometry. */
+@media print {
+  .fi-tools, .fi-picker { display:none !important }
+}
+@media screen {
+  .fi-tools, .fi-picker {
+    --fi-ink:#19364a; --fi-border:#cbd9df; --fi-accent:#155b60;
+    --fi-tint:#e6f2f1; --fi-quiet:#4b6372; --fi-size:38px;
+    font:500 14px/1.35 system-ui,sans-serif; color:var(--fi-ink);
+    letter-spacing:0; text-transform:none; box-sizing:border-box;
+  }
+  body .fi-tools:not([hidden]) {
+    display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0;
+    max-width:100%; width:auto; justify-content:flex-start;
+  }
+  body .fi-tools[hidden], body .fi-covered, body .fi-key[hidden],
+  body.presentation .fi-tools { display:none !important }
+  body .fi-tools .fi-key, body .fi-picker .fi-key, body .edition-jumps a.fi-key {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:var(--fi-size,38px); min-height:var(--fi-size,38px);
+    max-width:100%; height:auto; width:auto; margin:0; padding:7px 11px;
+    border:1px solid var(--fi-border,#cbd9df); border-radius:7px;
+    background:#fff; color:var(--fi-ink,#19364a); box-shadow:none;
+    text-align:center; text-transform:none; text-decoration:none;
+    font:650 14px/1.28 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+    letter-spacing:0; white-space:normal; overflow-wrap:anywhere;
+    cursor:pointer; touch-action:manipulation; box-sizing:border-box;
+  }
+  body .fi-tools .fi-key:is(:hover,:focus-visible), body .fi-picker .fi-key:is(:hover,:focus-visible) {
+    background:var(--fi-tint); color:var(--fi-accent); border-color:var(--fi-accent);
+  }
+  body :is(.fi-tools,.fi-picker) :is(.fi-key,.fi-search):focus-visible {
+    outline:3px solid #a47523; outline-offset:2px;
+  }
+  body .fi-tools .fi-key[aria-pressed=true], body .fi-tools .fi-key.fi-main {
+    background:var(--fi-accent); color:white; border-color:var(--fi-accent);
+  }
+  body .fi-tools .fi-key:disabled { opacity:.6; cursor:default }
+  body .fi-tools .fi-label {
+    color:var(--fi-quiet); font:650 13px/1.3 system-ui,sans-serif;
+    margin:0 4px 0 0; text-transform:none; letter-spacing:0;
+  }
+  body .fi-tools.fi-strip, #fi-route.fi-tools {
+    gap:9px 23px; margin:10px 0; padding:10px 12px;
+    background:#f5f8f9; border:1px solid #dce6eb; border-radius:9px;
+  }
+  body .fi-strip > .fi-links, #fi-period > .fi-height {margin-inline-start:auto}
+  body #fi-start.fi-tools {gap:6px}
+  body .fi-strip a.fi-key, #fi-route a.fi-key {color:var(--fi-accent)}
+  body :is(#fi-trends,#fi-screener,#credit-issuance-desk,#bb-controls,#bb-chart-controls,#bb-cards,
+            #ipo-analysis,#ipo-register,#bond-heat-maps,#bond-comparison,#price-title,#inputs) {
+    scroll-margin-top:calc(var(--hub-primary-height,0px) + 86px);
+  }
+  body[data-fi-page] :is(select, input[type=search]) {font-size:15px; min-height:40px}
+  body[data-fi-page] :is(#curves,#comparison,#USD,#SGD) {scroll-margin-top:calc(var(--hub-primary-height,0px) + 20px)}
+  html:not(.bb-preview) body[data-fi-page] :is(.bb-intro,.ipo-hero,.intro.market-cover) {
+    min-height:0; padding:16px 22px; margin-block:9px 12px; gap:10px 18px;
+  }
+  html:not(.bb-preview) body[data-fi-page] :is(.bb-intro,.ipo-hero,.intro.market-cover) h1 {
+    font-size:clamp(28px,3.15vw,43px); margin:0 0 5px; line-height:1.12;
+  }
+  html:not(.bb-preview) body[data-fi-page] :is(.bb-intro,.ipo-hero,.intro.market-cover) p {
+    margin-block:5px; font-size:15px; line-height:1.45;
+  }
+  .bb-intro h1:has(.workspace-icon,.hub-nav-icon) .bb-live-icon {display:none}
+  html:not(.bb-preview) body[data-fi-page] .bb-file-actions {gap:6px; margin-top:6px}
+  html:not(.bb-preview) body[data-fi-page] .bb-source {
+    font-size:14px; line-height:1.45; margin:5px 0; color:#4b6170;
+  }
+  html:not(.bb-preview) body[data-fi-page] #bb-controls {padding:14px; margin-top:11px}
+  body[data-fi-page] #bb-chart-controls:not([hidden]) {row-gap:8px}
+  #bb-chart-controls #fi-period {flex-basis:100%; grid-column:1/-1; margin:0 0 3px; padding:0; border:0; background:transparent}
+  #bb-chart-controls #fi-period .fi-choice {order:-1}
+  body[data-fi-page] #bb-inspect:not([hidden]) {
+    position:sticky; top:var(--hub-primary-height,0px); z-index:28;
+    background:#fff; border:1px solid #cad9df; border-radius:9px;
+    margin:10px 0; padding:8px 10px; box-shadow:0 3px 8px #14394b0d;
+    font:650 14px/1.3 system-ui,sans-serif; color:#264453;
+  }
+  body[data-fi-page] #bb-inspect output {color:#155b60; min-width:8em; text-align:center}
+  body[data-fi-page] #bb-cards .bb-card {scroll-margin-top:calc(var(--hub-primary-height,0px) + 87px)}
+  #bb-cards[data-fi-height=large] .bb-figure canvas {height:clamp(238px,28vh,365px)}
+  .cy #curves[data-fi-height=large] #curvePlot {height:clamp(312px,46vh,550px)}
+  .cy .mc-controls:has(.fi-covered) {grid-template-columns:repeat(2,minmax(0,1fr)); justify-content:start}
+  .cy #fi-curve {justify-content:space-between}
+  body .fi-picker:not([open]) {display:none}
+  body .fi-picker[open] {
+    display:flex; flex-direction:column; gap:10px; width:min(540px,94vw);
+    max-height:78vh; max-height:78dvh; padding:16px; margin:auto; border:1px solid #c2d1d6;
+    background:white; border-radius:13px; box-shadow:0 12px 46px #15344240; overflow:hidden;
+  }
+  body .fi-picker::backdrop {background:#0e223e75}
+  body .fi-picker .fi-picker-head {justify-content:space-between; flex:none}
+  body .fi-picker h2.fi-find {font:720 21px/1.27 system-ui,sans-serif; margin:0}
+  body .fi-picker .fi-search {
+    width:100%; min-width:0; padding:10px 12px; margin:0; box-sizing:border-box;
+    font:500 16px/1.3 system-ui,sans-serif; color:var(--fi-ink);
+    background:#fff; border:1px solid #b4c8d2; border-radius:7px;
+  }
+  body .fi-picker .fi-count {font-size:14px; color:var(--fi-quiet); margin:0}
+  .fi-picker .fi-options {min-height:0; overflow:auto; overscroll-behavior:contain; padding:6px}
+  body .fi-picker .fi-options .fi-key:not([hidden]) {
+    display:grid; width:100%; justify-content:start; text-align:start; gap:4px; padding:11px; margin-bottom:5px;
+  }
+  .fi-picker small {font-size:13px; font-weight:500; color:var(--fi-quiet)}
+  body[data-fi-page=studio]:not(.presentation) .app-header {
+    position:sticky; top:var(--hub-primary-height,0px); z-index:28; background:white;
+    padding-block:8px; min-height:0; border-bottom:1px solid #d5e1e6;
+  }
+  body[data-fi-page=studio] .panel-heading {flex-wrap:wrap; gap:6px; padding:12px}
+  body[data-fi-page=studio] .panel-heading > div:first-child {flex:1 0 100%; min-width:0}
+  body[data-fi-page=studio] .panel-heading > div.fi-rebuild {margin-right:auto; flex:0 0 auto}
+  body .fi-rebuild .fi-key.fi-main {background:white; color:var(--fi-accent); border-color:white}
+  body[data-fi-page=studio] #heatResults .analysis-controls {grid-template-columns:minmax(0,1fr)}
+  body[data-fi-page=studio] .edition-jumps {display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  body[data-fi-page=studio] .edition-jumps a {font-size:14px; padding:7px 10px; min-height:38px}
+  body .ipo-fields:has(.fi-covered) {grid-template-columns:2fr 1fr 1fr}
+  #ipo-matrix, #ipo-grid {scroll-margin:calc(var(--hub-primary-height,0px) + 100px)}
+  body #view :is([data-history-topic=yield],[data-history-topic=curves]) .yield-masthead {
+    display:grid; grid-template-columns:minmax(0,1.7fr) minmax(180px,.6fr); align-items:center;
+    min-height:0; padding:18px 22px; gap:18px;
+  }
+  #view :is([data-history-topic=yield],[data-history-topic=curves]) .yield-masthead h1 {
+    font-size:clamp(34px,3.4vw,49px); margin:5px 0 10px; line-height:1.12;
+  }
+  #view :is([data-history-topic=yield],[data-history-topic=curves]) .yield-masthead h1 em {display:inline}
+  #view :is([data-history-topic=yield],[data-history-topic=curves]) .yield-masthead figure {
+    min-height:0; max-height:224px; overflow:hidden; aspect-ratio:auto;
+  }
+  #view :is([data-history-topic=yield],[data-history-topic=curves]) .yield-masthead figure img {
+    width:100%; max-height:224px; object-fit:cover; aspect-ratio:auto;
+  }
+  #view .yield-masthead .fi-links {margin-top:10px}
+  #view #fi-tenors {padding:6px; gap:4px}
+  #view #fi-tenors .fi-key {padding-inline:8px}
+  #view #fi-tenors .fi-label {flex-basis:100%}
+  #view .fi-tools.fi-strip {grid-column:1/-1; flex-basis:100%}
+  #view #fi-route {gap:6px; margin:12px 0; padding:8px}
+  body :is(#yield-curves,#market-bonds) .fi-links {margin:9px 0 13px; grid-column:1/-1}
+}
+@media screen and (max-width:900px), screen and (pointer:coarse) {
+  body .fi-tools {--fi-size:44px}
+  body .fi-tools .fi-key {padding:8px 10px}
+  body[data-fi-page] :is(select,input[type=search]) {font-size:16px; min-height:44px; min-width:0}
+  body[data-fi-page] :is(.bb-tabs,.ipo-buttons,.edition-jumps,.curveTools,.bb-file-actions) :is(button,a) {min-height:44px}
+  body[data-fi-page] #bb-inspect:not([hidden]) {padding:6px 8px; gap:3px 8px}
+  body #bb-inspect .fi-dates {flex:1 1 100%; justify-content:space-between; gap:3px}
+  body #bb-inspect .fi-dates .fi-key {flex:1; padding:6px; min-width:44px}
+  body[data-fi-page] #bb-cards .bb-card {scroll-margin-top:calc(var(--hub-primary-height,0px) + 120px)}
+  body .fi-strip > .fi-links, #fi-period > .fi-height {margin-inline-start:0}
+  body .fi-tools.fi-strip {gap:7px; padding:8px}
+  body .fi-tools.fi-choice {gap:4px}
+  body #view :is([data-history-topic=yield],[data-history-topic=curves]) .yield-masthead {
+    grid-template-columns:minmax(0,1fr); padding:16px; gap:10px;
+  }
+  body #view :is([data-history-topic=yield],[data-history-topic=curves]) .yield-masthead figure {max-height:99px}
+  body #view :is([data-history-topic=yield],[data-history-topic=curves]) .yield-masthead figure img {height:99px}
+}
+@media screen and (max-width:620px) {
+  html:not(.bb-preview) body[data-fi-page] :is(.bb-intro,.ipo-hero,.intro.market-cover) {
+    padding:14px; gap:9px; background-size:68px auto; background-position:right 12px top 12px;
+  }
+  html:not(.bb-preview) body[data-fi-page] :is(.bb-intro,.intro.market-cover) > div:first-child {max-width:100%; padding-right:0}
+  body .fi-tools.fi-strip {padding:7px; gap:6px}
+  body .fi-tools .fi-key {padding-inline:8px}
+  body .fi-tools.fi-choice, body .fi-links, body #fi-period .fi-height {width:100%}
+  body :is(.fi-choice,.fi-links) .fi-key, body #fi-start > .fi-key {flex:1 1 auto}
+  body #fi-start > .fi-links {flex-basis:100%}
+  body #fi-period .fi-choice {display:grid; grid-template-columns:repeat(7,minmax(0,1fr))}
+  body #fi-period .fi-choice .fi-label {grid-column:1/-1}
+  body #fi-period .fi-choice .fi-key {min-width:0; padding-inline:2px}
+  body .fi-tools .fi-label {font-size:14px}
+  body #fi-curve .fi-choice .fi-key {padding-inline:5px}
+  body #fi-metric .fi-label {width:100%}
+  body #fi-metric .fi-choice .fi-key {flex:1 1 66px; padding:6px}
+  body .ipo-fields:has(.fi-covered) {grid-template-columns:minmax(0,1fr)}
+  body .fi-picker[open] {padding:12px; margin:5vh auto; max-height:80dvh}
+  body .fi-picker .fi-key {min-height:44px}
+  body[data-fi-page=studio]:not(.presentation) .app-header {padding-block:6px}
+  body[data-fi-page=studio] .app-header :is(#pdf,#present) {min-height:44px; font-size:14px}
+  body[data-fi-page=studio] .edition-jumps a {flex:1 0 auto; display:inline-flex; align-items:center; justify-content:center}
+  body[data-fi-page=studio] .edition-jumps .fi-key {flex:1 0 100%}
+  #view #fi-screener .fi-choice .fi-key {padding-inline:6px}
+  body :is(#yield-curves,#market-bonds) .fi-links {display:grid; grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:420px) {
+  body #bb-inspect .fi-dates .fi-key {padding:5px 3px; font-size:13px}
+  body #bb-inspect .fi-dates .fi-key:last-child {flex-grow:1.2}
+  body[data-fi-page] #bb-inspect output {min-width:0}
+  body #fi-period .fi-choice {grid-template-columns:repeat(4,minmax(0,1fr))}
+  body #fi-period .fi-choice .fi-label {grid-column:auto}
+  body #fi-period .fi-choice .fi-key {min-width:44px}
+  #view #fi-screener .fi-label {flex-basis:100%}
+}
+@media screen and (max-width:359px) {
+  body #bb-inspect .fi-dates {display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
+  body[data-fi-page] #bb-cards .bb-card {scroll-margin-top:calc(var(--hub-primary-height,0px) + 170px)}
+  body #fi-curve .fi-label {flex-basis:100%}
+  body .fi-picker[open] {width:96vw}
+}
+@media screen {
+  html:not(.bb-preview) body[data-fi-page] .bb-card .bb-print {
+    display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:7px;
+    min-height:38px; min-width:44px; font-size:14px; font-weight:650;
+  }
+  html:not(.bb-preview) body[data-fi-page] .bb-card .bb-print::after {content:"PDF"}
+  html:not(.bb-preview) body[data-fi-page] .bb-file-actions > :is(a,button) {
+    display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    text-align:center; font-size:14px; font-weight:650; text-wrap:balance;
+  }
+  body[data-fi-page] .bb-card-actions [hidden], body[data-fi-page] .bb-file-actions [hidden] {display:none !important}
+  body #fi-trends, body #fi-screener, body #credit-issuance-desk {scroll-margin-top:calc(var(--hub-primary-height,0px) + 130px)}
+  body[data-fi-page] #bb-controls {scroll-margin-top:calc(var(--hub-primary-height,0px) + 15px)}
+  body[data-fi-page] #bb-cursor {min-height:33px}
+}
+@media screen and (max-width:700px) {
+  html:not(.bb-preview) body[data-fi-page] .bb-intro .bb-file-actions {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; max-width:none; min-width:0;
+  }
+  html:not(.bb-preview) body[data-fi-page] .bb-intro .bb-file-actions > :is(a,button) {
+    width:100%; min-width:0; padding:6px; margin:0; white-space:normal; line-height:1.32;
+  }
+  body[data-fi-page] .bb-card-head {gap:6px}
+  body[data-fi-page] .bb-card .bb-card-actions {display:grid; gap:4px}
+  body[data-fi-page] .bb-card :is(.bb-remove,.bb-print) {min-height:44px !important}
+  body #fi-trends {scroll-margin-top:198px}
+  body #fi-screener, body #credit-issuance-desk {scroll-margin-top:89px}
+  body #fi-measure .fi-links, body #fi-issues .fi-links {flex-basis:100%}
+  body[data-fi-page] .fi-search {font-size:16px}
+}
+@media screen and (max-width:700px) {
+  body #view:has(#fi-screener) #ust-search, body[data-fi-page] #bb-search {
+    scroll-margin-top:145px; font-size:16px; min-height:44px;
+  }
+  body[data-fi-page] #bb-inspect #bb-cursor {min-height:44px}
+  body[data-fi-page] #bb-cards .bb-card {scroll-margin-top:calc(var(--hub-primary-height,0px) + 139px)}
+}
+@media screen and (max-width:359px) {
+  body[data-fi-page] #bb-cards .bb-card {scroll-margin-top:calc(var(--hub-primary-height,0px) + 186px)}
+}
