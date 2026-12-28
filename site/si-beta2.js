@@ -4,7 +4,19 @@ const urlParams=new URLSearchParams(window.location?.search||'');
 const sweetSpotSeed=$('si-sweet-spot-seed')?.textContent;
 const sweetSpotRows=sweetSpotSeed?JSON.parse(sweetSpotSeed):[];
 const sweetSpotRefs=new Set(sweetSpotRows.map(row=>row.reference));
-const pricingRows=[...(window.SIBetaIndicativePricing?.rows||[]),...sweetSpotRows];
+const latestSeed=$('si-latest-combo-seed')?.textContent;
+const latestCombo=latestSeed?JSON.parse(latestSeed):null;
+const latestVariants=(latestCombo?.variants||[]).map(({quotes,...terms})=>({
+ ...terms,
+ rows:quotes.map(quote=>({...terms,...quote,source_date:latestCombo.source_date,
+  reference_date:latestCombo.reference_date,
+  currency:latestCombo.currency,tenor_source_value:latestCombo.tenor_source_value,
+  coupon_pct:latestCombo.coupon_pct,upfront_pct:latestCombo.upfront_pct,
+  source_kind:'indicative_pricing',coupon_basis:'unconfirmed'}))
+}));
+const latestRows=latestVariants.flatMap(variant=>variant.rows);
+const latestRefs=new Set(latestRows.map(row=>row.reference));
+const pricingRows=[...latestRows,...(window.SIBetaIndicativePricing?.rows||[]),...sweetSpotRows];
 const pricingById=new Map(pricingRows.map(row=>[row.reference,row]));
 const excludedFromPDF=new Set();
 let pages=[],watch=[],activeId='',dirty=false,list=urlParams.get('pricing')==='indicative'?'pricing':'all',assets={},loading=new Set(),revisions={},busy=false,removed=null,storageOK=true,pdfURL='';
@@ -289,6 +301,8 @@ async function enrich(p){
  render();
  await window.ShareStaticData?.load();
  const result={};
+ const pricingCutoff=latestRefs.has(p.source?.reference)?p.date:'';
+ const throughPricingDate=point=>point[0]<=pricingCutoff;
  await Promise.all(p.shares.map(async share=>{
   const ticker=C.symbol(share.symbol);
   const hongKong=/^(\d{1,4})(?:\.HK| HK)?$/.exec(ticker);
@@ -340,12 +354,20 @@ async function enrich(p){
   const statementFx=window.SIStatementCurrency?.forListing(fundamentals,market.currency||moaCurrency).catch(()=>({}));
   const bbg=window.ShareEnrichment?.find(identity);
   const creditReports=await bounded(Promise.resolve(window.CompanyCreditData?.load()),'Credit research timed out.',12000).then(rows=>window.CompanyCreditData?.forListing(rows,moaTicker||ticker)||[]).catch(()=>[]);
-  const coneHistories=await coneSources;
+  let coneHistories=await coneSources;
   if(!market.points||market.historyAsOf){
    const fallback=window.SIConeSources?.archiveHistory?.(coneHistories,moaCurrency,market.quote);
    if(fallback&&(!market.points||fallback.historyAsOf>market.historyAsOf)){
     market={...fallback,quoteSource:market.quoteSource||fallback.provider};
    }
+  }
+  if(pricingCutoff){
+   const daily=market.daily?.filter(throughPricingDate),points=market.points?.filter(throughPricingDate);
+   const close=daily?.find(point=>point[0]===pricingCutoff);
+   market={...market,daily,points,quote:close?{date:close[0],close:close[1]}:null,
+    historyAsOf:market.historyAsOf?points?.at(-1)?.[0]:undefined};
+   coneHistories=coneHistories.map(source=>({...source,points:source.points.filter(throughPricingDate),
+    daily:source.daily?.filter(throughPricingDate)}));
   }
   const history=await valuationHistory;
   const earnings=window.SIEarnings?.rows(await events,market.daily,history?.forward);
@@ -510,6 +532,14 @@ const findReference=reference=>pricingById.get(reference)||refs.find(row=>row.re
 function referencePage(row){
  const quote=pricingById.get(row.reference);
  const page=C.fromReference(row,stepDown(row.reference));
+ if(latestRefs.has(row.reference)){
+  page.source.rounded=false;
+  page.date=row.reference_date;
+  page.kiType='European at maturity';
+  page.firstStep=null;
+  page.notes=`${C.displayDate(row.source_date)} quote. Settle ${C.displayDate(row.settlement_date)} (${row.settlement_days} days); expire ${C.displayDate(row.expiry_date)}; mature ${C.displayDate(row.maturity_date)}. Monthly KO with memory. Upfront ${row.upfront_pct}% quoted; treatment unconfirmed.`;
+  return page;
+ }
  if(sweetSpotRefs.has(row.reference)){
   page.source.rounded=false;
   page.date='2026-12-21';
@@ -544,24 +574,24 @@ function addReference(row){
  if(sweetSpotRefs.has(row.reference))enableSweetSpotAppendices();
  add(referencePage(row));
 }
-function appendSweetSpotWatchlist(){
+function appendPricingBatch(rows){
  const existing=new Set(pages.map(page=>page.source?.reference));
- const missing=sweetSpotRows.filter(row=>!existing.has(row.reference));
+ const missing=rows.filter(row=>!existing.has(row.reference));
  if(pages.length+missing.length>LIMIT){
-  notice('Free up collection slots before loading the eight 22 Dec one-pagers.');
+  notice(`Free up collection slots before loading these ${rows.length} one-pagers.`);
   return null;
  }
  const added=missing.map(row=>({...referencePage(row),id:id()}));
  pages.push(...added);
- watch=[...new Set([...watch,...sweetSpotRefs])];
- activeId=pages.find(page=>page.source?.reference===sweetSpotRows[0].reference)?.id||activeId;
- enableSweetSpotAppendices();
+ watch=[...new Set([...watch,...rows.map(row=>row.reference)])];
+ activeId=pages.find(page=>page.source?.reference===rows[0].reference)?.id||activeId;
+ if(rows===sweetSpotRows)enableSweetSpotAppendices();
  persist();
  return added;
 }
-$('load-sweet-spot-watchlist')?.addEventListener('click',()=>{
- if(!sweetSpotRows.length||protectEdits())return;
- const added=appendSweetSpotWatchlist();
+function loadPricingBatch(rows){
+ if(!rows.length||protectEdits())return;
+ const added=appendPricingBatch(rows);
  if(!added)return;
  invalidatePDF();
  added.forEach(page=>loading.add(page.id));
@@ -570,15 +600,27 @@ $('load-sweet-spot-watchlist')?.addEventListener('click',()=>{
  render();
  added.forEach(enrich);
  $('preview-title').scrollIntoView({behavior:'smooth',block:'start'});
-});
-$('sweet-spot-one-pagers')?.addEventListener('click',event=>{
+}
+$('load-sweet-spot-watchlist')?.addEventListener('click',()=>loadPricingBatch(sweetSpotRows));
+$('load-latest-si-combo')?.addEventListener('click',()=>loadPricingBatch(latestRows));
+function openBatchReference(event){
  const reference=event.target.closest('[data-sweet-spot-reference]')?.dataset.sweetSpotReference;
- if(!reference||!sweetSpotRefs.has(reference)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ if(!reference||(!sweetSpotRefs.has(reference)&&!latestRefs.has(reference))||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
  if(protectEdits())return;
  requestedReference=reference;
  openRequestedReference();
-});
+}
+$('sweet-spot-one-pagers')?.addEventListener('click',openBatchReference);
+$('latest-si-combo')?.addEventListener('click',openBatchReference);
+if(latestSeed){
+ $('latest-si-variations').innerHTML=latestVariants.map(variant=>`<article class="combo-variation">
+  <h3>${E(variant.shares.join(' + '))}</h3>
+  <p class="help"><b>${variant.settlement_days} days · ${E(C.displayDate(variant.settlement_date))}</b> · ${variant.step_down_pp} pp step-down</p>
+  <div class="combo-picks">${variant.rows.map(row=>`<a href="?reference=${E(row.reference)}#preview-title" data-sweet-spot-reference="${E(row.reference)}">
+   <span>KI ${row.ki_pct}% · KO ${row.ko_pct}%</span><b>${row.strike_pct.toFixed(2)}% strike</b><small>RFQ ${E(row.reference.slice(4))} ↗</small></a>`).join('')}</div>
+ </article>`).join('');
+}
 function openRequestedReference(){
  if(!requestedReference||(!C.isIndicativeReference(requestedReference)&&!refs.length))return;
  const reference=requestedReference;
@@ -757,8 +799,10 @@ $('restore-pages').addEventListener('click',e=>{if(protectEdits())e.preventDefau
 $('restore-pages').addEventListener('change',async e=>{try{if(protectEdits())return;const file=e.target.files?.[0];if(!file)return;if(file.size>500000)throw Error('Collection file is too large.');const input=JSON.parse(await file.text());if(protectEdits())return;if(input.version!==1||!Array.isArray(input.pages)||pages.length+input.pages.length>LIMIT)throw Error('Invalid collection or too many pages.');const added=input.pages.map(normalize);if(added.some(p=>C.validate(p).length))throw Error('Collection includes invalid terms. No pages were imported.');invalidatePDF();for(const p of added){p.id=id();pages.push(p);loading.add(p.id);}watch=[...new Set([...watch,...(Array.isArray(input.watch)?input.watch.filter(C.isReference):[])])];activeId=added[0]?.id||activeId;fill(active());persist();render();renderLibrary();added.forEach(enrich);notice(`Added ${added.length} pages. Your existing collection was preserved.`);}catch(error){notice(error.message||'Collection could not be loaded.');}finally{e.target.value='';}});
 restore();
 const locationHash=window.location?.hash||'';
-if(sweetSpotRows.length&&!savedCollectionPresent&&!urlParams.size&&(!locationHash||locationHash==='#sweet-spot-one-pagers')){
- if(appendSweetSpotWatchlist())list='saved';
+if(!savedCollectionPresent&&!urlParams.size){
+ const batch=locationHash==='#sweet-spot-one-pagers'?sweetSpotRows:
+  !locationHash||locationHash==='#latest-si-combo'?latestRows:[];
+ if(batch.length&&appendPricingBatch(batch))list='saved';
 }
 pages.forEach(p=>loading.add(p.id));fill(active());render();setLibraryView(list);loadReferenceLibrary();bounded(Promise.all([window.MarketPrices.refresh(),window.BOSEquity?.refresh(),window.ShareStaticData?.load(),window.ShareEnrichment?.load()]),'Initial data load timed out.').catch(()=>notice('Some share data is unavailable. You can use manual prices and retry Refresh data.')).finally(()=>{updateSharePicker();renderLibrary();pages.forEach(enrich);});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});

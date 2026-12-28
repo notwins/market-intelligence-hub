@@ -1,7 +1,7 @@
 /* Isolated controller regressions. No browser storage or real network requests. */
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),C=require('../site/si-beta2-core.js');
 function deferred(){let resolve;return {promise:new Promise(r=>resolve=r),resolve};}
-function harness(references,settings={},marketOverrides={},coneSources){
+function harness(references,settings={},marketOverrides={},coneSources,latestSeed=''){
  const nodes=new Map(),timers=new Map(),refresh=deferred(),writes=[],revoked=[],pdfPages=[];let timerId=0;
  function element(){return {value:'',textContent:'',innerHTML:'',hidden:true,disabled:false,options:[],dataset:{},listeners:{},clicks:0,classList:{toggle(){},add(){}},setAttribute(k,v){this[k]=v;},removeAttribute(k){delete this[k];},scrollIntoView(){},focus(){},remove(){},append(){},addEventListener(k,f){this.listeners[k]=f;},click(){this.clicks++;return this.listeners.click?.({preventDefault(){}});}};}
  const get=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);};
@@ -15,6 +15,7 @@ function harness(references,settings={},marketOverrides={},coneSources){
  context.window.SIEquityPages=require('../site/si-equity-pages.js');
  context.window.CompanyResearchPdf=require('../site/company-research-pdf.js');
  context.window.SIBetaCore={...C,loadReferences:async()=>({rows:references||[]})};
+ get('si-latest-combo-seed').textContent=latestSeed;
  vm.runInNewContext(fs.readFileSync('site/si-reference-table.js','utf8'),context);
  vm.runInNewContext(fs.readFileSync('site/si-beta2.js','utf8'),context);
  return {get,form,p,refresh,writes,timers,revoked,pdfPages};
@@ -99,6 +100,19 @@ async function run(){
  assert.match(nvda.get('pdf-selection-summary').textContent,/4 PDF pages/);
  h.form.listeners.input();assert.equal(h.get('pdf-ready').hidden,true);assert.equal(h.get('download-pdf').href,undefined);assert(h.revoked.length>0,'Edits invalidate the prior file');
  const slow=harness();[...slow.timers.values()].find(t=>t.ms===20000).fn();await flush();await flush();assert.equal(slow.get('pdf-one').disabled,false,'Initial feed timeout falls back to explicit missing data');
+ const latestSeed=fs.readFileSync('site/si-beta2.html','utf8').match(/id="si-latest-combo-seed">([\s\S]*?)<\/script>/)[1];
+ const latest=harness(null,{}, {},undefined,latestSeed);
+ latest.get('load-latest-si-combo').click();
+ const batch=latest.writes.at(-1);
+ assert.equal(batch.pages.length,11,'Load ten quotes alongside the existing draft');
+ assert.equal(batch.pages[0].id,latest.p.id);
+ assert.equal(batch.watch.length,10);
+ assert.deepEqual(batch.pages.slice(1).map(page=>page.strike),[99.6,95.9,95.13,92.29,93.57,87.39,83.22,80.31,81.65,79.03]);
+ for(const page of batch.pages.slice(1,3))assert.match(page.notes,/04-Jan-27 \(7 days\); expire 06-Dec-27; mature 13-Dec-27/);
+ for(const page of batch.pages.slice(3))assert.match(page.notes,/11-Jan-27 \(14 days\); expire 13-Dec-27; mature 20-Dec-27/);
+ assert(batch.pages.slice(1).every(page=>page.firstStep===null&&page.couponBasis==='unconfirmed'&&page.coupon===18&&page.date==='2026-12-24'));
+ latest.get('load-latest-si-combo').click();
+ assert.equal(latest.writes.at(-1).pages.length,11,'Reloading the latest combo does not duplicate drafts');
  const datedItem={ticker:'TEST',currency:'USD',provider:'Yahoo Finance',name:'Test'};
  const monthly=Array.from({length:20},(_,i)=>[C.monthsAfter('2025-03-31',i),150+i]);
  const bosFirst=harness(null,{}, {resolve:()=>datedItem,sourceUrl:()=>'',currentQuote:()=>({close:180,date:'2026-11-19',sourceLabel:'BOS'}),
