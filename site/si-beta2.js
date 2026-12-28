@@ -16,10 +16,15 @@ const latestVariants=(latestCombo?.variants||[]).map(({quotes,comparison,...term
 }));
 const latestRows=latestVariants.flatMap(variant=>variant.rows);
 const latestRefs=new Set(latestRows.map(row=>row.reference));
-const pricingRows=[...latestRows,...(window.SIBetaIndicativePricing?.rows||[]),...sweetSpotRows];
+const photoPricing=window.SIBetaPhotoPricing;
+const photoRows=photoPricing?.rows||[];
+const photoRefs=new Set(photoRows.map(row=>row.reference));
+const datedRefs=new Set([...latestRefs,...photoRefs]);
+const pricingRows=[...latestRows,...photoRows.filter(row=>!latestRefs.has(row.reference)),...(window.SIBetaIndicativePricing?.rows||[]),...sweetSpotRows];
 const pricingById=new Map(pricingRows.map(row=>[row.reference,row]));
 const excludedFromPDF=new Set();
-let pages=[],watch=[],activeId='',dirty=false,list=urlParams.get('pricing')==='indicative'?'pricing':'all',assets={},loading=new Set(),revisions={},busy=false,removed=null,storageOK=true,pdfURL='';
+const pricingView=urlParams.get('pricing');
+let pages=[],watch=[],activeId='',dirty=false,list=pricingView==='28dec'?'photo':pricingView==='indicative'?'pricing':'all',assets={},loading=new Set(),revisions={},busy=false,removed=null,storageOK=true,pdfURL='';
 const WATERMARK_KEY='market-si-beta2-logo-watermark',LOGO_BASE='assets/company-logos/';
 let showWatermarks=true,logoIndexPromise,chart=C.chartOptions();
 const CHART_KEY='market-si-beta2-chart',MOA_KEY='market-si-beta2-moa-v1';
@@ -301,7 +306,7 @@ async function enrich(p){
  render();
  await window.ShareStaticData?.load();
  const result={};
- const pricingCutoff=latestRefs.has(p.source?.reference)?p.date:'';
+ const pricingCutoff=datedRefs.has(p.source?.reference)?p.date:'';
  const throughPricingDate=point=>point[0]<=pricingCutoff;
  await Promise.all(p.shares.map(async share=>{
   const ticker=C.symbol(share.symbol);
@@ -494,17 +499,21 @@ function libraryShares(row){return `<span class="ticker si-library-shares" aria-
 function renderLibrary(){
  const scope=$('library-company-scope');
  if(scope){scope.hidden=!libraryCompany;$('library-company-code').textContent=libraryCompany;}
- const pricing=list==='pricing',saved=list==='saved';
- const available=pricing?pricingRows:saved?[...pricingRows,...refs].filter(row=>watch.includes(row.reference)):refs;
+ const photo=list==='photo',pricing=photo||list==='pricing',saved=list==='saved';
+ const available=photo?photoRows:pricing?pricingRows:saved?[...pricingRows,...refs].filter(row=>watch.includes(row.reference)):refs;
+ const photoStep=photo?Number($('library-photo-step').value):0;
+ const photoDays=photo?Number($('library-photo-days').value):0;
  const q=$('library-search').value.trim().toLowerCase();
  const ccy=libraryQuick?libraryCurrency:($('library-currency')?.value||'');
  const filtered=available.filter(row=>
   (!libraryCompany||row.shares.includes(libraryCompany))&&(!ccy||ccy==='All'||row.currency===ccy)&&
+  (!photoStep||row.step_down_pp===photoStep)&&(!photoDays||row.settlement_days===photoDays)&&
   (!libraryQuick||libraryQuick.matches(row))&&
   [row.reference,...row.shares,row.source_date,row.settlement_date,C.displayDate(row.source_date),C.displayDate(row.settlement_date),
    ...row.shares.map(code=>window.MarketPrices?.resolve(code)?.name)].join(' ').toLowerCase().includes(q)
  );
  $('si-library').classList.toggle('indicative-view',pricing);
+ $('library-photo-filters').hidden=!photo;
  $('library-history-note').hidden=pricing;
  $('library-pricing-note').hidden=!pricing&&!(saved&&available.some(row=>pricingById.has(row.reference)));
  $('watch-count').textContent=watch.length;
@@ -522,7 +531,7 @@ function renderLibrary(){
  if(libraryQuick)libraryQuick.sync(filtered.length,available.length);
  else {const select=$('library-currency'),currencies=[...new Set(refs.map(r=>r.currency))].sort();if(select&&select.options.length!==currencies.length+1){select.innerHTML='<option value="">All currencies</option>'+currencies.map(c=>`<option>${E(c)}</option>`).join('');select.value=ccy;}}}
 let requestedReference=urlParams.get('reference');
-if(C.isIndicativeReference(requestedReference))list='pricing';
+if(C.isIndicativeReference(requestedReference))list=photoRefs.has(requestedReference)?'photo':'pricing';
 function setLibraryView(view){
  list=view;
  document.querySelectorAll('[data-list]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.list===list)));
@@ -532,7 +541,7 @@ const findReference=reference=>pricingById.get(reference)||refs.find(row=>row.re
 function referencePage(row){
  const quote=pricingById.get(row.reference);
  const page=C.fromReference(row,stepDown(row.reference));
- if(latestRefs.has(row.reference)){
+ if(datedRefs.has(row.reference)){
   page.source.rounded=false;
   page.date=row.reference_date;
   page.kiType='European at maturity';
@@ -605,7 +614,7 @@ $('load-sweet-spot-watchlist')?.addEventListener('click',()=>loadPricingBatch(sw
 $('load-latest-si-combo')?.addEventListener('click',()=>loadPricingBatch(latestRows));
 function openBatchReference(event){
  const reference=event.target.closest('[data-sweet-spot-reference]')?.dataset.sweetSpotReference;
- if(!reference||(!sweetSpotRefs.has(reference)&&!latestRefs.has(reference))||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ if(!reference||(!sweetSpotRefs.has(reference)&&!datedRefs.has(reference))||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
  if(protectEdits())return;
  requestedReference=reference;
@@ -621,6 +630,17 @@ if(latestSeed){
    <span>KI ${row.ki_pct}% · KO ${row.ko_pct}%</span><b>${row.strike_pct.toFixed(2)}% strike</b>
    <small>${row.coupon_pct}% coupon · ${row.step_down_pp} pp step-down</small><small>RFQ ${E(row.reference.slice(4))} ↗</small></a>`).join('')}</div>
  </article>`).join('');
+}
+if(photoPricing){
+ const strikeLink=row=>`<a href="?reference=${E(row.reference)}#preview-title" data-sweet-spot-reference="${E(row.reference)}" title="${E(row.reference)}">${row.strike_pct.toFixed(2)}%</a>`;
+ $('photo-pricing-comparisons').innerHTML=photoPricing.comparisons.map(group=>`<details class="photo-pricing-comparison">
+  <summary>${E(group.title)}</summary><p class="help">${E(group.note)}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="${E(group.title)}">
+   <table><thead><tr><th scope="col">Basket / comparison</th><th scope="col">KI</th><th scope="col">Initial KO</th>
+    <th scope="col">${E(group.first)}</th><th scope="col">${E(group.second)}</th><th scope="col">Second − first</th></tr></thead>
+   <tbody>${group.pairs.map(([a,b])=>`<tr><th scope="row">${E(a.shares.join(' + ')===b.shares.join(' + ')?a.shares.join(' + '):'ASML / BABA')}</th>
+    <td>${a.ki_pct}%</td><td>${a.ko_pct}%</td><td>${strikeLink(a)}</td><td>${strikeLink(b)}</td>
+    <td>${(b.strike_pct-a.strike_pct).toFixed(2)} pp</td></tr>`).join('')}</tbody></table></div></details>`).join('');
 }
 function openRequestedReference(){
  if(!requestedReference||(!C.isIndicativeReference(requestedReference)&&!refs.length))return;
@@ -656,6 +676,8 @@ function clearLibraryCompany(){
  window.history.replaceState(window.history.state,'',window.location.pathname+(query?'?'+query:'')+window.location.hash);
 }
 $('library-clear-company')?.addEventListener('click',()=>{clearLibraryCompany();renderLibrary();$('library-search').focus();});
+$('library-photo-step')?.addEventListener('change',renderLibrary);
+$('library-photo-days')?.addEventListener('change',renderLibrary);
 const quickHolder=$('library-quick-filter');
 quickHolder?.addEventListener('input',event=>{if(libraryQuick?.handle(event.target))renderLibrary();});
 quickHolder?.addEventListener('change',event=>{
