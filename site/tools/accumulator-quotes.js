@@ -1,10 +1,11 @@
-// Indicative NVDA accumulator grids supplied 22 December 2026; quote time not supplied.
+// Indicative NVDA accumulator strikes. Each grid carries its own date.
 // Missing strikes remain unpriced. Prior editions are in the pricing archive.
 window.AccumulatorQuotes = [
   {
     "id": "sn",
-    "asOf": "2026-12-22",
+    "asOf": "2026-12-28",
     "label": "SN",
+    "upfrontBps": 300,
     "guarantees": [
       1,
       2,
@@ -15,9 +16,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 130,
         "strikes": [
-          90.44,
-          90.88,
-          91.65
+          91.44,
+          91.88,
+          92.6
         ],
         "days": 251
       },
@@ -25,9 +26,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 125,
         "strikes": [
-          89.24,
-          89.9,
-          90.97
+          90.26,
+          90.92,
+          91.91
         ],
         "days": 251
       },
@@ -35,9 +36,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 120,
         "strikes": [
-          88.18,
-          89.22,
-          90.72
+          89.24,
+          90.29,
+          91.67
         ],
         "days": 251
       },
@@ -45,9 +46,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 115,
         "strikes": [
-          87.55,
-          89.22,
-          91.24
+          88.69,
+          90.37,
+          92.21
         ],
         "days": 251
       },
@@ -55,9 +56,9 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 110,
         "strikes": [
-          88.48,
-          91.17,
-          93.65
+          89.85,
+          92.48,
+          94.67
         ],
         "days": 251
       },
@@ -65,8 +66,8 @@ window.AccumulatorQuotes = [
         "months": 12,
         "ko": 105,
         "strikes": [
-          95.27,
-          98.29,
+          97.12,
+          99.76,
           null
         ],
         "days": 251,
@@ -80,61 +81,61 @@ window.AccumulatorQuotes = [
         "months": 9,
         "ko": 130,
         "strikes": [
-          93.66,
-          94.18,
-          95.06
+          94.43,
+          94.94,
+          95.76
         ],
-        "days": 187
+        "days": 188
       },
       {
         "months": 9,
         "ko": 125,
         "strikes": [
-          92.51,
-          93.27,
-          94.46
+          93.31,
+          94.07,
+          95.17
         ],
-        "days": 187
+        "days": 188
       },
       {
         "months": 9,
         "ko": 120,
         "strikes": [
-          91.42,
-          92.57,
-          94.18
+          92.25,
+          93.43,
+          94.91
         ],
-        "days": 187
+        "days": 188
       },
       {
         "months": 9,
         "ko": 115,
         "strikes": [
-          90.76,
-          92.55,
-          94.61
+          91.69,
+          93.49,
+          95.36
         ],
-        "days": 187
+        "days": 188
       },
       {
         "months": 9,
         "ko": 110,
         "strikes": [
-          91.45,
-          94.17,
-          96.74
+          92.47,
+          95.13,
+          97.44
         ],
-        "days": 187
+        "days": 188
       },
       {
         "months": 9,
         "ko": 105,
         "strikes": [
-          96.98,
+          98.56,
           null,
           null
         ],
-        "days": 187,
+        "days": 188,
         "missing": [
           null,
           "No quote",
@@ -145,10 +146,10 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 130,
         "strikes": [
-          97.39,
-          98.17
+          98.0,
+          98.79
         ],
-        "days": 123,
+        "days": 124,
         "guarantees": [
           1,
           2
@@ -158,10 +159,10 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 125,
         "strikes": [
-          96.34,
-          97.41
+          96.97,
+          98.06
         ],
-        "days": 123,
+        "days": 124,
         "guarantees": [
           1,
           2
@@ -171,10 +172,10 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 120,
         "strikes": [
-          95.36,
-          96.86
+          96.02,
+          97.55
         ],
-        "days": 123,
+        "days": 124,
         "guarantees": [
           1,
           2
@@ -184,10 +185,10 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 115,
         "strikes": [
-          94.66,
-          96.81
+          95.38,
+          97.54
         ],
-        "days": 123,
+        "days": 124,
         "guarantees": [
           1,
           2
@@ -197,10 +198,10 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 110,
         "strikes": [
-          95.02,
-          97.95
+          95.88,
+          98.74
         ],
-        "days": 123,
+        "days": 124,
         "guarantees": [
           1,
           2
@@ -210,16 +211,16 @@ window.AccumulatorQuotes = [
         "months": 6,
         "ko": 105,
         "strikes": [
-          99.15,
+          null,
           null
         ],
-        "days": 123,
+        "days": 124,
         "guarantees": [
           1,
           2
         ],
         "missing": [
-          null,
+          "No quote",
           "No quote"
         ]
       },
@@ -229,7 +230,7 @@ window.AccumulatorQuotes = [
         "strikes": [
           null
         ],
-        "days": 60,
+        "days": 61,
         "guarantees": [
           1
         ],
@@ -243,7 +244,7 @@ window.AccumulatorQuotes = [
         "strikes": [
           null
         ],
-        "days": 60,
+        "days": 61,
         "guarantees": [
           1
         ],
@@ -257,7 +258,7 @@ window.AccumulatorQuotes = [
         "strikes": [
           null
         ],
-        "days": 60,
+        "days": 61,
         "guarantees": [
           1
         ],
@@ -269,9 +270,9 @@ window.AccumulatorQuotes = [
         "months": 3,
         "ko": 115,
         "strikes": [
-          99.79
+          99.99
         ],
-        "days": 60,
+        "days": 61,
         "guarantees": [
           1
         ]
@@ -280,11 +281,14 @@ window.AccumulatorQuotes = [
         "months": 3,
         "ko": 110,
         "strikes": [
-          99.85
+          null
         ],
-        "days": 60,
+        "days": 61,
         "guarantees": [
           1
+        ],
+        "missing": [
+          "No quote"
         ]
       },
       {
@@ -293,12 +297,12 @@ window.AccumulatorQuotes = [
         "strikes": [
           null
         ],
-        "days": 60,
+        "days": 61,
         "guarantees": [
           1
         ],
         "missing": [
-          "No quote"
+          "Strike not visible in supplied pricing"
         ]
       }
     ]

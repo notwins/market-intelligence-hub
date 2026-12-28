@@ -214,10 +214,10 @@
 <section class="controls" aria-label="Chart controls">
   <label class="strike-entry" for="chart-spread"><span class="strike-entry-title">Chart pricing</span>
     <select id="chart-spread" aria-describedby="chart-pricing-note">
-      <option value="300">3% · 300 bps</option>
-      <option value="200">2% · 200 bps</option>
-      <option value="100">1% · 100 bps</option>
-      <option value="desk">Desk quotes</option>
+      <option value="desk" selected>Desk · SN 300 bp / SI</option>
+      <option value="200">200 bp</option>
+      <option value="300">300 bp · 17 Dec archive</option>
+      <option value="100">100 bp · 17 Dec archive</option>
     </select>
   </label>
   <div class="tenor-control strike-entry" role="group" aria-labelledby="chart-tenor-label" aria-describedby="tenor-note">
@@ -281,7 +281,7 @@
     <h3 id="si-strike-heading">SI · OCBC structured investment <span class="pricing-summary-date"></span></h3>
     <div class="pricing-scroll" role="region" aria-labelledby="si-strike-heading" tabindex="0"></div>
   </div>
-  <p class="pricing-help pricing-workings">GM means guaranteed months. A dash marks an unavailable strike. Desk 200 and 100 estimates use the same terms as Desk 300. <a href="#desk-estimate-math">Desk estimate math</a></p>
+  <p class="pricing-help pricing-workings">GM means guaranteed months. A dash marks an unavailable strike. SN 300 bp and 200 bp are quoted upfront charges. Estimated strikes are marked Est. <a href="#desk-estimate-math">Desk estimate math</a></p>
 </section>
 <dialog id="pricing-compare" aria-labelledby="compare-title">
   <div class="pricing-heading-line"><h2 id="compare-title"></h2><button type="button" autofocus>Close</button></div>
@@ -304,11 +304,11 @@
     <div class="strike-entry" id="pricing-spread" role="group" aria-labelledby="pricing-spread-label">
       <span class="strike-entry-title" id="pricing-spread-label">Pricing source</span>
       <div class="pricing-options">
-        <label><input type="radio" name="pricing-spread" value="300" checked>3% · 300 bps</label>
-        <label><input type="radio" name="pricing-spread" value="200">2% · 200 bps</label>
-        <label><input type="radio" name="pricing-spread" value="100">1% · 100 bps</label>
-        <label><input type="radio" name="pricing-spread" value="desk">Desk 300 bp</label>
-        <label><input type="radio" name="pricing-spread" value="desk-200">Desk 200 bp est.</label>
+        <label><input type="radio" name="pricing-spread" value="desk" checked><span data-desk-label>Desk 300 bp</span></label>
+        <label><input type="radio" name="pricing-spread" value="200">200 bp</label>
+        <label><input type="radio" name="pricing-spread" value="300">300 bp · 17 Dec archive</label>
+        <label><input type="radio" name="pricing-spread" value="100">100 bp · 17 Dec archive</label>
+        <label><input type="radio" name="pricing-spread" value="desk-200">SI desk 200 bp est.</label>
         <label><input type="radio" name="pricing-spread" value="desk-100">Desk 100 bp est.</label>
       </div>
     </div>
@@ -331,6 +331,35 @@
   <p class="pricing-help pricing-workings">Shares/day round up from trade amount ÷ (unrounded strike price × trading days). Minimum shares use the guaranteed days. Where the desk gives months only, ≈ marks an estimate using the nearest whole trading day. Full shares and USD nominal assume no early knock-out. Costs display to the nearest $1K.</p>
 </section>
 <footer>Source: <a href="accumulator.html">Market Intel accumulator pricing tables</a>. <span id="pricing-source"></span> Confirm tradeable terms with the desk. &nbsp;·&nbsp; <a href="../v4.html#tools">Back to Intel Tools</a></footer><section class="panel" id="pricing-archive"><h2>Pricing archive</h2>
+<details id="pricing-2026-12-22-sn"><summary>22 December 2026 · SN 300 bp indicative strikes</summary>
+<p>NVDA · Normal · Monthly settlement · Historical indications only</p>
+<div class="tableScroll" tabindex="0" aria-label="22 December SN archived strikes" style="overflow-x:auto">
+<table><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody>
+<tr><th scope="row">12M</th><td>251</td><td>130%</td><td>90.44%</td><td>90.88%</td><td>91.65%</td></tr>
+<tr><th scope="row">12M</th><td>251</td><td>125%</td><td>89.24%</td><td>89.90%</td><td>90.97%</td></tr>
+<tr><th scope="row">12M</th><td>251</td><td>120%</td><td>88.18%</td><td>89.22%</td><td>90.72%</td></tr>
+<tr><th scope="row">12M</th><td>251</td><td>115%</td><td>87.55%</td><td>89.22%</td><td>91.24%</td></tr>
+<tr><th scope="row">12M</th><td>251</td><td>110%</td><td>88.48%</td><td>91.17%</td><td>93.65%</td></tr>
+<tr><th scope="row">12M</th><td>251</td><td>105%</td><td>95.27%</td><td>98.29%</td><td>No quote</td></tr>
+<tr><th scope="row">9M</th><td>187</td><td>130%</td><td>93.66%</td><td>94.18%</td><td>95.06%</td></tr>
+<tr><th scope="row">9M</th><td>187</td><td>125%</td><td>92.51%</td><td>93.27%</td><td>94.46%</td></tr>
+<tr><th scope="row">9M</th><td>187</td><td>120%</td><td>91.42%</td><td>92.57%</td><td>94.18%</td></tr>
+<tr><th scope="row">9M</th><td>187</td><td>115%</td><td>90.76%</td><td>92.55%</td><td>94.61%</td></tr>
+<tr><th scope="row">9M</th><td>187</td><td>110%</td><td>91.45%</td><td>94.17%</td><td>96.74%</td></tr>
+<tr><th scope="row">9M</th><td>187</td><td>105%</td><td>96.98%</td><td>No quote</td><td>No quote</td></tr>
+<tr><th scope="row">6M</th><td>123</td><td>130%</td><td>97.39%</td><td>98.17%</td><td>—</td></tr>
+<tr><th scope="row">6M</th><td>123</td><td>125%</td><td>96.34%</td><td>97.41%</td><td>—</td></tr>
+<tr><th scope="row">6M</th><td>123</td><td>120%</td><td>95.36%</td><td>96.86%</td><td>—</td></tr>
+<tr><th scope="row">6M</th><td>123</td><td>115%</td><td>94.66%</td><td>96.81%</td><td>—</td></tr>
+<tr><th scope="row">6M</th><td>123</td><td>110%</td><td>95.02%</td><td>97.95%</td><td>—</td></tr>
+<tr><th scope="row">6M</th><td>123</td><td>105%</td><td>99.15%</td><td>No quote</td><td>—</td></tr>
+<tr><th scope="row">3M</th><td>60</td><td>130%</td><td>No quote</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">3M</th><td>60</td><td>125%</td><td>No quote</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">3M</th><td>60</td><td>120%</td><td>No quote</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">3M</th><td>60</td><td>115%</td><td>99.79%</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">3M</th><td>60</td><td>110%</td><td>99.85%</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">3M</th><td>60</td><td>105%</td><td>No quote</td><td>—</td><td>—</td></tr>
+</tbody></table></div></details>
 <details id="pricing-2026-12-07-sn"><summary>2026-12-07 · SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="SN archived strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><th scope="row">12M</th><td>251</td><td>130%</td><td>88.75%</td><td>89.59%</td><td>90.66%</td></tr>
 <tr><th scope="row">12M</th><td>251</td><td>125%</td><td>87.47%</td><td>88.67%</td><td>90.09%</td></tr>
 <tr><th scope="row">12M</th><td>251</td><td>120%</td><td>86.4%</td><td>88.15%</td><td>90.01%</td></tr>
@@ -430,24 +459,24 @@
   <ul>
     <li><strong>Normal SN.</strong> One unit per active observation, including when the share price is below strike. A below-strike market price creates a loss on those purchases. The guarantee is a minimum number of units.</li>
     <li><strong>Observation and settlement.</strong> The standard counts follow the 17 Dec sheet for 3, 6, 9 and 12 months. When exact guarantee dates are unavailable, the model apportions the session count by month. It values units at their observation or KO closes. Monthly settlement, the KO+1 cycle, offsets and final allocations follow the actual term sheet.</li>
-    <li><strong>IV and quote timing.</strong> The 17 and 22 Dec presets use published 30-day options IV at the U.S. close as a flat model input. The 300 bp quote request is dated 21 Dec Singapore time. Email quote times and dealer volatility inputs by strike and expiry are unavailable.</li>
+    <li><strong>IV and quote timing.</strong> The 17 and 22 Dec presets use published 30-day options IV at the U.S. close as a flat model input. The earlier 300 bp quote request is dated 21 Dec Singapore time. The latest indicative SN grids are dated 28 Dec Singapore time. Email quote times and dealer volatility inputs by strike and expiry are unavailable.</li>
     <li><strong>Interpretation.</strong> These strikes are indicative estimates. Dealer marks can reflect skew, earnings, funding, hedge costs and the actual fee base. A reference quote gives one adjustment. Its accuracy on other structures can be checked against additional dated quotes.</li>
   </ul>
   <p><a href="../data/nvda-reviewed-iv.json">NVDA IV observations</a> · <a href="https://www.hkma.gov.hk/media/eng/doc/key-information/guidelines-and-circular/2010/20101222e1.pdf#page=5">HKMA accumulator contract features</a></p>
 </section>
 </main>
-<script src="accumulator-quotes.js?v=20261222-si-sn"></script>
-<script src="accumulator-spread-quotes.js?v=20261223-spread-grids"></script>
+<script src="accumulator-quotes.js?v=20261228-sn"></script>
+<script src="accumulator-spread-quotes.js?v=20261228-sn"></script>
 <script defer src="../vendor/jspdf-4.2.0.umd.min.js"></script>
 <script defer src="accumulator-format.js?v=20261223-return-grid"></script>
 <script defer src="accumulator-full-pack-themes.js?v=20261223-report-designs"></script>
-<script defer src="accumulator-3d-pdf.js?v=20261223-spread-grids"></script>
+<script defer src="accumulator-3d-pdf.js?v=20261228-sn"></script>
 <script src="accumulator-3d-display.js?v=20261223-controls"></script>
 <script src="sn-iv-history.js?v=20261223-controls"></script>
 <script src="../stocks-beta2-charts.js?v=20261223-iv"></script>
 <script src="accumulator-model.js"></script>
 <script src="sn-strike-model.js?v=20261223"></script>
-<script src="accumulator-3d-pricing.js?v=20261223-controls"></script>
+<script src="accumulator-3d-pricing.js?v=20261228-sn"></script>
 <script defer src="sn-strike-panel.js?v=20261223-controls"></script>
 <script>
 const pricing = window.Accumulator3DPricing.mount(updateDetails);
@@ -455,9 +484,12 @@ const productLabels = new Map(window.AccumulatorQuotes.map(table => [table.id, t
 const allQuotes = pricing.quotes;
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 const spreadDate = dateFormat.format(new Date(window.AccumulatorSpreadQuotes.asOf + 'T00:00:00Z'));
+const sourceDate = source => dateFormat.format(new Date(source.asOf + 'T00:00:00Z'));
 const deskDates = window.AccumulatorQuotes.map(issuer =>
-  issuer.label + ' ' + dateFormat.format(new Date(issuer.asOf + 'T00:00:00Z')));
-document.getElementById('pricing-source').textContent = 'Spread quotes ' + spreadDate + ' · Desk quotes ' + deskDates.join(' · ') + '.';
+  issuer.label + (issuer.upfrontBps ? ' ' + issuer.upfrontBps + ' bp upfront · ' : ' desk · ') + sourceDate(issuer));
+const sn200 = window.AccumulatorSpreadQuotes.snDesk200;
+const spread200Dates = sn200 ? ['SN 200 bp upfront · ' + sourceDate(sn200), 'SI 200 bp · ' + spreadDate] : ['200 bp · ' + spreadDate];
+document.getElementById('pricing-source').textContent = [...deskDates, ...spread200Dates, 'Archive · ' + spreadDate].join(' / ') + '.';
 const tenorColours = new Map([[3, '#59636f'], [6, '#883d77'], [9, '#235e9b'], [12, '#217157']]);
 const visibleTenors = new Set(tenorColours.keys());
 const strikeFloor = Math.floor(Math.min(85, ...allQuotes.map(q => q.cents / 100)) / 5) * 5;
@@ -686,7 +718,8 @@ function updateVisibleQuotes() {
   tenorNote.textContent = unquotedTenors.length
     ? 'No quoted strikes for ' + unquotedTenors.map(tenor => tenor + 'M').join(', ') + '.'
     : '';
-  chartPricingNote.textContent = spread === null ? 'Desk quotes · ' + deskDates.join(' · ') : spread + ' bps · ' + spreadDate;
+  chartPricingNote.textContent = spread === null ? deskDates.join(' / ') :
+    spread === 200 ? spread200Dates.join(' / ') : spread + ' bp archive · ' + spreadDate;
   const options = new Map(visibleQuotes.map(q => [quoteKey(q), q]));
   for (const button of tenorButtons.querySelectorAll('[data-tenor]')) {
     button.setAttribute('aria-pressed', visibleTenors.has(Number(button.dataset.tenor)));

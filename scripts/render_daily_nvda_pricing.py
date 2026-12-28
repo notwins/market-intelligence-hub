@@ -98,6 +98,8 @@ def spread_snapshot(site, edition):
     snapshot = json.loads(source.split("window.AccumulatorSpreadQuotes =", 1)[1].strip().removesuffix(";"))
     if date.fromisoformat(snapshot["asOf"]) > edition:
         raise ValueError("Spread quote date is after the PDF edition")
+    if snapshot.get("snDesk200") and date.fromisoformat(snapshot["snDesk200"]["asOf"]) > edition:
+        snapshot.pop("snDesk200")
     return snapshot
 
 
@@ -119,6 +121,8 @@ def verify(report, counts, payload, name):
         raise ValueError("Incomplete SN or SI pricing coverage")
     desk_dates = {item["id"]: display_day(item["asOf"]) for item in payload["tables"]}
     spread_date = display_day(payload["snapshot"]["asOf"])
+    sn_200 = payload["snapshot"].get("snDesk200")
+    sn_300 = next(item for item in payload["tables"] if item["id"] == "sn")
     spot = Decimal(str(payload["spot"])).quantize(Decimal(".01"),rounding=ROUND_HALF_UP)
     totals = dict.fromkeys(sources, 0)
     last = -1
@@ -129,9 +133,14 @@ def verify(report, counts, payload, name):
         if title not in text or payload["edition"] not in text:
             raise ValueError(f"Missing heading or edition date on page {i+1}")
         if i<2:
+            headings = ["Desk", "300 bps", "200 bps", "100 bps"]
+            if i == 0 and sn_300.get("upfrontBps"):
+                headings[0] = f'Desk {sn_300["upfrontBps"]}'
+            if i == 0 and sn_200:
+                headings[1:3] = ["200 bps", "300 bps"]
             if (source_id != sources[i] or title != source_id.upper()+" | Strike summary"
                     or desk_dates[source_id] not in text or spread_date not in text
-                    or text.count("Desk 300 bps 200 bps 100 bps") != 3):
+                    or text.count(" ".join(headings)) != 3):
                 raise ValueError("Incomplete SN or SI strike summary")
             summary = text.split("TENOR",1)[1].split("The spread columns",1)[0]
             if re.findall(r"\b\d+(?:\.\d+)?%",summary)!=meta["values"]:
@@ -141,6 +150,8 @@ def verify(report, counts, payload, name):
             product, _, spread = source_id.partition("-")
             label = product.upper() + (f" {spread} bps" if spread else " desk")
             quote_date = spread_date if spread else desk_dates[product]
+            if source_id == "sn-200" and sn_200:
+                quote_date = display_day(sn_200["asOf"])
             if section < last or not title.startswith(label+" | Pricing & sizing") or quote_date not in text:
                 raise ValueError("Incorrect pricing section or quote date")
             last = section
