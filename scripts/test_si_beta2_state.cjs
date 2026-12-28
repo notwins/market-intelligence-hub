@@ -104,15 +104,19 @@ async function run(){
  const latest=harness(null,{}, {},undefined,latestSeed);
  latest.get('load-latest-si-combo').click();
  const batch=latest.writes.at(-1);
- assert.equal(batch.pages.length,11,'Load ten quotes alongside the existing draft');
+ assert.equal(batch.pages.length,17,'Load sixteen quotes alongside the existing draft');
  assert.equal(batch.pages[0].id,latest.p.id);
- assert.equal(batch.watch.length,10);
- assert.deepEqual(batch.pages.slice(1).map(page=>page.strike),[99.6,95.9,95.13,92.29,93.57,87.39,83.22,80.31,81.65,79.03]);
+ assert.equal(batch.watch.length,16);
+ assert.deepEqual(batch.pages.slice(1,11).map(page=>page.strike),[99.6,95.9,95.13,92.29,93.57,87.39,83.22,80.31,81.65,79.03]);
+ assert.deepEqual(batch.pages.slice(11).map(page=>[page.coupon,page.step,page.ko,page.ki,page.strike]),[
+  [18,2,107,75,91.47],[18,3,107,75,97.88],[16,3,104,75,94.57],
+  [14,3,104,75,86.67],[12,3,107,75,76.05],[12,3,104,75,79.67]
+ ]);
  for(const page of batch.pages.slice(1,3))assert.match(page.notes,/04-Jan-27 \(7 days\); expire 06-Dec-27; mature 13-Dec-27/);
  for(const page of batch.pages.slice(3))assert.match(page.notes,/11-Jan-27 \(14 days\); expire 13-Dec-27; mature 20-Dec-27/);
- assert(batch.pages.slice(1).every(page=>page.firstStep===null&&page.couponBasis==='unconfirmed'&&page.coupon===18&&page.date==='2026-12-24'));
+ assert(batch.pages.slice(1).every(page=>page.firstStep===null&&page.couponBasis==='unconfirmed'&&page.date==='2026-12-24'));
  latest.get('load-latest-si-combo').click();
- assert.equal(latest.writes.at(-1).pages.length,11,'Reloading the latest combo does not duplicate drafts');
+ assert.equal(latest.writes.at(-1).pages.length,17,'Reloading the latest combo does not duplicate drafts');
  const datedItem={ticker:'TEST',currency:'USD',provider:'Yahoo Finance',name:'Test'};
  const monthly=Array.from({length:20},(_,i)=>[C.monthsAfter('2025-03-31',i),150+i]);
  const bosFirst=harness(null,{}, {resolve:()=>datedItem,sourceUrl:()=>'',currentQuote:()=>({close:180,date:'2026-11-19',sourceLabel:'BOS'}),
