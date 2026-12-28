@@ -1,16 +1,16 @@
 {
   "briefings": {
-    "2026-12-25": {
-      "bonds": "markets-playfairs-national-debt-of-england",
-      "earnings": "geometry-el-lissitzkys-proun-5a",
-      "economy": "markets-united-states-manufacturing-statistics",
-      "news": "markets-united-states-foreign-commerce-by-transport"
-    },
     "2026-12-26": {
       "bonds": "markets-playfairs-national-debt-of-england",
       "earnings": "geometry-paul-klees-red-balloon",
       "economy": "markets-united-states-manufacturing-statistics",
       "news": "geometry-el-lissitzkys-proun-93"
+    },
+    "2026-12-27": {
+      "bonds": "geometry-el-lissitzkys-proun-s-k-study",
+      "earnings": "geometry-hilma-af-klints-old-age",
+      "economy": "geometry-kandinskys-composition-8",
+      "news": "computing-fairchild-decoder-micrograph"
     }
   },
   "news": {
@@ -386,6 +386,7 @@
     "central-banks-policy-full-2026-12-24": "markets-playfairs-national-debt-of-england",
     "central-banks-policy-full-2026-12-25": "geometry-kandinskys-composition-8",
     "central-banks-policy-full-2026-12-26": "geometry-paul-klees-red-balloon",
+    "central-banks-policy-full-2026-12-27": "markets-playfairs-england-and-france-revenue-chart",
     "nvda-peer-group-02-custom-ai-silicon-2026-11-30": "computing-hybrid-chip-metrology",
     "standalone-berkshire-buffett-succession-2026-12-02": "geometry-hilma-af-klints-the-ten-largest-no-6",
     "standalone-beta2-share-events-2026-11-15": "geometry-malevichs-suprematist-composition",
@@ -493,17 +494,17 @@
   "schema_version": 1,
   "topics": {
     "briefings": {
-      "2026-12-25": {
-        "bonds": "rates",
-        "earnings": "markets",
-        "economy": "economy",
-        "news": "trade"
-      },
       "2026-12-26": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
         "news": "markets"
+      },
+      "2026-12-27": {
+        "bonds": "rates",
+        "earnings": "markets",
+        "economy": "economy",
+        "news": "computing"
       }
     },
     "news": {
@@ -879,6 +880,7 @@
       "central-banks-policy-full-2026-12-24": "rates",
       "central-banks-policy-full-2026-12-25": "rates",
       "central-banks-policy-full-2026-12-26": "rates",
+      "central-banks-policy-full-2026-12-27": "rates",
       "nvda-peer-group-02-custom-ai-silicon-2026-11-30": "computing",
       "standalone-berkshire-buffett-succession-2026-12-02": "markets",
       "standalone-beta2-share-events-2026-11-15": "markets",
