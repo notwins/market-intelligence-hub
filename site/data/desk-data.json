@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "65eeba4a2b32433d30278cce3f33745d76b23a1c",
-  "built_at": "2026-12-27T05:11:54.741039+00:00",
+  "source_commit": "9a0f204d79ff2edf4d2c1e8cb1761949bac9d406",
+  "built_at": "2026-12-28T00:00:58.596573+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -8644,7 +8644,7 @@
         }
       ],
       "news_ids": [
-        "e510af8f76cc241ac14c",
+        "aa7c74e1d352325c6c35",
         "02c94a9935ee7991dc2d"
       ],
       "research_href": "search.html?q=NVDA"
@@ -15076,7 +15076,9 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "989f2079bd50f5b7dcce"
+      ],
       "research_href": "search.html?q=AMZN"
     },
     {
@@ -27907,9 +27909,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "393ce5194b02531d2467"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=TSLA"
     },
     {
@@ -30915,7 +30915,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-27T04:17:59.295514Z",
+      "checked_at": "2026-12-27T05:15:32.859426Z",
       "last_attempt": null,
       "history": [
         {
@@ -31052,7 +31052,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-27T04:17:59.295514Z",
+      "checked_at": "2026-12-27T05:15:32.859426Z",
       "last_attempt": null,
       "history": [
         {
@@ -31189,7 +31189,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-27T04:17:59.295514Z",
+      "checked_at": "2026-12-27T05:15:32.859426Z",
       "last_attempt": null,
       "history": [
         {
@@ -31326,7 +31326,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-27T04:17:59.295514Z",
+      "checked_at": "2026-12-27T05:15:32.859426Z",
       "last_attempt": null,
       "history": [
         {
@@ -31826,24 +31826,24 @@
   ],
   "news": [
     {
-      "id": "e510af8f76cc241ac14c",
-      "title": "Singapore to charge Megaspeed, cloud firm at centre of Nvidia chip-smuggling scandal",
-      "href": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQbjZaT19aUWotZWlvS2QtUlNGamt5YVJsWkpHUUE2T3RUY3ZuNUVlcXhRSURFNkhqNXBVeVYtUzBSUFc0Uk5HaUticm5jbVpwOTF1bkZXd0FuRFJDTC1kWkFWNTAwa0JRN0JoREQ2eFZ3SGZ4a2ZZMW5hcGFRbHRjX3FXZElmX0NIN1dEZncwUmZrTzAzUFJYV2ZobnM1Qmo3SDVlX0s1eWctX25TcHZrTmR3?oc=5",
-      "published_at": "2026-12-24T08:53:41+00:00",
+      "id": "989f2079bd50f5b7dcce",
+      "title": "Brazil Amazon lakes are drying amid El Niño-fueled drought, researchers say",
+      "href": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOY3lwc0xtZm05S0hVZXVWQ1BacHROdklSYVpQdU1vVmlmMFlPUmF2UjlrWnpLZmNtU2I3Z1BKdlVSckJRa3B0c0NlcG8tcXBPc0RIYV9QRkdiWnJmY09Wbm04ajVnU3FIaDA4ZkZsM1pMcjRaOFBXLW1XV1NWUVVBVmNRZFB0OHZ2RHU2M1JSN0F2U1ZfZEZpcGlLaHRJWWNiLXI3a1RsQmQ1c0k3UjQzSzE4aDdEZGtpWVVxSUZlaFRNRGdOS1dCUGd3?oc=5",
+      "published_at": "2026-12-24T21:14:25+00:00",
       "tickers": [
-        "NVDA"
+        "AMZN"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "393ce5194b02531d2467",
-      "title": "Tesla delivers first Cybercab to private customer amid US scrutiny",
-      "href": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQbGxqSXhIWUZ6eGJwRzgzY1JIUy1EQ1VzXzVLNmhGR08xYnFEM1QzRlM4bjcwaW8tNzJZM1l3a3phdVk1d2lpNmNtcHo0OWJVN040V2o1SS1fWDdQU1J5QWhCd0ZnSmQ4bkZfckE0ckFRWm9kMTdyZU5LaWZaNVpsa1lZZEl2Wlh4aEN6NEY2NjA4Um5Mdk0zOS1mMUYxMWJDS0oyVW8wYzVjc0tLS3hPcGkzb244b3ExOXU5Q19IWHBMUFV3N0tYeA?oc=5",
-      "published_at": "2026-12-23T18:11:14+00:00",
+      "id": "aa7c74e1d352325c6c35",
+      "title": "After Nvidia scandal, Trump must sign, veto or ignore AI chip export restrictions",
+      "href": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOa2hCTXVSTTg0bzN2cXJPVnhOX2pxeUExWVVlMW5GNWowYlpiWWI3dklZcWFEVG9GRTZRY0xXTUpGcGk5dUNyaFE4QW1CZ1ZtWDY0Q25wTEtvZGJ6ZWVYTHNGN3JlTGNfd0NSZ3RvNjQ4eXh3eGtRcDY1SzZaZ2VSc1NvXzNVZTRubndMQUxZcFU3N1VKNVFlZXFzRVVjRFBwSUQzOTREVml4cG5RT01xX0RMSEtkNlhtMEZrbkcyT1VFbWtHQU9Hd2Z6QjY?oc=5",
+      "published_at": "2026-12-24T17:45:35+00:00",
       "tickers": [
-        "TSLA"
+        "NVDA"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
@@ -31874,7 +31874,7 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-26T13:27:48+08:00",
+  "news_generated_at": "2026-12-27T13:15:32+08:00",
   "news_status": "ok",
   "calls": [
     {
