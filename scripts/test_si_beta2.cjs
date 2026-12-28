@@ -32,6 +32,28 @@ assert.deepEqual(C.validate(quoteDraft),[]);
 assert.equal(C.finalKO(quoteDraft),null);
 assert.match(C.svg(quoteDraft),/First step-down month unconfirmed/);
 const html=fs.readFileSync('site/si-beta2.html','utf8'),app=fs.readFileSync('site/si-beta2.js','utf8');for(const id of ['si-form','page-tabs','pdf-one','pdf-all','library-rows','restore-pages'])assert(html.includes('id="'+id+'"'));assert(app.includes("market-si-beta2-v1"));assert(!app.includes('method:\'POST\''));assert(app.includes('structuredClone(selected)'));assert(app.includes('C.validate(p)'));assert(html.includes('si-beta2.css'));assert(fs.existsSync('site/vendor/pdf-lib-LICENSE.md'));
+const photo=require('../site/si-beta2-photo-pricing.js');
+const verified=new Map(photo.rows.map(row=>[row.reference,row]));
+assert.equal(photo.rows.length,267);
+assert.equal(verified.size,267);
+assert.equal(photo.rows.filter(row=>row.settlement_days===7).length,31);
+assert.equal(photo.rows.filter(row=>row.step_down_pp===2).length,137);
+assert(photo.rows.filter(row=>row.shares.length===4).every(row=>row.step_down_pp===2));
+const edition=JSON.parse(html.match(/id="si-latest-combo-seed">([\s\S]*?)<\/script>/)[1]);
+for(const {quotes,...terms} of edition.variants){
+ for(const quote of quotes){
+  const recorded=verified.get(quote.reference);
+  assert(recorded,quote.reference);
+  for(const key of ['basket','shares','settlement_days','settlement_date','step_down_pp','coupon_pct','ko_pct','ki_pct','strike_pct']){
+   assert.deepEqual(recorded[key],quote[key]??terms[key]??edition[key],`${quote.reference} ${key}`);
+  }
+ }
+}
+for(const group of photo.comparisons){
+ for(const [a,b] of group.pairs){
+  assert.deepEqual([a.coupon_pct,a.ki_pct,a.ko_pct],[b.coupon_pct,b.ki_pct,b.ko_pct]);
+ }
+}
 const description='A complete company description should survive the four-share PDF layout. '.repeat(3)+'ENDINGCHECK';
 const four=C.svg({...p,shares:['ONE','TWO','THREE','FOUR'].map(symbol=>({...p.shares[0],symbol,description}))});
 assert.equal((four.match(/ENDINGCHECK/g)||[]).length,4,'All four descriptions must retain the ending');assert(!four.includes('…'),'Descriptions must not be silently truncated');
