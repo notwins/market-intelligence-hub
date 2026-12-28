@@ -11,22 +11,73 @@ window.MarketSI=(()=>{'use strict';
  const dateLabel=r=>r.source_date||'Date not shown';
  const stepDown=reference=>data?.ko_step_down_pp?.[reference]??null;
  const tenorLabel=()=> 'Months';
+ const savedKey='market-si-beta2-v1';
+ let showAdvanced=false,scope='all';
+ function stars(){
+  try{
+   const saved=JSON.parse(window.localStorage?.getItem(savedKey));
+   return new Set(saved?.version===1&&Array.isArray(saved.watch)?saved.watch:[]);
+  }catch{return new Set();}
+ }
+ function toggleStar(reference){
+  if(!data?.rows.some(r=>r.reference===reference))return;
+  const status=document.getElementById('si-save-message');
+  try{
+   const raw=window.localStorage.getItem(savedKey);
+   const state=raw===null?{version:1,pages:[],watch:[],activeId:''}:JSON.parse(raw);
+   if(state?.version!==1||!Array.isArray(state.watch)||!Array.isArray(state.pages))throw Error();
+   const remove=state.watch.includes(reference);
+   state.watch=remove?state.watch.filter(s=>s!==reference):[...state.watch,reference];
+   window.localStorage.setItem(savedKey,JSON.stringify(state));
+   if(status)status.textContent=reference+(remove?' removed from your watchlist.':' saved to your watchlist.');
+   if(scope==='saved')partial();
+   else {
+    const button=document.querySelector(`[data-si-save="${reference}"]`);
+    if(button){
+     button.setAttribute('aria-pressed',String(!remove));
+     button.textContent=remove?'☆':'★';
+     button.setAttribute('aria-label',(remove?'Save ':'Unsave ')+reference);
+    }
+   }
+  }catch{if(status)status.textContent='Watchlist unavailable. Your original collection was left unchanged.';}
+ }
  const referenceLink=r=>`<a class="si-reference-link" href="si-beta2.html?reference=${encodeURIComponent(r.reference)}" aria-label="Open ${E(r.reference)} one-pager">${E(r.reference)}</a>`;
  const barrier=(key,value)=>`<td data-tc-value="${value}"><span class="si-term-value" data-si-barrier-band="${terms.barrierBand(key,value)}">${value}%</span></td>`;
  const reviewLabel=r=>r.source_date===null?'Date unconfirmed · Photo unverified':r.additional_review?'Additional review':r.source_kind==='indicative_pricing'?'Indicative · Photo unverified':'Photo unverified';
  const dateRange=()=>data.source_date_range.map(E).join(' to ');
- async function refresh(){if(loading)return;loading=true;try{data=await terms.loadReferences(true);error='';}catch(e){error=e.message;}finally{loading=false;render();}}
+ let revision=0;
+ function invalidateView(){revision++;}
+ function hasCurrentView(){return Boolean(data&&document.querySelector('#view .si-scope[data-si-revision="'+revision+'"] #si-rows'));}
+ async function refresh(){if(loading)return;loading=true;try{data=await terms.loadReferences(true);error='';}catch(e){error=e.message;}finally{loading=false;invalidateView();render();}}
  let requestedCompany=typeof URLSearchParams==='function'?new URLSearchParams(window.location?.search||'').get('company')||'':'';
  if(/^[A-Z]{1,5}(?:\.[A-Z])?$/.test(requestedCompany)){query=requestedCompany;opened=true;}else requestedCompany='';
- function filtered(){return(data?.rows||[]).filter(r=>(currency==='All'||r.currency===currency)&&(!reviewOnly||r.additional_review)&&(!requestedCompany||r.shares.includes(requestedCompany))&&(!quick||quick.matches(r))&&[r.reference,...r.shares,r.source_date,...r.shares.map(s=>company(s).name)].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>basketKey(a).localeCompare(basketKey(b),'en')||a.reference.localeCompare(b.reference));}
+ function filtered(){const watch=scope==='saved'?stars():null;return(data?.rows||[]).filter(r=>
+  (scope==='all'||scope==='saved'&&watch.has(r.reference)||scope==='indicative'&&r.source_kind==='indicative_pricing')&&(currency==='All'||r.currency===currency)&&(!reviewOnly||r.additional_review)&&(!requestedCompany||r.shares.includes(requestedCompany))&&(!quick||quick.matches(r))&&[r.reference,...r.shares,r.source_date,...r.shares.map(s=>company(s).name)].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>basketKey(a).localeCompare(basketKey(b),'en')||a.reference.localeCompare(b.reference));}
  function shareNames(r){return `<span class="si-shares">${sortedShares(r).map(code=>{const c=company(code);return `<span class="si-share" style="--si-label:${c.light};--si-label-dark:${c.dark}" title="${E(c.name)} (${E(code)})" aria-label="${E(c.name)} (${E(code)})">${quick?.logo(code)||''}${E(code)}</span>`;}).join('')}</span>`;}
- function body(rows){return rows.map(r=>{const step=stepDown(r.reference),c=presentation.currencies[r.currency]||{light:'#475569',dark:'#CBD5E1'};return `<tr data-tc-company-codes="${E(r.shares.join(' '))}"><th scope="row" class="si-basket"><span class="si-basket-line">${shareNames(r)}<button type="button" class="si-track-button" data-si-track="${E(r.reference)}">Track shares</button></span></th><td class="si-source-column">${referenceLink(r)}</td><td class="si-source-column">${E(dateLabel(r))}</td><td class="si-currency" style="--si-label:${c.light};--si-label-dark:${c.dark}">${E(r.currency)}</td><td data-tc-value="${r.tenor_source_value}">${r.tenor_source_value}</td><td data-tc-value="${r.coupon_pct}"><span class="si-term-value" data-si-coupon-band="${terms.referenceCouponBand(r)}">${r.coupon_pct}%</span> <small class="si-inline-unit">p.a.</small></td>${barrier('strike',r.strike_pct)}${barrier('ko',r.ko_pct)}<td class="si-step-value">${step===null?'—':step+' pp'}</td>${barrier('ki',r.ki_pct)}<td class="si-source-column">${E(reviewLabel(r))}</td></tr>`;}).join('')||'<tr><td colspan="11">No matching saved SI references for this selection. Clear the search to browse all records.</td></tr>';}
- function table(){const rows=filtered();return `<p id="si-count" class="si-count" role="status">${rows.length} of ${data.rows.length} historical source records</p><p class="si-layout-note">Baskets and share names sorted A–Z by company. Company labels are available on each share code. Select a reference to open its one-pager in SI Beta 2. Tenors are in months. Coupons display p.a.</p><div class="si-table-wrap" tabindex="0" role="region" aria-label="Rounded historical SI references, scroll horizontally for all columns"><table data-si-reference-table data-table-controls="on" data-tc-layout="si-pricing" data-tc-companies="si-pricing"><caption>Rounded historical terms · known source dates ${dateRange()} · not current quotes</caption><thead><tr><th scope="col" data-tc-field="stocks" data-tc-company-column>Shares</th><th scope="col" class="si-source-column">Reference</th><th scope="col" class="si-source-column">Source date</th><th scope="col"><abbr title="Currency">CCY</abbr></th><th scope="col" data-table-unit="months">Tenor<span class="si-cell-note si-tenor-unit">months</span></th><th scope="col" data-tc-field="coupon">Coupon<span class="si-cell-note">rounded down</span></th><th scope="col" data-tc-field="strike" data-tc-default-heat data-tc-heat-preference="lower">Strike<span class="si-cell-note">rounded up</span></th><th scope="col" data-tc-field="ko" data-tc-default-heat data-tc-heat-preference="lower">KO<span class="si-cell-note">rounded up</span></th><th scope="col">KO step<span class="si-cell-note">pp / month</span></th><th scope="col" data-tc-field="ki" data-tc-default-heat data-tc-heat-preference="lower">KI<span class="si-cell-note">rounded up</span></th><th scope="col" class="si-source-column">Source review</th></tr></thead><tbody id="si-rows">${body(rows)}</tbody></table></div>`;}
+ function body(rows){const saved=stars();return rows.map(r=>{const step=stepDown(r.reference),c=presentation.currencies[r.currency]||{light:'#475569',dark:'#CBD5E1'};return `<tr data-tc-company-codes="${E(r.shares.join(' '))}"><th scope="row" class="si-basket"><span class="si-basket-line"><button class="si-save" type="button" data-si-save="${E(r.reference)}" aria-label="${saved.has(r.reference)?'Unsave':'Save'} ${E(r.reference)}" aria-pressed="${saved.has(r.reference)}">${saved.has(r.reference)?'★':'☆'}</button>${shareNames(r)}<button type="button" class="si-track-button" data-si-track="${E(r.reference)}">Track shares</button></span></th><td class="si-source-column">${referenceLink(r)}<small class="si-action-note">Open SI</small></td><td class="si-source-column">${E(dateLabel(r))}</td><td class="si-currency" style="--si-label:${c.light};--si-label-dark:${c.dark}">${E(r.currency)}</td><td data-tc-value="${r.tenor_source_value}">${r.tenor_source_value}</td><td data-tc-value="${r.coupon_pct}"><span class="si-term-value" data-si-coupon-band="${terms.referenceCouponBand(r)}">${r.coupon_pct}%</span> <small class="si-inline-unit">p.a.</small></td>${barrier('strike',r.strike_pct)}${barrier('ko',r.ko_pct)}<td class="si-step-value">${step===null?'—':step+' pp'}</td>${barrier('ki',r.ki_pct)}<td class="si-source-column">${E(reviewLabel(r))}</td></tr>`;}).join('')||'<tr><td colspan="11">No matching saved SI references for this selection. Clear the search to browse all records.</td></tr>';}
+ function table(){const rows=filtered();return `<p id="si-count" class="si-count" role="status">${rows.length} of ${data.rows.length} historical source records</p><p class="si-layout-note">★ saves the reference. Choose an SI number to edit it or get a PDF.</p><div class="si-pages" id="si-pages" aria-label="Historical rows" role="group" data-tc-ui hidden>
+ <label>Rows <select id="si-page-size" aria-label="Rows per page"><option>25</option><option selected>50</option><option>100</option><option>250</option><option value="0">All</option></select></label>
+ <span id="si-page-count" role="status"></span>
+ <button type="button" data-si-page="first" aria-label="First page" title="First page">«</button>
+ <button type="button" data-si-page="prev" aria-label="Previous page">Back</button>
+ <button type="button" data-si-page="next" aria-label="Next page">Next</button>
+ <button type="button" data-si-page="last" aria-label="Last page" title="Last page">»</button>
+ </div><div class="si-table-wrap" tabindex="0" role="region" aria-label="Rounded historical SI references, scroll horizontally for all columns"><table data-si-reference-table data-tc-paginate data-table-controls="on" data-tc-layout="si-pricing" data-tc-companies="si-pricing"><caption>Rounded historical terms · known source dates ${dateRange()} · not current quotes</caption><thead><tr><th scope="col" data-tc-field="stocks" data-tc-company-column>Shares</th><th scope="col" class="si-source-column">Reference</th><th scope="col" class="si-source-column">Source date</th><th scope="col"><abbr title="Currency">CCY</abbr></th><th scope="col" data-table-unit="months">Tenor<span class="si-cell-note si-tenor-unit">months</span></th><th scope="col" data-tc-field="coupon">Coupon<span class="si-cell-note">rounded down</span></th><th scope="col" data-tc-field="strike" data-tc-default-heat data-tc-heat-preference="lower">Strike<span class="si-cell-note">rounded up</span></th><th scope="col" data-tc-field="ko" data-tc-default-heat data-tc-heat-preference="lower">KO<span class="si-cell-note">rounded up</span></th><th scope="col">KO step<span class="si-cell-note">pp / month</span></th><th scope="col" data-tc-field="ki" data-tc-default-heat data-tc-heat-preference="lower">KI<span class="si-cell-note">rounded up</span></th><th scope="col" class="si-source-column">Source review</th></tr></thead><tbody id="si-rows">${body(rows)}</tbody></table></div>`;}
  function controls(){if(quick)return quick.render({currency,query,reviewOnly});return `<div class="si-controls"><label for="si-query">Find shares, date or reference<input id="si-query" type="search" placeholder="NVDA, 2026-11-05…" value="${E(query)}"></label><label for="si-currency">Currency<select id="si-currency">${['All',...new Set(data.rows.map(r=>r.currency))].sort((a,b)=>a==='All'?-1:b==='All'?1:a.localeCompare(b)).map(c=>`<option ${currency===c?'selected ':''}value="${E(c)}">${E(c==='All'?'All currencies':c)}</option>`).join('')}</select></label><label class="si-check"><input id="si-review-only" type="checkbox" ${reviewOnly?'checked':''}> Additional-review rows only</label><button type="button" data-si-reset>Reset filters</button></div>`;}
  function notice(){const quotes=data.rows.filter(r=>r.source_kind==='indicative_pricing').length,undated=data.rows.filter(r=>!r.source_date).length;return `<details class="si-notice si-source-notes"><summary>Source notes &amp; rounding · photo-unverified</summary><strong>Historical reference only. Not live prices, available offers or executable quotes.</strong><p>These ${data.record_count} records were transcribed from source photos. They have not been independently verified against the native workbook or issuer terms. No client names, account identifiers or ISINs are included here.</p><p>${quotes} records are indicative pricing-screen results, not confirmed trades. Their result percentages are solved strikes. The screens show a tenor of 11 months and an 8% p.a. coupon; these are source labels, not a verified annual yield. ${undated?`${undated} pricing records have no visible source date and are marked for additional review.`:''}</p><p>Strike, KO and KI are rounded up to whole percentage points; coupons are rounded down. These adjusted figures are illustrative and differ from original terms. Earlier records retain unconfirmed source coupon basis and tenor units. The table uses the display conventions above.</p></details>`;}
- function content(){if(!data)return `<div class="si-notice" role="status"><p>${E(error||'Loading rounded historical SI reference…')}</p>${error?'<button type="button" data-si-retry>Try again</button>':''}</div>`;return `${notice()}${error?`<p role="status">${E(error)} Showing the last loaded reference.</p>`:''}<div class="si-meta"><span>Known source dates: ${dateRange()}</span><span>${data.record_count} source records</span><span>${data.additional_review_count} additional-review rows</span></div>${controls()}<details id="si-records" class="si-records" data-si-panel ${opened?'open':''}><summary>Show ${data.record_count} rounded historical records</summary><div id="si-grouping-pivot"></div>${table()}</details><details class="si-method"><summary>How to read this reference</summary><p><b>Shares</b> are the source basket codes. The whole basket matters; these are not individual share recommendations. Numeric codes are preserved as text.</p><p><b>Strike, KO and KI</b> are recorded percentage levels, with the rounding stated above. A dash in KO step means the source cell was blank. The source labels KO as Monthly and KI as European, but the full observation schedule, conditions, payoff and settlement rules are not supplied. Do not infer a barrier outcome or investment return from this table.</p><p><b>Coupon</b> is a source percentage, not a verified annual yield or guaranteed return. <b>Tenor</b> is displayed in months. Regular historical coupons with an unconfirmed source basis use the p.a. display convention. Identified bonus-enhanced notes use their source coupon basis. <b>Source date</b> is the original source date for earlier records or the screen-capture date for indicative pricing; missing dates are explicitly shown. Issuer, notional, fees and complete legal terms are not supplied.</p><p><b>Source review</b> marks every record as photo unverified. ${data.additional_review_count} require additional term, currency, date or transcription checks. Similar-looking rows are retained; counts are source records, not trade volume. SI references are display labels, not security or account identifiers.</p><p>The original photos, workbook, unrounded source values and private identifiers are not offered for download. Structured investments can put capital at risk. Obtain current issuer terms and qualified advice before any investment decision.</p></details>`;}
+ function content(){if(!data)return `<div class="si-notice" role="status"><p>${E(error||'Loading rounded historical SI reference…')}</p>${error?'<button type="button" data-si-retry>Try again</button>':''}</div>`;return `${error?`<p role="status">${E(error)} Showing the last loaded reference.</p>`:''}<div class="si-meta"><span>Known source dates: ${dateRange()}</span><span>${data.record_count} source records</span><span>${data.additional_review_count} additional-review rows</span></div><div class="si-filter-actions">
+  <div role="group" aria-label="Historical source records">
+   ${[['all','All references'],['saved','Saved here'],['indicative','Indicative only']].map(([key,label])=>`<button type="button" data-si-scope="${key}" aria-pressed="${scope===key}">${label}</button>`).join('')}
+  </div>
+  <button type="button" data-si-more aria-expanded="${showAdvanced}" aria-controls="si-quick-shares">Shares &amp; ranges</button>
+  <span id="si-save-message" role="status"></span></div>
+  <div class="si-filter-box" data-advanced="${showAdvanced}">${controls()}</div><details id="si-records" class="si-records" data-si-panel ${opened?'open':''}><summary>Rounded historical terms</summary>${table()}</details>
+ <details class="si-pivot-panel"><summary>Group &amp; compare references</summary><div id="si-grouping-pivot"></div></details>
+ ${notice()}<details class="si-method"><summary>How to read this reference</summary><p><b>Shares</b> are the source basket codes. The whole basket matters; these are not individual share recommendations. Numeric codes are preserved as text.</p><p><b>Strike, KO and KI</b> are recorded percentage levels, with the rounding stated above. A dash in KO step means the source cell was blank. The source labels KO as Monthly and KI as European, but the full observation schedule, conditions, payoff and settlement rules are not supplied. Do not infer a barrier outcome or investment return from this table.</p><p><b>Coupon</b> is a source percentage, not a verified annual yield or guaranteed return. <b>Tenor</b> is displayed in months. Regular historical coupons with an unconfirmed source basis use the p.a. display convention. Identified bonus-enhanced notes use their source coupon basis. <b>Source date</b> is the original source date for earlier records or the screen-capture date for indicative pricing; missing dates are explicitly shown. Issuer, notional, fees and complete legal terms are not supplied.</p><p><b>Source review</b> marks every record as photo unverified. ${data.additional_review_count} require additional term, currency, date or transcription checks. Similar-looking rows are retained; counts are source records, not trade volume. SI references are display labels, not security or account identifiers.</p><p>The original photos, workbook, unrounded source values and private identifiers are not offered for download. Structured investments can put capital at risk. Obtain current issuer terms and qualified advice before any investment decision.</p></details>`;}
  function panel(){return `<details class="si-panel" data-si-panel ${opened?'open':''}><summary><span aria-hidden="true">▧</span> SI Pricing <span class="si-summary-note">Rounded historical reference · expand</span></summary><div class="si-panel-content"><p>See the ${data?.record_count||"available"} rounded source records, including basket shares, source dates and tenor numbers.</p><p><a class="si-shortcut" href="#history/si" data-view="history/si"><span aria-hidden="true">▧</span> Open SI Pricing</a></p>${content()}</div></details>`;}
- function view(){return `<section class="si-scope" aria-labelledby="si-pricing-title"><nav class="si-breadcrumb" aria-label="SI section"><a href="#history/yield" data-view="history/yield">Historical charts</a><span aria-hidden="true"> / </span><span>SI Pricing</span></nav><header><div class="si-eyebrow">Shares · structured investments</div><h2 id="si-pricing-title">SI Pricing</h2><p><a class="si-shortcut" href="si-beta2.html">▤ SI beta 2 · Create one-pagers</a></p><p>Rounded historical reference terms, separate from the share-price watchlist.</p></header>${query.toUpperCase()==='BABA'?'<p class="si-note">BABA is the US-listed ADS. Saved Alibaba SI terms use <a href="v4.html?si=9988#history/si">9988 · Hong Kong ordinary shares</a>. These are different underlying securities; the ADS price is not substituted for 9988.</p>':''}${content()}${window.MarketPrices?.siPanel()||""}</section>`;}
+ function view(){return `<section class="si-scope" data-si-revision="${revision}" aria-labelledby="si-pricing-title"><header class="si-pricing-heading"><a class="si-back" href="#history/yield" data-view="history/yield">Historical charts</a><h1 id="si-pricing-title">SI Pricing</h1>
+ <nav aria-label="FCN workspace"><a href="si-beta2.html#watchlist">Watchlist</a><a href="si-beta2.html#past-trades">Past trades</a>
+ <a href="si-beta2.html#pricing-history">Pricing history</a><a href="si-beta2.html#preview-title">PDF creator</a><a href="si-beta2.html#latest-si-combo">PDF archive</a></nav></header>${query.toUpperCase()==='BABA'?'<p class="si-note">BABA is the US-listed ADS. Saved Alibaba SI terms use <a href="v4.html?si=9988#history/si">9988 · Hong Kong ordinary shares</a>. These are different underlying securities; the ADS price is not substituted for 9988.</p>':''}${content()}${window.MarketPrices?.siPanel()||""}</section>`;}
  function currencySegments(value){const c=presentation.currencies[value];return [{text:value,...(c||{})}];}
  function basketSegments(value){if(value.startsWith('Other (')||value==='Not supplied')return [{text:value}];return value.split(' / ').flatMap((code,i)=>{const c=company(code);return [...(i?[{text:'/'}]:[]),{text:code,light:c.light,dark:c.dark,title:c.name}];});}
  function mountPivot(){if(data)quick?.sync(filtered().length);if(!data||!window.GroupingPivot)return;window.GroupingPivot.mount('si-grouping-pivot',{
@@ -37,6 +88,62 @@ window.MarketSI=(()=>{'use strict';
  });}
  function partial(openResults=false){const rows=filtered(),target=document.getElementById('si-rows'),count=document.getElementById('si-count');if(target)target.innerHTML=body(rows);if(count)count.textContent=`${rows.length} of ${data.rows.length} historical source records`;quick?.sync(rows.length);if(openResults){opened=true;const records=document.getElementById('si-records');if(records)records.open=true;}mountPivot();}
  function releaseCompany(){if(!requestedCompany)return;requestedCompany='';query='';const el=document.getElementById('si-query');if(el)el.value='';}
- function connect(fn){render=fn;document.addEventListener('input',e=>{if(quick?.handle(e.target)){releaseCompany();partial(true);return;}if(e.target.id==='si-query'){query=e.target.value;requestedCompany='';partial(true);}});document.addEventListener('change',e=>{if(quick?.handle(e.target)){releaseCompany();partial(true);return;}if(e.target.id==='si-currency'){currency=e.target.value;partial(true);}if(e.target.id==='si-review-only'){reviewOnly=e.target.checked;partial(true);}});for(const event of ['mih-logo-catalogue','market-prices-updated','bos-equity-updated'])document.addEventListener(event,()=>{if(data)partial();});document.addEventListener('toggle',e=>{if(e.target.matches?.('[data-si-panel]')&&e.target.isConnected)opened=e.target.open;},true);document.addEventListener('click',e=>{if(e.target.closest('[data-si-retry]'))refresh();if(e.target.closest('[data-si-reset]')){window.MarketTableControls?.clearSiFilters(document.querySelector('[data-si-reference-table]'));quick?.reset();query='';requestedCompany='';currency='All';reviewOnly=false;for(const[id,value]of[['si-query',''],['si-currency','All']]){const el=document.getElementById(id);if(el)el.value=value;}const check=document.getElementById('si-review-only');if(check)check.checked=false;partial();}});refresh();}
- return{view,panel,connect,refresh,acceptable:terms.acceptable,filtered,mountPivot,currencySegments,records:()=>data?.rows||[],stepDown};
+ let pageSize=50,page=0,firstRow=null,grouped=false;
+ function showPage(action){
+  const controls=document.getElementById('si-pages'),body=document.getElementById('si-rows');
+  if(!controls||!body)return;
+  const rows=[...body.rows].filter(row=>!row.hidden&&!row.classList.contains('tc-filtered')&&!row.hasAttribute('data-tc-group-heading'));
+  // A change to the source set or to its order starts at the first match.
+  if(rows[0]!==firstRow||action==='first')page=0;
+  firstRow=rows[0];
+  const size=grouped||!pageSize?Math.max(1,rows.length):pageSize;
+  const last=Math.max(0,Math.ceil(rows.length/size)-1);
+  if(action==='last')page=last;
+  if(action==='next')page++;
+  if(action==='prev')page--;
+  page=Math.min(last,Math.max(0,page));
+  const from=page*size,to=Math.min(rows.length,from+size);
+  for(let i=0;i<rows.length;i++)rows[i].classList.toggle('si-paged-out',i<from||i>=to);
+  const field=document.getElementById('si-page-size');
+  field.value=String(pageSize);
+  field.disabled=grouped;
+  document.getElementById('si-page-count').textContent=grouped?'All matching groups':
+   rows.length?(from+1)+'–'+to+' of '+rows.length:'No matches';
+  controls.querySelectorAll('[data-si-page]').forEach(button=>{
+   button.disabled=['first','prev'].includes(button.dataset.siPage)?page===0:page===last;
+  });
+  body.dataset.paged='';
+  controls.hidden=rows.length<=25&&!grouped;
+  if(action)body.closest('.si-table-wrap').scrollTop=0;
+ }
+ function connect(fn){render=fn;
+ document.addEventListener('table:ordered',event=>{
+  if(!event.target.matches('.si-scope [data-si-reference-table]'))return;
+  grouped=event.detail.grouped;
+  showPage();
+ });
+document.addEventListener('input',e=>{if(quick?.handle(e.target)){releaseCompany();partial(true);return;}if(e.target.id==='si-query'){query=e.target.value;requestedCompany='';partial(true);}});document.addEventListener('change',e=>{if(quick?.handle(e.target)){releaseCompany();partial(true);return;}if(e.target.id==='si-currency'){currency=e.target.value;partial(true);}if(e.target.id==='si-review-only'){reviewOnly=e.target.checked;partial(true);}});for(const event of ['mih-logo-catalogue','market-prices-updated','bos-equity-updated'])document.addEventListener(event,()=>{if(data)partial();});document.addEventListener('toggle',e=>{if(e.target.matches?.('[data-si-panel]')&&e.target.isConnected)opened=e.target.open;},true);document.addEventListener('click',e=>{if(e.target.closest('[data-si-retry]'))refresh();if(e.target.closest('[data-si-reset]')){window.MarketTableControls?.clearSiFilters(document.querySelector('[data-si-reference-table]'));quick?.reset();scope='all';
+ document.querySelectorAll?.('[data-si-scope]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.siScope==='all')));
+ query='';requestedCompany='';currency='All';reviewOnly=false;for(const[id,value]of[['si-query',''],['si-currency','All']]){const el=document.getElementById(id);if(el)el.value=value;}const check=document.getElementById('si-review-only');if(check)check.checked=false;partial();}});  document.addEventListener('click',e=>{
+   const button=e.target.closest('[data-si-save],[data-si-more],[data-si-scope]');
+   if(!button)return;
+   if(button.dataset.siSave){toggleStar(button.dataset.siSave);return;}
+   if(button.dataset.siScope){
+    scope=button.dataset.siScope;
+    button.parentElement.querySelectorAll('[data-si-scope]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    partial(true);return;
+   }
+   showAdvanced=!showAdvanced;
+   button.setAttribute('aria-expanded',String(showAdvanced));
+   document.querySelector('.si-filter-box').dataset.advanced=String(showAdvanced);
+  });
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-si-page]');
+  if(button)showPage(button.dataset.siPage);
+ });
+ document.addEventListener('change',event=>{
+  if(event.target.id==='si-page-size'){pageSize=Number(event.target.value);showPage('first');}
+ });
+ refresh();}
+ return{view,panel,connect,refresh,hasCurrentView,invalidateView,acceptable:terms.acceptable,filtered,mountPivot,currencySegments,records:()=>data?.rows||[],stepDown};
 })();

@@ -1,0 +1,17 @@
+/* On-page switch for explicitly supported editions. */
+.hub-version-note {display:flex;align-items:center;justify-content:center;gap:4px 16px;flex-wrap:wrap;
+  position:relative;background:#fff6e4;color:#593d16;border-bottom:1px solid #dac6a3;
+  padding:4px 12px;font:600 14px/1.45 system-ui,sans-serif;z-index:3;text-align:center}
+.hub-version-note a[data-ui-version] {font-weight:750;color:#124e59;padding:7px 4px;text-decoration:underline;text-underline-offset:3px}
+.hub-primary-dropdown a[data-ui-version],.hub-menu-items a[data-ui-version],.shortcuts a[data-ui-version] {
+  border:1px solid #b5d3ce;background:#eaf6f3;color:#124f54;font-weight:700;white-space:normal;
+  min-height:40px;line-height:1.3;text-decoration:none;padding:7px 10px
+}
+.hub-menu-items a[data-ui-version] {grid-column:1/-1}
+.hub-primary-dropdown a[data-ui-version]:hover,.hub-menu-items a[data-ui-version]:hover,.shortcuts a[data-ui-version]:hover {background:#d1ede8;color:#0c4148}
+a[data-ui-version]:focus-visible {outline:3px solid #305b89;outline-offset:2px}
+@media (max-width:760px) {
+ .hub-version-note {font-size:13px;padding:7px 10px 2px;gap:0}
+ .hub-version-note a[data-ui-version] {display:flex;align-items:center;justify-content:center;width:100%;min-height:42px}
+}
+@media print {.hub-version-note {display:none}}

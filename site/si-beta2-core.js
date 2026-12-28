@@ -501,9 +501,9 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  const plotRight=large?(ratioAxis?685:713):ratioAxis?417:437;
  text(plotLeft-5,chartY+4,'Price',7,navy,true,'end');
  const historyTitle=d.historyAsOf?'Saved prices through '+displayDate(d.historyAsOf):chart.years+'-year price history';
- text(plotLeft+5,chartY+4,historyTitle+(d.currency?' · '+d.currency:''),8,navy,true);
- if(large&&pts.length)text(265,chartY+4,displayDate(pts[0][0])+' to '+displayDate(pts.at(-1)[0]),7.4,muted,false,'middle');
- const targetX=large?337:chartX+170;
+ fitted(plotLeft+5,chartY+4,historyTitle+(d.currency?' · '+d.currency:''),large?171:138,8,navy,true);
+ if(large&&pts.length)fitted(321,chartY+4,displayDate(pts[0][0])+' to '+displayDate(pts.at(-1)[0]),142,7.4,muted,false,'middle');
+ const targetX=large?403:chartX+170;
  const targetText=target?`BOS · ${target.kind} ${priceCurrencyMarks[d.currency]||''}${extremaLabel(target.value)}${d.metricsDate?' · '+displayDate(d.metricsDate):''}`:'BOS target / fair value unavailable';
  if(target)line(targetX,chartY+1,targetX+16,chartY+1,overlayColors.target,'6 3');
  fitted(targetX+20,chartY+4,targetText,plotRight-targetX-22,large?9:7.5,overlayColors.target,true);

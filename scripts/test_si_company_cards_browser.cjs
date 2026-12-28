@@ -37,6 +37,12 @@ const assert = require('node:assert/strict');
       for (const [label, path, hash, card, button] of surfaces) {
         console.log(`Checking ${label} at ${width}px`);
         await navigate(path, hash);
+        if (label === 'Historical prices') {
+          const cards = page.locator('[data-share-history-view="cards"]');
+          await cards.waitFor({ timeout: 45000 });
+          if (await cards.getAttribute('aria-pressed') !== 'true') await cards.click();
+          assert.equal(await cards.getAttribute('aria-pressed'), 'true');
+        }
         const host = page.locator(card).first();
         if (button) await host.locator(button).click({ timeout: 30000 });
         const detail = host.locator('[data-si-card-listing="NVDA"]').first();

@@ -265,9 +265,15 @@
    row.classList.toggle('tc-filtered',Boolean(filtered));
   }
   if(!state.fixedRows)orderRows(state,levels);
+  // Optional pagers use the final order after sorting and filtering, never a
+  // partial sample. Group headings and subtotals stay with their entire groups.
+  if(state.table.hasAttribute('data-tc-paginate')){
+   const grouped=Boolean(organizer.group);
+   state.table.dispatchEvent(new CustomEvent('table:ordered',{bubbles:true,detail:{grouped}}));
+  }
   if(announce){
    const matching=rows.filter(r=>!r.classList.contains('tc-filtered')&&!r.hidden).length;
-   state.status.textContent=state.companyKey?matching+' of '+rows.length+' references shown.':matching+' of '+rows.length+' loaded data rows match. Changes apply to this rendered table only.';
+   state.status.textContent=state.companyKey?matching+' of '+rows.length+' references match.':matching+' of '+rows.length+' loaded data rows match. Changes apply to this rendered table only.';
   }
  }
  function hasOrganizer({group,levels,ki,strike}){

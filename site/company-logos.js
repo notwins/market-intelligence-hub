@@ -98,7 +98,7 @@ function enhance(card){
  // A chart embedded in an already identified company card needs no repeated badge.
  if(card.matches('.mp-card,.er-range-card')&&card.parentElement?.closest('.watchlist-card,.company-card,.ed-company,.instrument,.er-company'))names=[];
  // Remove only badge groups owned by this card.
- for(const node of card.querySelectorAll('[data-logo-group]'))if(node.closest(selector)===card)node.remove();
+ for(const node of card.querySelectorAll('[data-logo-group]'))if(node.closest(selector)===card&&!node.closest('.si-library-share'))node.remove();
  card.classList.toggle('mih-has-company-logo',names.length>0);
  let group=null;
  if(names.length){

@@ -1,0 +1,53 @@
+/* The monitor also runs inside the FCN workspace. */
+[hidden]{display:none!important}
+:root{--teal:#155b4d;--ink:#183c40;--paper:#f7f6f2;--muted:#516673;--line:#cfddd9;--card:#fff}
+header{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;background:white;color:var(--ink);border-bottom:1px solid var(--line);padding-block:15px}
+header .eyebrow{flex-basis:100%;color:var(--teal)}
+header h1{margin:0 auto 0 0;font:600 32px/1.15 Georgia,serif}
+header a{font-weight:650;min-height:40px;display:inline-flex;align-items:center;text-decoration:none;padding:6px}
+header a:hover{text-decoration:underline}
+#si-lab-main{padding-top:4px}
+#si-lab-main nav{align-items:center;gap:8px}
+#si-lab-main [role=tablist]{display:flex;gap:5px;margin-right:auto}
+#si-lab-main :is(button,summary,.file,a){min-height:40px;touch-action:manipulation}
+#si-lab-main :is([role=tab],[data-basket-count]){background:transparent;border-color:transparent;border-bottom:3px solid transparent}
+#si-lab-main :is([aria-selected=true],[aria-pressed=true]){color:#104a40;background:#e0eee8;border-bottom-color:var(--teal)}
+#si-lab-main :is(button,summary):enabled:hover,#si-lab-main summary:hover{background:#e7f3ed;color:var(--ink)}
+#si-lab-main :is(button,summary,input,select,circle):focus-visible,header a:focus-visible{outline:3px solid #21768b;outline-offset:2px}
+#si-lab-main .panel{padding:16px;border-radius:11px;box-shadow:none;min-width:0}
+#si-lab-main #feedstatus{font-size:13px;overflow-wrap:anywhere}
+#si-lab-main #overview{gap:10px}
+#si-lab-main #overview .stat{padding:10px 14px}
+#si-lab-main #overview strong{font-size:21px;font-variant-numeric:tabular-nums}
+#si-lab-main .muted{line-height:1.5}
+#si-lab-main .lab-weight{margin:12px 0;border-block:1px solid var(--line)}
+#si-lab-main summary{cursor:pointer;font-weight:650;line-height:1.5;padding:9px}
+.lab-baskets{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.lab-baskets label{display:flex;align-items:center;gap:8px;margin-left:auto}
+.lab-baskets input{width:165px}
+#lab-results{color:var(--muted);font-size:13px}
+#si-lab-main .lab-sort,#si-lab-main .lab-id{font-size:inherit;white-space:nowrap;color:inherit;background:transparent;border:0;padding:5px}
+#si-lab-main #baskets tr:hover td{background:#ecf5f0!important}
+#si-lab-main #baskets td{font-variant-numeric:tabular-nums}
+#si-lab-main #baskets tr.selectedrow td{background:#dceee5!important;font-weight:700}
+#si-lab-main :is(#basket2,#basket3){padding:8px 0;border:0;margin-bottom:0}
+#si-lab-main .chartnote{min-height:3em;color:#155b4d;font-weight:600}
+#si-lab-main svg circle[data-id]{cursor:pointer;transition:stroke-width 100ms}
+#si-lab-main svg circle.inspected{fill:#b56416;stroke:#66341b;stroke-width:3px;opacity:1}
+#si-lab-main svg text{pointer-events:none}
+@media(max-width:720px){
+  header{gap:3px 6px;padding:10px 12px}
+  header h1{flex-basis:100%;font-size:26px}
+  header a{font-size:13px}
+  #si-lab-main{padding:8px}
+  #si-lab-main .panel{padding:11px}
+  #si-lab-main #overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #si-lab-main [role=tablist]{width:100%}
+  #si-lab-main [role=tab]{flex:1 0 auto}
+  #si-lab-main .section-head{flex-wrap:wrap}
+  #si-lab-main :is(.controls,.formgrid){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #si-lab-main :is(input,select){max-width:100%;min-width:0;font-size:16px}
+  #si-lab-main .lab-baskets label{margin-left:0}
+  #si-lab-main .chart-grid{grid-template-columns:1fr}
+  #si-lab-main .chart{min-width:0}
+}

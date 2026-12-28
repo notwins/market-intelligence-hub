@@ -190,9 +190,13 @@
     const {quote, spot, simulation, scenarioResults} = live;
     const gap = Math.round((spot - simulation.strike) * 100) / 100;
     const discount = fmt.quote(Math.abs(gap) / spot * 100);
+    // Alpha can carry two dated SN grids for the same tenor and KO.
+    const desk = window.AccumulatorAlphaView?.label(quote);
     w.page('CLIENT ONE-PAGER  /  INDICATIVE STRUCTURE', symbol + ' accumulator',
-      quote.product + '  /  ' + quote.months + ' months  /  ' + quote.minimum + '-month guarantee  /  Quote ' + date(quote.asOf));
-    w.write(symbol === 'NVDA' ? 'Spot '+sharePrice(spot)+'   /   Strike '+sharePrice(simulation.strike)+
+      (desk || quote.product) + '  /  ' + quote.months + ' months  /  ' + quote.minimum + '-month guarantee  /  Quote ' + date(quote.asOf));
+    w.write(desk ? 'Spot '+fmt.price(spot)+'   /   Strike '+fmt.price(simulation.strike)+' ('+fmt.quote(quote.strike)+')'+
+      '   /   KO '+fmt.price(simulation.ko)+' ('+fmt.quote(quote.ko)+')   /   BOS target '+fmt.money(fmt.bosTarget) :
+      symbol === 'NVDA' ? 'Spot '+sharePrice(spot)+'   /   Strike '+sharePrice(simulation.strike)+
       '   /   KO '+sharePrice(simulation.ko)+'   /   BOS target '+fmt.money(fmt.bosTarget) : fmt.pdfTerms(live), w.left, 44, {size:9, tone:'accent', weight:'bold', span:w.width});
     w.cards([
       {label:gap >= 0 ? 'ENTRY DISCOUNT' : 'ENTRY PREMIUM',value:discount,

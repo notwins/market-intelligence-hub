@@ -43,7 +43,29 @@ function enhance(container){
 const api={resolve,matches,enhance,rows};root.MorningstarLinks=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(root.document){
- const start=()=>{enhance(document.body);let queued=false;const observer=new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;observer.disconnect();enhance(document.body);observer.observe(document.body,{childList:true,subtree:true});});});observer.observe(document.body,{childList:true,subtree:true});};
+ const start=()=>{
+  enhance(document.body);
+  const watch={childList:true,subtree:true};
+  // Check inserted content once. Unrelated live updates used to revisit
+  // every reference in long market tables.
+  const observer=new MutationObserver(records=>{
+   const pending=new Set();
+   for(const record of records)for(const node of record.addedNodes){
+    const element=node.nodeType===1?node:node.parentElement;
+    if(element?.isConnected)pending.add(element);
+   }
+   if(!pending.size)return;
+   observer.disconnect();
+   try{
+    for(const el of pending){
+     let ancestor=el.parentElement;
+     while(ancestor&&!pending.has(ancestor))ancestor=ancestor.parentElement;
+     if(!ancestor)enhance(el);
+    }
+   }finally{observer.observe(document.body,watch);}
+  });
+  observer.observe(document.body,watch);
+ };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 }
 })(typeof window!=='undefined'?window:globalThis);

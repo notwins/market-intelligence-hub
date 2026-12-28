@@ -15,9 +15,7 @@
   syncSelection();
   byId('library-review').addEventListener('click', () => { byId('pdf-selection').open = true; });
   shortcut.addEventListener('click', () => {
-    byId('export-progress').hidden = false;
     zip.click();
-    (byId('export-progress').textContent ? byId('export-progress') : zip).scrollIntoView({block: 'center'});
   });
 
   const archive = byId('archive-zip'), status = byId('archive-status'), link = byId('archive-ready');

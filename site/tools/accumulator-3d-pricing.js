@@ -654,6 +654,6 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else {
-    root.Accumulator3DPricing = {mount, mountSummary};
+    root.Accumulator3DPricing = {...api, mount, mountSummary};
   }
 })(globalThis);

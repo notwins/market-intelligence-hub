@@ -104,6 +104,7 @@
   ]);
   const siPrivateLink = ['SI Private', 'https://si-private.winstonnggw.chatgpt.site/'];
   const nvdaAccumulator = ['NVDA Accumulator', 'tools/accumulator.html'];
+  const accumulatorAlpha = ['SN Alpha · NVDA & 3D', 'tools/accumulator-alpha.html', {src:'tools/accumulator-beta-icon.svg'}];
   const accumulatorBeta = ['NVDA Accumulator Beta 2', 'tools/accumulator-beta.html', {src:'tools/accumulator-beta-icon.svg'}];
   const nvdaOptions = ['NVDA OPTIONS', 'tools/nvda-options.html'];
   const gldAccumulatorBeta = ['GLD ETF Accumulator Beta 2', 'tools/gld-accumulator-beta.html', {src:'tools/gld-accumulator-beta-icon.svg'}];
@@ -121,6 +122,7 @@
   const nvidiaGoldRoute = 'v4.html#nvidia-gold';
   const nvidiaGoldShortcuts = [
     nvdaOptions,
+    accumulatorAlpha,
     accumulatorBeta,
     ['NVDA History', nvidiaHistory[1]],
     ['MSFT History', microsoftHistory[1]],
@@ -162,6 +164,7 @@
   const crossAssetReturns = ['Cross-Asset Returns', 'cross-asset-returns.html'];
   const equityVolatility = ['Share IV & valuation', 'equity-volatility.html'];
   const quickAccessLinks = [
+    ['SI · FCN watchlist', 'si-beta2.html#watchlist'], accumulatorAlpha,
     pdfMerge, pdfConvert, pdfReduce,
     ['Daily PDFs', 'daily-pdfs.html'],
     ['Global Macro Dashboard', 'global-macro.html'],
@@ -470,6 +473,7 @@
     "alphabet-history.html": "filing",
     "baba-history.html": "shares",
     "xau-history.html": "gold",
+    "si-beta2.html#watchlist": "cabinet",
     "si-beta2.html": "vault",
     "si-beta2.html#si-library": "cabinet",
     "bonds-beta.html": "bonds-live",
@@ -478,6 +482,7 @@
     "bond-cashflow.html": "cashflow",
     "bond-cashflow.html#bond-heat-maps": "matrix",
     "bos-monthly.html": "folio",
+    "tools/accumulator-alpha.html": "accumulator-beta",
     "tools/accumulator-beta.html": "accumulator-beta",
     "tools/accumulator-beta.html#full-page-pdf": "folio",
     "tools/accumulator-capital.html": "capital",
@@ -823,7 +828,7 @@
   function updateScrollDirection(event) {
     const y = scrollPosition();
     if (y === lastY) return;
-    if (initialArchiveHash) {
+    if (initialArchiveHash || automaticSectionJump) {
       lastY = y;
       endScroll();
       return;
@@ -846,6 +851,16 @@
     positionMenu();
   }
 
+  // A fragment can scroll the document as a chart, table or preview becomes
+  // ready. Keep Quick Access available until the reader actually scrolls.
+  let automaticSectionJump = Boolean(!archivePage && location.hash && document.querySelector('script[src*="ui-version.js"]'));
+  if (automaticSectionJump) {
+    const cancel = new AbortController();
+    const resume = () => { automaticSectionJump = false; cancel.abort(); };
+    for (const name of ['wheel','touchmove','keydown','pointerdown']) {
+      window.addEventListener(name, resume, {once:true,passive:true,signal:cancel.signal});
+    }
+  }
   let initialArchiveHash = archivePage ? location.hash : '';
   if (initialArchiveHash) {
     const cancelInitialArchiveScroll = () => { initialArchiveHash = ''; };
