@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "status": "ok",
-  "last_attempt": "2026-12-28T04:07:03Z",
-  "last_success": "2026-12-28T04:07:03Z",
-  "latest_observation_date": "2026-12-24",
+  "last_attempt": "2026-12-28T21:28:25Z",
+  "last_success": "2026-12-28T21:28:25Z",
+  "latest_observation_date": "2026-12-28",
   "source_url": "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx",
-  "message": "MAS checked; no new observation; history unchanged.",
-  "observation_age_calendar_days": 4,
-  "data_changed": false,
-  "observation_count": 41,
+  "message": "MAS checked; new dated observations saved.",
+  "observation_age_calendar_days": 1,
+  "data_changed": true,
+  "observation_count": 42,
   "refresh_runner": "github_actions"
 }
