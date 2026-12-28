@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en-SG">
+  <head><!-- Public layout 28 Dec 2026 / 1673331. Live data and access controls. -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Bond Cashflow Studio · Market Intel</title>
+    <meta
+      name="description"
+      content="Compare bond interest, capital and exchange-rate outcomes across two years, with history from December 1976 where available and A4 PDF reports."
+    />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/previous-bond-cashflow-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/previous-bond-cashflow-180.png">
+    <link rel="stylesheet" href="bond-cashflow/studio.css?v=20261202.inline1" />
+    <link rel="stylesheet" href="bond-cashflow/market.css?v=20261202.inline1" />
+    <link
+      rel="stylesheet"
+      href="previous-Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261121.layout1"
+    />
+    <script
+      defer
+      src="previous-Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261122.cashflow"
+    ></script>
+  <link rel="stylesheet" href="market-editions.css?v=1">
+<link rel="stylesheet" href="tool-editions.css?v=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="canonical" href="bond-cashflow.html">
+<link rel="stylesheet" href="ui-version.css?v=1"><script defer src="ui-version.js?v=fixed5"></script>
+</head>
+  <body data-tool-art="bond" data-tool-style="analytical" data-market="bonds" data-edition="analytical">
+    <a class="studio-skip" href="#main">Skip to Bond Cashflow Studio</a>
+    <header class="app-header">
+      <a class="brand" href="desk.html"
+        ><span class="brand-mark" aria-hidden="true">M.</span
+        ><span>Market Intel</span></a
+      ><a class="section-link" href="bonds-beta.html">BONDS LIVE</a>
+      <div class="header-actions">
+        <button id="present" disabled>Present</button
+        ><button id="pdf" class="primary" disabled>Generate PDF</button>
+      </div>
+    </header>
+    <main id="main">
+      <section class="intro market-cover">
+        <div>
+          <h1>Bond Cashflow Studio</h1>
+          <p>
+            See how changes in yield and exchange rates affect your bond’s
+            interest and capital over time.
+          </p>
+        </div>
+        <div class="intro-action">
+          <button id="demo">Load example</button
+          ><small>Temasek 2070 · S$216,000 illustration</small>
+        </div>
+      </section>
+      <nav class="edition-jumps" aria-label="Cashflow workspace sections">
+        <a href="#inputs">Purchase</a>
+        <a href="#bond-heat-maps">Heat map</a>
+        <a href="#bond-comparison">Compare years</a>
+        <a href="#price-title">Price history</a>
+      </nav>
+      <div class="workspace">
+        <aside class="input-panel" aria-label="Bond and scenario inputs">
+          <div class="panel-heading">
+            <div><h2>Purchase assumptions</h2></div>
+            <button id="reset" class="text-button">Clear</button>
+          </div>
+          <form id="inputs" novalidate>
+            <section class="form-section">
+              <label for="list">Bond choices</label>
+              <div class="inline-control">
+                <select id="list">
+                  <option value="quick">Market Intel watchlist</option>
+                  <option value="watchlist">Imported favourites</option>
+                  <option value="catalogue">All Market Intel bonds</option>
+                  <option value="custom">Enter another bond</option></select
+                ><button
+                  type="button"
+                  id="importWatchlist"
+                  title="Read favourites from a Portfolio JSON export"
+                >
+                  Load favourites
+                </button>
+              </div>
+              <p id="listHint" class="hint">
+                Loading Market Intel bond references…
+              </p>
+              <label for="search" class="sr-only"
+                >Search bond names or ISIN</label
+              ><input
+                id="search"
+                type="search"
+                placeholder="Find a bond or ISIN…"
+              /><label for="bond" class="sr-only">Choose bond</label
+              ><select id="bond"></select>
+              <p id="bondTerms" class="bond-terms"></p>
+              <a href="#bondDetails" id="editBond" class="hint">Edit bond details</a>
+            </section>
+            <section class="form-section">
+              <fieldset class="capital-currency">
+                <legend>Capital input</legend>
+                <label
+                  ><input
+                    type="radio"
+                    name="capitalCurrency"
+                    value="SGD"
+                    checked
+                  /><span>SGD</span></label
+                >
+                <label
+                  ><input
+                    type="radio"
+                    name="capitalCurrency"
+                    value="USD"
+                  /><span>USD</span></label
+                >
+                <label>
+                  <input type="radio" name="capitalCurrency" value="nominal" />
+                  <span>Nominal</span>
+                </label>
+              </fieldset>
+              <label for="budget"
+                ><b id="budgetLabel">Cash available</b> <span id="budgetUnit">SGD</span></label
+              ><input
+                id="budget"
+                class="amount-input"
+                inputmode="decimal"
+                type="number"
+                min="0"
+                step="any"
+                aria-describedby="nominalHint"
+                placeholder="Enter SGD amount"
+              />
+              <p id="nominalHint" class="hint" hidden>
+                Enter the bond’s face value. Starting cash is calculated in the bond currency, including accrued interest and fees.
+              </p>
+              <div class="field-pair">
+                <label for="fx"
+                  >Exchange rate <span id="fxUnit">SGD per USD</span
+                  ><input
+                    id="fx"
+                    type="number"
+                    step="0.0001"
+                    min="0"
+                    placeholder="e.g. 1.3000" /></label
+                ><label for="price"
+                  >Bond purchase price <span>per 100 due at maturity</span
+                  ><input
+                    id="price"
+                    type="number"
+                    step="0.001"
+                    min="0"
+                    placeholder="e.g. 50.000"
+                /></label>
+              </div>
+              <p id="priceHint" class="hint">
+                Enter your dealer's price and FX.
+              </p>
+              <button id="referencePrice" type="button" class="text-button">
+                Use reference price
+              </button>
+              <button
+                id="referenceFx"
+                type="button"
+                class="text-button"
+                disabled
+              >
+                Use reference FX
+              </button>
+              <p class="hint" id="fxHint"></p>
+              <div class="field-pair">
+                <label for="settlement"
+                  >Settlement date<input id="settlement" type="date" /></label
+                ><label for="fees"
+                  >Upfront fees <span id="feeUnit">SGD</span
+                  ><input id="fees" type="number" min="0" step="1" value="0"
+                /></label>
+              </div>
+            </section>
+            <details class="form-section" id="bondDetails">
+              <summary>Bond details & sizing</summary>
+              <div class="detail-body">
+                <label for="name"
+                  >Bond name<input id="name" maxlength="160"
+                /></label>
+                <div class="field-pair">
+                  <label for="isin"
+                    >ISIN<input id="isin" maxlength="20" /></label
+                  ><label for="currency"
+                    >Currency<input id="currency" maxlength="3" value="USD"
+                  /></label>
+                </div>
+                <div class="field-pair">
+                  <label for="coupon"
+                    >Yearly interest rate %<input
+                      id="coupon"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="0.125" /></label
+                  ><label for="frequency"
+                    >Payments per year<select id="frequency">
+                      <option value="">Confirm</option>
+                      <option value="1">1 · Annual</option>
+                      <option value="2">2 · Semiannual</option>
+                      <option value="4">4 · Quarterly</option>
+                    </select></label
+                  >
+                </div>
+                <label for="maturity"
+                  >Maturity<input id="maturity" type="date" /></label
+                ><label for="structure"
+                  >Structure used for this illustration<select id="structure">
+                    <option value="unsupported">
+                      Unconfirmed / unsupported
+                    </option>
+                    <option value="fixed">Regular fixed coupon</option>
+                    <option value="callable-proxy">
+                      Fixed coupon · conditional no-call model
+                    </option>
+                  </select></label
+                ><label for="dayCount"
+                  >Accrued-interest convention<select id="dayCount">
+                    <option value="ACT/ACT">Actual / Actual</option>
+                    <option value="30/360">
+                      30 / 360 US · modelling assumption
+                    </option>
+                  </select></label
+                >
+                <div class="field-pair">
+                  <label for="minimum"
+                    >Minimum face value<input
+                      id="minimum"
+                      type="number"
+                      min="0"
+                      step="1000" /></label
+                  ><label for="increment"
+                    >Face-value increment<input
+                      id="increment"
+                      type="number"
+                      min="0"
+                      step="100"
+                  /></label>
+                </div>
+                <label for="lotMode"
+                  >Purchase sizing<select id="lotMode">
+                    <option value="round">Respect minimum & increment</option>
+                    <option value="fractional">
+                      Fractional illustration · may not be tradable
+                    </option>
+                  </select></label
+                ><label for="accrued"
+                  >Dealer accrued interest <span>per 100 · blank = model</span
+                  ><input
+                    id="accrued"
+                    type="number"
+                    min="0"
+                    step="0.0001"
+                    placeholder="Use calculated accrued interest"
+                /></label>
+                <div class="field-pair">
+                  <label for="priceDate"
+                    >Price observation date<input
+                      id="priceDate"
+                      type="date" /></label
+                  ><label for="fxDate"
+                    >FX observation date<input id="fxDate" type="date"
+                  /></label>
+                </div>
+              </div>
+            </details>
+            <details class="form-section scenario-section">
+              <summary>Market scenarios</summary>
+              <div class="detail-body">
+                <label for="path"
+                  >How markets reach the targets<select id="path">
+                    <option value="gradual">Gradually over 10 years</option>
+                    <option value="immediate">Immediately after purchase</option>
+                  </select></label
+                >
+                <div class="scenario-card upside">
+                  <h3>A · Upside</h3>
+                  <div class="field-pair">
+                    <label for="upYield"
+                      >Yield change <span>basis points</span
+                      ><input
+                        id="upYield"
+                        type="number"
+                        step="25"
+                        value="-100" /></label
+                    ><label for="upFx"
+                      >FX change <span>%</span
+                      ><input id="upFx" type="number" step="1" value="10"
+                    /></label>
+                  </div>
+                </div>
+                <div class="scenario-card unchanged">
+                  <h3>B · No change</h3>
+                  <p>
+                    <span id="constantAssumptions"
+                      >Purchase yield and FX stay constant.</span
+                    ><br />The bond's price can still change with time.
+                  </p>
+                </div>
+                <div class="scenario-card downside">
+                  <h3>C · Downside</h3>
+                  <div class="field-pair">
+                    <label for="downYield"
+                      >Yield change <span>basis points</span
+                      ><input
+                        id="downYield"
+                        type="number"
+                        step="25"
+                        value="100" /></label
+                    ><label for="downFx"
+                      >FX change <span>%</span
+                      ><input id="downFx" type="number" step="1" value="-10"
+                    /></label>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <details class="form-section">
+              <summary>Heat map and history settings</summary>
+              <div class="detail-body">
+                <div class="field-pair">
+                  <label for="yieldStep"
+                    >Yield grid step <span>percentage points</span
+                    ><input
+                      id="yieldStep"
+                      type="number"
+                      min="0.01"
+                      step="0.25"
+                      value="0.5" /></label
+                  ><label for="fxStep"
+                    >FX grid step <span>%</span
+                    ><input
+                      id="fxStep"
+                      type="number"
+                      min="0.1"
+                      max="30"
+                      step="1"
+                      value="5"
+                  /></label>
+                </div>
+                <label for="historyYears"
+                  >Historical chart window<select id="historyYears">
+                    <option value="10">Past 10 years</option>
+                    <option value="20">Past 20 years</option>
+                    <option value="30">Past 30 years</option>
+                    <option value="99" selected>
+                      All history · from Dec 1976 where available
+                    </option>
+                  </select></label
+                >
+                <p class="hint" id="gridHint">
+                  FX runs across the columns. Interest received has one row;
+                  capital and total value also vary by bond yield. The outlined
+                  cell is the no-change case.
+                </p>
+              </div>
+            </details>
+            <div class="update-wrap">
+              <button id="calculate" class="primary" type="submit">
+                Calculate cashflow
+              </button>
+              <p id="validation" role="alert"></p>
+            </div>
+          </form>
+          <details class="form-section">
+            <summary>Input files and data export</summary>
+            <div class="file-actions">
+              <button id="saveInputs">Save inputs</button>
+              <button id="loadInputs">Load inputs</button>
+              <button id="csv" disabled>Export values</button>
+            </div>
+          </details>
+        </aside>
+        <section class="results" aria-label="Cashflow results">
+          <div id="dirtyNotice" class="dirty-notice" role="status" hidden>
+            Inputs have changed. Recalculate to refresh the results.
+          </div>
+          <section
+            id="capitalSummary"
+            class="capital-strip"
+            aria-label="Starting cash and bond face value"
+            hidden
+          >
+            <article>
+              <span>Maturity value (face amount)</span
+              ><strong id="maturityValue">—</strong
+              ><small id="maturityDate"
+                >Principal due at maturity, assuming repayment</small
+              >
+            </article>
+            <article>
+              <span id="capitalNativeLabel">Cash in bond currency</span
+              ><strong id="capitalNative">—</strong
+              ><small id="capitalFxNote"
+                >At the purchase exchange rate, before fees</small
+              >
+            </article>
+            <article class="starting-cash">
+              <span>Starting cash</span
+              ><strong id="capitalCash">—</strong
+              ><small>Including any upfront fees</small>
+            </article>
+          </section>
+          <div id="insights" class="insight-grid" hidden>
+            <article>
+              <span>Year 10 capital value</span
+              ><strong id="metricFace">—</strong
+              ><small id="metricResidual"
+                >Profit/loss compared with your starting cash</small
+              >
+            </article>
+            <article>
+              <span>Year 10 interest</span
+              ><strong id="metricCash">—</strong
+              ><small>No-change scenario</small>
+            </article>
+            <article>
+              <span>Year 10 total value</span
+              ><strong id="metricTotal">—</strong
+              ><small id="metricGain">No-change scenario</small>
+            </article>
+          </div>
+          <section id="bond-heat-maps" class="analysis-panel" aria-labelledby="heat-title">
+            <header class="analysis-heading">
+              <div>
+                <h2 id="heat-title">Cashflow heat map</h2>
+                <p id="heatPrompt">Enter your purchase details and calculate to see how yield and FX affect each year.</p>
+              </div>
+            </header>
+            <div id="heatResults" hidden>
+              <div class="analysis-controls">
+                <label for="heatYear">Year <select id="heatYear"></select></label>
+                <label for="heatMetric">
+                  Show
+                  <select id="heatMetric">
+                    <option value="total">Total value</option>
+                    <option value="nav">Capital value</option>
+                    <option value="cumulativeCF">Interest received</option>
+                  </select>
+                </label>
+              </div>
+              <p id="heatKey" class="analysis-key"></p>
+              <div id="heatTable" class="table-scroll" tabindex="0" role="region" aria-label="Heat map values"></div>
+            </div>
+          </section>
+          <section id="bond-comparison" class="analysis-panel" aria-labelledby="compare-title">
+            <header class="analysis-heading">
+              <div>
+                <h2 id="compare-title">Compare years</h2>
+                <p id="comparePrompt">Calculate cashflow to compare two years under the same scenarios.</p>
+              </div>
+              <button id="comparePdf" type="button" hidden disabled>Comparison PDF</button>
+            </header>
+            <div id="compareControls" hidden>
+              <div class="analysis-controls">
+                <label for="compareLeft">From year <select id="compareLeft"></select></label>
+                <label for="compareRight">To year <select id="compareRight"></select></label>
+              </div>
+              <div id="compareDelta" class="compare-delta" aria-live="polite"></div>
+              <div id="compareTable" class="table-scroll" tabindex="0" role="region" aria-label="Scenario comparison values"></div>
+            </div>
+          </section>
+          <section class="price-panel" aria-labelledby="price-title">
+            <header>
+              <div>
+                <h2 id="price-title">Historical price</h2>
+                <p id="historyBond">Loading bond history…</p>
+              </div>
+              <label class="range-label"
+                >Range<select id="priceRange">
+                  <option value="all">Full history</option>
+                  <option value="12">1 year</option>
+                  <option value="36">3 years</option>
+                  <option value="60">5 years</option>
+                </select></label
+              >
+            </header>
+            <div class="quote-summary">
+              <strong id="pointValue">—</strong>
+              <div>
+                <b id="pointBasis">Price per 100 face value</b
+                ><span id="pointSource"></span>
+              </div>
+            </div>
+            <canvas
+              id="pricePlot"
+              hidden
+              aria-label="Historical price per 100 face value. Use the date slider to inspect observations."
+              role="img"
+            ></canvas>
+            <p id="chartEmpty" class="chart-empty">Loading prices…</p>
+            <div class="plot-tools" hidden id="plotTools">
+              <div class="plot-key">
+                <span id="observedKey">Observed bid</span
+                ><span id="modelKey">FRED estimate</span>
+              </div>
+              <label for="pointDate">Inspect date</label
+              ><input type="range" id="pointDate" min="0" max="0" value="0" />
+            </div>
+          </section>
+          <details id="reportAppendix" class="exact-data" hidden>
+            <summary>Scenario charts and report tables</summary>
+            <div id="appendixControls" class="analysis-controls">
+              <label for="appendixPage">Report section
+                <select id="appendixPage">
+                  <option value="10">Scenario charts</option>
+                  <option value="11">Historical bond price</option>
+                  <option value="12">FX &amp; rates</option>
+                  <option value="14">Final table</option>
+                </select>
+              </label>
+            </div>
+            <div id="historyControls" class="history-controls" hidden>
+              <label for="historyWindow">History shown</label>
+              <select id="historyWindow">
+                <option value="99">All history · from Dec 1976 where available</option>
+                <option value="30">Past 30 years</option>
+                <option value="20">Past 20 years</option>
+                <option value="10">Past 10 years</option>
+              </select>
+            </div>
+            <div id="reportFrame" class="report-frame">
+              <div id="pageMount"></div>
+            </div>
+            <div class="page-navigation" id="pageNavigation" hidden>
+              <button id="prev">Previous</button>
+              <span id="pageCount" aria-live="polite"></span>
+              <button id="next">Next</button>
+            </div>
+          </details>
+          <details id="exactData" class="exact-data" hidden>
+            <summary>Exact values & reconciliation</summary>
+            <div id="dataTables"></div>
+          </details>
+        </section>
+      </div>
+      <section id="disclosures" class="studio-disclosures" aria-labelledby="disclosures-title">
+        <h2 id="disclosures-title">Terms, disclosures &amp; sources</h2>
+        <p id="structureNotice"></p>
+        <p>Confirm that dated prices are still executable before dealing. Confirm the accrued-interest convention with your dealer. The model excludes irregular coupons, floaters, perpetuals, and callable payoffs. The downside scenario is illustrative. Actual losses can be larger.</p>
+        <p id="modelNote" hidden>Dashed prices use FRED Treasury yields. Estimates before issuance are hypothetical.</p>
+        <p id="resultNote" hidden></p>
+        <p>Calculations run in your browser. Inputs stay in this session unless you download them.</p>
+        <details class="reference-box">
+          <summary>Where the data comes from</summary>
+          <p class="feed-health" id="feedHealth" role="status">Loading Market Intel data…</p>
+          <div id="sources"></div>
+        </details>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <input
+      type="file"
+      id="watchFile"
+      accept=".json,application/json"
+      hidden
+    /><input
+      type="file"
+      id="inputsFile"
+      accept=".json,application/json"
+      hidden
+    />
+    <script src="bonds-beta-data.js?v=20261122.weekly-charts"></script>
+    <script
+      data-price-model-only
+      src="Bond%20Prices%20-%20Type%20JS%20-%2016-Nov-03.10.js?v=20261122.weekly-charts"
+    ></script>
+    <script src="stocks-beta2-charts.js?v=20261122.performance1"></script>
+    <script src="bond-cashflow/model.js?v=20261202.inline1"></script>
+    <script src="bond-cashflow/favourites.js"></script>
+    <script src="bond-cashflow/report.js?v=20261202.inline1&amp;sharedHistory=1"></script>
+    <script src="vendor/jspdf-4.2.0.umd.min.js"></script>
+    <script src="fred-weekly.js?v=20261122.weekly-charts&amp;fedHistory=20261220"></script><script src="bond-cashflow/market-data.js?v=20261122.weekly-charts&amp;fedHistory=20261220&amp;sharedHistory=1"></script>
+    <script src="bond-cashflow/price-chart.js?v=20261122.usd1"></script>
+    <script src="bond-cashflow/studio.js?v=20261202.inline1"></script>
+  </body>
+</html>
