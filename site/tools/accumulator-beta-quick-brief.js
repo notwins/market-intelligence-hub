@@ -12,7 +12,7 @@
   const rate = value => symbol === 'NVDA' ? fmt.pdfReturn(value) : fmt.signedRate(value);
   const reportUrl = 'https://notwins.github.io/market-intelligence-hub/tools/' + (profile ? 'gld-accumulator-beta3.html' : alpha ? 'accumulator-alpha.html' : 'accumulator-beta');
   const read = selector => document.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() || '';
-  const readPrices = selector => symbol === 'NVDA' ? fmt.pdfPriceText(read(selector)) : read(selector);
+  const readPrices = selector => symbol === 'NVDA' && !alpha ? fmt.pdfPriceText(read(selector)) : read(selector);
   const date = value => value ? new Intl.DateTimeFormat('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
   }).format(new Date(value + 'T00:00:00Z')) : '';
@@ -366,7 +366,7 @@
         const shown = salePlan.deliveries.slice(0, 4);
         shown.forEach(({month, quantity, priceCents}, index) => {
           const baseline = y + 35 + index * 5.1;
-          ['M' + month, fmt.shares(quantity), fmt.money(priceCents / 100), cash(quantity * priceCents / 100)]
+          ['M' + month, fmt.shares(quantity), alpha ? fmt.price(priceCents / 100) : fmt.money(priceCents / 100), cash(quantity * priceCents / 100)]
             .forEach((label, column) => text(label, columns[column], baseline, 8, 'ink', {align:column ? 'right' : 'left'}));
         });
         if (salePlan.deliveries.length > shown.length) {
