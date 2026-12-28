@@ -20,6 +20,7 @@
     for (const [id, html] of originalSections) $(id).innerHTML = html;
     $("print-options").innerHTML = originalPrint;
     renderDashboard(data, events.signal);
+    if (document.body.dataset.sharePage === "tsmc") document.dispatchEvent(new Event("history-sections-ready"));
     if (!hosted) return;
     const loaded = !!current.morningstar;
     $("private-loader").hidden = false;
@@ -120,7 +121,9 @@
     const out = $(readout);
     const naturalWidth = mount.clientWidth || 600;
     const width = Math.max(300, Math.round(printing ? Math.min(naturalWidth, 610) : naturalWidth));
-    const height = width < 500 ? 206 : 265;
+    const mode = !printing && document.body.dataset.sharePage === "tsmc" ? mount.dataset.plotSize : "";
+    const height = mode === "large" ? (width < 500 ? 360 : 470) :
+      mode === "small" ? (width < 500 ? 158 : 190) : (width < 500 ? 206 : 265);
     const left = width < 500 ? 47 : 55;
     const right = width - 17;
     const top = 16;
@@ -625,6 +628,11 @@
     if (privateReady) {
       renderValuation();
       renderEvents();
+    }
+  }
+  if (document.body.dataset.sharePage === "tsmc") {
+    for (const [id, refresh] of [["fin-chart", renderFinancial], ["monthly-chart", renderMonthly], ["market-chart", renderMarket]]) {
+      $(id).addEventListener("history-plot-resize", () => refresh(), { signal });
     }
   }
   drawAll();

@@ -1,0 +1,68 @@
+@media screen {
+  .share-history-page {
+    --hd-accent:var(--yield-blue,#225b78);
+    --hd-border:var(--yield-rule,#d6e0e6);
+    --hd-muted:var(--yield-muted,#506373);
+    --hd-ink:var(--yield-ink,#173b4b)
+  }
+  #view .share-history-page .yield-masthead {
+    display:grid;grid-template-columns:minmax(0,1.6fr) minmax(185px,.66fr);
+    gap:21px;align-items:center;padding:20px 24px;min-height:0
+  }
+  #view .share-history-page .yield-masthead h1 {font-size:clamp(35px,3.5vw,55px);margin:6px 0 10px;line-height:1.1}
+  #view .share-history-page .yield-masthead h1 em {display:inline}
+  #view .share-history-page .yield-masthead p:not(.yield-kicker) {margin:8px 0 12px;font-size:16px;line-height:1.45;max-width:68ch}
+  #view .share-history-page .yield-masthead figure {min-height:0;max-height:235px;aspect-ratio:auto;align-self:center;overflow:hidden}
+  #view .share-history-page .yield-masthead figure img {width:100%;max-height:235px;object-fit:cover;aspect-ratio:auto}
+  #view .share-history-page .yield-masthead > div:has(.hd-share-tools) > :is(a,button) {display:none}
+  .share-history-page .hd-share-tools {margin:9px 0 8px}
+  .share-history-page .hd-share-links a.hd-button {font-size:14px;padding-inline:9px}
+  .share-history-page .yield-chart-chapter {padding-block:18px}
+  .share-history-page #history-analysis {scroll-margin-top:125px;scroll-margin-bottom:64px}
+  #view .share-history-page .yield-chapter-head {margin-bottom:13px;gap:16px}
+  #view .share-history-page .yield-chapter-head h2 {font-size:clamp(26px,2.5vw,37px)}
+  #mp-history .hd-lineup {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:7px 0 11px}
+  #mp-history .hd-tickers {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  #mp-history .hd-tickers .hd-button {padding:5px 10px;min-height:37px;letter-spacing:0}
+  #mp-history .hd-tickers .hd-label {flex:0 0 51px;font-size:14px}
+  #mp-history .hd-chart-row {margin:7px 0;gap:6px}
+  #mp-history .hd-chart-scroll {max-width:100%;min-width:0}
+  #mp-history .hd-chart-scroll.hd-wide {overflow-x:auto;overscroll-behavior-inline:contain;border:1px solid var(--hd-border);padding:10px}
+  #mp-history .hd-chart-scroll.hd-wide svg.mp-chart {display:block;width:145%;min-width:740px;max-width:none;max-height:none}
+  #mp-history .hd-dense tbody :is(td,th) {padding-block:5px;line-height:1.35}
+  #mp-history .mp-comparison-dates,#mp-history .mp-legend {font-size:14px!important}
+  #mp-history .mp-share-add select {font-size:15px;min-height:40px}
+  #mp-history .mp-legend b {font-variant-numeric:tabular-nums}
+  #mp-history .mp-share-chips {margin:8px 0;gap:5px}
+  #mp-history .mp-share-chips button {min-height:32px;min-width:32px;font-size:18px}
+}
+@media screen and (max-width:1000px) {
+  #view .share-history-page .yield-masthead {grid-template-columns:minmax(0,1fr);gap:12px;padding:17px}
+  #view .share-history-page .yield-masthead figure {width:100%;height:100px}
+  #view .share-history-page .yield-masthead figure img {height:100%}
+  #mp-history .hd-lineup {margin:8px 0}
+}
+@media screen and (max-width:760px) {
+  #view .share-history-page .yield-masthead {padding:14px;gap:10px}
+  #view .share-history-page .yield-masthead h1 {font-size:30px}
+  #view .share-history-page .yield-masthead p:not(.yield-kicker) {font-size:15px}
+  #view .share-history-page .yield-masthead figure {height:78px}
+  .share-history-page .hd-share-tools,.share-history-page .hd-share-links {display:grid;gap:4px}
+  .share-history-page .hd-share-tools {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .share-history-page .hd-share-links {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .share-history-page .yield-masthead .hd-group :is(a,button).hd-button {
+    padding:6px 2px;min-width:0;min-height:44px;line-height:1.25;font-size:13px;overflow-wrap:anywhere
+  }
+  #mp-history .hd-tickers .hd-button[type=button] {font-size:14px;min-height:44px;padding:6px 9px}
+  #mp-history .hd-tickers {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:thin;padding-block:3px}
+  #mp-history .hd-tickers .hd-label {flex:0 0 auto;font-size:14px;position:sticky;left:0;z-index:1;padding:10px 5px;background:var(--surface,#fff)}
+  #mp-history .hd-tickers .hd-button {flex:none}
+  #mp-history .mp-share-add select {font-size:16px;min-height:44px}
+  #mp-history .mp-share-chips button {min-height:40px;min-width:40px}
+  #mp-history .hd-chart-scroll:not(.hd-wide) > .mp-chart {min-height:190px}
+  #mp-history .hd-chart-row button {flex:auto}
+}
+@media screen and (max-width:365px) {
+  .share-history-page .hd-share-tools,.share-history-page .hd-share-links {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .share-history-page .yield-masthead .hd-group :is(a,button).hd-button {font-size:12.5px}
+}
