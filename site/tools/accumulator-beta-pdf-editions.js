@@ -2,7 +2,8 @@
   'use strict';
   const symbol = window.AccumulatorBetaProfile?.symbol ?? 'NVDA';
   const fmt = window.AccumulatorFormat;
-  const sharePrice = symbol === 'NVDA' ? fmt.money : fmt.price;
+  const alpha = Boolean(window.document?.body?.classList?.contains?.('sn-alpha'));
+  const sharePrice = symbol === 'NVDA' && !alpha ? fmt.money : fmt.price;
   const amount = value => symbol === 'NVDA' ? fmt.pdfAmount(value) : fmt.money(value);
   const pnl = value => symbol === 'NVDA' ? fmt.pdfPnl(value) : fmt.returnMoney(value);
   const rate = value => symbol === 'NVDA' ? fmt.pdfReturn(value) : fmt.signedRate(value);

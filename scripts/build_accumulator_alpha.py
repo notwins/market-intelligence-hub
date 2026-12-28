@@ -95,9 +95,9 @@ def build():
 <script src="accumulator-alpha.js?v=1" defer></script>
 </body>''')
     change('accumulator-beta-comparison.js?v=20261223-return-grid', 'accumulator-beta-comparison.js?v=20261228.alpha')
-    change('accumulator-beta-pdf-editions.js?v=20261227-bilingual', 'accumulator-beta-pdf-editions.js?v=20261228.alpha')
+    change('accumulator-beta-pdf-editions.js?v=20261227-bilingual', 'accumulator-beta-pdf-editions.js?v=20261229.cents')
     for name in ('quick-brief', 'quick-pdf'):
-        change(f'accumulator-beta-{name}.js?v=20261227-bilingual', f'accumulator-beta-{name}.js?v=20261228.alpha')
+        change(f'accumulator-beta-{name}.js?v=20261227-bilingual', f'accumulator-beta-{name}.js?v=20261229.cents')
     return html
 
 

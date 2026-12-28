@@ -281,6 +281,12 @@
     const margin = 13;
     const pageWidth = doc.internal.pageSize.getWidth();
     const identity = symbol === 'NVDA' ? fmt.pdfIdentity([live],generatedAt,mode) : null;
+    // Alpha quotes display cents. Keep the same levels in the running footer.
+    if (alpha && identity && live?.simulation) {
+      const exact = {Spot: live.spot, KO: live.simulation.ko, Strike: live.simulation.strike};
+      identity.fields = identity.fields.map(([label, value, colour, portion]) =>
+        [label, Number.isFinite(exact[label]) ? fmt.price(exact[label]) : value, colour, portion]);
+    }
     const bottom = doc.internal.pageSize.getHeight() - (identity ? 21 : 15);
     const width = pageWidth - 2 * margin;
     const stamp = fmt.pdfTimestamp(generatedAt) + ' SGT';
@@ -471,8 +477,9 @@
       const {exit} = sim;
       const {salePlan} = view;
       const cents = value => fmt.price(value / 100);
-      if (identity) paragraph('Share prices are rounded to whole dollars. Cash amounts use the exact trade prices.');
-      paragraph('USD throughout. The overview uses whole dollars. The calculations below use exact cents.');
+      if (identity && !alpha) paragraph('Share prices are rounded to whole dollars. Cash amounts use the exact trade prices.');
+      paragraph(alpha ? 'USD throughout. The strike and knock-out match the selected illustration.' :
+        'USD throughout. The overview uses whole dollars. The calculations below use exact cents.');
       paragraph('Starting price ' + sharePrice(spot) + ' · Strike ' + sharePrice(sim.strike) + ' · Knock-out level ' + sharePrice(sim.ko));
       paragraph('Cost value · ' + fmt.shares(exit.shares) + ' shares × ' + sharePrice(sim.strike) + ' = ' + fmt.price(exit.spent));
       for (const note of view.calculationNotes) paragraph(note);
