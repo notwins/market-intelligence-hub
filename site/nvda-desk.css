@@ -1,0 +1,188 @@
+/* The original history page supplies the green palette, type, chart models and print rules. */
+.nv-rail-actions,.nv-desk-control,.nv-desk-choices,.nv-desk-jump,.nv-pdf-count {display:none}
+@media screen {
+  .nvda-history-page .nv-main {--nv-section-padding:clamp(28px,3vw,46px)}
+  #main #overview .nv-hero-grid {grid-template-columns:minmax(0,1fr) minmax(275px,31%);gap:24px;padding:7px 0 18px}
+  #main #overview .nv-crumb {padding-block:12px;min-height:40px}
+  #main #overview .nv-brand img {width:31px;height:31px}
+  #main #overview h1 {font-size:clamp(42px,4.8vw,70px);line-height:1.06;margin:10px 0;letter-spacing:-.052em}
+  #main #overview h1 br {display:none}
+  #main #overview .nv-hero-copy > p {margin:9px 0 14px;max-width:76ch;font-size:16px;line-height:1.45}
+  #main #overview .nv-hero-links {gap:7px}
+  #main #overview .nv-hero-links > :is(a,button) {
+    display:inline-flex;justify-content:center;align-items:center;text-align:center;
+    font-size:14px;font-weight:700;line-height:1.2;min-height:43px;
+    padding:7px 11px;border-radius:7px;text-decoration:none;gap:4px
+  }
+  #main #overview .nv-hero-links > a:not(.nv-primary) {border:1px solid #648474;background:#234332;color:#f3f9ee}
+  #main #overview .nv-hero-links > :is(a,button):hover {text-decoration:underline;text-underline-offset:4px}
+  #main #overview .nv-hero-image {max-height:252px;align-self:center;border-radius:11px}
+  #main #overview .nv-hero-image img {aspect-ratio:1.8;width:100%;height:auto;max-height:252px;object-fit:cover}
+  #main #overview .nv-hero-foot {padding:10px 0;font-size:14px}
+  #main .nv-section-head {align-items:end;gap:12px 24px;margin-bottom:18px}
+  #main .nv-section-head h2 {font-size:clamp(29px,3vw,45px);line-height:1.1;letter-spacing:-.045em}
+  #main .nv-section-head > p {font-size:15px;line-height:1.48}
+  #main .nv-panel {border-radius:12px}
+  #main .nv-table {font-variant-numeric:tabular-nums}
+  #main .nv-table :is(td.nv-pos,td.nv-neg) {font-weight:740;background-color:transparent}
+  #main .nv-table td.nv-pos {color:#106447}
+  #main .nv-table td.nv-neg {color:#a32e38}
+  #main .nv-table > tbody > tr:hover > td {box-shadow:inset 0 1px #a6bba9,inset 0 -1px #a6bba9}
+  #main .nv-table.nv-table-compact tbody td {padding-block:4px;line-height:1.25}
+  #main .nv-table.nv-table-compact tbody td img {max-height:23px;width:auto}
+  #main :is(#nv-fin-metric-controls,#nv-market-title,#nvda-filed-statements,#nvda-volatility-chart,#nvda-event-returns) {
+    scroll-margin-top:calc(var(--nv-jump-height,78px) + var(--nv-jump-clearance,0px) + 24px)
+  }
+  #main .nv-jump .nv-shell:first-child {gap:16px;scrollbar-width:thin}
+  #main .nv-jump .nv-shell:first-child a {display:inline-flex;align-items:center;min-height:40px;font-size:14px}
+  #main .nv-jump .nv-location {padding-inline-end:170px;min-height:44px;align-items:center;font-size:14px}
+  .nv-rail-actions {display:flex;position:absolute;right:2.6%;bottom:4px;gap:5px;align-items:center}
+  .nvda-history-page .nv-desk-control {
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    min-height:37px;font:650 14px/1.2 var(--nv-sans);padding:6px 11px;
+    border-radius:6px;background:#fafcf8;border:1px solid #c5d6c9;color:#284a38;white-space:nowrap
+  }
+  .nvda-history-page .nv-desk-control[hidden] {display:none}
+  .nvda-history-page .nv-desk-control:disabled {cursor:default;opacity:.63}
+  .nvda-history-page .nv-desk-control[aria-pressed=true],.nv-rail-actions .nv-desk-control:last-child {
+    background:#244934;border-color:#244934;color:white
+  }
+  .nvda-history-page .nv-desk-control:hover {border-color:#306549;text-decoration:underline;text-underline-offset:3px}
+  .nvda-history-page :is(.nv-desk-control,.nv-desk-jump):focus-visible {outline:3px solid #2b7d71;outline-offset:2px}
+  .nv-desk-choices:not([hidden]) {display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+  .nvda-history-page .nv-desk-choices[data-nv-for] {align-self:end}
+  #main .nv-hero-links .nv-desk-jump {display:inline-flex}
+  #main :is(.nv-controls,.nv-market-options) :is(select,input[type=search]) {min-height:39px;font-size:14px}
+  #main .nv-panel-head .nv-controls:has([data-nv-for]) {flex-wrap:wrap;align-items:flex-end}
+  #main .nv-statement-peer-tabs > button {min-height:40px;font-size:14px}
+  #main .nv-peer-table th:has([data-nv-rank]) {padding-inline-end:17px;min-height:42px}
+  #main .nv-peer-table th[aria-sort=descending] {background:#e1ecdf;color:#23402a}
+  #main .nv-peer-table th .nv-desk-control[data-nv-rank] {
+    position:absolute;inset:0;justify-content:end;min-height:100%;width:100%;padding:1px 3px;
+    border:none;background:none;color:inherit
+  }
+  #main .nv-peer-table th .nv-desk-control[data-nv-rank]::after {content:'↓';opacity:.52}
+  #main .nv-peer-table th[aria-sort] button[data-nv-rank]::after {opacity:1}
+  #main .nv-peer-table th button[data-nv-rank]:is(:hover,:focus-visible) {outline:2px solid #47785e;outline-offset:-2px}
+  .nv-directory {
+    color:#163626;background:#f8faf4;border:1px solid #c2d2c3;border-radius:14px;
+    width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 46px);padding:0 20px 22px;
+    overflow:auto;overscroll-behavior:contain;box-sizing:border-box
+  }
+  .nv-directory::backdrop {background:#091c15a8}
+  .nv-directory-title {display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:#f8faf4;padding:14px 0}
+  .nv-directory-title h2 {font:600 27px/1.2 var(--nv-serif);margin:0}
+  .nv-directory h3 {font:700 14px/1.35 var(--nv-sans);margin:12px 0 7px}
+  .nv-directory-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .nv-directory-links a.nv-desk-jump {
+    display:flex;align-items:center;padding:9px 11px;min-height:45px;
+    border:1px solid #cddacf;border-radius:7px;background:white;
+    color:#1e4231;font:630 15px/1.25 var(--nv-sans);text-decoration:none
+  }
+  .nv-directory-highlights a.nv-desk-jump {background:#e8f2e2}
+  .nv-directory-links a.nv-desk-jump:hover {border-color:#50805b;text-decoration:underline}
+  .nvda-history-page #nv-pdf-sections {width:min(750px,calc(100% - 20px));--nv-pdf-padding:clamp(14px,2vw,22px)}
+  .nvda-history-page #nv-pdf-form {grid-template-rows:auto auto auto minmax(0,1fr) auto}
+  #nv-pdf-form > .nv-desk-choices {margin:0 0 12px}
+  #nv-pdf-form .nv-pdf-options {display:grid;grid-template-columns:1.18fr 1fr;gap:10px;overscroll-behavior:contain}
+  #nv-pdf-form fieldset {margin:0;min-width:0}
+  #nv-pdf-form label {min-height:40px;padding:6px 3px;font-size:15px;line-height:1.3}
+  #nv-pdf-form label:hover {background:#f1f6ed}
+  #nv-pdf-form .nv-pdf-count {display:inline-block;align-self:center;margin-right:auto;color:#42634c;font-size:14px}
+  #nv-pdf-form input[type=checkbox] {height:19px;width:19px}
+}
+@media screen and (max-width:1050px) {
+  #main #overview .nv-hero-grid {grid-template-columns:minmax(0,1fr) 29%;gap:14px}
+  #main #overview .nv-hero-image img {aspect-ratio:1.1}
+  #main #overview .nv-hero-links > :is(a,button) {padding-inline:9px}
+  #main .nv-section-head {grid-template-columns:minmax(0,1fr)}
+  #main .nv-section-head > p {max-width:75ch}
+}
+@media screen and (max-width:760px) {
+  #main.nv-main {--nv-section-padding:25px}
+  #main #overview .nv-crumb {flex-wrap:wrap;font-size:13px;gap:6px;padding-block:8px}
+  #main #overview .nv-hero-grid {grid-template-columns:1fr;gap:12px;padding-bottom:11px}
+  #main #overview .nv-hero-copy {padding:0}
+  #main #overview h1 {font-size:clamp(29px,8.9vw,49px);line-height:1.1;margin:9px 0}
+  #main #overview .nv-hero-copy > p {font-size:15px;margin:6px 0 12px}
+  #main #overview .nv-hero-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #main #overview .nv-hero-links > :is(a,button) {font-size:14px;padding:6px;min-height:44px;white-space:normal}
+  #main #overview .nv-hero-links span[aria-hidden] {display:none}
+  #main #overview .nv-hero-image {width:100%;max-height:122px}
+  #main #overview .nv-hero-image img {height:clamp(85px,26vw,122px);object-position:center 51%}
+  #main #overview .nv-hero-foot {gap:7px 13px;font-size:13px}
+  #main .nv-jump .nv-shell:first-child {gap:12px}
+  #main .nv-jump .nv-shell:first-child a {min-height:44px}
+  #main .nv-jump .nv-location {font-size:13px;padding-inline-end:138px;min-height:50px}
+  #main .nv-jump .nv-location strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;flex-shrink:0}
+  .nv-rail-actions {right:10px;bottom:4px}
+  .nvda-history-page .nv-desk-control {min-height:44px;padding-inline:8px}
+  #main .nv-section-head h2 {font-size:29px}
+  #main .nv-section-head {gap:10px;margin-bottom:12px}
+  #main .nv-panel {border-radius:10px}
+  #main :is(.nv-controls,.nv-market-options) :is(select,input[type=search]) {min-height:43px;font-size:16px}
+  #main .nv-statement-peer-tabs > button {min-height:44px}
+  #main .nv-desk-choices {display:flex;grid-column:1/-1;gap:4px}
+  #main .nv-desk-choices[hidden] {display:none}
+  #main .nv-desk-choices button {flex:1 1 auto}
+  .nv-directory {padding-inline:12px}
+  .nv-directory-links {grid-template-columns:1fr 1fr}
+  .nv-directory-links a.nv-desk-jump {font-size:14px;min-height:46px;padding:7px}
+  .nv-directory-title h2 {font-size:23px}
+  #nv-pdf-form .nv-pdf-options {grid-template-columns:minmax(0,1fr)}
+  #nv-pdf-form h2 {font-size:23px}
+  #nv-pdf-form > p {font-size:14px;margin:5px 0 10px}
+  #nv-pdf-form .nv-pdf-actions {margin-top:10px;gap:7px}
+  #nv-pdf-form .nv-pdf-count {font-size:13px}
+  #nv-pdf-form label {font-size:15px;min-height:44px}
+  #nv-pdf-form .nv-desk-choices:not([hidden]) {gap:4px}
+  #nv-pdf-form .nv-desk-choices button {flex:1;padding:6px;font-size:14px}
+}
+@media screen and (max-width:365px) {
+  #nv-pdf-form .nv-pdf-count {width:100%}
+  #main .nv-jump .nv-location span {display:none}
+}
+@media screen and (max-height:490px) {
+  #nv-pdf-form > p {display:none}
+  .nvda-history-page #nv-pdf-form {grid-template-rows:auto auto minmax(0,1fr) auto;gap:3px}
+  #nv-pdf-form h2 {font-size:21px}
+  #nv-pdf-form .nv-pdf-actions {margin-top:4px}
+}
+@media print {
+  .nv-rail-actions,.nv-desk-control,.nv-desk-choices,.nv-desk-jump,.nv-pdf-count,.nv-directory {display:none!important}
+}
+@media screen {
+  /* Keep the original controls and targets for playback and future option sets. */
+  body:has(#nv-presenter[hidden]) #main .nv-controls label.nv-choice-source {display:none}
+  body:has(#nv-presenter:not([hidden])) #main .nv-desk-choices[data-nv-for] {display:none}
+  #main .nv-desk-choices[data-nv-for] {gap:4px}
+  #main .nv-desk-choices[data-nv-for] button {padding-inline:9px}
+  #main .nv-desk-choices[data-nv-for=nv-fin-mode] button {font-variant-numeric:tabular-nums}
+}
+@media screen and (min-width:761px) and (max-width:1270px) {
+  #main #overview .nv-hero-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media screen and (max-width:760px) {
+  #main .nv-desk-choices[data-nv-for=nv-fin-mode] button {padding-inline:6px;font-size:13px}
+  #main #nv-fin-solo-filters {grid-column:1/-1}
+  #main #nv-fin-solo-filters .nv-desk-choices {width:100%}
+}
+
+@media screen and (max-width:760px) {
+  #main .nv-market-panel > .nv-panel-head > .nv-controls {flex:1 1 220px}
+  #main .nv-desk-choices[data-nv-for=nv-market-range] {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%
+  }
+  #main .nv-desk-choices[data-nv-for=nv-market-range] button {padding-inline:4px;min-width:0}
+  #main .nv-fin-history-toolbar {gap:8px}
+  #main #nv-fin-metric-controls > .nv-controls {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;width:100%
+  }
+  #main #nv-fin-metric-controls label:first-child {grid-column:1/-1}
+  #main #nv-fin-metric-controls .nv-controls label {min-width:0}
+  #main #nv-fin-metric-controls select {width:100%;max-width:100%;min-width:0}
+  #main #nv-fin-metric-controls button[data-metric-next] {margin:0;min-height:43px}
+  #main .nv-metric-tabs {gap:5px}
+  #main .nv-metric-tabs > button {padding-inline:8px;min-height:41px}
+  #main .nv-hero-links > button#nv-full-print {font-size:13px}
+}

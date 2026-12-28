@@ -225,6 +225,7 @@
     }
     const extra = plot.model.extra?.[plot.active];
     if (extra) plot.summary.append(span(extra));
+    plot.actions?.sync(plot.active, plot.model.dates.length);
     redraw(plot);
     plot.model.onSelect?.(plot.active);
   }
@@ -251,6 +252,7 @@
       if (index !== plot.active) updateSelection(plot, index);
     };
     canvas.addEventListener("pointermove", event => {
+      if (plot.actions?.held) return;
       if (event.pointerType === "mouse" || (plot.model.touchScrub && event.pointerType === "touch" && event.buttons)) point(event);
     });
     canvas.addEventListener("pointerup", point);
@@ -265,6 +267,18 @@
     });
     new ResizeObserver(() => redraw(plot)).observe(container);
     plots.set(container, plot);
+    // Only layouts that load the optional touch controls opt into this toolbar.
+    plot.actions = window.HubChartActions?.mount(container, canvas, {
+      step(offset) {
+        if (plot.model?.limits) updateSelection(plot, plot.active + offset);
+      },
+      latest() {
+        if (!plot.model?.limits) return;
+        const i = plot.model.dates.findLastIndex((_, k) => plot.model.series.some(line => Number.isFinite(line.values[k])));
+        if (i >= 0) updateSelection(plot, i);
+      },
+      resize() { redraw(plot); },
+    });
     return plot;
   }
 
@@ -283,6 +297,7 @@
     const plot = plots.get(container) || createPlot(container);
     const limits = modelLimits(model);
     plot.canvas.hidden = !limits;
+    plot.actions?.setModel(model.title, Boolean(limits));
     plot.summary.hidden = !limits;
     plot.placeholder.hidden = Boolean(limits);
     plot.model = { ...model, limits };

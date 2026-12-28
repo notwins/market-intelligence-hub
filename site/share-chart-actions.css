@@ -1,0 +1,33 @@
+/* Keep new controls out of native print and the existing drawn PDF models. */
+.share-chart-actions {display:none}
+@media screen {
+  .share-chart-actions:not([hidden]) {
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    margin-top:8px;padding-top:8px;gap:6px 12px;border-top:1px solid var(--nv-line,#d6dfdc);
+    font:600 14px/1.3 var(--nv-sans,system-ui,sans-serif);color:var(--nv-muted,#41595e)
+  }
+  .share-chart-actions [role=group] {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .share-chart-actions [role=group] > span {font-size:13px;margin-inline-end:4px}
+  .share-chart-actions [role=group] > button {
+    cursor:pointer;display:inline-flex;justify-content:center;align-items:center;min-width:51px;
+    min-height:37px;padding:5px 10px;border:1px solid #cddad3;border-radius:6px;
+    background:#fafcf9;color:#244639;font:inherit;white-space:nowrap;line-height:1.26
+  }
+  .share-chart-actions [role=group] > button:is(:hover,:focus-visible) {border-color:#437357;background:#edf4eb}
+  .share-chart-actions [role=group] > button[aria-pressed=true] {
+    background:var(--nv-green,#245148);border-color:var(--nv-green,#245148);color:white
+  }
+  .share-chart-actions [role=group] > button[aria-disabled=true] {cursor:default;color:#6d7472;background:#f2f5f4;border-color:#e1e6e2}
+  .share-chart-actions [role=group] > button:focus-visible {outline:3px solid #147572;outline-offset:2px}
+  main [data-plot-size] {min-height:0}
+  main [data-plot-size=small] > canvas {height:clamp(205px,24vh,270px)}
+  main [data-plot-size=large] > canvas {height:clamp(365px,56vh,670px)}
+}
+@media screen and (max-width:760px), screen and (pointer:coarse) {
+  .share-chart-actions [role=group] > button {min-height:44px;padding:5px 8px}
+}
+@media screen and (max-width:560px) {
+  .share-chart-actions [role=group] {flex:1 1 100%}
+  .share-chart-actions [role=group] > button {flex:1 1 auto;padding-inline:5px;min-width:46px;font-size:14px}
+  main [data-plot-size=large] > canvas {height:clamp(340px,48svh,480px)}
+}

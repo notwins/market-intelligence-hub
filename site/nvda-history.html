@@ -16,9 +16,10 @@
 <link rel="stylesheet" href="nvda-inline-peer-research.css?v=20261214.page-pickers">
 <link rel="stylesheet" href="nvda-peer-evidence.css?v=2">
 <link rel="stylesheet" href="nvda-statement-comparisons.css?v=20261218.contents">
-<script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261222.peer.charts"></script>
+<script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261229.phone1"></script>
 <script defer src="nvda-chart-controls.js?v=2"></script>
-<script defer src="nvda-history-charts.js?v=20261222.vector1"></script>
+<script defer src="share-chart-actions.js?v=1"></script>
+<script defer src="nvda-history-charts.js?v=20261229.actions1"></script>
 <script defer src="nvda-valuation.js?v=20261222.daily.close"></script>
 <script defer src="nvda-logo-ranking.js?v=20261201.ranked"></script>
 <script defer src="nvda-peer-controls.js?v=20261214.page-pickers"></script>
@@ -59,8 +60,12 @@
 <script defer src="si-earnings.js?v=20261222.earnings"></script>
 <script defer src="nvda-chart-overlay.js?v=20261222.earnings"></script>
 <script defer src="nvda-sigma-chart.js?v=20261222.earnings"></script>
+<link rel="stylesheet" href="ui-version.css?v=1"><script defer src="ui-version.js?v=nv1"></script>
+<link rel="stylesheet" href="share-chart-actions.css?v=1">
+<link rel="stylesheet" href="nvda-desk.css?v=1">
+<script defer src="nvda-desk.js?v=1"></script>
 </head>
-<body class="nvda-history-page">
+<body class="nvda-history-page" data-hub-mobile-pinned>
 <a class="nv-skip" href="#main">Skip to analysis</a>
 <main id="main" class="nv-main">
 <header class="nv-hero" id="overview"><div class="nv-shell">
@@ -68,9 +73,9 @@
   <div class="nv-hero-grid">
     <div class="nv-hero-copy">
       <div class="nv-brand"><img src="assets/company-logos/NVDA.webp" width="44" height="44" alt=""><span>NASDAQ <i></i> NVDA</span></div>
-      <h1 data-nv-stage="chapter">NVIDIA<br><em>in history.</em></h1>
+      <h1 data-nv-stage="chapter">NVIDIA <br><em>in history.</em></h1>
       <p data-nv-stage="chapter" data-nv-stage-delay="95">Explore how NVIDIA’s earnings, balance sheet and valuation changed as the business scaled, and how it compares with 30 technology peers.</p>
-      <div class="nv-hero-links"><a class="nv-primary" href="#financials">Explore the financials <span aria-hidden="true">↓</span></a><a href="#peers">Compare peers <span aria-hidden="true">↗</span></a><button type="button" id="nv-presenter-open" class="nv-presenter-launch" aria-controls="nv-presenter" aria-expanded="false" disabled>Open guided tour</button><button type="button" id="nv-full-print" class="nv-layout-button" data-nv-pdf-download aria-haspopup="dialog" aria-controls="nv-pdf-sections" disabled>Download NVIDIA PDF</button></div>
+      <div class="nv-hero-links"><a class="nv-primary" href="#financials">Financials <span aria-hidden="true">↓</span></a><a href="#peers">Compare peers <span aria-hidden="true">↗</span></a><button type="button" id="nv-presenter-open" class="nv-presenter-launch" aria-controls="nv-presenter" aria-expanded="false" disabled>Guided tour</button><button type="button" id="nv-full-print" class="nv-layout-button" data-nv-pdf-download aria-haspopup="dialog" aria-controls="nv-pdf-sections" disabled>Download NVIDIA PDF</button></div>
       <div role="status" data-nv-pdf-status></div>
     </div>
     <figure class="nv-hero-image" data-nv-stage="image" data-nv-stage-delay="130"><img src="assets/nvda-history-chip.webp" width="1200" height="800" alt="" fetchpriority="high"><figcaption><span>AI infrastructure</span><span>Concept illustration</span></figcaption></figure>
