@@ -10,7 +10,8 @@
     'si-beta2.html', 'si-beta2-pricing-lab.html', 'v4.html', 'quick-access.html',
     'site-map.html', 'accumulator-beta.html', 'accumulator-3d.html', 'accumulator-alpha.html',
     'desk.html',
-    'nvda-history.html'
+    'nvda-history.html',
+    'aapl-history.html', 'alphabet-history.html', 'amzn-history.html', 'baba-history.html', 'msft-history.html', 'tsmc-history.html', 'cross-market-history.html', 'cross-market-history-beta2.html', 'usd-sgd-history.html', 'xau-history.html'
   ]);
   if (!pages.has(name)) return;
   const equivalent = new Map([
