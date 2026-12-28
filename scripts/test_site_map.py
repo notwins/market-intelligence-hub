@@ -49,7 +49,8 @@ class SiteMapTests(unittest.TestCase):
             'quick-access.html#sgd', 'quick-access.html#usd', 'nvda-history.html',
             'tools/nvda-options.html', 'tools/nvda-options.html#nvda-sn-pricing', 'si-beta2.html#si-library',
         })
-        self.assertEqual(len(current), 119)
+        self.assertIn('tools/accumulator-alpha.html', current)
+        self.assertEqual(len(current), 120)
         self.assertEqual(len(set(current)), len(current) - 3)  # Main shortcuts intentionally share the real destination.
         for href in current:
             if href.startswith('https://'):
@@ -89,6 +90,7 @@ class SiteMapTests(unittest.TestCase):
         self.assertIn("['NVDA Accumulator', accumulatorBeta[1]]", menu)
         self.assertIn(f"['NVDA Accu PDF', '{beta}#full-page-pdf']", menu)
         links = [attrs['href'] for tag, attrs in HTML(tiles).tags if tag == 'a']
+        self.assertEqual(links.count('tools/accumulator-alpha.html'), 1)
         self.assertEqual(links.count(beta), 1)
         self.assertEqual(links.count(beta + '#full-page-pdf'), 1)
         self.assertNotIn('tools/accumulator.html', links)

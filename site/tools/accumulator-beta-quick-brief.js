@@ -2,13 +2,15 @@
   'use strict';
   const profile = window.AccumulatorBetaProfile;
   const symbol = profile?.symbol ?? 'NVDA';
-  const edition = profile?.edition ?? 'Beta 2';
+  const alpha = Boolean(window.document?.body?.classList?.contains?.('sn-alpha'));
+  const quoteLabel = quote => quote.product + (alpha && quote.upfrontBps ? ' ' + quote.upfrontBps + ' bp' : '');
+  const edition = profile?.edition ?? (alpha ? 'SN Alpha' : 'Beta 2');
   const fmt = window.AccumulatorFormat;
-  const sharePrice = symbol === 'NVDA' ? fmt.money : fmt.price;
+  const sharePrice = symbol === 'NVDA' && !alpha ? fmt.money : fmt.price;
   const cash = value => symbol === 'NVDA' ? fmt.pdfAmount(value) : fmt.money(value);
   const profit = value => symbol === 'NVDA' ? fmt.pdfPnl(value) : fmt.returnMoney(value);
   const rate = value => symbol === 'NVDA' ? fmt.pdfReturn(value) : fmt.signedRate(value);
-  const reportUrl = 'https://notwins.github.io/market-intelligence-hub/tools/' + (profile ? 'gld-accumulator-beta3.html' : 'accumulator-beta');
+  const reportUrl = 'https://notwins.github.io/market-intelligence-hub/tools/' + (profile ? 'gld-accumulator-beta3.html' : alpha ? 'accumulator-alpha.html' : 'accumulator-beta');
   const read = selector => document.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() || '';
   const readPrices = selector => symbol === 'NVDA' ? fmt.pdfPriceText(read(selector)) : read(selector);
   const date = value => value ? new Intl.DateTimeFormat('en-GB', {
@@ -434,7 +436,7 @@
       const active = view.compare ? view.comparison?.rows.find(row => row.id === view.comparison.active) : null;
       const byRate = view.comparison?.metric === 'rate';
       const quoteDate = [...new Set(notes.map(({quote}) => date(quote.asOf)).filter(Boolean))].join(' / ');
-      const issuers = [...new Set(notes.map(({quote}) => quote.product))];
+      const issuers = [...new Set(notes.map(({quote}) => quoteLabel(quote)))];
       const singleIssuer = issuers.length === 1 ? issuers[0] : '';
       const description = [singleIssuer, active?.name, quoteDate && 'Quotes ' + quoteDate].filter(Boolean).join('  /  ');
       heading('Selected quote structures', description, 20 + 8 * (notes.length + 1));
@@ -453,7 +455,7 @@
       notes.forEach(({quote}, i) => {
         const val = active?.values[i];
         if (i % 2 === 0 || quote.id === live?.quote.id) fill(quote.id === live?.quote.id ? 'secondaryLight' : 'panel', margin, y, width, 8);
-        const row = [...(singleIssuer ? [] : [quote.product]), quote.months + 'M', fmt.quote(quote.strike), fmt.quote(quote.ko), quote.minimum + 'M'];
+        const row = [...(singleIssuer ? [] : [quoteLabel(quote)]), quote.months + 'M', fmt.quote(quote.strike), fmt.quote(quote.ko), quote.minimum + 'M'];
         if (active) row.push(val ? (byRate ? rate(val.rate) : profit(val.pnl)) : '-');
         row.forEach((label, col) => text(label, margin + offsets[col], y + 4.9, 9,
           col === resultIndex && val ? (val.pnl < 0 ? 'negative' : 'positive') : 'ink', {align:col===resultIndex?'right':'left',weight:col===0?'bold':'normal'}));
@@ -477,7 +479,7 @@
     if (view.deal || path) {
       const quote = live?.quote;
       page(deal ? 'Buy ' + symbol + ' at ' + sharePrice(sim.strike) : path ? live.path : 'Pricing & capital',
-        deal ? quote.product + '  /  ' + quote.months + ' months  /  ' + quote.minimum + '-month guarantee  /  ' + style + ' colour style  /  ' + stamp : null);
+        deal ? (window.AccumulatorAlphaView?.label(quote) || quote.product) + '  /  ' + quote.months + ' months  /  ' + quote.minimum + '-month guarantee  /  ' + style + ' colour style  /  ' + stamp : null);
       if (deal) {
         const gap = Math.round((live.spot - sim.strike) * 100) / 100;
         const entry = gap === 0 ? 'Equal to the starting price' :

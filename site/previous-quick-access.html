@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head><!-- Public layout 28 Dec 2026 / 1673331. Live data and access controls. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Quick Access · Market Intel</title>
+  <meta name="description" content="Open your private My Watchlist, Daily PDFs, Global Macro, Cross-Asset Returns, Share IV &amp; valuation, My Calls and NVIDIA tools.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/previous-quick-access-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/previous-quick-access-180.png">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2">
+  <link rel="stylesheet" href="quick-access.css?v=watchlist.fedinvest">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261227.shareIV"></script>
+  <script defer src="v3-core.js"></script>
+  <script defer src="bonds-beta-data.js"></script>
+  <script defer src="Bond%20Prices%20-%20Type%20JS%20-%2016-Nov-03.10.js"></script>
+  <script defer src="stocks-beta2-charts.js"></script>
+  <script defer src="share-prices.js?v=watchlist.recent.closes" data-price-render-only></script>
+  <script defer src="quick-access-data.js?v=20261222.book.holdings"></script>
+  <script defer src="watchlist-history-data.js?v=2"></script>
+  <script defer src="watchlist-history.js?v=2"></script>
+  <script defer src="quick-access.js?v=watchlist.fedinvest"></script>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="canonical" href="quick-access.html">
+<link rel="stylesheet" href="ui-version.css?v=1"><script defer src="ui-version.js?v=1"></script>
+</head>
+<body>
+  <main class="qa" id="main">
+    <header class="qa-header">
+      <h1>Quick Access</h1>
+      <a class="brand" href="desk.html">Market Intel</a>
+    </header>
+    <nav class="shortcuts" aria-label="Frequent destinations">
+      <a href="daily-research-archive.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5h22v23H5zM10 10h12M10 16h12M10 22h8"/></svg><span>Daily Research Archive<small>Original Rates / FX, Credit and Earnings dashboards</small></span></a>
+      <a href="daily-pdfs.html" class="daily-pdfs"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3h12l6 6v16H9zM21 3v7h6M5 7v22h18M14 14h8m-8 5h6"/></svg><span>Daily PDFs<small>Email editions · 09:00, 13:00 and 19:00 SGT</small></span></a>
+      <a class="returns" href="global-macro.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M3 16h26M6 8q10 5 20 0M6 24q10-5 20 0"/></svg><span>Global Macro Dashboard<small>Five economies, FX heatmaps and yield curves</small></span></a>
+      <a class="returns" href="cross-asset-returns.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4v23h24M8 18l6-8 6 4 8-9M8 22l6-4 6 3 8-6"/></svg><span>Cross-Asset Returns<small>Monthly and cumulative USD returns, volatility and company size</small></span></a>
+      <a class="returns" href="equity-volatility.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4v23h24M7 17l4-5 4 8 5-14 4 9 4-5"/></svg><span><strong>Share IV &amp; valuation</strong><small>Price, P/E, P/B and options IV</small></span></a>
+      <a href="carry-trade.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10h23l-6-6M28 22H5l6 6"/></svg><span>USD/CHF Carry Trade<small>10-year history, cash flows &amp; refinancing</small></span></a>
+      <a href="my-calls.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4v24M12 6h15M12 16h11M12 26h15"/><circle cx="7" cy="6" r="2"/><circle cx="7" cy="16" r="2"/><circle cx="7" cy="26" r="2"/></svg><span>My Calls<small>Trades, views &amp; timeline</small></span></a>
+      <a href="nvda-history.html"><img src="assets/company-logos/NVDA.webp" width="34" height="34" alt=""><span>NVDA Historical<small>Prices &amp; comparisons</small></span></a>
+      <a href="nvda-peer-charts.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4v24h24M7 21l7-8 5 3 8-9M7 25h20"/></svg><span>NVDA Peer Charts<small>31 companies · Prices, valuation &amp; revenue geography</small></span></a>
+      <a href="tools/pdf-merge/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8h17v20H5zM10 8V4h17v19h-5M9 18h9m-4-5v10"/></svg><span>PDF Merge<small>Select, reorder and combine pages</small></span></a>
+      <a href="tools/pdf-convert/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M22 13V9l-6-5H6v24h16v-4M16 4v6h6M10 14h5m-5 5h18m-5-5 5 5-5 5"/></svg><span>PDF to Office<small>Word, Excel &amp; PowerPoint</small></span></a>
+      <a href="tools/pdf-convert/#compress"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 4 10 10M5 14h9V5m14 23L18 18m9 0h-9v9M21 5h6v6M5 21v6h6"/></svg><span>Reduce PDF size<small>Compress images or rebuild text &amp; tables</small></span></a>
+      <a href="tools/nvda-options.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5v22h24M5 22h10L27 8M6 11l10 11h11"/></svg><span>NVDA Option<small>Options &amp; payoffs</small></span></a>
+      <a href="tools/accumulator-beta.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h24V6h-8v7h-8v7H4z"/></svg><span>NVDA Accumulator<small>Pricing &amp; scenarios</small></span></a>
+      <a href="tools/accumulator-beta.html#full-page-pdf"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 3h12l6 6v20H7zM19 3v7h6M12 15h8m-8 5h8m-8 5h4"/></svg><span>NVDA Accu PDF<small>Enter terms &amp; download</small></span></a>
+      <a href="nvda-accu-logs.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h20v24H6zM11 10h10M11 16h10M11 22h7"/></svg><span>NVDA Accu Logs<small>Open saved trades</small></span></a>
+      <a href="si-beta2.html#si-library"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 6h24v21H4zM4 12h24M10 22v-3m6 3v-6m6 6v-8"/></svg><span>Shares SI Beta 2<small>Watchlist &amp; full list</small></span></a>
+    </nav>
+    <div class="section-head" id="holdings">
+      <span id="holdings-fx" class="view-anchor"></span>
+      <span id="holdings-shares" class="view-anchor"></span>
+      <span id="holdings-history" class="view-anchor"></span>
+      <span id="holdings-private" class="view-anchor"></span>
+      <h2>My Watchlist</h2>
+      <div><a href="#watchlist">Market bond lists</a><a href="carry-trade.html#swiss-data">Swiss yields</a><a href="fred-feed.html">50Y Treasury &amp; FX history</a><a href="credit-yields.html">Credit &amp; Yields · USD / SGD</a><a href="bonds-beta.html">Bond charts</a><a href="v4.html#master/pivot">Master Pivot</a></div>
+    </div>
+    <nav class="views" aria-label="My Watchlist">
+      <a href="#holdings">Bonds <span id="count-holdings"></span></a>
+      <a href="#holdings-fx">FX <span id="count-fx"></span></a>
+      <a href="#holdings-shares">Shares <span id="count-shares"></span></a>
+      <a href="#holdings-history">Price History</a>
+    </nav>
+    <nav class="bond-views" aria-label="Market bond lists" hidden>
+      <a href="#watchlist">Temasek &amp; UST <span id="count-watchlist"></span></a>
+      <a href="#sgd">SGD bonds <span id="count-sgd"></span></a>
+      <a href="#usd">USD bonds <span id="count-usd"></span></a>
+    </nav>
+    <p role="alert" id="load-error" class="alert" hidden></p>
+    <section id="private-view" hidden>
+      <div class="private-controls">
+        <div><strong id="local-state">Private watchlist</strong><p id="local-hint">Open the watchlist saved on this device.</p></div>
+        <div class="file-actions">
+          <input type="file" id="private-file" accept=".json,application/json" hidden>
+          <button id="choose" type="button">Open list</button>
+          <button id="forget" type="button" hidden>Clear list</button>
+          <label><input type="checkbox" id="remember"> Remember on this device</label>
+        </div>
+      </div>
+      <p role="alert" id="file-error" class="alert" hidden></p>
+      <div id="portfolio" hidden>
+        <div id="breakdown"></div>
+        <div class="fx-heading"><h3>Booked FX pairs</h3><a href="v4.html#history/fx">FX history</a></div>
+        <div id="pairs"></div>
+        <p class="caption" id="fx-note"></p>
+      </div>
+    </section>
+    <section id="list" aria-labelledby="list-title">
+      <div class="list-controls">
+        <div><h3 id="list-title">Loading lists…</h3><p id="basis" class="caption"></p></div>
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="Name, ISIN or currency" aria-label="Search by bond name, ISIN or currency" id="search" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div id="filters" hidden><label><input type="checkbox" id="uncategorised"> <span></span></label></div>
+      <div class="table-box">
+        <table aria-labelledby="list-title">
+          <thead id="columns"></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="no-rows" hidden></p>
+      </div>
+      <div class="page-bar"><span id="results" role="status"></span><div id="pages" hidden><button id="previous" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button></div></div>
+    </section>
+    <section id="price-history" aria-labelledby="history-title" hidden>
+      <div class="history-head">
+        <div><h3 id="history-title">Price History</h3><p id="history-updated" class="caption" role="status"></p></div>
+        <button id="history-refresh" type="button">Check latest prices</button>
+      </div>
+      <div class="history-controls">
+        <label>Instrument<select id="history-instrument"></select></label>
+        <label>Range<select id="history-period"><option value="1">1 month</option><option value="3">3 months</option><option value="12">1 year</option><option value="60" selected>5 years</option></select></label>
+      </div>
+      <p id="history-empty" class="caption"></p>
+      <div id="history-chart" hidden>
+        <p id="history-unit" class="caption"></p>
+        <div id="history-series" aria-label="Latest values in the selected period"></div>
+        <canvas id="history-plot" role="img" aria-label="Historical price chart" aria-describedby="history-unit history-reading"></canvas>
+        <label class="history-date">Observation date<input id="history-date" type="range" min="0" step="1" max="0" value="0"></label>
+        <output id="history-reading" for="history-date"></output>
+        <p id="history-model-note" class="caption" hidden>Dashed prices use same-day Treasury yields. The Treasury curve covers newer dates when available. <a href="https://fred.stlouisfed.org/series/DGS10" rel="noreferrer">FRED</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" rel="noreferrer">U.S. Treasury</a></p>
+        <p id="history-strip-note" class="caption" hidden>Principal STRIPS use a single payment at maturity. The modeled window starts from compatible Treasury issue terms. The STRIP creation date is unavailable.</p>
+      </div>
+      <details id="history-gaps" class="notes" hidden>
+        <summary>Price feed gaps</summary>
+        <div id="history-gaps-list"></div>
+      </details>
+    </section>
+    <details class="notes">
+      <summary>Sources &amp; definitions</summary>
+      <p>Temasek and U.S. Treasury prices come from the bond watchlist. Bid and ask are quoted per 100 of face value. The yield basis appears below each yield. A retained price is the most recent saved observation after an unsuccessful check.</p>
+      <p>My Watchlist lists unique securities from the saved open positions. FX pairs reference foreign currencies against SGD. The Shares tab includes listed ETFs.</p>
+      <p>Security prices match by exact ISIN and currency. Master Pivot prices are undated. Fixed AR is the advance rate in the file. A dash marks unavailable data.</p>
+      <p>FedInvest closes are dated TreasuryDirect end-of-day prices. Price History includes recent closes and Treasury yield estimates. <a href="https://www.treasurydirect.gov/GA-FI/FedInvest/todaySecurityPriceDate.htm" rel="noreferrer">TreasuryDirect FedInvest</a></p>
+      <p>FX reference rates come from the Federal Reserve H.10 snapshot. The rate is in units of the second currency per unit of the first. Cross rates use observations from the same date. <a href="fred-feed.html">History and CSV downloads</a>.</p>
+      <p>Booked FX references use the Hub’s Friday-ending Federal Reserve H.10 data.</p>
+    </details>
+    <noscript>Enable JavaScript to open the watchlist.</noscript>
+  </main>
+</body>
+</html>

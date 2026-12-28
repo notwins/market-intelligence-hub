@@ -121,3 +121,84 @@ html[data-display-mode=dark] .si-share,html[data-display-mode=dark] .si-currency
 @media(max-width:500px){.si-share-filter{grid-template-columns:42px 56px minmax(120px,1fr)}}
 
 .si-reference-link { white-space:nowrap; font-weight:650; text-underline-offset:2px; }
+
+/* The historical route shares the FCN destinations and the original pivot. */
+#main:has(.history-page>.si-scope) {padding-top:12px}
+#main:has(.history-page>.si-scope) :is(.overview-switch,.hub-extra-links) {margin-block:0 8px;min-height:0;padding-block:3px}
+.history-page:has(>.si-scope) .history-opener {display:none}
+.history-page>.si-scope {border-radius:12px;padding:14px;background:#fff}
+.si-pricing-heading,.si-pricing-heading nav,.si-filter-actions,.si-filter-actions [role=group] {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.si-pricing-heading {justify-content:space-between}
+.si-pricing-heading h1 {margin:0 auto 0 0;font-size:24px}
+.si-pricing-heading .si-back {order:3;font-size:13px}
+.si-pricing-heading nav a,.si-filter-actions button {padding:8px 12px;border-radius:7px;border:1px solid #d0deda;background:#fff;color:#154e46;font-weight:650;font-size:14px;min-height:40px;line-height:1.35;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.si-pricing-heading nav a:hover,.si-filter-actions button:hover,.si-filter-actions button[aria-expanded=true] {background:#f0f7f3}
+.si-filter-actions button[aria-pressed=true] {background:#175c4d;color:white;border-color:#175c4d}
+.si-filter-actions {justify-content:space-between}
+.si-filter-actions #si-save-message {font-size:13px}
+.si-filter-actions #si-save-message:empty {display:none}
+.si-filter-box[data-advanced=false] :is(.si-quick-top,.si-quick-grid,.si-filter-note,.si-quick-bottom label:last-child,.si-quick-heading strong) {display:none}
+.si-filter-box[data-advanced=false] .si-quick {display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;background:#f7faf9}
+.si-filter-box[data-advanced=false] .si-quick-bottom {order:-1;flex:1 1 340px;margin:0}
+.si-filter-box[data-advanced=false] .si-quick-heading {margin:0}
+.si-filter-box .si-quick .si-search #si-query {min-height:40px;font-size:15px}
+.si-filter-actions [data-si-more] {margin-left:auto}
+.si-scope .si-meta {margin:9px 0;font-size:13px}
+.si-scope .si-records {margin:10px 0;border-radius:8px;padding:10px}
+.si-scope .si-records>summary {min-height:34px}
+.si-scope :is(#si-count,.si-layout-note) {display:inline-block;margin:4px 10px 9px 0;font-size:13px}
+.si-pivot-panel,.si-scope .si-method {border:1px solid #d4e0dd;border-radius:8px;padding:10px 14px}
+.si-pivot-panel>summary,.si-scope .si-method>summary {cursor:pointer;font-weight:650;padding:5px 0}
+.si-scope .si-table-wrap {max-height:min(74vh,960px);overflow:auto}
+.si-scope .si-table-wrap table {font-size:14px;width:100%;min-width:950px}
+.si-scope .si-table-wrap thead th {position:sticky;top:0;background:#eff5f3;z-index:2;font-size:13px}
+.si-scope .si-table-wrap :is(td,th) {vertical-align:middle;line-height:1.38;padding:7px 6px}
+.si-scope .si-table-wrap .si-basket-line {display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.si-scope .si-table-wrap .si-save {font-size:21px;line-height:1;background:white;border:1px solid #d2dedb;border-radius:6px;padding:5px;width:37px;min-height:37px;color:#4c646b;cursor:pointer}
+.si-scope .si-save[aria-pressed=true] {color:#975f13;background:#fff5dc}
+.si-scope .si-table-wrap tr:hover :is(td,th[scope=row]) {background-color:#f0f7f4}
+.si-scope .si-action-note {display:block;font-size:11px;color:#546d71}
+.si-scope .si-reference-link {display:inline-block;font-weight:700;padding:7px 0;text-decoration:underline}
+.si-scope tbody td:nth-child(n+5):nth-child(-n+10) {text-align:right}
+.si-scope .si-table-wrap .tc-heat[data-tc-scale="lower"] {background:transparent!important}
+.si-scope .tc-heat[data-tc-scale="lower"][data-tc-band="0"] {color:#146354!important}
+.si-scope .tc-heat[data-tc-scale="lower"][data-tc-band="1"] {color:#365e89!important}
+.si-scope .tc-heat[data-tc-scale="lower"][data-tc-band="2"] {color:#79591a!important}
+.si-scope .tc-heat[data-tc-scale="lower"][data-tc-band="3"] {color:#914819!important}
+.si-scope .tc-heat[data-tc-scale="lower"][data-tc-band="4"] {color:#a43047!important}
+.si-scope .si-table-wrap .tc-heat .si-term-value {font-weight:750}
+@media(max-width:760px){
+ .history-page>.si-scope {padding:9px}
+ .si-pricing-heading .si-back {order:0}
+ .si-pricing-heading nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .si-pricing-heading nav a {padding:7px;font-size:13px}
+ .si-scope .si-meta span {margin:0;font-size:12px}
+ .si-filter-actions [role=group] {gap:3px}
+ .si-filter-actions button {font-size:13px;padding:6px}
+ .si-filter-actions [data-si-more] {margin-left:0}
+ .si-scope .si-filter-box[data-advanced=false] .si-quick {padding:6px;gap:6px}
+ .si-filter-box .si-quick .si-search #si-query {font-size:16px}
+ .si-scope .si-quick-heading {flex:1 0 100%;flex-wrap:wrap}
+ .si-scope .si-table-wrap table {min-width:840px;table-layout:auto}
+ .si-scope .si-table-wrap .si-source-column {display:table-cell!important}
+ .si-scope .si-table-wrap :is(td,th) {font-size:13px;white-space:normal}
+ .si-scope .si-table-wrap .si-basket {min-width:150px;text-align:left}
+ .si-scope .si-table-wrap .si-basket-line {flex-wrap:wrap}
+ .si-scope .si-reference-link {min-height:40px;white-space:nowrap}
+}
+
+.si-scope .si-pages:not([hidden]) {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 10px;color:#435d63;font-size:14px;font-variant-numeric:tabular-nums}
+.si-scope .si-pages label {display:inline-flex;gap:7px;align-items:center;font-weight:650}
+.si-scope .si-pages :is(select,button) {min-height:37px;min-width:40px;border:1px solid #c3d6d5;background:#fff;color:#155c50;border-radius:6px;padding:6px 11px;font-size:14px;font-weight:650}
+.si-scope .si-pages button:enabled:hover {background:#e9f5f1}
+.si-scope .si-pages button:disabled {color:#859393;background:#f6f8f7;cursor:default}
+.si-scope #si-page-count {margin-right:auto}
+.si-scope #si-rows .si-paged-out {display:none!important}
+@media(max-width:760px){
+ .si-scope .si-pages :is(select,button) {padding:5px 8px;min-height:42px;font-size:15px}
+ .si-scope #si-page-count {flex:1;min-width:120px}
+}
+@media print {
+ .si-scope .si-pages {display:none!important}
+ .si-scope #si-rows tr.si-paged-out:not(.tc-filtered) {display:table-row!important}
+}

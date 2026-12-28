@@ -17,8 +17,9 @@
   const cellClass = n => n < 0 ? 'negative' : n > 0 ? 'positive' : '';
   const heat = (pnl, payment) => window.AccumulatorBetaTable?.heat(pnl, payment) || '';
   const letter = index => String.fromCharCode(65 + index);
-  const label = (note, index) => letter(index) + ' · ' + note.quote.product;
-  const quoteLabel = q => q.product + ' · ' + quotePct(q.strike) + ' strike · ' + q.months + 'M · ' + quotePct(q.ko) + ' KO · ' + q.minimum + 'M guarantee';
+  const quoteName = q => q.product + (q.upfrontBps && Accumulator.additionalGrid ? ' ' + q.upfrontBps + ' bp' : '');
+  const label = (note, index) => letter(index) + ' · ' + quoteName(note.quote);
+  const quoteLabel = q => quoteName(q) + ' · ' + quotePct(q.strike) + ' strike · ' + q.months + 'M · ' + quotePct(q.ko) + ' KO · ' + q.minimum + 'M guarantee';
   const milestones = [
     [0, 'KO immediately'],
     [1, 'KO after 1 month'],
@@ -99,7 +100,7 @@
   if (comparisonNotes) comparisonNotes.innerHTML = notesMarkup;
   else root.insertAdjacentHTML('beforeend', notesMarkup);
 
-  const quoteChoice = q => `<label><input type="checkbox" data-cmp-quote="${q.id}"><span><b>${q.product} · ${quotePct(q.strike)}</b><small>${q.months}M tenor · ${quotePct(q.ko)} KO · ${q.minimum}M guarantee${q.template?' · Model':q.originalId?' · Saved quote':''}</small></span></label>`;
+  const quoteChoice = q => `<label><input type="checkbox" data-cmp-quote="${q.id}"><span><b>${quoteName(q)} · ${quotePct(q.strike)}</b><small>${q.months}M tenor · ${quotePct(q.ko)} KO · ${q.minimum}M guarantee${q.template?' · Model':q.originalId?' · Saved quote':''}</small></span></label>`;
   byId('cmp-choices').innerHTML = quotes.map(quoteChoice).join('');
 
   function read(id, fallback, placeholder = fallback) {
@@ -524,7 +525,7 @@
     currentSettings = null;
     const selectQuotes = Array.from(selected, id => quoteById.get(id));
     root.querySelectorAll('[data-cmp-quote]').forEach(box => { box.checked = selected.has(box.dataset.cmpQuote); });
-    byId('cmp-basket').innerHTML = selectQuotes.map((q,i) => `<button class="cmp-picked" type="button" data-cmp-remove="${q.id}" aria-label="Remove ${quoteLabel(q)}"><span>${letter(i)} · ${q.product}${q.template?' model':''} <b>${quotePct(q.strike)}</b> · ${q.months}M</span><span aria-hidden="true">×</span></button>`).join('');
+    byId('cmp-basket').innerHTML = selectQuotes.map((q,i) => `<button class="cmp-picked" type="button" data-cmp-remove="${q.id}" aria-label="Remove ${quoteLabel(q)}"><span>${letter(i)} · ${quoteName(q)}${q.template?' model':''} <b>${quotePct(q.strike)}</b> · ${q.months}M</span><span aria-hidden="true">×</span></button>`).join('');
     byId('cmp-clear').disabled = !selectQuotes.length;
     byId('cmp-selection-count').textContent = 'Edit selection · ' + selectQuotes.length + ' selected';
     const current = Accumulator.quotes.find(q => q.id === byId('quote').value);

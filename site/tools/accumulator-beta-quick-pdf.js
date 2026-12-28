@@ -4,8 +4,9 @@
   const profile = window.AccumulatorBetaProfile;
   const fmt = window.AccumulatorFormat;
   const symbol = profile?.symbol ?? 'NVDA';
-  const sharePrice = symbol === 'NVDA' ? fmt.money : fmt.price;
-  const editionLabel = profile?.edition ?? 'Beta 2';
+  const alpha = Boolean(window.document?.body?.classList?.contains?.('sn-alpha'));
+  const sharePrice = symbol === 'NVDA' && !alpha ? fmt.money : fmt.price;
+  const editionLabel = profile?.edition ?? (alpha ? 'SN Alpha' : 'Beta 2');
   const byId = id => document.getElementById(id);
   const modal = byId('beta-quick-pdf');
   const form = modal.querySelector('form');
