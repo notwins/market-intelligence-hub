@@ -6,12 +6,12 @@ const sweetSpotRows=sweetSpotSeed?JSON.parse(sweetSpotSeed):[];
 const sweetSpotRefs=new Set(sweetSpotRows.map(row=>row.reference));
 const latestSeed=$('si-latest-combo-seed')?.textContent;
 const latestCombo=latestSeed?JSON.parse(latestSeed):null;
-const latestVariants=(latestCombo?.variants||[]).map(({quotes,...terms})=>({
- ...terms,
+const latestVariants=(latestCombo?.variants||[]).map(({quotes,comparison,...terms})=>({
+ ...terms,comparison,
  rows:quotes.map(quote=>({...terms,...quote,source_date:latestCombo.source_date,
   reference_date:latestCombo.reference_date,
   currency:latestCombo.currency,tenor_source_value:latestCombo.tenor_source_value,
-  coupon_pct:latestCombo.coupon_pct,upfront_pct:latestCombo.upfront_pct,
+  coupon_pct:quote.coupon_pct??terms.coupon_pct??latestCombo.coupon_pct,upfront_pct:latestCombo.upfront_pct,
   source_kind:'indicative_pricing',coupon_basis:'unconfirmed'}))
 }));
 const latestRows=latestVariants.flatMap(variant=>variant.rows);
@@ -616,9 +616,10 @@ $('latest-si-combo')?.addEventListener('click',openBatchReference);
 if(latestSeed){
  $('latest-si-variations').innerHTML=latestVariants.map(variant=>`<article class="combo-variation">
   <h3>${E(variant.shares.join(' + '))}</h3>
-  <p class="help"><b>${variant.settlement_days} days · ${E(C.displayDate(variant.settlement_date))}</b> · ${variant.step_down_pp} pp step-down</p>
+  <p class="help"><b>${variant.settlement_days} days · ${E(C.displayDate(variant.settlement_date))}</b>${variant.comparison?` · ${E(variant.comparison)}`:''}</p>
   <div class="combo-picks">${variant.rows.map(row=>`<a href="?reference=${E(row.reference)}#preview-title" data-sweet-spot-reference="${E(row.reference)}">
-   <span>KI ${row.ki_pct}% · KO ${row.ko_pct}%</span><b>${row.strike_pct.toFixed(2)}% strike</b><small>RFQ ${E(row.reference.slice(4))} ↗</small></a>`).join('')}</div>
+   <span>KI ${row.ki_pct}% · KO ${row.ko_pct}%</span><b>${row.strike_pct.toFixed(2)}% strike</b>
+   <small>${row.coupon_pct}% coupon · ${row.step_down_pp} pp step-down</small><small>RFQ ${E(row.reference.slice(4))} ↗</small></a>`).join('')}</div>
  </article>`).join('');
 }
 function openRequestedReference(){
