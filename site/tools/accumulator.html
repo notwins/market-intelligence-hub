@@ -345,7 +345,7 @@
     <h3 id="si-strike-heading">SI · OCBC structured investment <span class="pricing-summary-date"></span></h3>
     <div class="pricing-scroll" role="region" aria-labelledby="si-strike-heading" tabindex="0"></div>
   </div>
-  <p class="pricing-help pricing-workings">GM means guaranteed months. A dash marks an unavailable strike. The spread grids are for normal accumulators with monthly settlement and a KO+1 settlement cycle.</p>
+  <p class="pricing-help pricing-workings">GM means guaranteed months. A dash marks an unavailable strike. The grids use normal accumulation, monthly settlement and a KO+1 settlement cycle. <a href="accumulator-3d.html#pricing-2026-12-22-sn">Previous SN pricing</a></p>
 </section>
 <dialog id="pricing-compare" aria-labelledby="compare-title">
   <div class="pricing-heading-line"><h2 id="compare-title"></h2><button type="button" autofocus>Close</button></div>
@@ -376,6 +376,7 @@
 <div class="quote-actions"><span id="pricingStatus" role="status"></span><a href="#compare">View comparison</a><a href="#sn-model-pricing">SN Model Pricing</a><a href="#manual-terms">Manual SI / SN</a><a href="#full-page-pdf">Full Page PDF</a><a href="#pricing-archive">Pricing archive</a><a href="#chartTitle">View price graph</a><a href="#accumulator-guide">Step-by-step guide</a></div>
 <div class="quote-grids">
 <section class="quote-issuer sn" aria-labelledby="snTitle"><h3 id="snTitle">Structured note (SN)</h3><p class="pricing-note">Normal · Monthly settlement</p><div id="snQuotes"></div><div id="quotesTable"></div></section>
+<section class="quote-issuer sn" aria-labelledby="sn200Title"><h3 id="sn200Title">Structured note (SN)</h3><p class="pricing-note">Normal · Monthly settlement</p><div id="sn-200Quotes"></div></section>
 <section class="quote-issuer si" aria-labelledby="siTitle"><h3 id="siTitle">OCBC SI · Structured investment</h3><p class="pricing-note">Normal · Monthly settlement · KO+1 settlement cycle</p><div id="siQuotes"></div></section>
 </div>
 </section>
@@ -736,16 +737,21 @@
 <script src="accumulator-beta-default-trades.js?v=20261222-names"></script>
 <script src="accumulator-beta-saved-setups.js?v=20261222-names"></script>
 <script src="accumulator-beta-table-view.js?v=20261214-si-sofr"></script>
-<script src="accumulator-quotes.js?v=20261222-si-sn"></script><script id="accumulator-model">
+<script src="accumulator-quotes.js?v=20261228-sn"></script>
+<script src="accumulator-spread-quotes.js?v=20261228-sn"></script>
+<script id="accumulator-model">
 'use strict';
 const Accumulator = (() => {
-  const pricingTables = window.AccumulatorQuotes;
+  const desk200 = window.AccumulatorSpreadQuotes?.snDesk200;
+  const pricingTables = [...window.AccumulatorQuotes];
+  if (desk200) pricingTables.splice(1, 0, {...desk200,id:'sn-200'});
   const quoteId = (table, row, minimum) => [table.id, row.months, row.ko, minimum].join('-');
   const tableQuotes = pricingTables.flatMap(table =>
     table.rows.flatMap(row => (row.guarantees || table.guarantees).flatMap((minimum, column) => {
       const strike = row.strikes[column];
       return strike === null ? [] : [{
         id:quoteId(table,row,minimum), product:table.label, asOf:table.asOf, months:row.months, days:row.days,
+        upfrontBps:table.upfrontBps,
         label:'Normal', strike, ko:row.ko, multiple:1, minimum,
         knownMonthEnds:table.guaranteeDays?.[row.months] || [], guaranteedDays:table.guaranteeDays?.[row.months]?.[column] ?? null
       }];
@@ -755,7 +761,7 @@ const Accumulator = (() => {
     const dates=[...new Set(quotes.map(q=>q.asOf))];
     const label=date=>date ? new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z')) : 'date unavailable';
     if(dates.length===1)return label(dates[0]);
-    return [...new Set(quotes.map(q=>(q.product||q.label)+' '+label(q.asOf)))].join(' / ');
+    return [...new Set(quotes.map(q=>(q.product||q.label)+(q.upfrontBps?' '+q.upfrontBps+' bp':'')+' '+label(q.asOf)))].join(' / ');
   }
   const earlierQuotes = [];
   const quotes = [...tableQuotes, ...earlierQuotes];
@@ -915,6 +921,7 @@ function savedQuote(raw){
   return {id,product:raw.product,asOf,months:raw.months,days:raw.days,label:'Normal',strike:raw.strike,
     ko:raw.ko,multiple:1,minimum:raw.minimum,knownMonthEnds:raw.knownMonthEnds.slice(),
     guaranteedDays:Number.isInteger(raw.guaranteedDays)?raw.guaranteedDays:null,
+    ...(['SN','JPM SN'].includes(raw.product)&&[200,300].includes(raw.upfrontBps)?{upfrontBps:raw.upfrontBps}:{}),
     ...(raw.template===true?{template:true}:{}),
     ...(booked?{traded:true,sizing:'daily',fundingMode:'booked',dailyShares:raw.dailyShares}:{}),
     ...(modelDaily?{sizing:'daily',quantityWithinBudget:raw.quantityWithinBudget===true,dailyShares:raw.dailyShares}:{}),
@@ -1057,7 +1064,7 @@ const pricingUSD=new Intl.NumberFormat('en-US',{
 let pricingGridSpot;
 function quoteLabel(q){
   const model=q.template&&/^(manual|reference)-/.test(q.originalId||q.id);
-  return (model?'Model · ':q.template?'Trade template · ':q.originalId?'Saved quote · ':'')+q.product+' · '+q.months+'M · '+fmt.quote(q.strike)+
+  return (model?'Model · ':q.template?'Trade template · ':q.originalId?'Saved quote · ':'')+q.product+(q.upfrontBps?' '+q.upfrontBps+' bp upfront':'')+' · '+q.months+'M · '+fmt.quote(q.strike)+
     ' strike / '+fmt.quote(q.ko)+' KO · '+q.minimum+'M guarantee'+(q.id==='nv9086'?' · earlier quote':'');
 }
 function strikeButton(id,strike,description,loading){
@@ -1082,7 +1089,7 @@ function tenorTable(table, months, rows, guarantees, loading, earlier=false){
     const cells=row.strikes.map((strike,column)=>{
       if(strike===null) return '<td><span class="unquoted">'+(row.missing?.[column] || 'No strike supplied')+'</span></td>';
       const minimum=guarantees[column];
-      const description=table.label+', '+months+' months, '+fmt.quote(row.ko)+' KO, '+minimum+'-month guarantee';
+      const description=table.label+(table.upfrontBps?' '+table.upfrontBps+' bp upfront':'')+', '+months+' months, '+fmt.quote(row.ko)+' KO, '+minimum+'-month guarantee';
       const id=row.quoteId || A.quoteId(table,row,minimum);
       return '<td>'+strikeButton(id,strike,description,loading)+'</td>';
     });
@@ -1110,9 +1117,9 @@ function populate(){
     list.innerHTML=pricingTableMarkup(table,false);
     const issuer=list.closest('.quote-issuer');
     const title=issuer.querySelector('h3').textContent;
-    const note=issuer.querySelector('.pricing-note').textContent;
+    const note=issuer.querySelector('.pricing-note').textContent+(table.upfrontBps?' · '+table.upfrontBps+' bp upfront':'');
     if(table.id==='sn') el('quotesTable').innerHTML=earlier(table,false);
-    return '<section class="quote-issuer '+table.id+'"><h3>'+title+'</h3><p class="pricing-note">'+note+
+    return '<section class="quote-issuer '+(table.upfrontBps?'sn':table.id)+'"><h3>'+title+'</h3><p class="pricing-note">'+note+
       '</p>'+pricingTableMarkup(table,true)+(table.id==='sn'?earlier(table,true):'')+'</section>';
   }).join('');
   el('overviewPaths').innerHTML=el('quickPaths').innerHTML=A.scenarios.map(s=>'<button data-scenario="'+s.id+'">'+s.name+'</button>').join('');
@@ -1891,9 +1898,8 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="accumulator-beta-pdf-editions.js?v=20261223-return-grid" defer></script>
 <script src="accumulator-beta-pdf-research.js?v=20261222-whole-usd" defer></script>
 <script src="accumulator-beta-quick-pdf.js?v=20261222-whole-usd" defer></script>
-<script src="accumulator-spread-quotes.js?v=20261223-spread-grids"></script>
-<script src="accumulator-3d-pricing.js?v=20261223-summary-mount"></script>
-<script defer src="accumulator-3d-pdf.js?v=20261223-spread-grids"></script>
+<script src="accumulator-3d-pricing.js?v=20261228-sn"></script>
+<script defer src="accumulator-3d-pdf.js?v=20261228-sn"></script>
 <script>
 (function(){
   const spot=document.getElementById('spot'), amount=document.getElementById('capital');

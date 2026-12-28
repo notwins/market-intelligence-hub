@@ -158,9 +158,10 @@ for (const invalid of [{minimum:-1}, {minimum:1.5}, {months:3,minimum:4}, {month
 }
 const sources = pricing.pricingSources(tables, snapshot);
 assert.deepEqual(sources.map(s => s.id), ['sn','si','sn-300','si-300','sn-200','si-200','sn-100','si-100']);
-assert.deepEqual(sources.slice(2).map(s => s.rows.filter(row => row.cents !== null).length), [51,24,53,32,53,36]);
+assert.deepEqual(sources.map(s => s.rows.filter(row => row.cents !== null).length), [44,18,51,24,49,32,53,36]);
 const findQuote = (source, tenor, ko, g) => source.rows.find(row => row.tenor === tenor && row.ko === ko && row.g === g);
 for (const source of sources.slice(2)) {
+  if (source.id === 'sn-200') continue;
   assert.equal(source.asOf, '2026-12-17');
   assert.equal(source.rows.length, 54);
   for (const {months, days, guarantees} of snapshot.tenors) {
@@ -175,6 +176,25 @@ for (const source of sources.slice(2)) {
     }));
   }
 }
+const live300 = sources.find(s => s.id === 'sn');
+const live200 = sources.find(s => s.id === 'sn-200');
+for (const [source, charge] of [[live300, 300], [live200, 200]]) {
+  assert.equal(source.asOf, '2026-12-28');
+  assert.equal(source.upfrontBps, charge);
+  assert.equal(source.rows.length, 54);
+  for (const [tenor, days] of [[12,251], [9,188], [6,124], [3,61]]) {
+    assert(source.rows.filter(row => row.tenor === tenor).every(row => row.days === days));
+  }
+}
+assert.equal(findQuote(live300, 12, 105, 1).cents, 9712);
+assert.equal(findQuote(live200, 12, 105, 1).cents, 9227);
+assert.equal(findQuote(live300, 12, 105, 3).cents, null);
+assert.equal(findQuote(live200, 12, 105, 3).cents, 9816);
+assert.equal(findQuote(live300, 3, 120, 1).cents, null);
+assert.equal(findQuote(live200, 3, 120, 1).cents, 9931);
+assert.equal(findQuote(live200, 9, 105, 3).cents, null);
+assert.deepEqual(pricing.summarySourceOrder(sources.filter(s => s.issuer === 'sn')).map(s => s.id),
+  ['sn', 'sn-200', 'sn-300', 'sn-100']);
 const si300 = sources.find(s => s.id === 'si-300');
 const referenceRow = findQuote(si300, 12, 120, 1);
 assert.equal(findQuote(si300, 3, 115, 1).cents, null);
@@ -228,7 +248,7 @@ for (const [strike, band] of [[8499, 0], [8500, 2], [8999, 2], [9000, 3], [9500,
 }
 assert.equal(require('../site/tools/accumulator-3d-display.js').compactText('91.60% to 94.51%, +2.91 pp and $134.93'),
   '91.6% to 94.5%, +2.9 pp and $135');
-const config = {pricing, jsPDF, sources, spot:125, target:300000, edition:'2026-12-22'};
+const config = {pricing, jsPDF, sources, spot:125, target:300000, edition:'2026-12-28'};
 const report = build(config);
 assert.equal(Buffer.from(report.bytes.slice(0, 5)).toString(), '%PDF-');
 assert.ok(report.bytes.length < 3000000);
@@ -236,12 +256,12 @@ assert.deepEqual(report.pages.slice(0, 2).map(page => page.title.trim().slice(0,
 assert.deepEqual(build({...config, summaryOnly:true, spot:null, target:null}).pages, report.pages.slice(0, 2));
 assert.throws(() => build({...config, target:null}), /Invalid trade inputs/);
 for (let i = 0; i < 2; i++) {
-  const grids = sources.filter(s => s.issuer === sources[i].issuer).map(s => s.rows);
+  const grids = pricing.summarySourceOrder(sources.filter(s => s.issuer === sources[i].issuer)).map(s => s.rows);
   const expectedCount = grids.flat().filter(r => r.cents !== null).length;
   const sections = pricing.summaryRows(grids);
   assert.equal(report.pages[i].values.length, expectedCount + sections.reduce((total, t) => total + t.rows.length, 0));
   const row = sections.find(s => s.tenor === 12).rows.find(r => r.ko === 120);
-  assert.deepEqual(row.cells.slice(1, 4).map(c => c.cents), i === 0 ? [8340, 8161, 7990] : [9030, 8825, 8625]);
+  assert.deepEqual(row.cells.slice(1, 4).map(c => c.cents), i === 0 ? [8756, 8340, 7990] : [9030, 8825, 8625]);
   assert.equal(row.cells.length, 12);
 }
 assert.equal(report.pages.slice(2).flatMap(page => page.values).length,
@@ -266,7 +286,7 @@ async function testPricingDesigns() {
   try {
     for (const style of ['swiss-grid','private-bank','decision-brief','mobile-ledger']) {
       const themed = await render(config,style);
-      assert.equal(themed.filename,'nvda 2026-12-22 pricing '+style+'.pdf');
+      assert.equal(themed.filename,'nvda 2026-12-28 pricing '+style+'.pdf');
       assert.deepEqual(themed.pages.slice(0,2),report.pages.slice(0,2));
       assert.deepEqual(themed.pages.slice(2).flatMap(page=>page.values),report.pages.slice(2).flatMap(page=>page.values));
       assert(themed.bytes.length<3_000_000);

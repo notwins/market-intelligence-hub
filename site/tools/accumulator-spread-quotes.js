@@ -10,6 +10,39 @@ window.AccumulatorSpreadQuotes = {
     {"months": 3, "days": 60, "guarantees": [1]}
   ],
   "guaranteeDays": {"si": [20, 40, 60]},
+  "snDesk200": {
+    "id": "sn",
+    "asOf": "2026-12-28",
+    "label": "SN",
+    "upfrontBps": 200,
+    "guarantees": [1, 2, 3],
+    "rows": [
+      {"months": 12, "ko": 130, "strikes": [90.08, 90.52, 91.25], "days": 251},
+      {"months": 12, "ko": 125, "strikes": [88.78, 89.44, 90.46], "days": 251},
+      {"months": 12, "ko": 120, "strikes": [87.56, 88.63, 90.05], "days": 251},
+      {"months": 12, "ko": 115, "strikes": [86.67, 88.41, 90.33], "days": 251},
+      {"months": 12, "ko": 110, "strikes": [87.11, 89.93, 92.34], "days": 251},
+      {"months": 12, "ko": 105, "strikes": [92.27, 95.85, 98.16], "days": 251},
+      {"months": 9, "ko": 130, "strikes": [93.13, 93.65, 94.47], "days": 188},
+      {"months": 9, "ko": 125, "strikes": [91.9, 92.67, 93.8], "days": 188},
+      {"months": 9, "ko": 120, "strikes": [90.68, 91.88, 93.41], "days": 188},
+      {"months": 9, "ko": 115, "strikes": [89.82, 91.69, 93.66], "days": 188},
+      {"months": 9, "ko": 110, "strikes": [90.02, 92.89, 95.41], "days": 188},
+      {"months": 9, "ko": 105, "strikes": [94.42, 98.07, null], "days": 188, "missing": [null, null, "No quote"]},
+      {"months": 6, "ko": 130, "strikes": [96.78, 97.56], "days": 124, "guarantees": [1, 2]},
+      {"months": 6, "ko": 125, "strikes": [95.67, 96.76], "days": 124, "guarantees": [1, 2]},
+      {"months": 6, "ko": 120, "strikes": [94.58, 96.14], "days": 124, "guarantees": [1, 2]},
+      {"months": 6, "ko": 115, "strikes": [93.71, 95.96], "days": 124, "guarantees": [1, 2]},
+      {"months": 6, "ko": 110, "strikes": [93.76, 96.85], "days": 124, "guarantees": [1, 2]},
+      {"months": 6, "ko": 105, "strikes": [97.12, null], "days": 124, "guarantees": [1, 2], "missing": [null, "No quote"]},
+      {"months": 3, "ko": 130, "strikes": [null], "days": 61, "guarantees": [1], "missing": ["No quote"]},
+      {"months": 3, "ko": 125, "strikes": [null], "days": 61, "guarantees": [1], "missing": ["No quote"]},
+      {"months": 3, "ko": 120, "strikes": [99.31], "days": 61, "guarantees": [1]},
+      {"months": 3, "ko": 115, "strikes": [98.62], "days": 61, "guarantees": [1]},
+      {"months": 3, "ko": 110, "strikes": [98.49], "days": 61, "guarantees": [1]},
+      {"months": 3, "ko": 105, "strikes": [null], "days": 61, "guarantees": [1], "missing": ["No quote"]}
+    ]
+  },
   "strikes": {
     "sn": {
       "300": {

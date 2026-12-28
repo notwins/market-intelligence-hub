@@ -532,6 +532,7 @@
   </div>
 </section>
 <section class="panel" id="pricing-archive"><h2>Pricing archive</h2>
+<p><a href="accumulator-3d.html#pricing-2026-12-22-sn">22 December 2026 SN 300 bp strikes</a></p>
 <details id="pricing-2026-12-07-sn"><summary>2026-12-07 · SN indicative strikes</summary><p>NVDA · Normal · Monthly settlement · Historical indications only</p><div class="tableScroll" tabindex="0" aria-label="SN archived strikes" style="overflow-x:auto"><table class="priceMatrix"><thead><tr><th scope="col">Tenor</th><th scope="col">Trading days</th><th scope="col">KO</th><th scope="col">1M guarantee</th><th scope="col">2M guarantee</th><th scope="col">3M guarantee</th></tr></thead><tbody><tr><th scope="row">12M</th><td>251</td><td>130%</td><td>88.75%</td><td>89.59%</td><td>90.66%</td></tr>
 <tr><th scope="row">12M</th><td>251</td><td>125%</td><td>87.47%</td><td>88.67%</td><td>90.09%</td></tr>
 <tr><th scope="row">12M</th><td>251</td><td>120%</td><td>86.4%</td><td>88.15%</td><td>90.01%</td></tr>
@@ -1019,7 +1020,7 @@
 <script src="accumulator-beta-default-trades.js?v=20261222-names"></script>
 <script src="accumulator-beta-saved-setups.js?v=20261222-names"></script>
 <script src="accumulator-beta-table-view.js?v=20261214-si-sofr"></script>
-<script src="accumulator-quotes.js?v=20261222-si-sn"></script><script id="accumulator-model">
+<script src="accumulator-quotes.js?v=20261228-sn"></script><script id="accumulator-model">
 'use strict';
 const Accumulator = (() => {
   const pricingTables = window.AccumulatorQuotes;
@@ -1029,6 +1030,7 @@ const Accumulator = (() => {
       const strike = row.strikes[column];
       return strike === null ? [] : [{
         id:quoteId(table,row,minimum), product:table.label, asOf:table.asOf, months:row.months, days:row.days,
+        upfrontBps:table.upfrontBps,
         label:'Normal', strike, ko:row.ko, multiple:1, minimum,
         knownMonthEnds:table.guaranteeDays?.[row.months] || [], guaranteedDays:table.guaranteeDays?.[row.months]?.[column] ?? null
       }];
@@ -1198,6 +1200,7 @@ function savedQuote(raw){
   return {id,product:raw.product,asOf,months:raw.months,days:raw.days,label:'Normal',strike:raw.strike,
     ko:raw.ko,multiple:1,minimum:raw.minimum,knownMonthEnds:raw.knownMonthEnds.slice(),
     guaranteedDays:Number.isInteger(raw.guaranteedDays)?raw.guaranteedDays:null,
+    ...(['SN','JPM SN'].includes(raw.product)&&[200,300].includes(raw.upfrontBps)?{upfrontBps:raw.upfrontBps}:{}),
     ...(raw.template===true?{template:true}:{}),
     ...(booked?{traded:true,sizing:'daily',fundingMode:'booked',dailyShares:raw.dailyShares}:{}),
     ...(modelDaily?{sizing:'daily',quantityWithinBudget:raw.quantityWithinBudget===true,dailyShares:raw.dailyShares}:{}),
@@ -1340,7 +1343,7 @@ const pricingUSD=new Intl.NumberFormat('en-US',{
 let pricingGridSpot;
 function quoteLabel(q){
   const model=q.template&&/^(manual|reference)-/.test(q.originalId||q.id);
-  return (model?'Model · ':q.template?'Trade template · ':q.originalId?'Saved quote · ':'')+q.product+' · '+q.months+'M · '+fmt.quote(q.strike)+
+  return (model?'Model · ':q.template?'Trade template · ':q.originalId?'Saved quote · ':'')+q.product+(q.upfrontBps?' '+q.upfrontBps+' bp upfront':'')+' · '+q.months+'M · '+fmt.quote(q.strike)+
     ' strike / '+fmt.quote(q.ko)+' KO · '+q.minimum+'M guarantee'+(q.id==='nv9086'?' · earlier quote':'');
 }
 function strikeButton(id,strike,description,loading){
@@ -1365,7 +1368,7 @@ function tenorTable(table, months, rows, guarantees, loading, earlier=false){
     const cells=row.strikes.map((strike,column)=>{
       if(strike===null) return '<td><span class="unquoted">'+(row.missing?.[column] || 'No strike supplied')+'</span></td>';
       const minimum=guarantees[column];
-      const description=table.label+', '+months+' months, '+fmt.quote(row.ko)+' KO, '+minimum+'-month guarantee';
+      const description=table.label+(table.upfrontBps?' '+table.upfrontBps+' bp upfront':'')+', '+months+' months, '+fmt.quote(row.ko)+' KO, '+minimum+'-month guarantee';
       const id=row.quoteId || A.quoteId(table,row,minimum);
       return '<td>'+strikeButton(id,strike,description,loading)+'</td>';
     });
@@ -1385,7 +1388,7 @@ function pricingTableMarkup(table,loading){
 function populate(){
   A.quotes.forEach(q=>el('quote').add(new Option(quoteLabel(q),q.id)));
   el('quote').value=defaultQuoteId;
-  el('quote-dates').textContent='Indicative quotes · '+A.indicationDates(A.pricingTables);
+  el('quote-dates').textContent='Indicative quotes · '+A.indicationDates(A.pricingTables)+' · SN 300 bp upfront';
   const earlier=(table,loading)=>A.earlierQuotes.map(q=>
     tenorTable(table,q.months,[{days:q.days,ko:q.ko,strikes:[q.strike],quoteId:q.id}],[q.minimum],loading,true)).join('');
   el('quote-picker-grids').innerHTML=A.pricingTables.map(table=>{
@@ -1393,7 +1396,7 @@ function populate(){
     list.innerHTML=pricingTableMarkup(table,false);
     const issuer=list.closest('.quote-issuer');
     const title=issuer.querySelector('h3').textContent;
-    const note=issuer.querySelector('.pricing-note').textContent;
+    const note=issuer.querySelector('.pricing-note').textContent+(table.upfrontBps?' · '+table.upfrontBps+' bp upfront':'');
     if(table.id==='sn') el('quotesTable').innerHTML=earlier(table,false);
     return '<section class="quote-issuer '+table.id+'"><h3>'+title+'</h3><p class="pricing-note">'+note+
       '</p>'+pricingTableMarkup(table,true)+(table.id==='sn'?earlier(table,true):'')+'</section>';

@@ -110,10 +110,13 @@ const vm = require('node:vm');
 const html = fs.readFileSync(require.resolve('../site/tools/accumulator.html'), 'utf8');
 const catalogScript = html.match(/<script id="accumulator-model">([\s\S]*?)<\/script>/)[1];
 const quoteContext = {window:{AccumulatorModel:model}};
-const catalog = vm.runInNewContext(fs.readFileSync(require.resolve('../site/tools/accumulator-quotes.js'),'utf8')+'\n'+catalogScript+'; Accumulator', quoteContext);
+for (const file of ['accumulator-quotes.js', 'accumulator-spread-quotes.js']) {
+  vm.runInNewContext(fs.readFileSync(require.resolve('../site/tools/' + file), 'utf8'), quoteContext);
+}
+const catalog = vm.runInNewContext(catalogScript + '; Accumulator', quoteContext);
 assert(catalog.quotes.every(q => q.label === 'Normal' && q.multiple === 1));
 assert.deepEqual([...new Set(catalog.quotes.filter(q => q.product === 'SN').map(q => q.months))].sort((a,b)=>a-b), [3,6,9,12]);
-assert.equal(model.terms(catalog.quotes.find(q=>q.product==='OCBC SI' && q.minimum===3), 100, budget).guaranteeDay,61);
+assert.equal(model.terms(catalog.quotes.find(q=>q.product==='OCBC SI' && q.minimum===3), 100, budget).guaranteeDay,60);
 
 // The five-note comparison values a later shareholding separately from maturity.
 const noteA = {months:9,days:186,strike:87.97,ko:120,minimum:1};
@@ -125,7 +128,7 @@ close(laterValueA - maturityA.exit.value, 120162.78, 'Change after maturity');
 close(laterValueA - maturityA.payment, 75152.70, 'P&L since payment');
 
 const noteE = {months:12,days:251,strike:90.86,ko:120,minimum:3};
-const decline = catalog.scenarios.find(s => s.id === 'fall');
+const decline = catalog.scenarios.find(s => s?.id === 'fall');
 const stressE = model.simulate(noteE, 125.53, budget, catalog.scale(decline.prices, 125.53));
 assert.equal(stressE.koDay, 0);
 assert.equal(stressE.exit.price, 69.04);
@@ -133,70 +136,41 @@ assert.equal(stressE.exit.shares, 2628);
 close(stressE.exit.refunded, 0.32, 'Cent-level refund in the decline example');
 close(stressE.exit.profit, -118312.56, 'Conditional P&L at $69.04');
 close(2628 * 69 + stressE.exit.refunded - stressE.payment, -118417.68, 'Conditional P&L at exactly $69');
-// Transcribe the working quotes independently of the page's matrix layout. Blank
-// strike cells in an indication must never become a selectable zero or duplicate.
-const quotedStrikes = {
-  SN: {
-    '12-130-1':88.75, '12-130-2':89.59, '12-130-3':90.66,
-    '12-125-1':87.47, '12-125-2':88.67, '12-125-3':90.09,
-    '12-120-1':86.4, '12-120-2':88.15, '12-120-3':90.01,
-    '12-115-1':85.98, '12-115-2':88.5, '12-115-3':90.84,
-    '12-110-1':87.24, '12-110-2':90.84, '12-110-3':93.52,
-    '12-105-1':93.75, '12-105-2':97.48, '12-105-3':99.71,
-    '9-130-1':92.04, '9-130-2':93.01, '9-130-3':94.23,
-    '9-125-1':90.8, '9-125-2':92.17, '9-125-3':93.73,
-    '9-120-1':89.74, '9-120-2':91.67, '9-120-3':93.64,
-    '9-115-1':89.23, '9-115-2':91.94, '9-115-3':94.33,
-    '9-110-1':90.15, '9-110-2':93.78, '9-110-3':96.55,
-    '9-105-1':95.92, '9-105-2':99.7,
-    '6-130-1':95.84, '6-130-2':97.19,
-    '6-125-1':94.71, '6-125-2':96.5,
-    '6-120-1':93.72, '6-120-2':96.11,
-    '6-115-1':93.16, '6-115-2':96.3,
-    '6-110-1':93.98, '6-110-2':97.81,
-    '6-105-1':98.45,
-    '3-125-1':99.75, '3-120-1':99.04, '3-115-1':98.58, '3-110-1':99.05
-  },
-  'OCBC SI': {
-    '9-120-1':95.89, '9-120-2':96.89, '9-120-3':98.25,
-    '9-110-1':96.08, '9-110-2':97.98, '6-120-1':98.30, '6-110-1':98.13
+// Every priced cell is selectable at its own upfront charge and quote date.
+const expectedCounts = {sn:44, 'sn-200':49, si:18};
+const selectedQuotes = new Map(catalog.quotes.map(q => [q.id, q]));
+assert.equal(selectedQuotes.size, catalog.quotes.length, 'Quote IDs must be unique');
+for (const table of catalog.pricingTables) {
+  let count = 0;
+  for (const row of table.rows) {
+    const guarantees = row.guarantees ?? table.guarantees;
+    for (const [index, guarantee] of guarantees.entries()) {
+      const key = catalog.quoteId(table, row, guarantee);
+      const quote = selectedQuotes.get(key);
+      if (row.strikes[index] === null) {
+        assert.equal(quote, undefined, key + ' has no quoted strike');
+        continue;
+      }
+      count++;
+      assert.equal(quote.product, table.label);
+      assert.equal(quote.upfrontBps, table.upfrontBps);
+      assert.equal(quote.asOf, table.asOf);
+      assert.equal(quote.strike, row.strikes[index]);
+      const terms = model.terms(quote, initialSpot, budget);
+      assert.equal(terms.days, row.days);
+      const guaranteeDay = table.guaranteeDays?.[row.months]?.[index];
+      if (guaranteeDay) assert.equal(terms.guaranteeDay, guaranteeDay);
+    }
   }
-};
-const counts = {SN:{3:61, 6:124, 9:187, 12:251}, 'OCBC SI':{6:123, 9:186}};
-const dates = {SN:'2026-12-07', 'OCBC SI':'2026-11-24'};
-for (const [product, expected] of Object.entries(quotedStrikes)) {
-  const actual = {};
-  for (const q of catalog.quotes.filter(q => q.product === product)) {
-    const key = [q.months, q.ko, q.minimum].join('-');
-    assert(!(key in actual), product + ' has a duplicate quote ' + key);
-    actual[key] = q.strike;
-    const {guaranteeDay, days} = model.terms(q, initialSpot, budget);
-    assert.equal(days, counts[product][q.months], product + ' total trading days');
-    assert.equal(q.asOf, dates[product], product + ' quote date');
-    if (product === 'OCBC SI') assert.equal(guaranteeDay, [0,21,40,61][q.minimum],
-      'SI uses the quoted guaranteed days for ' + key);
-  }
-  assert.deepEqual(actual, expected, product + ' working indicative strike grid');
+  assert.equal(count, expectedCounts[table.id]);
 }
-
-const snGrid = quoteContext.window.AccumulatorQuotes.find(table => table.id === 'sn');
-const noQuote = new Set(['9-105-3', '6-105-2', '3-130-1', '3-105-1']);
-const listedGuarantees = {3:[1], 6:[1,2], 9:[1,2,3], 12:[1,2,3]};
-const seenNoQuote = new Set();
-for (const row of snGrid.rows) {
-  assert.equal(row.days, counts.SN[row.months]);
-  const guarantees = row.guarantees ?? snGrid.guarantees;
-  assert.deepEqual([...guarantees], listedGuarantees[row.months]);
-  for (const [index, guarantee] of guarantees.entries()) {
-    const key = [row.months, row.ko, guarantee].join('-');
-    if (key in quotedStrikes.SN) continue;
-    assert(noQuote.has(key), 'Unexpected blank strike ' + key);
-    assert.equal(row.strikes[index], null);
-    assert.equal(row.missing?.[index], 'No quote');
-    seenNoQuote.add(key);
-  }
-}
-assert.deepEqual(seenNoQuote, noQuote);
+const beta = fs.readFileSync(require.resolve('../site/tools/accumulator-beta.html'), 'utf8');
+const betaCatalog = vm.runInNewContext(
+  beta.match(/<script id="accumulator-model">([\s\S]*?)<\/script>/)[1] + '; Accumulator',
+  {window:{AccumulatorModel:model, AccumulatorQuotes:quoteContext.window.AccumulatorQuotes}}
+);
+assert.equal(betaCatalog.quotes.filter(q => q.upfrontBps === 300).length, 44);
+assert(!betaCatalog.quotes.some(q => q.upfrontBps === 200));
 
 // Same $115 daily path: both 115% SI variations knock out on day 1; the
 // 120% JPM note continues to accrue all six months. USD costs include cents.

@@ -71,7 +71,9 @@
       text('Indicative levels only. Confirm terms with the desk.', width / 2, 784, 8, muted, false, 'center');
     }
     function summary(source) {
-      const productSources = sources.filter(s => s.issuer === source.issuer);
+      const productSources = pricing.summarySourceOrder(sources.filter(s => s.issuer === source.issuer));
+      const archive = productSources.find(item => item.spreadBps !== null && !item.upfrontBps);
+      const exact200 = productSources.find(item => item.upfrontBps === 200);
       const grids = productSources.map(s => s.rows);
       const sections = pricing.summaryRows(grids);
       const reference = Number.isFinite(spot) ? spot : null;
@@ -80,13 +82,14 @@
         spot:reference, ko:reference*row.ko/100, strike:reference*row.cents/10000
       })) : []));
       const page = header(source.id.toUpperCase() + '  |  Strike summary', products[source.id],
-        'Desk ' + day(source.asOf) + '  /  Spreads ' + day(productSources[1].asOf), source.id);
+        'Desk ' + day(source.asOf) + '  /  Archive ' + day(archive.asOf), source.id);
       text('KO = knock-out     /     GM = guaranteed months     /     Pricing spreads in bps', left, 99, 8.7, muted);
       text('Lower', right - 88, 99, 8.2, heat[0][0], true, 'right');
       heat.forEach(([fg], i) => rect(right - 82 + i * 9, 92, 8, 7, fg));
       text('Higher', right, 99, 8.2, heat[4][0], true, 'right');
       const koWidth = 46, cell = (span - koWidth) / 12;
-      const labels = ['Desk', ...pricing.summarySpreads.map(bps => bps + ' bps')];
+      const labels = productSources.map(item => item.spreadBps === null ?
+        (item.upfrontBps ? 'Desk ' + item.upfrontBps : 'Desk') : item.spreadBps + ' bps');
       let y = 110;
       rect(left, y, koWidth - 1, 35, cool);
       text('KO', left + koWidth - 6, y + 21, 9.2, blue, true, 'right');
@@ -125,7 +128,9 @@
         }
       }
       footer([
-        'The spread columns show supplied ' + source.id.toUpperCase() + ' strikes for ' + day(productSources[1].asOf) + '.',
+        exact200 ? 'The spread columns include SN 300 bp upfront (' + day(source.asOf) +
+          ') and 200 bp upfront (' + day(exact200.asOf) + ').' :
+          'The spread columns show supplied ' + source.id.toUpperCase() + ' strikes for ' + day(archive.asOf) + '.',
         '300 bps = 3%, 200 bps = 2%, 100 bps = 1%. A dash marks an unavailable strike.',
         'Strike percentages are shown to two decimals.'
       ], true);
@@ -158,7 +163,7 @@
         monthlyAverage:true, total:row.fullShares, days:row.days
       }))));
       const page = header(name + part, products[source.issuer],
-        (desk ? 'Desk quotes ' : 'Spread quotes ') + day(source.asOf), source.id);
+        (source.upfrontBps ? source.upfrontBps + ' bp upfront · ' : desk ? 'Desk quotes ' : 'Spread quotes ') + day(source.asOf), source.id);
       const brief = theme?.id==='decision-brief';
       const fill = C?.termsWash ?? '#edf4f1';
       if (brief) {
