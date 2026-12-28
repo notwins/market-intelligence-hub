@@ -7,9 +7,9 @@
   <title>Quick Access · Market Intel</title>
   <meta name="description" content="Open your private My Watchlist, Daily PDFs, Global Macro, Cross-Asset Returns, Share IV &amp; valuation, My Calls and NVIDIA tools.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/quick-access-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/quick-access-180.png">
-  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2&amp;hub=20261229">
   <link rel="stylesheet" href="quick-access.css?v=watchlist.fedinvest">
-  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261228.fcn"></script>
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261228.fcn&amp;hub=20261229"></script>
   <script defer src="v3-core.js"></script>
   <script defer src="bonds-beta-data.js"></script>
   <script defer src="Bond%20Prices%20-%20Type%20JS%20-%2016-Nov-03.10.js"></script>
@@ -20,14 +20,20 @@
   <script defer src="watchlist-history.js?v=2"></script>
   <script defer src="quick-access.js?v=watchlist.fedinvest"></script>
 <link rel="stylesheet" href="ui-version.css?v=1"><script defer src="ui-version.js?v=1"></script>
-</head>
+<link rel="stylesheet" href="hub-desk.css?v=1"><script defer src="hub-desk.js?v=1"></script></head>
 <body>
   <main class="qa" id="main">
     <header class="qa-header">
       <h1>Quick Access</h1>
       <a class="brand" href="desk.html">Market Intel</a>
     </header>
+    <div class="hub-finder" hidden><label><span>Find a shortcut</span><input type="search" aria-label="Find a shortcut" placeholder="Try pricing or NVDA" autocomplete="off"></label><div role="group" aria-label="Filter shortcuts"><button type="button" aria-pressed="true" data-category="all">All</button><button type="button" aria-pressed="false" data-category="si">SI &amp; SN</button><button type="button" aria-pressed="false" data-category="market">Markets</button><button type="button" aria-pressed="false" data-category="pdf">PDF tools</button></div><a href="#holdings">My Watchlist ↓</a><output aria-live="polite"></output></div>
     <nav class="shortcuts" aria-label="Frequent destinations">
+      <a href="si-beta2.html#watchlist"><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#cabinet"></use></svg><span>FCN watchlist<small>Saved quotes and tracker</small></span></a>
+      <a href="si-beta2.html#past-trades"><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#history"></use></svg><span>Past trades<small>Review dated FCN trades</small></span></a>
+      <a href="si-beta2.html#pricing-history"><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#chart"></use></svg><span>Pricing history<small>Compare FCN indications</small></span></a>
+      <a href="si-beta2.html#preview-title"><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#papers"></use></svg><span>Create SI PDF<small>Single or combined export</small></span></a>
+      <a href="v4.html#history/si"><svg aria-hidden="true" focusable="false" viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#vault"></use></svg><span>SI Pricing<small>Filter the full pricing table</small></span></a>
       <a href="daily-research-archive.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5h22v23H5zM10 10h12M10 16h12M10 22h8"/></svg><span>Daily Research Archive<small>Original Rates / FX, Credit and Earnings dashboards</small></span></a>
       <a href="daily-pdfs.html" class="daily-pdfs"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3h12l6 6v16H9zM21 3v7h6M5 7v22h18M14 14h8m-8 5h6"/></svg><span>Daily PDFs<small>Email editions · 09:00, 13:00 and 19:00 SGT</small></span></a>
       <a class="returns" href="global-macro.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M3 16h26M6 8q10 5 20 0M6 24q10-5 20 0"/></svg><span>Global Macro Dashboard<small>Five economies, FX heatmaps and yield curves</small></span></a>

@@ -3,6 +3,7 @@
   'use strict';
   if (document.documentElement.classList.contains('hub-primary-ready')) return;
   const root = document.documentElement;
+  let syncNavOrder;
   const preferences = [
     {
       key: 'market-hub-navigation-style',
@@ -23,12 +24,23 @@
         'zh-Hans': ['导航大小', '标准', '紧凑'],
         'zh-Hant': ['導覽大小', '標準', '緊湊']
       }
+    },
+    {
+      key: 'market-hub-navigation-order',
+      attribute: 'data-nav-order',
+      options: ['recommended', 'alpha'],
+      labels: {
+        en: ['Within groups', 'Recommended', 'A to Z'],
+        'zh-Hans': ['组内顺序', '推荐', '字母顺序'],
+        'zh-Hant': ['組內順序', '推薦', '字母順序']
+      }
     }
   ];
 
   function applyPreference({attribute, options}, value) {
     const selected = options.includes(value) ? value : options[0];
     root.setAttribute(attribute, selected);
+    if (attribute === 'data-nav-order') syncNavOrder?.();
     for (const picker of document.querySelectorAll(`[${attribute}-picker]`)) picker.value = selected;
     return selected;
   }
@@ -165,6 +177,8 @@
   const equityVolatility = ['Share IV & valuation', 'equity-volatility.html'];
   const quickAccessLinks = [
     ['SI · FCN watchlist', 'si-beta2.html#watchlist'], accumulatorAlpha,
+    ['SI pricing history', 'si-beta2.html#pricing-history'], ['Past trades', 'si-beta2.html#past-trades'],
+    ['Create SI PDF', 'si-beta2.html#preview-title'], ['SI Pricing', 'v4.html#history/si'],
     pdfMerge, pdfConvert, pdfReduce,
     ['Daily PDFs', 'daily-pdfs.html'],
     ['Global Macro Dashboard', 'global-macro.html'],
@@ -748,7 +762,9 @@
     group.append(mainLink, button, panel);
     scroll.append(group);
 
+    let hoverTimer;
     function open(pinned) {
+      clearTimeout(hoverTimer);
       if (openMenu?.group !== group) closeMenu();
       openMenu = {group, panel, button, pinned};
       panel.hidden = false;
@@ -762,15 +778,42 @@
       positionMenu();
     }
     group.addEventListener('pointerenter', e => {
-      if (e.pointerType === 'mouse' && openMenu?.group !== group) open(false);
+      clearTimeout(hoverTimer);
+      if (e.pointerType !== 'mouse' || openMenu?.group === group || openMenu?.pinned || mobileDock.matches) return;
+      hoverTimer = setTimeout(() => {
+        if (!openMenu?.pinned && group.matches(':hover') && !document.querySelector('dialog[open]')) open(false);
+      }, 145);
     });
     group.addEventListener('pointerleave', e => {
-      if (e.pointerType === 'mouse' && openMenu?.group === group && !openMenu.pinned &&
-        !panel.contains(document.activeElement)) closeMenu();
+      clearTimeout(hoverTimer);
+      if (e.pointerType !== 'mouse' || openMenu?.group !== group || openMenu.pinned) return;
+      hoverTimer = setTimeout(() => {
+        if (openMenu?.group === group && !openMenu.pinned && !panel.contains(document.activeElement)) closeMenu();
+      }, 190);
     });
     button.addEventListener('click', () => {
       if (openMenu?.group === group && openMenu.pinned) closeMenu();
       else open(true);
+    });
+    group.addEventListener('keydown', event => {
+      const sideways = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+      if (sideways && !panel.contains(event.target)) {
+        const entries = [...scroll.querySelectorAll('.hub-primary-link')];
+        const k = entries.indexOf(mainLink) + (event.key === 'ArrowLeft' ? -1 : 1);
+        event.preventDefault();
+        entries[(k+entries.length)%entries.length].focus();
+        return;
+      }
+      const launched = event.target === mainLink || event.target === button;
+      if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key) ||
+          (launched && ['Home','End'].includes(event.key))) return;
+      event.preventDefault();
+      if (launched) open(true);
+      const links = [...panel.querySelectorAll('a[href]')];
+      const i = links.indexOf(event.target);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? links.length-1 :
+        event.key === 'ArrowUp' ? (i > 0 ? i-1 : links.length-1) : (i+1)%links.length;
+      links[next]?.focus();
     });
     group.addEventListener('focusout', e => {
       if (openMenu?.group === group && !group.contains(e.relatedTarget)) closeMenu();
@@ -1076,6 +1119,168 @@
   document.addEventListener('click', passSectionToNewTab, true);
   document.addEventListener('auxclick', passSectionToNewTab, true);
   bar.replaceChildren(back, scroll, more);
+  // Group existing anchors without changing their URLs, icons or browser behavior.
+  const navFamilies = [
+    ['Workspace', ['Home', 'Quick Access', 'Tools']],
+    ['Markets & securities', ['Markets', 'Shares', nvidiaGoldSection, 'BONDS LIVE']],
+    ['Data & charts', ['Historical charts', 'FRED', 'Master Pivot']],
+    ['Reading', ['News', 'My Blog']]
+  ];
+  const navCollator = new Intl.Collator('en', {numeric:true, sensitivity:'base'});
+  const families = navFamilies.map(([title,names]) => {
+    const heading = document.createElement('h3');
+    heading.className = 'hub-menu-caption';
+    heading.textContent = title;
+    return {heading, members:names.map(name => {
+      const primary = primaryLinks.get(name);
+      const mainEntry = [...main.children].find(a => a.href === primary.href);
+      return {name, primary:primary.closest('.hub-primary-group') || primary, mainEntry};
+    })};
+  });
+  const labelOf = a => a.textContent.trim();
+  function groupLabel(title, a) {
+    const path = a.getAttribute('href').replace(base.href, '');
+    const name = labelOf(a);
+    const company = /^(?:aapl|alphabet|amzn|baba|msft|nvda|tsmc)-history\.html/.test(path);
+    const pricing = /(?:si-beta2|accumulator|\/sn-|history\/si|nvda-options|decumulator|nvda-accu)/.test(path);
+    const metal = /(?:gld|xau|gold)/i.test(path + ' ' + name);
+    if (title === nvidiaGoldSection) return metal ? 'Gold' : company ? 'Company charts' : 'NVIDIA pricing';
+    if (title === 'Quick Access') {
+      if (/^si-beta2|^v4\.html#history\/si|accumulator-alpha/.test(path)) return 'SI & SN';
+      if (pricing || /NVDA/i.test(name)) return 'NVIDIA';
+      if (/^PDF|^Reduce PDF|Daily PDFs/i.test(name)) return 'PDF tools';
+      if (/Watchlist|bonds?|UST|[Yy]ields/.test(name)) return 'Watchlists & bonds';
+      return 'Markets';
+    }
+    if (title === 'Tools') return /pdf/i.test(name) ? 'Documents' :
+      /mortgage|bond|yield/i.test(name) ? 'Financing & fixed income' : 'Analysis';
+    if (title === 'Shares') return company ? 'Company charts' : pricing ? 'Pricing' : 'Share tools';
+    if (title === 'Historical charts') {
+      if (company) return 'Company charts';
+      if (pricing) return 'SI pricing';
+      return /(?:yield|curves|fx|usd-sgd|xau|gold)/i.test(path) ? 'Rates, currencies & gold' : 'Markets & events';
+    }
+    if (title === 'FRED') return /^Fred-[123]/i.test(name) ? 'Event tools' : /^V[1-4]/.test(name) ? 'Research views' : 'Sources & history';
+    if (title === 'BONDS LIVE') return /cashflow|selection|credit/i.test(name) ? 'Analysis' : 'Prices & yields';
+    if (title === 'Stocks, bonds and pricing') return company ? 'Company charts' : pricing ? 'Pricing' :
+      /bonds?|ust|yields|credit/i.test(name) ? 'Bonds' : 'Shares & screens';
+    return '';
+  }
+  const orderedPanels = [];
+  function indexPanel(title, panel) {
+    if (!panel) return;
+    const buckets = new Map();
+    for (const anchor of panel.querySelectorAll(':scope > a:not([data-ui-version])')) {
+      const label = groupLabel(title, anchor);
+      if (!buckets.has(label)) {
+        const heading = document.createElement('div');
+        heading.className = 'hub-menu-caption';
+        heading.textContent = label;
+        buckets.set(label, {label,heading,links:[]});
+      }
+      buckets.get(label).links.push(anchor);
+    }
+    orderedPanels.push({panel,buckets});
+  }
+  for (const [name, primary] of primaryLinks) indexPanel(name, primary.parentElement.querySelector('.hub-primary-dropdown'));
+  for (const group of grid.querySelectorAll('.hub-menu-group')) {
+    indexPanel(labelOf(group.querySelector('.more-group-title')),group.querySelector('.hub-menu-items'));
+  }
+  function reorderNavigation() {
+    const sorted = root.dataset.navOrder === 'alpha';
+    for (const {heading, members} of families) {
+      const ordered = [...members];
+      if (sorted) ordered.sort((a,b)=>navCollator.compare(a.name,b.name));
+      main.append(heading);
+      ordered.forEach(({primary,mainEntry},index) => {
+        primary.toggleAttribute('data-group-start', !index);
+        scroll.append(primary);
+        if (mainEntry) main.append(mainEntry);
+      });
+    }
+    for (const {panel,buckets} of orderedPanels) {
+      for (const {label,heading,links} of buckets.values()) {
+        const items = [...links];
+        if (sorted) items.sort((a,b)=>navCollator.compare(labelOf(a),labelOf(b)));
+        if (label) panel.append(heading);
+        panel.append(...items);
+      }
+    }
+  }
+  syncNavOrder = reorderNavigation;
+  reorderNavigation();
+  const navSettings = document.createElement('button');
+  navSettings.className = 'hub-nav-settings';
+  navSettings.type = 'button';
+  navSettings.title = 'Navigation settings';
+  navSettings.setAttribute('aria-label',navSettings.title);
+  navSettings.setAttribute('aria-haspopup','dialog');
+  navSettings.setAttribute('aria-controls','hub-nav-options');
+  navSettings.innerHTML = '<svg class="hub-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg>';
+  const optionsDialog = document.createElement('dialog');
+  optionsDialog.id = 'hub-nav-options';
+  optionsDialog.setAttribute('aria-labelledby','hub-nav-options-title');
+  optionsDialog.innerHTML = '<div class="dialog-head"><h2 id="hub-nav-options-title">Navigation settings</h2>' +
+    '<button type="button" data-finish aria-label="Close navigation settings">×</button></div>' +
+    '<p>Changes apply to this browser as you choose them.</p>' +
+    '<div class="hub-nav-choices"><button type="button" data-restore>Reset navigation</button><button type="button" data-finish>Done</button></div>';
+  document.body.append(optionsDialog);
+  window.HubNavigationStyle.mountSettings(optionsDialog);
+  optionsDialog.querySelector('.hub-nav-choices').before(optionsDialog.querySelector('.hub-navigation-preferences'));
+  navSettings.addEventListener('click', () => { closeMenu(); optionsDialog.showModal(); });
+  optionsDialog.querySelectorAll('[data-finish]').forEach(button => button.addEventListener('click',()=>optionsDialog.close()));
+  optionsDialog.querySelector('[data-restore]').addEventListener('click',()=>{
+    for (const preference of preferences) savePreference(preference, preference.options[0]);
+  });
+  bar.append(navSettings);
+  const searchBar = document.createElement('div');
+  searchBar.className = 'hub-menu-search';
+  const findLink = document.createElement('input');
+  findLink.type = 'search';
+  findLink.placeholder = 'Find a page or tool';
+  findLink.setAttribute('aria-label','Find a page or tool');
+  const tally = document.createElement('span');
+  tally.setAttribute('role','status');
+  searchBar.append(findLink,tally);
+  grid.before(searchBar);
+  function searchDestinations() {
+    const words = findLink.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const visible = new Set();
+    for (const a of grid.querySelectorAll('a[href],button[data-view]')) {
+      const group = a.closest('.hub-menu-group');
+      const match = [a.textContent,a.getAttribute('aria-label'),group?.querySelector('h3')?.textContent,
+        a.getAttribute('href')?.replace(base.href,''),a.dataset.view].join(' ').toLowerCase();
+      const key = a.href || a.dataset.view;
+      const hide = words.length && (visible.has(key) || !words.every(t=>match.includes(t)));
+      a.toggleAttribute('data-search-hidden', Boolean(hide));
+      if (!hide) visible.add(key);
+    }
+    for (const group of grid.querySelectorAll('.hub-menu-group,.hub-menu-main')) {
+      group.toggleAttribute('data-search-hidden',!group.querySelector('a:not([data-search-hidden])'));
+    }
+    for (const label of grid.querySelectorAll('.hub-menu-caption,.more-grid > .more-group-title')) {
+      let next = label.nextElementSibling;
+      while (next && !next.matches('.hub-menu-caption,.more-group-title') && next.hasAttribute('data-search-hidden')) {
+        next = next.nextElementSibling;
+      }
+      label.toggleAttribute('data-search-hidden',Boolean(words.length && (!next || next.matches('.hub-menu-caption,.more-group-title'))));
+    }
+    tally.textContent = !words.length ? '' : !visible.size ? 'No matches' : visible.size+' '+(visible.size===1?'match':'matches');
+  }
+  findLink.addEventListener('input',searchDestinations);
+  findLink.addEventListener('keydown',e=>{
+    if (e.key !== 'Enter' && e.key !== 'ArrowDown') return;
+    const choice = grid.querySelector('a[href]:not([data-search-hidden]),button[data-view]:not([data-search-hidden])');
+    if (!choice) return;
+    e.preventDefault();
+    if (e.key === 'Enter' && findLink.value.trim()) choice.click();
+    else choice.focus();
+  });
+  menu.addEventListener('close',()=>{findLink.value='';searchDestinations();menu.scrollTop=0;});
+  more.addEventListener('click',()=>requestAnimationFrame(()=>{
+    if (menu.open && !mobileDock.matches) findLink.focus({preventScroll:true});
+  }));
+
   const skip = document.querySelector('body > .skip, body > .skip-link');
   if (skip) skip.after(bar);
   else document.body.prepend(bar);
