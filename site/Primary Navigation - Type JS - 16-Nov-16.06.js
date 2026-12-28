@@ -855,6 +855,8 @@
   }
 
   function setNavigationHidden(hidden) {
+    // A long history page can keep the phone dock visible while tables and charts reposition.
+    if (hidden && mobileDock.matches && document.body.hasAttribute('data-hub-mobile-pinned')) return;
     if (navigationHidden === hidden) return;
     navigationHidden = hidden;
     upwardScrolls = 0;
