@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "id": "20261229T175834SGT",
+  "checkedAt": "2026-12-29T17:58:34+08:00",
+  "sources": {
+    "hub": "4774409abff1168895beb963ba13e3fbc0a5246d",
+    "content": "389c6c7d6be25024f58efe2e719e7f831ecf01b8"
+  },
+  "baseline": "20261229T060441SGT",
+  "rollbackCommit": null,
+  "comparison": "Previous sweep snapshot",
+  "checked": 545,
+  "sections": [
+    {
+      "section": "Research",
+      "subsection": "Independent reports",
+      "checked": 163,
+      "changed": 4,
+      "tags": 4,
+      "colour": 4,
+      "logos": 2
+    },
+    {
+      "section": "Research",
+      "subsection": "Market Understanding",
+      "checked": 2,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Research archive",
+      "checked": 60,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Research",
+      "subsection": "Calls",
+      "checked": 3,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    },
+    {
+      "section": "Reuters News",
+      "subsection": "Hourly timeline",
+      "checked": 317,
+      "changed": 0,
+      "tags": 0,
+      "colour": 0,
+      "logos": 0
+    }
+  ],
+  "changes": [
+    {
+      "key": "content:standalone-capital-markets-us-hk-sg-2026-12-29",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Capital Markets | US, Hong Kong & Singapore",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-capital-markets-us-hk-sg-2026-12-29/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.equities_shares",
+          "asset.fixed_income_bonds",
+          "geo.hong_kong",
+          "geo.singapore",
+          "geo.united_states"
+        ],
+        "colour": {
+          "tag": "geo.united_states",
+          "light": "#1D4ED8",
+          "dark": "#93C5FD",
+          "chips": {
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "asset.fixed_income_bonds": {
+              "text": "#166534",
+              "background": "#F0FDF4",
+              "dark_text": "#86EFAC",
+              "dark_background": "#052E16"
+            },
+            "geo.hong_kong": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "geo.singapore": {
+              "text": "#047857",
+              "background": "#ECFDF5",
+              "dark_text": "#6EE7B7",
+              "dark_background": "#064E3B"
+            },
+            "geo.united_states": {
+              "text": "#1D4ED8",
+              "background": "#EFF6FF",
+              "dark_text": "#93C5FD",
+              "dark_background": "#172554"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-sn-pricing-2026-12-29",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVDA SN Accumulator Pricing | 29 Dec 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-sn-pricing-2026-12-29/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.equities_shares",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-nvda-sn-pricing-2026-12-29-r2",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "NVDA SN Accumulator Pricing | 29 Dec 2026",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-nvda-sn-pricing-2026-12-29-r2/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.equities_shares",
+          "ticker.entity.nvda",
+          "ticker.nvidia_nvda"
+        ],
+        "colour": {
+          "tag": "ticker.nvidia_nvda",
+          "light": "#6D28D9",
+          "dark": "#DDD6FE",
+          "chips": {
+            "asset.equities_shares": {
+              "text": "#0E7490",
+              "background": "#ECFEFF",
+              "dark_text": "#67E8F9",
+              "dark_background": "#083344"
+            },
+            "ticker.nvidia_nvda": {
+              "text": "#6D28D9",
+              "background": "#F5F3FF",
+              "dark_text": "#DDD6FE",
+              "dark_background": "#2E1065"
+            }
+          }
+        },
+        "logos": [
+          "NVDA"
+        ]
+      },
+      "kinds": [
+        "tags",
+        "colour",
+        "logos"
+      ]
+    },
+    {
+      "key": "content:standalone-us-credit-stress-2026-12-29",
+      "section": "Research",
+      "subsection": "Independent reports",
+      "title": "Is US credit stress spreading? The CCC–BB gap",
+      "href": "https://notwins.github.io/market-intelligence-content/research/standalone-us-credit-stress-2026-12-29/index.html",
+      "before": {
+        "tags": [],
+        "colour": null,
+        "logos": []
+      },
+      "after": {
+        "tags": [
+          "asset.high_yield_credit",
+          "asset.private_credit",
+          "event.recession_hard_landing",
+          "geo.united_states",
+          "institution.federal_reserve",
+          "macro.ig_hy_credit_spreads"
+        ],
+        "colour": {
+          "tag": "macro.ig_hy_credit_spreads",
+          "light": "#92400E",
+          "dark": "#FCD34D",
+          "chips": {
+            "asset.high_yield_credit": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            },
+            "asset.private_credit": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            },
+            "event.recession_hard_landing": {
+              "text": "#B91C1C",
+              "background": "#FEF2F2",
+              "dark_text": "#FCA5A5",
+              "dark_background": "#450A0A"
+            },
+            "institution.federal_reserve": {
+              "text": "#4338CA",
+              "background": "#EEF2FF",
+              "dark_text": "#A5B4FC",
+              "dark_background": "#1E1B4B"
+            },
+            "macro.ig_hy_credit_spreads": {
+              "text": "#92400E",
+              "background": "#FFFBEB",
+              "dark_text": "#FCD34D",
+              "dark_background": "#451A03"
+            }
+          }
+        },
+        "logos": []
+      },
+      "kinds": [
+        "tags",
+        "colour"
+      ]
+    }
+  ]
+}
