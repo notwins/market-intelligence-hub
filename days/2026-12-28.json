@@ -264,6 +264,109 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/52380900108",
       "scheduled_sgt": "18:00"
+    },
+    "2350": {
+      "checked_at_sgt": "2026-12-29T08:18:53+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2026-12-29T08:05:13+08:00",
+          "detail": "No same-day MAS check in the public status.",
+          "observation_date": "2026-12-28",
+          "state": "unknown"
+        },
+        "price_quality": {
+          "detail": "8 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "0857-HK"
+            },
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "1398-HK"
+            },
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "6082-HK"
+            },
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "AMAT"
+            },
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "MU"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 188,
+          "refreshed_sgt": "2026-12-29T08:07:15.208964+08:00",
+          "state": "unknown"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-28",
+          "quotes": 6,
+          "state": "unknown",
+          "verified_on_sgt": "2026-12-29"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "Full report, feed and search verified.",
+          "post_id": "central-banks-policy-full-2026-12-28",
+          "state": "passed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-28T07:10:16+08:00",
+          "id": "central-banks-policy-full-2026-12-28",
+          "recorded_sgt": "2026-12-28T09:56:09+08:00",
+          "title": "Central Banks, Rates, FX & US Administration · 28 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/central-banks-policy-full-2026-12-28/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-28T11:47:04+08:00",
+          "id": "standalone-xau-clci-pricing-2026-12-28",
+          "recorded_sgt": "2026-12-28T11:49:48+08:00",
+          "title": "XAU CLCI Pricing — 28 Dec 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-xau-clci-pricing-2026-12-28/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/52415746941",
+      "scheduled_sgt": "23:50"
     }
   },
   "day": "2026-12-28",
