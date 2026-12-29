@@ -22,16 +22,17 @@
   const headers = ['Shares / reference', 'Date', 'CCY', 'Tenor', 'Coupon', 'KO', 'KO Step-down', 'KI', 'Strike'];
   const fields = ['stocks', 'date', 'currency', 'tenor', 'coupon', 'ko', 'step', 'ki', 'strike'];
 
-  function cells(row, step, basket, formatDate = value => value) {
+  function cells(row, step, basket, formatDate = value => value, { compact = false, sweetSpot = false } = {}) {
     const date = row.settlement_date || row.source_date;
-    const highlight = row.highlighted ? '<span class="si-highlight-label">Highlighted</span>' : '';
-    const stepDisplay = step == null ? '—' : `<span class="si-step-display" data-si-step-short="${step} pp">${step.toFixed(2)} pp</span>`;
+    const highlight = sweetSpot ? ' <span class="si-sweet-label">Sweet spot</span>'
+      : row.highlighted ? '<span class="si-highlight-label">Highlighted</span>' : '';
+    const stepDisplay = step == null ? '—' : `<span class="si-step-display" data-si-step-short="${step} pp">${compact ? C.fmt(step, 2) : step.toFixed(2)} pp</span>`;
     const barrier = (term, value) => `<td data-si-term-column="${term}" data-tc-value="${value}"><span class="si-term-value" data-si-barrier-band="${C.barrierBand(term, value)}">${C.fmt(value,2)}%</span></td>`;
-    return `<td class="si-library-basket" data-tc-value="${E(row.shares.join(' / '))}"><span class="si-basket-line">${basket}<small class="si-reference-meta"><a href="${onePagerHref(row.reference)}" aria-label="Open ${E(row.reference)} one-pager">${E(row.reference)}</a>${row.additional_review ? ' · review' : ''}${highlight}</small></span></td>
-      <td data-tc-value="${E(date || '')}">${E(date ? formatDate(date) : 'Not shown')}${row.settlement_date ? ` <small>Settlement${row.settlement_days ? ` · ${E(row.settlement_days)} days` : ''}</small>` : ''}</td>
+    return `<td class="si-library-basket" data-tc-value="${E(row.shares.join(' / '))}"><span class="si-basket-line">${basket}<small class="si-reference-meta">${sweetSpot ? highlight : ''}<a href="${onePagerHref(row.reference)}" aria-label="Open ${E(row.reference)} one-pager">${E(row.reference)}</a>${row.additional_review ? ' · review' : ''}${sweetSpot ? '' : highlight}</small></span></td>
+      <td data-tc-value="${E(date || '')}">${E(date ? formatDate(date) : 'Not shown')}${row.settlement_date ? ` <small>${compact ? E(row.settlement_days) + 'd' : `Settlement${row.settlement_days ? ` · ${E(row.settlement_days)} days` : ''}`}</small>` : ''}</td>
       <td>${E(row.currency)}</td>
-      <td data-tc-value="${row.tenor_source_value}">${row.tenor_source_value} <small class="si-inline-unit">months</small></td>
-      <td data-si-term-column="coupon" data-tc-value="${row.coupon_pct}"><strong class="si-term-value" data-si-coupon-band="${C.referenceCouponBand(row)}">${row.coupon_pct}%</strong> <small class="si-inline-unit">${C.isIndicativeReference?.(row.reference) ? 'basis unconfirmed' : 'p.a.'}</small></td>
+      <td data-tc-value="${row.tenor_source_value}">${row.tenor_source_value}${compact ? 'm' : ' <small class="si-inline-unit">months</small>'}</td>
+      <td data-si-term-column="coupon" data-tc-value="${row.coupon_pct}"><strong class="si-term-value" data-si-coupon-band="${C.referenceCouponBand(row)}"${compact ? ` data-si-coupon-heat="${row.coupon_pct}" title="Coupon basis unconfirmed"` : ''}>${row.coupon_pct}%</strong>${compact ? '' : ` <small class="si-inline-unit">${C.isIndicativeReference?.(row.reference) ? 'basis unconfirmed' : 'p.a.'}</small>`}</td>
       ${barrier('ko', row.ko_pct)}<td data-si-term-column="ko" data-tc-value="${step ?? ''}">${stepDisplay}</td>${barrier('ki', row.ki_pct)}${barrier('strike', row.strike_pct)}`;
   }
 

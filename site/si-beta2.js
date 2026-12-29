@@ -18,6 +18,7 @@ const latestRows=latestVariants.flatMap(variant=>variant.rows);
 const latestRefs=new Set(latestRows.map(row=>row.reference));
 const photoPricing=window.SIBetaPhotoPricing;
 const photoRows=photoPricing?.rows||[];
+const photoHighlights=new Set(photoPricing?.highlights||[]);
 const photoRefs=new Set(photoRows.map(row=>row.reference));
 const datedRefs=new Set([...latestRefs,...photoRefs]);
 const decemberRows=window.SIWorkspace?.decemberRows(sweetSpotRows)||sweetSpotRows;
@@ -105,7 +106,7 @@ function renderPage(page,data,number,total,watermarks=showWatermarks,links,chart
    bosCalls:bosArchive?.listings.get(info.bosKey)
   }];
  }));
- return C.svg(page,withPrivateData,number,total,{showWatermarks:watermarks,links,chart,chartsOnly});
+ return C.svg(page,withPrivateData,number,total,{showWatermarks:watermarks,links,chart,chartsOnly,priceCover:!chartsOnly});
 }
 function invalidatePDF(){if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';$('pdf-ready').hidden=true;for(const name of ['download-pdf','open-pdf'])$(name).removeAttribute('href');}
 function protectEdits(){if(busy)return true;if(!dirty)return false;workspace?.open('edit');notice('Apply or discard your changes in Review & export before continuing.');$('pending-edits').scrollIntoView({behavior:'smooth',block:'center'});return true;}
@@ -160,7 +161,7 @@ if(picker){
 $('share-details').innerHTML=Array.from({length:4},(_,i)=>`<div class="share-detail"><strong>Share ${i+1} details</strong><label>Manual reference price<input name="fixing${i}" type="number" min="0.000001" step="any" placeholder="Use dated close"></label><label>MOA margin (%)<input name="moa${i}" type="number" min="0" max="100" step="any" placeholder="Use matched private rate"></label><label>Company name<input name="name${i}" maxlength="60" placeholder="From feed when available"></label><label>Company description<textarea name="description${i}" rows="2" maxlength="280" placeholder="Optional override; matched profile used when blank"></textarea></label></div>`).join('');
 function fill(p=C.blank()){picker?.close();fillPayoffTerms(p.payoffTerms);for(const k of ['ko','ki','strike','step','months','coupon','currency','tenorUnit','couponBasis','kiType','firstStep','date','issuer','notes'])form.elements[k].value=p[k]??'';for(let i=0;i<4;i++){const s=p.shares[i]||{};form.elements['share'+i].value=s.symbol||'';form.elements['fixing'+i].value=s.fixing??'';form.elements['moa'+i].value=s.moaPct??'';form.elements['name'+i].value=s.name||'';form.elements['description'+i].value=s.description||'';}picker?.sync();dirty=false;$('form-errors').textContent='';$('apply-page').textContent=active()?'Update one-pager':'Create one-pager';$('editor-title').textContent=active()?`Edit one-pager ${pages.indexOf(active())+1}`:'Create a one-pager';$('editor-note').textContent=p.source?`Based on ${p.source.reference}. ${C.isIndicativeReference(p.source.reference)?'Indicative pricing transcribed from photos.':'Imported terms remain rounded and photo-unverified.'}${p.source.couponAssumed&&p.couponBasis==='per_annum'?' Coupon assumed p.a.':''}`:'Start with one to four shares. All entered terms stay on this device.';}
 function read(){const p=active()?structuredClone(active()):C.blank();for(const k of ['ko','ki','strike','step','months','coupon'])p[k]=C.num(form.elements[k].value);for(const k of ['currency','tenorUnit','couponBasis','kiType','date','issuer','notes'])p[k]=form.elements[k].value.trim();p.firstStep=C.num(form.elements.firstStep.value);p.payoffTerms=readPayoffTerms();p.shares=[];for(let i=0;i<4;i++){const s=form.elements['share'+i].value.trim();if(s)p.shares.push({symbol:C.symbol(s),fixing:C.num(form.elements['fixing'+i].value),moaPct:C.num(form.elements['moa'+i].value),name:form.elements['name'+i].value.trim(),description:form.elements['description'+i].value.trim()});}return p;}
-const pdfPlan=collection=>window.SIEquityPages?.plan(collection,includeEquity,includeTerms)||
+const pdfPlan=collection=>window.SIEquityPages?.plan(collection,includeEquity,includeTerms,Boolean(window.SIShareFinancials))||
  collection.map(page=>({kind:'si',page}));
 const pdfCount=collection=>pdfPlan(collection).length;
 const combinedPages=()=>pages.filter(page=>!excludedFromPDF.has(page.id));
@@ -210,6 +211,7 @@ function renderPDFPage(entry,data,number,total,watermarks,links=[]){
  const {kind,page,share}=entry;
  if(kind==='charts')return renderPage({...page,shares:entry.shares},data,number,total,watermarks,links,true);
  if(kind==='si')return renderPage(page,data,number,total,watermarks,links);
+ if(kind==='landscape')return window.SIShareFinancials.landscapeSvg(share,data[share.symbol]||{},number,total,{links,source:page.source?.reference});
  if(kind==='terms')return window.SIEquityPages.termsSvg(page,data,number,total);
  if(kind==='research')return window.CompanyResearchPdf.svg(entry.research,{number,total,links});
  return window.SIEquityPages.svg(share,data[share.symbol]||{},number,total,
@@ -233,7 +235,7 @@ function buttons(){const p=active(),selection=combinedPages();
  const plan=p?pdfPlan([p]):[];
  const research=plan.filter(entry=>entry.kind==='research');
  const symbols=[...new Set(research.map(entry=>entry.share.symbol))].join(', ');
- const extra=[p?.shares.length===4?'two cone pages':'one cone page',includeEquity&&'one profile per share',
+ const extra=[p&&`${p.shares.length} landscape share page${p.shares.length===1?'':'s'}`,includeEquity&&'one extended profile per share',
   research.length&&`${research.length} ${symbols} research page${research.length===1?'':'s'}`,
   includeTerms&&'one SI schedule page'].filter(Boolean).join(' + ');
  $('equity-pages-note').textContent=p?`${plan.length} A4 pages · main page + ${extra}`:'Add appendices to the selected PDF.';
@@ -383,7 +385,8 @@ async function collectData(p,cache=new Map()){
   }
   const history=await valuationHistory;
   const earnings=window.SIEarnings?.rows(await events,market.daily,history?.forward);
-  return {...facts,...market,logo:await logo,overlays:history?.overlays,earnings,moaTicker,moaCurrency,isin:item?.isin,
+  const shareFinancials=await window.SIShareFinancials?.load(ticker,fundamentals?.id||moaTicker||ticker,market,pricingCutoff).catch(()=>null);
+  return {...facts,...market,logo:await logo,overlays:history?.overlays,earnings,shareFinancials,moaTicker,moaCurrency,isin:item?.isin,
    fundamentals,statementFx:await statementFx,coneHistories,creditRatings:window.SIEquityPages?.ratings(bbg)||[],creditOutlook:bbg?.creditOutlook?.value||'',creditReports,
    bosKey:bosFiles?.listingKey(listing?.instrumentId||profile?.bbTicker,listing?.currency||profile?.currency),
    metrics:valuation?.row||null,metricsDate:valuation?.reportDate||'',metricsBasis:valuation?.basis||''
@@ -519,7 +522,7 @@ function mountLibraryQuick(){
   select.value=libraryCurrency;
  }
 }
-function libraryShares(row){return `<span class="ticker si-library-shares" aria-label="${E(row.shares.join(' / '))}">${row.shares.map(code=>{const ticker=libraryAliases[code]||code,file=pickerLogos.get(ticker)||pickerLogos.get(code),name=window.MarketPrices?.resolve(ticker)?.name||code;return `<span class="si-library-share" title="${E(name)} (${E(code)})">${file?`<img src="${E(LOGO_BASE+file)}" width="20" height="20" alt="" loading="lazy">`:'<span class="si-library-logo-fallback" aria-hidden="true"></span>'}<span>${E(code)}</span></span>`;}).join('')}</span>`;}
+function libraryShares(row){return `<span class="ticker si-library-shares" aria-label="${E(row.shares.join(' / '))}">${row.shares.map(code=>{const ticker=libraryAliases[code]||code,file=pickerLogos.get(ticker)||pickerLogos.get(code),name=window.MarketPrices?.resolve(ticker)?.name||code;return `<span class="si-library-share" title="${E(name)} (${E(code)})">${file?`<img src="${E(LOGO_BASE+file)}" width="14" height="14" alt="" loading="lazy">`:'<span class="si-library-logo-fallback" aria-hidden="true"></span>'}<span>${E(code)}</span></span>`;}).join('')}</span>`;}
 function renderLibrary(){
  const scope=$('library-company-scope');
  if(scope){scope.hidden=!libraryCompany;$('library-company-code').textContent=libraryCompany;}
@@ -536,6 +539,8 @@ function renderLibrary(){
   [row.reference,...row.shares,row.source_date,row.settlement_date,C.displayDate(row.source_date),C.displayDate(row.settlement_date),
    ...row.shares.map(code=>window.MarketPrices?.resolve(code)?.name)].join(' ').toLowerCase().includes(q)
  );
+ if(photo)filtered.sort((a,b)=>Number(photoHighlights.has(b.reference))-Number(photoHighlights.has(a.reference)));
+ $('si-library').classList.toggle('photo-pricing-view',photo);
  $('si-library').classList.toggle('indicative-view',pricing);
  $('library-photo-filters').hidden=!photo;
  $('library-history-note').hidden=pricing||saved&&!available.some(row=>!pricingById.has(row.reference));
@@ -550,8 +555,8 @@ function renderLibrary(){
  $('library-retry').hidden=!referenceError||pricing;
  mountLibraryQuick();
  $('library-rows').innerHTML=filtered.map(r=>{
-  const step=stepDown(r.reference);
-  return `<tr data-reference="${E(r.reference)}" data-currency="${E(r.currency)}" data-tc-company-codes="${E(r.shares.join(' '))}"><td><button class="star" data-star="${E(r.reference)}" aria-pressed="${watch.includes(r.reference)}" aria-label="${watch.includes(r.reference)?'Remove':'Save'} ${E(r.reference)} ${watch.includes(r.reference)?'from':'to'} SI watchlist">${watch.includes(r.reference)?'★':'☆'}</button></td>${referenceTable.cells(r,step,libraryShares(r),C.displayDate)}<td><div class="fcn-row-actions">
+  const step=stepDown(r.reference),highlight=photo&&photoHighlights.has(r.reference);
+  return `<tr${highlight?' class="si-sweet-spot"':''} data-reference="${E(r.reference)}" data-currency="${E(r.currency)}" data-tc-company-codes="${E(r.shares.join(' '))}"><td><button class="star" data-star="${E(r.reference)}" aria-pressed="${watch.includes(r.reference)}" aria-label="${watch.includes(r.reference)?'Remove':'Save'} ${E(r.reference)} ${watch.includes(r.reference)?'from':'to'} SI watchlist">${watch.includes(r.reference)?'★':'☆'}</button></td>${referenceTable.cells(r,step,libraryShares(r),C.displayDate,{compact:photo,sweetSpot:highlight})}<td><div class="fcn-row-actions">
     <label title="Include in combined PDF"><input type="checkbox" data-pick="${E(r.reference)}" aria-label="Include ${E(r.reference)} in combined PDF"${workspace?.selection(r.reference)?' checked':''}></label>
     <button type="button" data-source-pdf="${E(r.reference)}" aria-label="Download PDF for ${E(r.reference)}" title="Download source terms as a PDF"${busy||dirty||bosWorking?' disabled':''}>PDF</button>
     <button type="button" data-add="${E(r.reference)}" aria-label="Edit ${E(r.reference)} in creator" title="Open an editable draft">Edit</button></div></td></tr>`;
@@ -790,7 +795,7 @@ document.querySelectorAll('[data-list]').forEach(button=>button.addEventListener
 function download(bytes,type,name){const url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 let pdfLibrary;
 async function getPDFLib(){if(window.PDFLib)return window.PDFLib;if(!pdfLibrary){const s=document.createElement('script');pdfLibrary=bounded(new Promise((resolve,reject)=>{s.src='vendor/pdf-lib-1.17.1.min.js';s.onload=()=>window.PDFLib?resolve(window.PDFLib):reject(Error('PDF exporter is unavailable.'));s.onerror=()=>reject(Error('PDF exporter could not load. Try again.'));document.head.append(s);}), 'PDF exporter timed out. Try again.').catch(e=>{pdfLibrary=null;s.remove();throw e;});}return pdfLibrary;}
-async function imageBytes(svg){const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob);try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(Error('Preview could not be converted to a PDF page.'));img.src=url;});const canvas=document.createElement('canvas');canvas.width=C.W*2;canvas.height=C.H*2;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const png=await new Promise(ok=>canvas.toBlob(ok,'image/png'));if(!png)throw Error('PDF image creation failed.');return new Uint8Array(await png.arrayBuffer());}finally{URL.revokeObjectURL(url);}}
+async function imageBytes(svg,landscape=false){const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob);try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(Error('Preview could not be converted to a PDF page.'));img.src=url;});const canvas=document.createElement('canvas');canvas.width=(landscape?C.H:C.W)*2;canvas.height=(landscape?C.W:C.H)*2;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const png=await new Promise(ok=>canvas.toBlob(ok,'image/png'));if(!png)throw Error('PDF image creation failed.');return new Uint8Array(await png.arrayBuffer());}finally{URL.revokeObjectURL(url);}}
 function pdfName(first,all,generatedAt){
  const tickers=first.shares.map(s=>s.symbol).join('-').replace(/[^A-Z0-9.-]/g,'-');
  const quoteName=C.isIndicativeReference(first.source?.reference)?
@@ -806,6 +811,7 @@ function zipEntryName(page){
 }
 async function buildPDF(plan,data,watermarks,lib,prefix){
  const linksByPage=plan.map(()=>[]);
+ const landscape=plan.map(entry=>entry.kind==='landscape');
  function render(i){
   const entry=plan[i];
   $('export-progress').textContent=`${prefix}Page ${i+1} of ${plan.length}…`;
@@ -813,12 +819,13 @@ async function buildPDF(plan,data,watermarks,lib,prefix){
  }
  if(window.SIExport?.vectorRenderer){
   try{
-   const draw=window.SIExport.vectorRenderer(lib,C.W,C.H);
+   const portraitDraw=window.SIExport.vectorRenderer(lib,C.W,C.H);
+   const landscapeDraw=window.SIExport.vectorRenderer(lib,C.H,C.W);
    const painters=plan.map((entry,i)=>async(doc,page)=>{
     if(i%3===0)await new Promise(resolve=>setTimeout(resolve,0));
-    await draw(doc,page,render(i));
+    await (landscape[i]?landscapeDraw:portraitDraw)(doc,page,render(i));
    });
-   return await C.pdfFromImages(painters,lib,linksByPage);
+   return await C.pdfFromImages(painters,lib,linksByPage,landscape);
   }catch(error){
    // Preserve the full layout if a future page adds unsupported SVG features.
    console.warn('SI vector export unavailable. Using the original layout renderer.',error);
@@ -827,9 +834,9 @@ async function buildPDF(plan,data,watermarks,lib,prefix){
  }
  const images=[];
  for(let i=0;i<plan.length;i++){
-  images.push(await bounded(imageBytes(render(i)),'This page could not render. Please try again.'));
+  images.push(await bounded(imageBytes(render(i),landscape[i]),'This page could not render. Please try again.'));
  }
- return C.pdfFromImages(images,lib,linksByPage);
+ return C.pdfFromImages(images,lib,linksByPage,landscape);
 }
 async function sourcePDF(refs){
  const rows=refs.map(findReference);

@@ -227,3 +227,35 @@ console.log('PASS SI company pages: A4 ordering, aligned fiscal quarters, rounde
  assert.equal(C.bosLevel({...marks,currency:'EUR'}),null);
  assert.equal(E.fillDiluted({currency:'USD',periods:['Q3 2026','Q4 2026'],rows:[]},'AVGO US').rows[0][2][1],3.22);
 }
+
+{
+ require('../site/si-statement-currency.js');
+ require('../site/si-share-financials.js');
+ const S=global.SIShareFinancials;
+ assert.deepEqual(A.plan([pages[0]],false,false,true).map(entry=>[entry.kind,entry.share?.symbol]),
+  [['si',undefined],['landscape','ONE'],['landscape','TWO'],['landscape','THREE']]);
+ const periods=['2025-12-31','2026-03-31','2026-06-30','2026-09-30'];
+ const dates=['2026-02-01','2026-04-30','2026-07-30','2026-10-30'];
+ const filing=rows=>periods.map((end,i)=>({end,filed:dates[i],rows}));
+ const file={quarterly:{
+  income:filing([[0,'Revenue',2000,'USD'],[0,'Net income',100,'USD'],[0,'Diluted EPS',2,'per share']]),
+  cash:filing([[0,'Operating cash flow',50,'USD'],[0,'Capital expenditures',-30,'USD']]),
+  balance:filing([[0,'Common shares outstanding',40,'shares']])
+ }};
+ const market={currency:'USD',daily:dates.map(date=>[date,80]),quote:{date:dates.at(-1),close:80}};
+ const result=S.build('TEST',market,file,null,null,dates.at(-1));
+ assert.equal(result.quarters.at(-1).fcf,20);
+ assert.equal(result.snapshot.pe,10);
+ assert.equal(result.snapshot.pfcf,40);
+ const withoutCash=structuredClone(file);
+ withoutCash.quarterly.cash[0].rows=[];
+ assert.equal(S.build('TEST',market,withoutCash,null,null,dates.at(-1)).snapshot.pfcf,null);
+ const svg=S.landscapeSvg({symbol:'TEST'},{...market,shareFinancials:result});
+ assert.match(svg,/viewBox="0 0 1132 800"/);
+ assert.match(svg,/Quarterly diluted EPS/);
+ assert.match(svg,/Trailing price \/ FCF/);
+ const cover=C.svg({...C.blank(),shares:[{symbol:'TEST'}]},
+  {TEST:{metrics:{pe:34},earnings:[{date:dates.at(-1),pe:10}]}},1,2,{priceCover:true,chart:{pe:true}});
+ assert.doesNotMatch(cover,/Forward P\/E|si-quarter-earnings/);
+ console.log('PASS SI landscape appendices, mixed orientation, four-quarter ratios, gaps and price-only cover');
+}

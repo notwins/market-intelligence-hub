@@ -140,10 +140,11 @@ function summary(rows){
   return r?[{label:agency+' · '+(/local-currency/i.test(r.scope)?'LC issuer':/default/i.test(r.scope)?'issuer default':/issuer/i.test(r.scope)?'issuer':'senior debt'),value:r.display}]:[];
  });
 }
-function plan(pages,includeEquity,includeTerms=false){
+function plan(pages,includeEquity,includeTerms=false,landscape=false){
  return pages.flatMap(page=>[{kind:'si',page},
-  ...(page.shares.length===4?[page.shares.slice(0,2),page.shares.slice(2)]:[page.shares])
-   .map(shares=>({kind:'charts',page,shares})),
+  ...(landscape?page.shares.map(share=>({kind:'landscape',page,share})):
+   (page.shares.length===4?[page.shares.slice(0,2),page.shares.slice(2)]:[page.shares])
+    .map(shares=>({kind:'charts',page,shares}))),
   ...(includeEquity?page.shares.flatMap(share=>[
    {kind:'equity',page,share},
    ...(root.CompanyResearchPdf?.pagesFor(C.symbol(share.symbol))||[])

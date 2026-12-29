@@ -130,7 +130,10 @@
   const comparisons = comparisonGroups.map(([title, note, first, second, pairs]) => ({
     title, note, first, second, pairs: pairs.map(ids => ids.map(id => byReference.get(id))),
   }));
-  const catalogue = Object.freeze({rows: Object.freeze(rows), comparisons: Object.freeze(comparisons)});
+  // Matched 18% coupon, 70% KI and 104% KO. Lowest-strike quotes under
+  // these terms in the two four-share baskets.
+  const highlights = Object.freeze(['SIQ-207650673', 'SIQ-207651946']);
+  const catalogue = Object.freeze({highlights, rows: Object.freeze(rows), comparisons: Object.freeze(comparisons)});
   root.SIBetaPhotoPricing = catalogue;
   if (typeof module !== 'undefined') module.exports = catalogue;
 })(typeof window === 'undefined' ? globalThis : window);

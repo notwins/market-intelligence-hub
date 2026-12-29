@@ -388,8 +388,9 @@ function bosResearch(row){
   : '';
  return call||target?{call,target,provider:clean(row.researchProvider,45),url:call?bosReportUrl(row.researchReportUrl):''}:null;
 }
-function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:options,chartsOnly=false}={}){
+function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:options,chartsOnly=false,priceCover=false}={}){
  const chart=chartOptions(options);
+ if(priceCover)chart.pe=false;
  if(chartsOnly)chart.cone=true;
  const boost=chartsOnly?2:p.shares.length===2?1:0;
  const four=p.shares.length===4,small=p.shares.length>=3,out=[];const rect=(x,y,w,h,fill,stroke=border)=>out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}"/>`);const text=(x,y,t,size=10,color=navy,bold=false,anchor='start')=>out.push(`<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${size+boost}" fill="${color}" font-weight="${bold?700:400}" text-anchor="${anchor}">${escape(t)}</text>`);const line=(x,y,x2,y2,color=border,dash='')=>out.push(`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${color}" ${dash?`stroke-dasharray="${dash}"`:''}/>`);const paragraph=(x,y,value,max,rows,size=10,color=muted)=>{const lines=wrap(value,max);lines.slice(0,rows).forEach((s,i)=>text(x,y+i*(size+3),s+(i===rows-1&&lines.length>rows?'…':''),size,color));};
@@ -495,7 +496,7 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  const showCoverage=chart.cone||hasOverlays&&(!small||incompatibleArchive>0||(flatPrice&&ratios.length>0)||selected.some(key=>!series[key].length));
  const chartX=36,chartY=y+(chartsOnly?42:30-shift),plotLeft=chartsOnly?68:chartX+18,plotTop=chartY+(chartsOnly?15:13);
  const target=bosLevel(d),large=chartsOnly;
- const earnings=(d.earnings||[]).filter(e=>e.date>=from&&e.date<=end).slice(-8);
+ const earnings=(priceCover?[]:d.earnings||[]).filter(e=>e.date>=from&&e.date<=end).slice(-8);
  const rowH=large?14:small?8.6:10.3,earnH=earnings.length?rowH*6+6:0;
  const plotBottom=y+block-(large?44:showCoverage?32:22)-(ratingHistory.length?16:0)-earnH;
  const plotRight=large?(ratioAxis?685:713):ratioAxis?417:437;
@@ -734,7 +735,7 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  descriptionLines.slice(0,small?6:9).forEach((value,j)=>fitted(rx,y+37-shift+j*(descriptionSize+1.5),value+(j===(small?5:8)&&descriptionLines.length>(small?6:9)?"…":""),rw,Math.max(7.5,descriptionSize),muted));
  const research=bosResearch(d.metrics);
  const my=y+(four?90:small?94:123),spacing=four?10:small?10.5:16;
- const metrics=[['Historical close',Number.isFinite(d.quote?.close)?`${oneDecimal.format(d.quote.close)} ${d.currency||''}`:'Unavailable'],['Observation date',displayDate(d.quote?.date)||'Unavailable'],...(!four?[['Reference basis',r.basis],['Reference price',quotePrice(r.value)]]:[]),['Forward P/E',fmt(d.metrics?.pe),companyPeColor(num(d.metrics?.pe))],['Forward P/B',fmt(d.metrics?.pb)],['Dividend yield',d.metrics?.dividendYieldPct==null?'Unavailable':pct(d.metrics.dividendYieldPct)],...(!four?[['Employees · snapshot',fmt(d.staticProfile?.employees,0)],['Incorporated',d.staticProfile?.yearIncorporated??'Not supplied']]:[])];
+ const metrics=[['Historical close',Number.isFinite(d.quote?.close)?`${oneDecimal.format(d.quote.close)} ${d.currency||''}`:'Unavailable'],['Observation date',displayDate(d.quote?.date)||'Unavailable'],...(!four?[['Reference basis',r.basis],['Reference price',quotePrice(r.value)]]:[]),...(!priceCover?[['Forward P/E',fmt(d.metrics?.pe),companyPeColor(num(d.metrics?.pe))]]:[]),['Forward P/B',fmt(d.metrics?.pb)],['Dividend yield',d.metrics?.dividendYieldPct==null?'Unavailable':pct(d.metrics.dividendYieldPct)],...(!four?[['Employees · snapshot',fmt(d.staticProfile?.employees,0)],['Incorporated',d.staticProfile?.yearIncorporated??'Not supplied']]:[])];
  metrics.forEach(([k,v,color=navy],j)=>{const yy=my+j*spacing;out.push('<g class="si-company-metric">');fitted(rx,yy,k,125,small?8:9,muted);fitted(rx+rw,yy,v,135,small?8:9,color,true,'end');out.push('</g>');});
  if(research){
   const yy=my+metrics.length*spacing+5,size=small?8:9,x=rx+78;
@@ -771,7 +772,8 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  const profileNote=p.shares.some(share=>enrichment[share.symbol]?.staticProfile)?' Company profiles: shortened excerpts.':'';
  const footerCopy=[
   'Indicative reference. Capital is at risk. Refer to the issuer’s final terms. Charts show historical closes.'+profileNote,
-  'Hub closes · Calendar quarters · Issuer results / SEC filings · P/E uses four quarters of diluted EPS · A dash means unavailable.',
+  priceCover?'Hub closes · A dash means unavailable. See the following share pages for earnings and valuation.':
+   'Hub closes · Calendar quarters · Issuer results / SEC filings · P/E uses four quarters of diluted EPS · A dash means unavailable.',
   ...(chart.cone?['Cone: zero log drift; up to 36 monthly returns/source; same anchor, no averaging. ±1 and ±2 SD (~68/95%): not a forecast or barrier-hit probability.']:[]),
   [sourceNote,metricsNote].filter(Boolean).join('  '),
   ...(marginSources.size?['MOA margin source · '+[...marginSources].join(' / ')]:[]),
@@ -785,11 +787,13 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   }
  }
  out.push('</svg>');return out.join('');}
-async function pdfFromImages(images,PDFLib,linksByPage=[]){
+async function pdfFromImages(images,PDFLib,linksByPage=[],landscapeByPage=[]){
  if(!images.length)throw Error('Create a page first.');
- const doc=await PDFLib.PDFDocument.create(),width=595.28,height=841.89;
+ const doc=await PDFLib.PDFDocument.create();
  doc.setTitle('Structured investment one-pagers');doc.setProducer('Market Intel SI beta 2');
  for(const [index,bytes] of images.entries()){
+  const landscape=landscapeByPage[index];
+  const [width,height,viewWidth,viewHeight]=landscape?[841.89,595.28,H,W]:[595.28,841.89,W,H];
   const page=doc.addPage([width,height]);
   // Vector painters and the legacy PNG path share the same URI allowlist and page geometry.
   if(typeof bytes==='function')await bytes(doc,page);
@@ -800,7 +804,7 @@ async function pdfFromImages(images,PDFLib,linksByPage=[]){
    // The preview uses a top-left origin. PDF annotation coordinates start at the bottom left.
    const annotation=doc.context.obj({
     Type:'Annot',Subtype:'Link',Border:[0,0,0],
-    Rect:[left/W*width,(H-bottom)/H*height,right/W*width,(H-top)/H*height],
+    Rect:[left/viewWidth*width,(viewHeight-bottom)/viewHeight*height,right/viewWidth*width,(viewHeight-top)/viewHeight*height],
     A:{Type:'Action',S:'URI',URI:PDFLib.PDFString.of(uri)},
    });
    page.node.addAnnot(doc.context.register(annotation));
@@ -817,10 +821,13 @@ function pdfLinkUrl(raw){
   const publicStatement=url.origin==='https://notwins.github.io'&&
    url.pathname==='/market-intelligence-hub/stocks-beta2.html'&&!url.hash&&[...url.searchParams].length===2&&
    url.searchParams.get('research')==='1'&&/^[A-Z0-9./-]+ [A-Z]{2}$/.test(url.searchParams.get('ticker')||'');
+  const quotePage=url.origin==='https://notwins.github.io'&&
+   url.pathname==='/market-intelligence-hub/si-beta2.html'&&url.hash==='#preview-title'&&
+   [...url.searchParams].length===1&&/^SIQ-\d+$/.test(url.searchParams.get('reference')||'');
   const filing=url.origin==='https://www.sec.gov'&&/^\/Archives\/edgar\/data\/\d+\/\d{18}\/[^/]+\.htm$/.test(url.pathname);
-  return (publicStatement||filing||url.hostname==='www.morningstar.com'&&/^\/stocks\/[a-z]+\/[^/]+\/financials$/.test(url.pathname)||
-   ['www.apple.com','www.fitchratings.com','www.spglobal.com','ratings.moodys.com'].includes(url.hostname))?url.href:'';
+  return (publicStatement||quotePage||filing||url.hostname==='www.morningstar.com'&&/^\/stocks\/[a-z]+\/[^/]+\/financials$/.test(url.pathname)||
+   ['nvidianews.nvidia.com','investor.tsmc.com','pr.tsmc.com','data.alibabagroup.com','s206.q4cdn.com','www.investor.asml.com','www.apple.com','www.fitchratings.com','www.spglobal.com','ratings.moodys.com'].includes(url.hostname))?url.href:'';
  }catch{return '';}
 }
-const api={displayDate,extremaLabel,bosLevel,barrierInk,inlineBarrierLabels,priceHitsBox,segmentHitsBox,barrierLabels,axisScale,monthLabel,payoffCases,payoffFields,payoffTerms,blank,fromReference,validate,finalKO,levels,reference,symbol,svg,pdfFromImages,escape,fmt,quotePrice,pct,num,validMoa,parseMoa,matchMoa,acceptable,loadReferences,isReference,isIndicativeReference,isBonusEnhanced,referenceCouponLabel,referenceCouponBand,couponBand,barrierBand,chartOptions,chartWindow,valuationPoints,yearsBefore,monthsAfter,probabilityCone,coneAnalysis,coneMonths,commonConePairs,overlayKeys,W,H};root.SIBetaCore=api;if(typeof module!=='undefined')module.exports=api;
+const api={displayDate,extremaLabel,bosLevel,barrierInk,inlineBarrierLabels,priceHitsBox,segmentHitsBox,barrierLabels,axisScale,monthLabel,payoffCases,payoffFields,payoffTerms,blank,fromReference,validate,finalKO,levels,reference,symbol,svg,pdfFromImages,escape,fmt,quotePrice,pct,num,validMoa,parseMoa,matchMoa,acceptable,loadReferences,isReference,isIndicativeReference,isBonusEnhanced,referenceCouponLabel,referenceCouponBand,couponBand,barrierBand,multipleHeat,chartOptions,chartWindow,valuationPoints,yearsBefore,monthsAfter,probabilityCone,coneAnalysis,coneMonths,commonConePairs,overlayKeys,W,H};root.SIBetaCore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
