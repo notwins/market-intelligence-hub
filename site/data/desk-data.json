@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "afb54cfb6496118b461db01e926bd436132a7669",
-  "built_at": "2026-12-28T05:43:10.625640+00:00",
+  "source_commit": "2f45e35e3b671a7f9344742058b622360a3d28ab",
+  "built_at": "2026-12-29T00:01:02.032233+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -8643,10 +8643,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "aa7c74e1d352325c6c35",
-        "02c94a9935ee7991dc2d"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=NVDA"
     },
     {
@@ -11781,7 +11778,7 @@
         }
       ],
       "news_ids": [
-        "3846ea2315780463b34e"
+        "f6ccbdee477e2fac12e7"
       ],
       "research_href": "search.html?q=GOOGL"
     },
@@ -15076,9 +15073,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "989f2079bd50f5b7dcce"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=AMZN"
     },
     {
@@ -30915,7 +30910,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-28T04:06:56.911620Z",
+      "checked_at": "2026-12-28T05:45:55.403523Z",
       "last_attempt": null,
       "history": [
         {
@@ -31052,7 +31047,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-28T04:06:56.911620Z",
+      "checked_at": "2026-12-28T05:45:55.403523Z",
       "last_attempt": null,
       "history": [
         {
@@ -31189,7 +31184,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-28T04:06:56.911620Z",
+      "checked_at": "2026-12-28T05:45:55.403523Z",
       "last_attempt": null,
       "history": [
         {
@@ -31326,7 +31321,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-28T04:06:56.911620Z",
+      "checked_at": "2026-12-28T05:45:55.403523Z",
       "last_attempt": null,
       "history": [
         {
@@ -31834,55 +31829,19 @@
   ],
   "news": [
     {
-      "id": "989f2079bd50f5b7dcce",
-      "title": "Brazil Amazon lakes are drying amid El Niño-fueled drought, researchers say",
-      "href": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOY3lwc0xtZm05S0hVZXVWQ1BacHROdklSYVpQdU1vVmlmMFlPUmF2UjlrWnpLZmNtU2I3Z1BKdlVSckJRa3B0c0NlcG8tcXBPc0RIYV9QRkdiWnJmY09Wbm04ajVnU3FIaDA4ZkZsM1pMcjRaOFBXLW1XV1NWUVVBVmNRZFB0OHZ2RHU2M1JSN0F2U1ZfZEZpcGlLaHRJWWNiLXI3a1RsQmQ1c0k3UjQzSzE4aDdEZGtpWVVxSUZlaFRNRGdOS1dCUGd3?oc=5",
-      "published_at": "2026-12-24T21:14:25+00:00",
-      "tickers": [
-        "AMZN"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "aa7c74e1d352325c6c35",
-      "title": "After Nvidia scandal, Trump must sign, veto or ignore AI chip export restrictions",
-      "href": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOa2hCTXVSTTg0bzN2cXJPVnhOX2pxeUExWVVlMW5GNWowYlpiWWI3dklZcWFEVG9GRTZRY0xXTUpGcGk5dUNyaFE4QW1CZ1ZtWDY0Q25wTEtvZGJ6ZWVYTHNGN3JlTGNfd0NSZ3RvNjQ4eXh3eGtRcDY1SzZaZ2VSc1NvXzNVZTRubndMQUxZcFU3N1VKNVFlZXFzRVVjRFBwSUQzOTREVml4cG5RT01xX0RMSEtkNlhtMEZrbkcyT1VFbWtHQU9Hd2Z6QjY?oc=5",
-      "published_at": "2026-12-24T17:45:35+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "3846ea2315780463b34e",
-      "title": "US senator warns Meta, Google, OpenAI, SpaceX against whistleblower retaliation",
-      "href": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPNVJaWkQ4Njh4ZUpDMWc2dk02XzJpbjRqVFhPQkpIeGJXc0JCcldfWm5XRzQ5WXpiaGIxUTJfNklZMHhaakFkYXJsQW9nZ1IwemktTG9xWFhxS2E2eW5OUzRKNmtZZHpPUU9NNW5GYzVmbEt5R3owUkdmZTgweGxZOS1mQmc0ekYxVzl3MngzcGhYRExjQ3pwa21FaUVCS1hwQ1JSZTVPTHpIWldfVFhXM3ZUS1ZnM2ZiWUVlUDRyb2lFT01UYWRoSA?oc=5",
-      "published_at": "2026-12-23T18:02:20+00:00",
+      "id": "f6ccbdee477e2fac12e7",
+      "title": "Google rolls out Gemini safeguards to curb cryptography risks",
+      "href": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNdjF2RVdsdlg0TVhHUHo1cmt3aWZzQzkzOEl5U2NEd0V6MXhZdFd0bFk4akVBUElNOUhRaFJVUGQ5ajBwUHVFcGFMNEFRbmhPZ1U5UDl1dXFRUGQ4ZGxOaGRMMXdjOUNaVjNGRzhpdThES0dvdERWOEtnX1pFX09IVmlnRE83di1PMGNQNmFGcXNwQU9hVnJGbmJPSGRTQTJ4ZGxXb20tV21HWDBYZEFucg?oc=5",
+      "published_at": "2026-12-27T21:37:46+00:00",
       "tickers": [
         "GOOGL"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "02c94a9935ee7991dc2d",
-      "title": "Wall St ends higher on Nvidia but trade choppy as inflation data spurs caution",
-      "href": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNRkh3N2FNMUlBWm9nSTJVYlRjeUpiUGlZYm9BZ1ozVXhkMFFzRU02VFVzejBEYlBkMW40dFl4WUxvUEd4N25WVUttTGUzbE9nY0lLZkZPMFFqSWl4cVhWcVZHd1l4QW1scnNYREZJWkZmSUNocVkyeThEbUVEYmR4MEwwZVEwMGdyS2w4WTVuRTZkSmNsS1VWeVpOSWlNRWk0a3ZUMXRyRzlwVEE?oc=5",
-      "published_at": "2026-12-23T10:51:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-27T13:15:32+08:00",
+  "news_generated_at": "2026-12-28T13:45:54+08:00",
   "news_status": "ok",
   "calls": [
     {
