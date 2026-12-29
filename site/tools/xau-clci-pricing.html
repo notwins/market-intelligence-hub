@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Market Intel gold CLCI quotes and theoretical strike and tenor scenarios.">
+<title>XAU CLCI Pricing | Market Intel</title>
+<link rel="icon" href="../assets/page-icons/coupon-32.png">
+<style>
+:root{color-scheme:light;--canvas:#f7f5ee;--paper:#fffefa;--ink:#162942;--muted:#4b5d6e;--border:#ddd9cd;--gold:#92400e;--gold-light:#fffbeb;--usd:#166534;--sgd:#1e40af;--risk:#a11a1a;--grid:#dfded5;--teal:#115e59}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1260px;margin:auto;padding:24px 30px 42px}
+a{color:var(--sgd);text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+button,select,input{min-height:42px;border:1px solid #8a9195;border-radius:8px;background:#fff}
+button{cursor:pointer;font-weight:680;padding:7px 13px}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+button.chip{background:var(--gold-light);color:var(--gold);border-color:#a47751}
+button:hover:not(:disabled){box-shadow:inset 0 0 0 1px currentColor}
+button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #2455a4;outline-offset:3px}
+input,select{width:100%;padding:7px 9px;min-width:0}
+nav{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:13px;font-weight:650}
+nav a:first-child{color:var(--ink)}
+.hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin:20px 0}
+h1,h2{margin:0;line-height:1.12;letter-spacing:-.027em}
+h1{font:600 clamp(34px,5vw,58px)/1.03 Georgia,serif;letter-spacing:-.04em}
+h2{font-size:21px}
+p{margin:0}
+.hero p,.muted{color:var(--muted)}
+.hero p{margin-top:7px}
+.gold,.usd,.sgd{font-weight:720}
+.gold{color:var(--gold)}
+.usd{color:var(--usd)}
+.sgd{color:var(--sgd)}
+.panel{background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:17px 19px;min-width:0;margin-bottom:13px}
+.quote{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;border-top:3px solid var(--gold)}
+.quote label{display:block}
+.quote .value{font-size:clamp(29px,4vw,40px);font-weight:760;letter-spacing:-.035em;line-height:1.06}
+.unit{font-size:14px;font-weight:680;color:var(--muted)}
+.quote p{grid-column:1/-1}
+.small{font-size:13px}
+.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin-top:12px}
+.controls label,.range-controls label{display:grid;align-content:start;gap:4px;font-size:13px;font-weight:680}
+.controls label:first-child{grid-column:span 2}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.notice{color:var(--muted);font-size:13px;min-height:1.5em;margin-top:8px}
+.warn{color:var(--risk);font-weight:650}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--border);margin-top:13px;overflow:hidden;border:1px solid var(--border);border-radius:9px}
+.metric{margin:0;background:#fff;padding:9px 11px;min-width:0;overflow-wrap:anywhere}
+.metric dt{font-size:12px;font-weight:650;color:var(--muted)}
+.metric dd{margin:0;font-size:clamp(16px,2vw,24px);font-weight:750;line-height:1.2}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.chart-grid .panel{display:flex;flex-direction:column}
+.caption{margin-top:6px;color:var(--muted);font-size:13px}
+.range-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 2px}
+.chart{width:100%;display:block;min-height:245px;overflow:visible}
+.chart text{fill:var(--muted);font-size:12px}
+.chart text.axis-label{fill:var(--ink);font-weight:650}
+.chart .gridline{stroke:var(--grid)}
+.chart .axis{stroke:#647386}
+.chart .curve{stroke:var(--gold);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chart .curve-dashed{stroke-dasharray:6 4}
+.chart .target{stroke:var(--sgd);stroke-width:2.2;stroke-dasharray:6 4}
+.chart .median{stroke:var(--muted);stroke-width:1.7}
+.chart .wide-band{fill:#f2e8cf}
+.chart .inner-band{fill:#e3c88c}
+.chart .base-dot{stroke:var(--gold);fill:var(--paper);stroke-width:2}
+.chart .selected-dot{stroke:#fff;fill:var(--sgd);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:3px 15px;color:var(--muted);font-size:12px;margin-top:auto}
+.key{display:inline-block;width:19px;vertical-align:middle;margin-right:5px;border-top:2px solid var(--gold)}
+.key.target{border-color:var(--sgd);border-top-style:dashed}
+.key.band{height:8px;background:#e3c88c;border:1px solid #a17a2d}
+.key.wide{height:8px;background:#f2e8cf;border:1px solid #a17a2d}
+.headrow{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px 14px}
+.table-scroll{overflow-x:auto;margin-top:9px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--border)}
+thead th{background:#f1efe7;color:var(--ink);font-size:13px}
+tbody tr:last-child>*{border-bottom:0}
+tr>*:first-child{text-align:left}
+tr.active>*{background:var(--gold-light);box-shadow:inset 0 -1px #d4a652}
+td.estimate{color:var(--sgd);font-weight:700}
+td.subdued{color:var(--muted)}
+td.flagged{color:var(--risk);font-weight:700}
+.pick{border:none;background:none;border-radius:5px;color:var(--gold);padding:2px 3px;min-height:30px;text-decoration:underline;text-underline-offset:3px}
+summary{font-weight:740;cursor:pointer}
+details p{margin-top:7px}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ .controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .chart-grid{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:520px){
+ main{padding:14px 11px 24px}
+ .hero{margin:16px 0}
+ .panel{padding:12px}
+ .controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .metrics{grid-template-columns:1fr 1fr}
+ .quote{grid-template-columns:1fr}
+ .quote button{justify-self:start}
+ input,select{font-size:16px}
+ th,td{padding:6px}
+}
+</style>
+<script id="embedded-sheet" type="application/json">{"date":"2026-12-28","url":"https://notwins.github.io/market-intelligence-content/research/standalone-xau-clci-pricing-2026-12-28/index.html","refs":{"USD":3620.2,"SGD":4708.21},"quotes":{"xau-usd":[[103.0,3728.81,16.46,15.71,14.87,11.9],[105.0,3801.21,10.06,11.49,11.71,10.22],[107.0,3873.61,5.83,8.29,9.17,8.76],[110.0,3982.22,2.35,4.99,6.3,6.92]],"xau-sgd":[[103.0,4849.46,11.3,11.93,11.15,9.02],[105.0,4943.62,5.75,8.18,8.32,7.49],[107.0,5037.78,"Pass",5.49,6.12,6.2],[109.0,5131.95,"321.05%*",null,null,null],[110.0,5179.03,null,2.93,3.79,4.64]],"usd-xau":[[90.0,3258.18,null,8.95,9.64,9.33],[92.0,3330.58,9.17,null,null,null],[93.0,3366.79,10.63,11.88,11.99,10.71],[95.0,3439.19,14.54,14.6,14.03,11.82],[97.0,3511.59,20.24,18.07,16.51,13.06]],"sgd-xau":[[90.0,4237.39,null,5.51,5.87,5.82],[92.0,4331.55,4.94,null,null,null],[93.0,4378.64,6.12,8.09,8.04,7.22],[95.0,4472.8,9.51,10.57,9.99,8.36],[97.0,4566.96,14.69,13.89,12.44,9.67]]}}</script>
+<script defer src="xau-clci-pricing.js"></script>
+</head>
+<body>
+<main>
+<nav aria-label="Market Intel">
+<a href="xau-fcn.html">← XAU SI / CLCI</a>
+<a href="gold-charts.html">Gold charts</a>
+<a href="#latest">Latest published quotes</a>
+<a href="#method">Method and sources</a>
+</nav>
+<header class="hero">
+<div><h1><span class="gold">XAU</span> CLCI pricing</h1><p>See the yield across strikes and tenors, and where gold sits against your chosen level.</p></div>
+</header>
+<section class="panel quote" aria-label="Gold spot">
+<div><div class="small gold">XAU / USD</div><strong class="value" id="spot-display">3,600</strong> <span class="unit">USD/oz</span></div>
+<button type="button" class="primary" id="refresh-spot">Retrieve latest XAU price</button>
+<p id="spot-status" class="small muted" role="status">Manual scenario spot · USD 3,600/oz</p>
+</section>
+<section class="panel" aria-labelledby="scenario-title">
+<h2 id="scenario-title">Strike and tenor</h2>
+<div class="controls">
+<label for="pair">Base → alternate
+<select id="pair"><option value="xau-usd">XAU → USD</option><option value="xau-sgd">XAU → SGD</option><option value="usd-xau">USD → XAU</option><option value="sgd-xau">SGD → XAU</option></select></label>
+<label for="spot">Scenario XAU/USD<input id="spot" type="number" value="3600" min="0.01" max="10000000" step="any"></label>
+<label for="mode">Strike input<select id="mode"><option value="percent">% of spot</option><option value="price">Fixed price / oz</option></select></label>
+<label for="strike"><span id="strike-label">Strike (% of spot)</span><input id="strike" type="text" inputmode="decimal" value="110" autocomplete="off"></label>
+<label for="tenor">Chart tenor<select id="tenor"><option value="1">1 month</option><option value="2">2 months</option><option value="3" selected>3 months</option><option value="4">4 months · estimate</option><option value="5">5 months · estimate</option><option value="6">6 months</option></select></label>
+<label for="fx" id="fx-field" hidden><span><span class="usd">USD</span>/<span class="sgd">SGD</span> · editable</span><input id="fx" type="number" min="0.0001" max="20" step="any"></label>
+</div>
+<p id="fx-note" class="notice" hidden></p>
+<div class="actions" id="presets" aria-label="Strike presets"></div>
+<div class="metrics">
+<dl class="metric"><dt>Conversion strike</dt><dd id="strike-value">—</dd></dl>
+<dl class="metric"><dt>Distance from spot</dt><dd id="strike-distance">—</dd></dl>
+<dl class="metric"><dt id="rate-label">All-in yield · 3M</dt><dd id="rate-value">—</dd></dl>
+<dl class="metric"><dt>Spot range at tenor · 1σ</dt><dd id="range-value">—</dd></dl>
+</div>
+<p id="scenario-status" class="notice" role="status"></p>
+</section>
+<div class="chart-grid" id="charts">
+<section class="panel" aria-labelledby="curve-title">
+<h2 id="curve-title">Yield by strike</h2>
+<p id="curve-caption" class="caption">All-in yield, annualised.</p>
+<svg id="curve" class="chart" role="img" aria-labelledby="curve-title curve-caption"></svg>
+<p class="legend"><span><i class="key"></i>Source-based range</span><span><i class="key target"></i>Selected strike</span></p>
+</section>
+<section class="panel" aria-labelledby="range-title">
+<h2 id="range-title">Theoretical gold price range</h2>
+<p id="range-caption" class="caption">Illustrative range from scenario spot.</p>
+<div class="range-controls">
+<label for="vol">Annualised volatility (%)<input id="vol" type="number" value="20" min="0" max="150" step="any"></label>
+<label for="level">Hypothetical KO (% of spot)<input id="level" type="number" value="110" min="0.01" max="300" step="any"></label>
+</div>
+<svg id="range" class="chart" role="img" aria-labelledby="range-title range-caption"></svg>
+<p class="legend"><span><i class="key wide"></i>±2σ</span><span><i class="key band"></i>±1σ</span><span><i class="key target"></i>Hypothetical KO level</span></p>
+</section>
+</div>
+<section class="panel" aria-labelledby="tenors-title">
+<h2 id="tenors-title">Selected strike across 1–6 months</h2>
+<p id="tenors-caption" class="caption">All-in yield (% p.a.) and approximate yield for the full term.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-labelledby="tenors-title">
+<table><thead><tr><th scope="col">Tenor</th><th scope="col">Yield p.a.</th><th scope="col">Over term ≈</th><th scope="col">Basis</th></tr></thead><tbody id="tenor-rows"></tbody></table>
+</div>
+</section>
+<section class="panel" id="latest" aria-labelledby="quotes-title">
+<div class="headrow"><h2 id="quotes-title">Latest published quotes</h2><button id="refresh-sheet" type="button">Check for newer pricing</button></div>
+<p id="sheet-status" class="caption" role="status"></p>
+<div class="table-scroll" role="region" tabindex="0" aria-labelledby="quotes-title">
+<table><thead><tr><th scope="col">Spot %</th><th scope="col" id="quote-strike-head">Sheet strike</th><th scope="col">1M</th><th scope="col">2M</th><th scope="col">3M</th><th scope="col">6M</th></tr></thead><tbody id="quote-rows"></tbody></table>
+</div>
+<p id="quote-note" class="caption"></p>
+</section>
+<details class="panel" id="method">
+<summary>Method and sources</summary>
+<p><strong>Scenario yields.</strong> For each tenor, the model maps strike ÷ scenario spot to the published strike percentages. It draws a straight line between usable quotes. An explicit Pass, a flagged quote or a missing value at the selected source row stays unavailable. Pass and flagged rows also break the estimate curve. For 4M and 5M it interpolates between available 3M and 6M yields at the same strike ratio. The approximate term yield uses yield × months ÷ 12.</p>
+<p><strong>Price range.</strong> The bands use spot × exp(±k × annualised volatility × √(months ÷ 12)), where k is 1 or 2. Flat median and 20% default volatility are assumptions. This is a scenario range, with a flat log-price path and constant volatility. The 110% level starts as a hypothetical barrier for comparison. The pricing sheet quotes conversion strikes. Pricing an actual KO requires its own observation and payoff terms.</p>
+<p><strong>Conversion risk.</strong> At the contractual fixing, repayment can be in the alternate currency. Its market value in the original currency can fall below the amount invested. Confirm the fixing and settlement terms on the trade confirmation.</p>
+<p><a id="source-link" href="https://notwins.github.io/market-intelligence-content/research/standalone-xau-clci-pricing-2026-12-28/index.html">Published CLCI sheet</a> · <a href="https://gold-api.com/assets/gold">Gold API spot reference</a> · <a href="https://www.ocbc.com/fx-and-investments/dual-currency-investments-individuals.page">OCBC conversion example</a></p>
+</details>
+<noscript><p>Enable JavaScript to use the charts and spot refresh. <a href="https://notwins.github.io/market-intelligence-content/research/standalone-xau-clci-pricing-2026-12-28/index.html">Open the published CLCI sheet</a>.</p></noscript>
+</main>
+</body>
+</html>
