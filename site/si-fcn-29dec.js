@@ -23,5 +23,12 @@
 
   document.addEventListener('click', revealLink);
   window.addEventListener('hashchange', revealHash);
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('pricing') === '29dec' && (!url.hash || url.hash === '#si-library')) {
+    url.hash = shortlist.id;
+    window.history.replaceState(null, '', url);
+    reveal(shortlist);
+    window.requestAnimationFrame(() => shortlist.scrollIntoView());
+  }
   revealHash();
 })();

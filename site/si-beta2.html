@@ -97,8 +97,8 @@
 @media (max-width:760px) { #latest-si-combo .combo-grid { grid-template-columns:1fr; } }
 </style>
 <link rel="stylesheet" href="si-workspace.css?v=20261229.sharepages">
-<link rel="stylesheet" href="si-fcn-29dec.css">
-<script defer src="si-fcn-29dec.js"></script>
+<link rel="stylesheet" href="si-fcn-29dec.css?v=20261229-comparison">
+<script defer src="si-fcn-29dec.js?v=20261229-comparison"></script>
 <link rel="stylesheet" href="ui-version.css?v=1"><script defer src="ui-version.js?v=1"></script>
 </head><body data-market="shares" data-edition="analytical">
 <main class="fcn-desk">
@@ -128,7 +128,38 @@
   </summary>
   <div class="fcn29-body">
     <p class="fcn29-terms">USD fixed coupon notes · 11 months · Monthly coupon and KO · KO memory · 3 percentage points step-down · European KI</p>
-    <h2>Comparison</h2>
+    <section id="si29-two-stock" aria-labelledby="si29-two-stock-title">
+      <h2 id="si29-two-stock-title">NVDA + TSM pricing comparison</h2>
+      <p class="fcn29-muted">100% European KI for every row. BABA strikes match the quoted coupon, initial KO and settlement date. <a href="#si29-all-tables">View all 16 tables</a></p>
+      <div class="fcn29-scroll" role="region" aria-label="Two-stock pricing comparison" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Coupon</th><th scope="col">Initial KO</th><th scope="col">2-stock strike</th><th scope="col">With BABA</th><th scope="col">Settlement</th></tr></thead>
+          <tbody>
+          <tr><td><strong class="fcn29-coupon fcn29-coupon-16">16%</strong></td><td><span class="fcn29-ko fcn29-heat-3">106%</span></td><td><span class="fcn29-strike fcn29-heat-3">94.73%</span></td><td><span class="fcn29-strike fcn29-heat-1">79.95%</span></td><td><time datetime="2027-01-05">5 Jan</time> · 7d</td></tr>
+          <tr><td><strong class="fcn29-coupon fcn29-coupon-14">14%</strong></td><td><span class="fcn29-ko fcn29-heat-3">106%</span></td><td><span class="fcn29-strike fcn29-heat-2">87.24%</span></td><td><span aria-label="No matching quote">—</span></td><td><time datetime="2027-01-12">12 Jan</time> · 14d</td></tr>
+          <tr><td><strong class="fcn29-coupon fcn29-coupon-14">14%</strong></td><td><span class="fcn29-ko fcn29-heat-2">104%</span></td><td><span class="fcn29-strike fcn29-heat-3">90.19%</span></td><td><span aria-label="No matching quote">—</span></td><td><time datetime="2027-01-12">12 Jan</time> · 14d</td></tr>
+          <tr><td><strong class="fcn29-coupon fcn29-coupon-12">12%</strong></td><td><span class="fcn29-ko fcn29-heat-3">106%</span></td><td><span class="fcn29-strike fcn29-heat-2">80.85%</span></td><td><span class="fcn29-strike fcn29-heat-0">69.15%</span></td><td><time datetime="2027-01-12">12 Jan</time> · 14d</td></tr>
+          <tr><td><strong class="fcn29-coupon fcn29-coupon-12">12%</strong></td><td><span class="fcn29-ko fcn29-heat-2">104%</span></td><td><span class="fcn29-strike fcn29-heat-2">82.99%</span></td><td><span class="fcn29-strike fcn29-heat-0">69.89%</span></td><td><time datetime="2027-01-12">12 Jan</time> · 14d</td></tr>
+          <tr><td><strong class="fcn29-coupon fcn29-coupon-12">12%</strong></td><td><span class="fcn29-ko fcn29-heat-2">104%</span></td><td><span class="fcn29-strike fcn29-heat-2">85.74%</span></td><td><span class="fcn29-strike fcn29-heat-0">71.33%</span></td><td><time datetime="2027-01-05">5 Jan</time> · 7d</td></tr>
+          <tr><td><strong class="fcn29-coupon fcn29-coupon-12">12%</strong></td><td><span class="fcn29-ko fcn29-heat-1">102%</span></td><td><span class="fcn29-strike fcn29-heat-2">86.75%</span></td><td><span class="fcn29-strike fcn29-heat-0">71.21%</span></td><td><time datetime="2027-01-12">12 Jan</time> · 14d</td></tr>
+          <tr><td><strong class="fcn29-coupon fcn29-coupon-12">12%</strong></td><td><span class="fcn29-ko fcn29-heat-1">102%</span></td><td><span class="fcn29-strike fcn29-heat-3">90.32%</span></td><td><span class="fcn29-strike fcn29-heat-1">72.97%</span></td><td><time datetime="2027-01-05">5 Jan</time> · 7d</td></tr>
+          <tr><td><strong class="fcn29-coupon fcn29-coupon-12">12%</strong></td><td><span class="fcn29-ko fcn29-heat-0">100%</span></td><td><span class="fcn29-strike fcn29-heat-3">91.58%</span></td><td><span class="fcn29-strike fcn29-heat-1">72.61%</span></td><td><time datetime="2027-01-12">12 Jan</time> · 14d</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fcn29-muted">At 12% coupon and 104% initial KO, the two-stock strike is 2.75 percentage points lower on the 12 Jan settlement quote.</p>
+      <h2 id="si29-settlement">Settlement calendar · 2027</h2>
+      <div class="fcn29-scroll" role="region" aria-labelledby="si29-settlement" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Cycle</th><th scope="col">Settlement</th><th scope="col">Expiry</th><th scope="col">Maturity</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">7 days</th><td><time datetime="2027-01-05">5 Jan</time></td><td><time datetime="2027-12-06">6 Dec</time></td><td><time datetime="2027-12-13">13 Dec</time></td></tr>
+          <tr><th scope="row">14 days</th><td><time datetime="2027-01-12">12 Jan</time></td><td><time datetime="2027-12-13">13 Dec</time></td><td><time datetime="2027-12-20">20 Dec</time></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <h2 id="si29-all-tables">Full 16-table comparison</h2>
     <p class="fcn29-muted">Each pick shows coupon, strike and initial KO. Select a pick for its knock-in and settlement details. <span class="fcn29-mobile-hint">Scroll across to see all five picks.</span></p>
     <div class="fcn29-legend" aria-label="Heat colour key"><div><strong>Strike</strong> <span class="fcn29-strike fcn29-heat-0">&lt;72%</span> <span class="fcn29-strike fcn29-heat-1">72–&lt;80%</span> <span class="fcn29-strike fcn29-heat-2">80–&lt;88%</span> <span class="fcn29-strike fcn29-heat-3">88–&lt;96%</span> <span class="fcn29-strike fcn29-heat-4">≥96%</span></div>
 <div><strong>Initial KO</strong> <span class="fcn29-ko fcn29-heat-0">&lt;102%</span> <span class="fcn29-ko fcn29-heat-1">102–&lt;104%</span> <span class="fcn29-ko fcn29-heat-2">104–&lt;106%</span> <span class="fcn29-ko fcn29-heat-3">106–&lt;108%</span> <span class="fcn29-ko fcn29-heat-4">≥108%</span></div></div>

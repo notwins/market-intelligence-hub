@@ -169,3 +169,15 @@
   .fcn29-heading small { display: block; margin: .15rem 0 0 1rem; }
   .fcn29 .fcn29-detail > summary > small { display: block; margin: .2rem 0 0 1rem; }
 }
+
+#si29-two-stock table {
+  min-width: 0;
+}
+@media (max-width: 570px) {
+  #si29-two-stock :is(th, td) {
+    padding-inline: .3rem;
+  }
+  #si29-two-stock thead th {
+    white-space: normal;
+  }
+}
