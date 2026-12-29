@@ -10,6 +10,8 @@
  // the archived 383.5 field is a share-count entry, not diluted EPS.
  const verified={
   NVDA:{
+   // Restated comparative, adjusted for the June 2024 ten-for-one split.
+   '2024-04-28':[0.60,'2024-05-22','https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2026'],
    '2025-01-26':[0.89,'2025-02-26','https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2025'],
    '2026-01-25':[1.76,'2026-02-25','https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026']
   },
@@ -69,11 +71,13 @@
    const date=checkedDate||fromRelease?.date||report.filed;
    if(!date||date>asOf||report.end>asOf)return [];
    const officialEPS=currency==='USD'?fromRelease?.eps:undefined;
-   const eps=checkedEPS??officialEPS??first(report,/^(?:Diluted EPS|Earnings per share.*Diluted|Diluted (?:net income|earnings) per .*share)$/i,'per share');
+   const eps=checkedEPS??officialEPS??first(report,/^(?:Diluted EPS|Earnings per share.*Diluted|Net (?:income(?: \(loss\))?|loss) per share.*Diluted|Diluted (?:net income|earnings) per .*share)$/i,'per share');
    const cf=cash.get(report.end),balance=balances.get(report.end);
    const cashAvailable=cf?.filed&&cf.filed<=asOf;
    const operating=cashAvailable?first(cf,/^(?:Operating cash flow|Net cash (?:provided by|used in|from) operating activities)$/i,currency):null;
-   const capex=cashAvailable?first(cf,/^(?:Capital expenditures|Purchases related to property and equipment and intangible assets)$/i,currency):null;
+   const purchases=cf?.rows?.filter(r=>/^Purchases of property and equipment$/i.test(r[1])&&r[3]===currency)||[];
+   const capex=cashAvailable?(first(cf,/^(?:Capital expenditures|Purchases related to property and equipment and intangible assets)$/i,currency)
+    ??(purchases.length===1?purchases[0][2]:null)):null;
    const fcf=finite(operating)&&finite(capex)?operating-Math.abs(capex):null;
    const net=first(report,/^(?:Net income to parent|Net income)$/i,currency);
    const diluted=first(report,/^(?:Diluted weighted.average shares|Weighted average shares.*Diluted)$/i,'shares');
@@ -169,79 +173,12 @@
    bars?'middle':index===0?'start':index===count-1?'end':'middle'));
  }
 
- function landscapeSvg(share,data={},page=2,total=2,{links=[],source=''}={}){
-  const symbol=share.symbol,fin=data.shareFinancials||{},quarters=fin.quarters||[];
-  const paper=drawing(W,H,symbol+' price, earnings and cash flow');
-  const {text,line,rect,logo,link}=paper;
-  const snap=fin.snapshot||{},currency=fin.currency||'',marketCurrency=data.currency||fin.marketCurrency||'';
-  const name=share.name||data.name||symbol;
-  const asOf=fin.asOf||data.quote?.date||'';
-  const hasLogo=Boolean(data.logo);
-  text(28,31,'MARKET INTEL  /  SI SHARE RESEARCH',11,blue,true);
-  text(W-28,31,[source,page+' / '+total].filter(Boolean).join('  ·  '),11,muted,true,'end');
-  logo(29,43,30,data.logo);
-  text(hasLogo?69:28,67,symbol+'  ·  '+name,25,navy,true);
-  text(28,89,'Price and valuation through '+(C.displayDate(asOf)||'the latest available close')+'  ·  '+(fin.units>1?'U.S. ADS, '+fin.units+' underlying ordinary shares per ADS':'Listed share'),11,muted);
-  const cards=[
-   ['Reference close',snap.priceDate?marketCurrency+' '+C.quotePrice(snap.price):'—'],
-   ['Trailing P/E',multiple(snap.pe)],
-   ['Trailing free cash flow',finite(snap.trailingFCF)?currency+' '+billions(snap.trailingFCF)+'B':'—'],
-   ['Trailing price / FCF',finite(snap.pfcf)?multiple(snap.pfcf):finite(snap.trailingFCF)&&snap.trailingFCF<=0?'N/M':'—']
-  ];
-  const full=W-56, card=(full-3*10)/4;
-  cards.forEach(([label,value],i)=>{
-   const x=28+i*(card+10);
-   rect(x,105,card,55,'#f1f5f6',border);
-   text(x+13,123,label,11,muted,true);
-   text(x+13,146,value,18,i===1||i===3?blue:navy,true);
-  });
-  const daily=(data.daily||[]).filter(([date,close])=>date<=asOf&&date>=C.yearsBefore(asOf||'2026-12-28',2)&&positive(close));
-  const prices=daily.length>1?daily.filter((_,i)=>i%4===0||i===daily.length-1):[];
-  const cardW=(full-14)/2, right=28+cardW+14;
-  const left={x:28,w:cardW,h:129}, rightSide={x:right,w:cardW,h:129};
-  const ticks=quarters.map(({end},i)=>[i,shortDate(end)]).filter(([i])=>i%2===0||i===quarters.length-1);
-  const priceTicks=prices.length?[...new Set([0,Math.floor(prices.length/2),prices.length-1])].map(i=>[i,shortDate(prices[i][0])]):[];
-  plot(paper,{...left,y:175,title:'Share price',sub:marketCurrency+' close · two years',series:[{values:prices.map(p=>p[1]),color:blue}],labels:priceTicks});
-  plot(paper,{...rightSide,y:175,title:'Trailing valuation',sub:'P/E (blue)   ·   Price / FCF (green)   ·   ×',
-   series:[{values:quarters.map(q=>q.pe),color:blue},{values:quarters.map(q=>q.pfcf),color:green}],labels:ticks});
-  plot(paper,{...left,y:316,title:'Quarterly diluted EPS',sub:currency+' per ordinary share',
-   series:[{values:quarters.map(q=>q.eps),color:blue}],labels:ticks,bars:true});
-  plot(paper,{...rightSide,y:316,title:'Quarterly free cash flow',sub:currency+' billions',
-   series:[{values:quarters.map(q=>finite(q.fcf)?q.fcf/1e9:null),color:green}],labels:ticks,bars:true});
-  const start=28, top=477, rowH=22, labelW=239,colW=(full-labelW)/Math.max(8,quarters.length);
-  text(start,top-13,'Quarterly earnings and cash flow',15,navy,true);
-  text(W-28,top-13,'Fiscal periods shown by actual quarter-end date',11,muted,false,'end');
-  rect(start,top,full,rowH,'#e7eff3');
-  text(start+9,top+15,'Quarter ended',11,navy,true);
-  quarters.forEach((q,i)=>text(start+labelW+(i+.5)*colW,top+15,C.displayDate(q.end),11,navy,true,'middle'));
-  const peHeat=C.multipleHeat?.(quarters.map(q=>q.pe));
-  const pfcfHeat=C.multipleHeat?.(quarters.map(q=>q.pfcf));
-  const rows=[
-   ['Revenue · '+currency+' B','revenue',billions],['Net income · '+currency+' B','net',billions],
-   ['Diluted EPS · '+currency,'eps',v=>shown(v,2)],['Operating cash flow · '+currency+' B','operating',billions],
-   ['Capital expenditure · '+currency+' B','capex',billions],['Free cash flow · '+currency+' B','fcf',billions],
-   ['Trailing P/E · ×','pe',multiple,peHeat],['Trailing price / FCF · ×','pfcf',multiple,pfcfHeat]
-  ];
-  rows.forEach(([label,key,format,heat],i)=>{
-   const y=top+(i+1)*rowH;
-   rect(start,y,full,rowH,i%2===0?'#ffffff':'#f2f5f5');
-   text(start+9,y+15,label,12,navy,key==='eps'||key==='fcf');
-   quarters.forEach((q,j)=>{
-    const nm=key==='pfcf'&&finite(q.trailingFCF)&&q.trailingFCF<=0;
-    text(start+labelW+(j+.5)*colW,y+15,nm?'N/M':format(q[key]),12,
-     heat?.(q[key])||(finite(q[key])?(q[key]<0?red:navy):muted),key==='eps'||key==='fcf','middle');
-   });
-  });
-  const footer=top+rowH*(rows.length+1)+12;
-  line(start,footer-4,W-28,footer-4);
-  text(start,footer+10,'FCF = operating cash flow less capital expenditure. P/E and price / FCF use four reported quarters and the closest prior Hub close when needed.',10.5,muted);
-  text(start,footer+26,'Price / FCF uses estimated equity value on the matching share basis. Foreign figures use available Fed H.10 FX. N/M = non-positive FCF. — = unavailable.',10.5,muted);
-  text(start,footer+42,'Sources · Market Intel closes · company filings and earnings releases · Fed H.10'+(snap.priceDate?' · Close used '+C.displayDate(snap.priceDate):''),10.5,muted);
-  link(start,footer+60,'Latest earnings / filing',quarters.at(-1)?.source,links);
-  link(start+158,footer+60,'Market Intel statements',data.fundamentals?.statementsUrl,links);
-  return paper.finish();
+ // Standalone shortlist pages have no common barriers. Individual SI exports
+ // pass the complete terms into the same chart renderer in si-beta2.js.
+ function landscapeSvg(share,data={},page=2,total=2,{links=[],source='',terms=C.blank(),chart}={}){
+  const draft={...terms,shares:[share],source:source?{reference:source}:terms.source};
+  return C.svg(draft,{[share.symbol]:data},page,total,{links,chart,chartsOnly:true,landscape:true});
  }
-
  function comboSvg(quotes,assets,links=[]){
   const p=drawing(C.W,C.H,'28 December 2026 SI shortlist');
   const {text,line,rect,link}=p;

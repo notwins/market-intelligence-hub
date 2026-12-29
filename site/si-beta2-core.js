@@ -388,13 +388,15 @@ function bosResearch(row){
   : '';
  return call||target?{call,target,provider:clean(row.researchProvider,45),url:call?bosReportUrl(row.researchReportUrl):''}:null;
 }
-function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:options,chartsOnly=false,priceCover=false}={}){
+function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:options,chartsOnly=false,priceCover=false,landscape=false}={}){
+ const wide=landscape&&chartsOnly&&p.shares.length===1;
+ const width=wide?H:W,height=wide?W:H,right=width-28;
  const chart=chartOptions(options);
  if(priceCover)chart.pe=false;
  if(chartsOnly)chart.cone=true;
- const boost=chartsOnly?2:p.shares.length===2?1:0;
+ const boost=wide?4:chartsOnly?2:p.shares.length===2?1:0;
  const four=p.shares.length===4,small=p.shares.length>=3,out=[];const rect=(x,y,w,h,fill,stroke=border)=>out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}"/>`);const text=(x,y,t,size=10,color=navy,bold=false,anchor='start')=>out.push(`<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${size+boost}" fill="${color}" font-weight="${bold?700:400}" text-anchor="${anchor}">${escape(t)}</text>`);const line=(x,y,x2,y2,color=border,dash='')=>out.push(`<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${color}" ${dash?`stroke-dasharray="${dash}"`:''}/>`);const paragraph=(x,y,value,max,rows,size=10,color=muted)=>{const lines=wrap(value,max);lines.slice(0,rows).forEach((s,i)=>text(x,y+i*(size+3),s+(i===rows-1&&lines.length>rows?'…':''),size,color));};
- out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Structured investment one-pager for ${escape(p.shares.map(s=>s.symbol).join(', '))}">`);rect(0,0,W,H,'#fff','#fff');
+ out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="group" aria-label="Structured investment one-pager for ${escape(p.shares.map(s=>s.symbol).join(', '))}">`);rect(0,0,width,height,'#fff','#fff');
  const fitted=(x,y,value,width,size=10,color=navy,bold=false,anchor='start')=>{const valueText=String(value??'');const estimated=valueText.length*(size+boost)*.56;text(x,y,valueText,size,color,bold,anchor);if(estimated>width)out[out.length-1]=out.at(-1).replace('<text ',`<text textLength="${width}" lengthAdjust="spacingAndGlyphs" `);};
  const final=finalKO(p),showFinalKO=p.step>0&&final!==null;
  const levelsLegend=[['Price',blue,''],[four?'KO':'Initial KO','#699645','7 3'],['KI','#b94a57','3 3'],['Strike','#8261a8','9 3 2 3'],...(showFinalKO?[finalKOStyle]:[])];
@@ -404,10 +406,12 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  const ratingLegend='B/H/S = Buy/Hold/Sell · archive values require matching share basis';
  if(chartsOnly){
   text(28,33,'Price history and 12-month ranges',17,navy,true);
-  text(772,32,[p.source?.reference,page+' / '+total].filter(Boolean).join('   ·   '),10,muted,true,'end');
+  text(right,32,[p.source?.reference,page+' / '+total].filter(Boolean).join('   ·   '),10,muted,true,'end');
   let x=28;
-  for(const [label,color,dash] of [...levelsLegend,['BOS value',overlayColors.target,'6 3'],['±1 SD','#8db5d1',''],['±2 SD','#c3d6e5','']]){
-   line(x,54,x+16,54,color,dash);text(x+21,57,label,8,label===finalKOStyle[0]?color:muted,true);x+=38+label.length*5.3;
+  const legend=wide?levelsLegend.filter(([key])=>key==='Price'||num(p[key.includes('KO')?'ko':key.toLowerCase()])!==null):levelsLegend;
+  const bosLegend=wide&&!bosLevel(enrichment[p.shares[0].symbol]||{})?[]:[['BOS value',overlayColors.target,'6 3']];
+  for(const [label,color,dash] of [...legend,...bosLegend,['±1 SD','#8db5d1',''],['±2 SD','#c3d6e5','']]){
+   line(x,54,x+16,54,color,dash);text(x+21,57,label,8,label===finalKOStyle[0]?color:muted,true);x+=wide?51+label.length*7:38+label.length*5.3;
   }
  }else{
  text(28,four?31:39,'FOR REFERENCE ONLY',17,navy,true);text(772,four?30:38,'MARKET INTEL  /  SI BETA 2',11,muted,true,'end');
@@ -478,16 +482,16 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   }
  }
  }
- const start=chartsOnly?73:four?216:hasOverlays?287:270,foot=chartsOnly?1067:small?1054:1044,available=foot-8-start,gap=small?6:8;
+ const start=chartsOnly?73:four?216:hasOverlays?287:270,foot=wide?750:chartsOnly?1067:small?1054:1044,available=foot-8-start,gap=small?6:8;
  const block=(available-gap*(p.shares.length-1))/Math.max(1,p.shares.length),header=chartsOnly?28:small?18:23,shift=23-header;
  const marginSources=new Set(),metricsDates=new Set();
  p.shares.forEach((s,i)=>{const d=enrichment[s.symbol]||{},y=start+i*(block+gap),r=reference(p,s,d),ls=levels(p,r.value),name=s.name||d.name||s.symbol;
- rect(28,y,744,block,'#fff');rect(28,y,744,header,navy,navy);
+ rect(28,y,width-56,block,'#fff');rect(28,y,width-56,header,navy,navy);
  const titleY=y+(chartsOnly?19:small?13:16);
- fitted(37,titleY,clean(name,69),445,11,'#fff',true);fitted(762,titleY,s.symbol,110,10,'#fff',false,'end');
+ fitted(37,titleY,clean(name,69),wide?670:445,11,'#fff',true);fitted(right-10,titleY,s.symbol,110,10,'#fff',false,'end');
  const margin=validMoa(s.moaPct)?s.moaPct:d.moaPct;
  if(validMoa(margin))marginSources.add(validMoa(s.moaPct)?'manual entry':d.moaSource||'private lookup');
- if(chartsOnly)fitted(650,titleY,d.quote?`${displayDate(d.quote.date)}   ·   ${d.currency||''} ${oneDecimal.format(d.quote.close)}`:'Close unavailable',205,9,'#fff',true,'end');
+ if(chartsOnly)fitted(right-122,titleY,d.quote?`${displayDate(d.quote.date)}   ·   ${d.currency||''} ${wide?quotePrice(d.quote.close):oneDecimal.format(d.quote.close)}`:'Close unavailable',wide?260:205,9,'#fff',true,'end');
  else fitted(635,titleY,'MOA margin '+(validMoa(margin)?pct(margin):'—'),132,9,'#fff',true,'end');
  const {end,from,selected,series,prices:pts,calls:ratingHistory,incompatibleArchive}=chartWindow(d,chart);
  const coneCheck=chart.cone?coneAnalysis(d):null,cone=coneCheck?.primary;
@@ -496,18 +500,33 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  const showCoverage=chart.cone||hasOverlays&&(!small||incompatibleArchive>0||(flatPrice&&ratios.length>0)||selected.some(key=>!series[key].length));
  const chartX=36,chartY=y+(chartsOnly?42:30-shift),plotLeft=chartsOnly?68:chartX+18,plotTop=chartY+(chartsOnly?15:13);
  const target=bosLevel(d),large=chartsOnly;
- const earnings=(priceCover?[]:d.earnings||[]).filter(e=>e.date>=from&&e.date<=end).slice(-8);
- const rowH=large?14:small?8.6:10.3,earnH=earnings.length?rowH*6+6:0;
+ const releases=(priceCover?[]:d.earnings||[]).filter(e=>e.date>=from&&e.date<=end).slice(-8);
+ // Use one date basis per table. Statement close and multiples are from the
+ // financials module, which also handles ADR ratios and reporting currency.
+ const fin=wide?d.shareFinancials:null;
+ const quarters=(fin?.quarters||[]).filter(q=>q.date>=from&&q.date<=end).slice(-8);
+ const earnings=quarters.length?quarters.map(q=>{
+  const release=releases.find(e=>e.date===q.date);
+  return {...q,close:q.price,eps:q.eps??release?.eps,pe:q.pe??release?.pe,
+   forward:q.priceDate===q.date?release?.forward:null,forwardAsOf:release?.forwardAsOf,
+   forwardEps:release?.forwardEps,source:release?.source||q.source};
+ }):releases;
+ const cashRows=quarters.some(q=>Number.isFinite(q.fcf)||Number.isFinite(q.pfcf));
+ const showPE=!quarters.length||earnings.some(e=>Number.isFinite(e.pe));
+ const showPFCF=quarters.some(q=>Number.isFinite(q.pfcf));
+ const showForward=!quarters.length||earnings.some(e=>Number.isFinite(e.forward));
+ const rowCount=3+Number(showPE)+Number(showForward)+Number(cashRows)+Number(showPFCF);
+ const rowH=wide?17:large?14:small?8.6:10.3,earnH=earnings.length?rowH*(rowCount+1)+6:0;
  const plotBottom=y+block-(large?44:showCoverage?32:22)-(ratingHistory.length?16:0)-earnH;
- const plotRight=large?(ratioAxis?685:713):ratioAxis?417:437;
+ const plotRight=wide?(ratioAxis?1006:1035):large?(ratioAxis?685:713):ratioAxis?417:437;
  text(plotLeft-5,chartY+4,'Price',7,navy,true,'end');
  const historyTitle=d.historyAsOf?'Saved prices through '+displayDate(d.historyAsOf):chart.years+'-year price history';
- fitted(plotLeft+5,chartY+4,historyTitle+(d.currency?' · '+d.currency:''),large?171:138,8,navy,true);
- if(large&&pts.length)fitted(321,chartY+4,displayDate(pts[0][0])+' to '+displayDate(pts.at(-1)[0]),142,7.4,muted,false,'middle');
- const targetX=large?403:chartX+170;
+ fitted(plotLeft+5,chartY+4,historyTitle+(d.currency?' · '+d.currency:''),wide?245:large?171:138,8,navy,true);
+ if(large&&pts.length)fitted(wide?436:321,chartY+4,displayDate(pts[0][0])+' to '+displayDate(pts.at(-1)[0]),wide?205:142,7.4,muted,false,'middle');
+ const targetX=wide?573:large?403:chartX+170;
  const targetText=target?`BOS · ${target.kind} ${priceCurrencyMarks[d.currency]||''}${extremaLabel(target.value)}${d.metricsDate?' · '+displayDate(d.metricsDate):''}`:'BOS target / fair value unavailable';
  if(target)line(targetX,chartY+1,targetX+16,chartY+1,overlayColors.target,'6 3');
- fitted(targetX+20,chartY+4,targetText,plotRight-targetX-22,large?9:7.5,overlayColors.target,true);
+ if(!wide||target)fitted(targetX+20,chartY+4,targetText,plotRight-targetX-22,large?9:7.5,overlayColors.target,true);
  if(pts.length>1){
   const [finalLabel,finalColor,finalDash]=finalKOStyle;
   const bars=[['KO',ls.ko,'#699645','7 3'],['KI',ls.ki,'#b94a57','3 3'],['Strike',ls.strike,'#8261a8','9 3 2 3']];
@@ -542,7 +561,7 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   for(const tick of ticks)line(plotLeft,py(tick),plotRight,py(tick),'#dde3e9');
   out.push('</g>');
   out.push('<g class="si-price-axis">');
-  for(const tick of ticks)fitted(plotLeft-5,py(tick)+2.5,fmt(tick,6),19,7.5,navy,true,'end');
+  for(const tick of ticks)fitted(plotLeft-5,py(tick)+2.5,fmt(tick,6),wide?45:19,7.5,navy,true,'end');
   out.push('</g>');
   // Calendar boundaries only on the observed side of the cone.
   const axisY=plotBottom+(ratingHistory.length?16:0)+(large?15:11);
@@ -567,34 +586,40 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
     ?closeColors[Math.round((value-minClose)/(maxClose-minClose)*(closeColors.length-1))]:navy;
    const trailingPeColor=multipleHeat(earnings.map(row=>row.pe));
    const forwardPeColor=multipleHeat(earnings.map(row=>row.forward));
-   const left=large?38:35,legendW=large?93:60,col=(plotRight+(large?45:42)-left-legendW)/earnings.length;
+   const left=large?38:35,legendW=wide?165:large?93:60,col=(plotRight+(large?45:42)-left-legendW)/earnings.length;
    const top=axisY+(large?9:5);
-   const labels=['Results','Diluted EPS','Close','P/E (TTM)','Fwd P/E'];
+   const unit=quarters.length?' · '+fin.currency:'';
+   const labels=[quarters.length?'Quarter ended':'Results','Diluted EPS'+unit,'Close'+(wide&&d.currency?' · '+d.currency:''),...(showPE?['P/E (TTM)']:[]),
+    ...(showForward?['Fwd P/E']:[]),...(cashRows?['FCF'+unit+' B']:[]),...(showPFCF?['Price / FCF (TTM)']:[])];
+   const cashHeat=multipleHeat(earnings.map(row=>row.pfcf));
    const multiple=n=>Number.isFinite(n)?fmt(n,1)+'×':'—';
    out.push('<g class="si-quarter-earnings">');
    labels.forEach((label,j)=>{
     const ty=top+j*rowH;
     if(j%2===0)rect(left,ty,legendW+earnings.length*col,rowH,'#f0f5f9','#f0f5f9');
     text(left+4,ty+rowH*.77,label,large?8.5:small?6.8:7.8,muted,true);
-    earnings.forEach(({date,eps,close,pe,forward,forwardEps,forwardAsOf,forwardReason,source},i)=>{
+    earnings.forEach(({date,end:periodEnd,eps,close,pe,forward,forwardEps,forwardAsOf,forwardReason,source,fcf,pfcf},i)=>{
      const x=left+legendW+i*col;
      if(j===0&&/^\d{10}-\d{2}-\d{6}$/.test(source)){
       const url='https://www.sec.gov/Archives/edgar/data/'+Number(source.slice(0,10))+'/'+source.replaceAll('-','')+'/'+source+'-index.htm';
       links?.push({left:x,top:ty,right:x+col,bottom:ty+rowH,url});
      }
-     const values=[displayDate(date),Number.isFinite(eps)?eps.toFixed(2):'—',
-      Number.isFinite(close)?oneDecimal.format(close):'—',multiple(pe),multiple(forward)];
-     if(j===4){
+     const values=[displayDate(periodEnd||date),Number.isFinite(eps)?eps.toFixed(2):'—',
+      Number.isFinite(close)?oneDecimal.format(close):'—',...(showPE?[multiple(pe)]:[]),...(showForward?[multiple(forward)]:[]),
+      ...(cashRows?[Number.isFinite(fcf)?fmt(fcf/1e9,2):'—']:[]),...(showPFCF?[multiple(pfcf)]:[])];
+     const isForward=label==='Fwd P/E';
+     if(isForward){
       const detail=Number.isFinite(forward)?'Earnings-day close ÷ BOS implied forward EPS '+
        fmt(forwardEps,4)+' · Report '+displayDate(forwardAsOf):forwardReason||'No dated forward EPS available';
       out.push('<g class="si-earnings-forward"><title>'+escape(detail)+'</title>');
      }
-     const colors=[navy,navy,closeColor(close),trailingPeColor(pe),forwardPeColor(forward)];
+     const colors=[navy,navy,closeColor(close),...(showPE?[trailingPeColor(pe)]:[]),...(showForward?[forwardPeColor(forward)]:[]),...(cashRows?[navy]:[]),...(showPFCF?[cashHeat(pfcf)]:[])];
      fitted(x+col-4,ty+rowH*.77,values[j],col-6,large?8.5:small?6.8:7.8,colors[j],j===0,'end');
-     if(j===4)out.push('</g>');
+     if(isForward)out.push('</g>');
     });
    });
-   fitted(left+4,top+rowH*5.77,'Fwd P/E = Close ÷ BOS implied forward EPS · — = inputs unavailable',
+   fitted(left+4,top+rowH*(rowCount+.77),quarters.length?
+    'EPS per ordinary share. Close at release or filing. Trailing ratios use four quarters. Forward P/E uses BOS estimates when available.':'Fwd P/E = Close ÷ BOS implied forward EPS · — = inputs unavailable',
     legendW+earnings.length*col-8,large?8:small?6.4:7,muted);
    out.push('</g>');
   }
@@ -722,7 +747,7 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   if(flatPrice&&ratios.length)coverage.push('Ratios hidden on flat prices');
   if(incompatibleArchive)coverage.push(`${incompatibleArchive} archive off scale`);
   if(chart.cone)coverage.push(cone?.points?`Cone: ${cone.label} ${cone.count} months${coneCheck.models.find(m=>m.id==='bos'&&m.id!==cone.id)?' · purple BOS '+coneCheck.models.find(m=>m.id==='bos'&&m.id!==cone.id).count:''}${coneCheck.models.find(m=>m.id==='saved')?' · gold Saved '+coneCheck.models.find(m=>m.id==='saved').count:''}${coneCheck.review?' · REVIEW':coneCheck.matched?' · shared-date check OK':''}`:'Cone: '+cone.reason);
-  fitted(chartX+4,y+block-6,(hasOverlays?'Observations · ':'')+coverage.join(' · '),large?720:446,7.5,muted);
+  fitted(chartX+4,y+block-6,(hasOverlays?'Observations · ':'')+coverage.join(' · '),wide?1050:large?720:446,7.5,muted);
  }
  if(chartsOnly)return;
  const rx=496,rw=266,description=s.description||d.description||'Company description not supplied. Add a short description in share details.';
@@ -759,7 +784,12 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  if(validDay(d.metricsDate))metricsDates.add(d.metricsDate);
  if(!small&&d.metricsBasis)fitted(rx,y+block-8,d.metricsBasis,rw,7.5,muted);
  });
- line(28,foot,772,foot);
+ line(28,foot,right,foot);
+ if(wide){
+  text(28,767,'The shaded bands show ±1 and ±2 standard deviations over 12 months, using up to 36 monthly returns and zero log drift.',9,navy,true);
+  text(28,786,'Market Intel closes and issuer filings. Ranges illustrate volatility, not the likelihood of a barrier hit. A dash indicates missing or inapplicable data.',8,muted);
+  out.push('</svg>');return out.join('');
+ }
  if(chartsOnly){
   text(28,1082,'The shaded bands show ±1 and ±2 standard deviations over 12 months using up to 36 monthly returns and zero log drift.',8,navy,true);
   text(28,1098,'These ranges illustrate volatility. They do not predict a barrier hit. Dashed BOS levels are current research references.',8,muted);
