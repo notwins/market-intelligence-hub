@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "2f45e35e3b671a7f9344742058b622360a3d28ab",
-  "built_at": "2026-12-29T00:01:02.032233+00:00",
+  "source_commit": "287216067ac30b8e965408b2ba167a8497528619",
+  "built_at": "2026-12-29T04:35:28.220180+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -30903,24 +30903,16 @@
       "label": "US Treasury 2Y",
       "value": 4.85,
       "unit": "%",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-24",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-28T05:45:55.403523Z",
+      "checked_at": "2026-12-29T00:04:51.633717Z",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-11-09",
-          "value": 4.56
-        },
-        {
-          "date": "2026-11-10",
-          "value": 4.73
-        },
         {
           "date": "2026-11-12",
           "value": 4.86
@@ -31032,6 +31024,14 @@
         {
           "date": "2026-12-22",
           "value": 4.85
+        },
+        {
+          "date": "2026-12-23",
+          "value": 4.86
+        },
+        {
+          "date": "2026-12-24",
+          "value": 4.85
         }
       ]
     },
@@ -31040,24 +31040,16 @@
       "label": "US Treasury 5Y",
       "value": 4.86,
       "unit": "%",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-24",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-28T05:45:55.403523Z",
+      "checked_at": "2026-12-29T00:04:51.633717Z",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-11-09",
-          "value": 4.67
-        },
-        {
-          "date": "2026-11-10",
-          "value": 4.81
-        },
         {
           "date": "2026-11-12",
           "value": 4.95
@@ -31169,32 +31161,32 @@
         {
           "date": "2026-12-22",
           "value": 4.86
+        },
+        {
+          "date": "2026-12-23",
+          "value": 4.87
+        },
+        {
+          "date": "2026-12-24",
+          "value": 4.86
         }
       ]
     },
     {
       "id": "ust-10y",
       "label": "US Treasury 10Y",
-      "value": 5.02,
+      "value": 5.04,
       "unit": "%",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-24",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-28T05:45:55.403523Z",
+      "checked_at": "2026-12-29T00:04:51.633717Z",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-11-09",
-          "value": 4.88
-        },
-        {
-          "date": "2026-11-10",
-          "value": 4.98
-        },
         {
           "date": "2026-11-12",
           "value": 5.1
@@ -31306,32 +31298,32 @@
         {
           "date": "2026-12-22",
           "value": 5.02
+        },
+        {
+          "date": "2026-12-23",
+          "value": 5.03
+        },
+        {
+          "date": "2026-12-24",
+          "value": 5.04
         }
       ]
     },
     {
       "id": "ust-30y",
       "label": "US Treasury 30Y",
-      "value": 5.41,
+      "value": 5.43,
       "unit": "%",
-      "as_of": "2026-12-22",
+      "as_of": "2026-12-24",
       "status": "ok",
       "message": null,
       "basis": "Saved Federal Reserve H.15 constant-maturity yield; percent per annum",
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-28T05:45:55.403523Z",
+      "checked_at": "2026-12-29T00:04:51.633717Z",
       "last_attempt": null,
       "history": [
-        {
-          "date": "2026-11-09",
-          "value": 5.26
-        },
-        {
-          "date": "2026-11-10",
-          "value": 5.35
-        },
         {
           "date": "2026-11-12",
           "value": 5.43
@@ -31443,6 +31435,14 @@
         {
           "date": "2026-12-22",
           "value": 5.41
+        },
+        {
+          "date": "2026-12-23",
+          "value": 5.42
+        },
+        {
+          "date": "2026-12-24",
+          "value": 5.43
         }
       ]
     },
