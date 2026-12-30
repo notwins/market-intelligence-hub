@@ -183,9 +183,12 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 #qa-new svg{color:#92400e;background:#fff1dc;border-radius:10px;width:39px;height:39px;padding:5px;stroke-width:2}
 #qa-new [data-kind="curve"] svg{color:#166534;background:#e1f0e6}
 #qa-new [data-kind="si"] svg{color:#1e40af;background:#e7eefa}
+#qa-new [data-kind="singapore"] svg{color:#145e9b;background:#e8f2fb}
+#main.qa #qa-new a:focus-visible{outline:3px solid #145e9b;outline-offset:2px}
+#main.qa #qa-new a[hidden]{display:none!important}
 #qa-new b{font-size:17px;color:#506c74;align-self:start}
 #qa-recent-state{font-size:13px;color:#79531f;padding-top:7px}
 @media(max-width:940px){#qa-new{gap:7px}#main.qa #qa-new a{grid-template-columns:29px minmax(0,1fr);gap:8px;padding:11px}#qa-new svg{width:29px;height:29px;padding:4px}#qa-new strong{font-size:15px}#qa-new b{display:none}}
 @media(max-width:700px){#qa-new{grid-template-columns:1fr}#main.qa #qa-new a{grid-template-columns:31px minmax(0,1fr);gap:10px;padding:10px 12px}#qa-new a>span{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:3px 9px}#qa-new time{grid-column:2;grid-row:1;font-size:11px;padding-top:2px}#qa-new strong{grid-column:1;grid-row:1}#qa-new small{grid-column:1/-1}.qa-recent-head,.qa-recent-head>div{gap:8px}#main.qa .qa-recent-head h2{font-size:17px}#main.qa .qa-recent-head :is(a,button){font-size:13px;min-height:40px;display:flex;align-items:center}#main.qa .qa-recent-head button{padding:4px 7px}}
-@media(max-width:360px){#main.qa .qa-recent-head h2{font-size:16px}#main.qa .qa-recent-head :is(a,button){font-size:12px}#main.qa #qa-new a{grid-template-columns:25px minmax(0,1fr);padding:9px;gap:9px}}
+@media(max-width:400px){#main.qa .qa-recent-head{flex-wrap:wrap;row-gap:2px}#main.qa .qa-recent-head h2{font-size:16px}#main.qa .qa-recent-head :is(a,button){font-size:12px}#main.qa #qa-new a{grid-template-columns:25px minmax(0,1fr);padding:9px;gap:9px}}
 .qa .frequent-title[hidden]+.shortcuts{display:none!important}
