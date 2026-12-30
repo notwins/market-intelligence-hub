@@ -1,16 +1,16 @@
 {
   "briefings": {
-    "2026-12-27": {
-      "bonds": "geometry-el-lissitzkys-proun-s-k-study",
-      "earnings": "geometry-hilma-af-klints-old-age",
-      "economy": "geometry-kandinskys-composition-8",
-      "news": "computing-fairchild-decoder-micrograph"
-    },
     "2026-12-28": {
       "bonds": "markets-playfairs-national-debt-of-england",
       "earnings": "geometry-four-unit-exhibition-wpa-poster",
       "economy": "geometry-el-lissitzkys-proun-s-k-study",
       "news": "markets-playfairs-north-american-trade-chart"
+    },
+    "2026-12-29": {
+      "bonds": "markets-playfairs-national-debt-of-england",
+      "earnings": "geometry-el-lissitzkys-proun-93",
+      "economy": "geometry-paul-klees-red-balloon",
+      "news": "geometry-el-lissitzkys-proun-5a"
     }
   },
   "news": {
@@ -500,17 +500,17 @@
   "schema_version": 1,
   "topics": {
     "briefings": {
-      "2026-12-27": {
-        "bonds": "rates",
-        "earnings": "markets",
-        "economy": "economy",
-        "news": "computing"
-      },
       "2026-12-28": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
         "news": "trade"
+      },
+      "2026-12-29": {
+        "bonds": "rates",
+        "earnings": "markets",
+        "economy": "economy",
+        "news": "markets"
       }
     },
     "news": {
