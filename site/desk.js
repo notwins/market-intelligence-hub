@@ -108,8 +108,8 @@ let priceWatchlist = [], pricesStarted = false, moveView = 'default';
 const moveHistory = new Map();
 const $=s=>document.querySelector(s);
 function card(r,kind=''){return `<article class="report-card" data-report-id="${E(r.id)}" data-mih-tags="${E(JSON.stringify(r.tags||[]))}"><p class="meta">${E(kind||r.edition||r.kind)} · ${E(date(r.research_date))}</p><h3>${E(r.title)}</h3><p>${E(r.summary||'Open the complete dated report and its original evidence.')}</p>${link(r.href,r.full_edition?.completeness_verified?'Read full edition →':'Read report →','report-link')}${kind==='Featured research'?`<div class="brief-links">${(r.briefs||[]).map(b=>`<a class="brief-link" href="${E(safeHref(b.href)||r.href)}"><span class="brief-icon" aria-hidden="true">▤</span><span><b>${E(b.title)}</b><small>${E(b.summary||b.format||'Matching published companion')}</small></span></a>`).join('')}</div>`:''}</article>`;}
-function renderReports(){const latest=new Map();for(const r of reports){const f=r.full_edition;if(f?.completeness_verified&&(!latest.has(f.channel)||f.cutoff>latest.get(f.channel).full_edition.cutoff))latest.set(f.channel,r);}$('#daily-cards').innerHTML=[...latest.values()].slice(0,2).map(r=>card(r,'Verified full edition')).join('')||'<p class="empty">No complete daily editions available. Use the publication archive.</p>';$('#featured-cards').innerHTML=featured.map(id=>reports.find(r=>r.id===id)).filter(r=>r&&![...latest.values()].some(d=>d.id===r.id)).map(r=>card(r,'Featured research')).join('')||'<p class="empty">Choose reports for the featured shelf.</p>';renderArchive();}
-function renderArchive(){const terms=$('#archive-query').value.trim().toLowerCase().split(/\s+/).filter(Boolean);const rows=reports.filter(r=>terms.every(t=>[r.title,r.summary,r.research_date,archiveTime(r),...(r.tags||[])].join(' ').toLowerCase().includes(t))).sort(archiveSort);$('#archive-count').textContent=`${rows.length} articles · showing ${Math.min(limit,rows.length)} · publication chronology, not research recency`;$('#archive-cards').innerHTML=rows.slice(0,limit).map(r=>`<article class="archive-card" data-report-id="${E(r.id)}" data-mih-tags="${E(JSON.stringify(r.tags||[]))}"><span class="date">${r.uploaded_at?'Published':r.added_at?'Added to repository':r.recorded_publication_date?'Recorded publication':'Publication date unknown'}${archiveTime(r)?' · '+E(date(archiveTime(r))):''}</span><h3>${link(r.href,r.title)}</h3><small>Research date · ${E(date(r.research_date))}</small><small>${E(r.edition||r.kind)}</small></article>`).join('')||'<p class="empty">No matching articles. Try another title or topic.</p>';$('#archive-more').hidden=rows.length<=limit;}
+function renderReports(){root.ReportShelf?.update(reports,feed?'ready':'loading');const latest=new Map();for(const r of reports){const f=r.full_edition;if(f?.completeness_verified&&(!latest.has(f.channel)||f.cutoff>latest.get(f.channel).full_edition.cutoff))latest.set(f.channel,r);}$('#daily-cards').innerHTML=[...latest.values()].slice(0,2).map(r=>card(r,'Verified full edition')).join('')||'<p class="empty">No complete daily editions available. Use the publication archive.</p>';$('#featured-cards').innerHTML=featured.map(id=>reports.find(r=>r.id===id)).filter(r=>r&&![...latest.values()].some(d=>d.id===r.id)).map(r=>card(r,'Featured research')).join('')||'<p class="empty">Choose reports for the featured shelf.</p>';renderArchive();}
+function renderArchive(){const terms=$('#archive-query').value.trim().toLowerCase().split(/\s+/).filter(Boolean);const rows=reports.filter(r=>terms.every(t=>[r.title,r.summary,r.research_date,archiveTime(r),root.ReportShelf?.sourceWords(r)||'',...(r.tags||[])].join(' ').toLowerCase().includes(t))).sort(archiveSort);$('#archive-count').textContent=`${rows.length} articles · showing ${Math.min(limit,rows.length)} · publication chronology, not research recency`;$('#archive-cards').innerHTML=rows.slice(0,limit).map(r=>`<article class="archive-card" data-report-id="${E(r.id)}" data-mih-tags="${E(JSON.stringify(r.tags||[]))}"><span class="date">${r.uploaded_at?'Published':r.added_at?'Added to repository':r.recorded_publication_date?'Recorded publication':'Publication date unknown'}${archiveTime(r)?' · '+E(date(archiveTime(r))):''}</span><h3>${link(r.href,r.title)}</h3><small>Research date · ${E(date(r.research_date))}</small><small>${E(r.edition||r.kind)}</small></article>`).join('')||'<p class="empty">No matching articles. Try another title or topic.</p>';$('#archive-more').hidden=rows.length<=limit;}
 function renderNews() {
   const ticker = $('#news-company').value;
   const cards = $('#news-cards');
@@ -373,7 +373,7 @@ function describeDeskTab(tab = deskTabs.find(tab => tab.getAttribute('aria-selec
     document.getElementById(candidate.getAttribute('aria-describedby')).hidden = candidate !== tab;
   }
 }
-const deskViewTitles = {briefing: 'Market Desk', markets: 'Price and Charts', 'full-history': 'Full History'};
+const deskViewTitles = {briefing: 'Market Desk', markets: 'Price and Charts', 'full-history': 'Full History', 'my-reports': 'My HTML reports'};
 const deskFavicon = document.querySelector('link[rel="icon"]');
 const deskTouchIcon = document.querySelector('link[rel="apple-touch-icon"]');
 const deskShortcutTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
@@ -397,7 +397,7 @@ const deskSectionIcons = new Map(Object.entries({
 function mode(selected, section) {
   const title = deskViewTitles[selected];
   document.title = title + ' · Market Intel';
-  const sectionIcon = deskSectionIcons.get(section);
+  const sectionIcon = selected === 'my-reports' ? 'library' : deskSectionIcons.get(section);
   const icon = sectionIcon ? 'assets/page-icons/' + sectionIcon : 'assets/desk/icons/' + selected;
   deskFavicon.setAttribute('href', icon + '-32.png');
   deskTouchIcon.setAttribute('href', icon + '-180.png');
@@ -409,6 +409,7 @@ function mode(selected, section) {
     tab.tabIndex = active ? 0 : -1;
   }
   describeDeskTab();
+  if (selected === 'my-reports') root.ReportShelf?.open(section === 'youtube' ? 'youtube' : 'research');
   if (selected === 'markets' && data) openPrices();
   if (selected === 'full-history') {
     const frame = $('#full-history-frame');
@@ -420,20 +421,24 @@ function route() {
   try { id = decodeURIComponent(location.hash.slice(1)); } catch {}
   const company = id.startsWith('company-');
   const market = priceSections.includes(id) || company;
-  mode(id === 'full-history' ? id : market ? 'markets' : 'briefing', id);
-  const target = document.getElementById(id);
+  const library = (id === 'my-reports' || id === 'youtube') && document.getElementById('my-reports');
+  mode(library ? 'my-reports' : id === 'full-history' ? id : market ? 'markets' : 'briefing', id);
+  const target = library || document.getElementById(id);
   if (target?.tagName === 'DETAILS') target.open = true;
   document.querySelectorAll('[data-desk-nav]').forEach(a => {
     if (a.hash === '#' + (id || 'briefing')) a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current');
   });
-  target?.scrollIntoView({block:'start'});
+  target?.scrollIntoView({block:'start',behavior:library?'instant':'auto'});
   root.dispatchEvent(new Event('hub-desk-route'));
   if (company || id === 'market-bonds') target?.focus({preventScroll:true});
 }
 function setupDeskTabs() {
   for (const tab of deskTabs) {
-    tab.addEventListener('click', () => { location.hash = tab.dataset.mode; });
+    tab.addEventListener('click', () => {
+      if (tab.dataset.mode === 'my-reports' && location.hash === '#my-reports') route();
+      else location.hash = tab.dataset.mode;
+    });
     tab.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse') describeDeskTab(tab);
     });
@@ -455,9 +460,9 @@ function setupDeskTabs() {
     }
     e.preventDefault();
     const tab = deskTabs[next];
-    mode(tab.dataset.mode);
-    tab.focus();
-    history.replaceState(null, '', '#' + tab.dataset.mode);
+    history.replaceState(history.state, '', '#' + tab.dataset.mode);
+    route();
+    tab.focus({preventScroll:true});
   });
   root.addEventListener('hashchange', route);
   route();
@@ -470,7 +475,7 @@ function showDeskError(message) {
   status.hidden = false;
   status.textContent = message;
 }
-async function remoteResearch(){try{const local=await json('data/research-feed.json');const next=await root.ContentDelivery.research(root.ResearchFeed.validate(local));feed=root.ResearchFeed.retain(feed,next);const extra=feed.records.map(r=>({id:r.id,title:r.title,summary:r.summary,href:root.ResearchFeed.destination(r,r.full_report_url),research_date:r.cutoff_sgt,uploaded_at:null,added_at:null,recorded_publication_date:null,kind:r.category,independent:!!r.delivery_base,tags:r.tags.map(t=>feed.tags[t].label),briefs:r.quick_read?[{title:'Matching brief',href:root.ResearchFeed.destination(r,r.quick_read.url),summary:'Verified companion for this exact report edition',format:r.quick_read.url.endsWith('.pdf')?'PDF':'HTML'}]:[],full_edition:/^(us-earnings-full|bond-credit-full)-/.test(r.id)?{completeness_verified:true,channel:r.id.startsWith('us-earnings')?'earnings':'credit',cutoff:r.cutoff_sgt}:null}));reports=mergeReports(reports,extra);updateWatchlistReport(extra);renderReports();renderCalls();}catch{showDeskError('Independent content refresh unavailable. Showing the dated local library; use Research Explained to retry.');}}
+async function remoteResearch(){try{const local=await json('data/research-feed.json');const next=await root.ContentDelivery.research(root.ResearchFeed.validate(local));feed=root.ResearchFeed.retain(feed,next);const extra=feed.records.map(r=>({id:r.id,title:r.title,summary:r.summary,href:root.ResearchFeed.destination(r,r.full_report_url),research_date:r.cutoff_sgt,uploaded_at:null,added_at:null,recorded_publication_date:null,kind:r.category,independent:!!r.delivery_base,tags:r.tags.map(t=>feed.tags[t].label),briefs:r.quick_read?[{title:'Matching brief',href:root.ResearchFeed.destination(r,r.quick_read.url),summary:'Verified companion for this exact report edition',format:r.quick_read.url.endsWith('.pdf')?'PDF':'HTML'}]:[],full_edition:/^(us-earnings-full|bond-credit-full)-/.test(r.id)?{completeness_verified:true,channel:r.id.startsWith('us-earnings')?'earnings':'credit',cutoff:r.cutoff_sgt}:null}));reports=mergeReports(reports,extra);updateWatchlistReport(extra);renderReports();renderCalls();}catch{root.ReportShelf?.update(reports,'unavailable');showDeskError('Independent content refresh unavailable. Showing the dated local library; use Research Explained to retry.');}}
 function updateWatchlistReport(reports){
  const edition=reports.filter(r=>r.independent&&/^standalone-watchlist-end-day-\d{4}-\d{2}-\d{2}(?:-r\d+)?$/.test(r.id))
    .sort((a,b)=>b.research_date.localeCompare(a.research_date)||b.id.localeCompare(a.id,'en',{numeric:true}))[0];
@@ -484,7 +489,7 @@ async function refreshNews(){try{const local=await json('data/hourly-news.json')
 async function init(){try{if(matchMedia('(max-width:760px)').matches)document.querySelectorAll('.rail details').forEach(d=>d.open=false);data=await json('data/desk-data.json');if(data.schema_version!==1||!['reports','watchlist','yields','news','calls'].every(k=>Array.isArray(data[k])))throw Error('Invalid desk data');reports=mergeReports(data.reports,[]);featured=[...data.featured_ids];$('#choose-reports').hidden=!editing;buildMarkets();root.DeskDashboard?.mount();renderReports();renderCalls();$('#news-company').innerHTML='<option value="all">All watchlist companies</option>'+data.watchlist.map(r=>`<option value="${E(r.ticker)}">${E(r.ticker)} · ${E(r.name)}</option>`).join('');renderNews();
 document.addEventListener('click',e=>{const anchor=e.target.closest('a[href="#archive"]');if(anchor)$('#archive').open=true;const d=e.target.closest('[data-detail]');if(d)detail(d.dataset.ticker,d.dataset.detail);const p=e.target.closest('[data-period]');if(p)detail(p.dataset.ticker,'history',Number(p.dataset.period));});
 document.addEventListener('market-prices-updated',()=>{seriesCache.clear();if(pricesStarted)refreshPrices();});
-$('#archive-query').addEventListener('input',()=>{limit=12;renderArchive();});$('#archive-more').addEventListener('click',()=>{limit+=12;renderArchive();});$('#news-company').addEventListener('change',renderNews);$('#refresh-prices').addEventListener('click',()=>refreshPrices(true));$('#choose-reports').addEventListener('click',picker);$('[data-close-picker]').addEventListener('click',()=>$('#report-picker').close());$('#report-picker').addEventListener('close',()=>opener?.focus());$('#picker-form').addEventListener('submit',e=>{e.preventDefault();const ids=chosen();if(!validSelection(ids))return;featured=ids;renderReports();$('#report-picker').close();});$('#export-selection').addEventListener('click',()=>{const ids=chosen();if(!validSelection(ids))return;const blob=new Blob([JSON.stringify({schema_version:1,featured_ids:ids,independent_featured_ids:ids.filter(id=>reports.find(r=>r.id===id)?.independent)},null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='desk-config.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#picker-status').textContent='Selection exported for the publishing handoff. Shared site settings are unchanged until published.';});if(!$('#markets').hidden)route();remoteResearch();refreshNews();}catch{showDeskError('The desk data could not be loaded. Open the full workspace or Research Explained using the navigation links.');}}
+$('#archive-query').addEventListener('input',()=>{limit=12;renderArchive();});$('#archive-more').addEventListener('click',()=>{limit+=12;renderArchive();});$('#news-company').addEventListener('change',renderNews);$('#refresh-prices').addEventListener('click',()=>refreshPrices(true));$('#choose-reports').addEventListener('click',picker);$('[data-close-picker]').addEventListener('click',()=>$('#report-picker').close());$('#report-picker').addEventListener('close',()=>opener?.focus());$('#picker-form').addEventListener('submit',e=>{e.preventDefault();const ids=chosen();if(!validSelection(ids))return;featured=ids;renderReports();$('#report-picker').close();});$('#export-selection').addEventListener('click',()=>{const ids=chosen();if(!validSelection(ids))return;const blob=new Blob([JSON.stringify({schema_version:1,featured_ids:ids,independent_featured_ids:ids.filter(id=>reports.find(r=>r.id===id)?.independent)},null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='desk-config.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('#picker-status').textContent='Selection exported for the publishing handoff. Shared site settings are unchanged until published.';});if(!$('#markets').hidden)route();remoteResearch();refreshNews();}catch{root.ReportShelf?.update(reports,'error');showDeskError('The desk data could not be loaded. Open the full workspace or Research Explained using the navigation links.');}}
 function boot(){setupDeskTabs();void init();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })(typeof window!=='undefined'?window:globalThis);

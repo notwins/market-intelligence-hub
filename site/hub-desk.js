@@ -16,6 +16,7 @@
   const query = finder.querySelector('input');
   const choices = Array.from(finder.querySelectorAll('button'));
   const info = finder.querySelector('output');
+  const collections = Array.from(document.querySelectorAll('#main.qa .qa-reports > a'));
   const frequent = Array.from(document.querySelectorAll('#main.qa .shortcuts > a:not([data-ui-version])'));
   const block = finder.parentElement.querySelector('.qa-recent');
   const grid = document.getElementById('qa-new');
@@ -39,10 +40,11 @@
     const selection = choices.find(button => button.getAttribute('aria-pressed') === 'true').dataset.category;
     let count = 0,shown = 0;
     const recent = grid ? Array.from(grid.children) : [];
-    links = recent.concat(frequent);
+    links = collections.concat(recent,frequent);
     const searching=query.value.trim() || selection!=='all';
     for (const link of links) {
-      const words = (link.textContent + ' ' + (link.dataset.terms||'') + ' ' + link.getAttribute('href')).toLowerCase();
+      const collection = link.closest('.qa-reports')?.getAttribute('aria-label') || '';
+      const words = [link.textContent, collection, link.dataset.terms || '', link.getAttribute('href')].join(' ').toLowerCase();
       link.hidden = !matches(link, selection) || !tokens.every(token => words.includes(token));
       // Keep the simulator in Frequent shortcuts once it leaves the visible recent list.
       if (link===simulator && grid?.querySelector('[data-kind="credit"]:not([hidden])')) link.hidden=true;
@@ -57,7 +59,7 @@
       more.hidden=Boolean(searching)||recent.length<=3;
       more.setAttribute('aria-expanded',String(expanded));
       more.textContent=expanded?'Show 3':'Show '+recent.length;
-      frequentTitle.hidden=count===shown;
+      frequentTitle.hidden=!frequent.some(link => !link.hidden);
     }
     info.textContent = count ? count + (count === 1 ? ' shortcut' : ' shortcuts') : 'No matches. Clear search or select All.';
   }

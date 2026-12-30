@@ -179,6 +179,7 @@
   const borrowingCosts = 'https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-30-r3/index.html?mih-view=original';
   const singaporeFinance = 'https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original';
   const quickAccessLinks = [
+    ['My HTML reports', 'desk.html#my-reports'], ['YouTube videos', 'desk.html#youtube'],
     ['Recently added', 'quick-access.html#recently-added'],
     ['Singapore revenue & SGD', singaporeFinance],
     ['Corporate borrowing costs', borrowingCosts],
@@ -294,7 +295,7 @@
       ['Watchlists', 'v4.html#master/watchlists'], ['Screens', 'v4.html#master/screens'], ['Review', 'v4.html#master/review']
     ]],
     ['Historical charts', jumpGroups.get('Historical charts')],
-    ['My Blog', [['Latest research', 'market-understanding/#main-published-research'], ['Research explained', 'market-understanding/#research-readings'], ['My research', 'market-understanding/#my-research']]],
+    ['My Blog', [['My HTML reports', 'desk.html#my-reports'], ['YouTube videos', 'desk.html#youtube'], ['Latest research', 'market-understanding/#main-published-research'], ['Research explained', 'market-understanding/#research-readings'], ['My research', 'market-understanding/#my-research']]],
     ['Markets', [['Stock moves', 'desk.html#stock-moves'], ['Rates and FX', 'desk.html#market-rates'], ['Bond yields', 'desk.html#market-bonds']]]
   ]);
   const additionalSubsections = [
@@ -425,6 +426,7 @@
     "desk.html#reading": "buildings",
     "desk.html#watchlist-end-day": "closebell",
     "desk.html#archive": "library",
+    "desk.html#my-reports": "notebook", "desk.html#youtube": "replay",
     "desk.html#markets": "markets",
     "desk.html#stock-moves": "movers",
     "desk.html#market-rates": "quotes",
@@ -1161,6 +1163,7 @@
     const metal = /(?:gld|xau|gold)/i.test(path + ' ' + name);
     if (title === nvidiaGoldSection) return metal ? 'Gold' : company ? 'Company charts' : 'NVIDIA pricing';
     if (title === 'Quick Access') {
+      if (path === 'desk.html#my-reports' || path === 'desk.html#youtube') return 'Research';
       if (path === 'quick-access.html#recently-added' || path === borrowingCosts || path === singaporeFinance || path === creditSimulator) return 'Research';
       if (/^si-beta2|^v4\.html#history\/si|accumulator-alpha/.test(path)) return 'SI & SN';
       if (pricing || /NVDA/i.test(name)) return 'NVIDIA';
@@ -1420,7 +1423,7 @@
       : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'
       : /#master(?:\/|$)/.test(location.hash) ? 'Master Pivot' : /#history(?:\/|$)/.test(location.hash) || historicalRoute.test(relative) ? 'Historical charts'
       : onWorkspace && (route === '#hourly' || newsLinks.some(([, href]) => href === 'v4.html' + route)) ? 'News'
-      : deskMode === 'markets' ? 'Markets' : deskMode === 'full-history' ? 'Historical charts' : onDesk || relative === '' ? 'Home' : '';
+      : deskMode === 'my-reports' ? 'My Blog' : deskMode === 'markets' ? 'Markets' : deskMode === 'full-history' ? 'Historical charts' : onDesk || relative === '' ? 'Home' : '';
     if (onWorkspace && workspaceToolbar) workspaceToolbar.dataset.navTone = toneFor(relative + route, 'blue');
     primaryLinks.forEach((a, name) => {
       if (name === key) {
