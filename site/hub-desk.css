@@ -54,10 +54,37 @@
 #main.hub-landing #view .ws-plate img {object-fit:cover}
 #main.hub-landing #view .ws-jumps {gap:6px;margin:12px 0 0}
 #main.hub-landing #view .ws-jumps a {min-height:38px;font-size:14px}
+#main.hub-landing #view .briefing-masthead .ws-jumps a {
+  display:inline-flex;align-items:center;gap:.3rem;min-height:42px;padding:.5rem .72rem;
+  font:620 .875rem/1.2 var(--ws-font);color:var(--ws-color);text-decoration:none;
+  border:1px solid var(--ws-line);border-radius:4px;background:#f1f5f0;
+}
+#main.hub-landing #view .briefing-masthead .ws-jumps a:hover {background:var(--ws-tint);border-color:var(--ws-color)}
+#main.hub-landing #view .briefing-masthead .ws-jumps a svg {width:17px;height:17px;margin:0}
 #main.hub-landing #view .tool-links {gap:14px}
 #main.hub-landing #view .tool-links > * {padding:16px}
 #main.hub-landing #view .tool-jumps a {display:inline-flex;align-items:center;min-height:40px}
 
+#main.qa .qa-reports {
+  display:flex;gap:8px;align-items:center;padding:9px 12px;margin:0 0 12px;
+  color:#224a41;border:1px solid #ccdcd4;border-radius:9px;background:#eef5f0;
+}
+#main.qa .qa-reports strong {margin-right:8px;font-size:16px}
+#main.qa .qa-reports a {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  padding:6px 14px;border:1px solid #bad0c7;border-radius:6px;background:#fffefb;
+  color:#1c443e;font-size:15px;font-weight:650;line-height:1.15;text-decoration:none;text-align:center;
+}
+#main.qa .qa-reports svg {width:24px;height:24px;flex-shrink:0;stroke:none}
+#main.qa .qa-reports a:hover {background:#e0eee5;border-color:#699482}
+#main.qa .qa-reports a:focus-visible {outline:3px solid #136859;outline-offset:2px}
+#main.qa .qa-reports a[hidden],#main.qa .qa-reports:not(:has(a:not([hidden]))) {display:none}
+@media (max-width:640px) {
+  #main.qa .qa-reports {flex-wrap:wrap;gap:6px;padding:9px;margin-bottom:8px}
+  #main.qa .qa-reports strong {width:100%;font-size:14px}
+  #main.qa .qa-reports a {flex:1 1 0;gap:4px;padding:5px 3px;font-size:14px}
+  #main.qa .qa-reports svg {width:20px;height:20px}
+}
 #main.qa .qa-header {margin:0 0 14px;align-items:center}
 #main.qa .qa-header h1 {font-size:clamp(26px,2.3vw,38px)}
 #main.qa .hub-finder:not([hidden]) {
@@ -93,6 +120,8 @@
 }
 #main.qa .shortcuts > a[href] span {font-size:inherit;min-width:0}
 #main.qa .shortcuts > a[href] small {display:block;margin-top:4px;font-size:13px;font-weight:490;line-height:1.35;color:#455c60}
+/* The layout switch stays available when a search hides every frequent link. */
+#main.qa .frequent-title[hidden] + .shortcuts:has(> [data-ui-version]) {display:grid!important}
 #main.qa .shortcuts > a[data-ui-version] {background:#e9f3ee;color:#193f3f;justify-content:center;border-color:#a9c5b7}
 #main.qa .shortcuts > a[href]:hover {background:#eef6ef;border-color:#649586}
 @media (max-width:1190px) {

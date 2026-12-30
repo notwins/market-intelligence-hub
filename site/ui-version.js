@@ -18,6 +18,7 @@
   const equivalent = new Map([
     ['watchlist','si-library'], ['past-trades','watchlist-2'], ['pricing-history','si-library'],
     ['quotes-28dec','si-library'], ['quotes-22dec','dated-watchlist'], ['quotes-9dec','si-library'],
+    ['my-reports','archive'], ['youtube','archive'],
     ['alpha-explorer','setup'], ['alpha-manual','manual-terms']
   ]);
   function destination() {
@@ -37,7 +38,7 @@
       }
     } else {
       if (alpha) url.searchParams.set('uiAlpha','1');
-      if ((name === 'si-beta2.html' || alpha) && equivalent.has(current)) {
+      if ((name === 'si-beta2.html' || name === 'desk.html' || alpha) && equivalent.has(current)) {
         url.searchParams.set('uiSection',current);
         url.hash = equivalent.get(current);
       }

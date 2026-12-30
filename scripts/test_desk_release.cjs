@@ -9,7 +9,7 @@ const target=s=>destination(new URL(s,'https://example.test/hub/'));
 assert.equal(target('index.html'),'desk.html');
 assert.equal(target('./'),'desk.html');
 assert.equal(target('index.html#bonds'),'v2.html?directory=bonds#directory');
-for(const route of ['briefing','markets','stock-moves','stock-prices','main-company-cards','market-rates','market-bonds','full-history','featured','reading','yields','company-NVDA','company-BRK.B'])assert.equal(target('index.html#'+route),'desk.html#'+route);
+for(const route of ['briefing','my-reports','youtube','markets','stock-moves','stock-prices','main-company-cards','market-rates','market-bonds','full-history','featured','reading','yields','company-NVDA','company-BRK.B'])assert.equal(target('index.html#'+route),'desk.html#'+route);
 for(const route of ['hourly','reports','history/fx','watchlist'])assert.equal(target('index.html#'+route),'v4.html#'+route);
 for(const page of ['v1.html','v3.html'])assert.equal(target(page),'v4.html#overview');
 assert.equal(target('index.html?view=archive&day=2026-11-14'),'archive.html?day=2026-11-14');
@@ -22,6 +22,56 @@ assert(!html.includes('Redesign preview'));
 assert(!html.includes('v4-tools.js'));
 assert.match(html,/<iframe id="full-history-frame" title="[^"]+" data-src="cross-market-history\.html\?embed=1"><\/iframe>/);
 console.log('PASS homepage, old bookmarks, public read-only shelf and retained full workspace');
+
+{
+  const shelf = require('../site/report-shelf.js');
+  const logoIndex = require('../site/assets/company-logos/company-logos.json');
+  const logos = require('../site/company-logos.js');
+  const item = (id,title,day) => ({
+    id,title,research_date:day,tags:[],independent:true,
+    href:'https://notwins.github.io/market-intelligence-content/research/'+id+'/index.html'
+  });
+  const pricing = item('standalone-nvda-sn-pricing-2026-12-29','NVDA SN pricing','2026-12-29');
+  const updated = item(pricing.id+'-r2','NVDA SN pricing update','2026-12-29');
+  const video = item('standalone-rba-gold-aud-selloff-2026-12-24','RBA and Australian gold','2026-12-24');
+  const report = {id:'research-example',title:'Singapore bond yields',href:'research/example/',summary:'YouTube advertising revenue',tags:['United States']};
+  const dated = item('central-banks-policy-full-2026-12-30-r2','Daily rates','2026-12-30');
+  const records = [pricing,updated,video,report,dated,{...report,href:'research/example/index.html'}];
+  const snapshot = JSON.stringify(records);
+  const library = shelf.catalogue(records,logoIndex,logos);
+  assert.equal(library.length,4);
+  assert.equal(shelf.publication(dated),'');
+  assert.equal(shelf.publication({...report,full_edition:{completeness_verified:true}}),'');
+  assert.equal(shelf.publication({...pricing,href:updated.href}),'');
+  for (const href of ['research/a/../other.html','//example.test/private','research/a/test.pdf','javascript:void(0)']) {
+    assert.equal(shelf.publication({...report,href}),'');
+  }
+  const own = shelf.select(library,{shelf:'research'});
+  assert.equal(own.matched,3);
+  assert.deepEqual(own.results.map(g=>g.map(r=>r.id)),[[updated.id,pricing.id],[report.id]]);
+  assert.equal(own.results[0][1].href,pricing.href+'?view=original');
+  assert.equal(own.results[0][0].primary.code,'NVDA');
+  const renamed = shelf.catalogue([{...pricing,title:'Former title'},updated],logoIndex,logos);
+  const earlier = shelf.select(renamed,{shelf:'research',query:'Former title'});
+  const revision = shelf.select(renamed,{shelf:'research',query:'pricing update'});
+  assert.equal(earlier.matched,2);
+  assert.deepEqual(earlier.results[0].map(r=>r.id),[pricing.id,updated.id]);
+  assert.deepEqual(revision.results[0].map(r=>r.id),[updated.id,pricing.id]);
+  assert.equal(shelf.select(renamed,{shelf:'youtube',query:'Former title'}).matched,0);
+  assert.equal(own.results[1][0].primary.code,'sg');
+  assert.equal(own.results[1][0].supporting[0].code,'us');
+  assert.equal(shelf.select(library,{shelf:'research',topic:'Yields',query:'Singapore'}).matched,1);
+  assert.equal(shelf.select(library,{shelf:'research',query:'unknown issuer'}).matched,0);
+  const youtube = shelf.select(library,{shelf:'youtube',query:'Australia'});
+  assert.equal(youtube.matched,1);
+  assert.equal(youtube.results[0][0].primary.code,'au');
+  assert.equal(youtube.results[0][0].video[0],'1EiqObF70bo');
+  assert.equal(shelf.sourceWords({...report,summary:'https://youtube.com.example.org/watch?v=1EiqObF70bo'}),'');
+  assert.match(shelf.sourceWords({...report,summary:'Source https://youtu.be/1EiqObF70bo?t=22'}),/1EiqObF70bo/);
+  assert.match(shelf.sourceWords({...report,tags:['YouTube videos']}),/YouTube/);
+  assert.equal(JSON.stringify(records),snapshot);
+  console.log('PASS HTML reports, source separation, filters, subject marks and exact editions');
+}
 
 const source = 'https://www.reuters.com/markets/';
 const dated = {as_of:'2026-12-08T08:00:00+08:00',source_url:source};
