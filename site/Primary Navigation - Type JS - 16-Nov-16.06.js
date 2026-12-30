@@ -392,7 +392,7 @@
     "carry-trade.html": "bonds",
     "quick-access.html": "quick-access",
     "quick-access.html#recently-added": "papers",
-    [singaporeFinance]: "fx",
+    "https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original": "fx",
     "https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-30-r3/index.html?mih-view=original": "credit",
     "quick-access.html#holdings": "watch",
     "quick-access.html#watchlist": "watch",
