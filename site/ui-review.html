@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; script-src 'self'; style-src 'self' 'sha256-vtsVrtawaTTZftHS9uEdnFnBIu82FlsWY/4WtLDRBxA='; img-src 'self' blob: data:; font-src 'self'">
+  <title>Review UI changes · Market Intel</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/ui-review-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/ui-review-180.png">
+  <link rel="stylesheet" href="ui-review.css?v=1">
+  <script defer src="vendor/pdf-lib-1.17.1.min.js"></script>
+  <script defer src="ui-review.js?v=1"></script>
+</head>
+<body>
+<main id="ui-review">
+  <input id="open-file" type="file" accept=".pdf,application/pdf" hidden>
+  <input id="open-notes" type="file" accept=".json,application/json" hidden>
+  <noscript>Enable JavaScript to load the review PDF locally. You can also fill it in with a PDF reader.</noscript>
+  <section id="welcome" aria-labelledby="start-title">
+    <div id="drop">
+      <p class="kicker">Market Intel <span>/</span> Design review</p>
+      <h1 id="start-title">Review UI changes</h1>
+      <p>Compare the two layouts, decide what to keep and add remarks as you go.</p>
+      <button type="button" id="start" class="primary">Open review PDF</button>
+      <p id="opening" role="status">Drop the fillable comparison PDF here or choose it from your device.</p>
+      <div class="hint">Open it once on this browser. Your file and notes stay here, with no upload. You can close the tab and pick up on the same page.</div>
+    </div>
+    <ol class="steps">
+      <li><b>01</b><div><strong>Compare the highlights</strong><p>Amber shows the earlier layout. Teal shows the update. Select either picture to zoom in.</p></div></li>
+      <li><b>02</b><div><strong>Keep, Revert or Later</strong><p>Mark a preference for each change. Revert records a request. The live site stays as it is.</p></div></li>
+      <li><b>03</b><div><strong>Prepare your prompt</strong><p>Save a portable copy, or review all your requests together and copy them when ready.</p></div></li>
+    </ol>
+  </section>
+  <div id="desk" hidden>
+    <div class="toolbar">
+      <button id="browse" type="button" aria-haspopup="dialog"><span aria-hidden="true">☰</span> Pages</button>
+      <div class="progress">
+        <strong id="counter"></strong><progress id="meter" aria-label="Pages decided" value="0" max="1"></progress>
+      </div>
+      <button type="button" id="pending">Next undecided</button>
+      <output id="save-state" role="status"></output>
+      <button type="button" id="files" aria-haspopup="dialog">Save &amp; files</button>
+      <button type="button" id="prepare" class="primary" aria-haspopup="dialog">Prepare prompt</button>
+    </div>
+    <header class="heading">
+      <div><p class="kicker" id="chapter"></p><h1 id="topic" aria-live="polite"></h1></div>
+      <div class="jump">
+        <button id="back" aria-label="Previous page" title="Previous page (left arrow)">←</button>
+        <form id="jump"><input id="number" inputmode="numeric" type="text" maxlength="3" aria-label="Page number" autocomplete="off"> <span id="total"></span></form>
+        <button id="forward" aria-label="Next page" title="Next page (right arrow)">→</button>
+      </div>
+    </header>
+    <div id="annotations">
+      <strong id="effect"></strong>
+      <label><input id="marks" type="checkbox" checked> Highlights</label>
+    </div>
+    <div id="pair">
+      <article class="side before">
+        <div class="side-label"><h2>Before</h2><a id="older" target="_blank" rel="noreferrer noopener">Earlier layout ↗</a></div>
+        <button id="old-picture" class="picture" type="button" aria-label="Enlarge before screenshot" aria-haspopup="dialog"><span class="frame"><img alt="Earlier layout"><span class="mark"></span></span></button>
+        <p id="old-summary"></p>
+      </article>
+      <article class="side after">
+        <div class="side-label"><h2>After</h2><a id="newer" target="_blank" rel="noreferrer noopener">Current layout ↗</a></div>
+        <button id="new-picture" class="picture" type="button" aria-label="Enlarge after screenshot" aria-haspopup="dialog"><span class="frame"><img alt="Updated layout"><span class="mark"></span></span></button>
+        <p id="new-summary"></p>
+      </article>
+    </div>
+    <div class="micro"><span id="action"></span><span>Tap a picture to enlarge it</span></div>
+    <section id="response" aria-label="Decision for this page">
+      <div class="choice-wrap">
+        <div class="choices" role="group" aria-label="Preferred layout">
+          <button type="button" data-pick="Keep" aria-pressed="false" title="Keep this change (K)">Keep</button>
+          <button type="button" data-pick="Revert" aria-pressed="false" title="Request the earlier design (R)">Revert</button>
+          <button type="button" data-pick="Later" aria-pressed="true" title="Clear the choice and keep any notes (L)">Later</button>
+        </div>
+        <small>Revert adds a request to your prompt. No live changes.</small>
+      </div>
+      <label for="remarks">Remarks <span id="length"></span>
+        <textarea rows="2" maxlength="500" id="remarks" spellcheck="false" autocomplete="off" placeholder="What would you like changed or kept?"></textarea>
+      </label>
+      <div class="advance-wrap"><button id="next" class="primary">Next →</button>
+        <label><input type="checkbox" id="advance"> Auto-next</label>
+      </div>
+    </section>
+    <div class="micro bottom"><span id="stats"></span><span>← → Pages &nbsp; K Keep &nbsp; R Revert &nbsp; L Later</span></div>
+  </div>
+  <dialog id="contents" aria-labelledby="contents-heading">
+    <header><h2 id="contents-heading">Review pages</h2><button data-close>Close</button></header>
+    <div class="filters">
+      <input type="search" id="search" aria-label="Search pages and remarks" placeholder="Title, number or remark" autocomplete="off">
+      <select id="group" aria-label="Chapter"><option value="">All chapters</option></select>
+      <select id="filter" aria-label="Decision filter"><option value="">All decisions</option><option value="Later">Undecided</option><option>Keep</option><option>Revert</option><option value="notes">With remarks</option></select>
+    </div>
+    <div id="results"></div>
+  </dialog>
+  <dialog id="photo" aria-labelledby="photo-title">
+    <header><h2 id="photo-title">Detail</h2><div class="actions"><button id="switch">Compare</button><button id="zoom">Fit</button><button data-close>Close</button></div></header>
+    <div id="canvas" tabindex="0" aria-label="Scroll enlarged screenshot"><span class="frame"><img alt="Enlarged screenshot"><span class="mark"></span></span></div>
+    <p id="detail"></p>
+  </dialog>
+  <dialog id="storage" aria-labelledby="file-title">
+    <header><h2 id="file-title">Save &amp; files</h2><button data-close>Close</button></header>
+    <p id="file-info"></p>
+    <div class="actions"><button id="save-pdf" class="primary">Download filled PDF</button><button id="save-json">Save backup</button></div>
+    <p>The filled PDF includes your choices and remarks. Long notes may scroll inside a PDF field. A small JSON backup also remembers your page. To move devices, open the review PDF there, then restore the backup.</p>
+    <div class="actions"><button id="load-pdf">Open review PDF</button><button id="load-json">Restore backup</button></div>
+    <hr>
+    <label><input id="keys" type="checkbox"> Enable K, R and L for Keep, Revert and Later</label>
+    <p>Browser data is local to this profile. Keep a backup before clearing it, using a private tab or changing devices.</p>
+    <button id="forget" class="danger">Remove this review from this browser</button>
+  </dialog>
+  <dialog id="requests" aria-labelledby="prompt-title">
+    <header><h2 id="prompt-title">Your change request</h2><button data-close>Close</button></header>
+    <p id="recap"></p>
+    <textarea rows="14" id="draft" readonly aria-label="Prepared prompt" spellcheck="false"></textarea>
+    <div class="actions"><button class="primary" id="copy">Copy prompt</button><button id="text-file">Download text</button></div>
+    <small>Includes decisions and remarks. Nothing is sent automatically.</small>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <header><h2 id="confirm-title">Check changes</h2></header>
+    <p id="question"></p>
+    <div class="actions"><button id="cancel">Cancel</button><button class="primary" id="approve">Continue</button></div>
+  </dialog>
+  <div id="alert" role="alert" hidden></div>
+</main>
+</body>
+</html>

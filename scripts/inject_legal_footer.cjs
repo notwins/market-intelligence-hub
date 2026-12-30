@@ -65,7 +65,7 @@ for (const filename of walk(root).filter(p => p.toLowerCase().endsWith('.html'))
   content = content.replace(/((?:href|src)="[^"]*Primary(?:%20| )Navigation(?:%20| )-(?:%20| )Type(?:%20| )(?:CSS|JS)(?:%20| )-(?:%20| )16-Nov-16\.06\.(?:css|js))(?:\?[^"]*)?"/g, '$1' + navigationVersion + '"');
   content = content.replace(/(\bsrc="[^"]*\/?(?:research-feed|company-dashboard)\.js)(?:\?[^"]*)?"/g, '$1' + dashboardVersion + '"');
   // Standalone local tools operate without usage tracking.
-  const localTool = ['quick-access.html', 'nvda-accu-logs.html', 'daily-pdfs.html', 'tools/cpf-life-ra.html', 'tools/pdf-merge/index.html', 'tools/pdf-convert/index.html', 'tools/decumulator-beta.html'].includes(relative)
+  const localTool = ['quick-access.html', 'ui-review.html', 'nvda-accu-logs.html', 'daily-pdfs.html', 'tools/cpf-life-ra.html', 'tools/pdf-merge/index.html', 'tools/pdf-convert/index.html', 'tools/decumulator-beta.html'].includes(relative)
     || /^(?:tools\/options-lab|tools\/theta-surface)\//.test(relative);
   if (!privateTradeVault && !localTool && !content.includes('id="mih-usage"') && !/(?:-preview|-backup)\.html$/i.test(relative)) {
     const script = path.posix.relative(directory, 'hub-usage.js');
