@@ -192,3 +192,12 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 @media(max-width:700px){#qa-new{grid-template-columns:1fr}#main.qa #qa-new a{grid-template-columns:31px minmax(0,1fr);gap:10px;padding:10px 12px}#qa-new a>span{grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:3px 9px}#qa-new time{grid-column:2;grid-row:1;font-size:11px;padding-top:2px}#qa-new strong{grid-column:1;grid-row:1}#qa-new small{grid-column:1/-1}.qa-recent-head,.qa-recent-head>div{gap:8px}#main.qa .qa-recent-head h2{font-size:17px}#main.qa .qa-recent-head :is(a,button){font-size:13px;min-height:40px;display:flex;align-items:center}#main.qa .qa-recent-head button{padding:4px 7px}}
 @media(max-width:400px){#main.qa .qa-recent-head{flex-wrap:wrap;row-gap:2px}#main.qa .qa-recent-head h2{font-size:16px}#main.qa .qa-recent-head :is(a,button){font-size:12px}#main.qa #qa-new a{grid-template-columns:25px minmax(0,1fr);padding:9px;gap:9px}}
 .qa .frequent-title[hidden]+.shortcuts{display:none!important}
+#main.qa .qa-credit-logos{position:relative;display:block;width:39px;height:39px;flex:none}
+#main.qa .qa-credit-logos img{position:absolute;width:68%;height:68%;object-fit:contain;border:1px solid #d8e1e6;background:white;border-radius:7px;padding:2px}
+#main.qa .qa-credit-logos img:last-child{bottom:0;right:0}
+#qa-new time{color:var(--tag-text,#49606c)}
+#qa-new [data-mih-tag] svg{color:var(--tag-text);background:var(--tag-bg)}
+#main.qa .qa-recent-head :is(a,button),#qa-retry{min-height:42px;display:flex;align-items:center}
+@media(max-width:940px){#main.qa #qa-new .qa-credit-logos{width:29px;height:29px}}
+@media(max-width:440px){#qa-new a>span{grid-template-columns:minmax(0,1fr)}#qa-new time{grid-column:1;grid-row:1;font-size:12px}#qa-new strong{grid-row:2}}
+@media(max-width:360px){#main.qa #qa-new .qa-credit-logos{width:25px;height:25px}.qa-recent-head{flex-wrap:wrap;gap:3px}#main.qa .qa-recent-head>div{margin-left:auto}}

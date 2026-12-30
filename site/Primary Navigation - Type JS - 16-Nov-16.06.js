@@ -175,12 +175,14 @@
   ];
   const crossAssetReturns = ['Cross-Asset Returns', 'cross-asset-returns.html'];
   const equityVolatility = ['Share IV & valuation', 'equity-volatility.html'];
+  const creditSimulator = 'https://notwins.github.io/market-intelligence-content/research/standalone-credit-spread-top-ten-2026-12-30-r3/index.html';
   const borrowingCosts = 'https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-30-r3/index.html?mih-view=original';
   const singaporeFinance = 'https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original';
   const quickAccessLinks = [
     ['Recently added', 'quick-access.html#recently-added'],
     ['Singapore revenue & SGD', singaporeFinance],
     ['Corporate borrowing costs', borrowingCosts],
+    ['Credit spread simulator', creditSimulator],
     ['SI · FCN watchlist', 'si-beta2.html#watchlist'], accumulatorAlpha,
     ['SI pricing history', 'si-beta2.html#pricing-history'], ['Past trades', 'si-beta2.html#past-trades'],
     ['Create SI PDF', 'si-beta2.html#preview-title'], ['SI Pricing', 'v4.html#history/si'],
@@ -392,6 +394,7 @@
     "carry-trade.html": "bonds",
     "quick-access.html": "quick-access",
     "quick-access.html#recently-added": "papers",
+    "https://notwins.github.io/market-intelligence-content/research/standalone-credit-spread-top-ten-2026-12-30-r3/index.html": "credit",
     "https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original": "fx",
     "https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-30-r3/index.html?mih-view=original": "credit",
     "quick-access.html#holdings": "watch",
@@ -1158,7 +1161,7 @@
     const metal = /(?:gld|xau|gold)/i.test(path + ' ' + name);
     if (title === nvidiaGoldSection) return metal ? 'Gold' : company ? 'Company charts' : 'NVIDIA pricing';
     if (title === 'Quick Access') {
-      if (path === 'quick-access.html#recently-added' || path === borrowingCosts || path === singaporeFinance) return 'Research';
+      if (path === 'quick-access.html#recently-added' || path === borrowingCosts || path === singaporeFinance || path === creditSimulator) return 'Research';
       if (/^si-beta2|^v4\.html#history\/si|accumulator-alpha/.test(path)) return 'SI & SN';
       if (pricing || /NVDA/i.test(name)) return 'NVIDIA';
       if (/^PDF|^Reduce PDF|Daily PDFs|^Review UI changes$/i.test(name)) return 'PDF tools';
@@ -1262,7 +1265,7 @@
     for (const a of grid.querySelectorAll('a[href],button[data-view]')) {
       const group = a.closest('.hub-menu-group');
       const match = [a.textContent,a.getAttribute('aria-label'),group?.querySelector('h3')?.textContent,
-        a.getAttribute('href')?.replace(base.href,''),a.dataset.view].join(' ').toLowerCase();
+        (a.hasAttribute('data-ui-version') ? '' : a.getAttribute('href')?.replace(base.href,'')),a.dataset.view].join(' ').toLowerCase();
       const key = a.href || a.dataset.view;
       const hide = words.length && (visible.has(key) || !words.every(t=>match.includes(t)));
       a.toggleAttribute('data-search-hidden', Boolean(hide));

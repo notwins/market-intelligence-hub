@@ -19,7 +19,7 @@
 .hub-primary .hub-primary-link[aria-current],.hub-primary-group:has(>[aria-current]){background:#dceff0;color:#075c66}
 .hub-primary .hub-primary-group:hover{background:#edf5f6}
 .bottom-nav.hub-primary .hub-primary-toggle {
-  box-sizing:border-box; display:grid; place-items:center; flex:0 0 24px; min-height:44px;
+  box-sizing:border-box; display:grid; place-items:center; flex:0 0 24px; min-width:23px; min-height:44px;
   margin:0; padding:0!important; border:0; border-radius:6px;
   background:transparent; color:#365863; cursor:pointer;
 }
@@ -709,7 +709,7 @@ dialog.hub-sections-menu {width:min(800px,calc(100vw - 24px));max-height:calc(10
  .bottom-nav.hub-primary .hub-primary-scroll {scroll-snap-type:x proximity}
  .bottom-nav.hub-primary .hub-primary-group {scroll-snap-align:start}
  .hub-primary .hub-primary-group .hub-primary-link {font-size:12px!important;gap:3px;padding:4px!important}
- .bottom-nav.hub-primary .hub-primary-group .hub-primary-toggle {flex-basis:31px;min-height:48px}
+ .bottom-nav.hub-primary .hub-primary-group .hub-primary-toggle {flex-basis:31px;min-width:31px;min-height:48px}
  .hub-primary .hub-primary-dropdown>a,.hub-sections-menu .hub-menu-items>a {min-height:45px;font-size:15px!important}
  .hub-sections-menu .hub-menu-main {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
  .hub-sections-menu .hub-menu-main>a {min-height:44px;font-size:14px}

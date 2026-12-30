@@ -20,6 +20,7 @@
   const block = finder.parentElement.querySelector('.qa-recent');
   const grid = document.getElementById('qa-new');
   const more = document.getElementById('qa-more');
+  const simulator = document.querySelector('[data-credit-shortcut]');
   const frequentTitle = document.querySelector('.frequent-title');
   let links=frequent, expanded=false;
   const group = link => {
@@ -43,6 +44,8 @@
     for (const link of links) {
       const words = (link.textContent + ' ' + (link.dataset.terms||'') + ' ' + link.getAttribute('href')).toLowerCase();
       link.hidden = !matches(link, selection) || !tokens.every(token => words.includes(token));
+      // Keep the simulator in Frequent shortcuts once it leaves the visible recent list.
+      if (link===simulator && grid?.querySelector('[data-kind="credit"]:not([hidden])')) link.hidden=true;
       if (!link.hidden && link.dataset.kind) {
         if (shown>=3 && !expanded && !searching) link.hidden=true;
         else shown++;
@@ -81,40 +84,62 @@
     more.addEventListener('click',()=>{expanded=!expanded;filter()});
     const state=document.getElementById('qa-recent-state');
     const stamp=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Singapore',day:'numeric',month:'short',year:'numeric'});
+    const templates=Array.from(grid.children);
+    const generic=templates.find(el=>el.dataset.kind==='si') || templates.find(el=>el.dataset.kind!=='credit' && el.querySelector('svg'));
+    const family=id=>id.replace(/-r\d+$/,'');
+    const revision=id=>Number(id.match(/-r(\d+)$/)?.[1] || 1);
+    const retry=document.getElementById('qa-retry');
     const live=async()=>{
       const local=await fetch('data/research-feed.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
       if(!local.ok)throw Error('Unavailable baseline');
       const feed=await window.ContentDelivery.research(await local.json());
-      const key=r=>r.id.replace(/-\d{4}-\d\d-\d\d(?:-r\d+)?$/,'');
-      const records=feed.records.filter(r=>r.delivery_base&&r.id.startsWith('standalone-')).sort((a,b)=>
-        b.cutoff_sgt.localeCompare(a.cutoff_sgt) || b.id.localeCompare(a.id,'en',{numeric:true}));
-      const seen=new Set();
-      const latest=records.filter(r=>!seen.has(key(r)) && seen.add(key(r))).slice(0,6);
+      const byDate=new Map();
+      for(const r of feed.records){
+        if(!r.delivery_base || !r.id.startsWith('standalone-'))continue;
+        const key=family(r.id), prior=byDate.get(key);
+        if(!prior || revision(r.id)>revision(prior.id))byDate.set(key,r);
+      }
+      const latest=Array.from(byDate.values()).sort((a,b)=>
+        b.cutoff_sgt.localeCompare(a.cutoff_sgt) || b.verified_at_sgt.localeCompare(a.verified_at_sgt) || b.id.localeCompare(a.id)).slice(0,6);
       if(!latest.length)throw Error('Empty list');
-      const templates=Array.from(grid.children);
       const tiles=latest.map(r=>{
-        const specific=templates.find(el=>new URL(el.href).pathname.split('/').at(-2)===r.id);
-        const card=(specific||templates[1]).cloneNode(true);
+        const specific=templates.find(el=>family(el.pathname.split('/').at(-2))===family(r.id));
+        if(specific && revision(specific.pathname.split('/').at(-2))>revision(r.id))throw Error('Older feed');
+        const card=(specific||generic).cloneNode(true);
+        const tag=feed.tags[r.tags[0]];
+        card.dataset.mihTag=r.tags[0];
+        card.style.setProperty('--tag-text',tag.text);
+        card.style.setProperty('--tag-bg',tag.background);
         if(!specific){
           card.dataset.kind=/-(si|sn)-/.test(r.id)?'si':'research';
           card.querySelector('strong').textContent=r.title.split(/\s+\|\s+/)[0];
           card.querySelector('small').textContent=r.category;
-          card.dataset.terms=r.tags.map(tag=>feed.tags[tag].label).join(' ');
+          card.dataset.terms='';
         }
+        card.dataset.terms+=' '+[r.title,r.category,...r.tags.map(id=>feed.tags[id].label)].join(' ');
         const when=card.querySelector('time');
-        when.dateTime=r.verified_at_sgt;
-        when.textContent=stamp.format(new Date(r.verified_at_sgt));
-        card.href=window.ResearchFeed.destination(r,r.full_report_url)+'?mih-view=original';
+        when.dateTime=r.cutoff_sgt;
+        when.textContent=stamp.format(new Date(r.cutoff_sgt))+' · '+r.cutoff_sgt.slice(11,16)+' SGT';
+        when.title='Research cutoff · Verified '+r.verified_at_sgt.replace('T',' ').replace('+08:00',' SGT');
+        card.href=window.ResearchFeed.destination(r,r.full_report_url)+(card.dataset.kind==='credit'?'':'?mih-view=original');
         card.title=r.title;
         return card;
       });
       grid.replaceChildren(...tiles);
       filter();
     };
-    if (!window.QuickAccessBundle && location.protocol!=='file:') live().catch(()=>{
-      state.hidden=false;
-      state.textContent='Showing saved shortcuts. The latest reports could not be checked.';
-    });
+    if (!window.QuickAccessBundle && location.protocol!=='file:') {
+      const refresh=async()=>{
+        if(retry.disabled)return;
+        retry.disabled=true;
+        try {await live();state.hidden=true;}
+        catch {state.hidden=false;}
+        finally {retry.disabled=false;}
+      };
+      retry.addEventListener('click',refresh);
+      window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+      refresh();
+    }
   }
 
   finder.hidden = false;
