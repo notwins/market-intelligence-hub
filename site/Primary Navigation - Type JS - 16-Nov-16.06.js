@@ -180,6 +180,7 @@
     ['SI pricing history', 'si-beta2.html#pricing-history'], ['Past trades', 'si-beta2.html#past-trades'],
     ['Create SI PDF', 'si-beta2.html#preview-title'], ['SI Pricing', 'v4.html#history/si'],
     pdfMerge, pdfConvert, pdfReduce,
+    ['Review UI changes', 'ui-review.html'],
     ['Daily PDFs', 'daily-pdfs.html'],
     ['Global Macro Dashboard', 'global-macro.html'],
     crossAssetReturns, equityVolatility,
@@ -377,6 +378,7 @@
 
   const destinationArt = {
     "credit-yields.html": "matrix",
+    "ui-review.html": "papers",
     "daily-pdfs.html": "folio",
     "global-macro.html": "chart",
     "cross-asset-returns.html": "chart",
@@ -1150,7 +1152,7 @@
     if (title === 'Quick Access') {
       if (/^si-beta2|^v4\.html#history\/si|accumulator-alpha/.test(path)) return 'SI & SN';
       if (pricing || /NVDA/i.test(name)) return 'NVIDIA';
-      if (/^PDF|^Reduce PDF|Daily PDFs/i.test(name)) return 'PDF tools';
+      if (/^PDF|^Reduce PDF|Daily PDFs|^Review UI changes$/i.test(name)) return 'PDF tools';
       if (/Watchlist|bonds?|UST|[Yy]ields/.test(name)) return 'Watchlists & bonds';
       return 'Markets';
     }
@@ -1400,7 +1402,7 @@
     const nvidiaGold = nvidiaGoldLinks.some(([, href]) => href === relative) || relative + route === nvidiaGoldRoute;
     const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
-      : ['quick-access.html', 'carry-trade.html', 'daily-pdfs.html', 'global-macro.html', 'cross-asset-returns.html', equityVolatility[1], 'my-calls.html', 'nvda-accu-logs.html', 'nvda-peer-charts.html'].includes(relative) ? 'Quick Access'
+      : ['quick-access.html', 'carry-trade.html', 'ui-review.html', 'daily-pdfs.html', 'global-macro.html', 'cross-asset-returns.html', equityVolatility[1], 'my-calls.html', 'nvda-accu-logs.html', 'nvda-peer-charts.html'].includes(relative) ? 'Quick Access'
       : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
       : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'
