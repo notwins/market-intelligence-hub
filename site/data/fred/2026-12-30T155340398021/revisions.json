@@ -1,0 +1,2166 @@
+[
+  {
+    "id": "TIC",
+    "key": [
+      "2026-08-01",
+      "United Kingdom"
+    ],
+    "previous": {
+      "observation_date": "2026-08-01",
+      "country_or_aggregate": "United Kingdom",
+      "holdings_usd_billions": "1009.5",
+      "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html"
+    },
+    "replacement": {
+      "observation_date": "2026-08-01",
+      "country_or_aggregate": "United Kingdom",
+      "holdings_usd_billions": "994.5",
+      "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html"
+    }
+  },
+  {
+    "id": "TIC",
+    "key": [
+      "2026-08-01",
+      "All Other"
+    ],
+    "previous": {
+      "observation_date": "2026-08-01",
+      "country_or_aggregate": "All Other",
+      "holdings_usd_billions": "1852.3",
+      "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html"
+    },
+    "replacement": {
+      "observation_date": "2026-08-01",
+      "country_or_aggregate": "All Other",
+      "holdings_usd_billions": "1857.3",
+      "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html"
+    }
+  },
+  {
+    "id": "TIC",
+    "key": [
+      "2026-08-01",
+      "Grand Total"
+    ],
+    "previous": {
+      "observation_date": "2026-08-01",
+      "country_or_aggregate": "Grand Total",
+      "holdings_usd_billions": "9331.7",
+      "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html"
+    },
+    "replacement": {
+      "observation_date": "2026-08-01",
+      "country_or_aggregate": "Grand Total",
+      "holdings_usd_billions": "9316.7",
+      "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html"
+    }
+  },
+  {
+    "id": "CENSUS_GOODS_TRADE_COUNTRIES",
+    "key": [
+      "2026-09-01",
+      "0004"
+    ],
+    "previous": {
+      "observation_date": "2026-09-01",
+      "country_code": "0004",
+      "country_or_area": "World, Seasonally Adjusted",
+      "imports_usd_millions": "344196.556528",
+      "exports_usd_millions": "209115.132086",
+      "balance_usd_millions": "-135081.424442"
+    },
+    "replacement": {
+      "observation_date": "2026-09-01",
+      "country_code": "0004",
+      "country_or_area": "World, Seasonally Adjusted",
+      "imports_usd_millions": "344083.055829",
+      "exports_usd_millions": "208916.457555",
+      "balance_usd_millions": "-135166.598274"
+    }
+  },
+  {
+    "id": "CENSUS_GOODS_TRADE_COUNTRIES",
+    "key": [
+      "2026-09-01",
+      "0010"
+    ],
+    "previous": {
+      "observation_date": "2026-09-01",
+      "country_code": "0010",
+      "country_or_area": "North America",
+      "imports_usd_millions": "97161.306623",
+      "exports_usd_millions": "63956.986185",
+      "balance_usd_millions": "-33204.320438"
+    },
+    "replacement": {
+      "observation_date": "2026-09-01",
+      "country_code": "0010",
+      "country_or_area": "North America",
+      "imports_usd_millions": "97161.306623",
+      "exports_usd_millions": "63705.596147",
+      "balance_usd_millions": "-33455.710476"
+    }
+  },
+  {
+    "id": "CENSUS_GOODS_TRADE_COUNTRIES",
+    "key": [
+      "2026-09-01",
+      "0015"
+    ],
+    "previous": {
+      "observation_date": "2026-09-01",
+      "country_code": "0015",
+      "country_or_area": "World, Not Seasonally Adjusted",
+      "imports_usd_millions": "353759.600517",
+      "exports_usd_millions": "208055.538085",
+      "balance_usd_millions": "-145704.062432"
+    },
+    "replacement": {
+      "observation_date": "2026-09-01",
+      "country_code": "0015",
+      "country_or_area": "World, Not Seasonally Adjusted",
+      "imports_usd_millions": "353648.714299",
+      "exports_usd_millions": "207829.739366",
+      "balance_usd_millions": "-145818.974933"
+    }
+  },
+  {
+    "id": "CENSUS_GOODS_TRADE_COUNTRIES",
+    "key": [
+      "2026-09-01",
+      "1220"
+    ],
+    "previous": {
+      "observation_date": "2026-09-01",
+      "country_code": "1220",
+      "country_or_area": "Canada",
+      "imports_usd_millions": "34919.468711",
+      "exports_usd_millions": "29862.845739",
+      "balance_usd_millions": "-5056.622972"
+    },
+    "replacement": {
+      "observation_date": "2026-09-01",
+      "country_code": "1220",
+      "country_or_area": "Canada",
+      "imports_usd_millions": "34919.468711",
+      "exports_usd_millions": "29611.455701",
+      "balance_usd_millions": "-5308.013010"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "FL893061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FL893061105.Q",
+      "value": "29013612",
+      "description": "All sectors; Treasury securities; asset",
+      "line": "Line 4",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FL893061105.Q",
+      "value": "29038987",
+      "description": "All sectors; Treasury securities; asset",
+      "line": "Line 4",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM153061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM153061105.Q",
+      "value": "2831137",
+      "description": "Households and nonprofit organizations; Treasury securities; asset",
+      "line": "Line 5",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM153061105.Q",
+      "value": "2836968",
+      "description": "Households and nonprofit organizations; Treasury securities; asset",
+      "line": "Line 5",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM103061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM103061103.Q",
+      "value": "218579",
+      "description": "Nonfinancial corporate business; Treasury securities; asset",
+      "line": "Line 6",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM103061103.Q",
+      "value": "221139",
+      "description": "Nonfinancial corporate business; Treasury securities; asset",
+      "line": "Line 6",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM213061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM213061103.Q",
+      "value": "1647580",
+      "description": "State and local governments; Treasury securities, excluding SLGS; asset",
+      "line": "Line 8",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM213061103.Q",
+      "value": "1621431",
+      "description": "State and local governments; Treasury securities, excluding SLGS; asset",
+      "line": "Line 8",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM473061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM473061105.Q",
+      "value": "73636",
+      "description": "Credit unions; Treasury securities; asset",
+      "line": "Line 15",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM473061105.Q",
+      "value": "74214",
+      "description": "Credit unions; Treasury securities; asset",
+      "line": "Line 15",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM513061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM513061105.Q",
+      "value": "380188",
+      "description": "Property-casualty insurance companies; Treasury securities, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 16",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM513061105.Q",
+      "value": "380249",
+      "description": "Property-casualty insurance companies; Treasury securities, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 16",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM513061115.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM513061115.Q",
+      "value": "183205",
+      "description": "Property-casualty insurance companies; Treasury bills, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 17",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM513061115.Q",
+      "value": "183377",
+      "description": "Property-casualty insurance companies; Treasury bills, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 17",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM513061125.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM513061125.Q",
+      "value": "196983",
+      "description": "Property-casualty insurance companies; other Treasury securities, including those held by U.S. residual market reinsurers, excluding Treasury bills; asset",
+      "line": "Line 18",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM513061125.Q",
+      "value": "196872",
+      "description": "Property-casualty insurance companies; other Treasury securities, including those held by U.S. residual market reinsurers, excluding Treasury bills; asset",
+      "line": "Line 18",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM543061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM543061105.Q",
+      "value": "229232",
+      "description": "Life insurance companies; Treasury securities; asset",
+      "line": "Line 19",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM543061105.Q",
+      "value": "229521",
+      "description": "Life insurance companies; Treasury securities; asset",
+      "line": "Line 19",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM543061115.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM543061115.Q",
+      "value": "25508",
+      "description": "Life insurance companies; Treasury bills, including those held by U.S. captive reinsurers; asset",
+      "line": "Line 20",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM543061115.Q",
+      "value": "25578",
+      "description": "Life insurance companies; Treasury bills, including those held by U.S. captive reinsurers; asset",
+      "line": "Line 20",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM543061125.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM543061125.Q",
+      "value": "203724",
+      "description": "Life insurance companies; other Treasury securities, including those held by U.S. captive reinsurers, excluding Treasury bills; asset",
+      "line": "Line 21",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM543061125.Q",
+      "value": "203943",
+      "description": "Life insurance companies; other Treasury securities, including those held by U.S. captive reinsurers, excluding Treasury bills; asset",
+      "line": "Line 21",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM573061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM573061105.Q",
+      "value": "590243",
+      "description": "Private pension funds; Treasury securities; asset",
+      "line": "Line 22",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM573061105.Q",
+      "value": "561881",
+      "description": "Private pension funds; Treasury securities; asset",
+      "line": "Line 22",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM573061143.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM573061143.Q",
+      "value": "280260",
+      "description": "Private defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 23",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM573061143.Q",
+      "value": "312037",
+      "description": "Private defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 23",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM573061133.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM573061133.Q",
+      "value": "309983",
+      "description": "Private defined contribution pension funds; Treasury securities; asset",
+      "line": "Line 24",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM573061133.Q",
+      "value": "249844",
+      "description": "Private defined contribution pension funds; Treasury securities; asset",
+      "line": "Line 24",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM223061143.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM223061143.Q",
+      "value": "561610",
+      "description": "State and local government employee defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 28",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM223061143.Q",
+      "value": "573721",
+      "description": "State and local government employee defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 28",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "FL633061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FL633061105.Q",
+      "value": "3281560",
+      "description": "Money market funds; Treasury securities; asset",
+      "line": "Line 29",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FL633061105.Q",
+      "value": "3281213",
+      "description": "Money market funds; Treasury securities; asset",
+      "line": "Line 29",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "FL633061120.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FL633061120.Q",
+      "value": "963985",
+      "description": "Money market funds; Other Treasury securities, excluding Treasury bills; asset",
+      "line": "Line 31",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FL633061120.Q",
+      "value": "963638",
+      "description": "Money market funds; Other Treasury securities, excluding Treasury bills; asset",
+      "line": "Line 31",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM653061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM653061105.Q",
+      "value": "1741237",
+      "description": "Mutual funds; Treasury securities; asset (market value)",
+      "line": "Line 32",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM653061105.Q",
+      "value": "1776619",
+      "description": "Mutual funds; Treasury securities; asset (market value)",
+      "line": "Line 32",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM653061113.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM653061113.Q",
+      "value": "12960",
+      "description": "Mutual funds; Treasury bills; asset",
+      "line": "Line 33",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM653061113.Q",
+      "value": "16679",
+      "description": "Mutual funds; Treasury bills; asset",
+      "line": "Line 33",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM653061125.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM653061125.Q",
+      "value": "1728277",
+      "description": "Mutual funds; other Treasury securities, excluding Treasury bills (includes all Treasury securities before 2010:Q4); asset",
+      "line": "Line 34",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM653061125.Q",
+      "value": "1759940",
+      "description": "Mutual funds; other Treasury securities, excluding Treasury bills (includes all Treasury securities before 2010:Q4); asset",
+      "line": "Line 34",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM563061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM563061103.Q",
+      "value": "807612",
+      "description": "Exchange-traded funds; Treasury securities; asset",
+      "line": "Line 36",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM563061103.Q",
+      "value": "807714",
+      "description": "Exchange-traded funds; Treasury securities; asset",
+      "line": "Line 36",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM623061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM623061103.Q",
+      "value": "123515",
+      "description": "Hedge funds (domestic); Treasury securities net of short sales; asset (market value)",
+      "line": "Line 37",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM623061103.Q",
+      "value": "116931",
+      "description": "Hedge funds (domestic); Treasury securities net of short sales; asset (market value)",
+      "line": "Line 37",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM733061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM733061103.Q",
+      "value": "129396",
+      "description": "Holding companies; Treasury securities; asset",
+      "line": "Line 41",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM733061103.Q",
+      "value": "129560",
+      "description": "Holding companies; Treasury securities; asset",
+      "line": "Line 41",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM263061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM263061105.Q",
+      "value": "9269220",
+      "description": "Rest of the world; Treasury securities; asset",
+      "line": "Line 43",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM263061105.Q",
+      "value": "9298959",
+      "description": "Rest of the world; Treasury securities; asset",
+      "line": "Line 43",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM263061110.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM263061110.Q",
+      "value": "1419719",
+      "description": "Rest of the world; Treasury bills and certificates; asset",
+      "line": "Line 44",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM263061110.Q",
+      "value": "1426107",
+      "description": "Rest of the world; Treasury bills and certificates; asset",
+      "line": "Line 44",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM263061120.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM263061120.Q",
+      "value": "7849501",
+      "description": "Rest of the world; other Treasury securities, excluding Treasury bills and certificates; asset",
+      "line": "Line 45",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM263061120.Q",
+      "value": "7872852",
+      "description": "Rest of the world; other Treasury securities, excluding Treasury bills and certificates; asset",
+      "line": "Line 45",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_STOCKS",
+    "key": [
+      "2026-06-30",
+      "LM903061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM903061103.Q",
+      "value": "1864675",
+      "description": "Instrument discrepancies; Treasury securities (level)",
+      "line": "Line 46",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "LM903061103.Q",
+      "value": "1839300",
+      "description": "Instrument discrepancies; Treasury securities (level)",
+      "line": "Line 46",
+      "table": "F3.2.s Treasury securities",
+      "units_and_basis": "Millions of dollars; amounts outstanding end of period, market value, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU153061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU153061105.Q",
+      "value": "167756",
+      "description": "Households and nonprofit organizations; Treasury securities; asset",
+      "line": "Line 5",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU153061105.Q",
+      "value": "191783",
+      "description": "Households and nonprofit organizations; Treasury securities; asset",
+      "line": "Line 5",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU103061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU103061103.Q",
+      "value": "-5966",
+      "description": "Nonfinancial corporate business; Treasury securities; asset",
+      "line": "Line 6",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU103061103.Q",
+      "value": "-6886",
+      "description": "Nonfinancial corporate business; Treasury securities; asset",
+      "line": "Line 6",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU213061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU213061103.Q",
+      "value": "55047",
+      "description": "State and local governments; Treasury securities, excluding SLGS; asset",
+      "line": "Line 8",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU213061103.Q",
+      "value": "6021",
+      "description": "State and local governments; Treasury securities, excluding SLGS; asset",
+      "line": "Line 8",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU763061100.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU763061100.Q",
+      "value": "-15443",
+      "description": "U.S.-chartered depository institutions; Treasury securities; asset",
+      "line": "Line 12",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU763061100.Q",
+      "value": "-15444",
+      "description": "U.S.-chartered depository institutions; Treasury securities; asset",
+      "line": "Line 12",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU473061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU473061105.Q",
+      "value": "2775",
+      "description": "Credit unions; Treasury securities; asset",
+      "line": "Line 15",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU473061105.Q",
+      "value": "3356",
+      "description": "Credit unions; Treasury securities; asset",
+      "line": "Line 15",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU513061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU513061105.Q",
+      "value": "-24048",
+      "description": "Property-casualty insurance companies; Treasury securities, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 16",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU513061105.Q",
+      "value": "-24582",
+      "description": "Property-casualty insurance companies; Treasury securities, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 16",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU513061115.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU513061115.Q",
+      "value": "-22546",
+      "description": "Property-casualty insurance companies; Treasury bills, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 17",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU513061115.Q",
+      "value": "-23081",
+      "description": "Property-casualty insurance companies; Treasury bills, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 17",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU513061125.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU513061125.Q",
+      "value": "-1502",
+      "description": "Property-casualty insurance companies; other Treasury securities, including those held by U.S. residual market reinsurers, excluding Treasury bills; asset",
+      "line": "Line 18",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU513061125.Q",
+      "value": "-1501",
+      "description": "Property-casualty insurance companies; other Treasury securities, including those held by U.S. residual market reinsurers, excluding Treasury bills; asset",
+      "line": "Line 18",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU543061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU543061105.Q",
+      "value": "10935",
+      "description": "Life insurance companies; Treasury securities; asset",
+      "line": "Line 19",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU543061105.Q",
+      "value": "10981",
+      "description": "Life insurance companies; Treasury securities; asset",
+      "line": "Line 19",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU543061115.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU543061115.Q",
+      "value": "1715",
+      "description": "Life insurance companies; Treasury bills, including those held by U.S. captive reinsurers; asset",
+      "line": "Line 20",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU543061115.Q",
+      "value": "1749",
+      "description": "Life insurance companies; Treasury bills, including those held by U.S. captive reinsurers; asset",
+      "line": "Line 20",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU543061125.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU543061125.Q",
+      "value": "9220",
+      "description": "Life insurance companies; other Treasury securities, including those held by U.S. captive reinsurers, excluding Treasury bills; asset",
+      "line": "Line 21",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU543061125.Q",
+      "value": "9232",
+      "description": "Life insurance companies; other Treasury securities, including those held by U.S. captive reinsurers, excluding Treasury bills; asset",
+      "line": "Line 21",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU573061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU573061105.Q",
+      "value": "19517",
+      "description": "Private pension funds; Treasury securities; asset",
+      "line": "Line 22",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU573061105.Q",
+      "value": "7282",
+      "description": "Private pension funds; Treasury securities; asset",
+      "line": "Line 22",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU573061143.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU573061143.Q",
+      "value": "-243",
+      "description": "Private defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 23",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU573061143.Q",
+      "value": "4210",
+      "description": "Private defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 23",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU573061133.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU573061133.Q",
+      "value": "19760",
+      "description": "Private defined contribution pension funds; Treasury securities; asset",
+      "line": "Line 24",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU573061133.Q",
+      "value": "3072",
+      "description": "Private defined contribution pension funds; Treasury securities; asset",
+      "line": "Line 24",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU223061143.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU223061143.Q",
+      "value": "-5451",
+      "description": "State and local government employee defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 28",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU223061143.Q",
+      "value": "7389",
+      "description": "State and local government employee defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 28",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU633061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU633061105.Q",
+      "value": "-144877",
+      "description": "Money market funds; Treasury securities; asset",
+      "line": "Line 29",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU633061105.Q",
+      "value": "-145224",
+      "description": "Money market funds; Treasury securities; asset",
+      "line": "Line 29",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU633061120.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU633061120.Q",
+      "value": "5352",
+      "description": "Money market funds; Other Treasury securities, excluding Treasury bills; asset",
+      "line": "Line 31",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU633061120.Q",
+      "value": "5005",
+      "description": "Money market funds; Other Treasury securities, excluding Treasury bills; asset",
+      "line": "Line 31",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU653061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU653061105.Q",
+      "value": "14059",
+      "description": "Mutual funds; Treasury securities; asset (market value)",
+      "line": "Line 32",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU653061105.Q",
+      "value": "45683",
+      "description": "Mutual funds; Treasury securities; asset (market value)",
+      "line": "Line 32",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU653061113.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU653061113.Q",
+      "value": "-177",
+      "description": "Mutual funds; Treasury bills; asset",
+      "line": "Line 33",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU653061113.Q",
+      "value": "3542",
+      "description": "Mutual funds; Treasury bills; asset",
+      "line": "Line 33",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU653061125.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU653061125.Q",
+      "value": "14236",
+      "description": "Mutual funds; other Treasury securities, excluding Treasury bills (includes all Treasury securities before 2010:Q4); asset",
+      "line": "Line 34",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU653061125.Q",
+      "value": "42141",
+      "description": "Mutual funds; other Treasury securities, excluding Treasury bills (includes all Treasury securities before 2010:Q4); asset",
+      "line": "Line 34",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU563061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU563061103.Q",
+      "value": "30318",
+      "description": "Exchange-traded funds; Treasury securities; asset",
+      "line": "Line 36",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU563061103.Q",
+      "value": "30683",
+      "description": "Exchange-traded funds; Treasury securities; asset",
+      "line": "Line 36",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU623061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU623061103.Q",
+      "value": "15149",
+      "description": "Hedge funds (domestic); Treasury securities net of short sales; asset (market value)",
+      "line": "Line 37",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU623061103.Q",
+      "value": "8565",
+      "description": "Hedge funds (domestic); Treasury securities net of short sales; asset (market value)",
+      "line": "Line 37",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_NSA",
+    "key": [
+      "2026-06-30",
+      "FU733061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU733061103.Q",
+      "value": "9930",
+      "description": "Holding companies; Treasury securities; asset",
+      "line": "Line 41",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FU733061103.Q",
+      "value": "10094",
+      "description": "Holding companies; Treasury securities; asset",
+      "line": "Line 41",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions, not seasonally adjusted"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA153061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA153061105.Q",
+      "value": "738104",
+      "description": "Households and nonprofit organizations; Treasury securities; asset",
+      "line": "Line 5",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA153061105.Q",
+      "value": "834212",
+      "description": "Households and nonprofit organizations; Treasury securities; asset",
+      "line": "Line 5",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA103061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA103061103.Q",
+      "value": "-23864",
+      "description": "Nonfinancial corporate business; Treasury securities; asset",
+      "line": "Line 6",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA103061103.Q",
+      "value": "-27544",
+      "description": "Nonfinancial corporate business; Treasury securities; asset",
+      "line": "Line 6",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA213061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA213061103.Q",
+      "value": "220188",
+      "description": "State and local governments; Treasury securities, excluding SLGS; asset",
+      "line": "Line 8",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA213061103.Q",
+      "value": "24084",
+      "description": "State and local governments; Treasury securities, excluding SLGS; asset",
+      "line": "Line 8",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA763061100.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA763061100.Q",
+      "value": "-61772",
+      "description": "U.S.-chartered depository institutions; Treasury securities; asset",
+      "line": "Line 12",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA763061100.Q",
+      "value": "-61776",
+      "description": "U.S.-chartered depository institutions; Treasury securities; asset",
+      "line": "Line 12",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA473061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA473061105.Q",
+      "value": "11100",
+      "description": "Credit unions; Treasury securities; asset",
+      "line": "Line 15",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA473061105.Q",
+      "value": "13424",
+      "description": "Credit unions; Treasury securities; asset",
+      "line": "Line 15",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA513061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA513061105.Q",
+      "value": "-96192",
+      "description": "Property-casualty insurance companies; Treasury securities, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 16",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA513061105.Q",
+      "value": "-98328",
+      "description": "Property-casualty insurance companies; Treasury securities, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 16",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA513061115.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA513061115.Q",
+      "value": "-90184",
+      "description": "Property-casualty insurance companies; Treasury bills, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 17",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA513061115.Q",
+      "value": "-92324",
+      "description": "Property-casualty insurance companies; Treasury bills, including those held by U.S. residual market reinsurers; asset",
+      "line": "Line 17",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA513061125.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA513061125.Q",
+      "value": "-6008",
+      "description": "Property-casualty insurance companies; other Treasury securities, including those held by U.S. residual market reinsurers, excluding Treasury bills; asset",
+      "line": "Line 18",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA513061125.Q",
+      "value": "-6004",
+      "description": "Property-casualty insurance companies; other Treasury securities, including those held by U.S. residual market reinsurers, excluding Treasury bills; asset",
+      "line": "Line 18",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA543061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA543061105.Q",
+      "value": "43740",
+      "description": "Life insurance companies; Treasury securities; asset",
+      "line": "Line 19",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA543061105.Q",
+      "value": "43924",
+      "description": "Life insurance companies; Treasury securities; asset",
+      "line": "Line 19",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA543061115.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA543061115.Q",
+      "value": "6860",
+      "description": "Life insurance companies; Treasury bills, including those held by U.S. captive reinsurers; asset",
+      "line": "Line 20",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA543061115.Q",
+      "value": "6996",
+      "description": "Life insurance companies; Treasury bills, including those held by U.S. captive reinsurers; asset",
+      "line": "Line 20",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA543061125.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA543061125.Q",
+      "value": "36880",
+      "description": "Life insurance companies; other Treasury securities, including those held by U.S. captive reinsurers, excluding Treasury bills; asset",
+      "line": "Line 21",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA543061125.Q",
+      "value": "36928",
+      "description": "Life insurance companies; other Treasury securities, including those held by U.S. captive reinsurers, excluding Treasury bills; asset",
+      "line": "Line 21",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA573061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA573061105.Q",
+      "value": "78068",
+      "description": "Private pension funds; Treasury securities; asset",
+      "line": "Line 22",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA573061105.Q",
+      "value": "29128",
+      "description": "Private pension funds; Treasury securities; asset",
+      "line": "Line 22",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA573061143.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA573061143.Q",
+      "value": "-972",
+      "description": "Private defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 23",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA573061143.Q",
+      "value": "16840",
+      "description": "Private defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 23",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA573061133.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA573061133.Q",
+      "value": "79040",
+      "description": "Private defined contribution pension funds; Treasury securities; asset",
+      "line": "Line 24",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA573061133.Q",
+      "value": "12288",
+      "description": "Private defined contribution pension funds; Treasury securities; asset",
+      "line": "Line 24",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA223061143.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA223061143.Q",
+      "value": "-21804",
+      "description": "State and local government employee defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 28",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA223061143.Q",
+      "value": "29556",
+      "description": "State and local government employee defined benefit pension funds; Treasury securities; asset",
+      "line": "Line 28",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA633061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA633061105.Q",
+      "value": "24729",
+      "description": "Money market funds; Treasury securities; asset",
+      "line": "Line 29",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA633061105.Q",
+      "value": "23341",
+      "description": "Money market funds; Treasury securities; asset",
+      "line": "Line 29",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA633061120.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA633061120.Q",
+      "value": "21408",
+      "description": "Money market funds; Other Treasury securities, excluding Treasury bills; asset",
+      "line": "Line 31",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA633061120.Q",
+      "value": "20020",
+      "description": "Money market funds; Other Treasury securities, excluding Treasury bills; asset",
+      "line": "Line 31",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA653061105.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA653061105.Q",
+      "value": "56236",
+      "description": "Mutual funds; Treasury securities; asset (market value)",
+      "line": "Line 32",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA653061105.Q",
+      "value": "182732",
+      "description": "Mutual funds; Treasury securities; asset (market value)",
+      "line": "Line 32",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA653061113.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA653061113.Q",
+      "value": "-708",
+      "description": "Mutual funds; Treasury bills; asset",
+      "line": "Line 33",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA653061113.Q",
+      "value": "14168",
+      "description": "Mutual funds; Treasury bills; asset",
+      "line": "Line 33",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA653061125.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA653061125.Q",
+      "value": "56944",
+      "description": "Mutual funds; other Treasury securities, excluding Treasury bills (includes all Treasury securities before 2010:Q4); asset",
+      "line": "Line 34",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA653061125.Q",
+      "value": "168564",
+      "description": "Mutual funds; other Treasury securities, excluding Treasury bills (includes all Treasury securities before 2010:Q4); asset",
+      "line": "Line 34",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA563061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA563061103.Q",
+      "value": "121272",
+      "description": "Exchange-traded funds; Treasury securities; asset",
+      "line": "Line 36",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA563061103.Q",
+      "value": "122732",
+      "description": "Exchange-traded funds; Treasury securities; asset",
+      "line": "Line 36",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA623061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA623061103.Q",
+      "value": "60596",
+      "description": "Hedge funds (domestic); Treasury securities net of short sales; asset (market value)",
+      "line": "Line 37",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA623061103.Q",
+      "value": "34260",
+      "description": "Hedge funds (domestic); Treasury securities net of short sales; asset (market value)",
+      "line": "Line 37",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+    "key": [
+      "2026-06-30",
+      "FA733061103.Q"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA733061103.Q",
+      "value": "39720",
+      "description": "Holding companies; Treasury securities; asset",
+      "line": "Line 41",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "source_period": "2026:Q2",
+      "series_code": "FA733061103.Q",
+      "value": "40376",
+      "description": "Holding companies; Treasury securities; asset",
+      "line": "Line 41",
+      "table": "F3.2.t Treasury securities",
+      "units_and_basis": "Millions of dollars; transactions at a seasonally adjusted annual rate"
+    }
+  },
+  {
+    "id": "TREASURY_OFS2_20Y_ARCHIVE",
+    "key": [
+      "2026-06-30"
+    ],
+    "previous": {
+      "observation_date": "2026-06-30",
+      "total_public_debt_usd_billions": "39462.4",
+      "fed_and_government_accounts_usd_billions": "12273.1",
+      "total_privately_held_usd_billions": "27189.3",
+      "depository_institutions_usd_billions": "",
+      "us_savings_bonds_usd_billions": "147.9",
+      "private_pension_funds_usd_billions": "",
+      "state_local_pension_funds_usd_billions": "",
+      "insurance_companies_usd_billions": "",
+      "mutual_funds_usd_billions": "",
+      "state_local_governments_usd_billions": "",
+      "foreign_international_usd_billions": "",
+      "other_investors_usd_billions": "",
+      "source_publication_month": "2026-09",
+      "source_pdf_page": "50",
+      "source_url": "https://fiscaldata.treasury.gov/static-data/published-reports/treasury_bulletin/Treasury_Bulletin_2026_09.pdf",
+      "source_value_tokens": "39,462.4;12,273.1;27,189.3;N/A;147.9;N/A;N/A;N/A;N/A;N/A;N/A;N/A"
+    },
+    "replacement": {
+      "observation_date": "2026-06-30",
+      "total_public_debt_usd_billions": "39462.4",
+      "fed_and_government_accounts_usd_billions": "12273.1",
+      "total_privately_held_usd_billions": "27189.3",
+      "depository_institutions_usd_billions": "2170.3",
+      "us_savings_bonds_usd_billions": "147.9",
+      "private_pension_funds_usd_billions": "590.2",
+      "state_local_pension_funds_usd_billions": "561.6",
+      "insurance_companies_usd_billions": "609.4",
+      "mutual_funds_usd_billions": "5024.8",
+      "state_local_governments_usd_billions": "1737.0",
+      "foreign_international_usd_billions": "9298.5",
+      "other_investors_usd_billions": "7049.5",
+      "source_publication_month": "2026-12",
+      "source_pdf_page": "70",
+      "source_url": "https://fiscaldata.treasury.gov/static-data/published-reports/treasury_bulletin/Treasury_Bulletin_2026_12.pdf",
+      "source_value_tokens": "39,462.4;12,273.1;27,189.3;2,170.3;147.9;590.2;561.6;609.4;5,024.8;1,737.0;9,298.5;7,049.5"
+    }
+  }
+]

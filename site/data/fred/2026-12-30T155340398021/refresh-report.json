@@ -1,0 +1,1045 @@
+{
+  "schema_version": 1,
+  "archive_version": "2026-12-30T155340398021",
+  "checked_at": "2026-12-30T15:53:40.398021+08:00",
+  "previous_archive": "2026-11-16T231319543507",
+  "overlap_months": 3,
+  "overlap_start": "2026-09-30",
+  "datasets": [
+    {
+      "id": "BAMLC0A0CM",
+      "status": "failed",
+      "previous_sha256": "27130a20cc9bae556a0a29efa49e73a6c7db5bb3a5d89eafdc8fbd715d0f7343",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLC0A1CAAA",
+      "status": "failed",
+      "previous_sha256": "3b2207fb84f17b900de908eb26f0aa36b341ac25de12ed37998d42eb4a6c6d23",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLC0A2CAA",
+      "status": "failed",
+      "previous_sha256": "f333cc6612d658361196aff433ac73faf7960f317c303985b12a9910e6a34a22",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLC0A3CA",
+      "status": "failed",
+      "previous_sha256": "f2fb1ae4ab76feacae55624724405348301dcf4401397cb4a7f34c178ddefd03",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLC0A4CBBB",
+      "status": "failed",
+      "previous_sha256": "30d9940e8025779a4dd57edef98affb33260d455154a992492e5af62e05b2eb4",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLH0A0HYM2",
+      "status": "failed",
+      "previous_sha256": "c290bfeff44daea141c486b13f8c9583e8c9de0c243dd3c2bce8b7d1ef4d97a9",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLH0A1HYBB",
+      "status": "failed",
+      "previous_sha256": "2a82eb1567aa1fca5fc459b0c09f7fd4abadb93722d96a9ed2286c28cbc9269f",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLH0A2HYB",
+      "status": "failed",
+      "previous_sha256": "076fd78b4f3e21391a16fd9bca06f6e4e374af6fe3b12b46be1421e7516399eb",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLH0A3HYC",
+      "status": "failed",
+      "previous_sha256": "9d873d89375dfffa27e6a3c4f23dd1b1914c1cf107afd0b565410785c7eb46ed",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CLDACBM027SBOG",
+      "status": "failed",
+      "previous_sha256": "bd142a7b8a5446f41a45965384903419c1c7cb387f0d58265dc44c7c61590232",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CORCCACBS",
+      "status": "failed",
+      "previous_sha256": "a50b8a922c2ee64ed6a21743594b72a502ab47790280c9681609038413af3648",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CORCREXFACBS",
+      "status": "failed",
+      "previous_sha256": "c23abd07eb66e7d90b51e635521082d746802d29d13cfdbc342720f776f1e55e",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CPIAUCNS",
+      "status": "failed",
+      "previous_sha256": "d6acc8a38860799b57da680a8a5ee9a3647566b09c336ee54514606a6eed810a",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CPIAUCSL",
+      "status": "failed",
+      "previous_sha256": "e10222822fa2b19419aa6afdc03317d79de29eb9e1f142e2c9f7fccd4e7aa9fe",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CPILFENS",
+      "status": "failed",
+      "previous_sha256": "954aad24198d3bd6ca152164d4f80fe8cb36e1491c6092f3de68afa6c19c92d2",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CPILFESL",
+      "status": "failed",
+      "previous_sha256": "1ede3fee84356360e01b9d33ea8e17db826ade1be4d97a75bffd781af4acea5d",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CREACBM027SBOG",
+      "status": "failed",
+      "previous_sha256": "6c160afa41c2bccc951c1b1e792fb33905c666786265de67fed0af0b9813dfb3",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DEXSIUS",
+      "status": "failed",
+      "previous_sha256": "f025c97cb305f2504876223ac7999f7232c4c09b97f2c061e53bf640faaaeb62",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DEXSZUS",
+      "status": "failed",
+      "previous_sha256": "76bf2c93b117b49bef6839bf874f3dfe4e1b7904cd72bfbc1c61d35a7f7f9e7c",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DFII10",
+      "status": "failed",
+      "previous_sha256": "c92e6e9985fbfa3b4db1986e900d528ab83637be9bdc3b6e00c15df2ab6f2524",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS10",
+      "status": "failed",
+      "previous_sha256": "f904cb91a768639b028853d4e3e47793a16f8811e839141f159dd3a78e718f41",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS2",
+      "status": "failed",
+      "previous_sha256": "e2506333ddcc1001910a68edaa1e114e556ba6881e3589f23f141b6a67bd203f",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS30",
+      "status": "failed",
+      "previous_sha256": "a02deacb26a8ef5b33750e2a208333888c7630fa209db169b7e53ae9a01aedaf",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DPSACBW027SBOG",
+      "status": "failed",
+      "previous_sha256": "9fe9091df2e34c5eace08f220f42ee7b6ce70abeb5714935b18025f1c1c6db80",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRALACBS",
+      "status": "failed",
+      "previous_sha256": "8c41afcd1ee985ae058a924c30d7c43f96fa6b9cd26ab19fbaa1133a340534d8",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRBLACBS",
+      "status": "failed",
+      "previous_sha256": "64bbe25ed435d038addf9cd16f9e6fa732906075c7270c43122c0003b14e3c56",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRCCLACBS",
+      "status": "failed",
+      "previous_sha256": "e9bae1f5e067e3168ec31053938f6cd879c3607f31017ec96d627035e26732f6",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRCLACBS",
+      "status": "failed",
+      "previous_sha256": "623291042bb07cacc3085a73d8f50d4896c0d7da34121441a9315352e739a05f",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRCRELEXFACBS",
+      "status": "failed",
+      "previous_sha256": "87a7432de5ae43c34035ab6ce33381f4cbf1bcfac9b932210ebe260cae806d74",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRCRELEXFOBS",
+      "status": "failed",
+      "previous_sha256": "6e5b0b88f49a4d7ba03aa6b85f9bec4b31abbb2f9282ed2ec8681cc0497352d5",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRCRELEXFT100S",
+      "status": "failed",
+      "previous_sha256": "1e0a79a7c202139a3fc2ed643b9220c471446b50f94d4285542bfa682d008322",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DROCLACBS",
+      "status": "failed",
+      "previous_sha256": "3e0114c1119f9426811efcca33677d5eafefb13d1f233c6c1a1f73eba2b1064f",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRSFRMACBS",
+      "status": "failed",
+      "previous_sha256": "284374a22c7d2af575cdb3c4fb53d2776217d1fc243e67afa15f1aca062f09fe",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRSREACBS",
+      "status": "failed",
+      "previous_sha256": "496a681df79052bb36135087ab8a38f58b7b44d2493c12838784ca1182c4043f",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DRTSCILM",
+      "status": "failed",
+      "previous_sha256": "5d7ad6cfa877d93431439fd03dd2ed664dc105b162175e57484feb1ddf15db23",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DTWEXBGS",
+      "status": "failed",
+      "previous_sha256": "4c073ed0c5f975aa3111bdf0f6321317642f176404b43a27134221aa2eb32108",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "EFFR",
+      "status": "failed",
+      "previous_sha256": "3500807adc8268a976730966571212a2d170ddbef957b517fd75f3bfec77b22e",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "FDHBFIN",
+      "status": "failed",
+      "previous_sha256": "079e7e39f1d905409d4939e1f9891c644cb6f5e2dd2062db4012eb868f3ceb00",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "GDP",
+      "status": "failed",
+      "previous_sha256": "6458dc95aa7556a12e421857c277d93668ec52ed7d39c3517e8398283a2086de",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "GDPC1",
+      "status": "failed",
+      "previous_sha256": "59d085b056841bf4f0684cd10daa16b2a5210e7d652af94d4d59bd3a484cf07e",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "GFDEGDQ188S",
+      "status": "failed",
+      "previous_sha256": "c7745e4dc252e3df8e7dc2dca9a20950d1f77bba1ea682b1c5baa41ae4cabd17",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "GS10",
+      "status": "failed",
+      "previous_sha256": "fa223feaf5475fe79ff902de7c2ca9cb208279a9ff22e777d43f5e6603fc3ba3",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "HOUST",
+      "status": "failed",
+      "previous_sha256": "c2550fa20e79df6ed13c03953c22d73be2645247665f607fd083423d84bd8943",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "ICSA",
+      "status": "failed",
+      "previous_sha256": "99cf7486af638be47529076360fb56b9f3c0e43123fb62ec22589126f1d1fb0c",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "INDPRO",
+      "status": "failed",
+      "previous_sha256": "f204527583d0eb31f929ad8ba132f4aa3f8f0b2cc792eee93c9dbc07fb556251",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "M2SL",
+      "status": "failed",
+      "previous_sha256": "e3f87f3d9ba9dcbb65215a38b97202202814a536c307f055d431ff5b8b09161a",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "MORTGAGE30US",
+      "status": "failed",
+      "previous_sha256": "d20a82629f1e03dd26567be21d6e132f0ff2038e1874e9720c18103fe5284549",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "NFCI",
+      "status": "failed",
+      "previous_sha256": "8b9800168dc34a342015d855881a173c6f7c15c8f42df570451027fed57e4ca1",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "PAYEMS",
+      "status": "failed",
+      "previous_sha256": "9c14512ae12c8d7f848136d1dd16f60598cf6e8fa2fb6bea75bffe365bb3c720",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "PCEPILFE",
+      "status": "failed",
+      "previous_sha256": "b94fb3378539af91e317714997596cbfa72204b7262339932fb97ec30d107f14",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "PERMIT",
+      "status": "failed",
+      "previous_sha256": "1842120245e18cb2c595daf9dc5c1538ffe3c1dfbc046cd4fd8e15c48512179b",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "RRPONTSYD",
+      "status": "failed",
+      "previous_sha256": "cb829a272a0a5d7addb5e378ee363c94288c2950b8971393674eda257259722d",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "SAHMREALTIME",
+      "status": "failed",
+      "previous_sha256": "753a37e19997968a93e95fb12801742d7e8077d702bd05832ea2a526b204d7fd",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "SMPACBM027SBOG",
+      "status": "failed",
+      "previous_sha256": "1232a99bb7fd28bf73f6e3c8574185eb4e54677c55dadbea23207bb7d1148b78",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "SNFACBM027SBOG",
+      "status": "failed",
+      "previous_sha256": "6c053ae43f624de49837e6fd0ecf020f1dfc60322f83c499d5a8f5724099215f",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "SOFR",
+      "status": "failed",
+      "previous_sha256": "dedfca84ae2fd01fb458e4f7432014bc815ec2f4fd0aa06262e3e3bcb1045462",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "STLFSI4",
+      "status": "failed",
+      "previous_sha256": "576662ffb3c5bf1b727a31d05105fc1cacd58fdce03c5eb07cb6ed622b03d681",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "SUBLPDRCSC",
+      "status": "failed",
+      "previous_sha256": "41e9cafd8676a28570024025cf890393c585d2badd9f87a81a0d3f65766b7305",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "SUBLPDRCSM",
+      "status": "failed",
+      "previous_sha256": "4157e5cc381f8d3947aafa6e14510c12d602f655344a94c413dfcd19df24da2d",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "SUBLPDRCSN",
+      "status": "failed",
+      "previous_sha256": "98720582f7980d4e30655e19a859cf66655fc6f520479b142f5f7df4e9f9f513",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "T10Y2Y",
+      "status": "failed",
+      "previous_sha256": "c6a005cd2e0ccf78a7a7dc8e3acac475f6fbd15b6c99f5cb4b69d08ae6453b97",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "T10Y3M",
+      "status": "failed",
+      "previous_sha256": "4213fbe9206934809368feece6dd96538d79a51d5afa597a8a91b953d86c8c27",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "T10YIE",
+      "status": "failed",
+      "previous_sha256": "96cd91a78ee633e5613e47aa55bc83410a605fe2186ccdb3da82def2b01b633c",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "TDSP",
+      "status": "failed",
+      "previous_sha256": "6b7454576e5295075fdd3e1514dd0864a13f9fd7838af132f8fba576d3b57b99",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "THREEFYTP10",
+      "status": "failed",
+      "previous_sha256": "94e26be11c3998850b7eae14e579c09a8eab8546be9664a74e2841ddeb5c7c98",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "UNRATE",
+      "status": "failed",
+      "previous_sha256": "d0a6c73034d1379f3f2f74b6838aad2521d663a9f2a11a965f9f07e4a112fca8",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "WALCL",
+      "status": "failed",
+      "previous_sha256": "dff230f918437847f645aa7531122ecf83e0b320b2bbf554d02efefbc5ecfed2",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "WRESBAL",
+      "status": "failed",
+      "previous_sha256": "2a945c4860cff274e867bc627b8c0553f2899ec6bcef1c32ff402f535fa7d851",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "WTREGEN",
+      "status": "failed",
+      "previous_sha256": "b63d8bb86ffd78f945c5d66a053a30630371b8fc0aa1c21691923ca84c113046",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAA10Y",
+      "status": "failed",
+      "previous_sha256": "6508660f1bfa300eeba752ab21f3507a0b0a481231a6801f00bf46dead0ca773",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLC0A0CMEY",
+      "status": "failed",
+      "previous_sha256": "1962b9ad4bc3395691738673561bcc8855f914d5c93d60a42b8a84c492498410",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLC0A4CBBBEY",
+      "status": "failed",
+      "previous_sha256": "1a1d7d6fcec56b387c253e9356dacb46907078d6c4fc90eb8a5f2e71bc22bfa4",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLCC0A0CMTRIV",
+      "status": "failed",
+      "previous_sha256": "d24045e07b56b15f69588e49bc2c7aefae58eb88dbfefc3ea0c84d438b232371",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLEMCBPIEY",
+      "status": "failed",
+      "previous_sha256": "9888c29cd303517cb57d769899a52b70a9a1e9da784778c4fea4a80a5e091247",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLEMCBPIOAS",
+      "status": "failed",
+      "previous_sha256": "e7d63bc65701fa603c29ab91e3c35f62e76cd4fa02354dd094da6420b5008308",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLH0A0HYM2EY",
+      "status": "failed",
+      "previous_sha256": "a7c5a5a309744ffc0b2fc299f694c1df5a4effd8dae1c33ad50d08bdbbdff1aa",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLH0A1HYBBEY",
+      "status": "failed",
+      "previous_sha256": "c7adce0f2c45ab78bd3f62b9bef2f4ba1362021755d818d8517864c03ac95d40",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BAMLHYH0A0HYM2TRIV",
+      "status": "failed",
+      "previous_sha256": "d03319796a48968356f7c8d1751920af0fc6d8ed344b7ce8c45f055a77dca3bf",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BOPGSTB",
+      "status": "failed",
+      "previous_sha256": "e233ef4dbe9f2f1cf15747fb7727cf4590c130c7762a2488b55b0e1794be1cec",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BOPTEXP",
+      "status": "failed",
+      "previous_sha256": "1fb82a651756e897cb284e1a7746cb970bc98c80977e3a5f268d5388ee570d65",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BOPTIMP",
+      "status": "failed",
+      "previous_sha256": "3b490c8321beab380f5c83c256c4253d8599af7e4be6e7fca934c4f465650de3",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "BUSLOANS",
+      "status": "failed",
+      "previous_sha256": "046b9ffffbaa05ad6b863a7ef6e776693897e39df4343ee1d89054c0d7c1a7a0",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CCSA",
+      "status": "failed",
+      "previous_sha256": "2c38303f8a356735dbb9b0240c937cd027738ee1672dce4413973c62d5267075",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CES0500000003",
+      "status": "failed",
+      "previous_sha256": "f970b2310f5981b6c2d1399698917bd68348f58a5bee2c7a5a81d873566dbe11",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CPATAX",
+      "status": "failed",
+      "previous_sha256": "0272da83be8e9dcc4a015547ccce6d80195e5caabb080b82943f3eb72aec0b68",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "CSUSHPINSA",
+      "status": "failed",
+      "previous_sha256": "cbd506c7fef413062e285b028694b4dda099bf402122c6d19a20f5e156d23075",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DCOILWTICO",
+      "status": "failed",
+      "previous_sha256": "f46a8affc0cbde48b49b19c2278824560e7aa83adadf1218ee6b20f36511d954",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DCPF3M",
+      "status": "failed",
+      "previous_sha256": "7ee3950ac08309ae5d7d08fa3520744c2d06c82ead9f2b768add0362874474ad",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DCPN3M",
+      "status": "failed",
+      "previous_sha256": "a38ad36663c97ea47da3ccf573c018ef8a0d681b22cfe1bddaef202c9e5b8315",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DFII20",
+      "status": "failed",
+      "previous_sha256": "a623543fd0391b01248be2d237320bc45fb125ad1a727f435b6cf0ce95581032",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DFII30",
+      "status": "failed",
+      "previous_sha256": "c7c6a507aedc8556370222cdd8aaffac33affa9f9434dc44a3ba87290bf9cb9c",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DFII5",
+      "status": "failed",
+      "previous_sha256": "ff4081dfcaff0ea125e88b92567ba0bdc3b8c3562367af5abe45a905d9094c78",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS1",
+      "status": "failed",
+      "previous_sha256": "ef05b3eb37ac3e9c23dda55905056e17be323dd8dda7411fd9dfb141abb2352f",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS1MO",
+      "status": "failed",
+      "previous_sha256": "be3d213bafe56a1a9b126fe6d5b338f17f81d5f2e6a448b3fb2962a5e4b6f112",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS20",
+      "status": "failed",
+      "previous_sha256": "b9a764c3da7bb447ca26e6f39787ba87a2a7e06424ee9062608924ba5c18ad4c",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS3",
+      "status": "failed",
+      "previous_sha256": "da40af70510bb4bed364fec90b3191d2f05b3a01e0fb1d4b582a03d7cdea9235",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS3MO",
+      "status": "failed",
+      "previous_sha256": "37cf2c68a2d7834e37442f0a5c83c07ef7dd0db9b4e9da3a25b7d408e3c64859",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS5",
+      "status": "failed",
+      "previous_sha256": "3d9cfe2102f65fb27f976d7b2250f7e2f0644b6a2e21e8fc9dee34c55c200a73",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS6MO",
+      "status": "failed",
+      "previous_sha256": "ad0efc2c73905e0a0a4b82a6314f7dc2e79317fb39bf072eaf91ae3f47cb1f65",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DGS7",
+      "status": "failed",
+      "previous_sha256": "20fa00206c3b5ca8a590e4ea0677cb10cc976d5f5db36b2a6b913c699c5a59a0",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DJIA",
+      "status": "failed",
+      "previous_sha256": "5d24b67c5045e8b3ed01176c6b13f85814a184f4eba368f197e4463edf05661c",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "DSPIC96",
+      "status": "failed",
+      "previous_sha256": "ec6efddb767f9ff226e7472cfddecbaf1a970925c285ee6a2171b69baa44ec99",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "FDHBFRBN",
+      "status": "failed",
+      "previous_sha256": "f28774a32c933d704547bcbc6de01a9721e379a8363d7342722eca43c68b356e",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "FDHBPIN",
+      "status": "failed",
+      "previous_sha256": "96160c5dddcb0b53cc3b50e746ee687935286e3dcbef2ab5080e5e0eefec1848",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "FYGFDPUN",
+      "status": "failed",
+      "previous_sha256": "f2c492bb7fc0d554d0f54e40500fd23a3f9b99321bca097ae323a7a4049d7905",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "FYOINT",
+      "status": "failed",
+      "previous_sha256": "edaa326edb2d0ea24b31abcbf6b09545306457af0b3f320b7542d2120768ea49",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "GFDEBTN",
+      "status": "failed",
+      "previous_sha256": "0162786a351c4e0bad76d5902cdd51670f46efe9688288eedfec4e7e8ca18b4a",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IEABC",
+      "status": "failed",
+      "previous_sha256": "2f190e7da398569355bb82ff03adeacb35a88dee2d52cc2c149acfdfcd1b3a39",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IIPUSASSQ",
+      "status": "failed",
+      "previous_sha256": "d70828b911ef3b5a7ae44d094c53d045c62b8d85ff417c5e3b52da2faeda4216",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IIPUSLIAQ",
+      "status": "failed",
+      "previous_sha256": "ee75ffbf66b2865c5eafdf4d527c5a81bb94d3c45a6d9e8c2593723be1b74a1e",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IIPUSNETIQ",
+      "status": "failed",
+      "previous_sha256": "f52c42eec977e493f5e6dbe9dc33c678abbfe9145671e51168b453bb173631f2",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IQ",
+      "status": "failed",
+      "previous_sha256": "8c1c7cd92f148c4b52008f0113db7577c94fbb75f5b0a0a7c8c113896cc8db7e",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IR",
+      "status": "failed",
+      "previous_sha256": "587d6fb757378d1cb049d0d3fd364613f9c17180eb16c47284e32eedc7a20c16",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IRLTLT01CHM156N",
+      "status": "failed",
+      "previous_sha256": "86c37c04b702c13d508c8fa4e4b86224daada6218fbb9c0c22162f4e29ae8328",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IRLTLT01DEM156N",
+      "status": "failed",
+      "previous_sha256": "9a1854dfd62d73852ac0255d6bd0d8f3c0ee0ecde404c9ada4f563689cbff847",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IRLTLT01GBM156N",
+      "status": "failed",
+      "previous_sha256": "b16a212434383bd08fcaef4f73462c99d3073888d04e8594fdbdb3ddbf6653ef",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "IRLTLT01JPM156N",
+      "status": "failed",
+      "previous_sha256": "5ac92c87202a7f90bd45e058477846a4ee78c0fd10ffcc1fdebdf3ba7a47dbaa",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "ISRATIO",
+      "status": "failed",
+      "previous_sha256": "9321783e51ff95334f7f29ebce7bef3eeff20425a840d3563b11909c789dd68c",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "JTSJOL",
+      "status": "failed",
+      "previous_sha256": "21ec8b6519319183ae588ae94865fdc2a64132ec90a5219e25feb70a8cb3354e",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "MTSDS133FMS",
+      "status": "failed",
+      "previous_sha256": "f1149c4730dd533a8a8a878e1c5900b903c2cdc23e47f3982aef1cbffce07d75",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "MTSO133FMS",
+      "status": "failed",
+      "previous_sha256": "2c9dbd7ca12abe3b8d04dacf6330967233e372a8d99414c1c630b330191bb297",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "MTSR133FMS",
+      "status": "failed",
+      "previous_sha256": "d62b4f295e21e709b763340da74122faf5a4d80f40f0462d63589464c888d6d5",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "NASDAQ100",
+      "status": "failed",
+      "previous_sha256": "a526de8fdb2c986f8102b79f1d45b5fc6db1267e8242dc1e482e56dd3afab8dc",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "NASDAQBANK",
+      "status": "failed",
+      "previous_sha256": "f7ca925df14ed12379a9fbf8be999423852f122dc10a2b704519aae0b9cd138a",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "NASDAQCOM",
+      "status": "failed",
+      "previous_sha256": "ccd86821e866101fdd4e914d2589688ccd11ba23d0d809d4bb96a434d2b58a7e",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "NASDAQXNDX",
+      "status": "failed",
+      "previous_sha256": "277f14723ae55e883f51ed0d4d80b3ccc9d17ec00fb10fb8965fc82505121bf4",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "OPHNFB",
+      "status": "failed",
+      "previous_sha256": "47455ac4b244c8f4986b785a605126d0ec91519d5fa4fde5e7b93dd7a2d51830",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "PCEC96",
+      "status": "failed",
+      "previous_sha256": "47edb01bfb88e70c031864aa23eefa1756fc91482e398ffbcd86a5acfaaec8af",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "PCEPI",
+      "status": "failed",
+      "previous_sha256": "08771b359eeeb899ea641f62bea1dd147076ba907e1dae6856d998172b736280",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "PSAVERT",
+      "status": "failed",
+      "previous_sha256": "934b33ab6fa45372dc5b439e8de2accce70d7df1066e66d5f07bae44f71fabe0",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "RRSFS",
+      "status": "failed",
+      "previous_sha256": "db7521fe02e0331622104fcc454ae54b0e18b630091e449dc68bd437f55d3f24",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "SP500",
+      "status": "failed",
+      "previous_sha256": "6e092f266c10be5d347599680067e3563d7d9545dc4ed2815a45fea8d8acf272",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "T5YIE",
+      "status": "failed",
+      "previous_sha256": "21cd246043d448b241c623a92d177cd1679114a7b52d3941361bf0e04ca1016f",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "T5YIFR",
+      "status": "failed",
+      "previous_sha256": "242700a5feca1436693cc270d06e062386af6a8a53a7258414a9b25884fd1a42",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "TCU",
+      "status": "failed",
+      "previous_sha256": "66847105d694779215e4d3e34f8e844e39fe81bdf1183bbce271fae92237fd39",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "TREAST",
+      "status": "failed",
+      "previous_sha256": "74a1349aa7d6ceeb0c18e38adc8f88139500a0ff33aeece8db4ba4a7b1d2e6b3",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "ULCNFB",
+      "status": "failed",
+      "previous_sha256": "d99431b719af67297ea1ab7c9c175425049ff180f339b978cf1952117e0ced62",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "USREC",
+      "status": "failed",
+      "previous_sha256": "889a4684db98b7ceb016f82ba6fbf12baceed3141aed5c0827b35f3f822e758d",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "VIXCLS",
+      "status": "failed",
+      "previous_sha256": "dbe30da8e5331913a9a016696a21243083157e976e75bc468479568e9f6200ec",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "VXVCLS",
+      "status": "failed",
+      "previous_sha256": "8ab750a880f61cd2ecbf58ae574b05ad36ccf07162b67061bb55475298856075",
+      "error": "TimeoutError: The read operation timed out"
+    },
+    {
+      "id": "NY_Auto",
+      "status": "checked",
+      "previous_sha256": "2069f55e9ce9fa69239c689cf7e6546888229db2809ca7997ab6ef19759e98ae",
+      "error": null,
+      "added": 0,
+      "revised": 0,
+      "unchanged": 1,
+      "query_start": "2026-07-01",
+      "received_rows": 1,
+      "source_url": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3",
+      "response_sha256": "f6370608a1e0dcf5e2781afc812fa789ac4d55cae6036361bbf42d41976b72a3"
+    },
+    {
+      "id": "NY_Student_Loan",
+      "status": "checked",
+      "previous_sha256": "500dd86123d977ff6e81e9244d26b769107d07f595a96fb995e4391c88281cda",
+      "error": null,
+      "added": 0,
+      "revised": 0,
+      "unchanged": 1,
+      "query_start": "2026-07-01",
+      "received_rows": 1,
+      "source_url": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3",
+      "response_sha256": "f6370608a1e0dcf5e2781afc812fa789ac4d55cae6036361bbf42d41976b72a3"
+    },
+    {
+      "id": "NY_HELOC",
+      "status": "checked",
+      "previous_sha256": "9de5206a54bf4bb51c48b35d3c26eb77138e3961498f7e9275f53dc4f4b997dc",
+      "error": null,
+      "added": 0,
+      "revised": 0,
+      "unchanged": 1,
+      "query_start": "2026-07-01",
+      "received_rows": 1,
+      "source_url": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/HHD_C_Report_2026Q3",
+      "response_sha256": "f6370608a1e0dcf5e2781afc812fa789ac4d55cae6036361bbf42d41976b72a3"
+    },
+    {
+      "id": "AUCTION",
+      "status": "checked",
+      "previous_sha256": "5fdb15dc21f542a311bde6670e50fd284cf4b81cb70ad1e561907c956aea1e9a",
+      "error": null,
+      "added": 1,
+      "revised": 0,
+      "unchanged": 2,
+      "query_start": "2026-09-30",
+      "received_rows": 3,
+      "source_url": "https://www.treasurydirect.gov/TA_WS/securities/search?format=json&type=Note&startDate=2026-09-30&endDate=2026-12-30",
+      "response_sha256": "c5c47900c055df4fd75e3df2454c16874aa95d34ab45345d99e6e0775151e322"
+    },
+    {
+      "id": "TIC",
+      "status": "checked",
+      "previous_sha256": "df88d55018e5ad401b13b159bcecc0de1f3d3b6030b8b866a5b74ec175c75708",
+      "error": null,
+      "added": 51,
+      "revised": 3,
+      "unchanged": 21,
+      "query_start": "2026-08-01",
+      "received_rows": 75,
+      "source_url": "https://ticdata.treasury.gov/resource-center/data-chart-center/tic/Documents/slt_table5.html",
+      "response_sha256": "823847d64ba5ed06749ea3044208a8e76361b3610f579b2e1e9a4380deaec1d2"
+    },
+    {
+      "id": "CENSUS_GOODS_TRADE_COUNTRIES",
+      "status": "checked",
+      "previous_sha256": "e858bc3f4059bb5a889f1aeae6ea04970f5118139f345bb4edcb9c3deb7419dd",
+      "error": null,
+      "added": 248,
+      "revised": 4,
+      "unchanged": 244,
+      "query_start": "2026-09-01",
+      "received_rows": 496,
+      "source_url": "https://www.census.gov/foreign-trade/balance/country.xlsx",
+      "response_sha256": "1f5a6080dd4646a8816b6da3d68b5a53a056e6a17dfd29c2013bc492852c1782"
+    },
+    {
+      "id": "FED_TREASURY_STOCKS",
+      "status": "checked",
+      "previous_sha256": "be5df0708eacb8112a404c3822625f855e2afe22c97da5f2845a488e78c2cbf4",
+      "error": null,
+      "added": 47,
+      "revised": 27,
+      "unchanged": 20,
+      "query_start": "2026-04-01",
+      "received_rows": 94,
+      "source_url": "https://www.federalreserve.gov/releases/z1/current/z1_csv_files.zip",
+      "response_sha256": "4e203bd1e3140a190fd4f27ce583b5167fc2e051a021e963c9c6ad34df5f1878"
+    },
+    {
+      "id": "FED_TREASURY_TRANSACTIONS_NSA",
+      "status": "checked",
+      "previous_sha256": "f9eb942d565ffbc96c6a2fc9f9624dd828bcd6c001eb1bc7ebbc76db31d8f162",
+      "error": null,
+      "added": 46,
+      "revised": 23,
+      "unchanged": 23,
+      "query_start": "2026-04-01",
+      "received_rows": 92,
+      "source_url": "https://www.federalreserve.gov/releases/z1/current/z1_csv_files.zip",
+      "response_sha256": "4e203bd1e3140a190fd4f27ce583b5167fc2e051a021e963c9c6ad34df5f1878"
+    },
+    {
+      "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+      "status": "checked",
+      "previous_sha256": "3003771a03cb85fad20d47a44ee0e3e771d16927996f62fbe9d2d0cbc1c6df47",
+      "error": null,
+      "added": 46,
+      "revised": 23,
+      "unchanged": 23,
+      "query_start": "2026-04-01",
+      "received_rows": 92,
+      "source_url": "https://www.federalreserve.gov/releases/z1/current/z1_csv_files.zip",
+      "response_sha256": "4e203bd1e3140a190fd4f27ce583b5167fc2e051a021e963c9c6ad34df5f1878"
+    },
+    {
+      "id": "TREASURY_DEBT_PENNY",
+      "status": "checked",
+      "previous_sha256": "0f4654b69ecf085376eeaa88f16ef84b92fc0ea6ce0cf0693af8c6383c088397",
+      "error": null,
+      "added": 30,
+      "revised": 0,
+      "unchanged": 30,
+      "query_start": "2026-09-30",
+      "received_rows": 60,
+      "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?filter=record_date%3Agte%3A2026-09-30%2Crecord_date%3Alte%3A2026-12-30&sort=record_date&page%5Bsize%5D=10000&page%5Bnumber%5D=1",
+      "response_sha256": "4b6737dd4bb44766cfe007c824ded7e687cc90e7a524feb77c1c2c6f7695047a"
+    },
+    {
+      "id": "TREASURY_MSPD_MARKET",
+      "status": "checked",
+      "previous_sha256": "7d6795f9667c40975c98861c7f32d37bf09ef2f0ade3d75a758e8f86c0d6603e",
+      "error": null,
+      "added": 895,
+      "revised": 0,
+      "unchanged": 1785,
+      "query_start": "2026-09-01",
+      "received_rows": 2680,
+      "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/debt/mspd/mspd_table_3_market?filter=record_date%3Agte%3A2026-09-01%2Crecord_date%3Alte%3A2026-12-30&sort=record_date&page%5Bsize%5D=10000&page%5Bnumber%5D=1",
+      "response_sha256": "5789cc4799645e387b5c765cfdb71a643f58b344c5a409cf527b10d1a8fe7210"
+    },
+    {
+      "id": "TREASURY_MSPD_NONMARKET",
+      "status": "checked",
+      "previous_sha256": "3a1d086e755d5040a9132bcbb5f127f31a5b1af22a9bb60e11cb36a67b26f488",
+      "error": null,
+      "added": 201,
+      "revised": 0,
+      "unchanged": 408,
+      "query_start": "2026-09-01",
+      "received_rows": 609,
+      "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/debt/mspd/mspd_table_3_nonmarket?filter=record_date%3Agte%3A2026-09-01%2Crecord_date%3Alte%3A2026-12-30&sort=record_date&page%5Bsize%5D=10000&page%5Bnumber%5D=1",
+      "response_sha256": "e77222db877253c9a33a960d34d438d5c5c3a9bb7d4a0b705466ad9c0ba197ed"
+    },
+    {
+      "id": "TREASURY_MSPD_SUMMARY",
+      "status": "checked",
+      "previous_sha256": "1eee93813df5cde89b458ab4d2e70eea6e5c00838a7bbe6cb30d7a06b256f011",
+      "error": null,
+      "added": 14,
+      "revised": 0,
+      "unchanged": 28,
+      "query_start": "2026-09-01",
+      "received_rows": 42,
+      "source_url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/debt/mspd/mspd_table_1?filter=record_date%3Agte%3A2026-09-01%2Crecord_date%3Alte%3A2026-12-30&sort=record_date&page%5Bsize%5D=10000&page%5Bnumber%5D=1",
+      "response_sha256": "a0a23f7b5ac137e03a721631149ebb0b0df0f90b4734a4100ae2f4cc44190d99"
+    },
+    {
+      "id": "TREASURY_OFS2_20Y_ARCHIVE",
+      "status": "checked",
+      "previous_sha256": "07d6409d7f919a2b8ce491ff6799f3b4e0e39b6b006fb28a48f38b9e810f162e",
+      "error": null,
+      "added": 1,
+      "revised": 1,
+      "unchanged": 0,
+      "query_start": "2026-04-01",
+      "received_rows": 2,
+      "source_url": "https://fiscaldata.treasury.gov/static-data/published-reports/treasury_bulletin/Treasury_Bulletin_2026_12.pdf",
+      "response_sha256": "84259246dfc4b98e1a1c0936ac7bcf4e2d55d03ab089303aff82a345373244f9"
+    },
+    {
+      "id": "TREASURY_OFS2_PUBLICATIONS",
+      "status": "failed",
+      "previous_sha256": "5a1ec6c039b73d17aef702a2abeb606bff18b6bc69a79083591d0865b03b8640",
+      "error": "ValueError: Empty or incomplete FiscalData page"
+    }
+  ],
+  "added": 1580,
+  "revised": 81,
+  "checked_count": 14,
+  "failed_count": 141,
+  "status": "partial",
+  "matched": 2587,
+  "previous_catalog_sha256": "b8af369153db9ba92bc61c6229d22d82cf10d0d2a20ee951a8e3d3b6c8018ced"
+}
