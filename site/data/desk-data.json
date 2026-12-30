@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "47441ffd8e6d17dfb5db511a47d54e9954e7ca60",
-  "built_at": "2026-12-29T06:43:07.833709+00:00",
+  "source_commit": "8c7d20f179d53ba443163d0eb3db20eb0727b7e4",
+  "built_at": "2026-12-30T00:01:36.791683+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -30910,7 +30910,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-29T04:38:46.100284Z",
+      "checked_at": "2026-12-29T06:46:04.472033Z",
       "last_attempt": null,
       "history": [
         {
@@ -31047,7 +31047,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-29T04:38:46.100284Z",
+      "checked_at": "2026-12-29T06:46:04.472033Z",
       "last_attempt": null,
       "history": [
         {
@@ -31184,7 +31184,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-29T04:38:46.100284Z",
+      "checked_at": "2026-12-29T06:46:04.472033Z",
       "last_attempt": null,
       "history": [
         {
@@ -31321,7 +31321,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-29T04:38:46.100284Z",
+      "checked_at": "2026-12-29T06:46:04.472033Z",
       "last_attempt": null,
       "history": [
         {
@@ -31849,7 +31849,7 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-28T13:45:54+08:00",
+  "news_generated_at": "2026-12-29T14:46:03+08:00",
   "news_status": "ok",
   "calls": [
     {
