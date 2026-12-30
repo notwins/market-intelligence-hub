@@ -175,7 +175,10 @@
   ];
   const crossAssetReturns = ['Cross-Asset Returns', 'cross-asset-returns.html'];
   const equityVolatility = ['Share IV & valuation', 'equity-volatility.html'];
+  const borrowingCosts = 'https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-30-r3/index.html?mih-view=original';
   const quickAccessLinks = [
+    ['Recently added', 'quick-access.html#recently-added'],
+    ['Corporate borrowing costs', borrowingCosts],
     ['SI · FCN watchlist', 'si-beta2.html#watchlist'], accumulatorAlpha,
     ['SI pricing history', 'si-beta2.html#pricing-history'], ['Past trades', 'si-beta2.html#past-trades'],
     ['Create SI PDF', 'si-beta2.html#preview-title'], ['SI Pricing', 'v4.html#history/si'],
@@ -386,6 +389,8 @@
     "my-calls.html": "calls",
     "carry-trade.html": "bonds",
     "quick-access.html": "quick-access",
+    "quick-access.html#recently-added": "papers",
+    "https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-30-r3/index.html?mih-view=original": "credit",
     "quick-access.html#holdings": "watch",
     "quick-access.html#watchlist": "watch",
     "quick-access.html#sgd": "bonds",
@@ -1150,6 +1155,7 @@
     const metal = /(?:gld|xau|gold)/i.test(path + ' ' + name);
     if (title === nvidiaGoldSection) return metal ? 'Gold' : company ? 'Company charts' : 'NVIDIA pricing';
     if (title === 'Quick Access') {
+      if (path === 'quick-access.html#recently-added' || path === borrowingCosts) return 'Research';
       if (/^si-beta2|^v4\.html#history\/si|accumulator-alpha/.test(path)) return 'SI & SN';
       if (pricing || /NVDA/i.test(name)) return 'NVIDIA';
       if (/^PDF|^Reduce PDF|Daily PDFs|^Review UI changes$/i.test(name)) return 'PDF tools';

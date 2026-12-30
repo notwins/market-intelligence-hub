@@ -742,3 +742,6 @@ dialog.hub-sections-menu {width:min(800px,calc(100vw - 24px));max-height:calc(10
   word-break:normal;overflow-wrap:normal;text-align:center;max-width:none;
  }
 }
+
+/* Reserve the Quick Access chevron inside its own hit area. */
+@media(max-width:1439px){.bottom-nav.hub-primary .hub-primary-group[data-nav-art="quick-access"]>.hub-primary-toggle{min-width:31px}}
