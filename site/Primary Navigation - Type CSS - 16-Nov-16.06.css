@@ -603,7 +603,14 @@ h1 .workspace-icon { width:.8em; height:.8em; min-width:0; max-width:38px; max-h
 .bottom-nav.hub-primary > .hub-last-section:hover {background:#d7e8ef}
 html.hub-archive-page .bottom-nav.hub-primary {transform:none}
 .hub-archive-spacer {display:none}
+/* The Singapore finance reader has its own chapter bar and independently scrolling tables. */
+html.hub-archive-page:has(#year-board) #data > iframe.dataframe {
+  height:calc(100dvh - var(--nav-height,75px) - var(--hub-primary-size,77px));
+}
 @media(min-width:761px) {
+  html.hub-archive-page:has(#year-board) #home > :is(#reserves,#payout) {
+    scroll-margin-block-start:var(--hub-primary-size,77px);
+  }
   html.hub-archive-page .bottom-nav.hub-primary {position:fixed;inset:0 0 auto;margin:0}
   .hub-archive-spacer {display:block;block-size:var(--hub-primary-size,56px)}
 }
