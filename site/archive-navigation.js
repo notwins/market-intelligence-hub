@@ -2,6 +2,10 @@
 (() => {
   'use strict';
   import('./pdf-download-names.js?v=20261203-pdf-names').catch(() => {});
+  const sgReport = '/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/';
+  if (location.pathname.startsWith(sgReport) && (window.self === window.top || !location.pathname.endsWith('/data.html'))) {
+    import('./sg-focus.js?v=1').then(m => m.startFocus()).catch(error => console.warn('Singapore reading tools unavailable',error));
+  }
   if (window.self !== window.top) return;
   const base = new URL('./', document.currentScript.src);
   if (!document.getElementById('mih-blueprint-access')) {
