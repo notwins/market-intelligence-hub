@@ -441,10 +441,13 @@
     el('pdf').disabled=!list.some(m=>m.range)&&!financial.length;
     window.EquityReportData=()=>({charts:list,financial:financial.filter(m=>openSections.has(m.group)),name:el('name').textContent,
       ticker:selected.ticker,asOf:cut,period:periodTitle(),interval:interval(),frequency:state.frequency,settings:prefs(),info:status.textContent});
+    window.EquityQuickSimSource={ticker:selected.ticker,currency:selected.currency,asOf:cut,viewed,lastClose:last??null,fundamentals:f,frequency:state.frequency,charts:list,hilo:+state.hilo};
+    try{window.EquityQuickSim?.update(window.EquityQuickSimSource);}catch(e){console.warn("Equity scenario controls could not update",e);}
   }
   async function showStock(){
     const id=++requestId,t=stock.value;
     selected=null;models.clear();window.EquityReportData=null;el('chart').classList.remove('compare');
+    window.EquityQuickSimSource=null;try{window.EquityQuickSim?.update(null);}catch(e){console.warn("Equity scenario controls could not reset",e);}
     el('logo').src='assets/company-logos/'+encodeURIComponent(t==='GOOGL'?'GOOG':t)+'.webp';
     el('logo').hidden=false;el('logo').onerror=()=>{el('logo').hidden=true;};
     el('name').textContent=names[t]||t;
