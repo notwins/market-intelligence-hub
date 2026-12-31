@@ -41,6 +41,7 @@
     const selection = choices.find(button => button.getAttribute('aria-pressed') === 'true').dataset.category;
     let count = 0,shown = 0;
     const recent = grid ? Array.from(grid.children) : [];
+    const collapsedCount = 3 + recent.filter(link => link.hasAttribute('data-recent-pin')).length;
     links = collections.concat(recent,frequent);
     const searching=query.value.trim() || selection!=='all';
     for (const link of links) {
@@ -51,16 +52,16 @@
       if (link===simulator && grid?.querySelector('[data-kind="credit"]:not([hidden])')) link.hidden=true;
       if (link===borrowing && grid?.querySelector('[data-kind="curve"]:not([hidden])')) link.hidden=true;
       if (!link.hidden && link.dataset.kind) {
-        if (shown>=3 && !expanded && !searching) link.hidden=true;
+        if (shown>=collapsedCount && !expanded && !searching) link.hidden=true;
         else shown++;
       }
       if (!link.hidden) count++;
     }
     if (block) {
       block.hidden=!shown;
-      more.hidden=Boolean(searching)||recent.length<=3;
+      more.hidden=Boolean(searching)||recent.length<=collapsedCount;
       more.setAttribute('aria-expanded',String(expanded));
-      more.textContent=expanded?'Show 3':'Show '+recent.length;
+      more.textContent=expanded?'Show '+collapsedCount:'Show '+recent.length;
       frequentTitle.hidden=!frequent.some(link => !link.hidden);
     }
     info.textContent = count ? count + (count === 1 ? ' shortcut' : ' shortcuts') : 'No matches. Clear search or select All.';
@@ -110,7 +111,13 @@
       // Show this living dashboard once. All dated editions stay in Research Library.
       const newest=editions.find(r=>isBorrowing(r.id));
       if (newest && curve && newest.cutoff_sgt<curve.querySelector('time').dateTime) throw Error('Older feed');
-      const latest=editions.filter(r=>r===newest || !isBorrowing(r.id)).slice(0,6);
+      // Curated shortcuts stay visible after the validated feed replaces the saved tiles.
+      const pins = templates.filter(template => template.hasAttribute('data-recent-pin'));
+      const pinnedEditions = pins.map(template => editions.find(edition => family(edition.id) === template.dataset.recentPin));
+      if (pinnedEditions.some(edition => !edition)) throw Error('Pinned report unavailable');
+      const recentEditions = editions.filter(edition =>
+        !pinnedEditions.includes(edition) && (edition === newest || !isBorrowing(edition.id)));
+      const latest = [...pinnedEditions, ...recentEditions].slice(0, 6);
       if(!latest.length)throw Error('Empty list');
       const tiles=latest.map(r=>{
         const specific=r===newest?curve:templates.find(el=>family(el.pathname.split('/').at(-2))===family(r.id));
