@@ -118,6 +118,8 @@ async function getEps(item){
   const r=period.rows?.filter(v=>Array.isArray(v)&&typeof v[1]==='string'&&/diluted/i.test(v[1])&&/(per.share|\beps\b)/i.test(v[1])&&number(v[2]));
   if(r?.length!==1)continue;
   const x={end:period.end,filed:period.filed,eps:r[0][2],unit:r[0][3]||'per share',basis:period.basis||'Reported filing line',url:safeUrl(period.url)};
+  // SEC primary source review: Q3 2026 ASML 383.5 is diluted weighted-average shares in millions, not EPS.
+  if(id==='asml'&&period.end==='2026-09-27'){x.eps=12.93;x.unit='EUR per ordinary share';x.basis='Reported diluted EPS: EUR per ordinary share (SEC filing verified)';x.url='https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/financial_statementsxusx.htm';}
   const k=x.end+'|'+x.filed;if(!map.has(k))map.set(k,x);
  }
  return [...map.values()].sort((a,b)=>a.filed.localeCompare(b.filed)||a.end.localeCompare(b.end));
