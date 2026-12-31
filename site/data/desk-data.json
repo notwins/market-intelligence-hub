@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "ee20f80bd37ce6323899eaaff46c814a8d603f94",
-  "built_at": "2026-12-31T04:04:06.162038+00:00",
+  "source_commit": "1fd5f5809c3e3be13bc99ac51561e5a2136d4b12",
+  "built_at": "2026-12-31T05:49:12.610449+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -30913,7 +30913,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-31T00:04:05.772883Z",
+      "checked_at": "2026-12-31T04:07:34.375136Z",
       "last_attempt": null,
       "history": [
         {
@@ -31050,7 +31050,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-31T00:04:05.772883Z",
+      "checked_at": "2026-12-31T04:07:34.375136Z",
       "last_attempt": null,
       "history": [
         {
@@ -31187,7 +31187,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-31T00:04:05.772883Z",
+      "checked_at": "2026-12-31T04:07:34.375136Z",
       "last_attempt": null,
       "history": [
         {
@@ -31324,7 +31324,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-31T00:04:05.772883Z",
+      "checked_at": "2026-12-31T04:07:34.375136Z",
       "last_attempt": null,
       "history": [
         {
