@@ -1,0 +1,147 @@
+@font-face {
+  font-family: Poppins;
+  src: url("../assets/nvda-sigma-fonts/poppins-regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Poppins;
+  src: url("../assets/nvda-sigma-fonts/poppins-bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Lora;
+  src: url("../assets/nvda-sigma-fonts/lora-regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+body.market-refresh-page {
+  --refresh-paper: #fefdfb;
+  --refresh-panel: #ffffff;
+  --refresh-soft: #f4f5f1;
+  --refresh-focus: #ebf4f6;
+  --refresh-line: #d8e9ee;
+  --refresh-input: #778991;
+  --refresh-ink: #222d31;
+  --refresh-muted: #45535a;
+  --refresh-action: #007190;
+  --refresh-error: #a32d1b;
+  margin: 0;
+  background: var(--refresh-paper);
+  color: var(--refresh-ink);
+}
+
+.market-refresh {
+  box-sizing: border-box;
+  max-width: 850px;
+  margin: 24px auto 48px;
+  padding: 0 20px;
+  font: 400 16px/1.55 Poppins, sans-serif;
+}
+.market-refresh *, .market-refresh *::before, .market-refresh *::after { box-sizing: inherit; }
+.market-refresh a { color: var(--refresh-action); text-underline-offset: .19em; }
+.market-refresh :focus-visible { outline: 3px solid var(--refresh-action); outline-offset: 3px; }
+.refresh-heading h1 {
+  margin: 10px 0 9px;
+  font: 400 clamp(2rem, 5vw, 3.4rem)/1.12 Lora, Georgia, serif;
+}
+.refresh-heading p {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--refresh-muted);
+}
+.refresh-form {
+  margin-top: 22px;
+  padding: clamp(14px, 4vw, 26px);
+  border: 1px solid var(--refresh-line);
+  border-top: 4px solid var(--refresh-action);
+  border-radius: 9px;
+  background: var(--refresh-panel);
+}
+.refresh-form label, .refresh-form legend { font-weight: 700; }
+.refresh-form small { color: var(--refresh-muted); font-weight: 400; }
+.refresh-kinds { margin: 0 0 16px; padding: 0; border: 0; }
+.refresh-kinds legend { padding: 0 0 7px; }
+.refresh-choices, .refresh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+  align-items: center;
+}
+.refresh-choices label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--refresh-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.refresh-choices label:has(:checked) {
+  background: var(--refresh-focus);
+  border-color: var(--refresh-action);
+}
+.refresh-choices input { margin: 0; accent-color: var(--refresh-action); }
+.refresh-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.refresh-form input[type="text"], .refresh-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--refresh-input);
+  border-radius: 6px;
+  background: var(--refresh-panel);
+  color: var(--refresh-ink);
+  font: inherit;
+}
+.refresh-form input[type="text"] { min-height: 44px; }
+.refresh-form input[aria-invalid="true"] { border-color: var(--refresh-error); }
+.refresh-help, .refresh-status {
+  margin: 4px 0 0;
+  color: var(--refresh-muted);
+  font-size: .87rem;
+}
+.refresh-help[data-error="true"] { color: var(--refresh-error); }
+.refresh-source {
+  margin: 0 0 13px;
+  padding: 7px 11px;
+  background: var(--refresh-focus);
+  border-radius: 5px;
+}
+.refresh-source[hidden] { display: none; }
+.refresh-form textarea {
+  min-height: 190px;
+  resize: vertical;
+  background: var(--refresh-soft);
+  font-size: .93rem;
+  line-height: 1.62;
+}
+.refresh-actions { margin-top: 12px; }
+.refresh-actions button {
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid var(--refresh-action);
+  border-radius: 6px;
+  background: var(--refresh-action);
+  color: #fff;
+  font: 700 .95rem/1.4 Poppins, sans-serif;
+  cursor: pointer;
+}
+.refresh-actions button:disabled { opacity: .65; cursor: default; }
+.refresh-status:empty { display: none; }
+
+@media (max-width: 550px) {
+  .market-refresh { margin-top: 16px; padding-inline: 12px; }
+  .refresh-fields { grid-template-columns: 1fr; }
+  .refresh-choices { column-gap: 5px; }
+  .refresh-choices label { padding-inline: 8px; }
+  .refresh-actions { align-items: flex-start; flex-direction: column; }
+}
