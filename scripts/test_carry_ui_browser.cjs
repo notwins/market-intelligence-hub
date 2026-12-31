@@ -56,6 +56,41 @@ const recent = swiss.rows.slice(-120);
     assert.match(await find("#flows tr").first().innerText(), /\+\$3,916\.67/);
     assert.equal(await find("#fxnum").inputValue(), "0.8500");
     assert.equal(await find("#usnum").inputValue(), "4.50");
+    const margin = find("#flows tr td:last-child");
+    assert.equal(await find("#head th").last().innerText(), "Net margin left");
+    assert.deepEqual(await find("#marginBasis strong").allTextContents(), [
+      "+$130,000.00",
+      "+$177,000.00",
+    ]);
+    assert.equal(await margin.last().innerText(), "+$177,000.00");
+    await find("#capital").fill("0");
+    assert.match(await find("#stats").innerText(), /Return on capital N\/A/);
+    assert.deepEqual(await find("#marginBasis strong").allTextContents(), [
+      "−$70,000.00",
+      "−$32,000.00",
+    ]);
+    assert.equal(await margin.first().innerText(), "−$66,833.33");
+    assert.equal(await margin.last().innerText(), "−$32,000.00");
+    await find('#periods button[value="6"]').click();
+    assert.deepEqual(await margin.allTextContents(), ["−$51,000.00", "−$32,000.00"]);
+    await find('#periods button[value="12"]').click();
+    assert.equal(await margin.innerText(), "−$32,000.00");
+    const downloading = page.waitForEvent("download");
+    await find("#download").click();
+    const download = await downloading;
+    const csv = require("node:fs").readFileSync(await download.path(), "utf8");
+    const [head, row] = csv.split("\r\n");
+    assert.equal(head.split(",").at(-1), "Net margin left");
+    assert.equal(row.split(",").at(-1), "-32000.00");
+    await find("#fxnum").fill("1");
+    assert.equal(await margin.innerText(), "+$129,550.00");
+    for (const id of ["funded", "loan"]) {
+      await find("#" + id).fill("0");
+      assert.equal(await find("#download").isDisabled(), true);
+      assert.equal(await margin.count(), 0);
+      assert.equal(await find("#marginBasis").innerText(), "");
+      await find("#reset").click();
+    }
     await find("#chchoices button").nth(1).click();
     const missing = recent.findIndex((r) => r["6M"] === null);
     if (missing >= 0) {
@@ -95,7 +130,7 @@ const recent = swiss.rows.slice(-120);
     }
     assert.deepEqual(errors, []);
     console.log(
-      "PASS carry palettes, precision, cash flows, missing observations and responsive layout",
+      "PASS carry palettes, precision, cash flows, margin, zero capital, CSV, missing observations and responsive layout",
     );
   } finally {
     await browser.close();
