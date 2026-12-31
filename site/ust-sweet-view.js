@@ -6,8 +6,8 @@ const num=Number.isFinite, fmt=(n,p=2)=>num(n)?n.toLocaleString('en-US',{maximum
 const pct=(n,p=2)=>num(n)?fmt(n,p)+'%':'—', usd=n=>num(n)?(n<0?'−':'')+'$'+fmt(Math.abs(n),0):'—';
 const date=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—';
 const name=b=>pct(b.coupon,3)+' · '+date(b.maturity);
-const months=['Latest','1M','3M','6M','9M','12M'], tenors=['1M','3M','6M','1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'];
-const code={W:'WSJ ask',E:'FedInvest close',M:'Par curve model',P:'Pre-issue model'};
+const months=['Latest','1M','3M','6M','9M','12M'], tenors=['1Y','2Y','3Y','5Y','7Y','10Y','20Y','30Y'];
+const code={W:'WSJ ask',F:'FedInvest BUY'};
 const stats=items=>'<div class="stats">'+items.map(([label,v,cls=''])=>'<span>'+label+'<b class="'+cls+'">'+v+'</b></span>').join('')+'</div>';
 function tabs(id,key,fn){
  $(id).onclick=e=>{const x=e.target.closest('button'); if(!x)return;
@@ -17,21 +17,30 @@ function tabs(id,key,fn){
 }
 $('print').onclick=()=>window.print();
 try{
- const {rows,asof,settle,curves,arDate}=await window.USTScreen.load();
+ const {rows,asof,settle,curves,arDate,picks,checkedSGT,pdfSHA256,historyStatus}=await window.USTScreen.load();
  if(!rows.length)throw Error('No matching bonds');
  const bonds=new Map(rows.map(r=>[r.isin,r])), overrides=new Map(), key=id=>'MI.ustAR.'+id;
  for(const r of rows)try{const v=localStorage.getItem(key(r.isin));if(v!==null&&v!==''&&+v>=0&&+v<=100)overrides.set(r.isin,+v)}catch{}
  const ar=r=>overrides.get(r.isin)??r.ar, arLabel=r=>pct(ar(r))+(overrides.has(r.isin)?'*':r.derived?'^':'');
- const asks=rows.filter(r=>r.source==='W'&&r.date===asof&&num(r.yield)).sort((a,b)=>b.yield-a.yield||a.years-b.years);
- const best=asks[0];
+ const asks=rows.filter(r=>r.source==='W'&&r.date===asof&&num(r.yield)).sort((a,b)=>b.yield-a.yield||a.dur-b.dur||a.years-b.years);
+ const best=asks[0], early=bonds.get(picks.earlier), peers=rows.filter(b=>b.maturity.startsWith('2043-'));
+ const localDay=new Date(Date.now()+28800000).toISOString().slice(0,10);
+ const previous=new Date(Date.now()+28800000-86400000).toISOString().slice(0,10);
+ const checked=checkedSGT.slice(0,10), stale=checked<localDay, carried=asof<previous;
+ $('download').href='data/ust-sweet-spot.pdf?v='+pdfSHA256.slice(0,16);
+ $('download').download='UST-Sweet-Spot-'+asof+'.pdf';
+ $('fresh').textContent=(stale?'Awaiting daily check · ':carried?'Prior US close · ':'')+
+   'Checked '+date(checked)+' at '+checkedSGT.slice(11,16)+' SGT · Daily from 07:00'+
+   (historyStatus.status==='complete'?'':' · Partial history');
+ if(stale||carried)$('fresh').classList.add('risk');
  let highlight=false,printView=false,active,pick,mode='now',sort='years',desc=false,range=0,start=0;
  $('content').hidden=false;
- $('stamp').innerHTML='<b>US market · '+date(asof)+'</b>Indicative snapshot · Refresh the dealer offer before trading';
+ $('stamp').innerHTML='<b>US market · '+date(asof)+'</b> Indicative snapshot · Refresh the dealer offer before trading';
  set('count',rows.length+' issues  /  '+asks.length+' same-date asks');
- set('key','W = Market Intel / WSJ (Tullett Prebon) ask. E = TreasuryDirect FedInvest end-of-day reference for special securities, with a calculated YTM. W and E use different price bases. M = model price. P = hypothetical pre-issue price. Only W enters the shortlist.');
- set('arKey','AR = advance rate. Market Intel ACE fixed rates have '+(arDate?'a reference date of '+date(arDate):'no verified effective date')+'. ^ uses the two nearest bonds by maturity and coupon. Confirm current lending terms separately.');
- set('sourceText','Market Intel WSJ quoted offer yields drive the shortlist. Other observed prices use calculated yields. The default settlement is '+date(settle)+', an estimated next business day. Check holidays and change the date in the simulator.');
- $('links').innerHTML='<a href="v4.html">Market Intel</a> · <a href="https://www.wsj.com/market-data/bonds/treasuries">WSJ Treasuries</a> · <a href="https://www.treasurydirect.gov/GA-FI/FedInvest/selectSecurityPriceDate">TreasuryDirect FedInvest</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">US Treasury par curve</a> · <a href="data/fred-weekly-yields.csv">Weekly FRED yields</a>';
+ set('key','W = Market Intel / WSJ indicative ask. F = TreasuryDirect FedInvest BUY reference treated as clean, with same-day implied yield. Past views compare F with F. Pre-issue and unavailable cells stay blank. Only W enters the shortlist.');
+ set('arKey','AR = advance rate. Market Intel fixed ARs have '+(arDate?'a file date of '+date(arDate):'no verified effective date')+'. ^ averages two observed rates for nearby maturities and coupons. The file date does not confirm the effective date. Confirm current lending terms separately.');
+ set('sourceText','Market Intel WSJ quoted offer yields drive the shortlist. Screenshot unavailable for daily offers and reference data. Open the sources below to verify the date and basis. Other observed prices use calculated yields. The default settlement is '+date(settle)+', an estimated next business day. Check holidays and change the date in the simulator.');
+ $('links').innerHTML='<a href="v4.html">Market Intel</a> · <a href="https://www.wsj.com/market-data/bonds/treasuries">WSJ Treasuries</a> · <a href="https://www.treasurydirect.gov/GA-FI/FedInvest/selectSecurityPriceDate.htm">TreasuryDirect FedInvest</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve">US Treasury par curve</a> · <a href="https://fred.stlouisfed.org/series/DGS20">FRED DGS20</a> · <a href="data/ust-sweet-spot.json">Calculation inputs</a>';
  $('choose').replaceChildren(...rows.map(r=>new Option(name(r)+' · '+r.isin,r.isin)));
  function rank(){
   const tol=+$('tolerance').value;
@@ -40,13 +49,23 @@ try{
    set('summary','No same-date WSJ offers. The table contains references only.');
    set('rankRule','Request dealer offers before comparing yields.');return;
   }
-  pick=asks.filter(r=>(best.yield-r.yield)*100<=tol+1e-8).sort((a,b)=>a.years-b.years||b.yield-a.yield)[0];
+  pick=asks.filter(r=>(best.yield-r.yield)*100<=tol+1e-8).sort((a,b)=>a.dur-b.dur||b.yield-a.yield||a.years-b.years)[0];
+  if(tol===3 && pick.isin!==picks.primary)throw Error('Daily ranking mismatch.');
+  const gapText=(a,b)=>{const diff=100*(a.yield-b.yield);return Math.abs(diff)<.0001?'Same YTM as':fmt(Math.abs(diff),1)+' bp '+(diff>0?'above':'below')};
+  $('earlier').innerHTML='<p class="eyebrow">Earlier maturity · Highest YTM up to 17Y</p>'+(early?
+    '<h3>'+name(early)+'</h3><span class="note">'+early.isin+' · '+fmt(early.years,1)+' years left · AR '+arLabel(early)+'</span>'+
+    stats([['Ask YTM',pct(early.yield,3),'rate'],['Clean ask',fmt(early.price,3)],['Mod. duration',fmt(early.dur)+'Y']])+
+    '<span class="note">'+(early===pick?'Also the first quote.':gapText(early,pick)+' the first quote.')+' A 50 bp rise costs about '+usd(-early.dirty*10*early.shock)+' per $100K face.</span><button id="earlyTest">Simulate earlier bond →</button>':'No qualifying asks.');
+  if(early)$('earlyTest').onclick=()=>select(early,true);
+  $('peers').innerHTML='<p class="eyebrow">2043 watch · Same-date offers</p>'+peers.map(b=>'<button data-bond="'+b.isin+'" class="'+(b===early?'early':'')+'"><span>'+pct(b.coupon,3)+' · '+date(b.maturity).slice(3)+'<small>'+b.isin+'</small></span><span>'+fmt(b.price,3)+'<small>Clean ask</small></span><span>'+pct(b.yield,3)+'<small>Ask YTM</small></span></button>').join('')+
+    '<p class="note">'+(peers.length===2?'November · '+gapText(peers[1],peers[0])+' August. Current yield is '+pct(peers[1].cur)+' vs '+pct(peers[0].cur)+'. Compare both dealer offers.':peers.length?'Tap to compare the available issue.':'No eligible 2043 issues.')+'</p>';
+  $('peers').onclick=e=>{const b=e.target.closest('[data-bond]');if(b)select(bonds.get(b.dataset.bond),true)};
   const gap=100*(best.yield-pick.yield);
-  $('summary').innerHTML='<p class="eyebrow">First quote to request</p><h2>'+name(pick)+'</h2><span class="note">'+pick.isin+' · '+fmt(pick.years,1)+' years left</span>'+
+  $('summary').innerHTML='<p class="eyebrow">'+(tol===3?'First quote to request':'Custom screen · PDF keeps 3 bp')+'</p><h2>'+name(pick)+'</h2><span class="note">'+pick.isin+' · '+fmt(pick.years,1)+' years left</span>'+
    stats([['Ask YTM',pct(pick.yield,3),'rate'],['Clean ask',fmt(pick.price,3)],['AR',arLabel(pick)],['+50 bp',pct(pick.shock,1),'risk']])+
-   '<button class="primary" id="test">Simulate this bond →</button><p>'+(pick===best?'This bond also has the highest quoted yield.':'You give up <b>'+fmt(gap,1)+' bp</b> to mature <b>'+fmt(best.years-pick.years,1)+' years earlier</b> than the highest-yielding offer.')+'</p>';
+   '<button class="primary" id="test">Simulate this bond →</button><p>'+(pick===best?'This bond also has the highest quoted yield.':'You give up <b>'+fmt(gap,1)+' bp</b> for <b>'+fmt(best.dur-pick.dur)+' years less modified duration</b> than the highest-yielding offer.')+'</p>';
   $('test').onclick=()=>select(pick,true);
-  set('rankRule','Earliest maturity within '+tol+' bp of the top same-date WSJ ask yield. Higher duration means a larger price move for a given change in yield.');
+  set('rankRule','Lowest modified duration within '+tol+' bp of the top same-date WSJ ask yield. The daily PDF uses 3 bp. Your adjustments stay in this view.');
   const other=pick===best?asks.find(r=>r!==pick):best;
   if(other){
    $('comp').innerHTML='<button><span>'+(pick===best?'Next highest':'Highest YTM')+' · '+name(other)+'</span><span>'+pct(other.yield,3)+' YTM · '+pct(other.shock,1)+' at +50 bp →</span></button>';
@@ -65,21 +84,21 @@ try{
   const history=mode!=='now', attr=mode==='price'?'price':'yield';
   const columns=[['maturity','Bond · ISIN'],['years','Years'],['ar','AR']];
   if(history){
-   columns.push([attr,'Latest'],...months.slice(1).map((m,i)=>['h'+i,m+' ago']));
+   columns.push([attr,'Latest F'],...months.slice(1).map((m,i)=>['h'+i,m+' ago']));
   }else columns.push(['price','Clean'],['yield','YTM'],['source','Basis'],['bid','Bid'],['dur','Mod. dur.'],['shock','+50 bp']);
-  const value=(r,k)=>k==='ar'?ar(r):k[0]==='h'?r.history[+k[1]]?.[attr]:r[k];
-  const marks=rows.flatMap(r=>[r[attr],...history?r.history.map(h=>h?.[attr]):[]]).filter(num);
-  const lo=Math.min(...marks),hi=Math.max(...marks),label=n=>attr==='yield'?pct(n,3):fmt(n,3);
-  $('heat').innerHTML=(attr==='yield'?'YTM':'Price')+' · higher is darker '+colors.map((c,i)=>'<span style="background:'+c+';color:'+(i>2?'white':'#222d31')+'">'+(i?'≥ ':'')+label(bands(lo,hi)[i])+'</span>').join('')+' to '+label(hi)+' · — unavailable';
+  const value=(r,k)=>history&&k===attr?r.currentRef?.[attr]:k==='ar'?ar(r):k[0]==='h'?r.history[+k[1]]?.[attr]:r[k];
+  const marks=rows.flatMap(r=>[value(r,attr),...history?r.history.map(h=>h?.[attr]):[]]).filter(num);
+  const lo=marks.length?Math.min(...marks):0,hi=marks.length?Math.max(...marks):0,label=n=>attr==='yield'?pct(n,3):fmt(n,3);
+  $('heat').innerHTML=!marks.length?'No same-basis history available.':(attr==='yield'?'YTM':'Price')+' · higher is darker '+colors.map((c,i)=>'<span style="background:'+c+';color:'+(i>2?'white':'#222d31')+'">'+(i?'≥ ':'')+label(bands(lo,hi)[i])+'</span>').join('')+' to '+label(hi)+' · — unavailable';
   const ordered=[...rows].sort((a,b)=>{
    const x=value(a,sort),y=value(b,sort);
    if(x==null||y==null)return (x==null)-(y==null);
    return (desc?-1:1)*(x>y?1:x<y?-1:0);
   });
   const head=columns.map(([k,t])=>'<th scope="col" aria-sort="'+(sort===k?desc?'descending':'ascending':'none')+'"><button data-sort="'+k+'">'+t+(sort===k?desc?' ↓':' ↑':' ↕')+(history&&(k===attr||k[0]==='h')?'<small>'+date(k===attr?asof:curves[1+ +k[1]].date)+'</small>':'')+'</button></th>').join('');
-  const body=ordered.map(r=>'<tr data-id="'+r.isin+'" class="'+(r===active?'picked':'')+'">'+columns.map(([k])=>{
-   const v=value(r,k), h=k[0]==='h', rec=h?r.history[+k[1]]:r;
-   if(k==='maturity')return '<th scope="row"><button>'+name(r)+'<small>'+r.isin+(r===pick?' · Pick':'')+'</small></button></th>';
+  const body=ordered.map(r=>'<tr data-id="'+r.isin+'" class="'+(r===active?'picked ':'')+(r===pick||r===early?'ranked':'')+'">'+columns.map(([k])=>{
+   const v=value(r,k), h=k[0]==='h', rec=h?r.history[+k[1]]:history?r.currentRef:r;
+   if(k==='maturity')return '<th scope="row"><button>'+name(r)+'<small>'+r.isin+(r===pick?' · Pick':'')+(r===early?' · Earlier':'')+'</small></button></th>';
    if(k===attr||h)return '<td class="chip" style="'+color(v,lo,hi)+'" title="'+date(rec?.date)+' · '+(code[rec?.source]||'Missing')+' · '+fmt(v,6)+'">'+(attr==='yield'?pct(v,3):fmt(v,3))+(history?' '+(rec?.source||''):'')+(history&&rec?.date&&rec.date!==(h?curves[1+ +k[1]].date:asof)?'<small>'+date(rec.date)+'</small>':'')+'</td>';
    if(k==='source')return '<td title="'+code[v]+'">'+v+(r.date===asof?'':'<small>'+date(r.date)+'</small>')+'</td>';
    return '<td class="'+(k==='shock'?'risk':'')+'">'+(k==='ar'?arLabel(r):k==='shock'?pct(v,1):fmt(v,k==='years'?1:k==='dur'?2:3))+'</td>';
@@ -117,7 +136,7 @@ try{
   set('quote',r.isin+' · '+code[r.source]+' on '+date(r.date)+' · '+fmt(r.price,6)+' at '+pct(r.yield,3)+'. Dealer yield may differ on settlement or rounding.');
   $('settle').min=r.issue;$('settle').max=r.maturity;
   $('ar').value=overrides.get(r.isin)??'';$('ar').placeholder=pct(r.ar);
-  set('arSource',r.derived?'Estimated '+pct(r.ar)+'^ from '+r.peers.map(id=>id+' ('+pct(bonds.get(id)?.ar)+')').join(' and ')+'. Inverse distance weights treat one year like one coupon percentage point. Rounded to whole percent.':'Market Intel ACE fixed AR · '+pct(r.ar)+'. Reconfirm before financing.');
+  set('arSource',r.derived?'Estimated '+pct(r.ar)+'^ from '+r.peers.map(id=>id+' ('+pct(bonds.get(id)?.ar)+')').join(' and ')+'. The simple average is rounded to a whole percent. Neighbour distance treats a year like one coupon percentage point.':'Market Intel ACE fixed AR · '+pct(r.ar)+'. Reconfirm before financing.');
   set('arStatus','Overrides stay in this browser by ISIN.');
   reset();grid();priceChart();
   if(go)$('deal').scrollIntoView({block:'start'});
@@ -164,7 +183,7 @@ try{
   const count=price?Math.min(last,small?3:range===5?5:8):last;
   for(let j=0;j<=count;j++){
    const i=Math.round(j*last/count);
-   if(!price&&small&&count>6&&![0,2,4,6,8,9,10].includes(j))continue;
+   if(!price&&small&&count>6&&![0,1,2,3,4,5,6,7].includes(j))continue;
    svg+='<text x="'+x(i)+'" y="'+(bottom+23)+'" fill="#45535a" text-anchor="middle" font-size="12">'+points[i].text+'</text>';
   }
   for(const line of lines){
@@ -178,9 +197,9 @@ try{
    svg+='<path stroke="'+line.color+'" stroke-width="'+(line.primary?3.4:2.1)+'" fill="none" stroke-linejoin="round" stroke-dasharray="'+(line.dash||'none')+'" d="'+path+'"/>'+markers;
   }
   if(price&&highlight){
-   const joined=points.map((_,i)=>lines.find(l=>num(l.v[i]))?.v[i]);
+   const locate=value=>lines.find(l=>l.v.includes(value)).v.indexOf(value);
    for(const value of [min,max]){
-    const i=joined.indexOf(value),px=x(i),py=y(value),isHigh=value===max;
+    const i=locate(value),px=x(i),py=y(value),isHigh=value===max;
     const txt=(isHigh?'High ':'Low ')+fmt(value);
     const posX=Math.min(width-96,Math.max(left,px-42)),posY=isHigh?py-23:py+5;
     svg+='<circle cx="'+px+'" cy="'+py+'" r="4" fill="#00495e" stroke="#fff"/><rect x="'+posX+'" y="'+posY+'" width="85" height="18" fill="#00495e" rx="3"/><text text-anchor="middle" x="'+(posX+42.5)+'" y="'+(posY+13)+'" font-size="12" fill="#fff">'+txt+'</text>';
@@ -200,16 +219,15 @@ try{
   probe(last);
  }
  function priceChart(){
-  const data=active.chart.filter(p=>!range||Date.parse(asof)-Date.parse(p.date)<=range*365.25*86400000);
-  if(!data.length){set('priceChart','No model prices available.');set('priceRead','');set('priceNote','');return}
-  const first=data[0],end=data.at(-1),cut=data.findIndex(p=>!p.pre);
-  const points=data.map(r=>({x:Date.parse(r.date),text:range===1?date(r.date).split(' ')[1]+' ’'+r.date.slice(2,4):r.date.slice(0,4)}));
+  const data=active.chart.slice(range?-12*range-1:0);
+  const values=data.map(r=>r.price).filter(num);
+  if(!values.length){set('priceChart','No model prices available.');set('priceRead','');set('priceNote','');return}
+  const points=data.map((r,i)=>({x:i,text:!r.date?'—':range===1?date(r.date).split(' ')[1]+' ’'+r.date.slice(2,4):r.date.slice(0,4)}));
   draw('price',points,[
-   {v:data.map((p,i)=>p.pre||i===cut?p.price:null),color:'#45535a',dash:'7 5'},
-   {v:data.map(p=>p.pre?null:p.price),color:'#007190',primary:true}
-  ],i=>date(data[i].date)+' · '+fmt(data[i].price,3)+' per 100 · '+(data[i].pre?'Before issue':'After issue')+(printView?'':' · Tap or use arrow keys to inspect'),'Simulated Treasury prices from '+first.date+' to '+end.date);
-  const values=data.map(r=>r.price);
-  set('priceNote','Model range '+fmt(Math.min(...values))+'–'+fmt(Math.max(...values))+' from '+date(first.date)+' to '+date(end.date)+'. Weekly FRED yields plus the latest Treasury curve are interpolated to remaining maturity. Solid line after issue on '+date(active.issue)+'. '+(first.pre?'The dashed period uses a hypothetical '+active.term+'Y bond with the same coupon. ':'')+'These are model prices. Actual offers can differ.');
+   {v:data.map(p=>p.aging),color:'#45535a',dash:'7 5'},
+   {v:data.map(p=>p.price),color:'#007190',primary:true}
+  ],i=>date(data[i].date)+' · Fixed tenor '+fmt(data[i].price,2)+' · Ageing '+fmt(data[i].aging,2)+(printView?'':' · Tap or use arrow keys to inspect'),'Simulated monthly Treasury prices');
+  set('priceNote','Solid line · Today’s remaining tenor held fixed, range '+fmt(Math.min(...values))+'–'+fmt(Math.max(...values))+'. Dashed line · Remaining maturity on each date since issue on '+date(active.issue)+'. Monthly FRED and Treasury yields are interpolated across 10Y, 20Y and 30Y. Both lines are hypothetical prices. Gaps indicate missing data.');
  }
  function curveChart(){
   const subset=curves.map((c,i)=>({...c,i})).filter(c=>visible.has(c.i));
@@ -217,8 +235,8 @@ try{
    i=>tenors[i+start]+' · '+subset.map(c=>months[c.i]+' '+pct(c.values[i+start])).join('  /  '),'Treasury par yields by tenor · '+subset.map(c=>c.date).join(', '));
  }
  function curvesTable(){
-  const spread=c=>100*(c.values[9]-c.values[8]);
-  set('steep','The 20Y yielded '+fmt(Math.abs(spread(curves[0])),1)+' bp '+(spread(curves[0])>=0?'more':'less')+' than the 10Y on '+date(asof)+'. One year earlier, the spread was '+fmt(spread(curves[5]),1)+' bp.');
+  const spread=c=>num(c.values[5])&&num(c.values[6])?100*(c.values[6]-c.values[5]):null;
+  set('steep',!num(spread(curves[0]))?'Current curve unavailable.':'The 20Y yielded '+fmt(Math.abs(spread(curves[0])),1)+' bp '+(spread(curves[0])>=0?'more':'less')+' than the 10Y on '+date(asof)+'. One year earlier, the spread was '+fmt(spread(curves[5]),1)+' bp.');
   $('legend').innerHTML=curves.map((c,i)=>'<button aria-pressed="true" data-index="'+i+'"><svg width="34" height="8" aria-hidden="true"><path d="M0 4H34" stroke="'+inks[i]+'" stroke-width="3" stroke-dasharray="'+(dashes[i]||'none')+'"/></svg>'+months[i]+' · '+date(c.date)+'</button>').join('');
   $('legend').onclick=e=>{
    const b=e.target.closest('button');if(!b)return;
@@ -227,7 +245,7 @@ try{
    if(visible.has(i))visible.delete(i);else visible.add(i);
    b.setAttribute('aria-pressed',visible.has(i));curveChart();
   };
-  $('curveGrid').innerHTML='<table aria-label="All benchmark dates"><thead><tr><th>Observation</th>'+tenors.map(t=>'<th>'+t+'</th>').join('')+'<th>20Y − 10Y</th></tr></thead><tbody>'+curves.map((c,i)=>'<tr><th>'+months[i]+' · '+date(c.date)+'</th>'+c.values.map((v,j)=>'<td'+(j===8||j===9?' class="rate"':'')+'>'+pct(v)+'</td>').join('')+'<td><b>'+fmt(spread(c),1)+' bp</b></td></tr>').join('')+'</tbody></table>';
+  $('curveGrid').innerHTML='<table aria-label="All benchmark dates"><thead><tr><th>Observation</th>'+tenors.map(t=>'<th>'+t+'</th>').join('')+'<th>20Y − 10Y</th></tr></thead><tbody>'+curves.map((c,i)=>'<tr><th>'+months[i]+' · '+date(c.date)+'</th>'+c.values.map((v,j)=>'<td'+(j===5||j===6?' class="rate"':'')+'>'+pct(v)+'</td>').join('')+'<td><b>'+fmt(spread(c),1)+' bp</b></td></tr>').join('')+'</tbody></table>';
   curveChart();
  }
  $('extremes').onclick=()=>{highlight=!highlight;$('extremes').setAttribute('aria-pressed',highlight);priceChart()};

@@ -168,6 +168,7 @@
   ]);
   const watchlist = ['Bonds & shares watchlist', 'v4.html#watchlist'];
   const bondShortcuts = [
+    ['UST sweet spot · Daily', 'ust-sweet-spot.html'],
     ['My Watchlist', 'quick-access.html#holdings'],
     ['Temasek & UST', 'quick-access.html#watchlist'],
     ['SGD bonds', 'quick-access.html#sgd'],
@@ -367,7 +368,7 @@
     [/^tools\/accumulator(?:-beta|-capital|-3d|-si-flow)?\.html$/, 'green'],
     [/^(?:alphabet|msft)-history\.html/, 'blue'],
     [/^(?:stocks-beta[23]?\.html|bos-monthly\.html|si-beta2\.html|nvda-history\.html|baba-history\.html|desk\.html#(?:stock-moves|main-company-cards)|v4\.html#history\/(?:shares|si|spx|beta[24]-shares))/, 'green'],
-    [/^(?:bonds-beta\.html|bond-cashflow\.html|bond-ipo\.html|desk\.html#(?:market-bonds|yield-curves)|v4\.html#(?:credit|ust|history\/(?:yield|curves)))/, 'maroon'],
+    [/^(?:bonds-beta\.html|ust-sweet-spot\.html|bond-cashflow\.html|bond-ipo\.html|desk\.html#(?:market-bonds|yield-curves)|v4\.html#(?:credit|ust|history\/(?:yield|curves)))/, 'maroon'],
     [/^(?:fred\/|(?:historical-fred|fred-[123]|fred-feed)\.html)/, 'purple'],
     [historicalRoute, 'rose'],
     [/^(?:desk\.html#full-history|v4\.html#history$)/, 'rose'],
@@ -506,6 +507,7 @@
     "si-beta2.html": "vault",
     "si-beta2.html#si-library": "cabinet",
     "bonds-beta.html": "bonds-live",
+    "ust-sweet-spot.html": "treasury",
     "bond-ipo.html": "bonds",
     "bonds-beta.html#bb-cards": "certificates",
     "bond-cashflow.html": "cashflow",
@@ -1420,7 +1422,7 @@
       : ['quick-access.html', 'carry-trade.html', 'ui-review.html', 'daily-pdfs.html', 'global-macro.html', 'cross-asset-returns.html', equityVolatility[1], 'my-calls.html', 'nvda-accu-logs.html', 'nvda-peer-charts.html'].includes(relative) ? 'Quick Access'
       : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
-      : ['bonds-beta.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'
+      : ['bonds-beta.html','ust-sweet-spot.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'
       : /#master(?:\/|$)/.test(location.hash) ? 'Master Pivot' : /#history(?:\/|$)/.test(location.hash) || historicalRoute.test(relative) ? 'Historical charts'
       : onWorkspace && (route === '#hourly' || newsLinks.some(([, href]) => href === 'v4.html' + route)) ? 'News'
       : deskMode === 'my-reports' ? 'My Blog' : deskMode === 'markets' ? 'Markets' : deskMode === 'full-history' ? 'Historical charts' : onDesk || relative === '' ? 'Home' : '';

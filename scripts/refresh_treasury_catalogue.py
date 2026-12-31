@@ -123,5 +123,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=DESTINATION)
     args = parser.parse_args()
-    size = refresh(args.output, datetime.now(ZoneInfo('America/New_York')).date())
-    print(f'TreasuryDirect catalogue contains {size} fixed-rate notes and bonds.')
+    try:
+        size = refresh(args.output, datetime.now(ZoneInfo('America/New_York')).date())
+        print(f'TreasuryDirect catalogue contains {size} fixed-rate notes and bonds.')
+    finally:
+        # Daily post-pricing hook. A validated saved catalogue also works during an auction outage.
+        if args.output == DESTINATION:
+            from refresh_ust_sweet_spot import refresh as refresh_screen
+            refresh_screen(ROOT)

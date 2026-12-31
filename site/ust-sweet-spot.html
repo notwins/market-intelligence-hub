@@ -8,33 +8,50 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/ust-sweet-spot-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/ust-sweet-spot-180.png">
 <meta name="description" content="Compare US Treasury prices, yields, collateral and rate sensitivity across bonds with 10–20 years left and coupons above 4%.">
-<link rel="stylesheet" href="ust-sweet-spot.css">
-<script defer src="bonds-beta-data.js"></script>
-<script defer src="ust-sweet-model.js"></script>
-<script defer src="ust-sweet-view.js"></script>
+<link rel="stylesheet" href="ust-sweet-spot.css?v=20261231d">
+
+<script defer src="ust-sweet-model.js?v=20261231d"></script>
+<script defer src="ust-sweet-view.js?v=20261231d"></script>
 </head>
 <body>
 <header id="top">
   <a href="quick-access.html" class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="0" y="0" width="28" height="28" rx="6" fill="#00495E"/><path d="M6 21V14M14 21V7M22 21V11" stroke="white" stroke-width="3"/></svg>Market Intel <span> / Quick Access</span></a>
-  <nav aria-label="On this page"><a href="#list">Bonds</a><a href="#deal">Simulate</a><a href="#curves">Curves</a><a href="#notes">Sources</a><button id="print">Print / PDF</button></nav>
+  <nav aria-label="On this page"><a href="bonds-beta.html">Bonds Live</a><a href="#list">Bonds</a><a href="#deal">Simulate</a><a href="#curves">Curves</a><a href="#notes">Sources</a><button id="print">Print view</button></nav>
 </header>
 <main>
   <div class="mast">
     <div><h1>US Treasury sweet spot</h1><p>10–20 years to maturity &nbsp;·&nbsp; Coupons above 4% &nbsp;·&nbsp; USD</p></div>
     <div id="stamp" aria-live="polite">Loading Market Intel data…</div>
   </div>
+  <div class="row daily">
+    <a id="download" href="data/ust-sweet-spot.pdf" download>↓ Download latest PDF</a>
+    <span id="fresh" class="note" role="status">Daily pricing check · 07:00 SGT</span>
+    <a class="note" href="https://notwins.github.io/market-intelligence-content/research/standalone-ust-sweet-spot-2026-12-31/index.html">Original study ↗</a>
+  </div>
   <noscript>Enable JavaScript to load the bond screen and simulator.</noscript>
   <div id="content" hidden>
     <section id="decision" aria-label="Bonds to quote">
       <div id="summary" aria-live="polite"></div>
       <aside>
-        <div class="row"><label for="tolerance">Yield given up for shorter maturity</label><output id="bps" for="tolerance"></output></div>
-        <input type="range" min="0" max="30" step="1" value="5" id="tolerance">
-        <div class="row note"><span>0 bp · Highest yield</span><span>30 bp · Shorter term</span></div>
+        <div class="row"><label for="tolerance">Yield allowance for lower duration</label><output id="bps" for="tolerance"></output></div>
+        <input type="range" min="0" max="30" step="1" value="3" id="tolerance">
+        <div class="row note"><span>0 bp · Highest yield</span><span>30 bp · Lower duration</span></div>
         <p id="rankRule"></p>
         <div id="comp"></div>
       </aside>
     </section>
+    <section id="focus" aria-label="Earlier maturity and 2043 comparison">
+      <div id="earlier"></div><div id="peers"></div>
+    </section>
+    <details id="evidence"><summary>2043 auction evidence · TreasuryDirect</summary>
+      <p class="note">The highlighted auction results confirm each coupon, CUSIP and maturity. Tap a crop to view the full page. Today’s secondary-market ask comes from a different source.</p>
+      <div class="proof">
+        <figure><a href="assets/ust-sweet/912810TU2-full.webp"><img loading="lazy" src="assets/ust-sweet/912810TU2-crop.webp" alt="US Treasury highlighted 4.375% August 2043 auction details"></a>
+        <figcaption><a href="https://www.treasurydirect.gov/instit/annceresult/press/preanre/2023/R_20230823_3.pdf">23 Aug 2023 · Auction results ↗</a></figcaption></figure>
+        <figure><a href="assets/ust-sweet/912810TW8-full.webp"><img loading="lazy" src="assets/ust-sweet/912810TW8-crop.webp" alt="US Treasury highlighted 4.75% November 2043 auction details"></a>
+        <figcaption><a href="https://www.treasurydirect.gov/instit/annceresult/press/preanre/2023/R_20231120_3.pdf">20 Nov 2023 · Auction results ↗</a></figcaption></figure>
+      </div>
+    </details>
     <section id="list">
       <div class="row title">
         <div><p class="eyebrow" id="count"></p><h2>Compare the bonds</h2></div>
@@ -85,14 +102,14 @@
     </section>
     <section id="curves">
       <div class="row title"><div><p class="eyebrow">US Treasury · Annual par yield (%)</p><h2>How the curve moved</h2></div>
-        <div class="tabs" id="zoom" role="group" aria-label="Curve tenor range"><button data-start="0" aria-pressed="true">1M–30Y</button><button data-start="6" aria-pressed="false">5Y–30Y</button></div>
+        <div class="tabs" id="zoom" role="group" aria-label="Curve tenor range"><button data-start="0" aria-pressed="true">1Y–30Y</button><button data-start="3" aria-pressed="false">5Y–30Y</button></div>
       </div>
       <p id="steep"></p>
       <div id="legend"></div>
       <div id="curveChart" class="plot"></div>
       <div class="readout note" id="curveRead"></div>
       <div class="scroll" id="curveGrid" tabindex="0" role="region" aria-label="Precise Treasury par yields"></div>
-      <p class="note">Each point is a benchmark tenor. Horizontal spacing is by category. Lines guide the eye between observed yields. A blank indicates no observation. Source · US Treasury daily par curves via Market Intel. The final column subtracts the 10Y yield from the 20Y yield. Use the date controls to isolate a curve.</p>
+      <p class="note">Each point is a benchmark tenor. Horizontal spacing is by category. Lines guide the eye between observed yields. A blank indicates no observation. Source · US Treasury and FRED via Market Intel. The final column subtracts the 10Y yield from the 20Y yield. Use the date controls to isolate a curve.</p>
     </section>
     <section id="notes">
       <h2>Sources and trading checks</h2>

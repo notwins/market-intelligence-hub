@@ -179,3 +179,29 @@ td.chip{font-weight:650}
  .plot svg{max-height:83mm}
  h1{font-size:28px}h2,#summary h2{font-size:21px}h3{font-size:15px}
 }
+.daily{margin:0 0 16px}
+#download{font-size:15px;font-weight:700;text-decoration:none;color:white;background:var(--bond);padding:10px 16px;border-radius:7px}
+#download:hover{background:var(--teal)}
+#fresh{flex:1 1 270px}
+#focus,.proof{margin:15px 0 8px;display:grid;grid-template-columns:1fr 1.15fr;gap:15px}
+#focus>div{background:#fff;border-radius:12px;border:1px solid var(--line);padding:clamp(14px,1.5vw,25px);min-width:0}
+#focus #earlier{background:#eff6ef}
+#focus h3{margin:5px 0}
+#earlier .stats{margin:12px 0;grid-template-columns:repeat(3,1fr)}
+#earlier .stats b{font-size:clamp(18px,1.75vw,23px)}
+#earlier .note{display:block;margin-bottom:10px}
+#peers button{display:grid;grid-template-columns:1.65fr 1fr 1fr;width:100%;align-items:center;margin-bottom:6px;text-align:left;gap:3px;padding:8px}
+#peers button span:not(:first-child){text-align:right}
+#peers small{font-weight:400;display:block;font-size:12px}
+#peers button.early{border:1.5px solid var(--bond);box-shadow:inset 3px 0 var(--bond)}
+#grid tr.ranked th{box-shadow:inset 4px 0 var(--bond);background:#eff6ef}
+#grid tr.ranked th small{color:#166534;font-weight:700}
+#grid tr.ranked.picked th{background:#d9eddf}
+#evidence{font-size:14px;margin:14px 0 0;color:var(--sub)}
+#evidence summary{font-weight:bold;color:var(--teal);margin-bottom:8px}
+.proof{grid-template-columns:1fr 1fr}
+.proof figure{margin:0}
+.proof img{width:100%;border:1px solid var(--line);border-radius:6px}
+@media(max-width:850px){#focus,.proof{grid-template-columns:1fr}#focus{gap:10px}}
+@media(max-width:480px){#peers button{font-size:13px}#peers small{font-size:11px}#peers button span:first-child{font-size:12px}#summary .stats b{font-size:16px}.daily{gap:9px}.daily #fresh{order:3}#top nav a[href="#list"]{display:none}}
+@media print{.daily,#evidence{display:none}#focus{break-inside:avoid;grid-template-columns:1fr 1fr}#focus>div{padding:8px}#focus .note,#focus button{font-size:10px}}
