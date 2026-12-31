@@ -36,7 +36,7 @@
     reader();
     return;
   }
-  const version = '?v=20270101.data-refresh';
+  const version = '?v=20270101.datarefresh';
   const css = document.createElement('link');
   css.id = 'hub-primary-assets';
   css.rel = 'stylesheet';
