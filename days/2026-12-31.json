@@ -410,6 +410,143 @@
       ],
       "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/53010643745",
       "scheduled_sgt": "18:00"
+    },
+    "2350": {
+      "checked_at_sgt": "2027-01-01T05:35:00+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2027-01-01T02:36:53+08:00",
+          "detail": "No same-day MAS check in the public status.",
+          "observation_date": "2026-12-31",
+          "state": "unknown"
+        },
+        "price_quality": {
+          "detail": "8 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "0857-HK"
+            },
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "1398-HK"
+            },
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "6082-HK"
+            },
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "AMAT"
+            },
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "MU"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 188,
+          "refreshed_sgt": "2027-01-01T05:15:47.516055+08:00",
+          "state": "unknown"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-30",
+          "quotes": 6,
+          "state": "passed",
+          "verified_on_sgt": "2026-12-31"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [
+        {
+          "cutoff_sgt": "2026-12-30T23:45:00+08:00",
+          "id": "standalone-singapore-finance-2026-12-30",
+          "recorded_sgt": "2026-12-31T00:01:44+08:00",
+          "title": "The Singapore dollar and the Budget",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-30T23:54:00+08:00",
+          "id": "standalone-corporate-bond-issuance-2026-12-30-r3",
+          "recorded_sgt": "2026-12-31T00:04:21+08:00",
+          "title": "Corporate borrowing costs | Yields, spreads and maturities",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-30-r3/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-31T08:22:00+08:00",
+          "id": "standalone-corporate-bond-issuance-2026-12-31",
+          "recorded_sgt": "2026-12-31T08:33:48+08:00",
+          "title": "Corporate borrowing costs | Greyscale Focus and yield simulator",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-31/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-31T08:43:00+08:00",
+          "id": "standalone-ust-sweet-spot-2026-12-31",
+          "recorded_sgt": "2026-12-31T08:50:51+08:00",
+          "title": "US Treasury sweet spot | 26 bonds with coupons above 4%",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-ust-sweet-spot-2026-12-31/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-31T08:43:00+08:00",
+          "id": "standalone-bonds-credit-30-day-2026-12-31",
+          "recorded_sgt": "2026-12-31T08:59:21+08:00",
+          "title": "30-Day Bonds & Credit Review · 2–31 December 2026",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-bonds-credit-30-day-2026-12-31/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-29T09:38:00+08:00",
+          "id": "standalone-capital-markets-us-hk-sg-2026-12-29-r2",
+          "recorded_sgt": "2026-12-31T09:09:26+08:00",
+          "title": "Capital Markets | US, Hong Kong & Singapore | Branching edition",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-capital-markets-us-hk-sg-2026-12-29-r2/index.html"
+        },
+        {
+          "cutoff_sgt": "2026-12-29T09:38:00+08:00",
+          "id": "standalone-capital-markets-us-hk-sg-2026-12-29-r3",
+          "recorded_sgt": "2026-12-31T09:26:48+08:00",
+          "title": "Capital Markets | Five-market patterned atlas",
+          "url": "https://notwins.github.io/market-intelligence-content/research/standalone-capital-markets-us-hk-sg-2026-12-29-r3/index.html"
+        }
+      ],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/53041958214",
+      "scheduled_sgt": "23:50"
     }
   },
   "day": "2026-12-31",
