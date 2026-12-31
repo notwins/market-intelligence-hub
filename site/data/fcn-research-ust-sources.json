@@ -1,0 +1,112 @@
+{
+  "title": "Daily Treasury Par Yield Curve — integer-month 1–12 month panel",
+  "units": "Percent per annum, investment basis (e.g. 4.33 means 4.33% p.a.)",
+  "first_date": "2021-12-31",
+  "last_date": "2026-12-30",
+  "observation_dates": 1248,
+  "official_source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+  "source_retrieval": "Downloaded directly from U.S. Treasury annual CSV files on 2026-12-31 SGT",
+  "original_files": [
+    {
+      "year": 2021,
+      "file": "treasury-2021.csv",
+      "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2021/all?type=daily_treasury_yield_curve&field_tdr_date_value=2021&page&_format=csv",
+      "sha256": "1be57e49c63a99f6002431a1030c8fbe539b71066c3eaf14f9f58ddc34492cea",
+      "source_row_count": 251
+    },
+    {
+      "year": 2022,
+      "file": "treasury-2022.csv",
+      "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2022/all?type=daily_treasury_yield_curve&field_tdr_date_value=2022&page&_format=csv",
+      "sha256": "c33cb2758e5e34c2c23b7ab759d18681091860f3f9e5960112859f64f31cd814",
+      "source_row_count": 249
+    },
+    {
+      "year": 2023,
+      "file": "treasury-2023.csv",
+      "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2023/all?type=daily_treasury_yield_curve&field_tdr_date_value=2023&page&_format=csv",
+      "sha256": "edb7f3904e11dcaa502cdcc03ad9b1b16c893802d166ce9bc5fa1118251249d4",
+      "source_row_count": 250
+    },
+    {
+      "year": 2024,
+      "file": "treasury-2024.csv",
+      "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2024/all?type=daily_treasury_yield_curve&field_tdr_date_value=2024&page&_format=csv",
+      "sha256": "6775840b76cd7fd41121f61d6f6c60184eca6b2ba49954ec7372c463cbeef34d",
+      "source_row_count": 250
+    },
+    {
+      "year": 2025,
+      "file": "treasury-2025.csv",
+      "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve&field_tdr_date_value=2025&page&_format=csv",
+      "sha256": "cf2fa3da7f160384b63d2ead698532b1d76cd9f789ce4911e2304db85b14e6d5",
+      "source_row_count": 249
+    },
+    {
+      "year": 2026,
+      "file": "treasury-2026.csv",
+      "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+      "sha256": "db998b511ab50d8193a9b992c840b936eed09f12ddb7d4d0bf1e340caa9f534c",
+      "source_row_count": 249
+    }
+  ],
+  "basis_by_tenor": {
+    "1m": {
+      "Observed": 1248
+    },
+    "2m": {
+      "Observed": 1248
+    },
+    "3m": {
+      "Observed": 1248
+    },
+    "4m": {
+      "Interpolated 3M–6M": 200,
+      "Observed": 1048
+    },
+    "5m": {
+      "Interpolated 3M–6M": 200,
+      "Interpolated 4M–6M": 1048
+    },
+    "6m": {
+      "Observed": 1248
+    },
+    "7m": {
+      "Interpolated 6M–12M": 1248
+    },
+    "8m": {
+      "Interpolated 6M–12M": 1248
+    },
+    "9m": {
+      "Interpolated 6M–12M": 1248
+    },
+    "10m": {
+      "Interpolated 6M–12M": 1248
+    },
+    "11m": {
+      "Interpolated 6M–12M": 1248
+    },
+    "12m": {
+      "Observed": 1248
+    }
+  },
+  "interpolation": "Same-date piecewise linear interpolation across nearest available observed integer-month maturity knots; no time interpolation, no carry-forward, no extrapolation. 4M available from 2022-10-19; before that, interpolate between 3M and 6M. 5M uses 4M/6M if 4M exists, otherwise use 3M/6M. 7–11M use 6M and 12M. 1.5M is not needed for an integer-month grid. Interpolated values are estimates, not independently observed or executable quotes.",
+  "existing_market_intel_repositories": [
+    "site/data/fred-daily.json (FRED H.15 current daily CMT 1M,3M,6M,12M through 2026-12-29 from 2026-12-31 provider snapshot)",
+    "site/data/ust-curves-daily.json and site/data/ust-curves-history/YYYY.json (historical Treasury annual par-yield observations through 2026-11-04 in checked snapshot, only 1M,3M,6M,12M among sub-1Y integer knots)"
+  ],
+  "use_in_fcn_model": "Use local time known-at quote or prior available final yield; data is dated US market observation, not Singapore RFQ timestamp. Do not treat same-day observation as known when quote predates U.S. close. USD Treasury is a benchmark, not a contractual issuer funding or SDR risk-free curve.",
+  "qa": {
+    "cross_check_provider": "Market Intel site/data/fred-daily.json, 2026-12-31T00:04:05.772883Z verified provider snapshot (FRED)",
+    "matching_observations": 4988,
+    "comparable_observations": 4988,
+    "mismatches": 0,
+    "observed_tenors_checked": [
+      "1M",
+      "3M",
+      "6M",
+      "12M"
+    ],
+    "same_date_quote_warning": "Use last released market date consistent with actual quote timestamp; no forward filling across observation calendar in this source panel."
+  }
+}
