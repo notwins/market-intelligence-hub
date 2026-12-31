@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Prepare a Market Intel refresh prompt for FX, share prices or a Bondsupermart ISIN.">
+  <title>Refresh market data · Market Intel</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/page-icons/quick-access-32.png">
+  <link rel="stylesheet" href="../Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2&amp;hub=20261229">
+  <link rel="stylesheet" href="../light-mode.css?v=20261115.1">
+  <link rel="stylesheet" href="market-data-refresh.css">
+  <script defer src="../Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20270101.data-refresh"></script>
+  <script defer src="market-data-refresh.js"></script>
+</head>
+<body class="market-refresh-page">
+  <main class="market-refresh" id="main">
+    <header class="refresh-heading">
+      <a href="../quick-access.html">← Quick Access</a>
+      <h1>Refresh market data</h1>
+      <p>Copy a prompt into your Market Intel chat to check the latest available source and update the specified chart or table.</p>
+    </header>
+
+    <form id="refresh-form" class="refresh-form">
+      <fieldset class="refresh-kinds">
+        <legend>Data type</legend>
+        <div class="refresh-choices">
+          <label><input type="radio" name="kind" value="fx" checked> FX</label>
+          <label><input type="radio" name="kind" value="shares"> Share prices</label>
+          <label><input type="radio" name="kind" value="bond"> Bonds</label>
+        </div>
+      </fieldset>
+
+      <div class="refresh-fields">
+        <div>
+          <label for="refresh-instrument" id="refresh-instrument-label">Currency pairs</label>
+          <input type="text" id="refresh-instrument" maxlength="240" placeholder="USD/SGD, USD/CHF" autocomplete="off" spellcheck="false" aria-describedby="refresh-instrument-help">
+          <p class="refresh-help" id="refresh-instrument-help">Use the quoted direction and separate pairs with commas.</p>
+        </div>
+        <div>
+          <label for="refresh-target">Chart, table or page <small>(optional)</small></label>
+          <input type="text" id="refresh-target" maxlength="320" placeholder="Name or Market Intel link" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="refresh-source" id="refresh-source-row" hidden>
+        <a id="refresh-bond-link" target="_blank" rel="noopener noreferrer">Open Bondsupermart ↗</a>
+      </div>
+
+      <label for="refresh-prompt">Refresh prompt</label>
+      <textarea id="refresh-prompt" rows="9" readonly spellcheck="false"></textarea>
+
+      <div class="refresh-actions">
+        <button type="submit" id="refresh-copy" disabled>Copy refresh prompt</button>
+        <a href="../quick-access.html#holdings-history">Check latest published prices</a>
+      </div>
+      <p class="refresh-status" id="refresh-copy-status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+</body>
+</html>

@@ -180,6 +180,7 @@
   const borrowingCosts = 'https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-31/index.html?mih-view=original';
   const singaporeFinance = 'https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original';
   const quickAccessLinks = [
+    ['Refresh market data', 'tools/market-data-refresh.html'],
     ['My HTML reports', 'desk.html#my-reports'], ['YouTube videos', 'desk.html#youtube'],
     ['Recently added', 'quick-access.html#recently-added'],
     ['Singapore revenue & SGD', singaporeFinance],
