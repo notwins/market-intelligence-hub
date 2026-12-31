@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>US Treasury sweet spot · Market Intel</title>
+<meta name="description" content="Compare US Treasury prices, yields, collateral and rate sensitivity across bonds with 10–20 years left and coupons above 4%.">
+<link rel="stylesheet" href="ust-sweet-spot.css">
+<script defer src="bonds-beta-data.js"></script>
+<script defer src="ust-sweet-model.js"></script>
+<script defer src="ust-sweet-view.js"></script>
+</head>
+<body>
+<header id="top">
+  <a href="quick-access.html" class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="0" y="0" width="28" height="28" rx="6" fill="#00495E"/><path d="M6 21V14M14 21V7M22 21V11" stroke="white" stroke-width="3"/></svg>Market Intel <span> / Quick Access</span></a>
+  <nav aria-label="On this page"><a href="#list">Bonds</a><a href="#deal">Simulate</a><a href="#curves">Curves</a><a href="#notes">Sources</a><button id="print">Print / PDF</button></nav>
+</header>
+<main>
+  <div class="mast">
+    <div><h1>US Treasury sweet spot</h1><p>10–20 years to maturity &nbsp;·&nbsp; Coupons above 4% &nbsp;·&nbsp; USD</p></div>
+    <div id="stamp" aria-live="polite">Loading Market Intel data…</div>
+  </div>
+  <noscript>Enable JavaScript to load the bond screen and simulator.</noscript>
+  <div id="content" hidden>
+    <section id="decision" aria-label="Bonds to quote">
+      <div id="summary" aria-live="polite"></div>
+      <aside>
+        <div class="row"><label for="tolerance">Yield given up for shorter maturity</label><output id="bps" for="tolerance"></output></div>
+        <input type="range" min="0" max="30" step="1" value="5" id="tolerance">
+        <div class="row note"><span>0 bp · Highest yield</span><span>30 bp · Shorter term</span></div>
+        <p id="rankRule"></p>
+        <div id="comp"></div>
+      </aside>
+    </section>
+    <section id="list">
+      <div class="row title">
+        <div><p class="eyebrow" id="count"></p><h2>Compare the bonds</h2></div>
+        <div class="actions"><div class="tabs" id="mode" role="group" aria-label="Table view">
+          <button data-mode="now" aria-pressed="true">Snapshot</button><button data-mode="price" aria-pressed="false">Past prices</button><button data-mode="yield" aria-pressed="false">Past yields</button>
+        </div><button id="export">Export CSV</button></div>
+      </div>
+      <p class="note">Select a bond to test its price. Tap a heading to sort. Clean prices are USD per 100 face. <b>^</b> marks an estimated advance rate. <b>*</b> marks your input.</p>
+      <div id="heat" class="note"></div>
+      <div class="scroll" id="grid" tabindex="0" role="region" aria-label="Sortable Treasury bond table"></div>
+      <p class="note" id="key"></p>
+      <p class="note" id="arKey"></p>
+    </section>
+    <section id="deal">
+      <div class="row title">
+        <div><p class="eyebrow">Reprice a bond</p><h2 id="selected"></h2></div>
+        <select id="choose" aria-label="Choose bond"></select>
+      </div>
+      <div class="sim">
+        <div class="formbox">
+          <div class="row"><strong>Test a dealer quote</strong><button id="reset">Reset quote</button></div>
+          <div class="fields">
+            <label>Clean price input<input id="price" type="number" inputmode="decimal" min="0.01" max="500" step="any"></label>
+            <label>Face value · USD<input id="face" type="number" inputmode="numeric" min="1" step="1" value="100000"></label>
+            <label>Yield shock · bp<input id="shock" type="number" min="-500" max="500" step="any" value="50"></label>
+            <label>Settlement date<input id="settle" type="date"></label>
+          </div>
+          <div class="actions" id="shocks" aria-label="Quick yield shocks" role="group">
+            <button data-bp="-100">−100</button><button data-bp="-50">−50</button><button data-bp="0">0</button><button data-bp="50">+50</button><button data-bp="100">+100</button>
+          </div>
+          <p class="note" id="quote"></p>
+          <label for="ar">Your AR override · %</label>
+          <div class="ar-line"><input id="ar" type="number" min="0" max="100" step="any" inputmode="decimal"><button id="clear">Clear override</button></div>
+          <p id="arSource" class="note"></p>
+          <p id="arStatus" class="note" role="status"></p>
+        </div>
+        <div class="results"><div id="results" aria-live="polite"></div>
+          <p class="note">Instant parallel yield shift at the same settlement. Cash includes accrued interest. FX moves, funding, fees and tax are excluded. The quote you enter only changes this scenario.</p>
+        </div>
+      </div>
+      <div class="row title"><div><p class="eyebrow">Simulated clean price · USD per 100</p><h3 id="chartName">Price history</h3></div>
+        <div class="actions"><button id="extremes" aria-pressed="false">High / low</button><div class="tabs" id="range" role="group" aria-label="Price chart period"><button data-range="1" aria-pressed="false">1Y</button><button data-range="5" aria-pressed="false">5Y</button><button data-range="0" aria-pressed="true">Full period</button></div></div>
+      </div>
+      <div id="priceChart" class="plot"></div>
+      <div class="readout note" id="priceRead"></div>
+      <p id="priceNote" class="note"></p>
+      <a class="back" href="#list">↑ Back to the table</a>
+    </section>
+    <section id="curves">
+      <div class="row title"><div><p class="eyebrow">US Treasury · Annual par yield (%)</p><h2>How the curve moved</h2></div>
+        <div class="tabs" id="zoom" role="group" aria-label="Curve tenor range"><button data-start="0" aria-pressed="true">1M–30Y</button><button data-start="6" aria-pressed="false">5Y–30Y</button></div>
+      </div>
+      <p id="steep"></p>
+      <div id="legend"></div>
+      <div id="curveChart" class="plot"></div>
+      <div class="readout note" id="curveRead"></div>
+      <div class="scroll" id="curveGrid" tabindex="0" role="region" aria-label="Precise Treasury par yields"></div>
+      <p class="note">Each point is a benchmark tenor. Horizontal spacing is by category. Lines guide the eye between observed yields. A blank indicates no observation. Source · US Treasury daily par curves via Market Intel. The final column subtracts the 10Y yield from the 20Y yield. Use the date controls to isolate a curve.</p>
+    </section>
+    <section id="notes">
+      <h2>Sources and trading checks</h2>
+      <div class="sources">
+        <div><h3>Before placing an order</h3><p>Reconfirm ISIN, clean offer, accrued interest, settlement, spread and approved AR with the dealing desk. A higher coupon can come at a premium. Selling early exposes you to rate changes. A funded position can face a collateral call.</p></div>
+        <div><h3>What the numbers mean</h3><p id="sourceText"></p><p>Yields assume semiannual compounding. Modified duration estimates sensitivity to rates. The +50 bp column shows the percentage change in dirty value after repricing. DV01 is the USD sensitivity to one basis point.</p></div>
+        <div><h3>Reference data</h3><p id="links"></p><p>Market Intel · Colour &amp; Tagging Standard V1.2 Merged · Earth &amp; Slate V3</p></div>
+      </div>
+      <a class="back" href="#top">↑ Back to top</a>
+    </section>
+  </div>
+</main>
+</body></html>

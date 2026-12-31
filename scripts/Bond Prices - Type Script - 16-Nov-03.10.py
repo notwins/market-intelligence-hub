@@ -130,6 +130,47 @@ def wsj_quote(row, date, quotes, raw, now):
                 source_sha256=digest(raw), retrieved_at=stamp(now))
 
 
+def update_sweet_spot(curve, catalogue_path, raw, now, notes):
+    """Use the same WSJ observation for a separate, date-consistent UST screen."""
+    if not notes:
+        return
+    day, rows = notes
+    prior = curve.get('sweet_spot') or {}
+    if day < max(curve['as_of'], prior.get('date', '')):
+        return
+    try:
+        date = dt.date.fromisoformat(checked_date(day, now))
+        catalogue = json.loads(catalogue_path.read_text(encoding='utf-8'))['instruments']
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        return  # The optional screen must not block the existing dashboard.
+    if not isinstance(catalogue, list):
+        return
+    # Calendar anniversaries, including a 29 February observation.
+    first, last = (f'{date.year + years:04d}-{day[5:]}' for years in (10, 20))
+    matched = {}
+    for item in catalogue:
+        if not isinstance(item, list) or len(item) != 6:
+            continue
+        isin, kind, coupon, issue, maturity, _ = item
+        try:
+            if (kind != 'Bond' or not re.fullmatch(r'US912[A-Z0-9]{6}[0-9]', isin)
+                    or not first <= maturity <= last or issue > day):
+                continue
+            rate = number(coupon, 0, 30)
+            if rate <= 4:
+                continue
+            identity = {'maturity': maturity, 'coupon': rate}
+            quote = wsj_quote(identity, day, rows, raw, now)
+        except (TypeError, ValueError, KeyError, OverflowError):
+            continue
+        matched[isin] = [quote['bid'], quote['ask'], quote['yield_pct']]
+    if matched:
+        # Never relabel missing quotes from a previous day as current.
+        if prior.get('date') == day:
+            matched = {**prior['quotes'], **matched}
+        curve['sweet_spot'] = {'date': day, 'quotes': matched}
+
+
 def update_wsj_curve(path, raw, now, notes):
     if not path.exists():
         return
@@ -162,6 +203,7 @@ def update_wsj_curve(path, raw, now, notes):
             continue
         sample.update(values, quote_date=day)
     curve['as_of'] = max(row['quote_date'] for row in curve['quotes'])
+    update_sweet_spot(curve, path.with_name('treasury-catalogue.json'), raw, now, notes)
     if curve != previous:
         curve['verified_on_sgt'] = now.astimezone(SGT).date().isoformat()
         temp = path.with_suffix('.tmp')
