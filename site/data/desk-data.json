@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "d18de7a814341c4d29e952c3a14d1fb5ad572c1a",
-  "built_at": "2026-12-30T05:47:13.334414+00:00",
+  "source_commit": "c5abd61ef904a21185688ec85237fb7bbe00c436",
+  "built_at": "2026-12-31T00:00:59.805615+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -8643,7 +8643,9 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "f3c3501b6c6f81e3859a"
+      ],
       "research_href": "search.html?q=NVDA"
     },
     {
@@ -11777,9 +11779,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "f6ccbdee477e2fac12e7"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=GOOGL"
     },
     {
@@ -27904,7 +27904,10 @@
           "additional_review": false
         }
       ],
-      "news_ids": [],
+      "news_ids": [
+        "cd85a5736ec3a718175f",
+        "67cc6d90db41b9b1c81d"
+      ],
       "research_href": "search.html?q=TSLA"
     },
     {
@@ -30910,7 +30913,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2026-12-30T04:05:46.990733Z",
+      "checked_at": "2026-12-30T05:51:05.285834Z",
       "last_attempt": null,
       "history": [
         {
@@ -31047,7 +31050,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2026-12-30T04:05:46.990733Z",
+      "checked_at": "2026-12-30T05:51:05.285834Z",
       "last_attempt": null,
       "history": [
         {
@@ -31184,7 +31187,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2026-12-30T04:05:46.990733Z",
+      "checked_at": "2026-12-30T05:51:05.285834Z",
       "last_attempt": null,
       "history": [
         {
@@ -31321,7 +31324,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2026-12-30T04:05:46.990733Z",
+      "checked_at": "2026-12-30T05:51:05.285834Z",
       "last_attempt": null,
       "history": [
         {
@@ -31845,19 +31848,43 @@
   ],
   "news": [
     {
-      "id": "f6ccbdee477e2fac12e7",
-      "title": "Google rolls out Gemini safeguards to curb cryptography risks",
-      "href": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNdjF2RVdsdlg0TVhHUHo1cmt3aWZzQzkzOEl5U2NEd0V6MXhZdFd0bFk4akVBUElNOUhRaFJVUGQ5ajBwUHVFcGFMNEFRbmhPZ1U5UDl1dXFRUGQ4ZGxOaGRMMXdjOUNaVjNGRzhpdThES0dvdERWOEtnX1pFX09IVmlnRE83di1PMGNQNmFGcXNwQU9hVnJGbmJPSGRTQTJ4ZGxXb20tV21HWDBYZEFucg?oc=5",
-      "published_at": "2026-12-27T21:37:46+00:00",
+      "id": "cd85a5736ec3a718175f",
+      "title": "US regulator expands Tesla door handle probe to 3.7 million vehicles",
+      "href": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOTzNHaTA0Z3l5bzByN0hiUFdJQThVQU56c1BCeS01MFZHQWhFY2lJYUlJVjBnX3o4SWptYkNwc3JCMm5Zc3ZaVjA3WUpoOHpFekp1RGxpQUlFWHUzaUZqTEc3NzdpV1FUSV8yNnZ2ako0NGhMYV9naU1VTVpzMjZ5X0J3bklmcFJVa3dQTmJObFFaNk9hRmQ3cGF5OHVIUjRiYW5oTFFlNTNlNnc?oc=5",
+      "published_at": "2026-12-29T17:05:25+00:00",
       "tickers": [
-        "GOOGL"
+        "TSLA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "67cc6d90db41b9b1c81d",
+      "title": "US judge closes Musk, Tesla fund created through SEC settlement",
+      "href": "https://news.google.com/rss/articles/CBMitgFBVV95cUxONWxnWXVwQTJMRUtvV2VleU9vaGtPSTRPMGNDNFdWRXROcHI5NHhUenQ4V0NLTWs0Ql8wX3dlUVpTNmd0TEphSkRYRW82TmFsZjloTnJyeEdQU1RBT2kzYXk1WE9ncnRZOVl3Z2ZuNFBKLVk0aXA3amtNbkhrRDZ4RzF5YVlhX25FWkJXS1lBSmppdWZ6UkMxWlJ0YWlkdWJHcE42UnV2X2FxTmItckNpQjhacTdjUQ?oc=5",
+      "published_at": "2026-12-28T23:34:34+00:00",
+      "tickers": [
+        "TSLA"
+      ],
+      "source": "Reuters",
+      "match_basis": "Explicit company ticker in saved headline metadata",
+      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
+    },
+    {
+      "id": "f3c3501b6c6f81e3859a",
+      "title": "Singapore prosecutors charge Megaspeed in case linked to Nvidia chips",
+      "href": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOUVczQmctcE44Z2d4OE1qdEJJX015Z1VnTGpWNklKV0R5MHJickpYRzU4YkdncERmc2dLcjNZWDFXZk04X0ttVEdvcEVMT0pKanN5QktuWlVaX0lxTEtRb2ppcmdVTGVnU0ktMXpwS296SUNldGNtVTl3d00ybkU0WEtFa0thalJzWnNqVVJDUno4OXU2MnpuSlN4RzVfRVc1Tkdwdndqdm9SQTQyQnNlUkIyMkl3MWw5VjlBWkRsdjBPTFN0MnREcnZB?oc=5",
+      "published_at": "2026-12-28T10:56:26+00:00",
+      "tickers": [
+        "NVDA"
       ],
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-29T14:46:03+08:00",
+  "news_generated_at": "2026-12-30T13:51:04+08:00",
   "news_status": "ok",
   "calls": [
     {
