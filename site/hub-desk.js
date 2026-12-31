@@ -22,6 +22,7 @@
   const grid = document.getElementById('qa-new');
   const more = document.getElementById('qa-more');
   const simulator = document.querySelector('[data-credit-shortcut]');
+  const borrowing = document.querySelector('[data-borrowing-shortcut]');
   const frequentTitle = document.querySelector('.frequent-title');
   let links=frequent, expanded=false;
   const group = link => {
@@ -46,8 +47,9 @@
       const collection = link.closest('.qa-reports')?.getAttribute('aria-label') || '';
       const words = [link.textContent, collection, link.dataset.terms || '', link.getAttribute('href')].join(' ').toLowerCase();
       link.hidden = !matches(link, selection) || !tokens.every(token => words.includes(token));
-      // Keep the simulator in Frequent shortcuts once it leaves the visible recent list.
+      // Keep both credit tools available when they leave the visible recent list.
       if (link===simulator && grid?.querySelector('[data-kind="credit"]:not([hidden])')) link.hidden=true;
+      if (link===borrowing && grid?.querySelector('[data-kind="curve"]:not([hidden])')) link.hidden=true;
       if (!link.hidden && link.dataset.kind) {
         if (shown>=3 && !expanded && !searching) link.hidden=true;
         else shown++;
@@ -90,6 +92,8 @@
     const generic=templates.find(el=>el.dataset.kind==='si') || templates.find(el=>el.dataset.kind!=='credit' && el.querySelector('svg'));
     const family=id=>id.replace(/-r\d+$/,'');
     const revision=id=>Number(id.match(/-r(\d+)$/)?.[1] || 1);
+    const isBorrowing=id=>/^standalone-corporate-bond-issuance-\d{4}-\d{2}-\d{2}(?:-r\d+)?$/.test(id);
+    const curve=templates.find(el=>el.dataset.kind==='curve');
     const retry=document.getElementById('qa-retry');
     const live=async()=>{
       const local=await fetch('data/research-feed.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
@@ -101,11 +105,15 @@
         const key=family(r.id), prior=byDate.get(key);
         if(!prior || revision(r.id)>revision(prior.id))byDate.set(key,r);
       }
-      const latest=Array.from(byDate.values()).sort((a,b)=>
-        b.cutoff_sgt.localeCompare(a.cutoff_sgt) || b.verified_at_sgt.localeCompare(a.verified_at_sgt) || b.id.localeCompare(a.id)).slice(0,6);
+      const editions=Array.from(byDate.values()).sort((a,b)=>
+        b.cutoff_sgt.localeCompare(a.cutoff_sgt) || b.verified_at_sgt.localeCompare(a.verified_at_sgt) || b.id.localeCompare(a.id));
+      // Show this living dashboard once. All dated editions stay in Research Library.
+      const newest=editions.find(r=>isBorrowing(r.id));
+      if (newest && curve && newest.cutoff_sgt<curve.querySelector('time').dateTime) throw Error('Older feed');
+      const latest=editions.filter(r=>r===newest || !isBorrowing(r.id)).slice(0,6);
       if(!latest.length)throw Error('Empty list');
       const tiles=latest.map(r=>{
-        const specific=templates.find(el=>family(el.pathname.split('/').at(-2))===family(r.id));
+        const specific=r===newest?curve:templates.find(el=>family(el.pathname.split('/').at(-2))===family(r.id));
         if(specific && revision(specific.pathname.split('/').at(-2))>revision(r.id))throw Error('Older feed');
         const card=(specific||generic).cloneNode(true);
         const tag=feed.tags[r.tags[0]];
@@ -127,6 +135,7 @@
         card.title=r.title;
         return card;
       });
+      if (newest && borrowing) borrowing.href=window.ResearchFeed.destination(newest,newest.full_report_url)+'?mih-view=original';
       grid.replaceChildren(...tiles);
       filter();
     };

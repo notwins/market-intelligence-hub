@@ -176,7 +176,7 @@
   const crossAssetReturns = ['Cross-Asset Returns', 'cross-asset-returns.html'];
   const equityVolatility = ['Share IV & valuation', 'equity-volatility.html'];
   const creditSimulator = 'https://notwins.github.io/market-intelligence-content/research/standalone-credit-spread-top-ten-2026-12-30-r3/index.html';
-  const borrowingCosts = 'https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-30-r3/index.html?mih-view=original';
+  const borrowingCosts = 'https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-31/index.html?mih-view=original';
   const singaporeFinance = 'https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original';
   const quickAccessLinks = [
     ['My HTML reports', 'desk.html#my-reports'], ['YouTube videos', 'desk.html#youtube'],
@@ -397,7 +397,7 @@
     "quick-access.html#recently-added": "papers",
     "https://notwins.github.io/market-intelligence-content/research/standalone-credit-spread-top-ten-2026-12-30-r3/index.html": "credit",
     "https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original": "fx",
-    "https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-30-r3/index.html?mih-view=original": "credit",
+    "https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-31/index.html?mih-view=original": "credit",
     "quick-access.html#holdings": "watch",
     "quick-access.html#watchlist": "watch",
     "quick-access.html#sgd": "bonds",
