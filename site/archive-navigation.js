@@ -2,6 +2,21 @@
 (() => {
   'use strict';
   import('./pdf-download-names.js?v=20261203-pdf-names').catch(() => {});
+  // Keep the original SN grid inside its own keyboard-scrollable region.
+  const snReport = '/market-intelligence-content/research/standalone-nvda-sn-pricing-2026-12-29-r2/';
+  if (location.pathname === snReport || location.pathname === snReport + 'index.html') {
+    const style = document.createElement('style');
+    style.media = 'screen and (max-width: 800px)';
+    style.textContent = `
+      .grids > .card[id^="tenor-"] { min-width: 0; }
+      @media (max-width: 450px) {
+        .grids > .card[id^="tenor-"] { padding-inline: 6px; }
+        .grids > .card[id^="tenor-"] table { min-width: 100%; }
+        .grids > .card[id^="tenor-"] :is(th,td) { padding-inline: 2px; }
+      }
+    `;
+    document.head.append(style);
+  }
   const sgReport = '/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/';
   if (location.pathname.startsWith(sgReport) && (window.self === window.top || !location.pathname.endsWith('/data.html'))) {
     import('./sg-focus.js?v=1').then(m => m.startFocus()).catch(error => console.warn('Singapore reading tools unavailable',error));
