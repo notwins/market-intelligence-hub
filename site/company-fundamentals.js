@@ -23,7 +23,7 @@
   const asset = path => assets ? new URL(path, assets).href : path;
   let historyModule;
   function loadHistory() {
-    historyModule ??= import(asset('./historical-statements.js?v=20261201.explorer')).catch(error => {
+    historyModule ??= import(asset('./historical-statements.js?v=20270102.sec')).catch(error => {
       historyModule = null;
       throw error;
     });

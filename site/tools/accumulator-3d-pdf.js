@@ -56,7 +56,7 @@
       if (theme?.id==='private-bank') rect(left,37,span,1,C.ruleStrong);
       else rect(0,0,width,theme?.id==='swiss-grid'?3:5,teal);
       text('NVDA ACCUMULATOR', left, 28, 9, teal, true);
-      text(day(edition) + '   |   SGT', right, 28, 9, muted, true, 'right');
+      text('Generated ' + day(edition) + '   |   SGT', right, 28, 9, muted, true, 'right');
       text(title, left, 62, theme?.id==='private-bank'?25:21, ink, true, 'left', span, true);
       text(subtitle, left, 78, 10, blue, true);
       text(tag, right, 78, 9, muted, false, 'right');
@@ -132,7 +132,8 @@
           ') and 200 bp upfront (' + day(exact200.asOf) + ').' :
           'The spread columns show supplied ' + source.id.toUpperCase() + ' strikes for ' + day(archive.asOf) + '.',
         '300 bps = 3%, 200 bps = 2%, 100 bps = 1%. A dash marks an unavailable strike.',
-        'Strike percentages are shown to two decimals.'
+        (closeDate ? 'Illustrative amounts at the ' + day(closeDate) + ' close.' : 'Illustrative amounts at the selected price.') +
+          ' Match quote dates, tenor, KO and GM before comparing.'
       ], true);
     }
 
@@ -171,7 +172,7 @@
         rect(left+span/2+3,89,span/2-3,30,C.hold);
       } else rect(left,89,span,30,fill);
       text('NVDA  ' + usd(spot), left + 8, 108, 10.4, brief?C.white:teal, true, 'left', 128);
-      text(closeDate ? 'Close ' + day(closeDate) : 'Custom price', left + 124, 108, 9.2, brief?C.white:muted);
+      text(closeDate ? 'Close ' + day(closeDate) + ' / illustration' : 'Custom price / illustration', left + 124, 108, 9.2, brief?C.white:muted);
       text('Target  ' + format.pdfAmount(target), right - 8, 108, 10.4, brief?C.white:teal, true, 'right', 190);
       const estimated = rows.some(row => row.estimated);
       const columns = [

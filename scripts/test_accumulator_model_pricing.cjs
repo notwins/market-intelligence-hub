@@ -299,3 +299,28 @@ async function testPricingDesigns() {
   }
 }
 testPricingDesigns().catch(error=>{console.error(error);process.exitCode=1;});
+
+// A comparison must resolve a single pair from the dated public grids.
+// Different charges, calendars, estimates or editions are never interchangeable.
+{
+  const {pair,terms}=require('../site/tools/accumulator-desk.js');
+  const select=(grid,charge)=> {
+    const r=grid.rows.find(row=>row.months===12 && row.ko===105);
+    return {id:charge===200?'sn200-12-105-1':'sn-12-105-1', product:grid.label,
+      upfrontBps:grid.upfrontBps, asOf:grid.asOf, multiple:1, months:r.months,
+      minimum:(r.guarantees||grid.guarantees)[0],ko:r.ko,days:r.days,strike:r.strikes[0]};
+  };
+  const low=select(snapshot.snDesk200,200),high=select(tables.find(t=>t.id==='sn'),300);
+  const now=new Date('2026-12-31T10:00:00Z');
+  assert.deepEqual(pair([low,high],now).map(q=>q.strike),[92.27,97.12]);
+  for(const edit of [{asOf:'2026-12-29'},{upfrontBps:250},{strike:null},{days:250},
+      {months:9},{ko:110},{minimum:2},{product:'SI'},{template:true},{traded:true},{multiple:2}]){
+    assert.deepEqual(pair([{...low,...edit},high],now),[]);
+  }
+  assert.deepEqual(pair([low,high,low],now),[]);
+  assert.deepEqual(pair([low,high],new Date('2026-12-27')),[]);
+  assert.match(terms(low),/28-Dec-26.*200 bp.*92.27%/);
+  assert.doesNotMatch(terms({...low,manualStrike:true}),/bp|Indicative/);
+  const row={tenor:12,ko:105,g:1,cents:9000};
+  assert.equal(pricing.summaryRows([[row,{...row,cents:8900}]])[0].rows[0].cells[0].cents,null);
+}

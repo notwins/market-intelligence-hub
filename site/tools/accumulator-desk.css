@@ -1,0 +1,9 @@
+#sn-desk-terms{display:grid;gap:6px;min-width:0;margin:8px 0;font-size:13px;line-height:1.45;color:var(--ink,#21374a)}
+#sn-desk-terms .desk-buttons{display:flex;flex-wrap:wrap;gap:6px}
+#sn-desk-terms .desk-buttons button{min-height:38px;padding:5px 10px;font-size:13px;color:#164c54;background:#fff;border:1px solid #93b5ae;border-radius:7px}
+#sn-desk-terms .desk-buttons button[aria-pressed=true]{color:#fff;background:#145d52;border-color:#145d52}
+#sn-desk-terms output{display:block;color:inherit;font-variant-numeric:tabular-nums}
+#sn-desk-terms a{color:#176252;text-decoration:underline}
+@media(max-width:620px){#sn-desk-terms .desk-buttons button{min-height:44px}}
+@media print{#sn-desk-terms>:not(output){display:none}}
+#sn-desk-terms [hidden]{display:none!important}

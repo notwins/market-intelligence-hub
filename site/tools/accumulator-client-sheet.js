@@ -172,6 +172,10 @@
     const {quote:q, spot, capital, startDate, simulation:sim, path, usingDatedSpot} = selection;
     const sharePrice=symbol==='NVDA'?fmt.money:price;
     const pathPrice=value=>sharePrice(identity && value!==spot && value!==sim.ko ? fmt.pdfScenarioPrice(value) : value);
+    const quoteBasis = q.manualStrike ? 'Manual strike · modeled terms' :
+      q.template ? 'Trade template · modeled terms' :
+      'Indicative pricing as of '+Accumulator.indicationDates([q])+
+        (q.upfrontBps ? ' / '+q.upfrontBps+' bp upfront' : '');
     const referenceNote = usingDatedSpot ? 'Close '+asDate(startDate || market.latest[0]) :
       startDate ? 'Start '+asDate(startDate)+' · manual' : 'Manual starting price';
     const strikeNote = q.strikePrice !== undefined ? (q.manualStrike?'Manual':'Template')+' USD per share' :
@@ -289,7 +293,7 @@
       const {image,legend,historyNote,ledger,sensitivity,outcome:[shares,refund,value,pnl]}=scenario;
       header(symbol+' pricing & payoffs',1);
       text(q.product+'  /  '+q.months+' months  /  '+q.minimum+'-month guarantee  /  Normal accumulator  /  Monthly settlement',15,40,10,ink,true);
-      text((q.template?'Trade template · modeled terms':'Indicative pricing as of '+Accumulator.indicationDates([q]))+'  /  '+fmt.shares(sim.maximum)+
+      text(quoteBasis+'  /  '+fmt.shares(sim.maximum)+
         (sim.dailyShares?' shares per trading day  /  ':' shares per month  /  ')+fmt.shares(scheduledShares)+' scheduled shares',15,45,9,muted);
       metric(15,49,43,'Reference price',scenarioPrice(spot),referenceNote);
       metric(60.7,49,43,'Purchase strike',scenarioPrice(sim.strike),strikeNote,strike);
@@ -359,7 +363,7 @@
       const qty = scheduledShares;
       header(symbol + ' pricing & payoffs',1);
       text(q.product+'   /   '+q.months+' months   /   Monthly settlement   /   Normal accumulator',15,41,11,ink,true);
-      text('Indicative pricing as of '+Accumulator.indicationDates([q]),15,48,10,muted);
+      text(quoteBasis,15,48,10,muted);
       const perShare=(cents(spot)-cents(sim.strike))/100;
       const flatProfit=qty*(cents(spot)-cents(sim.strike))/100;
       fill(15,53,180,25,lavender);

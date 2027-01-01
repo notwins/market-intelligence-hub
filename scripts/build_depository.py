@@ -134,7 +134,7 @@ def build(site):
                                       date=max(events,default=None),source=filing.get('filing_url')))
     add('statements','Three statements','historical-statements/index.json',len(idx['issuers']),'issuers',max(filed,default=None),'Issuer filing archive','As filed',
         str(len(idx['listings']))+' listing mappings. '+str(sum('three tables' in d['basis'] for d in statement_details))+
-        ' issuers have all three quarterly tables. Dates show the most recent indexed filing per issuer. Reporting periods can differ by statement.',
+        ' issuers have all three quarterly tables. Dates show the most recent indexed filing per issuer. Reporting periods can differ by statement. Where a quarterly table is missing, Company statement history can show selected 10-Q lines from the shared quarterly reader. Two companion tables must match the SEC filing and fiscal period. Selected lines do not count as complete statements.',
         'Stocks • SI Beta 2 • Cross-Asset • Valuation',reference,'Partial',kind='Filing',detail=statement_details)
     d=read('company-filings')
     add('filings','Company filing index','company-filings.json',len(d['companies']),'companies',d['checked'],'Company filings','Reviewed release','Check date only. Individual documents carry filing and fiscal dates.','Company research',reference,kind='Check')

@@ -47,6 +47,40 @@ class Inputs(unittest.TestCase):
         (self.local['prices']/'manifest.json').write_text(json.dumps(self.doc))
         return di.Edition(self.root/'cache',T,self.local)
 
+    def test_renderer_must_use_the_pinned_spread_file(self):
+        path='tools/accumulator-spread-quotes.js'
+        body=b'fixture from the published edition'
+        release=self.local['site']/path
+        release.parent.mkdir()
+        release.write_bytes(body)
+        directory=self.local['site']/'data-depository.v1.json'
+        cat=json.loads(directory.read_bytes())
+        cat['clients'].update(nvda=['spreads'], support={
+            'spreads':dict(path=path,bytes=len(body),sha256=di.DIGEST(body))})
+        directory.write_text(json.dumps(cat))
+        renderer=self.root/'renderer'
+        wrong=renderer/'site'/path
+        wrong.parent.mkdir(parents=True)
+        wrong.write_bytes(b'other edition')
+        runner=renderer/'scripts'/'render_daily_nvda_pricing.py'
+        runner.parent.mkdir()
+        runner.write_text('''from pathlib import Path
+def spread_snapshot(site, edition):
+    return (site/'tools/accumulator-spread-quotes.js').read_bytes()
+def main():
+    import sys
+    result=spread_snapshot(Path(__file__).parents[1]/'site',sys.argv[2])
+    (Path(sys.argv[-1])/'used').write_bytes(result)
+''')
+        edition=self.edition()
+        output=self.root/'out'
+        edition.run('nvda',renderer,output)
+        self.assertEqual((output/'used').read_bytes(),body)
+        self.assertEqual(wrong.read_bytes(),b'other edition')
+        (edition.cache/'site'/path).write_bytes(b'tampered')
+        with self.assertRaises(ValueError):
+            edition.run('nvda',renderer,output)
+
     def test_reuse_and_integrity(self):
         self.edition().prepare('nvda')
         (self.local['prices']/'latest').unlink()

@@ -296,7 +296,54 @@
       +rows.filter(([,value])=>finite(value)).map(([label,value,fmt])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(fmt(value))+'</dd></div>').join('')
       +'</dl></section>';
   }
-  const api={load,peerFilings,listing,view,quarterIndex,comparisonQuarters,labelQuarter,overlay,card,get data(){return data;}};
+  // Fill no statement or ratio cells. A directly tagged subset may be displayed
+  // alongside history only when two companion tables identify the same filing.
+  const selectedLines={
+    balance:[
+      ['assets','total_assets','Total assets'],['goodwill','goodwill','Goodwill'],
+      ['intangiblesExGoodwill','intangible_assets_ex_goodwill','Intangibles excluding goodwill'],
+      ['leaseROU','operating_lease_rou_asset','Operating lease right-of-use assets'],
+      ['liabilities','total_liabilities','Total liabilities'],['totalDeposits','deposits','Deposits'],
+      ['shortTermBorrowings','short_term_borrowings','Short-term borrowings'],
+      ['equity','stockholders_equity','Stockholders’ equity'],
+      ['totalEquity','equity_including_nci','Equity including non-controlling interests']
+    ],
+    income:[
+      ['revenue','revenue','Revenue'],['grossProfit','gross_profit','Gross profit'],
+      ['rAndD','r_and_d','Research and development'],['operatingIncome','operating_income','Operating income'],
+      ['pretaxIncome','pretax_income','Income before tax'],['incomeTax','income_tax','Income tax'],
+      ['netIncome','net_income','Net income'],['basicEps','basic_eps','Basic EPS',true],
+      ['dilutedEps','diluted_eps','Diluted EPS',true]
+    ]
+  };
+  function selectedFiling(bundle,ticker,quarterly,kind,today=new Date().toISOString().slice(0,10)){
+    if(!['balance','income'].includes(kind)||!quarterly||quarterly[kind]?.length)return null;
+    const rec=bundle?.listings?.[ticker];
+    if(!rec||rec.issuer!==ticker.replace(' ','-')||rec.currency!=='USD'||!Array.isArray(rec.observations))return null;
+    const other=quarterly[kind==='balance'?'income':'balance'];
+    if(!Array.isArray(other)||!Array.isArray(quarterly.cash))return null;
+    const valid=day=>typeof day==='string'&&iso.test(day)&&Number.isFinite(Date.parse(day))&&
+      new Date(day).toISOString().slice(0,10)===day;
+    if(!valid(bundle.asOf)||!valid(today))return null;
+    const matches=rec.observations.filter(o=>{
+      if(!o||o.kind!=='10-Q'||o.span!=='quarter'||o.currency!=='USD'||!periodPattern.test(o.period)||
+         !valid(o.filed)||!valid(o.end)||o.end>o.filed||o.filed>bundle.asOf||o.filed>today||
+         !/^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/\d+\/\d{18}\/[\w.-]+\.htm$/.test(o.source))return false;
+      return [other,quarterly.cash].every(table=>table.filter(p=>p.form==='10-Q'&&p.label===o.period&&
+        p.end===o.end&&p.filed===o.filed&&p.url===o.source).length===1);
+    });
+    if(matches.length!==1)return null;
+    const o=matches[0], balance=kind==='balance', fields=balance?o.balance:o.values;
+    const items=[];
+    for(const [key,tag,label,perShare] of selectedLines[kind]){
+      const value=fields?.[key],ref=o.refs?.[tag+(balance?'_current':'_quarter')];
+      if(!finite(value)||o.reconciledFields?.includes?.(key)||typeof ref!=='string'||
+         !ref.startsWith(o.source+'#f-')||!/^#f-\d+$/.test(ref.slice(o.source.length)))continue;
+      items.push({label,value,unit:perShare?'USD/share':'USD million',ref});
+    }
+    return items.length?{period:o.period,end:o.end,filed:o.filed,items}:null;
+  }
+  const api={load,selectedFiling,peerFilings,listing,view,quarterIndex,comparisonQuarters,labelQuarter,overlay,card,get data(){return data;}};
   root.SharesQuarterlyCore=api;
   if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
