@@ -15,7 +15,7 @@
       defer
       src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261220.carry1"
     ></script>
-    <script defer src="carry-trade.js?v=20261220.2&amp;fedHistory=20261220"></script>
+    <script defer src="carry-trade.js?v=20261231.margin1&amp;fedHistory=20261220"></script>
   </head>
   <body>
     <main id="main" class="carry">
@@ -167,6 +167,7 @@
           <div>
             <h2>Projected cash flows</h2>
             <p class="muted" id="basis"></p>
+            <p id="marginBasis"></p>
           </div>
           <div
             class="seg"
@@ -239,9 +240,10 @@
           equals 0.01 percentage points.
         </p>
         <p>
-          <b>Position.</b> Own capital and the loan proceeds both earn the
-          selected USD rate. Entry FX equals CHF principal divided by the
-          loan-funded USD amount. The USD/CHF slider sets a constant scenario in
+          <b>Position.</b> The loan proceeds and any own capital earn the
+          selected USD rate. Own capital can be zero. Entry FX equals CHF
+          principal divided by the loan-funded USD amount.
+          The USD/CHF slider sets a constant scenario in
           CHF per USD for all interest conversions and repayment. A lower quote
           means a stronger franc and a more expensive loan to repay.
         </p>
@@ -257,6 +259,14 @@
           borrowed position.
         </p>
         <p>
+          <b>Net margin left.</b> The deposit counts at 100% and the
+          cross-currency loan at −107% of its USD value at the scenario FX rate.
+          Opening margin uses the initial deposit (own capital plus loan
+          proceeds). Each row adds cumulative net income held as cash. A
+          negative amount is a margin shortfall. The extra 7% is a collateral
+          requirement and does not reduce trade P/L or exit equity.
+        </p>
+        <p>
           <b>Closing the trade.</b> FX profit or loss equals loan-funded USD
           minus CHF principal ÷ scenario FX. Trade P/L adds cumulative carry to
           that FX result, compared with investing only your own capital. Exit
@@ -269,7 +279,7 @@
           <b>Holding longer.</b> The extra year assumes full renewal on
           unchanged terms. Further FX moves, funding resets, bond price changes,
           margin calls or an inability to refinance can force a loss. The model
-          excludes tax, fees, spreads, collateral requirements and hedging. It
+          excludes tax, fees, spreads, other collateral rules and hedging. It
           assumes USD investments are redeemable at par. Government yields are
           references, not personal borrowing quotes.
         </p>

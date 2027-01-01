@@ -664,6 +664,7 @@
     "FX P/L",
     "Trade P/L",
     "Exit equity",
+    "Net margin left",
   ];
   $("head").innerHTML = headings
     .map((x) => '<th scope="col">' + x + "</th>")
@@ -671,11 +672,14 @@
   function calculate() {
     let [capital, funded, loan] = inputs.map(read),
       invalid = false;
-    inputs.forEach((id, i) => {
-      let bad =
+    inputs.forEach((id) => {
+      const amount = read(id);
+      const bad =
         !/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:[.][0-9]{0,2})?$/.test(
           $(id).value.trim(),
-        ) || !(read(id) > 0 && read(id) <= 1e10);
+        ) ||
+        amount > 1e10 ||
+        (id !== "capital" && amount === 0);
       $(id).parentElement.classList.toggle("invalid", bad);
       invalid ||= bad;
     });
@@ -686,8 +690,9 @@
       $("rolled").textContent = "Check the highlighted amounts.";
       $("warning").hidden = false;
       $("warning").textContent =
-        "Enter positive amounts up to 10 billion in each highlighted field.";
-      for (let id of ["stats", "flows", "basis", "hold"]) $(id).innerHTML = "";
+        "Enter amounts up to 10 billion. Only own capital can be zero.";
+      for (let id of ["stats", "flows", "basis", "marginBasis", "hold"])
+        $(id).innerHTML = "";
       $("entry").value = "";
       return;
     }
@@ -696,11 +701,14 @@
       ch = read("ch") / 100,
       t = read("years"),
       entry = loan / funded,
-      interest = (capital + funded) * us,
+      deposit = capital + funded,
+      loanUSD = loan / fx,
+      openingMargin = deposit - 1.07 * loanUSD,
+      interest = deposit * us,
       cost = (loan * ch) / fx,
       net = interest - cost,
       carry = funded * us - cost,
-      fxPL = funded - loan / fx,
+      fxPL = funded - loanUSD,
       profit = fxPL + carry * t,
       equity = capital + net * t + fxPL,
       be = (entry * (1 + ch * t)) / (1 + us * t);
@@ -726,7 +734,9 @@
       stat(
         "Exit equity · " + horizon,
         money(equity),
-        pct((equity / capital - 1) * 100) + " total return on capital",
+        capital === 0
+          ? "Return on capital N/A · $0 own capital"
+          : pct((equity / capital - 1) * 100) + " total return on capital",
         equity < 0 ? "down" : "",
       ) +
       stat(
@@ -735,9 +745,9 @@
         "To match investing own capital only",
       );
     const warnings = [];
-    if (capital + fxPL <= 0 || equity <= 0)
+    if (capital + fxPL < 0 || equity < 0)
       warnings.push(
-        "Equity reaches zero or less. You may need additional funds to repay the loan, and a lender could force an earlier exit.",
+        "Equity falls below zero. You may need additional funds to repay the loan, and a lender could force an earlier exit.",
       );
     if (clean(carry) <= 0)
       warnings.push(
@@ -757,13 +767,19 @@
     }
     $("basis").textContent =
       "USD · " +
-      money(capital + funded) +
+      money(deposit) +
       " invested · CHF " +
       loan.toLocaleString("en-US") +
       " due on exit (" +
-      money(loan / fx) +
+      money(loanUSD) +
       ") · Flat FX " +
       fxfmt(fx);
+    const marginAt = (years) => openingMargin + net * years;
+    const marginText = (value) =>
+      `<strong class="${tone(value)}">${money(value, true, true)}</strong>`;
+    $("marginBasis").innerHTML =
+      `Opening margin ${marginText(openingMargin)} · Net margin after ${horizon} ${marginText(marginAt(t))}` +
+      '<br><span class="muted">Deposit AR 100% · Loan AR −107% · Negative margin means a shortfall.</span>';
     let html = "";
     exportRows = [
       [
@@ -800,6 +816,7 @@
         fxPL,
         fxPL + carry * elapsed,
         capital + net * elapsed + fxPL,
+        marginAt(elapsed),
       ];
       html +=
         '<tr><th scope="row">' +
@@ -809,7 +826,7 @@
           .map(
             (z, i) =>
               '<td class="' +
-              ([2, 3, 4, 5].includes(i) ? tone(z) : "") +
+              ([2, 3, 4, 5, 7].includes(i) ? tone(z) : "") +
               '">' +
               money(z, i !== 6, true) +
               "</td>",
@@ -826,7 +843,7 @@
         rateText(read("ch"), true),
         end,
         fixed(-loan * ch * dt, 2),
-        fixed(-loan / fx, 2),
+        fixed(-loanUSD, 2),
         fixed(capital * us * dt, 2),
         fixed(carry * dt, 2),
         label,
