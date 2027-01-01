@@ -175,9 +175,29 @@
     if ((!E.roster.includes(ticker) && ticker !== 'GOOGL') || E.currencyFor(ticker) !== currency) throw Error('Unknown listing');
     // Alphabet's issuer accounts are shared. Its Class A and Class C shares have distinct valuations.
     const issuer = ticker === 'GOOGL' ? 'GOOG' : ticker;
-    const [values, reports] = await Promise.allSettled([ratios(ticker, currency), filings(issuer)]);
+    const [values, reports, supplement] = await Promise.allSettled([
+      ratios(ticker, currency), filings(issuer), filingSeries(ticker,currency)
+    ]);
     return {pe: [], pb: [], statements: [], annual: [], ratioLabels: ['P/E', 'P/B'],
+      filingPE:supplement.value||[],
       ...values.value, ...reports.value, partial: values.status === 'rejected' || reports.status === 'rejected'};
+  }
+  async function filingSeries(ticker,currency){
+    const D=root.MarketData;
+    if(!D||currency!=='USD'||!root.MarketPrices)return [];
+    const [doc,obs]=await Promise.all([read(D.url('eps')),root.MarketPrices.series(ticker,{allowSaved:true})]);
+    if(!doc||!D.listing([obs.item],{ticker,currency,basis:'source_close_not_total_return'})||!obs.item.exchange)return [];
+    return D.trailing(doc,obs);
+  }
+  // Leave the monthly archive untouched. Only a later, missing month can have
+  // a separately labelled endpoint, using the exact close in the visible range.
+  function trailingEndpoint(f,points){
+    if(f.ratioLabels?.[0]!=='Trailing P/E'||!points.length||!f.pe.length)return null;
+    const [date,price]=points.at(-1);
+    const last=f.pe.findLast(row=>row[0]<=date);
+    if(!last||last[0].slice(0,7)>=date.slice(0,7))return null;
+    const row=f.filingPE?.find(r=>r[0]===date);
+    return row&&row[2]?.filed<date&&row[2].ttm>0&&price/row[2].ttm===row[1]?row.slice(0,2):null;
   }
   // Matrix rows require separate trailing and forward histories, never a fallback
   // that displays one basis under the other basis's label.
@@ -189,16 +209,8 @@
     ]);
     const projected = forward(ticker, currency, monthly, editions);
     // Keep reported and derived series separate. Let the matrix give every dated archive cell first refusal.
-    const D=root.MarketData;
-    let filingPE=[];
-    if(D && currency==='USD' && root.MarketPrices){
-      try {
-        const [doc,obs]=await Promise.all([read(D.url('eps')),root.MarketPrices.series(ticker,{allowSaved:true})]);
-        if(D.listing([obs.item],{ticker,currency,basis:'source_close_not_total_return'})&&obs.item.exchange)
-          filingPE=D.trailing(doc,obs);
-      } catch { /* A missing archive cannot invalidate an existing ratio. */ }
-    }
+    const filingPE=await filingSeries(ticker,currency).catch(()=>[]);
     return { trailing: prior?.pe || [], filingPE, forward: projected.pe || [] };
   }
-  root.EquityFundamentals = {load, matrixRatios};
+  root.EquityFundamentals = {load, matrixRatios, trailingEndpoint};
 })(typeof window === 'undefined' ? globalThis : window);
