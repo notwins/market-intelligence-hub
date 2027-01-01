@@ -281,6 +281,7 @@
   </div>
   <div class="pricing-summary-product" data-strike-summary="sn">
     <h3 id="sn-strike-heading">SN · Structured note <span class="pricing-summary-date"></span></h3>
+    <p class="pricing-help" data-rounding-ignore>Desk and archive dates differ. Select a strike for exact terms. <a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-sn-pricing-2026-12-29-r2/index.html?mih-view=original#tenor-12m">29-Dec-26 · separate 200 / 250 bp comparison ↗</a></p>
     <div class="pricing-scroll" role="region" aria-labelledby="sn-strike-heading" tabindex="0"></div>
   </div>
   <div class="pricing-summary-product" data-strike-summary="si">
@@ -291,7 +292,8 @@
 </section>
 <dialog id="pricing-compare" aria-labelledby="compare-title">
   <div class="pricing-heading-line"><h2 id="compare-title"></h2><button type="button" autofocus>Close</button></div>
-  <p class="compare-basis"></p>
+  <p class="compare-quote-basis" data-rounding-ignore></p>
+  <p class="compare-basis" data-rounding-ignore></p>
   <div class="pricing-scroll" tabindex="0" role="region" aria-label="Terms by pricing source">
     <table aria-labelledby="compare-title"><thead></thead><tbody></tbody></table>
   </div>
@@ -476,13 +478,13 @@
 <script defer src="../vendor/jspdf-4.2.0.umd.min.js"></script>
 <script defer src="accumulator-format.js?v=20261223-return-grid"></script>
 <script defer src="accumulator-full-pack-themes.js?v=20261223-report-designs"></script>
-<script defer src="accumulator-3d-pdf.js?v=20261228-sn"></script>
+<script defer src="accumulator-3d-pdf.js?v=20270102.basis"></script>
 <script src="accumulator-3d-display.js?v=20261223-controls"></script>
 <script src="sn-iv-history.js?v=20261223-controls"></script>
 <script src="../stocks-beta2-charts.js?v=20261223-iv"></script>
 <script src="accumulator-model.js"></script>
 <script src="sn-strike-model.js?v=20261223"></script>
-<script src="accumulator-3d-pricing.js?v=20261228-sn&amp;ui=alpha"></script>
+<script src="accumulator-3d-pricing.js?v=20270102.basis&amp;ui=alpha"></script>
 <script src="accumulator-quote-plot.js?v=20261228.1"></script>
 <script defer src="sn-strike-panel.js?v=20261223-controls"></script>
 <script>

@@ -138,3 +138,28 @@ assert.deepEqual(pe.cells.slice(0,4),[{value:null},{value:8},{value:6,derived:tr
     console.log('PASS exact listings, dates, split anchor, EPS resets, IV precedence, FX direction, bond sides, matrix priority and read sharing');
   } finally {global.fetch=original;}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Minimal synthetic USD fixture, with no provider values.
+{
+  const {selectedFiling}=require('../site/shares-quarterly-core.js');
+  const source='https://www.sec.gov/Archives/edgar/data/123/000000012326000001/test.htm';
+  const table={form:'10-Q',label:'Q1 2026',url:source,end:'2026-03-31',filed:'2026-05-08'};
+  const quarter={cash:[table],balance:[table]};
+  const fact={kind:'10-Q',period:table.label,source,end:table.end,filed:table.filed,
+    span:'quarter',currency:'USD',values:{revenue:0,dilutedEps:1.25,netIncome:99,pretaxIncome:7},
+    refs:{revenue_quarter:source+'#f-11',diluted_eps_quarter:source+'#f-12',net_income_prior_quarter:source+'#f-13',
+      pretax_income_quarter:'https://example.invalid/#f-14'}};
+  const select=(facts=[fact],tables=quarter,day='2026-05-11')=>selectedFiling({
+    asOf:'2026-05-10',listings:{'TEST US':{issuer:'TEST-US',currency:'USD',observations:facts}}},
+    'TEST US',tables,'income',day);
+  assert.deepEqual(select().items.map(r=>[r.value,r.unit]),[[0,'USD million'],[1.25,'USD/share']]);
+  for(const edit of [{currency:'EUR'},{span:'year'},{kind:'10-K'},{period:'Q4 2025'},
+      {end:'2026-03-30'},{filed:'2026-05-09'},{source:source+'x'},{kind:'Morningstar'}]){
+    assert.equal(select([{...fact,...edit}]),null);
+  }
+  assert.equal(select([fact],quarter,'2026-05-07'),null);
+  assert.equal(select([fact,fact]),null);
+  assert.equal(select([fact],{...quarter,income:[table]}),null);
+  assert.equal(select([fact],{...quarter,cash:[]}),null);
+  assert.equal(select([{...fact,reconciledFields:['revenue']}]).items.length,1);
+}

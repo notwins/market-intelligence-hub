@@ -1688,7 +1688,7 @@
       "date": "2026-12-01",
       "owner": "Issuer filing archive",
       "cadence": "As filed",
-      "definition": "153 listing mappings. 69 issuers have all three quarterly tables. Dates show the most recent indexed filing per issuer. Reporting periods can differ by statement.",
+      "definition": "153 listing mappings. 69 issuers have all three quarterly tables. Dates show the most recent indexed filing per issuer. Reporting periods can differ by statement. Where a quarterly table is missing, Company statement history can show selected 10-Q lines from the shared quarterly reader. Two companion tables must match the SEC filing and fiscal period. Selected lines do not count as complete statements.",
       "consumers": "Stocks • SI Beta 2 • Cross-Asset • Valuation",
       "rights": "Reference only",
       "status": "Partial",

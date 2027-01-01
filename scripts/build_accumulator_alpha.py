@@ -79,17 +79,7 @@ def build():
 <section class="panel" id="overview"''')
     change('value="client">Client one-pager', 'value="client" selected>Client one-pager')
     change('value="brief" selected>Section brief', 'value="brief">Section brief')
-    # Reuse Beta's exact conversion, quote IDs and model for the separately quoted grid.
-    change('<script id="accumulator-model">', '<script src="accumulator-spread-quotes.js?v=20261228-sn"></script><script id="accumulator-model">')
-    change('const tableQuotes = pricingTables.flatMap', """const additionalGrid = {...window.AccumulatorSpreadQuotes.snDesk200, id:'sn200'};
-  const tableQuotes = pricingTables.concat(additionalGrid).flatMap""")
-    change('return {quotes,earlierQuotes,pricingTables,', 'return {quotes,earlierQuotes,additionalGrid,pricingTables,')
-    change("el('overviewPaths').innerHTML=el('quickPaths').innerHTML", """const lowerGrid=A.additionalGrid;
-  const label='<h3>SN · '+lowerGrid.upfrontBps+' bp upfront · '+lowerGrid.asOf+'</h3>';
-  el('snQuotes').insertAdjacentHTML('beforeend',label+pricingTableMarkup(lowerGrid,false));
-  el('quote-picker-grids').querySelector('.sn').insertAdjacentHTML('beforeend',label+pricingTableMarkup(lowerGrid,true));
-  el('overviewPaths').innerHTML=el('quickPaths').innerHTML""")
-    change("+' · SN 300 bp upfront';", "+' · SN 300 bp / 200 bp upfront';")
+    # Beta and Alpha now consume the same two dated SN grids.
     change('</body>', '''<script src="accumulator-3d-pricing.js?v=20261228-sn&amp;ui=alpha" defer></script>
 <script src="accumulator-quote-plot.js?v=20261228.1" defer></script>
 <script src="accumulator-alpha.js?v=1" defer></script>

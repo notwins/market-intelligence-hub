@@ -166,16 +166,39 @@
     $('to').innerHTML=ds.slice(1).reverse().map(d=>opt(d,date(d))).join('');
     $('from').value=ds.at((otc()||(!model&&$('group').value==='bond'))?-2:-13);
     if(restore)for(const k of ['from','to','month'])if(ds.includes(restore[k]))$(k).value=restore[k];
+    draw();
+  }
+  function basisNote() {
+    const model=state.basis==='model',calendar=$('calendar');
     $('basisNote').innerHTML=(model?
       '<strong>Modeled USD zero-coupon returns.</strong> Fed curve estimates only. The dates and ranks are independent of observed markets.':
       state.basis==='price'?'<strong>USD price change.</strong> Equities and price indices exclude dividends. Treasury clean prices exclude interest.':
       '<strong>USD total return.</strong> Shares use matched adjustment factors through '+date(state.adjustedCut)+'. Indices include reinvestment and Treasury returns include accrued interest and coupons.')+
-      (weekly()?' All assets use the same Friday-week dates.':otc()?' Using common dated marks for every asset.':model?' Curve through '+date(last)+'.':calendar.value==='adjusted'?' Switch to Price only for newer share closes.':'')+' <a href="#method">Method ↓</a>';
-    if(!model)$('basisNote').insertAdjacentHTML('beforeend',' <a href="#adrReview">TSM · price only, ADR dividends under review</a>');
-    draw();
+      (weekly()?' All assets use the same Friday-week dates.':otc()?' Using common dated marks for every asset.':model?'':calendar.value==='adjusted'?' Switch to Price only for newer share closes.':'')+' <a href="#method">Method ↓</a>';
+    const treasury = !model && $('group').value==='bond';
+    if (model || treasury) {
+      const records=bonds(state.basis);
+      const available=records.filter(row=>row.values.size);
+      const common=available.length?[...available[0].values.keys()].filter(d=>available.every(r=>r.values.has(d))).sort():[];
+      const stamp=d=>d.slice(8)+'-'+new Date(d+'T12:00:00Z').toLocaleString('en-GB',{month:'short',timeZone:'UTC'})+'-'+d.slice(2,4);
+      const span=common.length?stamp(common[0])+' to '+stamp(common.at(-1)):'No common observations';
+      const missing=records.find(row=>row.years===5 && !row.values.size);
+      const summary=document.createElement('span');
+      summary.id='treasury-coverage';
+      summary.textContent=' '+(model?'Simulated STRIPS · no traded STRIPS prices. ':
+        'Indicative midpoints, not executable prices. ')+(missing?'5Y history unavailable. ':'')+
+        available.length+' of 5 '+(model?'model series':'fixed issues')+' · '+span+'. ';
+      const link=document.createElement('a');
+      link.href=model?'data/cross-asset-zero-curve.json':'data/Bond%20Prices%20-%20Type%20JSON%20-%2016-Nov-03.10.json';
+      link.textContent=model?'Fed curve data':'Dated quotes';
+      summary.append(link);
+      $('basisNote').append(summary);
+    }
+    if(!model&&!treasury)$('basisNote').insertAdjacentHTML('beforeend',' <a href="#adrReview">TSM · price only, ADR dividends under review</a>');
   }
   function draw() {
     if(!state.loaded)return;
+    basisNote();
     const rows=universe(),wanted=state[selection()],scope=$('group').value;
     const one=monthDates(),range=rangeDates();
     const rank=ds=>E.rank(rows,state.dates,ds,state.basis,weekly());
@@ -214,7 +237,7 @@
     $('clearLines').disabled=!selected.length;
     $('allLines').disabled=selected.length===(model?5:38);
     $('groupState').textContent=state.picked.length+' lines shown'+(missed?' · '+missed+' without matched dates or basis':'')+
-      (state.previous?' · Using Treasury mark dates for all lines. Remove UST to restore dates.':model?' · Model only':' · Companies follow the Top 30 directory.');
+      (state.previous?' · Using Treasury mark dates for all lines. Remove UST to restore dates.':model?' · Model only':$('group').value==='bond'?' · Indicative Treasury marks':' · Companies follow the Top 30 directory.');
   }
   function choose(next) {
     const bonds=E.groups[0].members;

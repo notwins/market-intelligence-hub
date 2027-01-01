@@ -146,6 +146,7 @@
 <script defer src="../nvda-sigma-chart.js?v=20261222.earnings"></script>
 <link rel="stylesheet" href="accumulator-model-pricing.css?v=20261222-direct">
 <link rel="stylesheet" href="../ui-version.css?v=1"><script defer src="../ui-version.js?v=1"></script>
+<link rel="stylesheet" href="accumulator-desk.css?v=1">
 </head>
 <body data-tool-art="beta" data-tool-style="analytical" class="accumulator-beta">
 <div class="top"><nav class="wrap" aria-label="Breadcrumb"><a href="../desk.html">Market Intel</a><span>/</span><a href="../v4.html#tools">Tools</a><span>/</span><a href="accumulator.html">Accumulator</a><span>/</span><b aria-current="page">Beta 2</b><span>/</span><a href="accumulator-3d.html">3D pricing</a><span>/</span><a href="accumulator-alpha.html">SN Alpha</a></nav></div>
@@ -212,6 +213,12 @@
 <aside id="client-sheet" aria-labelledby="clientSheetTitle" data-scenario-export>
   <div class="client-sheet-summary">
     <h3 id="clientSheetTitle">Client pricing &amp; payoff sheet</h3>
+    <div id="sn-desk-terms" aria-label="Dated SN scenarios">
+      <strong></strong>
+      <div class="desk-buttons" role="group" aria-label="Select indicative SN terms"></div>
+      <output aria-live="polite"></output>
+      <a href="https://notwins.github.io/market-intelligence-content/research/standalone-nvda-sn-pricing-2026-12-29-r2/index.html?mih-view=original#tenor-12m">29-Dec-26 · separate 200 / 250 bp comparison ↗</a>
+    </div>
     <dl id="sheet-terms" class="sheet-terms" aria-label="Scheduled trade terms" hidden>
       <div class="sheet-dates"><dt>Start date</dt><dd id="sheet-start"></dd></div>
       <div class="sheet-dates"><dt title="Estimated scheduled maturity">End date (est.)</dt><dd id="sheet-end"></dd></div>
@@ -1021,12 +1028,14 @@
 <script src="accumulator-beta-default-trades.js?v=20261222-names"></script>
 <script src="accumulator-beta-saved-setups.js?v=20261222-names"></script>
 <script src="accumulator-beta-table-view.js?v=20261214-si-sofr"></script>
-<script src="accumulator-quotes.js?v=20261228-sn"></script><script id="accumulator-model">
+<script src="accumulator-quotes.js?v=20261228-sn"></script><script src="accumulator-spread-quotes.js?v=20261228-sn"></script><script id="accumulator-model">
 'use strict';
 const Accumulator = (() => {
   const pricingTables = window.AccumulatorQuotes;
   const quoteId = (table, row, minimum) => [table.id, row.months, row.ko, minimum].join('-');
-  const tableQuotes = pricingTables.flatMap(table =>
+  const sn200 = window.AccumulatorSpreadQuotes?.snDesk200;
+  const additionalGrid = sn200?.id==='sn' && sn200.upfrontBps===200 ? {...sn200,id:'sn200'} : null;
+  const tableQuotes = (additionalGrid?pricingTables.concat(additionalGrid):pricingTables).flatMap(table =>
     table.rows.flatMap(row => (row.guarantees || table.guarantees).flatMap((minimum, column) => {
       const strike = row.strikes[column];
       return strike === null ? [] : [{
@@ -1079,7 +1088,7 @@ const Accumulator = (() => {
     const step=1.2815515655446004*vol*Math.sqrt(month/12);
     return [spot*Math.exp(-step),spot*Math.exp(step)];
   }
-  return {quotes,earlierQuotes,pricingTables,quoteId,indicationDates,scenarios,scale,terms,simulate,history,cone,precision};
+  return {quotes,earlierQuotes,additionalGrid,pricingTables,quoteId,indicationDates,scenarios,scale,terms,simulate,history,cone,precision};
 })();
 </script>
 <script>
@@ -1389,7 +1398,7 @@ function pricingTableMarkup(table,loading){
 function populate(){
   A.quotes.forEach(q=>el('quote').add(new Option(quoteLabel(q),q.id)));
   el('quote').value=defaultQuoteId;
-  el('quote-dates').textContent='Indicative quotes · '+A.indicationDates(A.pricingTables)+' · SN 300 bp upfront';
+  el('quote-dates').textContent='Indicative quotes · '+A.indicationDates(A.pricingTables)+' · SN 300 bp'+(A.additionalGrid?' / 200 bp':'')+' upfront';
   const earlier=(table,loading)=>A.earlierQuotes.map(q=>
     tenorTable(table,q.months,[{days:q.days,ko:q.ko,strikes:[q.strike],quoteId:q.id}],[q.minimum],loading,true)).join('');
   el('quote-picker-grids').innerHTML=A.pricingTables.map(table=>{
@@ -1402,6 +1411,12 @@ function populate(){
     return '<section class="quote-issuer '+table.id+'"><h3>'+title+'</h3><p class="pricing-note">'+note+
       '</p>'+pricingTableMarkup(table,true)+(table.id==='sn'?earlier(table,true):'')+'</section>';
   }).join('');
+  if(A.additionalGrid){
+    const lowerGrid=A.additionalGrid;
+    const label='<h3>SN · '+lowerGrid.upfrontBps+' bp upfront · '+lowerGrid.asOf+'</h3>';
+    el('snQuotes').insertAdjacentHTML('beforeend',label+pricingTableMarkup(lowerGrid,false));
+    el('quote-picker-grids').querySelector('.sn').insertAdjacentHTML('beforeend',label+pricingTableMarkup(lowerGrid,true));
+  }
   el('overviewPaths').innerHTML=el('quickPaths').innerHTML=A.scenarios.map(s=>'<button data-scenario="'+s.id+'">'+s.name+'</button>').join('');
 }
 function updatePricingGrid(){
@@ -2108,7 +2123,8 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 <script src="../stocks-beta3-quarterly-charts.js?v=20261127.revenue-labels" defer></script>
 <script src="accumulator-beta-nvda-analysis.js?v=20261214-peer-financials" defer></script>
 <script src="accumulator-beta-pdf-graphics.js?v=20261218-flat-overview" defer></script>
-<script src="accumulator-client-sheet.js?v=20261223-return-grid" defer></script>
+<script src="accumulator-desk.js?v=1" defer></script>
+<script src="accumulator-client-sheet.js?v=20270102.basis" defer></script>
 <dialog id="beta-setups" aria-labelledby="beta-setups-title">
   <div class="beta-setups-heading">
     <h2 id="beta-setups-title">Saved setups</h2>

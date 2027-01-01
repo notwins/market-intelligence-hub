@@ -14,7 +14,7 @@
   const usdAttr = value => value === null ? '' : ' data-usd-value="' + value + '"';
   const formatDay = iso => date.format(new Date(iso + 'T12:00:00Z'));
   const deskLabel = source => source.upfrontBps ? 'Desk ' + source.upfrontBps + ' bp' : 'Desk';
-  const chargeLabel = source => source.spreadBps === null ? deskLabel(source) : source.spreadBps + ' bp';
+  const chargeLabel = source => source.spreadBps === null || source.upfrontBps ? deskLabel(source) : source.spreadBps + ' bp';
   // Keep the two contemporary SN quotes together ahead of archived grids.
   const summarySourceOrder = sources => sources.slice().sort((a, b) => Number(Boolean(b.upfrontBps)) - Number(Boolean(a.upfrontBps)));
   function quoteDates(sources) {
@@ -68,19 +68,29 @@
   }
 
   // The web grids, printable summaries and daily attachment all use this exact cell order.
+  function uniqueTerms(rows) {
+    const terms = new Map();
+    for (const row of rows) {
+      const key = termKey(row);
+      terms.set(key, terms.has(key) ? null : row);
+    }
+    return terms;
+  }
   function summaryRows(grids) {
     const levels = new Map();
-    const columns = grids.map(rows => new Map(rows.map(row => {
-      if (!levels.has(row.tenor)) levels.set(row.tenor, new Set());
-      levels.get(row.tenor).add(row.ko);
-      return [termKey(row), row.cents];
-    })));
+    const columns = grids.map(rows => {
+      for (const row of rows) {
+        if (!levels.has(row.tenor)) levels.set(row.tenor, new Set());
+        levels.get(row.tenor).add(row.ko);
+      }
+      return uniqueTerms(rows);
+    });
     return [...levels].sort(([a], [b]) => b - a).map(([tenor, knocks]) => ({
       tenor,
       rows: [...knocks].sort((a, b) => b - a).map(ko => ({
         ko, cells: guarantees.flatMap(g => {
           const key = termKey({tenor, ko, g});
-          return columns.map(column => ({key, cents: column.get(key) ?? null}));
+          return columns.map(column => ({key, cents: column.get(key)?.cents ?? null}));
         })
       }))
     }));
@@ -296,7 +306,7 @@
       '</tr><tr>' + headings + '</tr></thead>' + body + '</table>';
   }
 
-  function mountSummaries(spot, target) {
+  function mountSummaries(spot, target, closeDay = () => null) {
     const section = document.getElementById('strike-summary');
     const dialog = document.getElementById('pricing-compare');
     const picker = document.getElementById('summary-tenor');
@@ -343,8 +353,22 @@
       const price = spot(), trade = target();
       const rows = grids.map(grid => grid.get(key)).map(row => row?.cents == null ? null : amounts(row, price, trade));
       const first = rows.find(Boolean);
+      const current = sources.findIndex(s => s.id === button.dataset.source);
+      const selectedQuote = rows[current], src = sources[current];
+      if (!first || !selectedQuote || !src) return;
+      const basis = src.theoretical ? 'Model estimate' : src.upfrontBps ? 'Indicative upfront' :
+        src.spreadBps !== null ? 'Archived spread' : 'Indicative desk';
+      const charge = src.upfrontBps ?? src.spreadBps;
+      const info = dialog.querySelector('.compare-quote-basis');
+      const quoteDay = formatDay(src.asOf);
+      const reference = closeDay();
+      if (info) info.textContent = src.issuer.toUpperCase() + ' · ' + basis +
+        (charge!=null ? ' ' + charge + ' bp' : '') + ' · ' + quoteDay + ' · ' +
+        summaryStrike(selectedQuote.cents) + ' strike · ' + (selectedQuote.days ?? '—') + ' trading days. ' +
+        (price===null ? 'No reference price.' : 'Illustration at ' + money(price) +
+          (reference ? ' close on ' + formatDay(reference) : ' manual reference') + '.');
       dialog.querySelector('h2').textContent = tenor + 'M tenor · KO ' + ko + '% · GM ' + gm;
-      dialog.querySelector('.compare-basis').textContent = 'NVDA ' + money(price) + '   ·   KO ' + money(first.koPrice) + '   ·   Target ' + money(trade);
+      dialog.querySelector('.compare-basis').textContent = 'KO ' + money(first.koPrice) + '   ·   Target ' + money(trade);
       const metrics = [
         ['Strike', r => percent.format(r.cents / 100) + '%'],
         ['Strike USD', r => money(r.strikePrice)],
@@ -360,14 +384,15 @@
       ];
       dialog.querySelector('thead').innerHTML = '<tr><th scope="col">Terms</th>' +
         sources.map(s => '<th scope="col">' + s.issuer.toUpperCase() + ' ' +
-          (s.theoretical ? 'Est. ' + s.spreadBps + ' bp' : chargeLabel(s)) +
+          (s.theoretical ? 'Est. ' + s.spreadBps + ' bp' : s.upfrontBps ? deskLabel(s) :
+            s.spreadBps !== null ? 'Archive ' + chargeLabel(s) : chargeLabel(s)) +
           '<br><small>' + formatDay(s.asOf) + '</small></th>').join('') + '</tr>';
       dialog.querySelector('tbody').innerHTML = metrics.map(([name, format], index) =>
-        '<tr><th scope="row">' + name + '</th>' + rows.map(r => !r ? '<td>—</td>' :
+        (index < 2 ? '<tr data-rounding-ignore>' : '<tr>') + '<th scope="row">' + name + '</th>' + rows.map(r => !r ? '<td>—</td>' :
           '<td class="' + (index < 2 ? strikeHeat(r.cents) : '') + '">' + format(r) + '</td>').join('') + '</tr>'
       ).join('');
       dialog.querySelector('.compare-dates').textContent = sources.some(s => s.theoretical) ?
-        'Est. indicates a modelled strike.' : '';
+        'Est. indicates a modelled strike. Compare only the same quote date, trading days and guarantee.' : 'Check the quote date and trading days for each column.';
       dialog.showModal();
       const scroller = dialog.querySelector('.pricing-scroll');
       scroller.scrollLeft = 0;
@@ -378,7 +403,7 @@
     });
     return function render(nextSources) {
       sources = ['sn', 'si'].flatMap(issuer => summarySourceOrder(nextSources.filter(source => source.issuer === issuer)));
-      grids = sources.map(source => new Map(source.rows.map(row => [termKey(row), row])));
+      grids = sources.map(source => uniqueTerms(source.rows));
       const focus = document.activeElement.dataset;
       for (const product of section.querySelectorAll('[data-strike-summary]')) {
         const productSources = sources.filter(source => source.issuer === product.dataset.strikeSummary);
@@ -426,7 +451,7 @@
     const spot = () => valueOf(spotInput);
     const target = () => valueOf(amountInput);
     const desks = sources.filter(source => source.spreadBps === null);
-    const renderSummaries = mountSummaries(spot, target);
+    const renderSummaries = mountSummaries(spot, target, () => customSpot ? null : closeDate);
     const hasQuotedSN200 = sources.some(source => source.id === 'sn-200' && source.upfrontBps);
     const estimatesAt = iv => desks.flatMap(desk => deskSpreadEstimates(desk, iv?.get(desk.asOf), root.SNStrikeModel))
       .filter(source => !hasQuotedSN200 || source.id !== 'sn-desk-200');
@@ -607,6 +632,7 @@
       setClose(price, asOf) {
         close = cents(price) / 100;
         closeDate = asOf;
+        spotInput.dataset.asOf = asOf;
         closeLabel.textContent = 'NVDA regular close · ' + date.format(new Date(asOf + 'T12:00:00Z')) + ' · ' + money(close);
         if (customSpot) return;
         spotInput.value = close;

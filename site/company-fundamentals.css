@@ -445,3 +445,10 @@ market-statement-history { display: block; min-width: 0; width: 100%; scroll-mar
 @media (prefers-reduced-motion: reduce) {
   .fund-scroll-frame::before, .fund-scroll-frame::after { transition: none; }
 }
+
+.fund-history [data-selected-filing]{margin:.55rem 0;border-block:1px solid var(--fh-line);padding:.5rem 0;overflow-x:auto}
+.fund-history [data-selected-filing] summary{font-weight:700;color:var(--fh-accent);cursor:pointer;white-space:normal}
+.fund-history [data-selected-filing] table{width:100%;border-collapse:collapse;font:inherit;font-size:.9rem}
+.fund-history [data-selected-filing] :is(td,th){text-align:left;white-space:normal;padding:.34rem;border-bottom:1px solid var(--fh-line)}
+.fund-history [data-selected-filing] tr>:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fund-history [data-selected-filing] a{color:var(--fh-accent);text-decoration:underline}

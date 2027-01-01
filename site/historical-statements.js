@@ -121,6 +121,7 @@ export async function mount(body, listing, services) {
     + (issuer?.interim ? '<option value="interim">Half-year</option>' : '') + '</select></label>'
     + '<label>Source <select aria-label="Source" data-history-source><option value="filings">Company filings</option>'
     + '<option value="archive">Historical market data</option></select></label></div>'
+    + '<details data-selected-filing hidden></details>'
     + '<p class="fund-note" data-history-note role="status"></p><div data-history-view></div>';
 
   const tabs = body.querySelector('.fund-history-tabs');
@@ -165,8 +166,49 @@ export async function mount(body, listing, services) {
     else if (issuer?.annual?.income?.length) frequency.value = 'annual';
   }
 
+  const selected=body.querySelector('[data-selected-filing]');
+  async function selectedFacts(revision) {
+    selected.hidden=true;
+    selected.replaceChildren();
+    const core=globalThis.SharesQuarterlyCore, quarter=issuer?.quarterly;
+    const section=kind;
+    if(frequency.value!=='quarterly'||!quarter||!['income','balance'].includes(section)||
+       quarter[section]?.length||!quarter.cash?.length||!core?.selectedFiling)return;
+    let bundle;
+    try { bundle=core.data||await core.load(); } catch { return; }
+    if(request!==revision||!body.isConnected)return;
+    const current=core.selectedFiling(bundle,ticker,quarter,section);
+    if(!current)return;
+    const stamp=d=>d.slice(8)+'-'+new Date(d+'T12:00:00Z').toLocaleString('en-US',{month:'short',timeZone:'UTC'})+'-'+d.slice(2,4);
+    const caption=document.createElement('summary');
+    caption.textContent=current.period+' · '+types[section]+' · '+current.items.length+' selected 10-Q lines';
+    const desc=document.createElement('p');
+    desc.className='fund-note';
+    desc.textContent='Period ended '+stamp(current.end)+' · Filed '+stamp(current.filed)+'. Selected SEC figures only. Historical tables and calculated ratios are unchanged.';
+    const table=document.createElement('table');
+    table.setAttribute('aria-label',caption.textContent);
+    const head=table.createTHead().insertRow();
+    for(const name of ['SEC filing line','Unit',current.period]){
+      const th=document.createElement('th');
+      th.scope='col';th.textContent=name;head.append(th);
+    }
+    const rows=table.createTBody();
+    for(const line of current.items){
+      const row=rows.insertRow(),link=document.createElement('a');
+      link.href=line.ref;link.textContent=line.label;
+      const name=document.createElement('th');
+      name.scope='row';name.append(link);row.append(name);
+      row.insertCell().textContent=line.unit;
+      const figure=row.insertCell();
+      figure.textContent=line.value.toLocaleString('en-US',{maximumFractionDigits:line.unit==='USD/share'?2:6});
+      figure.title=String(line.value)+' '+line.unit;
+    }
+    selected.append(caption,desc,table);
+    selected.hidden=false;
+  }
   async function paint() {
     const revision = ++request;
+    void selectedFacts(revision);
     const periods = filed();
     state.frequency = frequency.value;
     disposeGrid?.();
