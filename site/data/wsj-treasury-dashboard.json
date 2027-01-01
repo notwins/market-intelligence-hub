@@ -2,9 +2,9 @@
   "schema_version": 1,
   "source": "The Wall Street Journal — U.S. Treasury Quotes",
   "source_url": "https://www.wsj.com/market-data/bonds/treasuries",
-  "as_of": "2026-12-30",
+  "as_of": "2026-12-31",
   "time_precision": "date_only",
-  "verified_on_sgt": "2026-12-31",
+  "verified_on_sgt": "2027-01-01",
   "basis": "WSJ Asked yield column, percent per annum, for six individually quoted Treasury securities. Not auction rates, executable quotes or constant-maturity par estimates. Bill Bid/Asked discount-rate columns are not used as yields.",
   "selection_note": "Illustrative maturity samples, not a claim that issues are on-the-run or exact constant maturities. Each sample is matched by maturity and, for notes and bonds, coupon.",
   "quotes": [
@@ -13,190 +13,190 @@
       "kind": "bill",
       "maturity": "2027-05-13",
       "coupon_percent": null,
-      "asked_yield_percent": 4.477,
-      "quote_date": "2026-12-30"
+      "asked_yield_percent": 4.522,
+      "quote_date": "2026-12-31"
     },
     {
       "term": "~1Y",
       "kind": "bill",
       "maturity": "2027-10-28",
       "coupon_percent": null,
-      "asked_yield_percent": 4.616,
-      "quote_date": "2026-12-30"
+      "asked_yield_percent": 4.694,
+      "quote_date": "2026-12-31"
     },
     {
       "term": "2Y",
       "kind": "note",
       "maturity": "2028-11-15",
       "coupon_percent": 3.5,
-      "asked_yield_percent": 4.83,
-      "quote_date": "2026-12-30",
-      "bid_price": 97.609375,
-      "ask_price": 97.640625
+      "asked_yield_percent": 4.982,
+      "quote_date": "2026-12-31",
+      "bid_price": 97.359375,
+      "ask_price": 97.390625
     },
     {
       "term": "5Y",
       "kind": "note",
       "maturity": "2031-11-15",
       "coupon_percent": 1.375,
-      "asked_yield_percent": 4.872,
-      "quote_date": "2026-12-30",
-      "bid_price": 84.9453125,
-      "ask_price": 84.9921875
+      "asked_yield_percent": 5.038,
+      "quote_date": "2026-12-31",
+      "bid_price": 84.328125,
+      "ask_price": 84.375
     },
     {
       "term": "10Y",
       "kind": "note",
       "maturity": "2036-11-15",
       "coupon_percent": 5,
-      "asked_yield_percent": 5.05,
-      "quote_date": "2026-12-30",
-      "bid_price": 99.546875,
-      "ask_price": 99.609375
+      "asked_yield_percent": 5.202,
+      "quote_date": "2026-12-31",
+      "bid_price": 98.38671875,
+      "ask_price": 98.44921875
     },
     {
       "term": "~30Y",
       "kind": "bond",
       "maturity": "2056-08-15",
       "coupon_percent": 5.125,
-      "asked_yield_percent": 5.469,
-      "quote_date": "2026-12-30",
-      "bid_price": 94.91796875,
-      "ask_price": 94.98046875
+      "asked_yield_percent": 5.586,
+      "quote_date": "2026-12-31",
+      "bid_price": 93.296875,
+      "ask_price": 93.359375
     }
   ],
   "sweet_spot": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "quotes": {
       "US912810PT97": [
-        98.4921875,
-        98.5546875,
-        4.932
+        97.3125,
+        97.375,
+        5.085
       ],
       "US912810PU60": [
-        100.4296875,
-        100.4921875,
-        4.938
+        99.265625,
+        99.328125,
+        5.083
       ],
       "US912810PW27": [
-        94.8828125,
-        94.9453125,
-        4.971
+        93.65625,
+        93.71875,
+        5.123
       ],
       "US912810PX00": [
-        95.625,
-        95.6875,
-        5.001
+        94.4453125,
+        94.5078125,
+        5.144
       ],
       "US912810QB70": [
-        91.9921875,
-        92.0546875,
-        5.124
+        90.65625,
+        90.71875,
+        5.281
       ],
       "US912810QC53": [
-        93.8828125,
-        93.9453125,
-        5.158
+        92.5703125,
+        92.6328125,
+        5.308
       ],
       "US912810QD37": [
-        92.4375,
-        92.5,
-        5.18
+        91.09375,
+        91.15625,
+        5.333
       ],
       "US912810QE10": [
-        94.453125,
-        94.515625,
-        5.206
+        93.140625,
+        93.203125,
+        5.352
       ],
       "US912810QH41": [
-        91.8359375,
-        91.8984375,
-        5.224
+        90.53125,
+        90.59375,
+        5.37
       ],
       "US912810QL52": [
-        90.09375,
-        90.15625,
-        5.258
+        88.8046875,
+        88.8671875,
+        5.401
       ],
       "US912810QN19": [
-        94.8671875,
-        94.9296875,
-        5.263
+        93.53125,
+        93.59375,
+        5.404
       ],
       "US912810QQ40": [
-        90.84375,
-        90.90625,
-        5.286
+        89.5234375,
+        89.5859375,
+        5.428
       ],
       "US912810TU25": [
-        88.3984375,
-        88.4609375,
-        5.438
+        87.0234375,
+        87.0859375,
+        5.577
       ],
       "US912810TW80": [
-        92.390625,
-        92.453125,
-        5.439
+        90.9609375,
+        91.0234375,
+        5.578
       ],
       "US912810TZ12": [
-        89.359375,
-        89.421875,
-        5.458
+        87.953125,
+        88.015625,
+        5.597
       ],
       "US912810UB25": [
-        90.6015625,
-        90.6640625,
-        5.463
+        89.203125,
+        89.265625,
+        5.599
       ],
       "US912810UD80": [
-        84.75,
-        84.8125,
-        5.479
+        83.4140625,
+        83.4765625,
+        5.614
       ],
       "US912810UF39": [
-        90.265625,
-        90.328125,
-        5.48
+        88.890625,
+        88.953125,
+        5.612
       ],
       "US912810UJ50": [
-        91.5703125,
-        91.6328125,
-        5.484
+        90.15625,
+        90.21875,
+        5.617
       ],
       "US912810UL07": [
-        94.390625,
-        94.453125,
-        5.482
+        92.9453125,
+        93.0078125,
+        5.615
       ],
       "US912810UN62": [
-        92.7890625,
-        92.8515625,
-        5.492
+        91.3515625,
+        91.4140625,
+        5.624
       ],
       "US912810UQ93": [
-        89.75,
-        89.8125,
-        5.499
+        88.3359375,
+        88.3984375,
+        5.631
       ],
       "US912810UT33": [
-        89.6171875,
-        89.6796875,
-        5.504
+        88.2265625,
+        88.2890625,
+        5.633
       ],
       "US912810UV88": [
-        94.0234375,
-        94.0859375,
-        5.5
+        92.59375,
+        92.65625,
+        5.627
       ],
       "US912810UX45": [
-        95.47265625,
-        95.53515625,
-        5.499
+        94.01953125,
+        94.08203125,
+        5.627
       ],
       "US912810UZ92": [
-        98.515625,
-        98.578125,
-        5.493
+        97.0078125,
+        97.0703125,
+        5.621
       ]
     }
   }
