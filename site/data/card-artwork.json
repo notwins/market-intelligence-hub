@@ -1,16 +1,16 @@
 {
   "briefings": {
-    "2026-12-29": {
-      "bonds": "markets-playfairs-national-debt-of-england",
-      "earnings": "geometry-el-lissitzkys-proun-93",
-      "economy": "geometry-paul-klees-red-balloon",
-      "news": "geometry-el-lissitzkys-proun-5a"
-    },
     "2026-12-30": {
       "bonds": "geometry-paul-klees-red-balloon",
       "earnings": "geometry-hilma-af-klints-old-age",
       "economy": "geometry-el-lissitzkys-proun-s-k-study",
       "news": "computing-raptor-lake-processor-layout"
+    },
+    "2026-12-31": {
+      "bonds": "geometry-el-lissitzkys-proun-s-k-study",
+      "earnings": "geometry-hilma-af-klints-the-ten-largest-no-6",
+      "economy": "markets-united-states-manufacturing-statistics",
+      "news": "engineering-steam-engine-cross-sections"
     }
   },
   "news": {
@@ -512,17 +512,17 @@
   "schema_version": 1,
   "topics": {
     "briefings": {
-      "2026-12-29": {
-        "bonds": "rates",
-        "earnings": "markets",
-        "economy": "economy",
-        "news": "markets"
-      },
       "2026-12-30": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
         "news": "computing"
+      },
+      "2026-12-31": {
+        "bonds": "rates",
+        "earnings": "markets",
+        "economy": "economy",
+        "news": "industry"
       }
     },
     "news": {
