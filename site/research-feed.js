@@ -6,7 +6,7 @@ const ID=/^[a-z][a-z0-9-]*-\d{4}-\d{2}-\d{2}(?:-r[1-9][0-9]*)?$/;
 const HASH=/^[a-f0-9]{64}$/;
 const CONTENT='https://notwins.github.io/market-intelligence-content/';
 const destination=(r,path,prefix='')=>(r.delivery_base||prefix)+path;
-const archiveNavigation='<script defer data-mih-archive-navigation src="/market-intelligence-hub/archive-navigation.js"></script>';
+const archiveNavigation='<script defer data-mih-archive-navigation src="/market-intelligence-hub/archive-navigation.js"><\/script>';
 function originalReportBytes(bytes){
  const text=new TextDecoder('utf-8',{ignoreBOM:true}).decode(bytes),start=text.indexOf(archiveNavigation);
  if(start<0)return bytes;

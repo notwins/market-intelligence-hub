@@ -106,6 +106,7 @@ class ArchitectureMapTests(unittest.TestCase):
         self.assertIn('id="viewport"',html);self.assertIn('id="import-board"',html)
         validator=(ROOT/'site/research-feed.js').read_text(encoding='utf-8')
         js=(ROOT/'site/blueprint.js').read_text(encoding='utf-8')
+        self.assertNotIn("</script",validator.lower(), "An inline end tag truncates the public map script")
         self.assertIn(validator,html);self.assertLess(html.index(validator),html.index(js))
         self.assertNotIn('id="automated-research"',html)
 

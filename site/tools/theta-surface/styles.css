@@ -11,3 +11,9 @@ dialog{width:min(490px,calc(100% - 24px));background:#111c2a;color:var(--text);b
 @media(max-width:940px){.shell{padding-inline:22px}.chart-grid{grid-template-columns:minmax(0,1fr) minmax(300px,.8fr)}.toolbar .side{margin-left:0}.surface-plot{min-height:350px}}
 @media(max-width:740px){.chart-grid{grid-template-columns:minmax(0,1fr)}.surface-plot{min-height:340px}.quote-strip{gap:11px;flex-wrap:wrap}.strip-value{padding-left:11px}.strip-right{margin-left:0}.toolbar{gap:12px}.quote-identity span{display:none}}
 @media(max-width:420px){.shell{padding-inline:12px}.top-actions{gap:7px}.status{font-size:.72rem}.brand{font-size:.95rem;gap:7px}.brand-icon{height:27px;width:27px}.top .button{padding-inline:7px;min-height:34px;font-size:.77rem}.panel-head{padding-inline:12px}.surface-plot{min-height:290px;margin-inline:8px}.panel-head h2{font-size:1.04rem}.surface-actions select{max-width:115px}.surface-actions{gap:4px}.toolbar{padding:12px}.watchlist button{padding-inline:11px}.quote-strip{padding:10px}.strip-right{font-size:.76rem}.decay-controls,.bars-wrap{padding-inline:12px}.zone{margin-inline:12px}}
+@media(max-width:740px){
+ .top-inner,.top-actions{flex-wrap:wrap}
+ .top-inner{padding-block:10px}
+ .top-actions{min-width:0;max-width:100%}
+ .top-actions a.button{display:inline-flex;align-items:center}
+}
