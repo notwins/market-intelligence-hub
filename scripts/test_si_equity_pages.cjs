@@ -256,6 +256,12 @@ console.log('PASS SI company pages: A4 ordering, aligned fiscal quarters, rounde
  const data={...market,points,provider:'Yahoo Finance',shareFinancials:result};
  const terms={...C.blank(),ko:105,strike:90,ki:65,months:11,step:3};
  const svg=S.landscapeSvg({symbol:'TEST'},data,2,5,{terms,chart:{cone:false}});
+ const local={...data,currency:'USD',shareFinancials:{...result,currency:'TWD',units:5,
+   quarters:result.quarters.map(q=>({...q,eps:null,pe:null}))},
+   earnings:result.quarters.map(q=>({date:q.date,eps:481.23,pe:429.67}))};
+ const ordinary=S.landscapeSvg({symbol:'TSM'},local,2,5,{terms,chart:{cone:false}});
+ assert.match(ordinary,/Diluted EPS · TWD/);
+ assert(!ordinary.includes('481.23')&&!ordinary.includes('429.67'));
  assert.match(svg,/viewBox="0 0 1132 800"/);
  assert.match(svg,/Diluted EPS · USD/);
  assert.match(svg,/Price \/ FCF \(TTM\)/);

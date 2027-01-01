@@ -112,8 +112,6 @@ async function loadSources(force=false){
  renderQuotes(); await Promise.all([loadSelected(),loadRates()]);
 }
 async function getEps(item){
- // An ordinary-share filing in TWD is not an ADR earnings observation.
- if(item.ticker==='TSM')return [];
  // Preserve issuer-level filing metadata, never assume per-share currency equals quote currency.
  const id=statementsIndex?.listings?.[item.ticker];if(!id||!/^[a-zA-Z0-9-]+$/.test(id))return [];
  const s=await json('data/historical-statements/'+id+'.json').catch(()=>null),map=new Map();
@@ -122,6 +120,11 @@ async function getEps(item){
   const r=period.rows?.filter(v=>Array.isArray(v)&&typeof v[1]==='string'&&/diluted/i.test(v[1])&&/(per.share|\beps\b)/i.test(v[1])&&number(v[2]));
   if(r?.length!==1)continue;
   const x={end:period.end,filed:period.filed,eps:r[0][2],unit:r[0][3]||'per share',basis:period.basis||'Reported filing line',url:safeUrl(period.url)};
+  if(item.ticker==='TSM'){
+   if(id!=='tsm'||r[0][3]!=='per share'||!period.rows.some(v=>v[1]==='Revenue'&&v[3]==='TWD')||
+      !x.url.startsWith('https://investor.tsmc.com/'))continue;
+   Object.assign(x,{id:'2330',exchange:'TWSE',currency:'TWD',unit:'TWD per ordinary share',shareBasis:'issuer diluted ordinary'});
+  }
   // SEC primary source review: Q3 2026 ASML 383.5 is diluted weighted-average shares in millions, not EPS.
   if(id==='asml'&&period.end==='2026-09-27'){x.eps=12.93;x.unit='EUR per ordinary share';x.basis='Reported diluted EPS: EUR per ordinary share (SEC filing verified)';x.url='https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/financial_statementsxusx.htm';}
   const k=x.end+'|'+x.filed;if(!map.has(k))map.set(k,x);
@@ -147,7 +150,10 @@ async function makeDataset(code){
   const iv=pickIv(item.ticker,item.currency,ivPayloads),open=openPoints(item,points),eps=await getEps(item);
   const reviewed=reviewedEvents(code,item,points);
   const rows=rvHistory(points).map(r=>{const o=open.get(r.date);const match=o&&Math.abs(o[2]-r.close)<=Math.max(.01,Math.abs(r.close)*.0005);return {...r,open:match?o[1]:null,iv:iv.byDate.get(r.date)||{}};});
-  return {code,item,rows,iv,eps:root.MarketData?.quarters(eps,reviewed)||eps,reviewed,saved:obs.saved,quote:obs.quote};
+  const adr=item.ticker==='TSM';
+  const ordinary=adr?root.MarketData?.ordinaryQuarters?.(epsArchive,item,eps)||[]:[];
+  const primary=root.MarketData?.quarters(adr?[]:eps,reviewed,item)??(adr?[]:eps);
+  return {code,item,rows,iv,eps:primary,ordinary,reviewed,saved:obs.saved,quote:obs.quote};
  })();datasets.set(code,p);try{return await p;}catch(e){datasets.delete(code);throw e;}
 }
 async function loadSelected(){
@@ -180,7 +186,7 @@ function td(x,cl=''){return '<td class="'+cl+'">'+esc(x)+'</td>'}
 function heat(v){return number(v)?v>=60?'heat-3':v>=35?'heat-2':'heat-1':'missing'}
 function renderDaily(){
  const h=Number($('horizon').value),i=H.indexOf(h),rows=(curr?.rows||[]).filter(r=>inRange(r.date)).slice(-30).reverse();
- $('daily-table').tHead.innerHTML='<tr>'+['Date','Open','Close','TTM EPS','P/E','Period end','Filed','IV '+h+'D','RV '+h+'D',...H.filter(x=>x!==h).map(x=>'RV '+x+'D')].map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr>';
+ $('daily-table').tHead.innerHTML='<tr>'+['Date','Open','Close',curr?.item.ticker==='TSM'?'TTM EPS · USD/ADR':'TTM EPS','P/E','Period end','Filed','IV '+h+'D','RV '+h+'D',...H.filter(x=>x!==h).map(x=>'RV '+x+'D')].map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr>';
  $('daily-table').tBodies[0].innerHTML=rows.map(r=>{const v=valuation(curr,r.date,r.close);return '<tr>'+td(r.date)+td(price(r.open))+td(price(r.close))+td((number(v?.ttm)&&v.basis?.startsWith('Estimated')?'~':'')+fmt(v?.ttm,2))+td((number(v?.pe)&&v.basis?.startsWith('Estimated')?'~':'')+fmt(v?.pe,1))+td(v?.end||'—')+td(v?.date||'—')+td(pct(r.iv[h]),heat(r.iv[h]))+td(pct(r.rv[i]),heat(r.rv[i]))+H.map((x,j)=>j===i?'':td(pct(r.rv[j]),heat(r.rv[j]))).join('')+'</tr>';}).join('')||'<tr><td colspan="21">No matched data in this window.</td></tr>';
 }
 function renderEps(){
@@ -191,8 +197,18 @@ function renderEps(){
    curr.reviewed.length?'Listing reviewed through '+evaluation.through:null,notice,
    v?.basis?.startsWith('Estimated')?'~ '+v.basis:null]:['No closing session in this window'];
  set('earnings-basis',notes.filter(Boolean).join(' · '));
+ const adr=curr?.item.ticker==='TSM';
+ $('eps-listing').hidden=$('ordinary-panel').hidden=!adr;
+ const link=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a>';
+ const epsNumber=r=>adr?r.eps.toFixed(2):fmt(r.eps,2);
+ const local=(curr?.ordinary||[]).filter(r=>inRange(r.filed)).slice().reverse();
+ $('ordinary-table').tBodies[0].innerHTML=local.map(r=>{
+  const f=r.confirmation;
+  return '<tr>'+td(r.end)+td(r.filed)+td(epsNumber(r))+td(r.unit)+'<td>'+link(r.url,'Release')+'</td><td>'+
+   (f&&inRange(f.filed)?link(f.url,f.filed):'—')+'</td></tr>';
+ }).join('')||'<tr><td colspan="6">No matched ordinary-share release in this window.</td></tr>';
  const rows=(curr?.eps||[]).filter(r=>inRange(r.filed)).slice(-40).reverse();
- $('eps-table').tBodies[0].innerHTML=rows.map(r=>'<tr>'+td(r.end)+td(r.filed)+td(fmt(r.eps,2))+td(r.basis)+'<td><a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">Original filing</a></td></tr>').join('')||'<tr><td colspan="5">No reviewed diluted EPS filing line available in this window.</td></tr>';
+ $('eps-table').tBodies[0].innerHTML=rows.map(r=>'<tr>'+td(r.end)+td(r.filed)+td(epsNumber(r))+td(r.unit)+td(adr?'Issuer diluted EPS':r.basis)+'<td><a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">Disclosure</a></td></tr>').join('')||'<tr><td colspan="6">No reviewed diluted EPS filing line available in this window.</td></tr>';
 }
 function renderQuotes(){
  const code=$('ticker').value,currency=$('quote-currency').value;
@@ -232,13 +248,20 @@ function plot(canvas,series,opt={}){
  ctx.textAlign='center';for(let n=0;n<num;n++){const j=num===1?0:Math.round(n*(labels.length-1)/(num-1));const x=xp(labels[j]);let label=labels[j];if(!opt.categorical)label=label.slice(0,7);ctx.textAlign=n===0?'left':n===num-1?'right':'center';ctx.fillText(label,x,Hh-8);}
  for(const s of series){ctx.beginPath();ctx.lineWidth=s.width||2;ctx.strokeStyle=s.color;ctx.lineJoin='round';ctx.lineCap='round';let open=false,prior=null;for(const [x,y] of s.values){if(!number(y)){open=false;prior=null;continue;}if(prior&&!opt.categorical&&dateGap(prior,x)>10)open=false;const xx=xp(x),yy=yp(y);if(open)ctx.lineTo(xx,yy);else{ctx.moveTo(xx,yy);ctx.lineTo(xx+.1,yy);}open=true;prior=x;}ctx.stroke();}
 }
-const equityHeader=['date','si_underlying','registered_ticker','company','exchange','currency','open','close','close_source_url','open_source_url',...H.flatMap(h=>['iv'+h+'_pct','iv'+h+'_source_url','rv'+h+'_pct']),'latest_reported_qtr_eps','latest_eps_period_end','latest_eps_filed','eps_unit_as_reported','eps_source_url','ttm_eps_usd_current_split_basis','pe_trailing','ttm_period_end','ttm_available_from','ttm_basis','ttm_quarter_url','ttm_annual_url','ttm_current_ytd_url','ttm_prior_ytd_url','valuation_note','listing_review_through','ttm_component_urls'];
+const unitHeaders=['ttm_eps_unit','ordinary_listing','ordinary_eps','ordinary_eps_unit','ordinary_period_end','ordinary_released','ordinary_source_url','ordinary_statement_filed','ordinary_statement_url'];
+function unitFields(data,date,valuation){
+ const r=data?.ordinary?.findLast(x=>x.filed<date);
+ const f=r?.confirmation?.filed<date?r.confirmation:null;
+ return [number(valuation?.ttm)?valuation.unit||'USD per share, split-normalised':null,
+  r&&r.exchange+' '+r.id,r?.eps,r?.unit,r?.end,r?.filed,r?.url,f?.filed,f?.url];
+}
+const equityHeader=['date','si_underlying','registered_ticker','company','exchange','currency','open','close','close_source_url','open_source_url',...H.flatMap(h=>['iv'+h+'_pct','iv'+h+'_source_url','rv'+h+'_pct']),'latest_reported_qtr_eps','latest_eps_period_end','latest_eps_filed','eps_unit_as_reported','eps_source_url','ttm_eps_usd_current_split_basis','pe_trailing','ttm_period_end','ttm_available_from','ttm_basis','ttm_quarter_url','ttm_annual_url','ttm_current_ytd_url','ttm_prior_ytd_url','valuation_note','listing_review_through','ttm_component_urls',...unitHeaders];
 function eqRows(data){
  const rows=data.rows.filter(r=>inRange(r.date));
  return rows.map(r=>{
   // A filing date with unknown intraday timestamp is available only on a later session in strict alignment.
   const available=data.eps.filter(x=>x.filed<r.date).sort((a,b)=>b.end.localeCompare(a.end)||b.filed.localeCompare(a.filed))[0],check=earningsAt(data,r.date,r.close),v=check.value;
-  return [r.date,data.code,data.item.ticker,data.item.name,data.item.exchange,data.item.currency,r.open,r.close,safeUrl(data.item.history_url),number(r.open)?'tools/accumulator-trade-market.json':'',...H.flatMap((h,i)=>[r.iv[h],data.iv.sources.get(r.date+'|'+h),r.rv[i]]),available?.eps,available?.end,available?.filed,available?.unit,available?.url,v?.ttm,v?.pe,v?.end,v?.date,v?.basis,v?.quarterUrl,v?.annualUrl,v?.ytdUrl,v?.priorUrl,check.reason,check.through,v?.components?.join(' | ')];
+  return [r.date,data.code,data.item.ticker,data.item.name,data.item.exchange,data.item.currency,r.open,r.close,safeUrl(data.item.history_url),number(r.open)?'tools/accumulator-trade-market.json':'',...H.flatMap((h,i)=>[r.iv[h],data.iv.sources.get(r.date+'|'+h),r.rv[i]]),available?.eps,available?.end,available?.filed,available?.unit,available?.url,v?.ttm,v?.pe,v?.end,v?.date,v?.basis,v?.quarterUrl,v?.annualUrl,v?.ytdUrl,v?.priorUrl,check.reason,check.through,v?.components?.join(' | '),...unitFields(data,r.date,v)];
  });
 }
 $('download-equity').addEventListener('click',()=>{if(curr)dl('SI-FCN-'+curr.code+'-daily.csv',csv([equityHeader,...eqRows(curr)]));});
@@ -271,14 +294,14 @@ $('download-joined').addEventListener('click',async()=>{
   await Promise.all(codes.slice(i,i+4).map(async code=>{try{map.set(code,await makeDataset(code));}catch{}}));
   status('Quote × market export: '+Math.min(codes.length,i+4)+' / '+codes.length+' distinct underlyings checked.');
  }
- const header=['quote_date','basket','currency','tenor_source','tenor_unit','coupon_pct','coupon_basis','strike_pct','ko_pct','ki_pct','step_down_pp','ko_memory','ki_type','settlement_days','source_kind','quote_review','quote_source_url','si_underlying','registered_ticker','market_date_strictly_prior','days_before_quote','market_ccy','close','close_source_url',...H.flatMap(h=>['iv'+h+'_pct','iv'+h+'_source_url','rv'+h+'_pct']),'latest_reported_qtr_eps','latest_eps_period_end','latest_eps_filed','eps_unit_as_reported','eps_source_url','ttm_eps_usd_current_split_basis','ttm_period_end','ttm_available_from','ttm_basis','ttm_quarter_url','ttm_annual_url','ttm_current_ytd_url','ttm_prior_ytd_url','ust_date_strictly_prior',...Array.from({length:12},(_,i)=>[(i+1)+'m_pct',(i+1)+'m_basis']).flat(),'ust_source_url','valuation_note','listing_review_through','ttm_component_urls'];
+ const header=['quote_date','basket','currency','tenor_source','tenor_unit','coupon_pct','coupon_basis','strike_pct','ko_pct','ki_pct','step_down_pp','ko_memory','ki_type','settlement_days','source_kind','quote_review','quote_source_url','si_underlying','registered_ticker','market_date_strictly_prior','days_before_quote','market_ccy','close','close_source_url',...H.flatMap(h=>['iv'+h+'_pct','iv'+h+'_source_url','rv'+h+'_pct']),'latest_reported_qtr_eps','latest_eps_period_end','latest_eps_filed','eps_unit_as_reported','eps_source_url','ttm_eps_usd_current_split_basis','ttm_period_end','ttm_available_from','ttm_basis','ttm_quarter_url','ttm_annual_url','ttm_current_ytd_url','ttm_prior_ytd_url','ust_date_strictly_prior',...Array.from({length:12},(_,i)=>[(i+1)+'m_pct',(i+1)+'m_basis']).flat(),'ust_source_url','valuation_note','listing_review_through','ttm_component_urls',...unitHeaders];
  const out=[header];let matched=0,legs=0;
  for(const q of targetQuotes){
   const rate=[...rateRows].reverse().find(x=>x.date<q.date&&dateGap(x.date,q.date)<=7);
   for(const code of q.shares){legs++;const data=map.get(code),r=data?[...data.rows].reverse().find(x=>x.date<q.date&&dateGap(x.date,q.date)<=7):undefined;
    const e=data&&r?data.eps.filter(x=>x.filed<q.date).sort((a,b)=>b.end.localeCompare(a.end)||b.filed.localeCompare(a.filed))[0]:undefined;
    if(r)matched++;const check=earningsAt(data,q.date,r?.close),v=check.value;
-   out.push([q.date,q.shares.join(' / '),q.currency,q.tenor,q.tenorBasis,q.coupon,q.couponBasis,q.strike,q.ko,q.ki,q.step,q.memory,q.kiType,q.settlement,q.source,q.review,q.url,code,data?.item.ticker,r?.date,r?dateGap(r.date,q.date):null,data?.item.currency,r?.close,r?safeUrl(data.item.history_url):null,...H.flatMap((h,i)=>[r?.iv[h],r?data.iv.sources.get(r.date+'|'+h):null,r?.rv[i]]),e?.eps,e?.end,e?.filed,e?.unit,e?.url,v?.ttm,v?.end,v?.date,v?.basis,v?.quarterUrl,v?.annualUrl,v?.ytdUrl,v?.priorUrl,rate?.date,...Array.from({length:12},(_,i)=>[rate?.values[i],rate?.basis[i]]).flat(),rate?UST:null,check.reason,check.through,v?.components?.join(' | ')]);
+   out.push([q.date,q.shares.join(' / '),q.currency,q.tenor,q.tenorBasis,q.coupon,q.couponBasis,q.strike,q.ko,q.ki,q.step,q.memory,q.kiType,q.settlement,q.source,q.review,q.url,code,data?.item.ticker,r?.date,r?dateGap(r.date,q.date):null,data?.item.currency,r?.close,r?safeUrl(data.item.history_url):null,...H.flatMap((h,i)=>[r?.iv[h],r?data.iv.sources.get(r.date+'|'+h):null,r?.rv[i]]),e?.eps,e?.end,e?.filed,e?.unit,e?.url,v?.ttm,v?.end,v?.date,v?.basis,v?.quarterUrl,v?.annualUrl,v?.ytdUrl,v?.priorUrl,rate?.date,...Array.from({length:12},(_,i)=>[rate?.values[i],rate?.basis[i]]).flat(),rate?UST:null,check.reason,check.through,v?.components?.join(' | '),...unitFields(r?data:null,q.date,v)]);
   }
  }
  dl('SI-FCN-quote-date-market-legs.csv',csv(out));status('Joined '+targetQuotes.length+' dated quotes · '+matched+' / '+legs+' legs have a prior close within 7 calendar days. Blank legs remain non-matches.');

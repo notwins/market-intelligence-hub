@@ -147,15 +147,48 @@
     }
     return sorted;
   }
-  function quarters(reported,reviewed){
-    const result=[...reported],ends=new Set(reported.map(r=>r.end));
+  const adrBasis=Object.freeze({id:'tsm',exchange:'NYSE',currency:'USD',unit:'USD per ADR',shareBasis:'issuer diluted ADR'});
+  const ordinaryBasis=Object.freeze({id:'2330',exchange:'TWSE',currency:'TWD',unit:'TWD per ordinary share',shareBasis:'issuer diluted ordinary'});
+  function quarters(reported,reviewed,item){
+    // A statement for an ordinary share can never suppress or replace an ADR release.
+    const adr=item?.ticker==='TSM'||item?.id==='tsm'||reviewed.some(e=>e.review?.id==='tsm');
+    const matches=(row,asset)=>['id','exchange','currency','unit','shareBasis'].every(k=>row[k]===asset[k]);
+    const key=r=>JSON.stringify([r.end,r.id,r.exchange,r.currency,r.unit,r.shareBasis]);
+    if(adr&&item&&['id','exchange','currency'].some(k=>item[k]!==adrBasis[k]))return [];
+    const result=reported.filter(r=>!adr||matches(r,adrBasis)&&day(r.filed)&&r.end<=r.filed&&
+      Number.isFinite(r.eps)&&reviewed.some(e=>e.end===r.end&&e.last===r.eps&&e.quarterUrl===r.url&&e.date===r.filed));
+    const keys=new Set(result.map(key));
     for(const e of reviewed){
-      if(e.lastEnd!==e.end||!day(e.lastEnd)||e.lastEnd>e.date||!Number.isFinite(e.last)||!e.quarterUrl||ends.has(e.lastEnd))continue;
-      result.push({end:e.lastEnd,filed:e.date,eps:e.last,unit:e.unit||'USD per share, split-normalised',
-        basis:e.unit?'Issuer diluted EPS · '+e.unit:'Diluted EPS · USD/share · split-normalised',url:e.quarterUrl});
-      ends.add(e.lastEnd);
+      if(e.lastEnd!==e.end||!day(e.lastEnd)||!day(e.date)||e.lastEnd>e.date||!Number.isFinite(e.last)||!e.quarterUrl)continue;
+      if(adr&&(!e.review||e.unit!==adrBasis.unit||!matches({...e.review,shareBasis:'issuer diluted ADR'},adrBasis)||
+         !e.quarterUrl.startsWith('https://pr.tsmc.com/english/news/')))continue;
+      if(item&&e.review&&['id','currency','exchange'].some(k=>e.review[k]!==item[k]))continue;
+      const row={end:e.lastEnd,filed:e.date,eps:e.last,unit:e.unit||'USD per share, split-normalised',
+        basis:e.unit?'Issuer diluted EPS · '+e.unit:'Diluted EPS · USD/share · split-normalised',url:e.quarterUrl,
+        ...(adr?adrBasis:{id:e.review?.id,exchange:e.review?.exchange,currency:e.review?.currency,shareBasis:'split-normalised'})};
+      if(keys.has(key(row)))continue;
+      // Untagged legacy rows have no listing contract. Preserve their historical primary line.
+      if(!adr&&reported.some(r=>r.end===row.end&&!r.id&&!r.currency&&!r.shareBasis&&(!r.unit||r.unit==='per share')))continue;
+      result.push(row);keys.add(key(row));
     }
-    return result.sort((a,b)=>a.filed.localeCompare(b.filed)||a.end.localeCompare(b.end));
+    return result.sort((a,b)=>(a.filed||'').localeCompare(b.filed||'')||a.end.localeCompare(b.end));
+  }
+  function ordinaryQuarters(doc,item,statements=[]){
+    const series=doc?.ordinary?.TSM;
+    if(item?.ticker!=='TSM'||item.id!=='tsm'||item.exchange!=='NYSE'||item.currency!=='USD'||
+       doc?.schema_version!==1||!day(doc.as_of)||!Array.isArray(series?.rows)||
+       Object.keys(ordinaryBasis).some(k=>series[k]!==ordinaryBasis[k]))return [];
+    const result=[];
+    for(const [end,filed,eps,ref] of series.rows){
+      const url=doc.sources?.[ref];
+      if(!day(end)||!day(filed)||end>filed||filed>doc.as_of||!Number.isFinite(eps)||
+         !/^https:\/\/pr\.tsmc\.com\/english\/news\/\d+$/.test(url)||
+         !doc.series?.TSM?.some(r=>r[0]===filed&&r[1]===end&&r[6]===ref))continue;
+      const confirmation=statements.find(r=>r.end===end&&r.eps===eps&&r.currency==='TWD'&&
+        r.unit===ordinaryBasis.unit&&day(r.filed)&&r.filed>=filed);
+      result.push({...ordinaryBasis,end,filed,eps,url,basis:'Issuer diluted EPS',confirmation});
+    }
+    return result.sort((a,b)=>a.filed.localeCompare(b.filed));
   }
   function assessment(rows,cutoff,date,price){
     const review=rows.at(-1)?.review;
@@ -250,7 +283,7 @@
       reason,{...context,period:e.end,filed:e.date,cutoff:through,links:e.components||[...new Set([e.quarterUrl,e.annualUrl,e.ytdUrl,e.priorUrl].filter(Boolean))],
         estimated:e.basis?.startsWith('Estimated')||false,priceSource:url('prices'),retained:!!obs.saved});
   }
-  const api=Object.freeze({schema:1,observe,quarters,paths,url,request,read,listing,record,rate,bond,treasuryPrice,close,events,assessment,valuation,trailing,options,ivOrder,ivSeed});
+  const api=Object.freeze({schema:1,observe,quarters,ordinaryQuarters,paths,url,request,read,listing,record,rate,bond,treasuryPrice,close,events,assessment,valuation,trailing,options,ivOrder,ivSeed});
   if(typeof module!=='undefined')module.exports=api;
   else root.MarketData=api;
 })(typeof window==='undefined'?globalThis:window);
