@@ -196,13 +196,15 @@ class Edition:
                 return body
             # Both pricing files belong to the same pinned Hub revision. Even a
             # verified renderer can carry a different local spread edition.
-            read_spreads=mod.spread_snapshot
-            def pinned_spreads(_renderer_site, day):
-                ref=self.refs['spreads']
-                require(ref['path']=='tools/accumulator-spread-quotes.js','Unknown spread path')
-                self.source('spreads')  # recheck the digest on reuse
-                return read_spreads(self.cache/'site', day)
-            mod.spread_snapshot=pinned_spreads
+            # The earlier desk-only renderer has no spread reader.
+            if hasattr(mod,'spread_snapshot'):
+                read_spreads=mod.spread_snapshot
+                def pinned_spreads(_renderer_site, day):
+                    ref=self.refs['spreads']
+                    require(ref['path']=='tools/accumulator-spread-quotes.js','Unknown spread path')
+                    self.source('spreads')  # recheck the digest on reuse
+                    return read_spreads(self.cache/'site', day)
+                mod.spread_snapshot=pinned_spreads
             mod.read=bound
             old=sys.argv
             try:

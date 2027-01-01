@@ -81,6 +81,19 @@ def main():
         with self.assertRaises(ValueError):
             edition.run('nvda',renderer,output)
 
+    def test_legacy_desk_only_renderer(self):
+        runner=self.root/'renderer/scripts/render_daily_nvda_pricing.py'
+        runner.parent.mkdir(parents=True)
+        runner.write_text('''from pathlib import Path
+def main():
+    import sys
+    (Path(sys.argv[-1])/'used').write_bytes(read('https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/manifest.json'))
+''')
+        edition=self.edition()
+        output=self.root/'out'
+        edition.run('nvda',runner.parents[1],output)
+        self.assertEqual((output/'used').read_bytes(),(self.local['prices']/'manifest.json').read_bytes())
+
     def test_reuse_and_integrity(self):
         self.edition().prepare('nvda')
         (self.local['prices']/'latest').unlink()
