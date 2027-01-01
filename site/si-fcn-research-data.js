@@ -83,6 +83,11 @@ const txt=async url=>{const r=await (globalThis.MarketData?.request||fetch)(url,
 const dl=(filename,data)=>{const a=d.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
 let quotes=[],universe=[],ivPayloads=[],openSeed=null,rateRows=[],curr=null,revision=0,busy=false;
 let statementsIndex=null,epsArchive=null,datasets=new Map();
+let sourceRequest=0,priceKey=null;
+const historyKey=()=>root.MarketPrices.historyVersion?.()??root.MarketPrices.version?.();
+function checkExport(key){
+ if(key!==historyKey())throw Error('Price history changed. Export again using the updated rows.');
+}
 const dateparts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
 const end=['year','month','day'].map(t=>dateparts.find(p=>p.type===t).value).join('-'),start=String(Number(end.slice(0,4))-5)+end.slice(4);
 $('date-from').value=start;$('date-to').value=end;
@@ -90,11 +95,16 @@ const range=()=>[$('date-from').value||start,$('date-to').value||end];
 function inRange(date){const [from,to]=range();return date>=from&&date<=to}
 const settle=async p=>Promise.allSettled(p).then(a=>a.map(r=>r.status==='fulfilled'?r.value:null));
 async function loadSources(force=false){
+ const request=++sourceRequest;
+ revision++;priceKey=null;
+ $('ticker').disabled=true;$('download-joined').disabled=true;
  status('Checking shared market archives…');datasets.clear();curr=null;$('download-equity').disabled=true;$('download-all').disabled=true;
  const [hist,watch,html,liveIv,live60,seed60,reviewed,seed,idx,events]=await settle([
  json('data/si-pricing-reference.json'),json('data/si-beta2-watchlist2.json'),txt('si-beta2.html'),
  json(URLROOT+'updates/equity-iv.json'),json(URLROOT+'updates/equity-iv-60.json'),json('data/equity-iv-60.json'),json('data/nvda-reviewed-iv.json'),json('tools/accumulator-trade-market.json'),json('data/historical-statements/index.json'),json('data/fcn-research-eps-events.json'),root.MarketPrices.refresh(force)
  ]);
+ if(request!==sourceRequest)return;
+ priceKey=historyKey();datasets.clear();
  quotes=publicReferences(hist,watch,html);statementsIndex=idx;epsArchive=events?.schema_version===1?events:null;
  openSeed=seed?.ticker==='NVDA'&&seed?.currency==='USD'?seed:null;
  ivPayloads=root.MarketData?[...root.MarketData.ivOrder(liveIv,reviewed,null),live60,seed60]:[liveIv,live60,seed60,reviewed];
@@ -154,7 +164,7 @@ async function makeDataset(code){
   const ordinary=adr?root.MarketData?.ordinaryQuarters?.(epsArchive,item,eps)||[]:[];
   const primary=root.MarketData?.quarters(adr?[]:eps,reviewed,item)??(adr?[]:eps);
   return {code,item,rows,iv,eps:primary,ordinary,reviewed,saved:obs.saved,quote:obs.quote};
- })();datasets.set(code,p);try{return await p;}catch(e){datasets.delete(code);throw e;}
+ })();datasets.set(code,p);try{return await p;}catch(e){if(datasets.get(code)===p)datasets.delete(code);throw e;}
 }
 async function loadSelected(){
  const code=$('ticker').value,mine=++revision;curr=null;$('download-equity').disabled=true;
@@ -284,6 +294,7 @@ function eqRows(data){
 }
 $('download-equity').addEventListener('click',()=>{if(curr)dl('SI-FCN-'+curr.code+'-daily.csv',csv([equityHeader,...eqRows(curr)]));});
 $('download-all').addEventListener('click',async()=>{
+ const key=historyKey();
  if(busy)return;busy=true;$('download-all').disabled=true;$('download-joined').disabled=true;$('refresh').disabled=true;$('ticker').disabled=true;
  const data=[equityHeader],miss=[];let ok=0;
  try{for(let i=0;i<universe.length;i+=4){
@@ -293,7 +304,7 @@ $('download-all').addEventListener('click',async()=>{
  }const ordered=[data[0],...data.slice(1).sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]))];
  // Separate missing map is embedded in CSV as blank-date entries, not fabricated observations.
  for(const code of miss.sort())ordered.push(['',code]);
- dl('SI-FCN-all-available-daily.csv',csv(ordered));status('Exported '+ok+' mapped underlyings. '+miss.length+' are unmapped/unavailable and listed without fabricated dates.');
+ checkExport(key);dl('SI-FCN-all-available-daily.csv',csv(ordered));status('Exported '+ok+' mapped underlyings. '+miss.length+' are unmapped/unavailable and listed without fabricated dates.');
  }catch(e){status('Export did not finish: '+e.message,true);}finally{busy=false;$('download-all').disabled=false;$('download-joined').disabled=!quotes.length;$('refresh').disabled=false;$('ticker').disabled=false;}
 });
 $('download-rates').addEventListener('click',()=>dl('UST-1-12-months.csv',csv([['date',...Array.from({length:12},(_,i)=>[(i+1)+'m_pct',(i+1)+'m_basis']).flat(),'source_url'],...rateRows.filter(r=>inRange(r.date)).map(r=>[r.date,...r.values.flatMap((v,i)=>[v,r.basis[i]]),UST])])));
@@ -304,6 +315,7 @@ $('download-quotes').addEventListener('click',()=>{
 });
 
 $('download-joined').addEventListener('click',async()=>{
+ const key=historyKey();
  if(busy)return;busy=true;$('download-joined').disabled=true;$('download-all').disabled=true;$('refresh').disabled=true;
  const c=$('quote-currency').value,targetQuotes=quotes.filter(r=>(!c||r.currency===c)&&r.date&&inRange(r.date));
  const codes=[...new Set(targetQuotes.flatMap(r=>r.shares))],map=new Map();
@@ -322,8 +334,14 @@ $('download-joined').addEventListener('click',async()=>{
    out.push([q.date,q.shares.join(' / '),q.currency,q.tenor,q.tenorBasis,q.coupon,q.couponBasis,q.strike,q.ko,q.ki,q.step,q.memory,q.kiType,q.settlement,q.source,q.review,q.url,code,data?.item.ticker,r?.date,r?dateGap(r.date,q.date):null,data?.item.currency,r?.close,r?safeUrl(data.item.history_url):null,...H.flatMap((h,i)=>[r?.iv[h],r?data.iv.sources.get(r.date+'|'+h):null,r?.rv[i]]),e?.eps,e?.end,e?.filed,e?.unit,e?.url,v?.ttm,v?.end,v?.date,v?.basis,v?.quarterUrl,v?.annualUrl,v?.ytdUrl,v?.priorUrl,rate?.date,...Array.from({length:12},(_,i)=>[rate?.values[i],rate?.basis[i]]).flat(),rate?UST:null,check.reason,check.through,v?.components?.join(' | '),...unitFields(r?data:null,q.date,v)]);
   }
  }
- dl('SI-FCN-quote-date-market-legs.csv',csv(out));status('Joined '+targetQuotes.length+' dated quotes · '+matched+' / '+legs+' legs have a prior close within 7 calendar days. Blank legs remain non-matches.');
+ checkExport(key);dl('SI-FCN-quote-date-market-legs.csv',csv(out));status('Joined '+targetQuotes.length+' dated quotes · '+matched+' / '+legs+' legs have a prior close within 7 calendar days. Blank legs remain non-matches.');
  }catch(e){status('Join export failed: '+e.message,true);}finally{busy=false;$('download-joined').disabled=!quotes.length;$('download-all').disabled=!universe.some(([s])=>root.MarketPrices.resolve(s));$('refresh').disabled=false;}
+});
+// A month-only correction also invalidates previously selected ticker CSVs.
+d.addEventListener('market-prices-updated',()=>{
+ const next=historyKey();
+ if(priceKey===null||next===priceKey)return;
+ priceKey=next;datasets.clear();loadSelected();
 });
 $('ticker').addEventListener('change',()=>{renderQuotes();loadSelected();});
 $('quote-currency').addEventListener('change',renderQuotes);

@@ -157,7 +157,7 @@
         .then(response => response.ok ? response.json() : null).catch(() => null);
     }
     async function raw(symbol) {
-      const version = market.version().split("|").slice(0, 2).join("|");
+      const version = (market.historyVersion?.()??market.version());
       if (feedVersion !== version) {
         cache.clear();
         feedVersion = version;

@@ -232,7 +232,7 @@
     function draw() {
       if (!visible || !end) return;
       const assets = universe();
-      renderKey = [scope(), end, window.MarketPrices.version().split("|").slice(0, 2).join("|"), assets.map(a => a.symbol).join("/")].join("|");
+      renderKey = [scope(), end, (window.MarketPrices.historyVersion?.()??window.MarketPrices.version()), assets.map(a => a.symbol).join("/")].join("|");
       paintPicker(assets);
       drawChart(assets);
       drawHeat(assets);

@@ -108,8 +108,11 @@
     const obs=await feed.series(item.id,{allowSaved:true});
     if(!listing([obs.item],{id:item.id,ticker:item.ticker,exchange:item.exchange,currency:item.currency,basis:item.basis}))return missing('Listing changed during refresh');
     const point=obs.daily.find(p=>p[0]===date);
+    const fallback=obs.lineage?null:feed.snapshot?.();
+    const revision=obs.lineage?obs.lineage.byDate[date]||obs.item.history.sha256:
+      fallback?.revisions?.[date.slice(0,7)]||obs.item.history.sha256;
     return record('prices',item.id,'close',date,point?.[1],item.unit,item.basis,null,
-      {ticker:item.ticker,exchange:item.exchange,currency:item.currency,provider:item.history_url,retained:!!obs.saved,status:obs.quote?.status,generation:feed.snapshot?.().generation,revision:feed.snapshot?.().revisions[date.slice(0,7)]||item.history.sha256});
+      {ticker:item.ticker,exchange:item.exchange,currency:item.currency,provider:item.history_url,retained:!!obs.saved,status:obs.quote?.status,generation:obs.lineage?.generation??fallback?.generation,revision:point?revision:null});
   }
   // Filing dates without an acceptance time become usable on the next session.
   // The anchor certifies the exact listing, unit and price adjustment basis reviewed by the producer.
