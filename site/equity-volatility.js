@@ -628,7 +628,20 @@
     },
     busy(value){batchBusy=value;paintGroups();}
   };
-  showStock();
+  // The batch controls expand while the price and statement histories load.
+  // Restore an explicit arrival once, without moving users on later filter changes.
+  const targetSection = location.hash;
+  const arrival = showStock();
+  if (['#vol-chart-title','#vol-finances'].includes(targetSection)) {
+    let moved = false;
+    const cancel = () => { moved = true; };
+    const events = ['wheel','touchstart','pointerdown','keydown'];
+    for (const type of events) window.addEventListener(type,cancel,{once:true,passive:true});
+    Promise.allSettled([arrival,document.fonts.ready]).then(()=>requestAnimationFrame(()=>{
+      for (const type of events) window.removeEventListener(type,cancel);
+      if (!moved && location.hash===targetSection) document.querySelector(targetSection)?.scrollIntoView({block:'center'});
+    }));
+  }
 
 })();
 

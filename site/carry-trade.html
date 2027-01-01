@@ -10,12 +10,14 @@
       rel="stylesheet"
       href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261216.quick3"
     />
-    <link rel="stylesheet" href="carry-trade.css?v=20261220.2" />
+    <link rel="stylesheet" href="carry-trade.css?v=20270102.morning1" />
     <script
       defer
       src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20261220.carry1"
     ></script>
     <script defer src="carry-trade.js?v=20261220.2&amp;fedHistory=20261220"></script>
+    <script defer src="market-data.js?v=1"></script>
+    <script defer src="morning-desk.js?v=20270102.morning1"></script>
   </head>
   <body>
     <main id="main" class="carry">
@@ -98,6 +100,24 @@
           </select></label
         >
       </div>
+      <details id="funding-check" class="panel">
+        <summary>USD Treasury carry · CHF or SGD funding</summary>
+        <p>One-year scenario per USD 100 funded. Enter the annual USD return you want to test and your loan terms. Blank inputs stay unavailable.</p>
+        <form id="funding-form" autocomplete="off">
+          <label>Funding currency<select id="funding-unit"><option>CHF</option><option>SGD</option></select></label>
+          <label>USD return (%)<input type="number" id="funding-return" step="any" placeholder="Annual assumption"></label>
+          <label>Funding rate (%)<input type="number" id="funding-base" step="any" placeholder="Before margin"></label>
+          <label>Loan margin (bp)<input type="number" id="funding-margin" step="any" placeholder="Enter 0 if none"></label>
+          <label><span id="funding-pair">CHF per USD at entry</span><input type="number" id="funding-entry" step="any" placeholder="FX rate"></label>
+          <label>USD move at exit (%)<input type="number" id="funding-move" step="any" value="-5"></label>
+          <button type="button" id="funding-reference" disabled>Use Fed FX</button>
+          <button type="reset">Clear scenario</button>
+        </form>
+        <p id="funding-dates">Checking dated Federal Reserve references…</p>
+        <p><a id="funding-source" href="fred-feed.html?frequency=daily&amp;series=USD%2FCHF">FX observations</a> · <a href="fred-feed.html?frequency=daily&amp;series=UST%2010Y">10Y Treasury benchmark</a></p>
+        <div id="funding-results" role="status" aria-live="polite"></div>
+        <p class="muted">Net carry subtracts the base rate and margin from the USD return. Break-even is the entry FX rate multiplied by the funding growth factor and divided by the USD growth factor. A negative USD move means fewer units of funding currency per USD. Stressed P&amp;L converts loan repayment back to USD at exit. Simple annual rates, no hedging, taxes, fees or reinvestment. Include any bond price change in the return assumption. The history below uses its own CHF inputs.</p>
+      </details>
       <section class="strip" id="stats" aria-live="polite"></section>
       <div id="warning" role="status" hidden></div>
       <section class="history row" aria-label="Historical comparison">

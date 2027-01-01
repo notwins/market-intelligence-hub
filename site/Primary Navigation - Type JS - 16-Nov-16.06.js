@@ -234,7 +234,7 @@
   ];
   const sections = [
     ['Home', 'desk.html', 'home', 'blue'],
-    ['Quick Access', 'quick-access.html', 'quick-access', 'blue'],
+    ['Quick Access', onDesk || pagePath==='v4.html' ? 'quick-access.html#morning-trading-desk' : 'quick-access.html', 'quick-access', 'blue'],
     ['Tools', 'v4.html#tools', 'tools', 'blue'],
     [nvidiaGoldSection, nvidiaGoldRoute, 'gold', 'green'],
     ['News', 'v4.html#overview', 'news', 'orange'],
@@ -398,6 +398,7 @@
     "my-calls.html": "calls",
     "carry-trade.html": "bonds",
     "quick-access.html": "quick-access",
+    "quick-access.html#morning-trading-desk": "quick-access",
     "quick-access.html#recently-added": "papers",
     "https://notwins.github.io/market-intelligence-content/research/standalone-credit-spread-top-ten-2026-12-30-r3/index.html": "credit",
     "https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original": "fx",
@@ -920,7 +921,10 @@
 
   // A fragment can scroll the document as a chart, table or preview becomes
   // ready. Keep Quick Access available until the reader actually scrolls.
-  let automaticSectionJump = Boolean(!archivePage && location.hash && document.querySelector('script[src*="ui-version.js"]'));
+  let automaticSectionJump = Boolean(!archivePage && location.hash && (
+    document.querySelector('script[src*="ui-version.js"]') ||
+    (pagePath==='carry-trade.html' && ['#funding-check','#funding-results'].includes(location.hash))
+  ));
   if (automaticSectionJump) {
     const cancel = new AbortController();
     const resume = () => { automaticSectionJump = false; cancel.abort(); };

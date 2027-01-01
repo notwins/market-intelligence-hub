@@ -123,7 +123,16 @@
     if(!response.ok)throw Error('Pricing data unavailable');
     book=await response.json();groups=book.groups;
     $('workspace').hidden=false;
-    selectGroup(groups[0],true);
+    // Match the same published basket across the two currency shortcuts.
+    const ccy=new URLSearchParams(location.search).get('ccy');
+    const requested=['USD','SGD'].includes(ccy);
+    const candidates=requested?groups.filter(g=>g.ccy===ccy&&shares(g)==='NVDA / TSM / BABA'):[];
+    if(requested&&!candidates.length){
+      $('workspace').hidden=true;
+      $('loading').textContent=ccy+' basket unavailable for this snapshot. Open the FCN desk to review other baskets.';
+      return;
+    }
+    selectGroup(requested?prefer(candidates):groups[0],true);
     $('loading').hidden=true;
     document.fonts.ready.then(centerQuotes);
     new ResizeObserver(centerQuotes).observe($('matrix').parentElement);

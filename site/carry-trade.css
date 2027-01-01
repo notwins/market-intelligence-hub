@@ -946,3 +946,19 @@ body {
     break-inside: avoid;
   }
 }
+
+#funding-check {scroll-margin-top:calc(var(--hub-primary-height,0px) + 15px);margin:14px 0;font:14px/1.5 HubPoppins,Poppins,sans-serif}
+#funding-check summary{cursor:pointer;font:700 19px/1.4 HubLora,Lora,serif;min-height:36px}
+#funding-check p{font-size:13px;line-height:1.5;margin:10px 0;overflow-wrap:anywhere}
+#funding-form,#funding-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));align-items:end;gap:10px}
+#funding-form label{display:grid;gap:5px;color:inherit;font:700 12px/1.45 HubPoppins,Poppins,sans-serif;min-width:0}
+#funding-form :is(select,input,button){box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:7px;font:14px HubPoppins,Poppins,sans-serif;color:var(--ink);background:white;border:1px solid #92aaa9;border-radius:7px}
+#funding-form button{color:#165248;background:#eef5f1;cursor:pointer;font-weight:700;font-size:13px}
+#funding-form button:disabled{opacity:.65;cursor:default}
+#funding-check :focus-visible{outline:3px solid #006984;outline-offset:2px}
+#funding-results{border-block:1px solid #cfdbdc;padding:10px 0}
+#funding-results div{font-size:12px}
+#funding-results strong{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+#funding-results .loss{color:#983652}#funding-results .gain{color:#17664f}
+@media(max-width:600px){#funding-form,#funding-results{grid-template-columns:repeat(2,minmax(0,1fr))}#funding-form :is(input,select){font-size:16px}#funding-results strong{overflow-wrap:anywhere;font-size:16px}}
+@media print{#funding-check:not([open]),#funding-form button{display:none!important}#funding-check{break-inside:avoid}}
