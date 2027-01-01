@@ -167,4 +167,10 @@ body{margin:0;background:#f4f5f1;color:#222d31}
   .sis #matrix :is(th,td,td button){min-width:0;font-size:10pt;padding:3px;position:static}
   .sis .notes p{font-size:10pt;line-height:1.35;margin:4px 0}
   .sis .panel,.sis .notes>div{break-inside:avoid}
+  .sis .quotes,.sis .methods{margin-top:8px}
+  .sis .notes{margin-top:6px}
+  .sis #matrix td button{min-height:0;line-height:1.25}
+  body .mih-legal-footer{margin:8px 0 0;padding:7px 6px;break-inside:avoid}
+  body .mih-legal-footer p{margin:0 0 5px;font-size:10pt}
+  body .mih-legal-footer nav{gap:4px 12px;font-size:10pt}
 }
