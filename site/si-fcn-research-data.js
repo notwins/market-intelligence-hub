@@ -236,16 +236,34 @@ function plot(canvas,series,opt={}){
  const labels=[...new Set(series.flatMap(s=>s.values.map(v=>v[0])))];
  if(!opt.categorical)labels.sort();
  let vals=series.flatMap(s=>s.values.map(v=>v[1])).filter(number);
- ctx.font='12px system-ui';ctx.fillStyle='#62727a';
+ ctx.font='12px HubPoppins, system-ui';ctx.fillStyle='#45535a';
  if(!vals.length||labels.length<1){ctx.fillText('No data in this window',14,28);return;}
- const l=W<460?46:56,r=30,t=14,b=30,pw=Math.max(10,W-l-r),ph=Math.max(20,Hh-t-b);
+ const r=16,t=14,b=30,ph=Math.max(20,Hh-t-b);
  let lo=Math.min(...vals),hi=Math.max(...vals);if(hi===lo){const p=Math.max(Math.abs(lo)*.05,1);lo-=p;hi+=p;}
  const unit=(hi-lo)/4,scale=10**Math.floor(Math.log10(unit)),step=[1,2,2.5,5,10].map(x=>x*scale).find(v=>v>=unit)||10*scale;
  lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi<=lo)hi=lo+step;
+ const decimals=Math.min(8,Math.max(opt.price?0:1,Math.ceil(-Math.log10(step))+(step===2.5*scale?1:0)));
+ const tickText=v=>fmt(Math.abs(v)<step*1e-6?0:v,decimals)+(opt.pct?'%':'');
+ const l=Math.ceil(Math.max(38,...[lo,hi,lo+step,hi-step].map(v=>ctx.measureText(tickText(v)).width+11)));
+ const pw=Math.max(10,W-l-r);
  const xp=x=>l+(labels.length<2?.5:labels.indexOf(x)/(labels.length-1))*pw,yp=y=>t+(hi-y)/(hi-lo)*ph;
- let ticks=0;for(let v=lo;v<=hi+step/10&&ticks++<12;v+=step){const y=yp(v);ctx.strokeStyle='#e2e1d7';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(W-r,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(fmt(v,opt.price?step<1?2:0:step<.1?2:1)+(opt.pct?'%':''),l-7,y+4);}
- const num=opt.categorical?Math.min(labels.length,12):Math.min(labels.length,W<460?4:6);
- ctx.textAlign='center';for(let n=0;n<num;n++){const j=num===1?0:Math.round(n*(labels.length-1)/(num-1));const x=xp(labels[j]);let label=labels[j];if(!opt.categorical)label=label.slice(0,7);ctx.textAlign=n===0?'left':n===num-1?'right':'center';ctx.fillText(label,x,Hh-8);}
+ let ticks=0;for(let v=lo;v<=hi+step/10&&ticks++<12;v+=step){const y=yp(v);ctx.strokeStyle='#e2e1d7';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(W-r,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(tickText(v),l-7,y+4);}
+ // Keep exact ISO keys for data and exports. Use measured, non-overlapping screen ticks.
+ const axisDate=label=>label.replace(/^(\d{4})-(\d{2})-(\d{2})$/,(_,year,month,day)=>
+  day+'-'+('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[Number(month)-1])+'-'+year.slice(-2));
+ const axis=opt.categorical?labels:labels.map(axisDate);
+ let ticksX=[];
+ for(let n=Math.min(labels.length,opt.categorical?12:6);n>0;n--){
+  ticksX=Array.from({length:n},(_,i)=>{
+   const j=n===1?labels.length-1:Math.round(i*(labels.length-1)/(n-1));
+   const half=ctx.measureText(axis[j]).width/2;
+   const x=Math.max(l+half,Math.min(W-r-half,xp(labels[j])));
+   return {label:axis[j],x,left:x-half,right:x+half};
+  });
+  if(ticksX.every((tick,i)=>!i||tick.left>=ticksX[i-1].right+9))break;
+ }
+ ctx.textAlign='center';
+ for(const tick of ticksX)ctx.fillText(tick.label,tick.x,Hh-8);
  for(const s of series){ctx.beginPath();ctx.lineWidth=s.width||2;ctx.strokeStyle=s.color;ctx.lineJoin='round';ctx.lineCap='round';let open=false,prior=null;for(const [x,y] of s.values){if(!number(y)){open=false;prior=null;continue;}if(prior&&!opt.categorical&&dateGap(prior,x)>10)open=false;const xx=xp(x),yy=yp(y);if(open)ctx.lineTo(xx,yy);else{ctx.moveTo(xx,yy);ctx.lineTo(xx+.1,yy);}open=true;prior=x;}ctx.stroke();}
 }
 const unitHeaders=['ttm_eps_unit','ordinary_listing','ordinary_eps','ordinary_eps_unit','ordinary_period_end','ordinary_released','ordinary_source_url','ordinary_statement_filed','ordinary_statement_url'];

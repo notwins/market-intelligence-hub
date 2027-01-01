@@ -62,6 +62,7 @@
   });
   document.addEventListener('click', event => {
     if (event.target.closest('#display-settings [data-display-reset]')) {
+      resetRail?.(); moveSidebar('left');
       for (const preference of preferences) savePreference(preference, preference.options[0]);
     }
   }, true);
@@ -181,7 +182,7 @@
   const singaporeFinance = 'https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original';
   const siSurface = ['SI 3D pricing', 'si-surface.html'];
   const quickAccessLinks = [
-    ['Refresh market data', 'tools/market-data-refresh.html'],
+    ['Refresh market data', 'tools/market-data-refresh.html'], ['Data Depository', 'data-depository.html'],
     ['My HTML reports', 'desk.html#my-reports'], ['YouTube videos', 'desk.html#youtube'],
     ['Recently added', 'quick-access.html#recently-added'],
     ['Singapore revenue & SGD', singaporeFinance],
@@ -439,6 +440,7 @@
     "market-understanding/#main-published-research": "journal",
     "market-understanding/#research-readings": "book",
     "market-understanding/#my-research": "notebook",
+    "data-depository.html": "database",
     "v4.html#history": "history",
     "v4.html#calls": "calls",
     "v4.html#master": "catalog",
@@ -1233,29 +1235,165 @@
   }
   syncNavOrder = reorderNavigation;
   reorderNavigation();
+  // Share V4's existing text and width settings. Never copy or replace its other preferences.
+  const displayKey = 'market-hub-display-v4';
+  const sideKey = 'market-hub-v4-sidebar';
+  const sideChoices = ['left','right','hidden'];
+  const widthChoices = ['compact','standard','wide'];
+  const readingPage = !archivePage && document.querySelector('body > main, .shell > main');
+  const isWorkspace = !!document.querySelector('body > aside.rail');
+  const advanced = () => document.querySelector('#display-settings-open, [data-site-settings-open]');
+  let volatile = false;
+  function readDisplay() {
+    try {
+      const data = JSON.parse(localStorage.getItem(displayKey) || localStorage.getItem('market-hub-display-v1') || '{}');
+      if (data && typeof data === 'object' && !Array.isArray(data)) return data;
+    } catch { volatile = true; }
+    return {};
+  }
+  function readSide() {
+    try { return localStorage.getItem(sideKey); } catch { volatile = true; return null; }
+  }
+  const initial = readDisplay();
+  const initialSide = readSide();
+  let side = sideChoices.includes(initialSide) ? initialSide : 'left';
+  let width = widthChoices.includes(initial.width) ? initial.width : 'wide';
+  let scale = typeof initial.scale === 'number' ? Math.min(200, Math.max(70, Math.round(initial.scale*20)*5)) : 100;
+  let resetRail, layoutFrame;
+  const notifyLayout = () => {
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(() => {
+      window.MarketLayout?.update();
+      window.dispatchEvent(new Event('resize'));
+    });
+  };
+  function applyReading() {
+    root.dataset.hubSide = side;
+    root.dataset.hubWidth = width;
+    if (readingPage && !isWorkspace && !window.MarketDisplay) {
+      readingPage.classList.add('hub-reading-page');
+      readingPage.style.setProperty('--hub-reading-scale', String(scale/100));
+    }
+    for (const b of optionsDialog.querySelectorAll('[data-reading]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.value === (b.dataset.reading === 'side' ? side : width)));
+    }
+    optionsDialog.querySelector('output').textContent = scale+'%';
+    optionsDialog.querySelector('[data-step="-5"]').disabled = scale <= 70;
+    optionsDialog.querySelector('[data-step="5"]').disabled = scale >= 200;
+    optionsDialog.querySelector('[role=status]').textContent = volatile
+      ? 'Storage unavailable. Changes apply on this page.'
+      : 'Saved in this browser. On phones, use Menu to open the sidebar.';
+  }
+  function updateReading() {
+    const patch = {scale:scale/100, width};
+    if (window.MarketDisplay?.setReading) {
+      if (!window.MarketDisplay.setReading(patch)) volatile = true;
+    } else {
+      const current = readDisplay();
+      if (!volatile) {
+        try { localStorage.setItem(displayKey, JSON.stringify({...current,...patch})); }
+        catch { volatile = true; }
+      }
+    }
+    applyReading();
+    notifyLayout();
+  }
+  function moveSidebar(value) {
+    side = value;
+    try { localStorage.setItem(sideKey,side); } catch { volatile=true; }
+    applyReading();
+    notifyLayout();
+  }
   const navSettings = document.createElement('button');
   navSettings.className = 'hub-nav-settings';
   navSettings.type = 'button';
-  navSettings.title = 'Navigation settings';
+  navSettings.title = 'Settings';
   navSettings.setAttribute('aria-label',navSettings.title);
   navSettings.setAttribute('aria-haspopup','dialog');
   navSettings.setAttribute('aria-controls','hub-nav-options');
-  navSettings.innerHTML = '<svg class="hub-nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 6h5m5 0h8M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="10.5" cy="6" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg>';
+  const settingsLabel = document.createElement('span');
+  settingsLabel.textContent = 'Settings';
+  navSettings.append(navigationIcon('settings'),settingsLabel);
   const optionsDialog = document.createElement('dialog');
   optionsDialog.id = 'hub-nav-options';
   optionsDialog.setAttribute('aria-labelledby','hub-nav-options-title');
-  optionsDialog.innerHTML = '<div class="dialog-head"><h2 id="hub-nav-options-title">Navigation settings</h2>' +
-    '<button type="button" data-finish aria-label="Close navigation settings">×</button></div>' +
-    '<p>Changes apply to this browser as you choose them.</p>' +
-    '<div class="hub-nav-choices"><button type="button" data-restore>Reset navigation</button><button type="button" data-finish>Done</button></div>';
+  function choices(name,title,values) {
+    return '<fieldset><legend>'+title+'</legend><div class="hub-choice-row">' +
+      values.map(v=>'<button type="button" data-reading="'+name+'" data-value="'+v+'">'+v[0].toUpperCase()+v.slice(1)+'</button>').join('') +
+      '</div></fieldset>';
+  }
+  optionsDialog.innerHTML = '<div class="dialog-head"><h2 id="hub-nav-options-title">Settings</h2>' +
+    '<button type="button" data-finish aria-label="Close settings" autofocus>×</button></div>' +
+    '<fieldset><legend>Text size</legend><div class="hub-choice-row">' +
+    '<button type="button" data-step="-5" aria-label="Smaller text">A−</button><output aria-live="polite"></output>' +
+    '<button type="button" data-step="5" aria-label="Larger text">A+</button></div></fieldset>' +
+    choices('width','Page width',widthChoices) + choices('side','V4 sidebar',sideChoices) +
+    '<p role="status"></p><details><summary>Navigation options</summary></details>' +
+    '<button type="button" data-advanced hidden>More display and site tools</button>' +
+    '<div class="hub-nav-choices"><button type="button" data-restore>Reset</button><button type="button" data-finish>Done</button></div>';
   document.body.append(optionsDialog);
   window.HubNavigationStyle.mountSettings(optionsDialog);
-  optionsDialog.querySelector('.hub-nav-choices').before(optionsDialog.querySelector('.hub-navigation-preferences'));
-  navSettings.addEventListener('click', () => { closeMenu(); optionsDialog.showModal(); });
-  optionsDialog.querySelectorAll('[data-finish]').forEach(button => button.addEventListener('click',()=>optionsDialog.close()));
-  optionsDialog.querySelector('[data-restore]').addEventListener('click',()=>{
-    for (const preference of preferences) savePreference(preference, preference.options[0]);
+  optionsDialog.querySelector('details').append(optionsDialog.querySelector('.hub-navigation-preferences'));
+  const extra = optionsDialog.querySelector('[data-advanced]');
+  navSettings.addEventListener('click', () => {
+    closeMenu();
+    const current=window.MarketDisplay?.reading?.();
+    if (current) { scale=Math.round(current.scale*100); width=current.width; }
+    applyReading();
+    extra.hidden = !advanced();
+    optionsDialog.showModal();
+    optionsDialog.scrollTop = 0;
   });
+  extra.addEventListener('click', () => {
+    const trigger = advanced();
+    if (!trigger) return;
+    optionsDialog.close();
+    trigger.click();
+    document.querySelector('#display-settings[open], #hub-site-settings[open]')?.addEventListener('close',
+      ()=>navSettings.focus({preventScroll:true}),{once:true});
+  });
+  optionsDialog.addEventListener('close',()=>{
+    if (!document.querySelector('dialog[open]')) navSettings.focus({preventScroll:true});
+  });
+  optionsDialog.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-finish')) optionsDialog.close();
+    else if (b.dataset.step) {
+      scale = Math.max(70,Math.min(200,scale+Number(b.dataset.step)));
+      updateReading();
+      if (b.disabled) optionsDialog.querySelector('[data-step]:enabled').focus();
+    } else if (b.dataset.reading === 'width') {
+      width = b.dataset.value;
+      updateReading();
+    } else if (b.dataset.reading === 'side') moveSidebar(b.dataset.value);
+    else if (b.hasAttribute('data-restore')) {
+      for (const preference of preferences) savePreference(preference, preference.options[0]);
+      resetRail?.();
+      moveSidebar('left');
+      width = 'wide';
+      scale = 100;
+      updateReading();
+    }
+  });
+  window.addEventListener('storage', event=>{
+    if (event.key === sideKey || event.key === null) {
+      side = sideChoices.includes(event.newValue) ? event.newValue : 'left';
+      applyReading(); notifyLayout();
+    }
+    if (event.key === displayKey || event.key === null) {
+      const next=readDisplay();
+      scale=typeof next.scale==='number'? Math.max(70,Math.min(200,Math.round(next.scale*20)*5)):100;
+      width=widthChoices.includes(next.width)?next.width:'wide';
+      window.MarketDisplay?.setReading?.({scale:scale/100,width},false);
+      applyReading(); notifyLayout();
+    }
+  });
+  window.addEventListener('market-display-change',()=>{
+    const current=window.MarketDisplay?.reading?.();
+    if (current) { width=current.width; scale=Math.round(current.scale*100); applyReading(); }
+  });
+  applyReading();
   bar.append(navSettings);
   const searchBar = document.createElement('div');
   searchBar.className = 'hub-menu-search';
@@ -1352,9 +1490,21 @@
         const label = collapsed ? 'Expand side menu' : 'Collapse side menu';
         collapse.replaceChildren(navigationIcon(collapsed ? 'rail-expand' : 'rail-collapse'));
         collapse.title = label;
+        collapse.setAttribute('aria-label',label);
         collapse.setAttribute('aria-pressed', String(collapsed));
         if (!collapsed) collapse.append(document.createTextNode('Collapse menu'));
       }
+      resetRail = () => {
+        collapsed = false;
+        updateCollapse();
+        try { localStorage.removeItem(preference); } catch { volatile = true; }
+      };
+      new ResizeObserver(() => {
+        if (!mobileDock.matches && rail.offsetWidth) {
+          root.style.setProperty('--hub-rail-width',rail.offsetWidth+'px');
+          notifyLayout();
+        }
+      }).observe(rail);
       updateCollapse();
       collapse.addEventListener('click', () => {
         collapsed = !collapsed;
@@ -1422,7 +1572,7 @@
     const nvidiaGold = nvidiaGoldLinks.some(([, href]) => href === relative) || relative + route === nvidiaGoldRoute;
     const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');
     const key = archivePage ? (/\/(?:watchlist|calls|read-ups)\//.test(location.pathname) ? 'News' : 'My Blog')
-      : ['quick-access.html', 'carry-trade.html', 'ui-review.html', 'daily-pdfs.html', 'global-macro.html', 'cross-asset-returns.html', equityVolatility[1], 'my-calls.html', 'nvda-accu-logs.html', 'nvda-peer-charts.html'].includes(relative) ? 'Quick Access'
+      : ['quick-access.html', 'data-depository.html', 'carry-trade.html', 'ui-review.html', 'daily-pdfs.html', 'global-macro.html', 'cross-asset-returns.html', equityVolatility[1], 'my-calls.html', 'nvda-accu-logs.html', 'nvda-peer-charts.html'].includes(relative) ? 'Quick Access'
       : nvidiaGold ? nvidiaGoldSection : tools ? 'Tools' : shares ? 'Shares'
       : relative.startsWith('fred/') || /^(?:historical-fred|fred-[123]|fred-feed)\.html$/.test(relative) ? 'FRED' : relative.startsWith('market-understanding/') ? 'My Blog'
       : ['bonds-beta.html','ust-sweet-spot.html','bond-cashflow.html','bond-ipo.html'].includes(relative) || (onWorkspace && ['#credit', '#ust'].includes(route)) ? 'BONDS LIVE'
