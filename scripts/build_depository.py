@@ -111,4 +111,3 @@ def build(site):
     assert len({r['key'] for r in rows})==len(rows)
     (site/'data-depository.v1.json').write_text(json.dumps({'schema':1,'sources':rows},ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
 if __name__=='__main__':build(Path(__file__).resolve().parents[1]/'site')
-

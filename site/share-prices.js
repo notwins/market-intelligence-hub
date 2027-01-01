@@ -103,7 +103,7 @@ function status(q){
  if(age>7)return `Last observation is ${age} days old.`;
  return q.status==='manual_source'?'Source awaits a new verified upload.':'Daily closing price';
 }
-async function paint(el){const symbol=el.dataset.priceSymbol,item=resolve(symbol)||root.BOSEquity?.itemFor(symbol),version=(manifest?.latest.sha256||'none')+'|'+(manifest?.events?.sha256||'')+'|'+siRevision+'|'+error+'|'+(root.BOSEquity?.version()||'')+'|'+(root.ShareStaticData?.version()||'');const key=el.dataset.priceKey,period=preferences.get(key)||el.dataset.priceDefaultPeriod||'1M';if(el.dataset.priceVersion===version+'|'+period)return;el.dataset.priceVersion=version+'|'+period;
+async function paint(el){const symbol=el.dataset.priceSymbol,item=resolve(symbol)||root.BOSEquity?.itemFor(symbol),version=monthlyRevision()+'|'+(manifest?.register.sha256||'')+'|'+(manifest?.latest.sha256||'none')+'|'+(manifest?.events?.sha256||'')+'|'+siRevision+'|'+error+'|'+(root.BOSEquity?.version()||'')+'|'+(root.ShareStaticData?.version()||'');const key=el.dataset.priceKey,period=preferences.get(key)||el.dataset.priceDefaultPeriod||'1M';if(el.dataset.priceVersion===version+'|'+period)return;el.dataset.priceVersion=version+'|'+period;
  if(!item){el.innerHTML=`<p class="mp-muted"><b>${E(symbol)}</b> · ${manifest?'This exact listing is not in the price feed. No substitute listing is used.':E(error||'Loading closing prices…')}</p>`;return;}
  const showIssuerDetails=!el.hasAttribute('data-price-hide-issuer-details');
  const indexHistory=el.hasAttribute('data-price-index-history');
@@ -149,10 +149,11 @@ if(root.document&&!root.document.currentScript?.hasAttribute('data-price-render-
  root.document.addEventListener('visibilitychange',()=>{if(!root.document.hidden)refresh();});root.setInterval(()=>{if(!root.document.hidden)refresh();},300000);
  // Earnings filtering renders independently; the observer hydrates new slots only.
  let queued=false;const observe=()=>{const view=root.document.getElementById('view');if(view&&root.MutationObserver)new root.MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('[data-price-symbol]')||n.querySelector?.('[data-price-symbol]'))))&&!queued){queued=true;queueMicrotask(()=>{queued=false;hydrate();});}}).observe(view,{childList:true,subtree:true});};if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',observe);else observe();}
+function monthlyRevision(){return Object.keys(manifest?.months||{}).sort().map(k=>k+':'+manifest.months[k].sha256).join(',');}
 function snapshot(){
  return {schema:1,generation:manifest?.latest.sha256||null,register:manifest?.register.sha256||null,
    generated:manifest?.generated_at||null,count:register.length,error:error||null,
    revisions:Object.fromEntries(Object.entries(manifest?.months||{}).map(([m,r])=>[m,r.sha256]))};
 }
-const api={snapshot,series,earnings,rawQuote,currentQuote,currentDetails,instruments:()=>register.slice(),version:()=>[manifest?.latest.sha256,manifest?.register.sha256,manifest?.events?.sha256,error,root.BOSEquity?.version()||'',root.ShareStaticData?.version()||''].join('|'),quoteStatus:status,displayUnit,comparisonRows,card,dashboard,historyPanel,siPanel,mount,refresh,resolve,sourceUrl,priceBasis,validatePoints,movement,mergeDaily,selectPoints,svg,recentCloses};root.MarketPrices=api;if(typeof module!=='undefined')module.exports=api;
+const api={snapshot,series,earnings,rawQuote,currentQuote,currentDetails,instruments:()=>register.slice(),version:()=>[manifest?.latest.sha256,monthlyRevision(),manifest?.register.sha256,manifest?.events?.sha256,error,root.BOSEquity?.version()||'',root.ShareStaticData?.version()||''].join('|'),quoteStatus:status,displayUnit,comparisonRows,card,dashboard,historyPanel,siPanel,mount,refresh,resolve,sourceUrl,priceBasis,validatePoints,movement,mergeDaily,selectPoints,svg,recentCloses};root.MarketPrices=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

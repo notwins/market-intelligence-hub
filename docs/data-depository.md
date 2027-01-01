@@ -1,0 +1,39 @@
+# Market Intel Data Depository v1
+
+Start at Quick Access → Data Depository. The page combines the deployment manifest with runtime metadata from the independently published prices and content services. No observations are copied into the catalogue. Counts refer to the named metric and source. The latest date across a group does not apply to every security. Open the row for its individual dates.
+
+## Reader contract
+
+Load `market-data.js` before the existing readers. Use `MarketData.observe({metric:'close',ticker:'NVDA',exchange:'NasdaqGS',currency:'USD',date:'2026-12-17'})` for one closing session. The same key supports `ttm_eps`, `trailing_pe` and `iv` with an explicit numeric tenor in calendar days. For `rate` use the quoted pair or exact series ID. For `bid`, `ask` and `yield_pct` pass ISIN and currency. An unknown metric is an input error. No observation returns a null value with a reason. Transport errors reject and must leave the previous verified display and date intact.
+
+* The record carries schema, source, path, ID, metric, observation date, value, unit, basis and reason. Provider, release, underlying period, currency and provenance are metric specific. Preserve numeric precision until display.
+* X/Y means Y units per X. Do not mix daily, last weekly observation, completed month average and native monthly. Match both legs before calculating crosses.
+* The register ID identifies the listed instrument. Explicit ticker, exchange, currency and basis must agree. Alias ambiguity yields no match. Company identity never substitutes an ADR, share class or venue. Close and total return, a selected research quote and exchange history have different bases.
+* `MarketData.read(key)` reads an existing named document. `request` adapts legacy public GETs without global fetch interception. Concurrent equivalent reads share a response with independent bodies and timeouts. No-store stays explicit. Prior validators and application-specific offline modes retain control. MarketPrices continues to verify the manifest and immutable shards with SHA-256.
+* For chart batches use MarketPrices.series and MarketData.events / valuation / options. A quarter is linked only where the direct line is missing and the event identifies the exact quarter, publication date and source. Amounts retain their split basis. A later missing TTM event cancels earlier availability. A filing with an unknown time is usable strictly after the filing date. The issuer period end is never its release date. Group 1 gives the dated monthly source first priority, then marks a positive exact-session filing-derived multiple with ~. Forward estimates never fill trailing cells.
+* Options precedence is current archive, reviewed observation, then seed, by session and tenor. Actual 60-day data is independent. Realised volatility is a return statistic. There is no synthetic IV or skew fill.
+* Freshness thresholds on the page are review prompts. The manifest exposes the actual observation or labelled check date, count unit, owner, rights indicator, cadence, path and file hash. An archive, historical reference or model is never promoted to a live quote.
+
+## Migration matrix
+
+| Area | Owning producer and authority | Reader and status |
+|---|---|---|
+| Listed closes, indices, ETFs, dated earnings | share-prices workflow, market-prices manifest → register, history, updates, latest and events | MarketPrices, charts, NVDA, MSFT, peers, Desk, SI, V4, Cross-Asset, watchlist. Existing exact history and display selection preserved. |
+| Apple, Amazon, Alibaba, Alphabet, TSMC | Same register, US listings only | Daily USD session reader in the market section. Original monthly, return, local-market and simulation exhibits keep their cutoffs. |
+| IV and earnings | market-prices updates, reviewed IV, FCN filing events, historical statements | Historical IV, SN, FCN, Group 1. Realised series retain window and gap rules. |
+| Statements and estimates | Issuer filings and historical-statements index, valuation archive, BOS report editions | Statement readers, SI Beta 2 and equity matrix. BOS estimates stay separate. |
+| Reference terms | Existing public SI references and Beta 2 snapshot | SI FCN and Beta 2. Local accounts, requests, imported holdings and private files remain isolated. |
+| Master and fund reference | master-v3, local override, separate ISIN price feed | Master Pivot, Quick Access and Watchlist. Undated records cannot serve dated NAV. |
+| Bonds, STRIPS, SGS and credit | Bond Prices, FedInvest, MAS, Treasury curves, credit tables | Bonds Beta, cash flow, saved lists and history. Keep bid and ask and provider basis. Modelled STRIPS never enter actual history. |
+| FX, rates and macro | refresh_market_history, daily and verified projections, FRED catalogue, SG statistics and macro publisher | Direct adapters and existing weekly and monthly readers. Observatory failures retain prior dates. |
+| Gold and benchmarks | Metals CSV, SPX history, exchange register | Provider cutoffs remain distinct. Keep ^GSPC separate from total return and gold spot separate from the manual register series. |
+| Research and news | Independent content repository | Existing schema 1 delivery unchanged. Catalogue reads metadata only. No cross-build or frozen edition rewrite. |
+| PDF and desktop | Browser matrix uses this reader. External renderers and desktop skins already consume selected public manifests. | External pinned bundles, desktop overrides, private caches and independent schedules are outside this UI deployment. No equivalence claim for those outputs. |
+
+## Release and intake
+
+The architecture build calls `scripts/build_depository.py` on the checked-out public site. Rebuild the index after source changes. The independent price and content jobs remain the only writers in their domains. No bridge job, automatic publication or additional data collection is required.
+
+A private generation must have a release ID, immutable base and delta checksums, file manifest, coverage, licence and documented identity mapping. Validate membership, unique code and day, exact units, corporate actions, availability dates and null reasons in private staging. Preserve the previous generation on any failure. Only explicitly cleared fields can pass a separate publication review. A public URL or an existing display alone does not establish reuse rights.
+
+Run `node scripts/test_depository.cjs`, `node scripts/test_content_delivery.cjs`, build the Pages candidate outside the checkout and run the complete final artifact suite. Exercise the root, Quick Access, coverage filters, group cover and an exact session on the published site. To reverse the change, revert only the reviewed UI commit on current main and rebuild. Leave all feeds, prior reports and schedules intact.

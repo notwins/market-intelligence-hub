@@ -56,7 +56,7 @@ function archiveHistory(sources=[],currency,quote){
 }
 async function archive(){
  return archiveRequest??=Promise.all(['data/stocks-beta2-monthly-history.json','data/stocks-beta2-history-adjustments.json'].map(async url=>{
-  const response=await root.fetch(url,{signal:AbortSignal.timeout(12000)});
+  const response=await (globalThis.MarketData?.request||root.fetch)(url,{signal:AbortSignal.timeout(12000)});
   if(!response.ok)throw Error('Cone comparison archive unavailable.');return response.json();
  })).then(([data,adjustments])=>{
   if(data.version!==1||!Array.isArray(data.months)||!Array.isArray(data.securities)||adjustments.version!==1)throw Error('Invalid cone comparison archive.');

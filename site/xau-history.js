@@ -107,12 +107,12 @@
   }
 
   async function json(url) {
-    const response = await fetch(url);
+    const response = await (globalThis.MarketData?.request||fetch)(url);
     if (!response.ok) throw Error(url + ' returned ' + response.status);
     return response.json();
   }
   async function csv(url, name) {
-    const response = await fetch(url);
+    const response = await (globalThis.MarketData?.request||fetch)(url);
     if (!response.ok) throw Error(url + ' returned ' + response.status);
     const [header, ...lines] = (await response.text()).trim().split(/\r?\n/);
     const index = header.split(',').indexOf(name);

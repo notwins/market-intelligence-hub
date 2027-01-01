@@ -226,7 +226,7 @@
     publicState = 'loading';
     publicRequest = (async () => {
       try {
-        const response = await root.fetch(publicArchiveUrl, {
+        const response = await (globalThis.MarketData?.request||root.fetch)(publicArchiveUrl, {
           cache: 'no-cache', credentials: 'omit', signal: AbortSignal.timeout?.(45000)
         });
         if (!response.ok) throw new Error('Statement feed is unavailable');
@@ -266,7 +266,7 @@
   }
 
   async function fetchSealed(url, timeout) {
-    const response = await root.fetch(url, {
+    const response = await (globalThis.MarketData?.request||root.fetch)(url, {
       cache: 'no-cache', credentials: 'omit', signal: AbortSignal.timeout(timeout)
     });
     if (!response.ok) throw new Error('The private archive is unavailable.');
@@ -390,7 +390,7 @@
   }
 
   function directory() {
-    return directoryRequest ??= root.fetch(asset('data/company-fundamentals-listings.json?v=1'))
+    return directoryRequest ??= (globalThis.MarketData?.request||root.fetch)(asset('data/company-fundamentals-listings.json?v=1'))
       .then(response => {
         if (!response.ok) throw new Error('The listing index is unavailable.');
         return response.json();
@@ -564,7 +564,7 @@
   }
 
   function readResearch() {
-    return researchRequest ??= root.fetch('data/stocks-beta2-research-briefs.json?v=20261121.3', {
+    return researchRequest ??= (globalThis.MarketData?.request||root.fetch)('data/stocks-beta2-research-briefs.json?v=20261121.3', {
       signal: AbortSignal.timeout(10000)
     }).then(async response => {
       if (!response.ok) throw new Error('The BOS research index is unavailable.');

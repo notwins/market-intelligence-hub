@@ -13,6 +13,10 @@ const doc={schema_version:1,as_of:d,anchors:{SAMPLE:[a,10]},sources:['https://ww
                   [c,'2024-12-31',null,null,'Reset',null,0,null,null,null]]}};
 const daily=[[a,10],[b,11],[c,12],[d,13]];
 const events=D.events(doc,item,daily);
+const quarter={end:'2024-12-31',lastEnd:'2024-12-31',last:2,date:a,quarterUrl:'https://www.sec.gov/'};
+assert.equal(D.quarters([], [quarter,quarter]).length,1);
+assert.equal(D.quarters([{end:quarter.end,eps:5}],[quarter])[0].eps,5);
+assert.equal(D.quarters([], [{...quarter,lastEnd:'2024-09-30'}]).length,0);
 assert.equal(D.valuation(events,d,a,10),null);
 assert.equal(D.valuation(events,d,b,11).pe,5.5);
 assert.equal(D.valuation(events,d,d,13).pe,null);
@@ -48,4 +52,3 @@ assert.deepEqual(pe.cells.slice(0,4),[{value:null},{value:8},{value:6,derived:tr
     console.log('PASS exact listings, dates, split anchor, EPS resets, IV precedence, FX direction, bond sides, matrix priority and read sharing');
   } finally {global.fetch=original;}
 })().catch(e=>{console.error(e);process.exitCode=1;});
-

@@ -51,6 +51,9 @@ body.depository{--ink:#222d31;--muted:#45535a;--blue:#006984;--line:#d4e3e6;--so
 .depot #filters button{grid-column:1/-1}
 .depot input,.depot select{font-size:16px;padding:7px}
 .depot .actions{gap:7px}
+.depot #filters label:nth-child(2){grid-column:1/-1}
+.depot #filters button[type=reset]{grid-column:auto}
+.depot{padding-bottom:96px}
 .depot #scroll{max-height:none;overflow:visible;border:0}
 .depot table,.depot tbody,.depot td{display:block}
 .depot thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}

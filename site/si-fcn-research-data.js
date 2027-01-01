@@ -153,7 +153,7 @@ async function makeDataset(code){
   const iv=pickIv(item.ticker,item.currency,ivPayloads),open=openPoints(item,points),eps=await getEps(item);
   const reviewed=reviewedEvents(code,item,points);
   const rows=rvHistory(points).map(r=>{const o=open.get(r.date);const match=o&&Math.abs(o[2]-r.close)<=Math.max(.01,Math.abs(r.close)*.0005);return {...r,open:match?o[1]:null,iv:iv.byDate.get(r.date)||{}};});
-  return {code,item,rows,iv,eps,reviewed,saved:obs.saved,quote:obs.quote};
+  return {code,item,rows,iv,eps:root.MarketData?.quarters(eps,reviewed)||eps,reviewed,saved:obs.saved,quote:obs.quote};
  })();datasets.set(code,p);try{return await p;}catch(e){datasets.delete(code);throw e;}
 }
 async function loadSelected(){
@@ -186,11 +186,11 @@ function td(x,cl=''){return '<td class="'+cl+'">'+esc(x)+'</td>'}
 function heat(v){return number(v)?v>=60?'heat-3':v>=35?'heat-2':'heat-1':'missing'}
 function renderDaily(){
  const h=Number($('horizon').value),i=H.indexOf(h),rows=(curr?.rows||[]).filter(r=>inRange(r.date)).slice(-30).reverse();
- $('daily-table').tHead.innerHTML='<tr>'+['Date','Open','Close','TTM EPS','P/E','IV '+h+'D','RV '+h+'D',...H.filter(x=>x!==h).map(x=>'RV '+x+'D')].map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr>';
- $('daily-table').tBodies[0].innerHTML=rows.map(r=>{const v=valuation(curr,r.date,r.close);return '<tr>'+td(r.date)+td(price(r.open))+td(price(r.close))+td(fmt(v?.ttm,2))+td(fmt(v?.pe,1))+td(pct(r.iv[h]),heat(r.iv[h]))+td(pct(r.rv[i]),heat(r.rv[i]))+H.map((x,j)=>j===i?'':td(pct(r.rv[j]),heat(r.rv[j]))).join('')+'</tr>';}).join('')||'<tr><td colspan="18">No matched data in this window.</td></tr>';
+ $('daily-table').tHead.innerHTML='<tr>'+['Date','Open','Close','TTM EPS','P/E','Period end','Filed','IV '+h+'D','RV '+h+'D',...H.filter(x=>x!==h).map(x=>'RV '+x+'D')].map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr>';
+ $('daily-table').tBodies[0].innerHTML=rows.map(r=>{const v=valuation(curr,r.date,r.close);return '<tr>'+td(r.date)+td(price(r.open))+td(price(r.close))+td((number(v?.ttm)&&v.basis?.startsWith('Estimated')?'~':'')+fmt(v?.ttm,2))+td((number(v?.pe)&&v.basis?.startsWith('Estimated')?'~':'')+fmt(v?.pe,1))+td(v?.end||'—')+td(v?.date||'—')+td(pct(r.iv[h]),heat(r.iv[h]))+td(pct(r.rv[i]),heat(r.rv[i]))+H.map((x,j)=>j===i?'':td(pct(r.rv[j]),heat(r.rv[j]))).join('')+'</tr>';}).join('')||'<tr><td colspan="21">No matched data in this window.</td></tr>';
 }
 function renderEps(){
- set('earnings-basis',curr?.reviewed?.length?'Verified point-in-time EPS archive through '+epsArchive.as_of+' · '+curr.reviewed.length+' filing events.':'No compatible point-in-time EPS series; unreconciled filing lines below.');
+ set('earnings-basis',curr?.reviewed?.length?'Latest issuer event '+curr.reviewed.at(-1).date+' · Period ended '+curr.reviewed.at(-1).end+' · Archive reviewed through '+epsArchive.as_of+' · ~ estimated from filings.':'No compatible point-in-time EPS series; unreconciled filing lines below.');
  const rows=(curr?.eps||[]).filter(r=>inRange(r.filed)).slice(-40).reverse();
  $('eps-table').tBodies[0].innerHTML=rows.map(r=>'<tr>'+td(r.end)+td(r.filed)+td(fmt(r.eps,2))+td(r.basis)+'<td><a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">Original filing</a></td></tr>').join('')||'<tr><td colspan="5">No reviewed diluted EPS filing line available in this window.</td></tr>';
 }

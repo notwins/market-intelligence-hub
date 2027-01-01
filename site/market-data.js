@@ -102,7 +102,7 @@
     if(!listing([obs.item],{id:item.id,ticker:item.ticker,exchange:item.exchange,currency:item.currency,basis:item.basis}))return missing('Listing changed during refresh');
     const point=obs.daily.find(p=>p[0]===date);
     return record('prices',item.id,'close',date,point?.[1],item.unit,item.basis,null,
-      {ticker:item.ticker,exchange:item.exchange,currency:item.currency,provider:item.history_url,retained:!!obs.saved,status:obs.quote?.status,generation:feed.snapshot?.().generation});
+      {ticker:item.ticker,exchange:item.exchange,currency:item.currency,provider:item.history_url,retained:!!obs.saved,status:obs.quote?.status,generation:feed.snapshot?.().generation,revision:feed.snapshot?.().revisions[date.slice(0,7)]||item.history.sha256});
   }
   // Filing dates without an acceptance time become usable on the next session.
   // The anchor certifies the exact listing, unit and price adjustment basis reviewed by the producer.
@@ -117,6 +117,16 @@
       date:r[0],end:r[1],ttm:Number.isFinite(r[2])?r[2]:null,last:Number.isFinite(r[3])?r[3]:null,
       basis:r[4],lastEnd:r[5],quarterUrl:link(r[6]),annualUrl:link(r[7]),ytdUrl:link(r[8]),priorUrl:link(r[9])
     })).sort((a,b)=>a.date.localeCompare(b.date));
+  }
+  function quarters(reported,reviewed){
+    const result=[...reported],ends=new Set(reported.map(r=>r.end));
+    for(const e of reviewed){
+      if(e.lastEnd!==e.end||!day(e.lastEnd)||e.lastEnd>e.date||!Number.isFinite(e.last)||!e.quarterUrl||ends.has(e.lastEnd))continue;
+      result.push({end:e.lastEnd,filed:e.date,eps:e.last,unit:'USD per share, split-normalised',
+        basis:'Diluted EPS · USD/share · split-normalised',url:e.quarterUrl});
+      ends.add(e.lastEnd);
+    }
+    return result.sort((a,b)=>a.filed.localeCompare(b.filed)||a.end.localeCompare(b.end));
   }
   function valuation(rows,cutoff,date,price){
     if(!day(date)||!day(cutoff)||date>cutoff)return null;
@@ -160,8 +170,43 @@
       source_url:'https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean',
       rows:report.iv30.map(([d,v])=>[d,v,null,null])}]};
   }
-  const api=Object.freeze({schema:1,paths,url,request,read,listing,record,rate,bond,close,events,valuation,trailing,options,ivOrder,ivSeed});
+  async function observe(q){
+    const {metric,date}=q;
+    if(metric==='close')return close(q,date);
+    if(metric==='rate')return rate(await read('daily'),q.id,date);
+    if(['bid','ask','yield_pct'].includes(metric))return bond(await read('bonds'),q.isin,q.currency,date,metric);
+    if(!['iv','ttm_eps','trailing_pe'].includes(metric))throw Error('Unknown metric');
+    const P=root.MarketPrices;
+    await P.refresh();
+    const item=listing(P.instruments(),q);
+    const observed=metric==='iv',source=observed?(q.days===60?'iv60':'iv'):'eps';
+    const unit=observed?'%':metric==='ttm_eps'?'USD / share':'x';
+    const missing=reason=>record(source,item?.id||null,metric,date,null,unit,null,reason);
+    if(!item||!day(date)||!item.exchange||!item.currency)return missing('Unmatched listing or date');
+    const context={ticker:item.ticker,exchange:item.exchange,currency:item.currency};
+    if(observed){
+      if(![30,60,90,180].includes(q.days))return missing('Unsupported option tenor');
+      const keys=q.days===60?['iv60','seed60']:['iv',...(item.ticker==='NVDA'?['reviewed','open']:[])];
+      for(const key of keys){
+        const doc=await read(key).catch(()=>null);
+        const index=options(item.ticker,item.currency,[key==='open'?ivSeed(doc):doc]);
+        const value=index.byDate.get(date)?.[q.days];
+        if(positive(value))return record(key,item.id,metric,date,value,unit,'Observed mean options IV',null,
+          {...context,days:q.days,provider:index.sources.get(date+'|'+q.days),checked:doc.checked_at});
+      }
+      return missing('No verified option observation for this tenor and date');
+    }
+    const [doc,obs]=await Promise.all([read('eps'),P.series(item.id,{allowSaved:true})]);
+    const price=obs.daily.find(r=>r[0]===date)?.[1];
+    if(!positive(price))return missing('No matching closing session');
+    const e=valuation(events(doc,obs.item,obs.daily),doc.as_of,date,price);
+    if(!e)return missing('No compatible earlier filing within the reviewed range');
+    return record('eps',item.id,metric,date,metric==='ttm_eps'?e.ttm:e.pe,unit,e.basis,
+      e.ttm==null?'Missing TTM EPS':'P/E needs positive TTM EPS',
+      {...context,period:e.end,filed:e.date,cutoff:doc.as_of,links:[e.quarterUrl,e.annualUrl,e.ytdUrl,e.priorUrl].filter(Boolean),
+        estimated:e.basis?.startsWith('Estimated')||false,priceSource:url('prices'),retained:!!obs.saved});
+  }
+  const api=Object.freeze({schema:1,observe,quarters,paths,url,request,read,listing,record,rate,bond,close,events,valuation,trailing,options,ivOrder,ivSeed});
   if(typeof module!=='undefined')module.exports=api;
   else root.MarketData=api;
 })(typeof window==='undefined'?globalThis:window);
-
