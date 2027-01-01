@@ -28,7 +28,7 @@
   const group = link => {
     if(link.dataset.kind==='si')return 'si';
     const url = link.getAttribute('href');
-    if (/^(si-beta2|v4\.html#history\/si|tools\/accumulator-|nvda-accu-logs)/.test(url)) return 'si';
+    if (/^(si-beta2|si-surface|v4\.html#history\/si|tools\/accumulator-|nvda-accu-logs)/.test(url)) return 'si';
     if (url.startsWith('tools/pdf-') || url === 'daily-pdfs.html') return 'pdf';
     return 'market';
   };

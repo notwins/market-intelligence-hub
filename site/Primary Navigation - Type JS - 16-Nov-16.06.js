@@ -179,6 +179,7 @@
   const creditSimulator = 'https://notwins.github.io/market-intelligence-content/research/standalone-credit-spread-top-ten-2026-12-30-r3/index.html';
   const borrowingCosts = 'https://notwins.github.io/market-intelligence-content/research/standalone-corporate-bond-issuance-2026-12-31/index.html?mih-view=original';
   const singaporeFinance = 'https://notwins.github.io/market-intelligence-content/research/standalone-singapore-finance-2026-12-30/index.html?mih-view=original';
+  const siSurface = ['SI 3D pricing', 'si-surface.html'];
   const quickAccessLinks = [
     ['Refresh market data', 'tools/market-data-refresh.html'],
     ['My HTML reports', 'desk.html#my-reports'], ['YouTube videos', 'desk.html#youtube'],
@@ -187,7 +188,7 @@
     ['Corporate borrowing costs', borrowingCosts],
     ['Credit spread simulator', creditSimulator],
     ['SI · FCN watchlist', 'si-beta2.html#watchlist'], accumulatorAlpha,
-    ['SI pricing history', 'si-beta2.html#pricing-history'], ['Past trades', 'si-beta2.html#past-trades'],
+    ['SI pricing history', 'si-beta2.html#pricing-history'], siSurface, ['Past trades', 'si-beta2.html#past-trades'],
     ['Create SI PDF', 'si-beta2.html#preview-title'], ['SI Pricing', 'v4.html#history/si'],
     pdfMerge, pdfConvert, pdfReduce,
     ['Review UI changes', 'ui-review.html'],
@@ -253,7 +254,7 @@
     ], 'orange', 'news'],
     ['Stocks, bonds and pricing', [
       filingsLink, ['BOS monthly archive', 'bos-monthly.html'], ['Bond Cashflow Studio', 'bond-cashflow.html'], watchlist,
-      treasury, ['SI pricing', 'v4.html#history/si'], ['SI BETA 2', 'si-beta2.html'],
+      treasury, ['SI pricing', 'v4.html#history/si'], siSurface, ['SI BETA 2', 'si-beta2.html'],
       ['Security master', 'v4.html#master/explore'], ['Saved securities', 'saved-securities.html']
     ], 'green', 'shares'],
     [nvidiaGoldSection, [[nvidiaGoldSection, nvidiaGoldRoute], ...nvidiaGoldLinks], 'green', 'gold'],
@@ -287,7 +288,7 @@
       ['Stocks BETA', 'stocks-beta.html'],
       ['Stocks BETA 2', 'stocks-beta2.html'],
       filingsLink, nvidiaHistory, microsoftHistory, alphabetHistory, alibabaHistory, tsmcHistory, amazonHistory, appleHistory,
-      ['SI pricing', 'v4.html#history/si'],
+      ['SI pricing', 'v4.html#history/si'], siSurface,
       ['SI beta 2', 'si-beta2.html#si-library']
     ]],
     ['BONDS LIVE', [...bondShortcuts, ['IPO BONDS', 'bond-ipo.html'], ['Bond history cards', 'bonds-beta.html#bb-cards'], ['Bond Cashflow Studio', 'bond-cashflow.html'], credit, treasury, watchlist]],
@@ -368,7 +369,7 @@
     [/^tools\/nvda-options\.html(?:#|$)/, 'green'],
     [/^tools\/accumulator(?:-beta|-capital|-3d|-si-flow)?\.html$/, 'green'],
     [/^(?:alphabet|msft)-history\.html/, 'blue'],
-    [/^(?:stocks-beta[23]?\.html|bos-monthly\.html|si-beta2\.html|nvda-history\.html|baba-history\.html|desk\.html#(?:stock-moves|main-company-cards)|v4\.html#history\/(?:shares|si|spx|beta[24]-shares))/, 'green'],
+    [/^(?:stocks-beta[23]?\.html|bos-monthly\.html|si-(?:beta2|surface)\.html|nvda-history\.html|baba-history\.html|desk\.html#(?:stock-moves|main-company-cards)|v4\.html#history\/(?:shares|si|spx|beta[24]-shares))/, 'green'],
     [/^(?:bonds-beta\.html|ust-sweet-spot\.html|bond-cashflow\.html|bond-ipo\.html|desk\.html#(?:market-bonds|yield-curves)|v4\.html#(?:credit|ust|history\/(?:yield|curves)))/, 'maroon'],
     [/^(?:fred\/|(?:historical-fred|fred-[123]|fred-feed)\.html)/, 'purple'],
     [historicalRoute, 'rose'],
@@ -506,6 +507,7 @@
     "xau-history.html": "gold",
     "si-beta2.html#watchlist": "cabinet",
     "si-beta2.html": "vault",
+    "si-surface.html": "cube",
     "si-beta2.html#si-library": "cabinet",
     "bonds-beta.html": "bonds-live",
     "ust-sweet-spot.html": "treasury",
@@ -1162,13 +1164,13 @@
     const path = a.getAttribute('href').replace(base.href, '');
     const name = labelOf(a);
     const company = /^(?:aapl|alphabet|amzn|baba|msft|nvda|tsmc)-history\.html/.test(path);
-    const pricing = /(?:si-beta2|accumulator|\/sn-|history\/si|nvda-options|decumulator|nvda-accu)/.test(path);
+    const pricing = /(?:si-beta2|si-surface|accumulator|\/sn-|history\/si|nvda-options|decumulator|nvda-accu)/.test(path);
     const metal = /(?:gld|xau|gold)/i.test(path + ' ' + name);
     if (title === nvidiaGoldSection) return metal ? 'Gold' : company ? 'Company charts' : 'NVIDIA pricing';
     if (title === 'Quick Access') {
       if (path === 'desk.html#my-reports' || path === 'desk.html#youtube') return 'Research';
       if (path === 'quick-access.html#recently-added' || path === borrowingCosts || path === singaporeFinance || path === creditSimulator) return 'Research';
-      if (/^si-beta2|^v4\.html#history\/si|accumulator-alpha/.test(path)) return 'SI & SN';
+      if (/^si-(?:beta2|surface)|^v4\.html#history\/si|accumulator-alpha/.test(path)) return 'SI & SN';
       if (pricing || /NVDA/i.test(name)) return 'NVIDIA';
       if (/^PDF|^Reduce PDF|Daily PDFs|^Review UI changes$/i.test(name)) return 'PDF tools';
       if (/Watchlist|bonds?|UST|[Yy]ields/.test(name)) return 'Watchlists & bonds';
@@ -1415,7 +1417,7 @@
     const route = location.hash || '#overview';
     const deskMode = onDesk ? document.querySelector('.modebar [aria-selected=true]')?.dataset.mode : null;
     const onWorkspace = relative === 'v4.html';
-    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', 'alphabet-history.html', 'msft-history.html', 'baba-history.html', 'amzn-history.html', 'aapl-history.html'].includes(relative)
+    const shares = ['stocks-beta.html', 'stocks-beta2.html', 'stocks-beta3.html', 'bos-monthly.html', 'si-beta2.html', siSurface[1], 'alphabet-history.html', 'msft-history.html', 'baba-history.html', 'amzn-history.html', 'aapl-history.html'].includes(relative)
       || (onWorkspace && route === '#history/si');
     const nvidiaGold = nvidiaGoldLinks.some(([, href]) => href === relative) || relative + route === nvidiaGoldRoute;
     const tools = relative.startsWith('tools/') || (onWorkspace && route === '#tools');

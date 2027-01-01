@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SI 3D pricing · Nonlinear strike model | Market Intel</title>
+<meta name="description" content="Explore indicative structured investment strikes against coupon and knock-out levels for matched baskets, currencies and knock-in barriers.">
+<link rel="icon" href="assets/page-icons/pricing-32.png">
+<link rel="stylesheet" href="si-surface.css?v=20270101.1">
+<script defer src="si-surface-model.js?v=20270101.1"></script>
+<script defer src="si-surface-chart.js?v=20270101.1"></script>
+<script defer src="si-surface.js?v=20270101.1"></script>
+</head>
+<body data-market="shares">
+<main class="sis">
+  <header class="mast">
+    <div>
+      <div class="eyebrow">Market Intel &nbsp; / &nbsp; Structured investments</div>
+      <h1>SI 3D pricing</h1>
+    </div>
+    <nav aria-label="SI workspace"><a href="si-beta2.html">FCN desk</a><a href="si-beta2-pricing-lab.html#pricing">Pricing Lab</a><a href="si-fcn-research-data.html">Research data</a></nav>
+  </header>
+  <p id="loading" role="status">Loading the indicative prices…</p>
+  <div id="workspace" hidden>
+    <div class="filters panel">
+      <label>Share basket<select id="basket"></select></label>
+      <label>Currency<select id="currency"></select></label>
+      <label>Quote time · settlement<select id="snapshot"></select></label>
+      <div><div id="ki-label">Knock-in (KI)</div><div id="ki" class="switch" role="group" aria-labelledby="ki-label"></div></div>
+      <button id="reset" class="minor" title="Restore the opening basket, targets and view">Reset all</button>
+    </div>
+    <div class="model">
+      <section class="panel plot" aria-labelledby="surface-title">
+        <div class="plot-head">
+          <div><h2 id="surface-title">Nonlinear strike surface</h2>
+          <div id="stamp"></div></div>
+          <div class="switch" role="group" aria-label="Chart view" id="views">
+            <button data-view="surface">3D</button><button data-view="coupon">By coupon</button><button data-view="ko">By KO</button>
+          </div>
+        </div>
+        <div class="row instruments"><div class="identities" id="identity"></div><a id="target-summary" href="#targets"></a></div>
+        <div class="figure">
+          <canvas id="chart" tabindex="0" role="img" aria-describedby="how chart-description"></canvas>
+          <div id="tip" hidden></div>
+          <button id="home" class="minor" title="Restore the original chart angle" aria-label="Reset chart angle">↺ View</button>
+        </div>
+        <div class="plot-foot">
+          <div id="legend"></div>
+          <span id="how"></span>
+        </div>
+        <div id="chart-description" class="sub"></div>
+      </section>
+      <section id="targets" class="panel outcome" aria-labelledby="result-title">
+        <div class="price-head">
+          <div class="row"><h2 id="result-title">Strike</h2><span id="badge"></span></div>
+          <div aria-live="polite" aria-atomic="true"><strong id="answer"></strong><span class="sub" id="answer-detail"></span></div>
+        </div>
+        <div class="targets">
+          <div class="target">
+            <div class="row"><label for="coupon">Coupon</label><div class="number"><input id="coupon" type="number" step="0.01" inputmode="decimal">%</div></div>
+            <input type="range" id="coupon-range" aria-label="Coupon percentage" step="0.01">
+            <div class="row ends" id="coupon-ends"></div>
+          </div>
+          <div class="target">
+            <div class="row"><label for="ko">Knock-out (KO)</label><div class="number"><input id="ko" type="number" step="0.01" inputmode="decimal">%</div></div>
+            <input type="range" id="ko-range" aria-label="Knock-out percentage" step="0.01">
+            <div class="row ends" id="ko-ends"></div>
+          </div>
+          <div id="support"></div>
+          <p id="warning" hidden></p>
+        </div>
+      </section>
+    </div>
+    <section class="panel quotes" id="observations" aria-labelledby="grid-title">
+      <div class="row">
+        <div><h2 id="grid-title">Quoted strikes</h2><div id="counts" class="sub"></div></div>
+        <a href="#method" id="source">Source &amp; method ↓</a>
+      </div>
+      <div class="table-window" tabindex="0" role="region" aria-label="Observed strike percentages. Select a price to update the model."><table id="matrix"></table></div>
+      <div class="sub key"><span><i></i> Selected or supporting quote</span><span>— &nbsp;No quote</span><span>Select a strike to inspect its terms.</span></div>
+    </section>
+    <section class="panel methods" id="method" aria-labelledby="basis-title">
+      <h2 id="basis-title">Source &amp; method</h2>
+      <div class="notes">
+        <div><h3>Pricing basis</h3><p id="terms"></p><p id="provenance"></p></div>
+        <div><h3>How the estimate works</h3>
+          <p>A dot is an indicative quote. Along one axis, the model uses a <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.PchipInterpolator.html">shape-preserving cubic curve (PCHIP)</a>. Two points give a straight segment. “Workbook curve” identifies one of the 72 original curves.</p>
+          <p>For two inputs between quotes, the model fits a bicubic patch bounded by four neighbouring strikes. The model leaves incomplete cells blank and never extends beyond the grid. Local reversals in the source remain visible.</p>
+        </div>
+        <div><h3>How to read the prices</h3>
+          <p>The model estimates strike as a percentage of the initial reference level. Change coupon or KO to see the effect with the other terms fixed. The axes use the percentages shown in the source.</p>
+          <p>Each snapshot uses the latest recorded time for each request. Identical points within that snapshot appear once. Quotes are historical indications. Confirm current pricing and contract terms with the issuer before trading.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
