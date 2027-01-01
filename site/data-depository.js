@@ -96,9 +96,13 @@
           date:q?.date,basis:[i.asset_type,i.basis,q?.status].join(' · ')};
       });
       const exceptions=entries.filter(i=>!/· (provider_checked|ok)$/.test(i.basis)).length;
+      const byStatus=Object.entries(entries.reduce((m,i)=>{
+        const key=i.basis.split(' · ').at(-1).replaceAll('_',' ')||'unknown';
+        m[key]=(m[key]||0)+1;return m;
+      },{})).map(([name,n])=>n+' '+name).join(', ');
       const stamp=newest(entries.map(i=>i.date));
       add('prices','Shares, indices & ETFs',snapshot.count,'instruments',stamp,'Market Prices register','Daily 08:30 & 23:00',
-        'ID, ticker, exchange and currency. Match Close on the exact date. Total return is separate. '+exceptions+' listings have a manual or review status. Expand for each source date.',
+        'Match the exact instrument, venue, currency and session. Total return is separate. '+byStatus+'. A prior close keeps its original date while under review.',
         'Share history • NVDA • SI • Watchlist • Group 1 • Cross-Asset • Desktop',entries,
         {status:snapshot.error?'Retained':exceptions?'Partial':'Dated',checked:snapshot.generated,sha256:snapshot.generation});
       for(const [key,days,payload] of [['iv','30 / 90 / 180',iv],['iv60','60',iv60]]){
@@ -106,9 +110,18 @@
           const data=D.options(i.ticker,i.currency,[payload]);
           return data.sources.size?[{id:i.ticker+' · '+i.id,unit:i.currency,date:newest([...data.byDate.keys()]),count:data.sources.size,basis:days+' calendar days'}]:[];
         });
+        const checks=payload?.checks||[],targets=new Set(checks.map(c=>c.ticker));
+        const gaps=checks.filter(c=>c.status!=='updated'||!c.last_date||!series.some(i=>i.id.startsWith(c.ticker+' · ')));
+        const unresolved=gaps.map(c=>({id:c.ticker,unit:c.days+' days',date:c.last_date,basis:c.status.replaceAll('_',' ')}));
+        const tenors=key==='iv'?[30,90,180]:[60];
+        const complete=targets.size>0&&!gaps.length&&checks.length===targets.size*tenors.length&&
+          series.length===targets.size&&[...targets].every(ticker=>{
+            const {byDate}=D.options(ticker,'USD',[payload]);
+            return tenors.every(days=>checks.some(c=>c.ticker===ticker&&c.days===days&&byDate.get(c.last_date)?.[days]>0));
+          });
         add(key,'Options IV • '+days+' days',series.length,'listings',newest(series.map(d=>d.date)),
-          'Options archive','Daily checks','Observed annualised mean IV in %. '+num(series.reduce((n,i)=>n+i.count,0))+' dated tenor observations in this archive. Reviewed older observations can fill gaps. No implied skew from returns.',
-          'Historical IV • SI FCN • SN • Group 1',series,{status:'Partial',checked:payload?.checked_at});
+          'Options archive','Daily checks','Observed annualised mean IV in %. '+num(series.reduce((n,i)=>n+i.count,0))+' observations. '+series.length+' of '+targets.size+' tracked listings. '+gaps.length+' tenor checks unresolved. Coverage applies to this watchlist only.',
+          'Historical IV • SI FCN • SN • Group 1',[...unresolved,...series],{status:complete?'Matched':'Partial',checked:payload?.checked_at});
       }
       add('rv','Realised volatility',null,'',null,'Price history','On demand','Log close returns, sample standard deviation and √252 annualisation. Match the stated session window and gap rules. Never used as IV.',
         'Historical IV • SI FCN',[],{path:D.paths.prices,kind:'Model',rights:'Reference only'});
@@ -119,7 +132,7 @@
       add('desk','Daily Desk',items?.length,'editions',newest((items||[]).map(i=>i.date)),'Content repository','Scheduled editions',
         'Edition date and cut-off. Published editions preserve the observations used at publication.','Desk • Research',[],{rights:'Reference only',kind:'Edition',age:2});
       add('news','Hourly archive',news?.schema_version===1?news.editions?.length:null,'editions',newest((news?.editions||[]).map(i=>i.report_at?.slice(0,10))),
-        'Content repository','Archive','Original publication time and revision preserved. Availability does not imply a new edition.','News • Archive',[],{status:'Archive',checked:news?.publisher_checked_at,kind:'Edition'});
+        'Content repository','Archive','Original publication time and revision preserved. The latest archived edition is not a current news update.','News • Archive',[],{status:'Archive',checked:news?.publisher_checked_at,kind:'Edition'});
       publish([...extra,...catalog.sources]);
       el('error').textContent=problems.length?'Could not confirm the latest data for '+problems.join(', ')+'.':'';
     }catch(e){el('error').textContent='Source check failed. '+(rows.length?'Keeping the last verified coverage.':'Retry with Check sources.');}

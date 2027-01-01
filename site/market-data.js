@@ -92,6 +92,13 @@
       metric==='yield_pct'?quote?.yield_basis:'Indicative '+metric,item?null:'Unmatched ISIN, currency or date',
       {currency,observed:quote?.observed_at,checked:quote?.retrieved_at,provider:quote?.source_url});
   }
+  function treasuryPrice(doc,isin,currency,date){
+    const rows=doc?.schema_version===1&&day(date)&&currency==='USD'&&/^US[A-Z0-9]{10}$/.test(isin)?
+      doc.observations.filter(o=>o.date===date).flatMap(o=>o.prices.filter(p=>p[0]===isin)):[];
+    const price=rows.length===1&&positive(rows[0][1])?rows[0][1]:null;
+    return record('treasury',isin,'treasury_eod',date,price,'USD per 100','TreasuryDirect FedInvest EOD',
+      'No unique FedInvest observation for ISIN, USD and session',{currency,checked:doc?.checked_at});
+  }
   async function close(query,date){
     const feed=root.MarketPrices;
     await feed.refresh();
@@ -210,6 +217,7 @@
     const {metric,date}=q;
     if(metric==='close')return close(q,date);
     if(metric==='rate')return rate(await read('daily'),q.id,date);
+    if(metric==='treasury_eod')return treasuryPrice(await read('treasury'),q.isin,q.currency,date);
     if(['bid','ask','yield_pct'].includes(metric))return bond(await read('bonds'),q.isin,q.currency,date,metric);
     if(!['iv','ttm_eps','trailing_pe'].includes(metric))throw Error('Unknown metric');
     const P=root.MarketPrices;
@@ -242,7 +250,7 @@
       reason,{...context,period:e.end,filed:e.date,cutoff:through,links:e.components||[...new Set([e.quarterUrl,e.annualUrl,e.ytdUrl,e.priorUrl].filter(Boolean))],
         estimated:e.basis?.startsWith('Estimated')||false,priceSource:url('prices'),retained:!!obs.saved});
   }
-  const api=Object.freeze({schema:1,observe,quarters,paths,url,request,read,listing,record,rate,bond,close,events,assessment,valuation,trailing,options,ivOrder,ivSeed});
+  const api=Object.freeze({schema:1,observe,quarters,paths,url,request,read,listing,record,rate,bond,treasuryPrice,close,events,assessment,valuation,trailing,options,ivOrder,ivSeed});
   if(typeof module!=='undefined')module.exports=api;
   else root.MarketData=api;
 })(typeof window==='undefined'?globalThis:window);
