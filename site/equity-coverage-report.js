@@ -1,4 +1,4 @@
-/* Group 1 one-page landscape history matrix. The 18/27-page reports are unchanged. */
+/* Group 1 one-page landscape history matrix. */
 (function(root){
   'use strict';
   const PRIORITY=['NVDA','AVGO','TSM','ASML','GOOGL','AAPL','AMZN','MSFT','META'];
@@ -169,7 +169,7 @@
     const foot=y+13;
     text('Returns: daily = exact prior session close-to-close; 3–18M = latest close versus last observed session in target calendar month. Price levels in USD (not total return).',edge,foot,8,navy);
     text('IV = dated mean options volatility; independent 60D sidecar. IV Rank = 52-week 30D rank only with sufficient full-year coverage.',edge,foot+12,7.5,muted);
-    text('P/E uses archived TTM first. ~ = estimate from that close and earlier filed TTM EPS. Forward P/E uses dated BOS estimates. @DD identifies a prior report day that month.',edge,foot+24,7.5,muted);
+    text('P/E uses archived TTM first. ~ = estimate from that close and earlier disclosed earnings. Forward P/E uses dated BOS estimates. @DD identifies a prior report day that month.',edge,foot+24,7.5,muted);
     text('Sources: Market Intel daily closing archive, AlphaQuery option statistics, NVIDIA Historical, issuer filings via FCN Research, Bank of Singapore reports. Dates above cells are actual observed session dates.',edge,foot+36,7.5,muted);
     text('Font heat: price neutral/cyan; IV/rank cyan low, amber high; positive P/E green low, red high; gains green, losses red. Dashes = missing, not zero.',edge,foot+48,7.5,muted);
     doc.setProperties({title:'Market Intel | Group 1 Share History Matrix',author:'Market Intel',subject:'Cutoff '+snapshot.asOf});

@@ -810,20 +810,669 @@
       "key": "eps",
       "title": "EPS & trailing P/E",
       "path": "data/fcn-research-eps-events.json",
-      "count": 71,
+      "count": 72,
       "unit": "symbols",
       "date": "2026-12-31",
       "owner": "Filing event archive",
       "cadence": "Reviewed release",
-      "definition": "1,774 events. Exact USD listing and split basis, earlier filing only. Estimated TTM may use interim disclosures. Missing TTM resets availability. P/E needs positive TTM and the same session’s close.",
-      "consumers": "SI FCN • Group 1 matrix",
+      "definition": "1,786 events. Check each listing’s review date. Use disclosures only from the following session. Estimated TTM uses comparable fiscal periods or four directly reported USD per ADR quarters. Missing TTM resets availability. P/E needs positive TTM and the same session’s close.",
+      "consumers": "SI FCN • Historical IV • Group 1 PDFs",
       "rights": "Reference only",
       "status": "Partial",
       "age": 0,
       "checked": null,
-      "kind": "Review cutoff",
-      "sha256": "0e7a992b4856206b421570a77f3ffd2adb24c416719f08b4564142d806a74170",
-      "detail": []
+      "kind": "Archive date",
+      "sha256": "5a8fc67934958b26c27e080b91c31cfe450bf28561897ceacccb451469562fd2",
+      "detail": [
+        {
+          "id": "AAPL",
+          "unit": "NasdaqGS · USD per share",
+          "count": 29,
+          "date": "2026-11-03",
+          "through": "2026-12-31",
+          "source": "https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/",
+          "basis": "Reported annual EPS · period ended 2026-09-26 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "ALAB",
+          "unit": "NasdaqGS · USD per share",
+          "count": 11,
+          "date": "2026-11-04",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1736297/000173629726000045/0001736297-26-000045-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "AMAT",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-12-11",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/0001628280-26-078645-index.htm",
+          "basis": "Reported annual EPS · period ended 2026-10-25 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "AMD",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-11-04",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/0000002488-26-000191-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-26 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "AMZN",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-10-30",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "ANET",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-04",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000254/0001596532-26-000254-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "AVGO",
+          "unit": "NasdaqGS · USD per share",
+          "count": 29,
+          "date": "2026-12-16",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/0001730168-26-000094-index.htm",
+          "basis": "Reported annual EPS · period ended 2026-11-01 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "AXP",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-23",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/0000004962-26-000409-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "BAC",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-30",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000548/0000070858-26-000548-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "BLK",
+          "unit": "NYSE · USD per share",
+          "count": 9,
+          "date": "2026-11-04",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/2012383/000119312526447043/0001193125-26-447043-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "BX",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-06",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1393818/000119312526451802/0001193125-26-451802-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "C",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-05",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/831001/000083100126000056/c-20260930.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "CAT",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-04",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000057/0000018230-26-000057-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "CI",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-05",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1739940/000173994026000071/0001739940-26-000071-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "COHR",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-04",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000023/0000820318-26-000023-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "COIN",
+          "unit": "NasdaqGS · USD per share",
+          "count": 23,
+          "date": "2026-10-29",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/0001679788-26-000122-index.htm",
+          "basis": "Estimated TTM · P/E unavailable for non-positive earnings · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "COST",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-12-16",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000185/0000909832-26-000185-index.htm",
+          "basis": "Estimated TTM · period ended 2026-11-22 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "CRM",
+          "unit": "NYSE · USD per share",
+          "count": 28,
+          "date": "2026-12-03",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/0001108524-26-000260-index.htm",
+          "basis": "Estimated TTM · period ended 2026-10-31 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "CRWD",
+          "unit": "NasdaqGS · USD per share",
+          "count": 23,
+          "date": "2026-11-23",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/0001535527-26-000038-index.htm",
+          "basis": "Estimated TTM · period ended 2026-10-31 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "CRWV",
+          "unit": "NasdaqGS · USD per share",
+          "count": 7,
+          "date": "2026-11-12",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/0001769628-26-000465-index.htm",
+          "basis": "Estimated TTM · P/E unavailable for non-positive earnings · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "CSCO",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-11-17",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000185/0000858877-26-000185-index.htm",
+          "basis": "Estimated TTM · period ended 2026-10-24 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "DIS",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-17",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1744489/000174448926000066/0001744489-26-000066-index.htm",
+          "basis": "Reported annual EPS · period ended 2026-10-03 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "ELV",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-21",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1156039/000115603926000071/0001156039-26-000071-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "FTNT",
+          "unit": "NasdaqGS · USD per share",
+          "count": 27,
+          "date": "2026-10-30",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000027/0001262039-26-000027-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "GD",
+          "unit": "NYSE · USD per share",
+          "count": 9,
+          "date": "2026-10-30",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/40533/000004053326000038/gd-20261004.htm",
+          "basis": "Estimated TTM · period ended 2026-10-04 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "GEV",
+          "unit": "NYSE · USD per share",
+          "count": 10,
+          "date": "2026-10-28",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000163/0001996810-26-000163-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "GLW",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-29",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/24741/000002474126000279/0000024741-26-000279-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "GOOGL",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-10-29",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "HPE",
+          "unit": "NYSE · USD per share",
+          "count": 28,
+          "date": "2026-12-14",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1645590/000164559026000100/0001645590-26-000100-index.htm",
+          "basis": "Reported annual EPS · period ended 2026-10-31 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "INTC",
+          "unit": "NasdaqGS · USD per share",
+          "count": 27,
+          "date": "2026-10-30",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/0000050863-26-000191-index.htm",
+          "basis": "Estimated TTM · P/E unavailable for non-positive earnings · period ended 2026-09-26 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "INTU",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-11-19",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/0000896878-26-000045-index.htm",
+          "basis": "Estimated TTM · period ended 2026-10-31 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "ISRG",
+          "unit": "NasdaqGS · USD per share",
+          "count": 27,
+          "date": "2026-10-21",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1035267/000103526726000071/0001035267-26-000071-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "JNJ",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-21",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000197/0000200406-26-000197-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-27 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "JPM",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-03",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/0001628280-26-069523-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "KR",
+          "unit": "NYSE · USD per share",
+          "count": 21,
+          "date": "2026-12-11",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/56873/000110465926136547/0001104659-26-136547-index.htm",
+          "basis": "Estimated TTM · period ended 2026-11-07 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "LLY",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-29",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/0000059478-26-000108-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "LRCX",
+          "unit": "NasdaqGS · USD per share",
+          "count": 27,
+          "date": "2026-10-22",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/707549/000070754926000054/0000707549-26-000054-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-27 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "MCD",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-06",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000083/0000063908-26-000083-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "META",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-10-22",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "MRNA",
+          "unit": "NasdaqGS · USD per share",
+          "count": 23,
+          "date": "2026-11-06",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1682852/000168285226000197/0001682852-26-000197-index.htm",
+          "basis": "Estimated TTM · P/E unavailable for non-positive earnings · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "MRVL",
+          "unit": "NasdaqGS · USD per share",
+          "count": 23,
+          "date": "2026-12-01",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/0001835632-26-000034-index.htm",
+          "basis": "Estimated TTM · period ended 2026-10-31 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "MS",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-05",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000293/0000895421-26-000293-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "MSFT",
+          "unit": "NasdaqGS · USD per share",
+          "count": 27,
+          "date": "2026-10-28",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/0001193125-26-436133-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "MU",
+          "unit": "NasdaqGS · USD per share",
+          "count": 29,
+          "date": "2026-12-18",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/0000723125-26-000044-index.htm",
+          "basis": "Estimated TTM · period ended 2026-12-03 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "NEE",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-21",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/753308/000075330826000081/nee-20260930.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "NET",
+          "unit": "NYSE · USD per share",
+          "count": 22,
+          "date": "2026-11-05",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1477333/000147733326000061/0001477333-26-000061-index.htm",
+          "basis": "Estimated TTM · P/E unavailable for non-positive earnings · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "NFLX",
+          "unit": "NasdaqGS · USD per share",
+          "count": 27,
+          "date": "2026-10-21",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000291/0001065280-26-000291-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "NOC",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-20",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1133421/000113342126000038/0001133421-26-000038-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "NOW",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-28",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1373715/000137371526000096/0001373715-26-000096-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "NVDA",
+          "unit": "NasdaqGS · USD per share",
+          "count": 29,
+          "date": "2026-12-09",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101-index.htm",
+          "basis": "Estimated TTM · period ended 2026-10-25 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "ORCL",
+          "unit": "NYSE · USD per share",
+          "count": 28,
+          "date": "2026-12-15",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/0001193125-26-497485-index.htm",
+          "basis": "Estimated TTM · period ended 2026-11-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "OXY",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-09",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/797468/000162828026072198/0001628280-26-072198-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "PANW",
+          "unit": "NasdaqGS · USD per share",
+          "count": 20,
+          "date": "2026-11-19",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000033/0001327567-26-000033-index.htm",
+          "basis": "Estimated TTM · period ended 2026-10-31 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "PEP",
+          "unit": "NasdaqGS · USD per share",
+          "count": 27,
+          "date": "2026-10-08",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/77476/000007747626000048/0000077476-26-000048-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-05 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "PG",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-22",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000256/0000080424-26-000256-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "PLTR",
+          "unit": "NasdaqGS · USD per share",
+          "count": 25,
+          "date": "2026-11-03",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/0001321655-26-000048-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "PM",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-23",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1413329/000162828026066976/0001628280-26-066976-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "QCOM",
+          "unit": "NasdaqGS · USD per share",
+          "count": 27,
+          "date": "2026-11-04",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/0000804328-26-000128-index.htm",
+          "basis": "Reported annual EPS · period ended 2026-09-27 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "RTX",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-20",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000031/0000101829-26-000031-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "SMCI",
+          "unit": "NasdaqGS · USD per share",
+          "count": 25,
+          "date": "2026-11-06",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000027/0001375365-26-000027-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "SNOW",
+          "unit": "NYSE · USD per share",
+          "count": 22,
+          "date": "2026-12-04",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1640147/000164014726000051/0001640147-26-000051-index.htm",
+          "basis": "Estimated TTM · P/E unavailable for non-positive earnings · period ended 2026-10-31 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "SNPS",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-12-17",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/883241/000088324126000027/0000883241-26-000027-index.htm",
+          "basis": "Reported annual EPS · period ended 2026-10-31 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "TMO",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-30",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000179/0000097745-26-000179-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-26 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "TSLA",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-10-22",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "TSM",
+          "unit": "NYSE · USD per ADR",
+          "count": 4,
+          "date": "2026-10-15",
+          "through": "2026-12-31",
+          "source": "https://pr.tsmc.com/english/news/3346",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "TXN",
+          "unit": "NasdaqGS · USD per share",
+          "count": 27,
+          "date": "2026-10-23",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/97476/000009747626000169/0000097476-26-000169-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "UNH",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-11-03",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/0000731766-26-000266-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "VRT",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-28",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067893/0001628280-26-067893-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "VZ",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-29",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/732712/000073271226000052/0000732712-26-000052-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "WFC",
+          "unit": "NYSE · USD per share",
+          "count": 27,
+          "date": "2026-10-28",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000327/0000072971-26-000327-index.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "WMT",
+          "unit": "NasdaqGS · USD per share",
+          "count": 28,
+          "date": "2026-11-30",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/0000104169-26-000174-index.htm",
+          "basis": "Estimated TTM · period ended 2026-10-31 · reviewed through 2026-12-31"
+        },
+        {
+          "id": "XOM",
+          "unit": "NYSE · USD per share",
+          "count": 2,
+          "date": "2026-11-02",
+          "through": "2026-12-31",
+          "source": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/0002115436-26-000020-index.htm",
+          "basis": "Unavailable · no comparable TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+        }
+      ]
     },
     {
       "key": "statements",

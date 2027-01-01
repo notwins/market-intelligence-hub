@@ -77,9 +77,32 @@ def build(site):
         add(file,title,'metals/'+file+'.csv',len(dates),'sessions',max(dates),'Metals publisher','Daily',
             'Provider-specific close. Spot, index points and ETF shares have distinct units and cutoffs. Do not splice with the register’s manual gold series.','Metals • Gold history',age=6)
     eps=read('fcn-research-eps-events')
+    coverage=eps['coverage']
+    if set(coverage)!=set(eps['series']):
+        raise ValueError('Each EPS series needs a listing review')
+    details=[]
+    for ticker,history in sorted(eps['series'].items()):
+        listing=coverage[ticker]
+        latest=history[-1]
+        through=listing['through']
+        if latest[0]>through or listing['filed']>through or listing['end']>listing['filed']:
+            raise ValueError('Review does not cover the disclosure for '+ticker)
+        status='Estimated TTM' if latest[4].startswith('Estimated') else 'Reported annual EPS'
+        if latest[2] is None:
+            status='Unavailable · no comparable TTM'
+        elif latest[2]<=0:
+            status+=' · P/E unavailable for non-positive earnings'
+        if latest[0]<listing['filed'] or latest[1]<listing['end']:
+            status='Stale · newer disclosure pending'
+        ref=next((latest[k] for k in (8,6,7) if isinstance(latest[k],int) and
+                  (k!=6 or latest[5]==latest[1])),None)
+        source=eps['sources'][ref] if ref is not None and latest[0]==listing['filed'] else None
+        details.append(dict(id=ticker,unit=listing['exchange']+' · '+listing.get('unit','USD per share'),
+                            count=len(history),date=listing['filed'],through=through,source=source,
+                            basis=f"{status} · period ended {listing['end']} · reviewed through {through}"))
     add('eps','EPS & trailing P/E','fcn-research-eps-events.json',len(eps['series']),'symbols',eps['as_of'],'Filing event archive','Reviewed release',
-        f"{sum(map(len,eps['series'].values())):,} events. Exact USD listing and split basis, earlier filing only. Estimated TTM may use interim disclosures. Missing TTM resets availability. P/E needs positive TTM and the same session’s close.",
-        'SI FCN • Group 1 matrix',reference,'Partial',kind='Review cutoff')
+        f"{sum(map(len,eps['series'].values())):,} events. Check each listing’s review date. Use disclosures only from the following session. Estimated TTM uses comparable fiscal periods or four directly reported USD per ADR quarters. Missing TTM resets availability. P/E needs positive TTM and the same session’s close.",
+        'SI FCN • Historical IV • Group 1 PDFs',reference,'Partial',kind='Archive date',detail=details)
     idx=read('historical-statements/index')
     filed=[r.get('filed') for i in idx['issuers'] for period in read('historical-statements/'+i).values() if isinstance(period,dict) for table in period.values() if isinstance(table,list) for r in table if isinstance(r,dict) and r.get('filed')]
     add('statements','Three statements','historical-statements/index.json',len(idx['issuers']),'issuers',max(filed,default=None),'Issuer filing archive','As filed',

@@ -1,4 +1,4 @@
-/* Synthetic fixtures only. node scripts/test_depository.cjs */
+/* Synthetic tests and published filing regressions. node scripts/test_depository.cjs */
 const assert=require('node:assert/strict');
 const D=require('../site/market-data.js');
 const matrix=require('../site/equity-coverage-report.js');
@@ -25,6 +25,66 @@ assert.equal(D.valuation([{date:a,ttm:-1}],d,c,11).pe,null);
 assert.deepEqual(D.events(doc,other,daily),[]);
 assert.deepEqual(D.events(doc,item,[[a,5]]),[]);
 assert.deepEqual(D.trailing(doc,{item,daily}).map(p=>p.slice(0,2)),[[b,5.5],[c,6]]);
+// Rollover is individual. An older archive date must not cap a later, explicit review.
+const after='2025-01-08',later='2025-01-09';
+const reviewed={id:item.id,currency:item.currency,exchange:item.exchange,through:after,filed:c,end:'2024-12-31'};
+const rolled={...doc,coverage:{SAMPLE:reviewed},series:{SAMPLE:[doc.series.SAMPLE[0],[c,'2024-12-31',3,1,'Updated',null,0,null,null,null]]}};
+const extended=D.events(rolled,item,daily);
+assert.equal(D.valuation(extended,d,c,12).ttm,2);
+assert.equal(D.valuation(extended,d,after,12).pe,4);
+assert.equal(D.valuation(extended,later,later,12),null);
+assert.match(D.assessment(extended,d,later,12).reason,/Stale/);
+const old=D.events({...rolled,series:{SAMPLE:[doc.series.SAMPLE[0]]}},item,daily);
+assert.equal(D.valuation(old,d,c,12).pe,6);
+assert.match(D.assessment(old,d,d,12).reason,/newer disclosure/);
+assert.deepEqual(D.events(rolled,{...item,exchange:'Elsewhere'},daily),[]);
+assert.deepEqual(D.events({...rolled,coverage:{}},item,daily),[]);
+assert.equal(D.valuation(extended,d,b,11).review,undefined);
+// Filing-derived arithmetic is distinct from a sum of four separately rounded quarters.
+const filing=require('../site/data/fcn-research-eps-events.json');
+// Synthetic future session, no future price or review is inserted in the archive.
+const renewal=structuredClone(filing);
+renewal.coverage.C.through='2027-01-04';
+for(const ticker of ['C','GD']){
+  const stock={...item,ticker,id:ticker.toLowerCase(),exchange:'NYSE'};
+  const rows=D.events(renewal,stock,[renewal.anchors[ticker]]);
+  const v=D.assessment(rows,'2026-12-31','2027-01-04',100);
+  if(ticker==='C')assert.equal(v.value.pe,100/10.28);
+  else assert.match(v.reason,/Stale/);
+  assert.match(D.assessment(rows,'2027-02-01','2027-01-05',100).reason,/Stale/);
+}
+for(const [ticker,annual,ytd,comp,period,filed,next,prior] of [
+  ['C',699,907,578,'2026-09-30','2026-11-05','2026-11-06',9.28],
+  ['GD',1545,1283,1129,'2026-10-04','2026-10-30','2026-11-02',16.40],
+  ['NEE',330,482,257,'2026-09-30','2026-10-21','2026-10-22',4.45]
+]){
+  const stock={...item,ticker,id:ticker.toLowerCase(),exchange:'NYSE'};
+  const rows=D.events(filing,stock,[filing.anchors[ticker]]);
+  const expected=(annual+ytd-comp)/100;
+  assert.equal(D.valuation(rows,filing.as_of,filed,31).ttm,prior);
+  const current=D.valuation(rows,filing.as_of,next,31);
+  assert.deepEqual([current.end,current.date,current.ttm,current.pe],[period,filed,expected,31/expected]);
+  assert.match(current.basis,/^Estimated/);
+  assert.ok(current.ytdUrl.includes('sec.gov/')&&current.ytdUrl===current.priorUrl);
+}
+const ts={...item,id:'tsm',ticker:'TSM',exchange:'NYSE',history:{sha256:filing.coverage.TSM.history_sha256}};
+const tr=D.events(filing,ts,daily);
+assert.equal(D.valuation(tr,filing.as_of,'2026-10-15',100).ttm,null);
+const usd=D.valuation(tr,filing.as_of,'2026-10-16',100);
+assert.equal(usd.ttm,15.54);assert.equal(usd.unit,'USD per ADR');assert.equal(usd.components.length,4);
+assert.deepEqual(D.events(filing,{...ts,history:{}},daily),[]);
+const mixed=structuredClone(filing);
+mixed.series.TSM[2][3]=27.25;
+assert.deepEqual(D.events(mixed,ts,daily),[]);
+mixed.series.TSM.splice(2,1);
+assert.deepEqual(D.events(mixed,ts,daily),[]);
+require('../site/equity-fundamentals.js');
+const endPoint=global.EquityFundamentals.trailingEndpoint;
+const sampleSeries={ratioLabels:['Trailing P/E'],pe:[['2024-12-30',15]],filingPE:[[d,5,{filed:a,ttm:2}]]};
+assert.deepEqual(endPoint(sampleSeries,[[d,10]]),[d,5]);
+assert.equal(endPoint({...sampleSeries,pe:[[b,20]]},[[d,10]]),null);
+assert.equal(endPoint({...sampleSeries,ratioLabels:['Forward P/E']},[[d,10]]),null);
+assert.equal(endPoint(sampleSeries,[[d,12]]),null);
 const sample=(n,days=30)=>({schema_version:1,series:[{ticker:item.ticker,currency:'USD',source:'AlphaQuery mean options IV',
   source_url:'https://www.alphaquery.com/stock/SAMPLE/volatility-option-statistics/'+days+'-day/iv-mean',days,rows:[days===60?[a,n]:[a,n,null,null]]}]});
 const selected=D.options('SAMPLE','USD',[...D.ivOrder(sample(11.113),sample(11.11),null),sample(12,60)]);

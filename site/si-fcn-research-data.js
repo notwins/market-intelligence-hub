@@ -112,6 +112,8 @@ async function loadSources(force=false){
  renderQuotes(); await Promise.all([loadSelected(),loadRates()]);
 }
 async function getEps(item){
+ // An ordinary-share filing in TWD is not an ADR earnings observation.
+ if(item.ticker==='TSM')return [];
  // Preserve issuer-level filing metadata, never assume per-share currency equals quote currency.
  const id=statementsIndex?.listings?.[item.ticker];if(!id||!/^[a-zA-Z0-9-]+$/.test(id))return [];
  const s=await json('data/historical-statements/'+id+'.json').catch(()=>null),map=new Map();
@@ -130,21 +132,13 @@ function openPoints(item,points){const map=new Map();if(item.ticker==='NVDA'&&it
  return map;
 }
 function reviewedEvents(code,item,points){
- if(root.MarketData)return item.ticker===code?root.MarketData.events(epsArchive,item,points):[];
- const events=epsArchive?.series?.[code],anchor=epsArchive?.anchors?.[code];
- if(!Array.isArray(events)||!Array.isArray(anchor)||item.ticker!==code||item.currency!=='USD'||item.basis!=='source_close_not_total_return')return [];
- const check=points.find(p=>p[0]===anchor[0]);
- if(!check||!positive(anchor[1])||Math.abs(check[1]/anchor[1]-1)>.001)return [];
- const source=i=>Number.isInteger(i)?safeUrl(epsArchive.sources?.[i]):'';
- return events.filter(r=>Array.isArray(r)&&r.length===10&&validDate(r[0])&&validDate(r[1])).map(r=>({date:r[0],end:r[1],ttm:number(r[2])?r[2]:null,last:number(r[3])?r[3]:null,basis:r[4],lastEnd:r[5],quarterUrl:source(r[6]),annualUrl:source(r[7]),ytdUrl:source(r[8]),priorUrl:source(r[9])})).sort((a,b)=>a.date.localeCompare(b.date));
+ return item.ticker===code&&root.MarketData?root.MarketData.events(epsArchive,item,points):[];
 }
-function valuation(data,date,close){
- if(root.MarketData&&data)return root.MarketData.valuation(data.reviewed,epsArchive?.as_of,date,close);
- if(!data||!validDate(date)||!epsArchive?.as_of||date>epsArchive.as_of)return null;
- const e=[...data.reviewed].reverse().find(x=>x.date<date);
- if(!e)return null;
- return {...e,pe:positive(close)&&positive(e.ttm)?close/e.ttm:null};
+function earningsAt(data,date,close){
+ if(!root.MarketData||!data||!epsArchive)return {value:null,reason:'EPS review unavailable'};
+ return root.MarketData.assessment(data.reviewed,epsArchive.as_of,date,close);
 }
+function valuation(data,date,close){return earningsAt(data,date,close).value;}
 async function makeDataset(code){
  if(datasets.has(code))return datasets.get(code);
  const p=(async()=>{const obs=await root.MarketPrices.series(code,{allowSaved:true}),item=obs.item;
@@ -190,7 +184,13 @@ function renderDaily(){
  $('daily-table').tBodies[0].innerHTML=rows.map(r=>{const v=valuation(curr,r.date,r.close);return '<tr>'+td(r.date)+td(price(r.open))+td(price(r.close))+td((number(v?.ttm)&&v.basis?.startsWith('Estimated')?'~':'')+fmt(v?.ttm,2))+td((number(v?.pe)&&v.basis?.startsWith('Estimated')?'~':'')+fmt(v?.pe,1))+td(v?.end||'—')+td(v?.date||'—')+td(pct(r.iv[h]),heat(r.iv[h]))+td(pct(r.rv[i]),heat(r.rv[i]))+H.map((x,j)=>j===i?'':td(pct(r.rv[j]),heat(r.rv[j]))).join('')+'</tr>';}).join('')||'<tr><td colspan="21">No matched data in this window.</td></tr>';
 }
 function renderEps(){
- set('earnings-basis',curr?.reviewed?.length?'Latest issuer event '+curr.reviewed.at(-1).date+' · Period ended '+curr.reviewed.at(-1).end+' · Archive reviewed through '+epsArchive.as_of+' · ~ estimated from filings.':'No compatible point-in-time EPS series; unreconciled filing lines below.');
+ const session=curr?.rows.findLast(r=>inRange(r.date));
+ const evaluation=session?earningsAt(curr,session.date,session.close):null;
+ const v=evaluation?.value, notice=evaluation?.reason;
+ const notes=session?[session.date,v?'Disclosure '+v.date+' · period ended '+v.end:null,
+   curr.reviewed.length?'Listing reviewed through '+evaluation.through:null,notice,
+   v?.basis?.startsWith('Estimated')?'~ '+v.basis:null]:['No closing session in this window'];
+ set('earnings-basis',notes.filter(Boolean).join(' · '));
  const rows=(curr?.eps||[]).filter(r=>inRange(r.filed)).slice(-40).reverse();
  $('eps-table').tBodies[0].innerHTML=rows.map(r=>'<tr>'+td(r.end)+td(r.filed)+td(fmt(r.eps,2))+td(r.basis)+'<td><a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">Original filing</a></td></tr>').join('')||'<tr><td colspan="5">No reviewed diluted EPS filing line available in this window.</td></tr>';
 }
@@ -232,13 +232,13 @@ function plot(canvas,series,opt={}){
  ctx.textAlign='center';for(let n=0;n<num;n++){const j=num===1?0:Math.round(n*(labels.length-1)/(num-1));const x=xp(labels[j]);let label=labels[j];if(!opt.categorical)label=label.slice(0,7);ctx.textAlign=n===0?'left':n===num-1?'right':'center';ctx.fillText(label,x,Hh-8);}
  for(const s of series){ctx.beginPath();ctx.lineWidth=s.width||2;ctx.strokeStyle=s.color;ctx.lineJoin='round';ctx.lineCap='round';let open=false,prior=null;for(const [x,y] of s.values){if(!number(y)){open=false;prior=null;continue;}if(prior&&!opt.categorical&&dateGap(prior,x)>10)open=false;const xx=xp(x),yy=yp(y);if(open)ctx.lineTo(xx,yy);else{ctx.moveTo(xx,yy);ctx.lineTo(xx+.1,yy);}open=true;prior=x;}ctx.stroke();}
 }
-const equityHeader=['date','si_underlying','registered_ticker','company','exchange','currency','open','close','close_source_url','open_source_url',...H.flatMap(h=>['iv'+h+'_pct','iv'+h+'_source_url','rv'+h+'_pct']),'latest_reported_qtr_eps','latest_eps_period_end','latest_eps_filed','eps_unit_as_reported','eps_source_url','ttm_eps_usd_current_split_basis','pe_trailing','ttm_period_end','ttm_available_from','ttm_basis','ttm_quarter_url','ttm_annual_url','ttm_current_ytd_url','ttm_prior_ytd_url'];
+const equityHeader=['date','si_underlying','registered_ticker','company','exchange','currency','open','close','close_source_url','open_source_url',...H.flatMap(h=>['iv'+h+'_pct','iv'+h+'_source_url','rv'+h+'_pct']),'latest_reported_qtr_eps','latest_eps_period_end','latest_eps_filed','eps_unit_as_reported','eps_source_url','ttm_eps_usd_current_split_basis','pe_trailing','ttm_period_end','ttm_available_from','ttm_basis','ttm_quarter_url','ttm_annual_url','ttm_current_ytd_url','ttm_prior_ytd_url','valuation_note','listing_review_through','ttm_component_urls'];
 function eqRows(data){
  const rows=data.rows.filter(r=>inRange(r.date));
  return rows.map(r=>{
   // A filing date with unknown intraday timestamp is available only on a later session in strict alignment.
-  const available=data.eps.filter(x=>x.filed<r.date).sort((a,b)=>b.end.localeCompare(a.end)||b.filed.localeCompare(a.filed))[0],v=valuation(data,r.date,r.close);
-  return [r.date,data.code,data.item.ticker,data.item.name,data.item.exchange,data.item.currency,r.open,r.close,safeUrl(data.item.history_url),number(r.open)?'tools/accumulator-trade-market.json':'',...H.flatMap((h,i)=>[r.iv[h],data.iv.sources.get(r.date+'|'+h),r.rv[i]]),available?.eps,available?.end,available?.filed,available?.unit,available?.url,v?.ttm,v?.pe,v?.end,v?.date,v?.basis,v?.quarterUrl,v?.annualUrl,v?.ytdUrl,v?.priorUrl];
+  const available=data.eps.filter(x=>x.filed<r.date).sort((a,b)=>b.end.localeCompare(a.end)||b.filed.localeCompare(a.filed))[0],check=earningsAt(data,r.date,r.close),v=check.value;
+  return [r.date,data.code,data.item.ticker,data.item.name,data.item.exchange,data.item.currency,r.open,r.close,safeUrl(data.item.history_url),number(r.open)?'tools/accumulator-trade-market.json':'',...H.flatMap((h,i)=>[r.iv[h],data.iv.sources.get(r.date+'|'+h),r.rv[i]]),available?.eps,available?.end,available?.filed,available?.unit,available?.url,v?.ttm,v?.pe,v?.end,v?.date,v?.basis,v?.quarterUrl,v?.annualUrl,v?.ytdUrl,v?.priorUrl,check.reason,check.through,v?.components?.join(' | ')];
  });
 }
 $('download-equity').addEventListener('click',()=>{if(curr)dl('SI-FCN-'+curr.code+'-daily.csv',csv([equityHeader,...eqRows(curr)]));});
@@ -271,14 +271,14 @@ $('download-joined').addEventListener('click',async()=>{
   await Promise.all(codes.slice(i,i+4).map(async code=>{try{map.set(code,await makeDataset(code));}catch{}}));
   status('Quote × market export: '+Math.min(codes.length,i+4)+' / '+codes.length+' distinct underlyings checked.');
  }
- const header=['quote_date','basket','currency','tenor_source','tenor_unit','coupon_pct','coupon_basis','strike_pct','ko_pct','ki_pct','step_down_pp','ko_memory','ki_type','settlement_days','source_kind','quote_review','quote_source_url','si_underlying','registered_ticker','market_date_strictly_prior','days_before_quote','market_ccy','close','close_source_url',...H.flatMap(h=>['iv'+h+'_pct','iv'+h+'_source_url','rv'+h+'_pct']),'latest_reported_qtr_eps','latest_eps_period_end','latest_eps_filed','eps_unit_as_reported','eps_source_url','ttm_eps_usd_current_split_basis','ttm_period_end','ttm_available_from','ttm_basis','ttm_quarter_url','ttm_annual_url','ttm_current_ytd_url','ttm_prior_ytd_url','ust_date_strictly_prior',...Array.from({length:12},(_,i)=>[(i+1)+'m_pct',(i+1)+'m_basis']).flat(),'ust_source_url'];
+ const header=['quote_date','basket','currency','tenor_source','tenor_unit','coupon_pct','coupon_basis','strike_pct','ko_pct','ki_pct','step_down_pp','ko_memory','ki_type','settlement_days','source_kind','quote_review','quote_source_url','si_underlying','registered_ticker','market_date_strictly_prior','days_before_quote','market_ccy','close','close_source_url',...H.flatMap(h=>['iv'+h+'_pct','iv'+h+'_source_url','rv'+h+'_pct']),'latest_reported_qtr_eps','latest_eps_period_end','latest_eps_filed','eps_unit_as_reported','eps_source_url','ttm_eps_usd_current_split_basis','ttm_period_end','ttm_available_from','ttm_basis','ttm_quarter_url','ttm_annual_url','ttm_current_ytd_url','ttm_prior_ytd_url','ust_date_strictly_prior',...Array.from({length:12},(_,i)=>[(i+1)+'m_pct',(i+1)+'m_basis']).flat(),'ust_source_url','valuation_note','listing_review_through','ttm_component_urls'];
  const out=[header];let matched=0,legs=0;
  for(const q of targetQuotes){
   const rate=[...rateRows].reverse().find(x=>x.date<q.date&&dateGap(x.date,q.date)<=7);
   for(const code of q.shares){legs++;const data=map.get(code),r=data?[...data.rows].reverse().find(x=>x.date<q.date&&dateGap(x.date,q.date)<=7):undefined;
    const e=data&&r?data.eps.filter(x=>x.filed<q.date).sort((a,b)=>b.end.localeCompare(a.end)||b.filed.localeCompare(a.filed))[0]:undefined;
-   if(r)matched++;const v=valuation(data,q.date,r?.close);
-   out.push([q.date,q.shares.join(' / '),q.currency,q.tenor,q.tenorBasis,q.coupon,q.couponBasis,q.strike,q.ko,q.ki,q.step,q.memory,q.kiType,q.settlement,q.source,q.review,q.url,code,data?.item.ticker,r?.date,r?dateGap(r.date,q.date):null,data?.item.currency,r?.close,r?safeUrl(data.item.history_url):null,...H.flatMap((h,i)=>[r?.iv[h],r?data.iv.sources.get(r.date+'|'+h):null,r?.rv[i]]),e?.eps,e?.end,e?.filed,e?.unit,e?.url,v?.ttm,v?.end,v?.date,v?.basis,v?.quarterUrl,v?.annualUrl,v?.ytdUrl,v?.priorUrl,rate?.date,...Array.from({length:12},(_,i)=>[rate?.values[i],rate?.basis[i]]).flat(),rate?UST:null]);
+   if(r)matched++;const check=earningsAt(data,q.date,r?.close),v=check.value;
+   out.push([q.date,q.shares.join(' / '),q.currency,q.tenor,q.tenorBasis,q.coupon,q.couponBasis,q.strike,q.ko,q.ki,q.step,q.memory,q.kiType,q.settlement,q.source,q.review,q.url,code,data?.item.ticker,r?.date,r?dateGap(r.date,q.date):null,data?.item.currency,r?.close,r?safeUrl(data.item.history_url):null,...H.flatMap((h,i)=>[r?.iv[h],r?data.iv.sources.get(r.date+'|'+h):null,r?.rv[i]]),e?.eps,e?.end,e?.filed,e?.unit,e?.url,v?.ttm,v?.end,v?.date,v?.basis,v?.quarterUrl,v?.annualUrl,v?.ytdUrl,v?.priorUrl,rate?.date,...Array.from({length:12},(_,i)=>[rate?.values[i],rate?.basis[i]]).flat(),rate?UST:null,check.reason,check.through,v?.components?.join(' | ')]);
   }
  }
  dl('SI-FCN-quote-date-market-legs.csv',csv(out));status('Joined '+targetQuotes.length+' dated quotes · '+matched+' / '+legs+' legs have a prior close within 7 calendar days. Blank legs remain non-matches.');

@@ -26,6 +26,13 @@
   const periodTitle=()=>state.period==='0'?'Full history':state.period<12?state.period+'M':Number(state.period)/12+'Y';
   const interval=()=>({0:'Off',12:'Yearly',6:'Half-yearly',3:'Quarterly'})[state.hilo];
   const clip=(series,from,end)=>series.filter(([d,n])=>d>=from&&d<=end&&finite(n));
+  function multipleChart(f,k,i,start,end,points,empty){
+    const series=clip(f[k],start,end);
+    const estimate=k==='pe'&&window.EquityFundamentals.trailingEndpoint?.(f,points);
+    if(estimate)series.push(estimate);
+    return chart('multiple',f.ratioLabels[i],i?'Price / book value':'Price / earnings',
+      estimate?'Last P/E estimated':f.source||'',series,i?'#167466':'#235896',empty);
+  }
   function back(d,m){
     if(!+m)return '0000-01-01';
     const x=new Date(d),day=x.getUTCDate();
@@ -397,6 +404,7 @@
     const add=(name,url)=>{if(url)refs.set(url,name);};
     add('Closing prices',selected.closeUrl||manifestUrl);
     add(f.source,f.sourceUrl);
+    if(f.filingPE?.length&&window.MarketData)add('EPS disclosures',window.MarketData.url('eps'));
     for(const r of rows)for(const iv of r.iv)if(iv)add(iv.source+' · '+D.horizons[r.iv.indexOf(iv)].days+'D',iv.url);
     for(const s of f[state.frequency].findLast(r=>r.date<=end)?.sources||[])add(s.label,D.safeSource(s.url));
     el('links').innerHTML=Array.from(refs,([url,name])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join('');
@@ -429,8 +437,7 @@
     drawBlock(el('price'),price);
     const list=[price];
     for(const [i,k] of ['pe','pb'].entries()){
-      const ps=clip(f[k],start,end);
-      const m=chart('multiple',f.ratioLabels[i],i?'Price / book value':'Price / earnings',f.source||'',ps,i?'#167466':'#235896',
+      const m=multipleChart(f,k,i,start,end,points,
         f[k].length?'No observations in this period. Choose a longer range.':'No matched '+k.toUpperCase().split('').join('/')+' history for this listing.');
       drawBlock(el(k),m);list.push(m);
     }
@@ -565,8 +572,8 @@
       const change=(points.at(-1)[1]/points[0][1]-1)*100;
       price.returnText=(change>0?'+':'')+number(change,'change');price.negative=change<0;
     }
-    const ratios=['pe','pb'].map((k,i)=>chart('multiple',f.ratioLabels[i],i?'Price / book value':'Price / earnings',f.source||'',
-      clip(f[k],start,end),i?'#167466':'#235896','No matched '+k.toUpperCase().split('').join('/')+' history for these dates.'));
+    const ratios=['pe','pb'].map((k,i)=>multipleChart(f,k,i,start,end,points,
+      'No matched '+k.toUpperCase().split('').join('/')+' history for these dates.'));
     const {series,matched,active,source}=volSeries(windowRows,'iv',false);
     // All three options horizons are always included in group PDFs, independent of tab visibility.
     const vol=describe({title:'Implied volatility',kind:'vol',unit:'Annualised %',source,series,

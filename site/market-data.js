@@ -107,31 +107,67 @@
   // Filing dates without an acceptance time become usable on the next session.
   // The anchor certifies the exact listing, unit and price adjustment basis reviewed by the producer.
   function events(doc,item,points){
-    const code=item?.ticker,anchor=doc?.anchors?.[code],rows=doc?.series?.[code];
-    if(doc?.schema_version!==1||!day(doc.as_of)||!Array.isArray(rows)||!Array.isArray(anchor)||
+    const code=item?.ticker,anchor=doc?.anchors?.[code],rows=doc?.series?.[code],review=doc?.coverage?.[code];
+    if(doc?.schema_version!==1||!day(doc.as_of)||!Array.isArray(rows)||
        item.currency!=='USD'||item.basis!=='source_close_not_total_return')return [];
-    const match=points.find(p=>p[0]===anchor[0]);
-    if(!match||!positive(match[1])||!positive(anchor[1])||Math.abs(match[1]/anchor[1]-1)>.001)return [];
+    if(!review&&['C','GD','NEE','TSM'].includes(code))return []; // Older snapshots lack the reconciled review.
+    if(doc.coverage&&(!review||!day(review.through)||!day(review.filed)||!day(review.end)||
+       review.end>review.filed||review.id!==item.id||review.exchange!==item.exchange||review.currency!==item.currency))return [];
+    const adr=code==='TSM';
+    if(adr){
+      // The register verifies this immutable US history. A replacement needs another basis review.
+      if(review?.unit!=='USD per ADR'||item.exchange!=='NYSE'||!review.history_sha256||
+          review.history_sha256!==item.history?.sha256)return [];
+    }else{
+      const match=Array.isArray(anchor)&&points.find(p=>p[0]===anchor[0]);
+      if(!match||!positive(match[1])||!positive(anchor[1])||Math.abs(match[1]/anchor[1]-1)>.001)return [];
+    }
     const link=i=>Number.isInteger(i)&&/^https:\/\/[a-z0-9.-]+\//i.test(doc.sources?.[i])?doc.sources[i]:'';
-    return rows.filter(r=>Array.isArray(r)&&r.length===10&&day(r[0])&&day(r[1])&&r[1]<=r[0]).map(r=>({
+    const sorted=rows.filter(r=>Array.isArray(r)&&r.length===10&&day(r[0])&&day(r[1])&&r[1]<=r[0]).map(r=>({
       date:r[0],end:r[1],ttm:Number.isFinite(r[2])?r[2]:null,last:Number.isFinite(r[3])?r[3]:null,
+      review,unit:review?.unit,
       basis:r[4],lastEnd:r[5],quarterUrl:link(r[6]),annualUrl:link(r[7]),ytdUrl:link(r[8]),priorUrl:link(r[9])
     })).sort((a,b)=>a.date.localeCompare(b.date));
+    if(adr)for(const [index,row] of sorted.entries()){
+      const q=sorted.slice(Math.max(0,index-3),index+1);
+      if(row.lastEnd!==row.end||!Number.isFinite(row.last)||!row.quarterUrl.startsWith('https://pr.tsmc.com/')||
+         !row.basis?.includes('USD per ADR'))return [];
+      if(row.ttm==null)continue;
+      if(q.length!==4||q.some((v,i)=>i&&(v.date<=q[i-1].date||
+          v.end!==new Date(Date.UTC(+q[i-1].end.slice(0,4),+q[i-1].end.slice(5,7)+3,0)).toISOString().slice(0,10)))||
+          Math.abs(q.reduce((n,r)=>n+r.last,0)-row.ttm)>1e-8)return [];
+      row.components=q.map(x=>x.quarterUrl);
+    }
+    return sorted;
   }
   function quarters(reported,reviewed){
     const result=[...reported],ends=new Set(reported.map(r=>r.end));
     for(const e of reviewed){
       if(e.lastEnd!==e.end||!day(e.lastEnd)||e.lastEnd>e.date||!Number.isFinite(e.last)||!e.quarterUrl||ends.has(e.lastEnd))continue;
-      result.push({end:e.lastEnd,filed:e.date,eps:e.last,unit:'USD per share, split-normalised',
-        basis:'Diluted EPS · USD/share · split-normalised',url:e.quarterUrl});
+      result.push({end:e.lastEnd,filed:e.date,eps:e.last,unit:e.unit||'USD per share, split-normalised',
+        basis:e.unit?'Issuer diluted EPS · '+e.unit:'Diluted EPS · USD/share · split-normalised',url:e.quarterUrl});
       ends.add(e.lastEnd);
     }
     return result.sort((a,b)=>a.filed.localeCompare(b.filed)||a.end.localeCompare(b.end));
   }
-  function valuation(rows,cutoff,date,price){
-    if(!day(date)||!day(cutoff)||date>cutoff)return null;
+  function assessment(rows,cutoff,date,price){
+    const review=rows.at(-1)?.review;
+    const through=review?.through??cutoff;
+    const absent=reason=>({value:null,reason,through});
+    if(!day(date)||!day(through))return absent('Invalid session or review date');
+    if(!rows.length)return absent('No verified listing, EPS unit or split match');
+    if(date>through)return absent('Stale · listing reviewed through '+through);
     const e=rows.findLast(x=>x.date<date);
-    return e?{...e,pe:positive(price)&&positive(e.ttm)?price/e.ttm:null}:null;
+    if(!e)return absent('No earlier disclosure');
+    if(review&&review.filed<date&&(e.date<review.filed||e.end<review.end))
+      return absent('Stale · newer disclosure on '+review.filed+' requires reconciliation');
+    const reason=e.ttm==null?'Missing comparable TTM EPS':!positive(e.ttm)?'P/E needs positive TTM EPS':
+      !positive(price)?'Missing closing price':null;
+    const {review:coverage,...disclosure}=e;
+    return {through,reason,value:{...disclosure,pe:reason?null:price/e.ttm}};
+  }
+  function valuation(rows,cutoff,date,price){
+    return assessment(rows,cutoff,date,price).value;
   }
   function trailing(doc,obs){
     const reviewed=events(doc,obs.item,obs.daily);
@@ -199,14 +235,14 @@
     const [doc,obs]=await Promise.all([read('eps'),P.series(item.id,{allowSaved:true})]);
     const price=obs.daily.find(r=>r[0]===date)?.[1];
     if(!positive(price))return missing('No matching closing session');
-    const e=valuation(events(doc,obs.item,obs.daily),doc.as_of,date,price);
-    if(!e)return missing('No compatible earlier filing within the reviewed range');
-    return record('eps',item.id,metric,date,metric==='ttm_eps'?e.ttm:e.pe,unit,e.basis,
-      e.ttm==null?'Missing TTM EPS':'P/E needs positive TTM EPS',
-      {...context,period:e.end,filed:e.date,cutoff:doc.as_of,links:[e.quarterUrl,e.annualUrl,e.ytdUrl,e.priorUrl].filter(Boolean),
+    if(!listing([obs.item],{id:item.id,...context,basis:item.basis}))return missing('Listing changed during refresh');
+    const {value:e,through,reason}=assessment(events(doc,obs.item,obs.daily),doc.as_of,date,price);
+    if(!e)return {...missing(reason),...context,cutoff:through};
+    return record('eps',item.id,metric,date,metric==='ttm_eps'?e.ttm:e.pe,metric==='ttm_eps'&&e.unit||unit,e.basis,
+      reason,{...context,period:e.end,filed:e.date,cutoff:through,links:e.components||[...new Set([e.quarterUrl,e.annualUrl,e.ytdUrl,e.priorUrl].filter(Boolean))],
         estimated:e.basis?.startsWith('Estimated')||false,priceSource:url('prices'),retained:!!obs.saved});
   }
-  const api=Object.freeze({schema:1,observe,quarters,paths,url,request,read,listing,record,rate,bond,close,events,valuation,trailing,options,ivOrder,ivSeed});
+  const api=Object.freeze({schema:1,observe,quarters,paths,url,request,read,listing,record,rate,bond,close,events,assessment,valuation,trailing,options,ivOrder,ivSeed});
   if(typeof module!=='undefined')module.exports=api;
   else root.MarketData=api;
 })(typeof window==='undefined'?globalThis:window);

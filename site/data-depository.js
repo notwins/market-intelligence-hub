@@ -12,17 +12,22 @@
   const opened=new Set();
   let rows=[],loading=false;
   function details(r,query){
+    const exact=r.key==='eps'&&r.detail.find(i=>query.includes(i.id.toLowerCase()));
     const filters=query.filter(t=>r.detail.some(i=>i.search.includes(t)));
-    const items=r.detail.filter(i=>filters.every(t=>i.search.includes(t)));
+    const items=exact?[exact]:r.detail.filter(i=>filters.every(t=>i.search.includes(t)));
     const path=esc(r.path||'Calculated in the reader');
     const link=r.path&&r.rights.startsWith('Public')?'<a href="'+encodeURI(r.path)+'">'+path+'</a>':path;
     return '<p><b>'+esc(r.owner)+'</b> · '+esc(r.cadence)+(r.checked?' · Checked '+esc(r.checked):'')+'</p>'+
       '<p>Used by '+esc(r.consumers)+'</p><p><code>'+link+'</code></p>'+
-      '<details><summary>Field definitions &amp; lineage'+(r.detail.length?' · '+num(items.length)+' matches':'')+'</summary><div class="detail">'+
+      '<details><summary>Field definitions &amp; lineage'+(r.detail.length?' · '+num(items.length)+(items.length===1?' match':' matches'):'')+'</summary><div class="detail">'+
       '<p class="desc">'+esc(r.definition)+'</p>'+
       (r.age?'<p>Review after '+r.age+' calendar days from the date shown.</p>':'')+
       (r.sha256?'<p>SHA-256 · <code>'+esc(r.sha256)+'</code></p>':'')+
-      (items.length?'<ul>'+items.map(i=>'<li><b>'+esc(i.id)+'</b> · '+esc([i.unit,i.basis,Number.isFinite(i.count)?num(i.count)+' records':'',date(i.date)].filter(Boolean).join(' · '))+'</li>').join('')+'</ul>':'')+
+      (items.length?'<ul>'+items.map(i=>'<li><b>'+esc(i.id)+'</b> · '+esc([i.unit,Number.isFinite(i.count)?num(i.count)+' records':'',i.basis,
+        (i.through?'Disclosed ':'')+date(i.date),
+        i.through&&i.through<latestClose?'Review ended before latest market close':''].filter(Boolean).join(' · '))+
+        (/^https:\/\/(www\.sec\.gov|pr\.tsmc\.com|nvidianews\.nvidia\.com)\//.test(i.source)?
+          ' · <a href="'+esc(i.source)+'" target="_blank" rel="noopener noreferrer">Disclosure</a>':'')+'</li>').join('')+'</ul>':'')+
       '</div></details>';
   }
   function render(){
@@ -53,7 +58,9 @@
   el('filters').oninput=()=>{el('scroll').scrollTop=0;render();};
   el('filters').onreset=()=>{opened.clear();setTimeout(render,0);};
   el('print').onclick=()=>window.print();
+  let latestClose='';
   function publish(next){
+    latestClose=next.find(r=>r.key==='prices')?.date||'';
     rows=next.map(r=>{
       const detail=r.detail.map(i=>({...i,search:[i.id,i.basis,i.date,i.unit].join(' ').toLowerCase()}));
       return {...r,detail,search:[r.title,r.path,r.definition,r.consumers,r.owner,r.unit,r.status,r.date,...detail.map(i=>i.search)].join(' ').toLowerCase()};
