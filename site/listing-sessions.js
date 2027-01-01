@@ -1,10 +1,10 @@
 /* The dated issuer reports and simulators retain their own cutoffs. This view reads exact registered sessions. */
-(() => {
+function mountListingSessions(){
   'use strict';
   const D=window.MarketData, P=window.MarketPrices;
   const tickers={aapl:['AAPL'],amzn:['AMZN'],alphabet:['GOOGL','GOOG'],tsmc:['TSM'],baba:['BABA']}[document.body.dataset.sharePage];
   const market=document.querySelector('section#market');
-  if(!market||!D||!P||!tickers)return;
+  if(!market||!D||!P||!tickers||market.querySelector('.listing-sessions'))return;
   const panel=document.createElement('details'), title=document.createElement('summary');
   panel.className='listing-sessions';
   title.textContent=tickers.join(' / ')+' · Daily USD closes';
@@ -43,4 +43,7 @@
   }
   select.onchange=show;
   panel.ontoggle=()=>{if(panel.open&&!loaded)show();};
-})();
+}
+// TSMC restores section HTML on activation and whenever a local reference is cleared.
+document.addEventListener('DOMContentLoaded',mountListingSessions,{once:true});
+document.addEventListener('history-sections-ready',mountListingSessions);
