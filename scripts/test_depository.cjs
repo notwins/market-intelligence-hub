@@ -70,6 +70,23 @@ for(const [ticker,annual,ytd,comp,period,filed,next,prior] of [
 }
 const ts={...item,id:'tsm',ticker:'TSM',exchange:'NYSE',history:{sha256:filing.coverage.TSM.history_sha256}};
 const tr=D.events(filing,ts,daily);
+const localTSM=require('../site/data/historical-statements/tsm.json').quarterly.income.slice(0,3)
+ .map(q=>({end:q.end,filed:q.filed,eps:q.rows.find(r=>r[1]==='Diluted EPS')[2],url:q.url,
+           unit:'TWD per ordinary share',currency:'TWD',id:'2330',exchange:'TWSE',shareBasis:'issuer diluted ordinary'}));
+const adrRows=D.quarters(localTSM,tr,ts);
+assert.deepEqual(adrRows.map(r=>r.eps),[3.14,3.49,4.31,4.60]);
+assert(adrRows.every(r=>r.unit==='USD per ADR'&&r.id==='tsm'&&r.exchange==='NYSE'));
+assert.deepEqual(D.quarters(localTSM,tr),adrRows);
+assert.deepEqual(D.quarters(localTSM,[],ts),[]);
+assert.deepEqual(D.quarters(localTSM,tr,{...ts,exchange:'TWSE'}),[]);
+assert.deepEqual(D.quarters([{...adrRows[3],eps:29.43}],tr,ts),adrRows);
+const ordinary=D.ordinaryQuarters(filing,ts,localTSM);
+assert.deepEqual(ordinary.map(r=>r.eps),[19.50,22.08,27.25,29.43]);
+assert(ordinary.every(r=>r.unit==='TWD per ordinary share'&&r.id==='2330'&&r.exchange==='TWSE'));
+assert.deepEqual(ordinary.map(r=>r.confirmation?.filed),[undefined,'2026-05-15','2026-08-14','2026-11-13']);
+assert.equal(ordinary.at(-1).filed,'2026-10-15');
+assert.deepEqual(D.ordinaryQuarters(filing,item,localTSM),[]);
+assert.equal(D.quarters(localTSM,tr,ts).findLast(r=>r.filed<'2026-11-16').eps,4.60);
 assert.equal(D.valuation(tr,filing.as_of,'2026-10-15',100).ttm,null);
 const usd=D.valuation(tr,filing.as_of,'2026-10-16',100);
 assert.equal(usd.ttm,15.54);assert.equal(usd.unit,'USD per ADR');assert.equal(usd.components.length,4);

@@ -507,9 +507,11 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
  const quarters=(fin?.quarters||[]).filter(q=>q.date>=from&&q.date<=end).slice(-8);
  const earnings=quarters.length?quarters.map(q=>{
   const release=releases.find(e=>e.date===q.date);
-  return {...q,close:q.price,eps:q.eps??release?.eps,pe:q.pe??release?.pe,
+  // The wide Taiwan statement panel uses ordinary shares. A USD release is per ADR.
+  const localTSM=s.symbol==='TSM'&&fin.currency==='TWD';
+  return {...q,close:q.price,eps:q.eps??(localTSM?null:release?.eps),pe:q.pe??(localTSM?null:release?.pe),
    forward:q.priceDate===q.date?release?.forward:null,forwardAsOf:release?.forwardAsOf,
-   forwardEps:release?.forwardEps,source:release?.source||q.source};
+   forwardEps:release?.forwardEps,source:localTSM?q.source:release?.source||q.source};
  }):releases;
  const cashRows=quarters.some(q=>Number.isFinite(q.fcf)||Number.isFinite(q.pfcf));
  const showPE=!quarters.length||earnings.some(e=>Number.isFinite(e.pe));
