@@ -153,7 +153,7 @@
     const cache = new Map();
     let feedVersion, adjustments, treasuries, fx;
     function resource(path) {
-      return fetch(path, { signal: AbortSignal.timeout(18000) })
+      return (globalThis.MarketData?.request||fetch)(path, { signal: AbortSignal.timeout(18000) })
         .then(response => response.ok ? response.json() : null).catch(() => null);
     }
     async function raw(symbol) {

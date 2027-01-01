@@ -24,7 +24,7 @@
   };
 
   async function json(url, cache = "default") {
-    const response = await fetch(url, { cache, signal: AbortSignal.timeout(12000) });
+    const response = await (globalThis.MarketData?.request||fetch)(url, { cache, signal: AbortSignal.timeout(12000) });
     if (!response.ok) throw new Error("Financial source returned HTTP " + response.status);
     return response.json();
   }

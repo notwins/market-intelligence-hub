@@ -26,10 +26,10 @@ function openDB(){if(db)return Promise.resolve(db);return new Promise((resolve,r
 async function stored(key){try{const b=await openDB();return await new Promise((ok,no)=>{const r=b.transaction('snapshots').objectStore('snapshots').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}catch{dbFailed=true;return null;}}
 async function storeSnapshot(key,value){const b=await openDB();return new Promise((ok,no)=>{const tx=b.transaction('snapshots','readwrite');tx.objectStore('snapshots').put(value,key);tx.oncomplete=()=>ok();tx.onerror=()=>no(tx.error);});}
 function validate(type,data){return type==='master'?C.validateMaster(data):type==='history'?C.validateHistory(data):C.validateUST(data);}
-async function load(type){if(X[type]||loaders[type])return;loaders[type]=true;try{if(type==='history'){await loadHistory();return;}const bundled=window.MARKET_OFFLINE?.[type];if(bundled){X[type]=validate(type,bundled);return;}const local=await stored(type);if(local)X[type]=validate(type,local);else{const r=await fetch('data/'+type+'-v3.json');if(!r.ok)throw Error('HTTP '+r.status);X[type]=validate(type,await r.json());}}catch(err){errors[type]=String(err.message);}finally{loaders[type]=false;host?.render();}}
+async function load(type){if(X[type]||loaders[type])return;loaders[type]=true;try{if(type==='history'){await loadHistory();return;}const bundled=window.MARKET_OFFLINE?.[type];if(bundled){X[type]=validate(type,bundled);return;}const local=await stored(type);if(local)X[type]=validate(type,local);else{const r=await (globalThis.MarketData?.request||fetch)('data/'+type+'-v3.json');if(!r.ok)throw Error('HTTP '+r.status);X[type]=validate(type,await r.json());}}catch(err){errors[type]=String(err.message);}finally{loaders[type]=false;host?.render();}}
 async function loadHistory(){
  if(window.MARKET_OFFLINE?.history){historySets.workbook=C.validateHistory(window.MARKET_OFFLINE.history);chooseHistory('workbook');return;}
- const get=async name=>{try{const r=await fetch('data/'+name+'.json',{cache:'no-store'});if(!r.ok)return null;return await r.json();}catch{return null;}};
+ const get=async name=>{try{const r=await (globalThis.MarketData?.request||fetch)('data/'+name+'.json',{cache:'no-store'});if(!r.ok)return null;return await r.json();}catch{return null;}};
  const weekly=window.FredWeekly && Promise.all(['yields','fx'].map(async family=>{
   try{return (await window.FredWeekly.load(family)).series;}catch{return [];}
  }));
@@ -525,7 +525,7 @@ function showScheduleDates(){
   if(!key)return;
   let cached=scheduleCache.get(key);
   if(!cached||Date.now()-cached.time>300000){
-   const promise=fetch('data/'+key+'.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+   const promise=(globalThis.MarketData?.request||fetch)('data/'+key+'.json',{cache:'no-store',signal:AbortSignal.timeout(15000)})
     .then(response=>response.ok?response.json():null).catch(()=>null);
    cached={time:Date.now(),promise};
    scheduleCache.set(key,cached);

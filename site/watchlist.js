@@ -17,7 +17,7 @@ window.MarketWatchlist=(()=>{'use strict';
  let identities={},resources={},archives={},researchIndex={},readerMode=false;
  let data=null,index={editions:[]},reports={reports:[]},reportsError=false,calls={calls:[]},callsLoaded=false,callsError='',status=null,error='',selected='',group='All',query='',sort='cap',theme='light',render=()=>{},loading=false;
  try{theme=['light','dark','system'].includes(localStorage.getItem('market-watchlist-theme'))?localStorage.getItem('market-watchlist-theme'):'light';}catch{}
- async function json(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('Saved watchlist file unavailable');return r.json();}
+ async function json(path){const r=await (globalThis.MarketData?.request||fetch)(path,{cache:'no-store'});if(!r.ok)throw Error('Saved watchlist file unavailable');return r.json();}
  function acceptable(d){return d?.schema_version===1&&d?.public_research_only===true&&d?.verification?.prices_verified===true&&Array.isArray(d.rows)&&d.rows.length===12;}
  async function refresh(){if(loading)return;loading=true;try{
    const [d,i,s]=await Promise.all([json('data/watchlist/latest.json'),json('data/watchlist/index.json'),json('data/watchlist/status.json')]);

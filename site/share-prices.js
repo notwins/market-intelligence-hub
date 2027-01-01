@@ -1,7 +1,7 @@
 /* One read-only closing-price service and chart renderer for every V4 surface. */
 (function(root){'use strict';
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const BASE='https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/';
+const BASE=root.MarketData?.url('prices').replace(/manifest\.json$/,'')||'https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/';
 const sourceUrl=s=>{try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
 const totalReturn=item=>['^SP500TR','^XNDX'].includes(item.ticker);
 const priceBasis=item=>totalReturn(item)?'Published total-return index level; retains the provider index methodology.':'Source Close fields; price movement excludes dividend reinvestment.';
@@ -15,7 +15,7 @@ let dashboardPeriod='1M';
 let manifest=null,register=[],quotes={},loadPromise=null,error='',lastCheck=0,selected='AAPL',comparison='',siRef='',siDate='',siFixings={},siRevision=0;
 const cache=new Map(),histories=new Map(),preferences=new Map();
 function validatePoints(points){return Array.isArray(points)&&points.every((p,i)=>Array.isArray(p)&&p.length===2&&/^\d{4}-\d{2}-\d{2}$/.test(p[0])&&Number.isFinite(p[1])&&p[1]>0&&(!i||points[i-1][0]<p[0]));}
-function resolve(symbol){return register.find(x=>x.ticker===symbol||x.id===symbol||x.aliases?.includes(symbol));}
+function resolve(symbol){if(root.MarketData)return root.MarketData.listing(register,symbol)||undefined;return register.find(x=>x.ticker===symbol||x.id===symbol||x.aliases?.includes(symbol));}
 function rawQuote(symbol){const item=typeof symbol==='string'?resolve(symbol):symbol,q=quotes[item?.id];return q?{...q,sourceId:item.provider==='Yahoo Finance'?'yahoo':'existing-feed',sourceLabel:item.provider||'Historical price feed',sourceUrl:sourceUrl(item.history_url)}:null;}
 function currentQuote(symbol){const item=typeof symbol==='string'?(resolve(symbol)||root.BOSEquity?.itemFor(symbol)):symbol,fallback=rawQuote(item);return root.BOSEquity?.selectionFor(item,fallback)||fallback||{close:null,date:null,sourceId:'unavailable',sourceLabel:'Unavailable',sourceUrl:'',current:false,reason:'No validated quote available.'};}
 function currentDetails(symbol, includeIssuerDetails = true){const item=typeof symbol==='string'?(resolve(symbol)||root.BOSEquity?.itemFor(symbol)):symbol,q=currentQuote(item);return `<div class="mp-current-details"><p class="mp-muted"><b>${E(q.sourceLabel)}</b> · ${E(day(q.date))}${q.current===false?' · Dated observation':''}. ${E(q.reason||'Existing closing-price feed.')}${sourceUrl(q.sourceUrl)?` <a href="${E(sourceUrl(q.sourceUrl))}" target="_blank" rel="noopener noreferrer">Selected price source ↗</a>`:''}</p>${includeIssuerDetails&&item?.asset_type==='equity'?(root.BOSEquity?.valuationHtml(item)||''):''}${includeIssuerDetails?(root.ShareStaticData?.html(item)||'')+(root.CompanyFundamentals?.button(item)||''):''}</div>`;}
@@ -28,17 +28,19 @@ async function read(ref){if(!ref||!/^[-a-zA-Z0-9_/.]+$/.test(ref.path)||ref.path
 async function refresh(force=false){if(loadPromise)return loadPromise;root.BOSEquity?.refresh(force);if(!force&&manifest&&Date.now()-lastCheck<300000)return;loadPromise=(async()=>{try{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+'manifest.json',{cache:'no-cache',signal:root.AbortSignal?.timeout(8000)});if(!r.ok)throw Error('Closing-price feed unavailable');const next=await r.json();if(!['localhost','127.0.0.1','::1'].includes(root.location?.hostname)&&(next.public_display_approved!==true||!next.public_display_basis))throw Error('Public price feed awaits an approved source');if(next.schema_version!==1||next.mode!=='daily_close'||!next.months)throw Error('Unsupported price feed');
  const [reg,snapshot]=await Promise.all([read(next.register),read(next.latest)]);
  if(!Array.isArray(reg.instruments)||reg.instruments.length!==next.count||new Set(reg.instruments.map(x=>x.id)).size!==next.count||Object.keys(snapshot.quotes||{}).length!==next.count||reg.instruments.some(x=>!snapshot.quotes[x.id]||!validatePoints([[snapshot.quotes[x.id].date,snapshot.quotes[x.id].close]])))throw Error('Price feed failed validation');
- const changed=manifest?.latest.sha256!==next.latest.sha256||manifest?.register.sha256!==next.register.sha256||manifest?.events?.sha256!==next.events?.sha256;manifest=next;register=reg.instruments;quotes=snapshot.quotes;error='';lastCheck=Date.now();if(changed){histories.clear();if(root.document&&root.CustomEvent)root.document.dispatchEvent(new root.CustomEvent('market-prices-updated'));for(const el of root.document?.querySelectorAll('[data-price-symbol]')||[])delete el.dataset.priceVersion;}
+ if(manifest&&Date.parse(next.generated_at)<Date.parse(manifest.generated_at))throw Error('Older feed generation');
+ if(register.some(item=>snapshot.quotes[item.id]?.date<quotes[item.id]?.date))throw Error('Older closing date');
+ const changed=JSON.stringify(manifest?.months)!==JSON.stringify(next.months)||manifest?.latest.sha256!==next.latest.sha256||manifest?.register.sha256!==next.register.sha256||manifest?.events?.sha256!==next.events?.sha256;manifest=next;register=reg.instruments;quotes=snapshot.quotes;error='';lastCheck=Date.now();if(changed){histories.clear();if(root.document&&root.CustomEvent)root.document.dispatchEvent(new root.CustomEvent('market-prices-updated'));for(const el of root.document?.querySelectorAll('[data-price-symbol]')||[])delete el.dataset.priceVersion;}
  }catch(e){error=e.message;}finally{loadPromise=null;paintStatus();if(manifest)mount();else{hydrate();root.MarketShareCharts?.mount();}}})();return loadPromise;}
 async function history(item,from="0000-01-01",allowSaved=false){
- const key=[item.id,manifest.latest.sha256,item.history.sha256,from,allowSaved].join('|');
+ const key=[item.id,manifest.latest.sha256,item.history.sha256,JSON.stringify(manifest.months),from,allowSaved].join('|');
  if(!histories.has(key))histories.set(key,(async()=>{
   const months=Object.entries(manifest.months).filter(([month])=>month>=from.slice(0,7));
   const base=await read(item.history);
   if(base.id!==item.id||base.basis!==item.basis||!['daily','weekly','monthly'].every(k=>validatePoints(base[k])))throw Error('Historical series failed checks');
   const updates=months.map(async([month,ref])=>{
    const chunk=await read(ref);
-   if(chunk.month!==month||!chunk.series||Object.values(chunk.series).some(p=>!validatePoints(p)))throw Error('Price updates failed checks');
+   if(chunk.month!==month||!chunk.series||Object.values(chunk.series).some(p=>!validatePoints(p)||p.some(([date])=>!date.startsWith(month+'-'))))throw Error('Price updates failed checks');
    return chunk;
   });
   if(!allowSaved)return {base,daily:mergeDaily(base,await Promise.all(updates),item.id)};
@@ -101,7 +103,7 @@ function status(q){
  if(age>7)return `Last observation is ${age} days old.`;
  return q.status==='manual_source'?'Source awaits a new verified upload.':'Daily closing price';
 }
-async function paint(el){const symbol=el.dataset.priceSymbol,item=resolve(symbol)||root.BOSEquity?.itemFor(symbol),version=(manifest?.latest.sha256||'none')+'|'+(manifest?.events?.sha256||'')+'|'+siRevision+'|'+error+'|'+(root.BOSEquity?.version()||'')+'|'+(root.ShareStaticData?.version()||'');const key=el.dataset.priceKey,period=preferences.get(key)||el.dataset.priceDefaultPeriod||'1M';if(el.dataset.priceVersion===version+'|'+period)return;el.dataset.priceVersion=version+'|'+period;
+async function paint(el){const symbol=el.dataset.priceSymbol,item=resolve(symbol)||root.BOSEquity?.itemFor(symbol),version=monthlyRevision()+'|'+(manifest?.register.sha256||'')+'|'+(manifest?.latest.sha256||'none')+'|'+(manifest?.events?.sha256||'')+'|'+siRevision+'|'+error+'|'+(root.BOSEquity?.version()||'')+'|'+(root.ShareStaticData?.version()||'');const key=el.dataset.priceKey,period=preferences.get(key)||el.dataset.priceDefaultPeriod||'1M';if(el.dataset.priceVersion===version+'|'+period)return;el.dataset.priceVersion=version+'|'+period;
  if(!item){el.innerHTML=`<p class="mp-muted"><b>${E(symbol)}</b> · ${manifest?'This exact listing is not in the price feed. No substitute listing is used.':E(error||'Loading closing prices…')}</p>`;return;}
  const showIssuerDetails=!el.hasAttribute('data-price-hide-issuer-details');
  const indexHistory=el.hasAttribute('data-price-index-history');
@@ -147,5 +149,11 @@ if(root.document&&!root.document.currentScript?.hasAttribute('data-price-render-
  root.document.addEventListener('visibilitychange',()=>{if(!root.document.hidden)refresh();});root.setInterval(()=>{if(!root.document.hidden)refresh();},300000);
  // Earnings filtering renders independently; the observer hydrates new slots only.
  let queued=false;const observe=()=>{const view=root.document.getElementById('view');if(view&&root.MutationObserver)new root.MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('[data-price-symbol]')||n.querySelector?.('[data-price-symbol]'))))&&!queued){queued=true;queueMicrotask(()=>{queued=false;hydrate();});}}).observe(view,{childList:true,subtree:true});};if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',observe);else observe();}
-const api={series,earnings,rawQuote,currentQuote,currentDetails,instruments:()=>register.slice(),version:()=>[manifest?.latest.sha256,manifest?.register.sha256,manifest?.events?.sha256,error,root.BOSEquity?.version()||'',root.ShareStaticData?.version()||''].join('|'),quoteStatus:status,displayUnit,comparisonRows,card,dashboard,historyPanel,siPanel,mount,refresh,resolve,sourceUrl,priceBasis,validatePoints,movement,mergeDaily,selectPoints,svg,recentCloses};root.MarketPrices=api;if(typeof module!=='undefined')module.exports=api;
+function monthlyRevision(){return Object.keys(manifest?.months||{}).sort().map(k=>k+':'+manifest.months[k].sha256).join(',');}
+function snapshot(){
+ return {schema:1,generation:manifest?.latest.sha256||null,register:manifest?.register.sha256||null,
+   generated:manifest?.generated_at||null,count:register.length,error:error||null,
+   revisions:Object.fromEntries(Object.entries(manifest?.months||{}).map(([m,r])=>[m,r.sha256]))};
+}
+const api={snapshot,series,earnings,rawQuote,currentQuote,currentDetails,instruments:()=>register.slice(),version:()=>[manifest?.latest.sha256,monthlyRevision(),manifest?.register.sha256,manifest?.events?.sha256,error,root.BOSEquity?.version()||'',root.ShareStaticData?.version()||''].join('|'),quoteStatus:status,displayUnit,comparisonRows,card,dashboard,historyPanel,siPanel,mount,refresh,resolve,sourceUrl,priceBasis,validatePoints,movement,mergeDaily,selectPoints,svg,recentCloses};root.MarketPrices=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

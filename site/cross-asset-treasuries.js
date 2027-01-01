@@ -127,7 +127,7 @@ function modeled(curve) {
 }
 async function load() {
   const read=async path=>{try{
-    const response=await root.fetch('data/'+path+'.json',{cache:'no-cache'});
+    const response=await (globalThis.MarketData?.request||root.fetch)('data/'+path+'.json',{cache:'no-cache'});
     return response.ok?await response.json():null;
   }catch{return null;}};
   const [marks,cat,curve]=await Promise.all(['Bond Prices - Type JSON - 16-Nov-03.10','treasury-catalogue','cross-asset-zero-curve'].map(read));

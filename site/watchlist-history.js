@@ -33,7 +33,7 @@
   };
 
   async function feed(path) {
-    const response = await fetch(base + 'data/' + path, {
+    const response = await (globalThis.MarketData?.request||fetch)(base + 'data/' + path, {
       cache:'no-cache', credentials:'omit', referrerPolicy:'no-referrer',
       signal:AbortSignal.timeout(18000)
     });
@@ -131,7 +131,7 @@
 
   function lastClose(item, saved) {
     const matches = MarketPrices.instruments().filter(ref => ref.currency === item.currency &&
-      ['equity','etf'].includes(ref.asset_type) &&
+      ['equity','etf','equity_etf','bond_etf'].includes(String(ref.asset_type).toLowerCase()) &&
       (ref.isin ? ref.isin === item.isin : saved?.source === 'Yahoo Finance' && ref.ticker === saved.ticker));
     if (matches.length !== 1) return null;
     const quote = MarketPrices.rawQuote(matches[0]);

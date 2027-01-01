@@ -240,13 +240,13 @@
   }
 
   async function loadFredCurves() {
-    const response = await fetch('data/fred-weekly-yields.json', { signal: AbortSignal.timeout(20000) });
+    const response = await (globalThis.MarketData?.request||fetch)('data/fred-weekly-yields.json', { signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw Error('FRED history unavailable');
     return fredCurves(await response.json());
   }
 
   async function loadTemasekBenchmarks() {
-    const response = await fetch('data/temasek-2070-treasury-history.json', { signal: AbortSignal.timeout(15000) });
+    const response = await (globalThis.MarketData?.request||fetch)('data/temasek-2070-treasury-history.json', { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw Error('Temasek benchmark history unavailable');
     const data = await response.json();
     if (data.schema_version !== 1 || !Array.isArray(data.anchors) || !Array.isArray(data.weekly_proxy_components)) {

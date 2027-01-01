@@ -37,7 +37,7 @@
 
   async function read(path, format = 'json') {
     try {
-      const response = await root.fetch(path, {cache: 'no-cache'});
+      const response = await (globalThis.MarketData?.request||root.fetch)(path, {cache: 'no-cache'});
       return response.ok ? await response[format]() : null;
     } catch {
       return null;

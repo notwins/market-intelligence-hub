@@ -610,7 +610,7 @@
   }
 
   async function start() {
-    const competitors = fetch("data/amzn-competitors.json?v=1").then(response => {
+    const competitors = (globalThis.MarketData?.request||fetch)("data/amzn-competitors.json?v=1").then(response => {
       if (!response.ok) throw new Error(`Competitor request returned ${response.status}`);
       return response.json();
     }).then(data => {
@@ -624,7 +624,7 @@
       checkbox.disabled = true;
       console.error(error);
     });
-    const response = await fetch("data/amzn-history.json?v=4");
+    const response = await (globalThis.MarketData?.request||fetch)("data/amzn-history.json?v=4");
     if (!response.ok) throw new Error(`History request returned ${response.status}`);
     const data = await response.json();
     if (!chart || data.schema !== 2) throw new Error("Invalid Amazon history snapshot");

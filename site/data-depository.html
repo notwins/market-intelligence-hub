@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Data Depository · Market Intel</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/data-depository-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/data-depository-180.png">
+  <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2&amp;hub=20261229">
+  <link rel="stylesheet" href="light-mode.css?v=20261115.1">
+  <link rel="stylesheet" href="data-depository.css">
+  <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20270101.sisurface"></script>
+  <script defer src="market-data.js?v=1"></script>
+  <script defer src="share-prices.js" data-price-render-only></script>
+  <script defer src="data-depository.js"></script>
+</head>
+<body class="depository">
+<main id="main" class="depot">
+  <header>
+    <div><a href="quick-access.html">← Quick Access</a><h1>Data Depository</h1></div>
+    <div class="actions"><a href="data-depository.v1.json">Source manifest</a><button id="refresh">Check sources</button><button id="print">Print</button></div>
+  </header>
+  <p class="lede">Find a listing, series or source. Open a row for coverage, definitions and the sections that use it.</p>
+  <div id="facts" aria-live="polite"></div>
+  <form id="filters" role="search">
+    <label>Search<input type="search" id="search" placeholder="NVDA, USD/SGD, bonds, EPS…" autocomplete="off"></label>
+    <label>Coverage<select id="status"><option value="">All sources</option><option value="issues">Missing, partial or older</option><option value="rights">Check reuse rights</option><option value="model">Models &amp; estimates</option></select></label>
+    <label>Sort by<select id="sort"><option value="">Source group</option><option value="date">Latest date</option><option value="name">Name A–Z</option></select></label>
+    <button type="reset">Reset</button>
+  </form>
+  <div class="result"><output id="count" aria-live="polite">Checking sources…</output><span>Latest dates vary by instrument. All schedules use Singapore time.</span></div>
+  <div id="scroll" tabindex="0" aria-label="Data coverage">
+    <table><thead><tr><th scope="col">Dataset</th><th scope="col" class="num">Coverage</th><th scope="col">Latest date</th><th scope="col">Status</th><th scope="col">Rights</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <p id="error" role="status"></p>
+  <aside><b>Reading the dates</b> · A check, filing, auction, period or report date is labelled separately. “Older” flags a review threshold, including holidays. Missing observations stay blank. An available source does not grant redistribution rights.</aside>
+</main>
+</body>
+</html>

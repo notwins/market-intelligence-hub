@@ -56,7 +56,7 @@
   function load(dataset, refresh = false) {
     if (refresh) requests.delete(dataset);
     if (!requests.has(dataset)) {
-      const request = fetch('data/fred-weekly-' + dataset + '.json', {
+      const request = (globalThis.MarketData?.request||fetch)('data/fred-weekly-' + dataset + '.json', {
         cache: 'no-cache', signal: AbortSignal.timeout(15000)
       }).then(async response => {
         if (!response.ok) throw Error('Weekly FRED history unavailable');

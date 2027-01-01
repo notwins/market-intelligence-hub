@@ -4,7 +4,7 @@
   const base = new URL('../data/fred/', document.currentScript.src);
   let pending;
   async function json(url) {
-    const response = await fetch(url,{cache:'no-store'});
+    const response = await (globalThis.MarketData?.request||fetch)(url,{cache:'no-store'});
     if (!response.ok) throw Error('Archive HTTP ' + response.status);
     const data=await response.json();
     if(Array.isArray(data.columns)&&Array.isArray(data.values)&&!Array.isArray(data.rows))data.rows=data.values.map(values=>Object.fromEntries(data.columns.map((name,i)=>[name,values[i]])));

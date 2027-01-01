@@ -223,7 +223,7 @@ async function fetchJson(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(),15000);
   try {
-    const response = await fetch(url,{cache:'no-cache',signal:controller.signal});
+    const response = await (globalThis.MarketData?.request||fetch)(url,{cache:'no-cache',signal:controller.signal});
     if (!response.ok) throw Error('Unavailable');
     return await response.json();
   } finally {

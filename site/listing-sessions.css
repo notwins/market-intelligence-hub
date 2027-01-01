@@ -1,0 +1,8 @@
+.listing-sessions{background:#f4f7f5;color:#233942;border:1px solid #cbdddf;border-radius:7px;padding:10px 14px;margin:12px 0;font:14px/1.5 Poppins,sans-serif;font-variant-numeric:tabular-nums}
+.listing-sessions summary{cursor:pointer;color:#006984;font-weight:700}
+.listing-sessions>div{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0}
+.listing-sessions>div select{font:inherit;background:white;color:#233942;border:1px solid #809ca1;border-radius:5px;padding:6px 10px;width:auto;max-width:100%}
+.listing-sessions>div output{color:#17664f;font-weight:700}
+.listing-sessions>div a{color:#006984;text-decoration:underline}
+.listing-sessions small{font-size:13px;color:#45535a}
+@media print{.listing-sessions{display:none}}

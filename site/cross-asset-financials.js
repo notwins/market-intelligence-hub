@@ -153,7 +153,7 @@
       period:annual.start+' – '+annual.end,sources:[{url:annual.source,label:annual.form}],reason:'Four quarters from the fiscal-year release.'};
   }
   async function load(get=async path=>{
-    const r=await root.fetch('data/'+path+'.json',{cache:'no-cache',signal:AbortSignal.timeout(20000)});
+    const r=await (globalThis.MarketData?.request||root.fetch)('data/'+path+'.json',{cache:'no-cache',signal:AbortSignal.timeout(20000)});
     if(!r.ok)throw Error('Financial source unavailable');
     return r.json();
   }) {

@@ -8,7 +8,7 @@ const ISO=/^\d{4}-\d{2}-\d{2}$/;
 const validDate=d=>typeof d==='string'&&ISO.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
 const number=x=>typeof x==='number'&&Number.isFinite(x);
-const URLROOT='https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/';
+const URLROOT=root.MarketData?.url('prices').replace(/manifest\.json$/,'')||'https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/';
 const UST='https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve';
 const dateGap=(a,b)=>(Date.parse(b)-Date.parse(a))/86400000;
 const median=(a)=>{const x=[...a].sort((u,v)=>u-v);return x.length?x[Math.floor(x.length/2)]:null;};
@@ -29,6 +29,7 @@ function rvHistory(points){
 function csvCell(x){if(x===undefined||x===null)return '';if(typeof x==='number')return number(x)?String(x):'';let s=String(x);if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
 function csv(rows){return rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n'}
 function pickIv(ticker,ccy,payloads){
+ if(root.MarketData)return root.MarketData.options(ticker,ccy,payloads);
  const found=new Map(),sources=new Map();
  for(const payload of payloads){
   if(payload?.schema_version!==1||!Array.isArray(payload.series))continue;
@@ -77,8 +78,8 @@ const price=x=>fmt(x,number(x)?x>=20?1:x>=1?2:4:2);
 const pct=x=>number(x)?fmt(x,1)+'%':'—';
 const set=(id,x)=>{$(id).textContent=x;};
 const status=(x,isError=false)=>{set('status',x);$('status').classList.toggle('error',isError);};
-const json=async url=>{const r=await fetch(url,{cache:'no-cache',signal:root.AbortSignal?.timeout?.(20000)});if(!r.ok)throw Error('Unavailable: '+url);return r.json();};
-const txt=async url=>{const r=await fetch(url,{cache:'no-cache',signal:root.AbortSignal?.timeout?.(20000)});if(!r.ok)throw Error('Unavailable: '+url);return r.text();};
+const json=async url=>{const r=await (globalThis.MarketData?.request||fetch)(url,{cache:'no-cache',signal:root.AbortSignal?.timeout?.(20000)});if(!r.ok)throw Error('Unavailable: '+url);return r.json();};
+const txt=async url=>{const r=await (globalThis.MarketData?.request||fetch)(url,{cache:'no-cache',signal:root.AbortSignal?.timeout?.(20000)});if(!r.ok)throw Error('Unavailable: '+url);return r.text();};
 const dl=(filename,data)=>{const a=d.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
 let quotes=[],universe=[],ivPayloads=[],openSeed=null,rateRows=[],curr=null,revision=0,busy=false;
 let statementsIndex=null,epsArchive=null,datasets=new Map();
@@ -96,8 +97,9 @@ async function loadSources(force=false){
  ]);
  quotes=publicReferences(hist,watch,html);statementsIndex=idx;epsArchive=events?.schema_version===1?events:null;
  openSeed=seed?.ticker==='NVDA'&&seed?.currency==='USD'?seed:null;
- ivPayloads=[liveIv,live60,seed60,reviewed];
- if(openSeed&&Array.isArray(openSeed.iv30))ivPayloads.push({schema_version:1,series:[{ticker:'NVDA',currency:'USD',source:'AlphaQuery mean options IV',source_url:'https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean',rows:openSeed.iv30.map(([date,v])=>[date,v,null,null])}]});
+ ivPayloads=root.MarketData?[...root.MarketData.ivOrder(liveIv,reviewed,null),live60,seed60]:[liveIv,live60,seed60,reviewed];
+ if(root.MarketData)ivPayloads.push(root.MarketData.ivSeed(openSeed));
+ else if(openSeed&&Array.isArray(openSeed.iv30))ivPayloads.push({schema_version:1,series:[{ticker:'NVDA',currency:'USD',source:'AlphaQuery mean options IV',source_url:'https://www.alphaquery.com/stock/NVDA/volatility-option-statistics/30-day/iv-mean',rows:openSeed.iv30.map(([date,v])=>[date,v,null,null])}]});
  const count=new Map(); for(const q of quotes)for(const s of q.shares)count.set(s,(count.get(s)||0)+1);
  universe=[...count].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
  const prior=$('ticker').value;$('ticker').replaceChildren();
@@ -128,6 +130,7 @@ function openPoints(item,points){const map=new Map();if(item.ticker==='NVDA'&&it
  return map;
 }
 function reviewedEvents(code,item,points){
+ if(root.MarketData)return item.ticker===code?root.MarketData.events(epsArchive,item,points):[];
  const events=epsArchive?.series?.[code],anchor=epsArchive?.anchors?.[code];
  if(!Array.isArray(events)||!Array.isArray(anchor)||item.ticker!==code||item.currency!=='USD'||item.basis!=='source_close_not_total_return')return [];
  const check=points.find(p=>p[0]===anchor[0]);
@@ -136,6 +139,7 @@ function reviewedEvents(code,item,points){
  return events.filter(r=>Array.isArray(r)&&r.length===10&&validDate(r[0])&&validDate(r[1])).map(r=>({date:r[0],end:r[1],ttm:number(r[2])?r[2]:null,last:number(r[3])?r[3]:null,basis:r[4],lastEnd:r[5],quarterUrl:source(r[6]),annualUrl:source(r[7]),ytdUrl:source(r[8]),priorUrl:source(r[9])})).sort((a,b)=>a.date.localeCompare(b.date));
 }
 function valuation(data,date,close){
+ if(root.MarketData&&data)return root.MarketData.valuation(data.reviewed,epsArchive?.as_of,date,close);
  if(!data||!validDate(date)||!epsArchive?.as_of||date>epsArchive.as_of)return null;
  const e=[...data.reviewed].reverse().find(x=>x.date<date);
  if(!e)return null;
@@ -149,7 +153,7 @@ async function makeDataset(code){
   const iv=pickIv(item.ticker,item.currency,ivPayloads),open=openPoints(item,points),eps=await getEps(item);
   const reviewed=reviewedEvents(code,item,points);
   const rows=rvHistory(points).map(r=>{const o=open.get(r.date);const match=o&&Math.abs(o[2]-r.close)<=Math.max(.01,Math.abs(r.close)*.0005);return {...r,open:match?o[1]:null,iv:iv.byDate.get(r.date)||{}};});
-  return {code,item,rows,iv,eps,reviewed,saved:obs.saved,quote:obs.quote};
+  return {code,item,rows,iv,eps:root.MarketData?.quarters(eps,reviewed)||eps,reviewed,saved:obs.saved,quote:obs.quote};
  })();datasets.set(code,p);try{return await p;}catch(e){datasets.delete(code);throw e;}
 }
 async function loadSelected(){
@@ -182,11 +186,11 @@ function td(x,cl=''){return '<td class="'+cl+'">'+esc(x)+'</td>'}
 function heat(v){return number(v)?v>=60?'heat-3':v>=35?'heat-2':'heat-1':'missing'}
 function renderDaily(){
  const h=Number($('horizon').value),i=H.indexOf(h),rows=(curr?.rows||[]).filter(r=>inRange(r.date)).slice(-30).reverse();
- $('daily-table').tHead.innerHTML='<tr>'+['Date','Open','Close','TTM EPS','P/E','IV '+h+'D','RV '+h+'D',...H.filter(x=>x!==h).map(x=>'RV '+x+'D')].map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr>';
- $('daily-table').tBodies[0].innerHTML=rows.map(r=>{const v=valuation(curr,r.date,r.close);return '<tr>'+td(r.date)+td(price(r.open))+td(price(r.close))+td(fmt(v?.ttm,2))+td(fmt(v?.pe,1))+td(pct(r.iv[h]),heat(r.iv[h]))+td(pct(r.rv[i]),heat(r.rv[i]))+H.map((x,j)=>j===i?'':td(pct(r.rv[j]),heat(r.rv[j]))).join('')+'</tr>';}).join('')||'<tr><td colspan="18">No matched data in this window.</td></tr>';
+ $('daily-table').tHead.innerHTML='<tr>'+['Date','Open','Close','TTM EPS','P/E','Period end','Filed','IV '+h+'D','RV '+h+'D',...H.filter(x=>x!==h).map(x=>'RV '+x+'D')].map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr>';
+ $('daily-table').tBodies[0].innerHTML=rows.map(r=>{const v=valuation(curr,r.date,r.close);return '<tr>'+td(r.date)+td(price(r.open))+td(price(r.close))+td((number(v?.ttm)&&v.basis?.startsWith('Estimated')?'~':'')+fmt(v?.ttm,2))+td((number(v?.pe)&&v.basis?.startsWith('Estimated')?'~':'')+fmt(v?.pe,1))+td(v?.end||'—')+td(v?.date||'—')+td(pct(r.iv[h]),heat(r.iv[h]))+td(pct(r.rv[i]),heat(r.rv[i]))+H.map((x,j)=>j===i?'':td(pct(r.rv[j]),heat(r.rv[j]))).join('')+'</tr>';}).join('')||'<tr><td colspan="21">No matched data in this window.</td></tr>';
 }
 function renderEps(){
- set('earnings-basis',curr?.reviewed?.length?'Verified point-in-time EPS archive through '+epsArchive.as_of+' · '+curr.reviewed.length+' filing events.':'No compatible point-in-time EPS series; unreconciled filing lines below.');
+ set('earnings-basis',curr?.reviewed?.length?'Latest issuer event '+curr.reviewed.at(-1).date+' · Period ended '+curr.reviewed.at(-1).end+' · Archive reviewed through '+epsArchive.as_of+' · ~ estimated from filings.':'No compatible point-in-time EPS series; unreconciled filing lines below.');
  const rows=(curr?.eps||[]).filter(r=>inRange(r.filed)).slice(-40).reverse();
  $('eps-table').tBodies[0].innerHTML=rows.map(r=>'<tr>'+td(r.end)+td(r.filed)+td(fmt(r.eps,2))+td(r.basis)+'<td><a target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">Original filing</a></td></tr>').join('')||'<tr><td colspan="5">No reviewed diluted EPS filing line available in this window.</td></tr>';
 }

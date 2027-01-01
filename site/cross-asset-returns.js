@@ -43,7 +43,7 @@
   const years=(r,d)=>E.dateOK(r.maturity)?format((Date.parse(r.maturity)-Date.parse(d))/(365.2425*86400000),2)+'y':null;
   const rangeDates=()=>state.dates.filter(d=>d>=$('from').value&&d<=$('to').value);
   const monthDates=()=>state.dates.slice(0,state.dates.indexOf($('month').value)+1).slice(-2);
-  const json=async url=>{const r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(url);return r.json();};
+  const json=async url=>{const r=await (globalThis.MarketData?.request||fetch)(url,{cache:'no-cache',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(url);return r.json();};
   function bonds(basis) {
     const model=basis==='model';
     const rows=(model?state.bonds.modeled:state.bonds.observed)||[];

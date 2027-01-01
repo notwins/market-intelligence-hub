@@ -227,7 +227,7 @@
   const marketBase = assetBase.hostname === hubData.hostname || ['localhost','127.0.0.1'].includes(assetBase.hostname)
     ? new URL('data/', assetBase) : hubData;
   const getJson = async url => {
-    const response = await fetch(url, {cache:'no-cache', signal:globalThis.AbortSignal?.timeout?.(45000)});
+    const response = await (globalThis.MarketData?.request||fetch)(url, {cache:'no-cache', signal:globalThis.AbortSignal?.timeout?.(45000)});
     if (!response.ok) throw new Error('Market data request failed');
     return response.json();
   };

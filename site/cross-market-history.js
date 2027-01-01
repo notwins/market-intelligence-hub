@@ -51,7 +51,7 @@
   };
 
   async function json(path) {
-    const response = await fetch(path, {cache:'no-cache'});
+    const response = await (globalThis.MarketData?.request||fetch)(path, {cache:'no-cache'});
     if (!response.ok) throw Error('HTTP ' + response.status + ' · ' + path);
     return response.json();
   }

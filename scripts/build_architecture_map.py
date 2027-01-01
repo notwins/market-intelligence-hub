@@ -4,6 +4,7 @@ No source schedules, content repository, credentials or site inputs are changed.
 The optional owner export reads local schedule configuration outside the checkout.
 """
 import argparse
+import sys
 from datetime import datetime, timezone
 from html import unescape
 from html.parser import HTMLParser
@@ -374,4 +375,8 @@ def build(root=ROOT, output=None, owner_output=None, automation_dir=None):
 
 
 if __name__=='__main__':
+    # Refresh local metadata alongside the public map. Owner-only exports stay independent.
+    if len(sys.argv)==1:
+        from build_depository import build as build_depository
+        build_depository(ROOT/'site')
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--output',type=Path); p.add_argument('--owner-output',type=Path); p.add_argument('--automation-dir',type=Path); a=p.parse_args(); g=build(output=a.output,owner_output=a.owner_output,automation_dir=a.automation_dir); print(f"Blueprint: {len(g['nodes'])} nodes, {len(g['edges'])} connections, {g['coverage']['html_pages']} HTML pages, {g['coverage']['v4_routes']} routes")

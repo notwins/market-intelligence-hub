@@ -166,13 +166,13 @@ async function load(event){
  button.disabled=true;
  try{
   let next,status;
-  const coverage = fetch('data/fed-history-coverage.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const coverage = (globalThis.MarketData?.request||fetch)('data/fed-history-coverage.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
   if(frequency==='weekly'){
    const parts=await Promise.all(['fx','yields'].map(family=>FredWeekly.load(family,event?.type==='click')));
    next={series:parts.flatMap(p=>p.series),retrieved_at:parts.map(p=>p.data.retrieved_at).sort().at(-1),frequency};
   }else{
    const read=async path=>{
-    const response=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+    const response=await (globalThis.MarketData?.request||fetch)(path,{cache:'no-cache',signal:AbortSignal.timeout(15000)});
     if(!response.ok)throw Error('Feed unavailable');
     return response.json();
    };

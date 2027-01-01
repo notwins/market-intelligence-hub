@@ -60,7 +60,7 @@
   };
   const percent = v=>number(v,'vol');
   async function getJson(path) {
-    const response = await fetch(new URL(path, base), {cache: 'no-cache'});
+    const response = await (globalThis.MarketData?.request||fetch)(new URL(path, base), {cache: 'no-cache'});
     if (!response.ok) throw new Error('Data unavailable.');
     return response.json();
   }
@@ -82,7 +82,7 @@
       }, listings);
     }),
     getJson('data/nvda-reviewed-iv.json').then(data => D.optionsIndex(data, listings)),
-    fetch((window.MARKET_PRICE_BASE||'https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/')+'updates/equity-iv.json',
+    (globalThis.MarketData?.request||fetch)((window.MARKET_PRICE_BASE||'https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/')+'updates/equity-iv.json',
       {cache:'no-cache',signal:window.AbortSignal?.timeout?.(8000)}).then(async response=>{
         if(!response.ok)throw Error('Daily IV archive unavailable');
         const raw=await response.json(),index=D.optionsIndex(raw,listings);
@@ -115,7 +115,7 @@
   async function options60(ticker){
     const base60=window.MARKET_PRICE_BASE||'https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/';
     const sources60=sixtySources??=Promise.allSettled([
-      fetch(base60+'updates/equity-iv-60.json',{cache:'no-cache',signal:window.AbortSignal?.timeout?.(8000)})
+      (globalThis.MarketData?.request||fetch)(base60+'updates/equity-iv-60.json',{cache:'no-cache',signal:window.AbortSignal?.timeout?.(8000)})
         .then(r=>{if(!r.ok)throw Error('60-day live archive unavailable');return r.json();}).then(validate60),
       getJson('data/equity-iv-60.json').then(validate60)
     ]);
@@ -138,7 +138,9 @@
     ]);
     const verified = observations?.item?.ticker === ticker && observations.item.currency === currency;
     const points = verified ? observations.daily : [];
-    const options = sourceResults.filter(result => result.status === 'fulfilled')
+    const [seed,reviewed,live] = sourceResults;
+    const ordered = window.MarketData?.ivOrder(live,reviewed,seed) || [live,reviewed,seed];
+    const options = ordered.filter(result => result.status === 'fulfilled')
       .map(result => result.value.get(identity));
     const rows = D.history(points, ...options, extra.get(identity));
     return {
@@ -615,7 +617,7 @@
           .catch(()=>({trailing:[],forward:[]})),
         options60(ticker).catch(()=>[])
       ]);
-      return {ticker,history,trailing:ratios.trailing,forward:ratios.forward,iv60};
+      return {ticker,history,trailing:ratios.trailing,filingPE:ratios.filingPE,forward:ratios.forward,iv60};
     },
     busy(value){batchBusy=value;paintGroups();}
   };

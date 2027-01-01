@@ -113,7 +113,7 @@ function paint(){
  if(detailFocus)for(const d of e.querySelectorAll?.('[data-ms-detail]')||[])if(d.dataset.msDetail===detailFocus)d.querySelector('summary')?.focus({preventScroll:true});
 }
 function showYield(point){if(!point)return;const chart=point.closest('[data-ms-curve]'),output=chart?.querySelector('.ms-curve-value');if(output)output.textContent=point.dataset.msPoint;chart?.querySelectorAll('[data-ms-point]').forEach(p=>p.classList.toggle('ms-point-active',p===point));}
-async function get(path){if(!cache[path])cache[path]=root.fetch(path,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Saved source unavailable');return r.json();});return cache[path];}
+async function get(path){if(!cache[path])cache[path]=(globalThis.MarketData?.request||root.fetch)(path,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Saved source unavailable');return r.json();});return cache[path];}
 async function loadYears(){if(state.loading||state.yearsLoaded||!cache.dataset)return;const d=cache.dataset,last=d.ustRows.at(-1)?.date;if(!last)return;const min=Number(last.slice(0,4))-10,loaded=new Set(d.ustRows.map(r=>r.date.slice(0,4)));const paths=(d.ust.history_files||[]).filter(f=>f.year>=min&&!loaded.has(String(f.year)));const chunks=await Promise.all(paths.map(f=>get('data/'+f.path)));if(cache.dataset!==d||state.loading)return;d.ustRows=[...d.ustRows,...chunks.flatMap(c=>c.observations||[])].sort((a,b)=>a.date.localeCompare(b.date));state.rows=buildRows(d);state.yearsLoaded=true;paint();}
 async function mount(force=false){
  if(!root.document?.getElementById('market-snapshot-body'))return;
