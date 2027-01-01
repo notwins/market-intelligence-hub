@@ -59,8 +59,8 @@
     const fields=[
       ['Funding incl. margin',funding > -100 ? funding : null,3,'%'],
       ['Net carry at flat FX',valid ? usd-funding : null,2,'%',true],
-      ['Break-even '+pair()+'/USD',breakeven,5,''],
-      ['Stressed '+pair()+'/USD',exit,5,''],
+      ['Break-even USD/'+pair(),breakeven,5,''],
+      ['Stressed USD/'+pair(),exit,5,''],
       ['P&L per USD 100',result,2,' USD',true]
     ];
     control('results').replaceChildren(...fields.map(([label,n,digits,unit,heat])=>{
@@ -90,7 +90,10 @@
     control('check').open=true;
     requestAnimationFrame(()=>control('check').scrollIntoView({block:'start'}));
   }
-  if (new URLSearchParams(location.search).get('funding')==='SGD') control('unit').value='SGD';
+  if (new URLSearchParams(location.search).get('funding')==='SGD') {
+    const sgd=Array.from(control('unit').options).find(o=>o.value==='SGD');
+    if (sgd) sgd.defaultSelected=true;
+  }
   form.addEventListener('submit',event=>event.preventDefault());
   form.addEventListener('input',render);
   form.addEventListener('reset',()=>requestAnimationFrame(refreshPair));

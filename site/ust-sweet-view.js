@@ -227,7 +227,7 @@ try{
    {v:data.map(p=>p.aging),color:'#45535a',dash:'7 5'},
    {v:data.map(p=>p.price),color:'#007190',primary:true}
   ],i=>date(data[i].date)+' · Fixed tenor '+fmt(data[i].price,2)+' · Ageing '+fmt(data[i].aging,2)+(printView?'':' · Tap or use arrow keys to inspect'),'Simulated monthly Treasury prices');
-  set('priceNote','Solid line · Today’s remaining tenor held fixed, range '+fmt(Math.min(...values))+'–'+fmt(Math.max(...values))+'. Dashed line · Remaining maturity on each date since issue on '+date(active.issue)+'. Monthly FRED and Treasury yields are interpolated across 10Y, 20Y and 30Y. Both lines are hypothetical prices. Gaps indicate missing data.');
+  set('priceNote','Solid line · Tenor fixed at '+date(settle)+' settlement, range '+fmt(Math.min(...values))+'–'+fmt(Math.max(...values))+'. Dashed line · Remaining maturity on each date since issue on '+date(active.issue)+'. Monthly FRED and Treasury yields are interpolated across 10Y, 20Y and 30Y. Both lines are hypothetical prices. Gaps indicate missing data.');
  }
  function curveChart(){
   const subset=curves.map((c,i)=>({...c,i})).filter(c=>visible.has(c.i));

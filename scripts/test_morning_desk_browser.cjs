@@ -30,7 +30,7 @@ const tests=async (p,width)=>{
     assert(bounds.y>=0&&bounds.y+bounds.height<=835);
     await fits();
   }
-  await p.waitForFunction(()=>document.querySelectorAll('#morning-trading-desk time[datetime]').length===4);
+  await p.waitForFunction(()=>document.querySelectorAll('#morning-trading-desk time[datetime]').length===3);
   await p.locator('.hub-nav-settings').click();
   await p.locator('#hub-nav-options [data-step="5"]').click();
   await p.keyboard.press('Escape');
@@ -53,6 +53,12 @@ const tests=async (p,width)=>{
   for (const [name,value] of Object.entries({base:2,margin:50,return:5,entry:1.3,move:-5})) {
     await funding(name).fill(String(value));
   }
+  const checkPair=async currency=>{
+    const labels=await funding('results').locator('div').evaluateAll(nodes=>nodes.map(n=>n.firstChild.textContent));
+    assert.deepEqual(labels.slice(2,4),['Break-even USD/'+currency,'Stressed USD/'+currency]);
+    assert.equal(await funding('pair').textContent(),currency+' per USD at entry');
+  };
+  await checkPair('SGD');
   const values=await results();
   [2.5,2.5,1.3*1.025/1.05,1.3*.95,105-102.5/.95].forEach((want,i)=>near(values[i],want));
   await funding('move').fill('-100');
@@ -61,6 +67,11 @@ const tests=async (p,width)=>{
   for(const id of ['base','margin','entry'])assert.equal(await funding(id).inputValue(),'');
   await funding('reference').click();
   assert(Number(await funding('entry').inputValue())>0);
+  await checkPair('CHF');
+  await p.locator('#funding-form button[type=reset]').click();
+  await p.waitForFunction(()=>document.querySelector('#funding-pair').textContent==='SGD per USD at entry');
+  assert.equal(await funding('unit').inputValue(),'SGD');
+  assert.deepEqual(await results(),['','','','','']);
   await fits();
   console.log('Entry, filters, dates, preferences and funding passed at',width);
 };
@@ -68,6 +79,7 @@ const tests=async (p,width)=>{
   const browser=await chromium.launch(process.env.EDGE?{channel:'msedge'}:{});
   try{
     const p=await browser.newPage();
+    await p.addInitScript(()=>{try{localStorage.setItem('mih-usage-disabled','1');}catch{}});
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     for(const width of [1480,390])await tests(p,width);

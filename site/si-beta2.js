@@ -11,7 +11,7 @@ const latestVariants=(latestCombo?.variants||[]).map(({quotes,comparison,...term
  rows:quotes.map(quote=>({...terms,...quote,source_date:latestCombo.source_date,
   reference_date:latestCombo.reference_date,
   currency:latestCombo.currency,tenor_source_value:latestCombo.tenor_source_value,
-  coupon_pct:quote.coupon_pct??terms.coupon_pct??latestCombo.coupon_pct,upfront_pct:latestCombo.upfront_pct,
+  coupon_pct:quote.coupon_pct??terms.coupon_pct??latestCombo.coupon_pct,
   source_kind:'indicative_pricing',coupon_basis:'unconfirmed'}))
 }));
 const latestRows=latestVariants.flatMap(variant=>variant.rows);
@@ -98,15 +98,16 @@ async function companyLogo(...tickers){
  }
  return logoImages.get(file);
 }
-function renderPage(page,data,number,total,watermarks=showWatermarks,links,chartsOnly=false,landscape=false){
- const withPrivateData=Object.fromEntries(page.shares.map(s=>{
+function renderPage(page,data,number,total,watermarks=showWatermarks,links,{chartsOnly=false,landscape=false,sourceOnly=false}={}){
+ // Only the creator preview and its personal exports use browser-local records.
+ const enriched=sourceOnly?data:Object.fromEntries(page.shares.map(s=>{
   const info=data[s.symbol]||{};
   return [s.symbol,{...info,
    ...(moaLibrary?{moaPct:C.matchMoa(moaLibrary,info.moaTicker,info.moaCurrency,info.isin),moaSource:moaLibrary.label}:{}),
    bosCalls:bosArchive?.listings.get(info.bosKey)
   }];
  }));
- return C.svg(page,withPrivateData,number,total,{showWatermarks:watermarks,links,chart,chartsOnly,landscape,priceCover:!chartsOnly});
+ return C.svg(page,enriched,number,total,{showWatermarks:watermarks,links,chart,chartsOnly,landscape,priceCover:!chartsOnly});
 }
 function invalidatePDF(){if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL='';$('pdf-ready').hidden=true;for(const name of ['download-pdf','open-pdf'])$(name).removeAttribute('href');}
 function protectEdits(){if(busy)return true;if(!dirty)return false;workspace?.open('edit');notice('Apply or discard your changes in Review & export before continuing.');$('pending-edits').scrollIntoView({behavior:'smooth',block:'center'});return true;}
@@ -207,11 +208,11 @@ function selectAllPDFPages(include){
  buttons();
 }
 
-function renderPDFPage(entry,data,number,total,watermarks,links=[]){
+function renderPDFPage(entry,data,number,total,watermarks,links=[],sourceOnly=false){
  const {kind,page,share}=entry;
- if(kind==='charts')return renderPage({...page,shares:entry.shares},data,number,total,watermarks,links,true);
- if(kind==='si')return renderPage(page,data,number,total,watermarks,links);
- if(kind==='landscape')return renderPage({...page,shares:[share]},data,number,total,watermarks,links,true,true);
+ if(kind==='charts')return renderPage({...page,shares:entry.shares},data,number,total,watermarks,links,{chartsOnly:true,sourceOnly});
+ if(kind==='si')return renderPage(page,data,number,total,watermarks,links,{sourceOnly});
+ if(kind==='landscape')return renderPage({...page,shares:[share]},data,number,total,watermarks,links,{chartsOnly:true,landscape:true,sourceOnly});
  if(kind==='terms')return window.SIEquityPages.termsSvg(page,data,number,total);
  if(kind==='research')return window.CompanyResearchPdf.svg(entry.research,{number,total,links});
  return window.SIEquityPages.svg(share,data[share.symbol]||{},number,total,
@@ -581,7 +582,7 @@ function referencePage(row){
   page.date=row.reference_date;
   page.kiType='European at maturity';
   page.firstStep=null;
-  page.notes=`${C.displayDate(row.source_date)} quote. Settle ${C.displayDate(row.settlement_date)} (${row.settlement_days} days); expire ${C.displayDate(row.expiry_date)}; mature ${C.displayDate(row.maturity_date)}. Monthly KO with memory. Upfront ${row.upfront_pct}% quoted; treatment unconfirmed.`;
+  page.notes=`${C.displayDate(row.source_date)} quote. Settle ${C.displayDate(row.settlement_date)} (${row.settlement_days} days); expire ${C.displayDate(row.expiry_date)}; mature ${C.displayDate(row.maturity_date)}. Monthly KO with memory. Confirm charges with issuer.`;
   return page;
  }
  if(sweetSpotRefs.has(row.reference)){
@@ -810,13 +811,13 @@ function zipEntryName(page){
  const tickers=page.shares.map(share=>share.symbol).join('-');
  return ['SI',page.currency,tickers,page.source?.reference||page.months+'m-'+page.coupon+'pct'].filter(Boolean).join('-')+'.pdf';
 }
-async function buildPDF(plan,data,watermarks,lib,prefix){
+async function buildPDF(plan,data,watermarks,lib,prefix,sourceOnly){
  const linksByPage=plan.map(()=>[]);
  const landscape=plan.map(entry=>entry.kind==='landscape');
  function render(i){
   const entry=plan[i];
   $('export-progress').textContent=`${prefix}Page ${i+1} of ${plan.length}…`;
-  return renderPDFPage(entry,data[entry.page.id]||{},i+1,plan.length,watermarks,linksByPage[i]);
+  return renderPDFPage(entry,data[entry.page.id]||{},i+1,plan.length,watermarks,linksByPage[i],sourceOnly);
  }
  if(window.SIExport?.vectorRenderer){
   try{
@@ -871,7 +872,7 @@ async function exportPDF(all,separate=false,source=null){
   const lib=await getPDFLib(),files=[];
   for(const [i,plan] of plans.entries()){
    const prefix=separate?`PDF ${i+1} of ${plans.length} · `:'';
-   const bytes=await buildPDF(plan,data,watermarks,lib,prefix);
+   const bytes=await buildPDF(plan,data,watermarks,lib,prefix,Boolean(source));
    files.push({name:zipEntryName(snapshot[i]),bytes});
    if(dirty){progress.textContent='Terms changed during export. Apply your changes and export again.';return;}
   }

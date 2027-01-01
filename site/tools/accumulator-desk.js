@@ -42,9 +42,12 @@
     const locked=q?.traded || q?.originalId && !q.template;
     buttons.hidden=Boolean(locked);
     label.hidden=Boolean(locked);
+    const matching=records.some(row=>row.id===q?.id && !q.manualStrike);
+    const saved=current?.usingDatedSpot && root.AccumulatorMarket.getState().source==='Saved Hub close';
     state.textContent=!ready?'Checking dated NVDA close…':
-      terms(q)+(current?' · '+(current.usingDatedSpot?'Close ':'Manual reference ')+
-        '$'+current.spot.toFixed(2)+(current.usingDatedSpot?' · '+dateLabel(current.startDate):'')+' · Simulated payoff':'');
+      'PDF selection · '+terms(q)+(current?' · '+(current.usingDatedSpot?(saved?'Saved close ':'Close '):'Manual reference ')+
+        '$'+current.spot.toFixed(2)+(current.usingDatedSpot?' · '+dateLabel(current.startDate):'')+' · Simulated payoff':'')+
+      (!locked && records.length && !matching?' · Select a button above for 105% KO.':'');
     for(const b of buttons.children){
       b.disabled=!ready || !q || Boolean(locked);
       b.setAttribute('aria-pressed',String(q?.id===b.dataset.deskQuote && !q.manualStrike));
