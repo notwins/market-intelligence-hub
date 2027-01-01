@@ -2506,6 +2506,31 @@
       "detail": []
     },
     {
+      "key": "siModel",
+      "title": "SI 3D • strike illustration",
+      "path": "si-surface-data.json",
+      "count": 1,
+      "unit": "model",
+      "date": null,
+      "owner": "SI surface",
+      "cadence": "On model release",
+      "definition": "Hypothetical single asset. No market observations, price date or issuer terms. Historical inputs are excluded pending redistribution review.",
+      "consumers": "SI 3D • Morning Trading Desk",
+      "rights": "Public • assumptions only",
+      "status": "Illustration",
+      "age": 0,
+      "checked": null,
+      "kind": "Model",
+      "sha256": "ccec534fe57082fd95236c534af1695172b32ceb2424f29c5c8d1d8e91b0b4b0",
+      "detail": [
+        {
+          "id": "Reference level",
+          "unit": "% of initial level",
+          "basis": "The model balances expected coupon and principal loss at zero rates. Currency labels share the same assumptions."
+        }
+      ]
+    },
+    {
       "key": "si",
       "title": "SI • rounded references",
       "path": "data/si-pricing-reference.json",

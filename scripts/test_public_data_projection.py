@@ -1,4 +1,6 @@
 import copy
+import subprocess
+import tempfile
 import json
 import unittest
 from pathlib import Path
@@ -8,6 +10,20 @@ from test_hourly_news import sample, NOW
 
 
 class PublicDataProjectionTests(unittest.TestCase):
+    def test_si_illustration_only(self):
+        repo = Path(__file__).resolve().parents[1]
+        name = 'si-surface-data.json'
+        raw = (repo / 'site' / name).read_bytes()
+        self.assertEqual(projected_bytes(name, raw), raw)
+        for altered in (raw + b' ', b'{}', raw[:-1] + b',"extra":[]}', b'{"groups":[]}'):
+            with self.assertRaises(ValueError):
+                projected_bytes(name, altered)
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / 'copy.json').write_bytes(b'{"koCurves":[],"couponCurves":[]}')
+            with self.assertRaises(ValueError):
+                stage(Path(temp))
+        subprocess.run(['node', 'scripts/test_si_surface.cjs'], cwd=repo, check=True)
+
     def test_private_origins_only(self):
         for url in ('https://chatgpt.com/c/fixture', 'https://chatgpt.com/g/project/c/fixture',
                     'https://chat.openai.com/c/fixture', 'https://chatgpt.com/%63/fixture',

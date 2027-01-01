@@ -14,7 +14,7 @@ def build(site):
     reference='Reference only'
     def add(key,title,path,count,unit,date,owner,cadence,definition,consumers,rights=review,status='Dated',age=0,checked=None,kind='Observation',detail=None):
         if path and not path.startswith(('https:','market-prices/','content/')):
-            path='data/'+path
+            path=path if path=='si-surface-data.json' else 'data/'+path
             digest=sha256((site/path).read_bytes()).hexdigest()
         else: digest=None
         rows.append(dict(key=key,title=title,path=path,count=count,unit=unit,date=date,owner=owner,cadence=cadence,
@@ -150,6 +150,10 @@ def build(site):
             ('Separate bond matches by ISIN and currency · '+str(len(mapped_bonds))+' listings. Original reference values remain undated.'
               if key=='master' else f'{fund_count:,} positive undated last prices. {rows_count-fund_count:,} unavailable. No verified NAV timestamp. Require exact ISIN, class, currency and provider date.'),
             'Master Pivot • Quick Access',review,'Undated',kind='Reference',detail=mapped_bonds if key=='master' else [])
+    add('siModel','SI 3D • strike illustration','si-surface-data.json',1,'model',None,
+        'SI surface','On model release','Hypothetical single asset. No market observations, price date or issuer terms. Historical inputs are excluded pending redistribution review.',
+        'SI 3D • Morning Trading Desk','Public • assumptions only','Illustration',kind='Model',
+        detail=[dict(id='Reference level',unit='% of initial level',basis='The model balances expected coupon and principal loss at zero rates. Currency labels share the same assumptions.')])
     si=read('si-pricing-reference')
     add('si','SI • rounded references','si-pricing-reference.json',len(si['rows']),'references',si['source_date_range'][-1],
         'SI reference publisher','Reviewed release','Rounded historical indications. Tenor and coupon conventions require confirmation. No executable quotes or private trade history.','SI FCN • SI Beta 2 • V4',reference,'Archive')

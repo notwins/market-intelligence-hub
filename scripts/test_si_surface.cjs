@@ -1,45 +1,59 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {grid,price,support,patch}=require('../site/si-surface-model.js');
-const book=require('../site/si-surface-data.json');
-const {groups}=book;
-const close=(a,b)=>assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<1e-9, a+' ≠ '+b);
+const fs=require('node:fs');
+const {createHash}=require('node:crypto');
+const read=name=>fs.readFileSync(require.resolve('../site/'+name),'utf8');
+const {grid,price,support,patch,scenarios}=require('../site/si-surface-model.js');
+const raw=read('si-surface-data.json'), book=JSON.parse(raw);
+const hash=enc=>createHash('sha256').update(raw).digest(enc);
+assert.equal(hash('hex'),'ccec534fe57082fd95236c534af1695172b32ceb2424f29c5c8d1d8e91b0b4b0');
+assert.ok(read('si-surface.js').includes("integrity:'sha256-"+hash('base64')+"'"));
+assert.ok(!read('morning-desk.js').includes('si-surface-data'));
+assert.equal(book.observations,null);
+assert.equal(book.asOf,null);
+assert.throws(()=>scenarios({...book,observations:[]},'USD'));
+assert.throws(()=>scenarios(book,'unknown'));
+const groups=scenarios(book,'USD'),other=scenarios(book,'SGD');
+assert.equal(groups.length,book.months.length*book.volatilityPct.length*book.barrierPct.length);
+const close=(a,b,tol=1e-9)=>assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<tol);
 const main=groups[0];
-assert.equal(book.date,'2026-12-31');
-assert.deepEqual([main.time,main.ccy,main.days,main.ki],['14:18','USD',14,60]);
-assert.deepEqual(main.basket,['NVDA','TSM','BABA','GOOGL']);
-assert.equal(groups.length,27);
-assert.equal(groups.reduce((n,g)=>n+g.rfqs,0),1016);
-assert.equal(groups.reduce((n,g)=>n+g.koCurves.length+g.couponCurves.length,0),72);
-close(price(main,12.5,98),73.97282826912306);
-close(price(main,12,98),72.44);
-close(price(main,13,98),75.55);
-assert.equal(price(main,16,92),null);
-assert.equal(price(main,8.1,87.5),null);
-assert.equal(price(main,11,NaN),null);
+assert.equal(price(main,8.1,100),null);
+assert.equal(price(main,5,NaN),null);
 assert.equal(price(main,null,95),null);
-const two=groups.find(g=>g.time==='13:19'&&g.ki===70);
-assert.equal(price(two,12,100),null);
-assert.equal(price(two,11.5,100),null);
-const detached=groups.find(g=>g.time==='13:39'&&g.basket.length===3&&g.ki===70);
-assert.equal(price(detached,10,99),null);
-assert.equal(price(detached,10.25,98),null);
-assert.equal(price(groups[2],6,100),47.99);
-assert.equal(price(groups[2],6,99),null);
-assert.equal(price(groups[1],16,92),110);
-const allowed='time basket ccy ki step upfront days settlement expiry maturity rfqs points couponCurves koCurves'.split(' ').sort();
-let observed=0,patches=0,interior=0,seams=0;
-for(const g of groups) {
-  assert.deepEqual(Object.keys(g).sort(),allowed);
-  assert.ok(g.basket.every(s=>['NVDA','TSM','BABA','GOOGL','MSFT','AMZN'].includes(s)));
-  assert.match(g.time,/^\d\d:\d\d$/);
-  assert.ok(['SGD','USD'].includes(g.ccy));
+const sparse={points:[[2,90,50],[3,90,60],[3,100,65]]};
+assert.equal(price(sparse,2.5,95),null);
+assert.equal(price(sparse,2,100),null);
+close(price(sparse,2.5,90),55);
+// Independent integration over two independent half-period shocks. Check
+// expected coupon vs loss without the conditional distribution used by the UI.
+function independent(group,annual,call) {
+  const s=group.vol/100*Math.sqrt(group.months/24), strike=price(group,annual,call)/100;
+  const weight=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+  const end=(Math.log(call/100)+s*s/2)/s;
+  let surviving=0,loss=0;
+  const dx=(end+9)/600;
+  for(let i=0;i<600;i++){
+    const x=-9+(i+.5)*dx, first=Math.exp(s*x-s*s/2), p=weight(x)*dx;
+    surviving+=p;
+    const ymax=(Math.log(Math.min(strike,group.ki/100)/first)+s*s/2)/s;
+    const dy=(Math.min(9,ymax)+9)/600;
+    for(let j=0;j<600;j++){
+      const y=-9+(j+.5)*dy;
+      loss+=p*weight(y)*dy*(1-first*Math.exp(s*y-s*s/2)/strike);
+    }
+  }
+  close(loss,annual/100*(group.months/24)*(1+surviving),0.00001);
+}
+let points=0,patches=0,interior=0,seams=0;
+for(const [index,g] of groups.entries()) {
+  assert.deepEqual(g.points,other[index].points);
+  assert.equal(g.points.length,book.callPct.length*book.couponPct.length);
+  independent(g,6,100);
   const {coupons,kos,cells,rows}=grid(g);
-  for(const point of g.points){
-    assert.ok(point.length===3&&point.every(Number.isFinite));
-    const [c,k,z]=point;
+  for(const [c,k,z] of g.points){
+    assert.ok(z>=45&&z<=110);
     assert.equal(price(g,c,k),z);
-    assert.equal(support(g,c,k).length,1);observed++;
+    assert.equal(support(g,c,k).length,1);points++;
   }
   for(const [c,k] of [[coupons[0]-0.01,kos[0]],[coupons.at(-1)+0.01,kos.at(-1)],[coupons[0],kos[0]-0.01],[coupons.at(-1),kos.at(-1)+0.01]]) {
     assert.equal(price(g,c,k),null);
@@ -62,5 +76,4 @@ for(const g of groups) {
     }
   }
 }
-assert.equal(observed,924);
-console.log('PASS SI 3D pricing',{observed,patches,interior,seams});
+console.log('PASS illustrative surface',{points,patches,interior,seams});

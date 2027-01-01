@@ -146,7 +146,7 @@ def navigation_entries(root):
   'stocks-beta3.html': ('Shares Beta 3 · 10-K filings', ''),
   'bonds-beta.html': ('Bonds BETA', ''),
   'si-beta2.html': ('SI BETA 2', 'Structured investment pricing and references'),
-  'si-surface.html': ('SI 3D pricing', 'Nonlinear FCN strike estimates by coupon and initial knock-out level (KO)'),
+  'si-surface.html': ('SI 3D pricing', 'Illustrative FCN strike model by coupon and knock-out level (KO)'),
   'global-macro.html': ('Global Macro Dashboard', 'GDP, inflation, employment, FX heatmaps and sovereign yield curves for the US, Singapore, Switzerland, China and Australia'),
   'cross-asset-returns.html': ('Cross-Asset Returns', 'Monthly and cumulative USD returns, volatility, company size, equities, indices and Treasuries'),
   'cross-market-history.html': ('Cross-Market History', 'UST, SGS and stock market history'),
