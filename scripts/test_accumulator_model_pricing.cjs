@@ -193,6 +193,17 @@ assert.equal(findQuote(live200, 12, 105, 3).cents, 9816);
 assert.equal(findQuote(live300, 3, 120, 1).cents, null);
 assert.equal(findQuote(live200, 3, 120, 1).cents, 9931);
 assert.equal(findQuote(live200, 9, 105, 3).cents, null);
+// An absent desk grid leaves a separately dated spread, never an upfront quote.
+{
+  const archived = pricing.pricingSources(tables, {...snapshot, snDesk200: null})
+    .find(source => source.id === 'sn-200');
+  assert.equal(archived.upfrontBps, undefined);
+  assert.equal(archived.spreadBps, 200);
+  assert.equal(archived.asOf, snapshot.asOf);
+  assert.notEqual(archived.asOf, live200.asOf);
+  assert.equal(findQuote(archived, 3, 120, 1).days, 60);
+  assert.equal(findQuote(live200, 3, 120, 1).days, 61);
+}
 assert.deepEqual(pricing.summarySourceOrder(sources.filter(s => s.issuer === 'sn')).map(s => s.id),
   ['sn', 'sn-200', 'sn-300', 'sn-100']);
 const si300 = sources.find(s => s.id === 'si-300');
@@ -298,7 +309,6 @@ async function testPricingDesigns() {
     delete global.document;
   }
 }
-testPricingDesigns().catch(error=>{console.error(error);process.exitCode=1;});
 
 // A comparison must resolve a single pair from the dated public grids.
 // Different charges, calendars, estimates or editions are never interchangeable.
@@ -324,3 +334,6 @@ testPricingDesigns().catch(error=>{console.error(error);process.exitCode=1;});
   const row={tenor:12,ko:105,g:1,cents:9000};
   assert.equal(pricing.summaryRows([[row,{...row,cents:8900}]])[0].rows[0].cells[0].cents,null);
 }
+
+// The PDF test temporarily provides a font-only document stub. Run it after the desk checks.
+testPricingDesigns().catch(error=>{console.error(error);process.exitCode=1;});
