@@ -69,7 +69,7 @@
     async function draw() {
       if (!visible || !end || !selected?.length) return;
       const key = [end, selected.map(row => [row.company.ticker, row.date, row.pe].join("/")).join("|"),
-        window.MarketPrices.version().split("|").slice(0, 2).join("|")].join(":");
+        (window.MarketPrices.historyVersion?.()??window.MarketPrices.version())].join(":");
       if (key === renderKey) return;
       renderKey = key;
       const id = ++version, start = data.rangeStart(end, 24);

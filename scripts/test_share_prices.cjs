@@ -98,6 +98,7 @@ function preferenceFixture(){
  return {context,item,history,failBos:()=>bosFail=true,failYahoo:()=>yahooFail=true,failHistory:()=>historyFail=true,failUpdates:()=>updatesFail=true,recoverUpdates:()=>updatesFail=false,advanceBos:()=>{bosDate='2026-11-13';bosPrice=260;},recoverBos:()=>bosFail=false};
 }
 (async()=>{
+ await require('./test_share_price_revisions.cjs')();
  const f=preferenceFixture(),price=f.context.MarketPrices,bos=f.context.BOSEquity;
  await price.refresh(true);await bos.refresh();
  assert.equal(price.currentQuote('AAPL').sourceId,'bos');assert.equal(price.currentQuote('AAPL').close,250);

@@ -12,6 +12,7 @@ const pct=n=>Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2)+'%':'Unavailable';
 const day=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'Unavailable';
 const iso=d=>d.toISOString().slice(0,10), daysAgo=(date,days)=>iso(new Date(Date.parse(date+'T12:00:00Z')-days*86400000));
 let dashboardPeriod='1M';
+let monthKey='',priceEpoch=0;
 let manifest=null,register=[],quotes={},loadPromise=null,error='',lastCheck=0,selected='AAPL',comparison='',siRef='',siDate='',siFixings={},siRevision=0;
 const cache=new Map(),histories=new Map(),preferences=new Map();
 function validatePoints(points){return Array.isArray(points)&&points.every((p,i)=>Array.isArray(p)&&p.length===2&&/^\d{4}-\d{2}-\d{2}$/.test(p[0])&&Number.isFinite(p[1])&&p[1]>0&&(!i||points[i-1][0]<p[0]));}
@@ -23,42 +24,69 @@ function currentHeader(item, includeIssuerDetails){const q=currentQuote(item);re
 function movement(points,start,latest,ko,fixing){const point=points.find(p=>p[0]===start),base=fixing>0?fixing:point?.[1];if(!base||!latest)return null;const level=latest/base*100;return {base,level,change:level-100,koDistance:Number.isFinite(ko)?level-ko:null,fixing:fixing>0};}
 function mergeDaily(history,chunks,id){const result=new Map(history.daily);for(const chunk of chunks)for(const point of chunk.series[id]||[])result.set(...point);return [...result].sort((a,b)=>a[0].localeCompare(b[0]));}
 function selectPoints(history,daily,from,to){const firstDaily=daily[0]?.[0]||'9999',weekly=history.weekly.filter(p=>p[0]<firstDaily),firstWeekly=weekly[0]?.[0]||firstDaily;return [...history.monthly.filter(p=>p[0]<firstWeekly),...weekly,...daily].filter(p=>p[0]>=from&&p[0]<=to);}
-async function read(ref){if(!ref||!/^[-a-zA-Z0-9_/.]+$/.test(ref.path)||ref.path.includes('..')||ref.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(ref.sha256))throw Error('Invalid price file reference');
- if(!cache.has(ref.sha256))cache.set(ref.sha256,(async()=>{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+ref.path,{cache:'force-cache',signal:root.AbortSignal?.timeout(8000)});if(!r.ok)throw Error('Price file unavailable');const bytes=await r.arrayBuffer();const actual=[...new Uint8Array(await root.crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');if(actual!==ref.sha256)throw Error('Price integrity check failed');return JSON.parse(new TextDecoder().decode(bytes));})().catch(e=>{cache.delete(ref.sha256);throw e;}));return cache.get(ref.sha256);}
+function validateRef(ref){if(!ref||!/^[-a-zA-Z0-9_/.]+$/.test(ref.path)||ref.path.includes('..')||ref.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(ref.sha256))throw Error('Invalid price file reference');}
+async function read(ref,monthly=false){validateRef(ref);
+ if(!cache.has(ref.sha256))cache.set(ref.sha256,(async()=>{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+ref.path,{cache:monthly?'no-cache':'force-cache',signal:root.AbortSignal?.timeout(8000)});if(!r.ok)throw Error('Price file unavailable');const bytes=await r.arrayBuffer();const actual=[...new Uint8Array(await root.crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');if(actual!==ref.sha256)throw Error('Price integrity check failed');return JSON.parse(new TextDecoder().decode(bytes));})().catch(e=>{cache.delete(ref.sha256);throw e;}));return cache.get(ref.sha256);}
 async function refresh(force=false){if(loadPromise)return loadPromise;root.BOSEquity?.refresh(force);if(!force&&manifest&&Date.now()-lastCheck<300000)return;loadPromise=(async()=>{try{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+'manifest.json',{cache:'no-cache',signal:root.AbortSignal?.timeout(8000)});if(!r.ok)throw Error('Closing-price feed unavailable');const next=await r.json();if(!['localhost','127.0.0.1','::1'].includes(root.location?.hostname)&&(next.public_display_approved!==true||!next.public_display_basis))throw Error('Public price feed awaits an approved source');if(next.schema_version!==1||next.mode!=='daily_close'||!next.months)throw Error('Unsupported price feed');
  const [reg,snapshot]=await Promise.all([read(next.register),read(next.latest)]);
  if(!Array.isArray(reg.instruments)||reg.instruments.length!==next.count||new Set(reg.instruments.map(x=>x.id)).size!==next.count||Object.keys(snapshot.quotes||{}).length!==next.count||reg.instruments.some(x=>!snapshot.quotes[x.id]||!validatePoints([[snapshot.quotes[x.id].date,snapshot.quotes[x.id].close]])))throw Error('Price feed failed validation');
  if(manifest&&Date.parse(next.generated_at)<Date.parse(manifest.generated_at))throw Error('Older feed generation');
  if(register.some(item=>snapshot.quotes[item.id]?.date<quotes[item.id]?.date))throw Error('Older closing date');
- const changed=JSON.stringify(manifest?.months)!==JSON.stringify(next.months)||manifest?.latest.sha256!==next.latest.sha256||manifest?.register.sha256!==next.register.sha256||manifest?.events?.sha256!==next.events?.sha256;manifest=next;register=reg.instruments;quotes=snapshot.quotes;error='';lastCheck=Date.now();if(changed){histories.clear();if(root.document&&root.CustomEvent)root.document.dispatchEvent(new root.CustomEvent('market-prices-updated'));for(const el of root.document?.querySelectorAll('[data-price-symbol]')||[])delete el.dataset.priceVersion;}
+ const nextKey=monthlyRevision(next.months);
+ const pricesChanged=monthKey!==nextKey||manifest?.latest.sha256!==next.latest.sha256||manifest?.register.sha256!==next.register.sha256;
+ const changed=pricesChanged||manifest?.events?.sha256!==next.events?.sha256;
+ manifest=next;monthKey=nextKey;register=reg.instruments;quotes=snapshot.quotes;error='';lastCheck=Date.now();
+ if(pricesChanged){priceEpoch++;histories.clear();}
+ if(changed&&root.document&&root.CustomEvent)root.document.dispatchEvent(new root.CustomEvent('market-prices-updated'));
  }catch(e){error=e.message;}finally{loadPromise=null;paintStatus();if(manifest)mount();else{hydrate();root.MarketShareCharts?.mount();}}})();return loadPromise;}
 async function history(item,from="0000-01-01",allowSaved=false){
- const key=[item.id,manifest.latest.sha256,item.history.sha256,JSON.stringify(manifest.months),from,allowSaved].join('|');
- if(!histories.has(key))histories.set(key,(async()=>{
+ const key=[item.id,historyVersion(),item.history.sha256,from,allowSaved].join('|');
+ if(histories.has(key))return histories.get(key);
+ const generation=manifest.latest.sha256;
+ const request=(async()=>{
   const months=Object.entries(manifest.months).filter(([month])=>month>=from.slice(0,7));
   const base=await read(item.history);
   if(base.id!==item.id||base.basis!==item.basis||!['daily','weekly','monthly'].every(k=>validatePoints(base[k])))throw Error('Historical series failed checks');
   const updates=months.map(async([month,ref])=>{
-   const chunk=await read(ref);
+   const chunk=await read(ref,true);
    if(chunk.month!==month||!chunk.series||Object.values(chunk.series).some(p=>!validatePoints(p)||p.some(([date])=>!date.startsWith(month+'-'))))throw Error('Price updates failed checks');
-   return chunk;
+   return {chunk,sha256:ref.sha256};
   });
-  if(!allowSaved)return {base,daily:mergeDaily(base,await Promise.all(updates),item.id)};
-  const settled=await Promise.allSettled(updates);
-  const chunks=settled.flatMap(update=>update.status==='fulfilled'?[update.value]:[]);
-  if(chunks.length===months.length)return {base,daily:mergeDaily(base,chunks,item.id)};
-  histories.delete(key);
-  return {base,daily:mergeDaily(base,chunks,item.id),saved:true};
- })().catch(e=>{histories.delete(key);throw e;}));
- return histories.get(key);
+  const available=allowSaved?(await Promise.allSettled(updates)).flatMap(r=>r.status==='fulfilled'?[r.value]:[]):await Promise.all(updates);
+  const chunks=available.map(r=>r.chunk);
+  const result={base,daily:mergeDaily(base,chunks,item.id)};
+  if(allowSaved){
+   // Attribute only exact observations contributed by a verified overlay.
+   const byDate={};
+   for(const {chunk,sha256} of available)for(const [date] of chunk.series[item.id]||[])byDate[date]=sha256;
+   result.lineage={generation,byDate};
+   if(available.length!==months.length)result.saved=true;
+  }
+  return result;
+ })();
+ histories.set(key,request);
+ const evict=()=>{if(histories.get(key)===request)histories.delete(key);};
+ try{const data=await request;if(data.saved)evict();return data;}
+ catch(e){evict();throw e;}
 }
-async function recentCloses() {
+// If a feed commits while a read is pending, re-read once under its new identity.
+// After another change, fail explicitly instead of combining generations.
+async function stableRead(load){
+ for(let attempt=0;attempt<2;attempt++){
+  const epoch=priceEpoch;
+  try{const data=await load();if(epoch===priceEpoch)return data;}
+  catch(e){if(epoch===priceEpoch)throw e;}
+ }
+ throw Error('Price history changed during the read. Please retry.');
+}
+function recentCloses(){return stableRead(readRecentCloses);}
+async function readRecentCloses(){
  const result = new Map();
  if (!manifest) return result;
  // All listings share these immutable monthly files. A watchlist selection never becomes a request parameter.
  const months = Object.entries(manifest.months).sort(([a], [b]) => a.localeCompare(b)).slice(-12);
  const chunks = await Promise.all(months.map(async ([month, ref]) => {
-  const chunk = await read(ref);
+  const chunk = await read(ref,true);
   if (chunk.month !== month || !chunk.series ||
       Object.values(chunk.series).some(points => !validatePoints(points) || points.some(([day]) => !day.startsWith(month+'-'))))
    throw Error('Monthly closing prices failed validation');
@@ -87,11 +115,13 @@ function svg(lines,levels=[],events=[],opts={}){
 }
 async function series(symbol,{allowSaved=false}={}){
  await refresh();
- const item=resolve(symbol);
- if(!item)throw Error('This exact listing is not available in the shared price feed.');
- const quote=quotes[item.id];
- const prices=await history(item,'0000-01-01',allowSaved);
- return {item,quote,...prices,...(allowSaved&&error?{saved:true}:{})};
+ return stableRead(async()=>{
+  const item=resolve(symbol);
+  if(!item)throw Error('This exact listing is not available in the shared price feed.');
+  const quote=quotes[item.id];
+  const prices=await history(item,'0000-01-01',allowSaved);
+  return {item,quote,...prices,...(allowSaved&&error?{saved:true}:{})};
+ });
 }
 async function earnings(){if(!manifest?.events)return [];const data=await read(manifest.events);if(data.schema_version!==1||!Array.isArray(data.events)||data.events.some(e=>!resolve(e.ticker)||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)||!sourceUrl(e.source_url)||e.timing!=='date_only'))throw Error('Earnings dates failed validation');return data.events;}
 function status(q){
@@ -103,7 +133,7 @@ function status(q){
  if(age>7)return `Last observation is ${age} days old.`;
  return q.status==='manual_source'?'Source awaits a new verified upload.':'Daily closing price';
 }
-async function paint(el){const symbol=el.dataset.priceSymbol,item=resolve(symbol)||root.BOSEquity?.itemFor(symbol),version=monthlyRevision()+'|'+(manifest?.register.sha256||'')+'|'+(manifest?.latest.sha256||'none')+'|'+(manifest?.events?.sha256||'')+'|'+siRevision+'|'+error+'|'+(root.BOSEquity?.version()||'')+'|'+(root.ShareStaticData?.version()||'');const key=el.dataset.priceKey,period=preferences.get(key)||el.dataset.priceDefaultPeriod||'1M';if(el.dataset.priceVersion===version+'|'+period)return;el.dataset.priceVersion=version+'|'+period;
+async function paint(el){const symbol=el.dataset.priceSymbol,item=resolve(symbol)||root.BOSEquity?.itemFor(symbol),version=feedVersion()+'|'+siRevision;const key=el.dataset.priceKey,period=preferences.get(key)||el.dataset.priceDefaultPeriod||'1M';if(el.dataset.priceVersion===version+'|'+period)return;el.dataset.priceVersion=version+'|'+period;
  if(!item){el.innerHTML=`<p class="mp-muted"><b>${E(symbol)}</b> · ${manifest?'This exact listing is not in the price feed. No substitute listing is used.':E(error||'Loading closing prices…')}</p>`;return;}
  const showIssuerDetails=!el.hasAttribute('data-price-hide-issuer-details');
  const indexHistory=el.hasAttribute('data-price-index-history');
@@ -124,20 +154,22 @@ async function paint(el){const symbol=el.dataset.priceSymbol,item=resolve(symbol
  if(el.closest('.mp-dashboard')){el.dataset.performance=Number.isFinite(change)?String(change):'';el.style.setProperty('--mp-performance',change<0?'#a63d46':'#16704c');el.style.setProperty('--mp-performance-bg',`hsl(${change<0?5:145} 38% ${97-Math.min(Math.abs(change||0),30)/30*13}%)`);rankDashboard();}
  }catch(e){if(!el.isConnected||el.dataset.priceVersion!==version+'|'+period)return;el.innerHTML=`${currentHeader(item,showIssuerDetails)}<p class="mp-warning">${E(item.ticker)} · ${E(e.message)}. No chart values have been inferred.</p>`;delete el.dataset.priceVersion;}}
 async function comparisonRows(symbols){
- await refresh();const rows={};
- await Promise.all(symbols.map(async symbol=>{
-  const item=resolve(symbol)||root.BOSEquity?.itemFor(symbol);if(!item)return;
-  const q=quotes[item.id];let values={value:null,date:q?.date||null,points:[],dailyPoints:[],reason:'Historical data unavailable; selected price is separate.'};
-  if(q)try{const value=await history(item);values={value:q.close,date:q.date,points:selectPoints(value.base,value.daily,'0000-01-01',q.date),dailyPoints:value.daily,reason:null};}catch{}
-  rows[symbol]={...values,unit:item.currency,currency:item.currency,source:sourceUrl(item.history_url),sharedClose:true,preferredQuote:currentQuote(item),basis:priceBasis(item)+(q?' '+status(q):''),returns:[],adjusted:null};
- }));return rows;
+ await refresh();return stableRead(async()=>{
+  const rows={};
+  await Promise.all(symbols.map(async symbol=>{
+   const item=resolve(symbol)||root.BOSEquity?.itemFor(symbol);if(!item)return;
+   const q=quotes[item.id];let values={value:null,date:q?.date||null,points:[],dailyPoints:[],reason:'Historical data unavailable; selected price is separate.'};
+   if(q)try{const value=await history(item);values={value:q.close,date:q.date,points:selectPoints(value.base,value.daily,'0000-01-01',q.date),dailyPoints:value.daily,reason:null};}catch{}
+   rows[symbol]={...values,unit:item.currency,currency:item.currency,source:sourceUrl(item.history_url),sharedClose:true,preferredQuote:currentQuote(item),basis:priceBasis(item)+(q?' '+status(q):''),returns:[],adjusted:null};
+  }));return rows;
+ });
 }
 function rankDashboard(){const cards=[...root.document.querySelectorAll('.mp-dashboard [data-price-symbol]')],ranked=cards.filter(c=>c.dataset.performance!==''&&Number.isFinite(Number(c.dataset.performance))).sort((a,b)=>Number(b.dataset.performance)-Number(a.dataset.performance));cards.forEach(c=>c.querySelector('.mp-performance-rank')?.remove());ranked.forEach((c,i)=>{const badge=root.document.createElement('span');badge.className='mp-performance-rank';badge.textContent=(i===0?'▲ Best · ':i===ranked.length-1?'▼ Worst · ':'')+'Rank '+(i+1)+' / '+ranked.length+' · '+dashboardPeriod;c.querySelector('.mp-caption')?.after(badge);});}
 function dashboard(){return `<section class="card section mp-dashboard"><div class="section-title"><div><h2>Market watchlist</h2><p data-price-status>Daily closes · shared with history, earnings and SI</p><p class="mp-muted">Green = gain · red = loss · stronger shading = larger price move. Ranking uses the same selected period; dates remain on every chart.</p></div><a class="button ghost" href="#history/shares" data-view="history/shares">All shares &amp; history</a></div><div class="mp-dashboard-controls" role="group" aria-label="Period for every overview share chart">${['1M','3M','6M','1Y','5Y'].map(p=>`<button data-price-dashboard-period="${p}" aria-pressed="${p===dashboardPeriod}">${p}</button>`).join('')}</div><div class="mp-dashboard-grid">${['AAPL','MSFT','NVDA','GOOGL','TSM','D05.SI'].map(t=>card(t,{compact:true,key:'overview-'+t,period:dashboardPeriod})).join('')}</div></section>`;}
 function options(current,blank=false){return(blank?'<option value="">No comparison</option>':'')+register.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${E(x.ticker)}" ${x.ticker===current?'selected':''}>${E(x.name)} [${E(x.ticker)}] · ${E(x.currency)}</option>`).join('');}
 function historyPanel(){if(root.MarketShareCharts)return root.MarketShareCharts.panel();return `<section class="card section mp-history" id="mp-history"><div class="section-title"><div><h2>Share prices &amp; historical charts</h2><p data-price-status>Daily closes · one shared price history</p></div><button class="button ghost" data-price-refresh>Check for price update</button></div><div class="mp-selectors"><label>Share, ETF or index<select data-price-select>${options(selected)}</select></label><label>Compare price movement<select data-price-compare-select>${options(comparison,true)}</select></label></div><div id="mp-history-chart">${card(selected,{key:'history',compare:comparison})}</div><p class="mp-muted">All prices retain their listing currency and actual available date. Older baseline observations use weekly/monthly period labels. New daily observations are retained.</p></section>`;}
 function siPanel(){return '<section class="card section mp-si" id="mp-si"><h3>Track SI underlying shares</h3><p>Choose a source record or use its “Track shares” button. See share performance and distance to rounded reference levels.</p><div id="mp-si-controls"></div><p id="mp-si-summary" class="mp-distance" role="status"></p><div id="mp-si-charts"></div></section>';}
-async function siSummary(record){const target=root.document.getElementById('mp-si-summary'),revision=siRevision,feedVersion=manifest?.latest.sha256;if(!target)return;target.textContent='';if(!record||!siDate||!manifest)return;const values=await Promise.all(record.shares.map(async symbol=>{const item=resolve(symbol);if(!item)return null;try{const q=quotes[item.id];if(siDate>q.date)return null;const data=await history(item,siDate),result=movement(data.daily,siDate,q.close,record.ko_pct,siFixings[symbol]);return result?{symbol,date:q.date,...result}:null;}catch{return null;}}));if(revision!==siRevision||feedVersion!==manifest?.latest.sha256||!target.isConnected)return;const available=values.filter(Boolean);if(available.length!==record.shares.length){target.textContent=available.length+' of '+record.shares.length+' legs available. A complete basket comparison is unavailable.';return;}const worst=available.reduce((a,b)=>a.level<b.level?a:b);target.textContent='Lowest underlying level: '+worst.symbol+' at '+worst.level.toFixed(2)+'% of reference ('+pct(worst.change)+'), close '+day(worst.date)+'. All '+available.length+' legs have reference data.'+(new Set(available.map(x=>x.date)).size>1?' Latest closes have different session dates; compare their dates before interpreting the basket.':'')+' This is share performance, not the SI product return.';}
+async function siSummary(record){const target=root.document.getElementById('mp-si-summary'),revision=siRevision,feedVersion=priceEpoch;if(!target)return;target.textContent='';if(!record||!siDate||!manifest)return;const values=await Promise.all(record.shares.map(async symbol=>{const item=resolve(symbol);if(!item)return null;try{const q=quotes[item.id];if(siDate>q.date)return null;const data=await history(item,siDate),result=movement(data.daily,siDate,q.close,record.ko_pct,siFixings[symbol]);return result?{symbol,date:q.date,...result}:null;}catch{return null;}}));if(revision!==siRevision||feedVersion!==priceEpoch||!target.isConnected)return;const available=values.filter(Boolean);if(available.length!==record.shares.length){target.textContent=available.length+' of '+record.shares.length+' legs available. A complete basket comparison is unavailable.';return;}const worst=available.reduce((a,b)=>a.level<b.level?a:b);target.textContent='Lowest underlying level: '+worst.symbol+' at '+worst.level.toFixed(2)+'% of reference ('+pct(worst.change)+'), close '+day(worst.date)+'. All '+available.length+' legs have reference data.'+(new Set(available.map(x=>x.date)).size>1?' Latest closes have different session dates; compare their dates before interpreting the basket.':'')+' This is share performance, not the SI product return.';}
 function renderSI(){const target=root.document?.getElementById('mp-si-controls');if(!target)return;const records=root.MarketSI?.records?.()||[],record=records.find(x=>x.reference===siRef);target.innerHTML=`<div class="mp-selectors"><label>Historical source record<select data-price-si-record><option value="">Choose a record</option>${records.map(x=>`<option value="${x.reference}" ${x.reference===siRef?'selected':''}>${x.reference} · ${E(x.shares.join(' / '))} · ${E(x.source_date||"Date not shown")}</option>`).join('')}</select></label><label>Reference date<input type="date" data-price-si-date value="${E(siDate)}" ${record?'':'disabled'}></label></div>${record?`<p class="mp-warning">Indicative share tracking only. The source terms are rounded and unverified. Reference-date closing prices are not issuer initial fixings. Actual observation schedules and product outcomes are unavailable.</p><details><summary>Use your verified initial fixings (optional)</summary><p>Leave blank to use the exact reference-date close. Enter each fixing in that listing’s currency and on a basis compatible with the displayed price history. Inputs stay in this open page; they are not uploaded or automatically saved.</p><div class="mp-selectors">${record.shares.map(t=>`<label>${E(t)} initial fixing<input type="number" min="0" step="any" data-price-fixing-for="${E(t)}" value="${siFixings[t]||''}" placeholder="Reference close"></label>`).join('')}</div><button type="button" class="button ghost" data-price-apply-fixings>Apply initial fixings</button></details>`:''}`;
  paintSICharts(record);}
 function paintSICharts(record=root.MarketSI?.records?.().find(x=>x.reference===siRef)){const charts=root.document.getElementById('mp-si-charts');charts.innerHTML=record&&/^\d{4}-\d{2}-\d{2}$/.test(siDate)?`<div class="mp-si-grid">${record.shares.map(t=>card(t,{key:'si-'+t,start:siDate,ko:record.ko_pct,ki:record.ki_pct,strike:record.strike_pct,fixing:siFixings[t]})).join('')}</div>`:(record?'<p class="mp-warning">Choose a valid reference date.</p>':'');hydrate();siSummary(record);}
@@ -149,11 +181,24 @@ if(root.document&&!root.document.currentScript?.hasAttribute('data-price-render-
  root.document.addEventListener('visibilitychange',()=>{if(!root.document.hidden)refresh();});root.setInterval(()=>{if(!root.document.hidden)refresh();},300000);
  // Earnings filtering renders independently; the observer hydrates new slots only.
  let queued=false;const observe=()=>{const view=root.document.getElementById('view');if(view&&root.MutationObserver)new root.MutationObserver(records=>{if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('[data-price-symbol]')||n.querySelector?.('[data-price-symbol]'))))&&!queued){queued=true;queueMicrotask(()=>{queued=false;hydrate();});}}).observe(view,{childList:true,subtree:true});};if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',observe);else observe();}
-function monthlyRevision(){return Object.keys(manifest?.months||{}).sort().map(k=>k+':'+manifest.months[k].sha256).join(',');}
+function monthlyRevision(months){
+ if(!months||typeof months!=='object'||Array.isArray(months))throw Error('Invalid monthly price register');
+ return Object.keys(months).sort().map(month=>{
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw Error('Invalid price month');
+  validateRef(months[month]);
+  return month+':'+months[month].sha256;
+ }).join(',');
+}
+function historyVersion(){return [manifest?.latest.sha256,manifest?.register.sha256,monthKey].join('|');}
+// Cross-Asset and Saved Pricing read slot 3 for errors. Append new fields.
+function feedVersion(){
+ return [manifest?.latest.sha256,manifest?.register.sha256,manifest?.events?.sha256,error,
+  root.BOSEquity?.version()||'',root.ShareStaticData?.version()||'',monthKey].join('|');
+}
 function snapshot(){
  return {schema:1,generation:manifest?.latest.sha256||null,register:manifest?.register.sha256||null,
    generated:manifest?.generated_at||null,count:register.length,error:error||null,
    revisions:Object.fromEntries(Object.entries(manifest?.months||{}).map(([m,r])=>[m,r.sha256]))};
 }
-const api={snapshot,series,earnings,rawQuote,currentQuote,currentDetails,instruments:()=>register.slice(),version:()=>[manifest?.latest.sha256,monthlyRevision(),manifest?.register.sha256,manifest?.events?.sha256,error,root.BOSEquity?.version()||'',root.ShareStaticData?.version()||''].join('|'),quoteStatus:status,displayUnit,comparisonRows,card,dashboard,historyPanel,siPanel,mount,refresh,resolve,sourceUrl,priceBasis,validatePoints,movement,mergeDaily,selectPoints,svg,recentCloses};root.MarketPrices=api;if(typeof module!=='undefined')module.exports=api;
+const api={snapshot,series,earnings,rawQuote,currentQuote,currentDetails,instruments:()=>register.slice(),historyVersion,version:feedVersion,quoteStatus:status,displayUnit,comparisonRows,card,dashboard,historyPanel,siPanel,mount,refresh,resolve,sourceUrl,priceBasis,validatePoints,movement,mergeDaily,selectPoints,svg,recentCloses};root.MarketPrices=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

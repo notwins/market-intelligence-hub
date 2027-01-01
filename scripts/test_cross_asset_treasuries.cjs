@@ -73,7 +73,8 @@ for (const breakIt of [
  (p,c,q)=>{q.observed_at='2026-11-30';},
  (p,c,q)=>{q.source_sha256='';},
  (p,c,q)=>{q.retrieved_at=q.date+'T16:45:00Z';},
- (p,c,q)=>{q.retrieved_at='2026-12-31T20:00:00Z';},
+ // Always exceed this snapshot's check time, including after year-end.
+ (p,c,q)=>{q.retrieved_at=new Date(checked+1000).toISOString().replace('.000Z','Z');},
  (p,c,q)=>{p.history[isin].splice(1,0,q);},
  (p,c,q)=>{p.latest[isin].source_sha256='b'.repeat(64);}
 ]) {
