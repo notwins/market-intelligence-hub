@@ -1,0 +1,98 @@
+{
+  "checks": {
+    "1000": {
+      "checked_at_sgt": "2027-01-01T17:31:31+08:00",
+      "feeds": {
+        "mas": {
+          "attempted_sgt": "2027-01-01T12:05:43+08:00",
+          "detail": "MAS source check completed.",
+          "observation_date": "2026-12-31",
+          "state": "passed"
+        },
+        "price_quality": {
+          "detail": "9 quote exceptions in the last verified snapshot.",
+          "exceptions": [
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "0857-HK"
+            },
+            {
+              "date": "2026-12-31",
+              "state": "basis_review",
+              "symbol": "0941-HK"
+            },
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "1398-HK"
+            },
+            {
+              "date": "2026-12-24",
+              "state": "basis_review",
+              "symbol": "6082-HK"
+            },
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "AMAT"
+            },
+            {
+              "date": "2026-11-13",
+              "state": "source_unverified",
+              "symbol": "MOVE"
+            },
+            {
+              "date": "2026-12-22",
+              "state": "basis_review",
+              "symbol": "MU"
+            },
+            {
+              "date": "2026-12-04",
+              "state": "basis_review",
+              "symbol": "NDX"
+            },
+            {
+              "date": "2026-12-03",
+              "state": "basis_review",
+              "symbol": "TCEHY"
+            }
+          ],
+          "state": "failed"
+        },
+        "prices": {
+          "detail": "Published snapshot matches its manifest hash.",
+          "instruments": 188,
+          "refreshed_sgt": "2027-01-01T15:27:17.796935+08:00",
+          "state": "passed"
+        },
+        "wsj": {
+          "detail": "Dated WSJ Treasury snapshot.",
+          "observation_date": "2026-12-31",
+          "quotes": 6,
+          "state": "passed",
+          "verified_on_sgt": "2027-01-01"
+        }
+      },
+      "lanes": {
+        "bond-credit-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "central-banks-policy-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        },
+        "us-earnings-full": {
+          "detail": "No matching full daily edition in the public feed.",
+          "state": "failed"
+        }
+      },
+      "posts": [],
+      "run_url": "https://github.com/notwins/market-intelligence-hub/actions/runs/53119679379",
+      "scheduled_sgt": "10:00"
+    }
+  },
+  "day": "2027-01-01",
+  "schema_version": 1
+}
