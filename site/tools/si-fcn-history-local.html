@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>SI / FCN Historical Research | Local Viewer</title>
+<style>
+:root{--navy:#19364c;--ivory:#f8f6ef;--paper:#fffdf8;--ink:#20364a;--muted:#657985;--line:#d6dedc;--accent:#5d8c82}
+*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font:14px system-ui,Segoe UI,sans-serif}main{max-width:1240px;margin:auto;padding:24px}header{border-bottom:1px solid var(--line);padding:12px 0 20px}h1{font-weight:650;letter-spacing:-.035em;font-size:clamp(25px,4vw,38px);margin:0 0 7px;color:var(--navy)}h2{font-size:17px;margin:0 0 8px;color:var(--navy)}p{margin:0 0 8px;line-height:1.5}.muted,.hint{font-size:12px;color:var(--muted)}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.control,.chart,.summary{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}label{font-weight:600;display:block;margin-bottom:7px}input,select,button{max-width:100%;border:1px solid #bac8c5;border-radius:6px;background:white;padding:7px 9px;color:var(--navy);font:inherit}button{cursor:pointer;background:var(--navy);color:white}button:disabled{opacity:.6;cursor:default}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 14px}.toolbar label{font-size:12px;color:var(--muted);margin-bottom:5px}.toolbar input{min-width:128px}.toolbar input#code{min-width:200px}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.statlabel{font-size:12px;color:var(--muted);margin-top:2px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chart:first-child{grid-column:1 / -1}.chart{min-width:0}.chart canvas{display:block;width:100%;height:260px;touch-action:pan-y}.chart:first-child canvas{height:340px}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin:6px 0 4px}.legend label{display:inline-flex;align-items:center;gap:5px;font-weight:500;color:var(--muted);margin:0}.legend input{margin:0}.swatch{display:inline-block;width:11px;height:3px;border-radius:2px}.readout{color:var(--muted);font-size:12px;min-height:37px;font-variant-numeric:tabular-nums}.warning{color:#996448;background:#faefe2;border:1px solid #e8d6c4; padding:10px;border-radius:7px}.status{margin-bottom:13px;font-size:13px;white-space:pre-line}.empty{padding:35px 6px;text-align:center;color:var(--muted)}footer{margin:24px 0 4px;color:var(--muted);font-size:12px}.hidden{display:none!important}@media(max-width:690px){main{padding:12px}.inputs,.grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.chart:first-child canvas{height:285px}}
+</style>
+</head>
+<body><main><header><h1>SI / FCN Historical Research</h1><p class="muted">Local raw-data inspection · Point-in-time valuations · Five-year history</p></header>
+<div class="inputs">
+<section class="control"><h2>1 · Historical panel</h2><label for="base">Prior or full daily_model_panel.csv</label><input type="file" accept=".csv,text/csv" id="base"><p class="hint">Select the verified panel extracted from your archive.</p></section>
+<section class="control"><h2>2 · Dated patch (optional)</h2><label for="patch">Round 4 model-panel patch CSV</label><input type="file" accept=".csv,text/csv" id="patch"><p class="hint">Matches exact security + date; Round 4 flags identify which data groups to replace. Blank price identity fields on existing rows are preserved.</p></section>
+</div>
+<div class="status muted" id="status" role="status">No data loaded. Files stay inside this browser; nothing leaves your computer.</div>
+<div id="workspace" class="hidden">
+<div class="toolbar">
+<div><label for="code">Security</label><input id="code" list="codes" autocomplete="off" placeholder="Select or type code"><datalist id="codes"></datalist></div>
+<div><label for="start">From</label><input type="date" id="start"></div>
+<div><label for="end">To</label><input type="date" id="end"></div><button id="all">All dates</button>
+</div>
+<div class="summary"><div><div class="stat" id="sPrice">—</div><div class="statlabel" id="sCurrency">Latest close</div></div><div><div class="stat" id="sEps">—</div><div class="statlabel">Filing TTM EPS</div></div><div><div class="stat" id="sPe">—</div><div class="statlabel">Derived trailing P/E</div></div><div><div class="stat" id="sIv">—</div><div class="statlabel">Observed 30-day IV</div></div></div>
+<p id="detail" class="hint"></p>
+<div class="grid" id="charts"></div>
+</div>
+<footer><p><strong>Basis:</strong> Price is the accepted source close in native currency. EPS is filing-based and uses its disclosed basis; P/E is the dataset's derived value, not recalculated here. Calendar-day historical realised volatility is computed from returns; observed IV is a separate options-derived metric. Missing values and prolonged calendar gaps are left blank. No interpolation or substitution. A chart cannot make unavailable raw records appear.</p></footer></main>
+<script id="core">
+'use strict';
+const VIEW_FIELDS=new Set(['source_underlying_code','mapped_ticker','date','close','currency','price_basis','eps_event_available_from','eps_period_end','ttm_eps','ttm_eps_type','ttm_eps_basis','derived_trailing_pe','derived_pe_status','rv_30cd_pct','rv_60cd_pct','rv_90cd_pct','rv_180cd_pct','observed_iv_30cd_pct','observed_iv_60cd_pct','observed_iv_90cd_pct','observed_iv_180cd_pct','new_daily_close','replace_rv_fields','replace_filing_fields']);
+function parseCSV(text,keep=null){
+  text=String(text);let i=text.charCodeAt(0)===65279?1:0,header=null,rows=[],selected=null,row=[],line=0;
+  function pushRow(){line++;if(!(row.length===1&&row[0]==='')){
+    if(!header){header=row.map(x=>x.trim());if(new Set(header).size!==header.length)throw Error('Duplicate CSV headers.');selected=header.map((h,j)=>[h,j]).filter(([h])=>!keep||keep.has(h));}
+    else{if(row.length!==header.length)throw Error('Row '+line+' has '+row.length+' cells, expected '+header.length);let o={};for(const [h,j] of selected)o[h]=row[j];rows.push(o);}
+  }row=[];}
+  while(i<text.length){let value='',start=i;
+    if(text[i]==='"'){i++;start=i;let end=text.indexOf('"',i),escaped=false;if(end<0)throw Error('Unclosed quoted CSV field.');while(text[end+1]==='"'){escaped=true;end=text.indexOf('"',end+2);if(end<0)throw Error('Unclosed quoted CSV field.');}value=text.slice(start,end);if(escaped)value=value.replace(/""/g,'"');i=end+1;if(i<text.length&&!['\r','\n',','].includes(text[i]))throw Error('Unexpected CSV content after quote at row '+(line+1));}
+    else{while(i<text.length&&text[i]!==','&&text[i]!=='\r'&&text[i]!=='\n')i++;value=text.slice(start,i);}
+    row.push(value);let sep=text[i++];if(sep===','){if(i===text.length){row.push('');pushRow();}}else if(sep==='\r'||sep==='\n'){if(sep==='\r'&&text[i]==='\n')i++;pushRow();}else pushRow();
+  }
+  if(row.length)pushRow();if(!header)throw Error('Invalid CSV header.');return {header,rows};
+}
+function key(r){const c=r.source_underlying_code,d=r.date;if(!c||!/^\d{4}-\d\d-\d\d$/.test(d)||Number.isNaN(Date.parse(d)))throw Error('Invalid code/date key: '+c+' / '+d);return c+'\u001f'+d;}
+function mergePanels(base,patch){
+  let map=new Map,overrides=0,inserts=0;
+  function check(file){for(const h of ['source_underlying_code','date'])if(!file.header.includes(h))throw Error('Missing required column '+h);}
+  check(base);for(const r of base.rows){const k=key(r);if(map.has(k))throw Error('Duplicate base key: '+k);map.set(k,r);}
+  if(patch){check(patch);let seen=new Set,flags=['new_daily_close','replace_rv_fields','replace_filing_fields'],flagged=flags.every(f=>patch.header.includes(f));
+    if(!flagged&&flags.some(f=>patch.header.includes(f)))throw Error('Incomplete Round 4 patch flags.');
+    const isTrue=v=>['true','1','yes'].includes(String(v).toLowerCase());
+    const rv=['rv_30cd_pct','rv_60cd_pct','rv_90cd_pct','rv_180cd_pct'];
+    const filing=['eps_event_available_from','eps_period_end','ttm_eps','ttm_eps_type','ttm_eps_basis','derived_trailing_pe','derived_pe_status'];
+    for(const r of patch.rows){let k=key(r),prev=map.get(k);if(seen.has(k))throw Error('Duplicate patch key: '+k);seen.add(k);
+      if(prev){if(r.currency&&prev.currency&&r.currency!==prev.currency)throw Error('Currency conflict '+k);if(r.mapped_ticker&&prev.mapped_ticker&&r.mapped_ticker!==prev.mapped_ticker)throw Error('Ticker conflict '+k);
+        if(flagged){if(isTrue(r.new_daily_close))throw Error('New daily price already exists in base '+k);const next={...prev};if(isTrue(r.replace_rv_fields))for(const f of rv)if(f in r)next[f]=r[f];if(isTrue(r.replace_filing_fields))for(const f of filing)if(f in r)next[f]=r[f];map.set(k,next);}
+        else{map.set(k,{...prev,...r});} overrides++;
+      }else{if(flagged&&(!isTrue(r.new_daily_close)||num(r.close)===null||!r.currency||!r.mapped_ticker))throw Error('Patch replacement has no matching base row '+k);map.set(k,r);inserts++;}
+    }
+  }
+  return {rows:[...map.values()],overrides,inserts};
+}
+function num(v){if(v==null||String(v).trim()==='')return null;let x=Number(v);return Number.isFinite(x)?x:null;}
+function format(v,d=2){return v===null?'—':Number(v.toFixed(d)).toLocaleString('en-SG',{maximumFractionDigits:d});}
+function priceDP(x){return x>=100?1:x>=20?1:x>=1?2:4;}
+function seriesSegments(rows,field){const out=[];let active=[],lastDate=null;for(const row of rows){let value=num(row[field]),date=Date.parse(row.date);if((lastDate!==null&&date-lastDate>7*86400000)||value===null){if(active.length)out.push(active);active=[];}if(value!==null)active.push({date,value,row});lastDate=date;}if(active.length)out.push(active);return out;}
+</script>
+<script id="viewer">
+const $=id=>document.getElementById(id),colors=['#19364c','#548779','#c18c55','#8386a6'];
+let merged=[],groups=new Map(),chosen=[],token=0,chartNodes=[];
+const config=[
+  {heading:'Historical daily close',series:[['close','Close']],unit:'price'},
+  {heading:'Filing-based trailing EPS',series:[['ttm_eps','TTM EPS']],unit:'currency'},
+  {heading:'Derived trailing P/E',series:[['derived_trailing_pe','Trailing P/E']],unit:'multiple'},
+  {heading:'Realised volatility · trailing calendar days',series:[['rv_30cd_pct','30d'],['rv_60cd_pct','60d'],['rv_90cd_pct','90d'],['rv_180cd_pct','180d']],unit:'percent'},
+  {heading:'Observed options IV · tenor',series:[['observed_iv_30cd_pct','30d'],['observed_iv_60cd_pct','60d'],['observed_iv_90cd_pct','90d'],['observed_iv_180cd_pct','180d']],unit:'percent'}
+];
+function display(v,unit){if(v===null)return '—';if(unit==='price')return format(v,priceDP(v));if(unit==='multiple')return format(v,1)+'×';if(unit==='percent')return format(v,2)+'%';return format(v,2);}
+function status(t,error=false){$('status').textContent=t;$('status').className='status '+(error?'warning':'muted');}
+async function load(){
+  let id=++token;let base=$('base').files[0],patch=$('patch').files[0];if(!base){status('Select a base daily_model_panel.csv first.');return;}
+  status('Reading files locally…');$('workspace').classList.add('hidden');
+  try{let b=parseCSV(await base.text(),VIEW_FIELDS),p=patch?parseCSV(await patch.text(),VIEW_FIELDS):null;if(id!==token)return;
+    if(!b.header.includes('close'))throw Error('Base must be a daily model panel with close column.');
+    let result=mergePanels(b,p);merged=result.rows;groups=new Map();for(let r of merged){let g=groups.get(r.source_underlying_code)||[];g.push(r);groups.set(r.source_underlying_code,g);}
+    let codes=[...groups.keys()].sort();$('codes').replaceChildren();for(let c of codes){const o=document.createElement('option');o.value=c;o.label=groups.get(c)[0].mapped_ticker||'';$('codes').append(o);groups.get(c).sort((a,b)=>a.date.localeCompare(b.date));}
+    $('code').value=groups.has($('code').value)?$('code').value:codes[0]||'';
+    status('Loaded '+merged.length.toLocaleString()+' daily rows across '+codes.length+' securities · replaced '+result.overrides.toLocaleString()+' · added '+result.inserts.toLocaleString()+'.');
+    $('workspace').classList.remove('hidden');selectCode(true);
+  }catch(e){status(e.message,true);}
+}
+function selectCode(reset){const raw=$('code').value.trim(),code=groups.has(raw)?raw:raw.toUpperCase(),rows=groups.get(code);if(!rows){status('No data loaded for '+code+'. Select an available source code from the list.',true);return;}if(reset){$('start').value=rows[0].date;$('end').value=rows[rows.length-1].date;}
+  const a=$('start').value||'0000-01-01',b=$('end').value||'9999-12-31';chosen=rows.filter(r=>r.date>=a&&r.date<=b);renderSummary(rows);redraw();}
+function renderSummary(rows){let r=chosen.at(-1)||{}, curr=r.currency||rows[0].currency||'native';$('sPrice').textContent=display(num(r.close),'price');$('sCurrency').textContent='Latest close · '+curr;$('sEps').textContent=display(num(r.ttm_eps),'currency');$('sPe').textContent=display(num(r.derived_trailing_pe),'multiple');$('sIv').textContent=display(num(r.observed_iv_30cd_pct),'percent');$('detail').textContent=(r.mapped_ticker||rows[0].mapped_ticker||'')+' · '+curr+' · '+chosen.length.toLocaleString()+' of '+rows.length.toLocaleString()+' accepted dates'+(r.date?' · Latest '+r.date:'')+(r.eps_event_available_from?' · Latest EPS available '+r.eps_event_available_from:'');}
+function setup(){const box=$('charts');for(const conf of config){let section=document.createElement('section');section.className='chart';let h=document.createElement('h2');h.textContent=conf.heading;section.append(h);
+const legend=document.createElement('div');legend.className='legend';let enabled=conf.series.map(()=>true);
+conf.series.forEach(([field,label],i)=>{let l=document.createElement('label'),cb=document.createElement('input'),sw=document.createElement('span');cb.type='checkbox';cb.checked=true;sw.className='swatch';sw.style.background=colors[i];cb.onchange=()=>{enabled[i]=cb.checked;draw(node);};l.append(cb,sw,document.createTextNode(label));legend.append(l);});
+let canvas=document.createElement('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label',conf.heading);let readout=document.createElement('div');readout.className='readout';section.append(legend,canvas,readout);box.append(section);let node={conf,enabled,canvas,readout,hover:null};chartNodes.push(node);canvas.onpointermove=e=>{node.hover=e.offsetX;draw(node);};canvas.onpointerleave=()=>{node.hover=null;draw(node);};}
+new ResizeObserver(()=>redraw()).observe(box);}
+function redraw(){for(const n of chartNodes)draw(n);}
+function draw(n){let c=n.canvas,ctx=c.getContext('2d'),W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;let ratio=devicePixelRatio||1;c.width=W*ratio;c.height=H*ratio;ctx.scale(ratio,ratio);
+let pad={l:54,r:14,t:15,b:32},w=W-pad.l-pad.r,h=H-pad.t-pad.b,conf=n.conf;
+let active=conf.series.map(([f,label],i)=>({f,label,i,segments:n.enabled[i]?seriesSegments(chosen,f):[]}));
+let values=active.flatMap(s=>s.segments.flatMap(seg=>seg.map(p=>p.value)));n.readout.textContent=active.filter(s=>n.enabled[s.i]).map(s=>{let count=s.segments.reduce((a,q)=>a+q.length,0);return s.label+': '+count.toLocaleString()+'/'+chosen.length.toLocaleString()+' observations';}).join(' · ');
+ctx.font='12px system-ui';ctx.fillStyle='#657985';ctx.strokeStyle='#d6dedc';
+if(!values.length||!chosen.length){ctx.textAlign='center';ctx.fillText('No observed data for selected range',W/2,H/2);return;}
+let ymin=Math.min(...values),ymax=Math.max(...values),span=ymax-ymin;if(!span)span=Math.max(Math.abs(ymin)*.05,0.01);ymin-=span*.08;ymax+=span*.08;
+let d0=Date.parse(chosen[0].date),d1=Date.parse(chosen.at(-1).date),ds=d1-d0||86400000;
+const x=d=>pad.l+(d-d0)/ds*w,y=v=>pad.t+(ymax-v)/(ymax-ymin)*h;
+ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';for(let i=0;i<=4;i++){let v=ymin+(ymax-ymin)*i/4,Y=y(v);ctx.strokeStyle='#e5e9e5';ctx.beginPath();ctx.moveTo(pad.l,Y);ctx.lineTo(W-pad.r,Y);ctx.stroke();ctx.fillText(display(v,conf.unit),pad.l-6,Y);}
+ctx.textBaseline='top';const tickCount=W<450?2:4;for(let i=0;i<=tickCount;i++){let t=d0+ds*i/tickCount;ctx.textAlign=i===0?'left':i===tickCount?'right':'center';ctx.fillText(new Date(t).toISOString().slice(0,10),x(t),H-pad.b+10);}
+for(const s of active){ctx.strokeStyle=colors[s.i];ctx.fillStyle=colors[s.i];ctx.lineWidth=conf.unit==='price'?2.6:1.7;for(const seg of s.segments){if(seg.length===1){ctx.beginPath();ctx.arc(x(seg[0].date),y(seg[0].value),2.5,0,Math.PI*2);ctx.fill();continue;}ctx.beginPath();seg.forEach((p,i)=>i?ctx.lineTo(x(p.date),y(p.value)):ctx.moveTo(x(p.date),y(p.value)));ctx.stroke();}}
+if(n.hover!==null&&n.hover>=pad.l&&n.hover<=W-pad.r){let target=d0+(n.hover-pad.l)/w*ds,r=chosen.reduce((a,b)=>Math.abs(Date.parse(b.date)-target)<Math.abs(Date.parse(a.date)-target)?b:a);let X=x(Date.parse(r.date));ctx.strokeStyle='#8b9b9c';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(X,pad.t);ctx.lineTo(X,H-pad.b);ctx.stroke();ctx.setLineDash([]);n.readout.textContent=r.date+' · '+active.filter(s=>n.enabled[s.i]).map(s=>s.label+' '+display(num(r[s.f]),conf.unit)).join(' · ');}
+}
+$('base').onchange=load;$('patch').onchange=load;$('code').onchange=()=>selectCode(true);$('start').onchange=()=>selectCode(false);$('end').onchange=()=>selectCode(false);$('all').onclick=()=>selectCode(true);setup();
+</script></body></html>
