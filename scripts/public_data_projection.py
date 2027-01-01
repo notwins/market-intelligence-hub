@@ -1,4 +1,5 @@
 """Deterministic public-data privacy projection; source editions stay unchanged."""
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -22,7 +23,7 @@ def private_url(value):
 
 def eligible(relative):
     path = Path(relative)
-    return (relative in ('v2-data.js', 'data/hourly-news.json') or
+    return (relative in ('si-surface-data.json', 'v2-data.js', 'data/hourly-news.json') or
             path.parent.as_posix() in ('data/hourly-archive', 'data/v2') and path.suffix == '.json')
 
 
@@ -39,6 +40,12 @@ def public_value(value):
 
 
 def projected_bytes(relative, raw):
+    if relative == 'si-surface-data.json':
+        # This endpoint may only carry the reviewed mathematical assumptions.
+        # Reject new bytes, including duplicate JSON keys, before Pages upload.
+        if hashlib.sha256(raw).hexdigest() != 'ccec534fe57082fd95236c534af1695172b32ceb2424f29c5c8d1d8e91b0b4b0':
+            raise ValueError('Unreviewed SI illustration configuration')
+        return raw
     if not eligible(relative):
         return raw
     text = raw.decode('utf-8')
@@ -77,6 +84,8 @@ def stage(site):
             text = path.read_text(encoding='utf-8')
         except UnicodeError:
             continue
+        if '"couponCurves"' in text and '"koCurves"' in text:
+            raise ValueError('Unsupported observation grid in ' + path.relative_to(site).as_posix())
         for url in re.findall(r'https?://[^\s<>"\']+', text):
             if private_url(url):
                 raise ValueError('Private origin remains in public asset: ' + path.relative_to(site).as_posix())

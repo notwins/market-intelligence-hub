@@ -34,7 +34,7 @@
     ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
     ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=w;ctx.stroke();
   }
-  function observed(p,c,k,z) {
+  function markPoint(p,c,k,z) {
     dot(p,'#143c49','#ffffff',small?2.1:2.7,1);
     hot.push({p,c,k,z});
   }
@@ -104,7 +104,7 @@
         top+h/2+((y-.5)*ca-(x-.5)*sa)*depth+(.5-t)*height,
         y*ca-x*sa];
     }
-    const project=(u,v,s)=>proj(span(u,c0,c1),span(v,k0,k1),(s-55)/55);
+    const project=(u,v,s)=>proj(span(u,c0,c1),span(v,k0,k1),(s-45)/65);
     const cx=1-saSign,cy=caSign; // nearest corner
     const zx=1-caSign,zy=1-saSign; // leftmost corner
     const [ox,oy]=proj(zx,zy,0);
@@ -117,9 +117,9 @@
       const y=span(v,k0,k1);
       line([proj(cx,y,0),proj(1-cx,y,0),proj(1-cx,y,1)],'#d2e1e4',.8);
     }
-    for(const val of [55,65,75,85,95,105,110]) {
-      const t=(val-55)/55;
-      if(val===105 && height<195)continue;
+    for(const val of [45,55,65,75,85,95,105,110]) {
+      const t=(val-45)/65;
+      if(height<195 && [55,75,95,105].includes(val))continue;
       line([proj(1-cx,cy,t),proj(1-cx,1-cy,t),proj(cx,1-cy,t)],'#c2d8dd',.85);
       text(val+'%',ox-7,oy-t*height,'right');
     }
@@ -169,7 +169,7 @@
         }
       }
     }
-    group.points.forEach(([u,v,s])=>observed(project(u,v,s),u,v,s));
+    group.points.forEach(([u,v,s])=>markPoint(project(u,v,s),u,v,s));
     if (z!==null) selected(project(c,k,z),z,project(c,k,55));
   }
 
@@ -202,7 +202,7 @@
       const [u,v]=map(val),s=price(group,u,v);
       if(s===null)continue;
       const p=[xPos(val),yPos(s)];
-      if (group.points.some(([a,b])=>a===u && b===v)) observed(p,u,v,s);
+      if (group.points.some(([a,b])=>a===u && b===v)) markPoint(p,u,v,s);
       else dot(p,'white',ink,3.5,1.5);
       any=true;
     }
@@ -217,7 +217,7 @@
     if(!state)return;
     W=canvas.clientWidth;H=canvas.clientHeight;small=W<500;
     if (!W||!H)return;
-    const dpr=Math.min(2.5,window.devicePixelRatio||1);
+    const dpr=window.matchMedia('print').matches?2:Math.min(2.5,window.devicePixelRatio||1);
     canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
     context.scale(dpr,dpr);context.lineJoin='round';context.lineCap='round';hot=[];
     if(state.view==='surface')surface(state);
@@ -256,7 +256,7 @@
     const hit=nearest(e);
     tip.hidden=!hit;
     if(!hit)return;
-    tip.innerHTML='<b>Quoted strike '+hit.z.toFixed(2)+'%</b><br>Coupon '+pct(hit.c)+' · KO '+pct(hit.k);
+    tip.innerHTML='<b>Model strike '+hit.z.toFixed(2)+'%</b><br>Coupon '+pct(hit.c)+' · KO '+pct(hit.k);
     tip.style.left=limit(hit.p[0]+12,3,W-tip.offsetWidth-4)+'px';
     tip.style.top=limit(hit.p[1]-tip.offsetHeight-6,3,H-tip.offsetHeight-3)+'px';
   });
@@ -276,6 +276,8 @@
     paint();
   });
   document.getElementById('home').addEventListener('click',reset);
+  window.addEventListener('beforeprint',draw);
+  window.addEventListener('afterprint',paint);
   new ResizeObserver(paint).observe(canvas);
   document.fonts.ready.then(paint);
   window.SIPlot={reset,show(next,onPoint){

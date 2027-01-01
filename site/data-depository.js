@@ -34,7 +34,7 @@
     const tokens=el('search').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const filter=el('status').value;
     const matches=rows.filter(r=>tokens.every(t=>r.search.includes(t))&&
-      (!filter||filter==='issues'&&issue(r)||filter==='rights'&&!r.rights.startsWith('Public')||filter==='model'&&['strips','eps','forward','bos','rv'].includes(r.key)));
+      (!filter||filter==='issues'&&issue(r)||filter==='rights'&&!r.rights.startsWith('Public')||filter==='model'&&['strips','eps','forward','bos','rv','siModel'].includes(r.key)));
     if(el('sort').value==='date')matches.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     if(el('sort').value==='name')matches.sort((a,b)=>a.title.localeCompare(b.title));
     el('count').textContent=matches.length+' of '+rows.length+' datasets'+(!matches.length?' · Try another search':'');

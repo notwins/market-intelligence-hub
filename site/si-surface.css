@@ -53,7 +53,7 @@ body{margin:0;background:#f4f5f1;color:#222d31}
 .sis .price-head{background:var(--mist);padding:20px 22px 16px;border-bottom:1px solid var(--rule)}
 .sis #answer{display:block;font-size:clamp(38px,3.5vw,54px);line-height:1.28;color:var(--deep);letter-spacing:-.045em;margin-top:6px}
 .sis #badge{background:#f6ebd5;color:var(--gold);font-size:12px;border-radius:7px;font-weight:700;padding:4px 9px}
-.sis #badge.quoted{color:#245332;background:#daeada}
+.sis #badge.direct{color:#245332;background:#daeada}
 .sis .targets{padding:18px 22px}
 .sis .target{margin-bottom:17px}
 .sis .target label,.sis #support h3{font-size:14px;letter-spacing:0;font-weight:700;text-transform:none;color:var(--ink)}
@@ -140,3 +140,37 @@ body{margin:0;background:#f4f5f1;color:#222d31}
  .sis .table-window{max-height:355px}
 }
 @media(prefers-reduced-motion:reduce){.sis *{scroll-behavior:auto}}
+
+.sis .basis{margin:0 0 14px;padding:10px 14px;background:var(--mist);border-left:3px solid var(--deep);font-size:14px}
+.sis .basis a{color:var(--deep);font-weight:600}
+.sis .instruments{flex-wrap:wrap}
+.sis .notes a{color:var(--deep);text-decoration:underline}
+@media print{
+  @page{size:A4;margin:11mm}
+  .sis{padding:0;width:100%;max-width:none}
+  .sis nav,.sis #reset,.sis #home,.sis #views,.sis input[type=range],.sis .ends,.sis #how,.sis #source,.sis #support a,.sis .key{display:none}
+  .sis .filters,.sis .targets .target{display:none}
+  .sis .model .outcome{display:grid;grid-template-columns:1fr 1.7fr}
+  .sis #support{border:0;padding-top:0}
+  .sis #support .point{padding:2px 0}
+  .sis .mast{margin-bottom:8px}
+  .sis .basis{font-size:10pt}
+  .sis .plot{max-width:690px;margin:0 auto}
+  .sis .plot .figure{flex:none;height:320px;min-height:320px}
+  .sis .outcome #answer{font-size:28pt}
+  .sis .mast,.sis .model,.sis .outcome,.sis .notes{display:block}
+  .sis .price-head{padding:8px 14px}
+  .sis .plot,.sis .targets,.sis .quotes,.sis .methods{padding:12px}
+  .sis .quotes{break-before:page}
+  .sis .table-window{overflow:visible;max-height:none}
+  .sis #matrix{width:100%!important;min-width:0;table-layout:fixed}
+  .sis #matrix :is(th,td,td button){min-width:0;font-size:10pt;padding:3px;position:static}
+  .sis .notes p{font-size:10pt;line-height:1.35;margin:4px 0}
+  .sis .panel,.sis .notes>div{break-inside:avoid}
+  .sis .quotes,.sis .methods{margin-top:8px}
+  .sis .notes{margin-top:6px}
+  .sis #matrix td button{min-height:0;line-height:1.25}
+  body .mih-legal-footer{margin:8px 0 0;padding:7px 6px;break-inside:avoid}
+  body .mih-legal-footer p{margin:0 0 5px;font-size:10pt}
+  body .mih-legal-footer nav{gap:4px 12px;font-size:10pt}
+}

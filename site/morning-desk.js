@@ -32,10 +32,6 @@
     published('data/ust-sweet-spot.json').then(data=>{
       if (data.bonds?.length) stamp(document.querySelector('[data-stamp="ust"]'),data.date);
     }).catch(()=>{});
-    published('si-surface-data.json?v=20261231.1').then(book=>{
-      if (book.groups?.some(g=>g.ccy==='USD'&&g.points?.length) && Number.isInteger(book.months))
-        stamp(byId('morning-fcn'),book.date,book.months+'M · ');
-    }).catch(()=>{});
     const a=window.AccumulatorQuotes?.find(q=>q.id==='sn'&&q.upfrontBps===300);
     const b=window.AccumulatorSpreadQuotes?.snDesk200;
     if (a && b?.upfrontBps===200 && a.asOf===b.asOf) stamp(byId('morning-sn'),a.asOf);
