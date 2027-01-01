@@ -108,7 +108,7 @@
       reference: `SIQ-${rfq}`, shares: baskets[basket], settlement_days, ...dates[settlement_days],
       step_down_pp, coupon_pct, ki_pct, ko_pct, strike_pct,
       source_date: '2026-12-28', reference_date: '2026-12-24',
-      currency: 'USD', tenor_source_value: 11, upfront_pct: 3,
+      currency: 'USD', tenor_source_value: 11,
       source_kind: 'indicative_pricing', coupon_basis: 'unconfirmed',
     })));
   const byReference = new Map(rows.map(row => [Number(row.reference.slice(4)), row]));

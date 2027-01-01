@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),C=require('../site/si-beta2-core.js');
 function deferred(){let resolve;return {promise:new Promise(r=>resolve=r),resolve};}
 function harness(references,settings={},marketOverrides={},coneSources,latestSeed=''){
- const nodes=new Map(),timers=new Map(),refresh=deferred(),writes=[],revoked=[],pdfPages=[];let timerId=0;
+ const rendered=[],nodes=new Map(),timers=new Map(),refresh=deferred(),writes=[],revoked=[],pdfPages=[];let timerId=0;
  function element(){return {value:'',textContent:'',innerHTML:'',hidden:true,disabled:false,options:[],dataset:{},listeners:{},clicks:0,classList:{toggle(){},add(){}},setAttribute(k,v){this[k]=v;},removeAttribute(k){delete this[k];},scrollIntoView(){},focus(){},remove(){},append(){},addEventListener(k,f){this.listeners[k]=f;},click(){this.clicks++;return this.listeners.click?.({preventDefault(){}});}};}
  const get=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);};
  const form=get('si-form');form.elements=new Proxy({}, {get:(o,k)=>o[k]||(o[k]=element())});form.requestSubmit=()=>form.listeners.submit({preventDefault(){}});
@@ -14,11 +14,15 @@ function harness(references,settings={},marketOverrides={},coneSources,latestSee
  context.URLSearchParams=URLSearchParams;
  context.window.SIEquityPages=require('../site/si-equity-pages.js');
  context.window.CompanyResearchPdf=require('../site/company-research-pdf.js');
- context.window.SIBetaCore={...C,loadReferences:async()=>({rows:references||[]})};
+ context.window.SIBetaCore={...C,svg:(...args)=>{
+  const result=C.svg(...args);
+  rendered.push({source:args[0].source?.reference,hasLookup:Object.values(args[1]||{}).some(d=>d.moaSource||d.bosCalls)});
+  return result;
+ },loadReferences:async()=>({rows:references||[]})};
  get('si-latest-combo-seed').textContent=latestSeed;
  vm.runInNewContext(fs.readFileSync('site/si-reference-table.js','utf8'),context);
  vm.runInNewContext(fs.readFileSync('site/si-beta2.js','utf8'),context);
- return {get,form,p,refresh,writes,timers,revoked,pdfPages};
+ return {get,form,p,refresh,writes,timers,revoked,pdfPages,rendered};
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 async function run(){
@@ -101,12 +105,25 @@ async function run(){
  h.form.listeners.input();assert.equal(h.get('pdf-ready').hidden,true);assert.equal(h.get('download-pdf').href,undefined);assert(h.revoked.length>0,'Edits invalidate the prior file');
  const slow=harness();[...slow.timers.values()].find(t=>t.ms===20000).fn();await flush();await flush();assert.equal(slow.get('pdf-one').disabled,false,'Initial feed timeout falls back to explicit missing data');
  const latestSeed=fs.readFileSync('site/si-beta2.html','utf8').match(/id="si-latest-combo-seed">([\s\S]*?)<\/script>/)[1];
+ assert(!Object.hasOwn(JSON.parse(latestSeed),'upfront_pct'));
+ const one=JSON.parse(latestSeed);
+ one.variants=one.variants.slice(0,1);
+ one.variants[0].quotes=one.variants[0].quotes.slice(0,1);
+ const isolated=harness(null,{'market-si-beta2-moa-v1':JSON.stringify({version:1,source:'Synthetic only',
+   records:[{ticker:'TEST US',currency:'USD',moaPct:11}]})}, {},undefined,JSON.stringify(one));
+ isolated.refresh.resolve();await flush();await flush();
+ assert(isolated.rendered.some(r=>r.hasLookup),'Personal preview retains the browser lookup');
+ await isolated.get('export-latest-cones').click();
+ const sourcePages=isolated.rendered.filter(r=>r.source===one.variants[0].quotes[0].reference);
+ assert(sourcePages.length>=1+one.variants[0].shares.length,'Cover and every cone rendered');
+ assert(!sourcePages.some(r=>r.hasLookup),'Fresh source PDFs must not use personal browser overlays');
  const latest=harness(null,{}, {},undefined,latestSeed);
  latest.get('load-latest-si-combo').click();
  const batch=latest.writes.at(-1);
  assert.equal(batch.pages.length,17,'Load sixteen quotes alongside the existing draft');
  assert.equal(batch.pages[0].id,latest.p.id);
  assert.equal(batch.watch.length,16);
+ assert(batch.pages.slice(1).every(page=>!/upfront/i.test(page.notes)));
  assert.deepEqual(batch.pages.slice(1,11).map(page=>page.strike),[99.6,95.9,95.13,92.29,93.57,87.39,83.22,80.31,81.65,79.03]);
  assert.deepEqual(batch.pages.slice(11).map(page=>[page.coupon,page.step,page.ko,page.ki,page.strike]),[
   [18,2,107,75,91.47],[18,3,107,75,97.88],[16,3,104,75,94.57],

@@ -442,7 +442,7 @@ def history_page(data,part,axis,number):
     span=stamp(part[0]['mat'],'%b %Y')+' to '+stamp(part[-1]['mat'],'%b %Y')
     p=header(data,f'{number:02d}    /    Price simulation',f'Modelled clean prices   /   {span}',
              f"Monthly yield scenarios, {stamp(first,'%b %Y')} to {stamp(last,'%b %Y')}. USD per 100 face. A rise in market yields generally lowers the value of fixed cash flows.")
-    legend(p,27,113,'Today’s remaining term at past yields',TEAL,'',2.4)
+    legend(p,27,113,'Settlement tenor at past yields',TEAL,'',2.4)
     legend(p,309,113,'Actual remaining term from issue date',NAVY,'6 2',1.9)
     p.point(638,109,GREEN,3)
     p.text(647,113,'Latest clean ask',10.5,INK,True)

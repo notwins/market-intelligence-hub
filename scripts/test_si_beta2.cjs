@@ -29,6 +29,8 @@ const quoted = quotes.find(row=>row.reference==='SIQ-001');
 assert.equal(quoted.strike_pct,103.77);
 const quoteDraft={...C.fromReference(quoted,3),firstStep:null};
 assert.deepEqual(C.validate(quoteDraft),[]);
+assert.match(C.svg({...quoteDraft,date:'2026-12-21',source:{...quoteDraft.source,date:'2026-12-22'}}),/22-Dec-26 · Indicative pricing/);
+assert.match(C.svg({...quoteDraft,source:{...quoteDraft.source,date:''}}),/date unavailable · Indicative pricing/);
 assert.equal(C.finalKO(quoteDraft),null);
 assert.match(C.svg(quoteDraft),/First step-down month unconfirmed/);
 const html=fs.readFileSync('site/si-beta2.html','utf8'),app=fs.readFileSync('site/si-beta2.js','utf8');for(const id of ['si-form','page-tabs','pdf-one','pdf-all','library-rows','restore-pages'])assert(html.includes('id="'+id+'"'));assert(app.includes("market-si-beta2-v1"));assert(!app.includes('method:\'POST\''));assert(app.includes('structuredClone(selected)'));assert(app.includes('C.validate(p)'));assert(html.includes('si-beta2.css'));assert(fs.existsSync('site/vendor/pdf-lib-LICENSE.md'));

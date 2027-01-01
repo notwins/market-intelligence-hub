@@ -798,7 +798,7 @@ function svg(p,enrichment={},page=1,total=1,{showWatermarks=true,links,chart:opt
   text(28,1114,'Hub closes · Issuer results / SEC filings · P/E uses four quarters of diluted EPS · A dash means inputs were unavailable.',8,muted);
   out.push('</svg>');return out.join('');
  }
- const sourceNote=isIndicativeReference(p.source?.reference)?`Source ${p.source.reference} · Indicative pricing transcribed from photos.`:p.source?`Source ${p.source.reference} · ${displayDate(p.source.date)||'date unavailable'} · Rounded, photo-unverified terms.${p.source.bonusEnhanced?' Bonus-enhanced note.':''}${p.source.couponAssumed && p.couponBasis==='per_annum'?' Coupon assumed p.a.':''}`:'User-entered terms require verification.';
+ const sourceNote=isIndicativeReference(p.source?.reference)?`Source ${p.source.reference} · ${displayDate(p.source.date)||'date unavailable'} · Indicative pricing transcribed from photos.`:p.source?`Source ${p.source.reference} · ${displayDate(p.source.date)||'date unavailable'} · Rounded, photo-unverified terms.${p.source.bonusEnhanced?' Bonus-enhanced note.':''}${p.source.couponAssumed && p.couponBasis==='per_annum'?' Coupon assumed p.a.':''}`:'User-entered terms require verification.';
  const dates=[...metricsDates].sort();
  const metricsNote=dates.length?`BOS metrics · ${displayDate(dates[0])}${dates.length>1?' to '+displayDate(dates.at(-1)):''}`:'';
  const profileNote=p.shares.some(share=>enrichment[share.symbol]?.staticProfile)?' Company profiles: shortened excerpts.':'';
