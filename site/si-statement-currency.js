@@ -54,7 +54,7 @@
     const sourceCodes = [...new Set(Object.values(company?.quarterly || {})
       .map(report => reportingCurrency(info?.id, report)).filter(Boolean))];
     if (!target || !sourceCodes.some(from => from !== target)) return {};
-    archiveRequest ??= root.fetch('data/fred-weekly-fx.json', { signal: AbortSignal.timeout(5000) })
+    archiveRequest ??= (globalThis.MarketData?.request||root.fetch)('data/fred-weekly-fx.json', { signal: AbortSignal.timeout(5000) })
       .then(response => {
         if (!response.ok) throw new Error('FX observations unavailable');
         return response.json();

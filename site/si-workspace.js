@@ -264,7 +264,7 @@
       syncPicks();
     }
     $('trade-records').textContent='Reading the tracker…';
-    fetch('data/si-beta2-watchlist2.json',{signal:AbortSignal.timeout(12000)}).then(r=>{
+    (globalThis.MarketData?.request||fetch)('data/si-beta2-watchlist2.json',{signal:AbortSignal.timeout(12000)}).then(r=>{
       if (!r.ok) throw Error('Pricing snapshot unavailable');
       return r.json();
     }).then(data=>{

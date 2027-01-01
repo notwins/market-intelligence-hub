@@ -38,7 +38,7 @@
   };
 
   async function read(path) {
-    const response = await fetch(path);
+    const response = await (globalThis.MarketData?.request||fetch)(path);
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
     return response.json();
   }

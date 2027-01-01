@@ -160,7 +160,7 @@
 
   async function file(name) {
     try {
-      const response = await root.fetch('data/' + name, { cache: 'no-cache', signal: root.AbortSignal?.timeout?.(20000) });
+      const response = await (globalThis.MarketData?.request||root.fetch)('data/' + name, { cache: 'no-cache', signal: root.AbortSignal?.timeout?.(20000) });
       return response.ok ? await response.json() : null;
     } catch { return null; }
   }

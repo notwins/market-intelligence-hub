@@ -17,7 +17,7 @@
   let editingIv = false;
 
   async function json(path) {
-    const response = await fetch(new URL(path, base), {signal: AbortSignal.timeout(8000)});
+    const response = await (globalThis.MarketData?.request||fetch)(new URL(path, base), {signal: AbortSignal.timeout(8000)});
     if (!response.ok) throw new Error('Historical data unavailable.');
     return response.json();
   }
@@ -31,10 +31,17 @@
     if (request) return request;
     request = Promise.allSettled([
       json('accumulator-trade-market.json'),
-      json('../data/nvda-reviewed-iv.json')
-    ]).then(([archive, reviewed]) => {
+      json('../data/nvda-reviewed-iv.json'),
+      window.MarketData?.read('iv')
+    ]).then(([archive, reviewed, live]) => {
       const source = archive.value;
       const nvda = source?.ticker === 'NVDA' && source.currency === 'USD' ? source : null;
+      const D=window.MarketData;
+      if(D){
+        const {byDate}=D.options('NVDA','USD',D.ivOrder(live.value,reviewed.value,D.ivSeed(nvda)));
+        const iv=new Map([...byDate].filter(([,v])=>v[30]!=null).map(([d,v])=>[d,v[30]]).sort(([a],[b])=>a.localeCompare(b)));
+        return {closes:new Map(datedValues(nvda?.prices,2)),iv};
+      }
       const observed = (reviewed.value?.series ?? []).filter(series => series.ticker === 'NVDA' && series.currency === 'USD');
       const iv = new Map(datedValues(nvda?.iv30, 1));
       for (const series of observed) {

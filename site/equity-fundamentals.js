@@ -22,7 +22,7 @@
   const day = () => new Date().toISOString().slice(0, 10);
   function read(url) {
     if (!cache.has(url)) {
-      cache.set(url, root.fetch(url, {signal: root.AbortSignal?.timeout?.(8500)}).then(response => {
+      cache.set(url, (globalThis.MarketData?.request||root.fetch)(url, {signal: root.AbortSignal?.timeout?.(8500)}).then(response => {
         if (!response.ok) throw Error('Unavailable archive');
         return response.json();
       }).catch(() => { cache.delete(url); return null; }));
@@ -188,7 +188,17 @@
       json('stocks-beta2-monthly-history'), recent(ticker, currency)
     ]);
     const projected = forward(ticker, currency, monthly, editions);
-    return { trailing: prior?.pe || [], forward: projected.pe || [] };
+    // Keep reported and derived series separate. Let the matrix give every dated archive cell first refusal.
+    const D=root.MarketData;
+    let filingPE=[];
+    if(D && currency==='USD' && root.MarketPrices){
+      try {
+        const [doc,obs]=await Promise.all([read(D.url('eps')),root.MarketPrices.series(ticker,{allowSaved:true})]);
+        if(D.listing([obs.item],{ticker,currency,basis:'source_close_not_total_return'})&&obs.item.exchange)
+          filingPE=D.trailing(doc,obs);
+      } catch { /* A missing archive cannot invalidate an existing ratio. */ }
+    }
+    return { trailing: prior?.pe || [], filingPE, forward: projected.pe || [] };
   }
   root.EquityFundamentals = {load, matrixRatios};
 })(typeof window === 'undefined' ? globalThis : window);

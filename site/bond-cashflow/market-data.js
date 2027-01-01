@@ -20,7 +20,7 @@ window.BondCashflowMarket = (() => {
   const positive = (x) => Number.isFinite(x) && x > 0;
 
   async function json(path) {
-    const response = await fetch(path, { signal: AbortSignal.timeout(18000) });
+    const response = await (globalThis.MarketData?.request||fetch)(path, { signal: AbortSignal.timeout(18000) });
     if (!response.ok) throw Error('Feed unavailable');
     return response.json();
   }

@@ -91,7 +91,7 @@
   let issuer, data, peers = {}, peerPeriods = [], eventRows = [];
 
   async function fetchJson(url) {
-    const response = await fetch(url);
+    const response = await (globalThis.MarketData?.request||fetch)(url);
     if (!response.ok) throw new Error(`${response.status} loading ${url}`);
     return response.json();
   }

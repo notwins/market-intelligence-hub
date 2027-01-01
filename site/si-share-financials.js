@@ -41,7 +41,7 @@
  const first=(report,pattern,unit)=>report?.rows.find(row=>pattern.test(row[1])&&(!unit||row[3]===unit))?.[2]??null;
  function read(path){
   if(!requests.has(path)){
-   requests.set(path,root.fetch('data/'+path+'.json',{signal:AbortSignal.timeout(10000)})
+   requests.set(path,(globalThis.MarketData?.request||root.fetch)('data/'+path+'.json',{signal:AbortSignal.timeout(10000)})
     .then(response=>{if(!response.ok)throw Error('Public data unavailable');return response.json();})
     .catch(()=>{requests.delete(path);return null;}));
   }

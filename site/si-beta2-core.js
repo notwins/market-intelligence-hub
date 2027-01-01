@@ -75,7 +75,7 @@ function loadReferences(force=false){
  if(catalogue&&!force)return Promise.resolve(catalogue);
  const controller=typeof AbortController==='function' ? new AbortController() : null;
  const timer=controller ? setTimeout(()=>controller.abort(),15000) : null;
- pendingCatalogue=root.fetch('data/si-pricing-reference.json',{cache:'no-store',signal:controller?.signal}).then(async response=>{
+ pendingCatalogue=(globalThis.MarketData?.request||root.fetch)('data/si-pricing-reference.json',{cache:'no-store',signal:controller?.signal}).then(async response=>{
   if(!response.ok)throw Error('Historical SI reference could not load.');
   const data=await response.json();
   if(!acceptable(data))throw Error('Historical SI reference did not pass its data checks.');

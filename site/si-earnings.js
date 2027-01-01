@@ -27,7 +27,7 @@
  const base=root.document?.currentScript?.src;
  const requests=new Map();
  function read(path){
-  if(!requests.has(path))requests.set(path,root.fetch(base?new URL('data/'+path+'.json',base):'data/'+path+'.json',{signal:AbortSignal.timeout(9000)})
+  if(!requests.has(path))requests.set(path,(globalThis.MarketData?.request||root.fetch)(base?new URL('data/'+path+'.json',base):'data/'+path+'.json',{signal:AbortSignal.timeout(9000)})
    .then(r=>r.ok?r.json():Promise.reject()).catch(()=>{requests.delete(path);return null;}));
   return requests.get(path);
  }

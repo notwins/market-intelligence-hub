@@ -6,7 +6,7 @@ const requests = new Map();
 
 function load(path) {
   if (!requests.has(path)) {
-    requests.set(path, fetch(new URL(path, base), { signal: AbortSignal.timeout(12000) })
+    requests.set(path, (globalThis.MarketData?.request||fetch)(new URL(path, base), { signal: AbortSignal.timeout(12000) })
       .then(response => {
         if (!response.ok) throw Error('Filing history unavailable');
         return response.json();

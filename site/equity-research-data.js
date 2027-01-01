@@ -80,7 +80,7 @@ function snapshot(){return {valuation:retained.valuation,earnings:retained.earni
 async function read(kind){
  const controller=root.AbortController?new root.AbortController():null;
  const timer=controller&&root.setTimeout?root.setTimeout(()=>controller.abort(),12000):null;
- try{if(typeof root.fetch!=='function')throw Error('Data loading is unavailable.');const response=await root.fetch(PATHS[kind],{cache:'no-cache',...(controller?{signal:controller.signal}:{})});if(!response.ok)throw Error('The '+kind+' file is unavailable.');const data=await response.json();(kind==='valuation'?validateValuation:validateEarnings)(data);retained[kind]=freeze(data);failures[kind]='';}
+ try{if(typeof root.fetch!=='function')throw Error('Data loading is unavailable.');const response=await (globalThis.MarketData?.request||root.fetch)(PATHS[kind],{cache:'no-cache',...(controller?{signal:controller.signal}:{})});if(!response.ok)throw Error('The '+kind+' file is unavailable.');const data=await response.json();(kind==='valuation'?validateValuation:validateEarnings)(data);retained[kind]=freeze(data);failures[kind]='';}
  catch(error){failures[kind]=error?.name==='AbortError'?'The data request timed out.':String(error?.message||'The data request failed.');}
  finally{if(timer!==null&&root.clearTimeout)root.clearTimeout(timer);}
 }

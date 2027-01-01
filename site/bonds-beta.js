@@ -862,7 +862,7 @@
   async function loadCatalogue() {
     const status = get('catalogue-status');
     try {
-      const response = await fetch('data/treasury-catalogue.json', { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
+      const response = await (globalThis.MarketData?.request||fetch)('data/treasury-catalogue.json', { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
       if (!response.ok) throw Error('Treasury catalogue unavailable');
       const data = await response.json();
       const verified = treasuryCatalogue(data);
@@ -922,7 +922,7 @@
   async function loadWatchlist() {
     get('retry').hidden = true;
     try {
-      const response = await fetch(feedURL, { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
+      const response = await (globalThis.MarketData?.request||fetch)(feedURL, { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
       if (!response.ok) throw Error('Watchlist not reachable');
       publicBonds = publicHistory(await response.json());
       if (preview) {
@@ -943,7 +943,7 @@
 
   async function loadWSJSamples() {
     try {
-      const response = await fetch('data/wsj-treasury-dashboard.json', { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
+      const response = await (globalThis.MarketData?.request||fetch)('data/wsj-treasury-dashboard.json', { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
       if (!response.ok) return;
       wsjSamples = await response.json();
       applyData();

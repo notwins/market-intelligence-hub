@@ -65,7 +65,7 @@ function benchmarkPaths(series, anchor, unit) {
   });
 }
 let pending;const native=new Map(),shares=new Map();
-async function json(url){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error('Data HTTP '+r.status+' · '+url);return r.json();}
+async function json(url){const r=await (globalThis.MarketData?.request||fetch)(url,{cache:'no-cache'});if(!r.ok)throw Error('Data HTTP '+r.status+' · '+url);return r.json();}
 async function loadWeekly(){
   if(!root.FredWeekly)return [];
   const parts=await Promise.all(['yields','fx'].map(family=>root.FredWeekly.load(family).then(result=>result.series).catch(()=>[])));

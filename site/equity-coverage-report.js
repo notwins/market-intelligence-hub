@@ -57,7 +57,7 @@
       const rows=new Map(raw.filter(r=>validDay(r.date)&&r.date<=asOf).map(r=>[r.date,r]));
       const close=d=>{const v=rows.get(d)?.close;return ok(v)&&v>0?v:null;};
       const iv30=new Map([...rows].flatMap(([d,r])=>ok(ivValue(r,0))?[[d,ivValue(r,0)]]:[]));
-      const pe=valueMap(data.trailing),fpe=valueMap(data.forward),iv60=valueMap(data.iv60);
+      const filingPE=valueMap(data.filingPE),pe=valueMap(data.trailing),fpe=valueMap(data.forward),iv60=valueMap(data.iv60);
       return {ticker,currency:'USD',logo:data.logo||null,lastClose:before([...rows].filter(([d,r])=>ok(r.close)&&r.close>0).map(([d])=>d).sort(),asOf),
         metrics:METRICS.map(([key,label])=>({key,label,cells:columns.map(c=>{
           if(!c.date)return {value:null};
@@ -75,7 +75,9 @@
           if(key==='iv60')return {value:iv60.get(c.date)??null};
           if(key==='iv90')return {value:ivValue(row,1)};
           if(key==='rank')return {value:rank(c.date,iv30)};
-          return point(key==='pe'?pe:fpe,c.date,c.monthly);
+          const existing=point(key==='pe'?pe:fpe,c.date,c.monthly);
+          if(key!=='pe'||ok(existing.value)||!ok(price)||!filingPE.has(c.date))return existing;
+          return {value:filingPE.get(c.date),derived:true};
         })}))};
     });
     return {asOf,editionStamp,closeDate,columns,reports,dailyCount:recent.length};
@@ -100,7 +102,7 @@
     else if(key==='change'){const n=Number(v.toFixed(1));s=(n>0?'+':'')+String(n);}
     else if(key==='rank')s=v.toFixed(0);
     else s=trim(v.toFixed(1));
-    return s+(c.reported?'@'+c.reported.slice(8):'');
+    return (c.derived?'~':'')+s+(c.reported?'@'+c.reported.slice(8):'');
   }
   const dayLabel=d=>d?d.slice(8)+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(d.slice(5,7))-1]:'-';
   function render(PDF,snapshot){
@@ -167,8 +169,8 @@
     const foot=y+13;
     text('Returns: daily = exact prior session close-to-close; 3–18M = latest close versus last observed session in target calendar month. Price levels in USD (not total return).',edge,foot,8,navy);
     text('IV = dated mean options volatility; independent 60D sidecar. IV Rank = 52-week 30D rank only with sufficient full-year coverage.',edge,foot+12,7.5,muted);
-    text('P/E = dated trailing TTM; Forward P/E = BOS dated estimates. Daily values are exact-date only; @DD on monthly values means prior observed report day in that month. - = no verified matched value.',edge,foot+24,7.5,muted);
-    text('Sources: Market Intel daily closing archive, AlphaQuery option statistics, NVIDIA Historical valuation archive, Bank of Singapore reports. Dates above cells are actual observed session dates.',edge,foot+36,7.5,muted);
+    text('P/E uses archived TTM first. ~ = estimate from that close and earlier filed TTM EPS. Forward P/E uses dated BOS estimates. @DD identifies a prior report day that month.',edge,foot+24,7.5,muted);
+    text('Sources: Market Intel daily closing archive, AlphaQuery option statistics, NVIDIA Historical, issuer filings via FCN Research, Bank of Singapore reports. Dates above cells are actual observed session dates.',edge,foot+36,7.5,muted);
     text('Font heat: price neutral/cyan; IV/rank cyan low, amber high; positive P/E green low, red high; gains green, losses red. Dashes = missing, not zero.',edge,foot+48,7.5,muted);
     doc.setProperties({title:'Market Intel | Group 1 Share History Matrix',author:'Market Intel',subject:'Cutoff '+snapshot.asOf});
     return doc;
