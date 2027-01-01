@@ -252,6 +252,9 @@ try{
  tabs('range','range',x=>{range=+x;priceChart()});
  tabs('zoom','start',x=>{start=+x;curveChart()});
  rank();select(pick||rows[0]);curvesTable();
+ // The chart and issue list are hidden during the initial snapshot request.
+ const section=location.hash.slice(1);
+ if(['decision','list','deal','curves'].includes(section))requestAnimationFrame(()=>$(section)?.scrollIntoView({block:'start'}));
  window.addEventListener('beforeprint',()=>{printView=true;priceChart();curveChart()});
  window.addEventListener('afterprint',()=>{printView=false;priceChart();curveChart()});
  let pending;

@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/page-icons/quick-access-32.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/page-icons/quick-access-180.png">
   <link rel="stylesheet" href="Primary%20Navigation%20-%20Type%20CSS%20-%2016-Nov-16.06.css?v=20261222.compact.bar2&amp;hub=20261229">
   <link rel="stylesheet" href="light-mode.css?v=20261115.1">
-  <link rel="stylesheet" href="quick-access.css?v=20270101.datarefresh">
+  <link rel="stylesheet" href="quick-access.css?v=20270102.morning1">
   <script defer src="Primary%20Navigation%20-%20Type%20JS%20-%2016-Nov-16.06.js?v=20270101.sisurface"></script>
   <script defer src="v3-core.js"></script>
   <script defer src="bonds-beta-data.js"></script>
@@ -21,7 +21,10 @@
   <script defer src="watchlist-history.js?v=2"></script>
   <script defer src="quick-access.js?v=watchlist.fedinvest"></script>
 <link rel="stylesheet" href="ui-version.css?v=1"><script defer src="ui-version.js?v=1"></script>
-<link rel="stylesheet" href="hub-desk.css?v=reports3"><script defer src="research-feed.js"></script><script defer src="content-source.js"></script><script defer src="hub-desk.js?v=20270101.sisurface"></script></head>
+<link rel="stylesheet" href="hub-desk.css?v=reports3"><script defer src="research-feed.js"></script><script defer src="content-source.js"></script><script defer src="hub-desk.js?v=20270102.morning1"></script>  <script defer src="tools/accumulator-quotes.js"></script>
+  <script defer src="tools/accumulator-spread-quotes.js"></script>
+  <script defer src="morning-desk.js?v=20270102.morning1"></script>
+</head>
 <body>
   <main class="qa" id="main">
     <header class="qa-header">
@@ -32,6 +35,86 @@
       </div>
     </header>
     <div class="hub-finder" hidden><label><span>Find a shortcut</span><input type="search" aria-label="Find a shortcut" placeholder="Bonds or NVDA" autocomplete="off"></label><div role="group" aria-label="Filter shortcuts"><button type="button" aria-pressed="true" data-category="all">All</button><button type="button" aria-pressed="false" data-category="si">SI &amp; SN</button><button type="button" aria-pressed="false" data-category="market">Markets</button><button type="button" aria-pressed="false" data-category="pdf">PDF tools</button></div><a href="#holdings">My Watchlist ↓</a><output aria-live="polite"></output></div>
+    <section class="morning" id="morning-trading-desk" aria-labelledby="morning-title" tabindex="-1">
+      <div class="morning-heading">
+        <h2 id="morning-title">Morning Trading Desk</h2>
+        <p>Indicative only. Check the date and confirm executable terms with the dealer.</p>
+      </div>
+      <ol class="morning-grid">
+        <li data-desk="market" data-terms="markets treasuries rates curve yield maturity overview">
+          <a class="morning-main" href="ust-sweet-spot.html#decision">
+            <span class="morning-rank" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#curves"></use></svg>01</span>
+            <span>Market Overview<small>Yield sweet spots · <time data-stamp="ust">Check date</time></small></span>
+          </a>
+          <div class="morning-actions"><a href="ust-sweet-spot.html#curves">Yield curves</a><a href="desk.html#markets">Markets</a></div>
+        </li>
+        <li data-desk="market" data-terms="funding usd chf sgd margin break-even stress carry loan differential">
+          <a class="morning-main" href="carry-trade.html#funding-check">
+            <span class="morning-rank" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#balance"></use></svg>02</span>
+            <span>Carry Trade<small>USD Treasury · CHF or SGD funding</small></span>
+          </a>
+          <div class="morning-actions"><a href="carry-trade.html#coverage">CHF history</a><a href="carry-trade.html?funding=SGD#funding-check">SGD stress</a></div>
+        </li>
+        <li data-desk="market" data-terms="currency rates usd sgd chf differential foreign exchange">
+          <a class="morning-main" href="v4.html#history/fx">
+            <span class="morning-rank" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#fx"></use></svg>03</span>
+            <span>FX &amp; Rates<small>Fed H.10 · <time id="morning-fx-date">Check dates</time></small></span>
+          </a>
+          <div class="morning-actions fx-pairs">
+            <a href="fred-feed.html?frequency=daily&amp;series=USD%2FSGD">USD/SGD</a>
+            <a href="fred-feed.html?frequency=daily&amp;series=CHF%2FSGD">CHF/SGD</a>
+            <a href="fred-feed.html?frequency=daily&amp;series=USD%2FCHF">USD/CHF</a>
+          </div>
+        </li>
+        <li data-desk="market" data-terms="bonds bid ask maturity price yield duration treasury coupon history return">
+          <a class="morning-main" href="ust-sweet-spot.html#list">
+            <span class="morning-rank" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#treasury"></use></svg>04</span>
+            <span>Buy UST<small>Compare ask, yield, duration &amp; coupon</small></span>
+          </a>
+          <div class="morning-actions"><a href="ust-sweet-spot.html#deal">Reprice &amp; chart</a><a href="credit-yields.html#USD">Maturity grid</a></div>
+        </li>
+        <li data-desk="si" data-terms="structured investments sweet spots coupon strike ko ki tenor currency basket pdf creator">
+          <a class="morning-main" href="si-surface.html?ccy=USD">
+            <span class="morning-rank" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#coupon"></use></svg>05</span>
+            <span>SI FCN<small>USD grid · <time id="morning-fcn">Check date</time></small></span>
+          </a>
+          <div class="morning-actions"><a id="morning-sgd" href="si-surface.html?ccy=SGD">SGD grid</a><a href="si-beta2.html#editor-title">Create PDF</a></div>
+        </li>
+        <li data-desk="si" data-terms="nvda structured notes payoff scenario strike pricing 3d one-pager pdf">
+          <a class="morning-main" href="tools/accumulator-3d.html#sn-strike-heading">
+            <span class="morning-rank" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#cube"></use></svg>06</span>
+            <span>SN Accumulator<small>105% KO · 200 / 300 bp</small></span>
+          </a>
+          <div class="morning-actions"><a href="tools/accumulator-beta.html#client-sheet">1-page PDF</a><a href="tools/accumulator-beta.html#overview">Payoff</a></div>
+        </li>
+      </ol>
+      <div class="morning-more">
+        <div data-desk="market" data-terms="ust treasury history zero coupon simulated strips performance bonds">
+          <strong>UST returns · 5, 10, 15, 20, 25Y</strong>
+          <a href="cross-asset-returns.html?view=treasuries#performance-controls">Observed issues</a>
+          <a href="cross-asset-returns.html?view=strips#performance-controls">Simulated STRIPS</a>
+          <span>5Y issue unavailable</span>
+        </div>
+        <div data-desk="si" data-terms="pricing structured investment upfront quote sweet spots fcn si sn ko ki coupon strike tenor">
+          <strong>SI &amp; SN</strong>
+          <a href="si-beta2.html#sweet-spot-one-pagers">SI one-pagers · 22-Dec-26</a>
+          <a href="si-beta2.html#latest-si-combo">SI cone PDF · 28-Dec-26</a>
+          <a href="tools/accumulator-alpha.html#alpha-explorer">SN 3D · <time id="morning-sn">Check grids</time></a>
+          <a href="tools/accumulator-3d.html#sn-strike-calculator">SN strike model</a>
+        </div>
+        <div data-desk="si" data-terms="fundamentals three statements shares equity stock market scenario volatility">
+          <strong>Underlying shares</strong>
+          <a href="nvda-history.html#market">NVDA history</a>
+          <a href="nvda-history.html#nvda-volatility-chart">Volatility scenarios</a>
+          <a href="v4.html#history/shares">Other shares</a>
+          <a href="equity-volatility.html?ticker=NVDA#vol-chart-title">Observed IV</a>
+          <a href="equity-volatility.html?ticker=NVDA#vol-finances">Fundamentals</a>
+          <a href="stocks-beta3.html?ticker=NVDA+US#statements">3 statements</a>
+          <a href="si-fcn-research-data.html#earnings-basis">EPS &amp; earnings</a>
+        </div>
+      </div>
+      <p class="morning-risk">Compare coupon, strike, KO, KI and tenor on the same quote. FX and rates can reverse carry. Notes can lose principal or require share purchases. Cones are scenarios.</p>
+    </section>
     <nav class="qa-reports" aria-label="My HTML reports">
       <strong>My HTML reports</strong>
       <a href="desk.html#my-reports"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="assets/navigation-atlas.svg?v=menu-art3#notebook"></use></svg>My research</a>

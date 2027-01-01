@@ -206,3 +206,54 @@ body { margin:0; background:#f4f6f8; color:#162f3d; font:15px/1.45 "Segoe UI",sy
 @media(max-width:940px){#main.qa #qa-new .qa-credit-logos{width:29px;height:29px}}
 @media(max-width:440px){#qa-new a>span{grid-template-columns:minmax(0,1fr)}#qa-new time{grid-column:1;grid-row:1;font-size:12px}#qa-new strong{grid-row:2}}
 @media(max-width:360px){#main.qa #qa-new .qa-credit-logos{width:25px;height:25px}.qa-recent-head{flex-wrap:wrap;gap:3px}#main.qa .qa-recent-head>div{margin-left:auto}}
+
+/* Morning shortcuts share the existing Quick Access card palette and icon atlas. */
+#main.qa .morning { margin:16px 0;scroll-margin-top:calc(var(--hub-primary-height,0px) + 12px);font:14px/1.4 HubPoppins,Poppins,sans-serif;color:var(--ink); }
+#main.qa .morning-heading {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin:0 0 9px}
+#main.qa .morning-heading h2 {font:700 22px/1.25 HubLora,Lora,serif;color:var(--ink);letter-spacing:-.02em}
+#main.qa .morning-heading p,#main.qa .morning-risk {font-size:12px;color:#634421}
+#main.qa .morning-grid {margin:0;padding:0;display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none}
+#main.qa .morning-grid li {min-width:0;border:1px solid #cededb;background:#fff;box-shadow:0 2px 3px #16354305;border-radius:10px;display:flex;flex-direction:column}
+#main.qa .morning-grid li:is(:hover,:focus-within) {border-color:#4e8f8c;box-shadow:0 3px 12px #123b4910}
+#main.qa .morning a {text-decoration:none;overflow-wrap:anywhere}
+#main.qa .morning a:hover {text-decoration:underline;text-underline-offset:3px}
+#main.qa .morning-main {display:flex;align-items:center;flex:1;gap:11px;padding:10px 12px;color:var(--ink);font-size:16px;font-weight:700;line-height:1.28}
+#main.qa .morning-main small {display:block;color:#455c69;font-size:12px;font-weight:400;line-height:1.4;margin-top:3px}
+#main.qa .morning-rank {flex:none;display:grid;justify-items:center;gap:2px;font:700 11px/1 HubPoppins,Poppins,sans-serif;color:#315d67}
+#main.qa .morning-rank svg {width:32px;height:32px;fill:revert;stroke:none}
+#main.qa .morning-actions {display:flex;align-items:stretch;margin:0 9px;gap:4px;border-top:1px solid #e2ecea}
+#main.qa .morning-actions a,#main.qa .morning-more a {display:flex;align-items:center;justify-content:center;min-height:36px;padding:4px;color:#005e58;font-size:12px;font-weight:700;text-align:center}
+#main.qa .morning-actions a {flex:1;min-width:0}
+#main.qa .morning-more {margin-top:10px;border:1px solid #cededb;border-radius:9px;background:#eef5f1;padding:2px 12px}
+#main.qa .morning-more>div {display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;font-size:12px}
+#main.qa .morning-more>div+div {border-top:1px solid #d1e1dc}
+#main.qa .morning-more strong {font-size:13px}
+#main.qa .morning-more span {color:#634421}
+#main.qa .morning-risk {margin-top:6px}
+#main.qa .morning a:focus-visible {outline:3px solid #006984;outline-offset:-2px;border-radius:7px}
+@media(max-width:950px){
+ #main.qa .morning-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #main.qa .morning-more>div {gap:0 9px;padding:6px 0}
+ #main.qa .morning-more strong{width:100%}
+ #main.qa .morning-actions a,#main.qa .morning-more a {min-height:42px}
+}
+@media(max-width:570px){
+ #main.qa .morning-heading h2 {font-size:20px}
+ #main.qa .morning-main {font-size:13px;padding:8px 6px;gap:5px}
+ #main.qa .morning-main small {font-size:11px}
+ #main.qa .morning-rank svg {width:23px;height:23px}
+ #main.qa .morning-actions {margin:0 4px;gap:2px}
+ #main.qa .morning-actions a {font-size:11px;line-height:1.3;padding:3px 1px}
+ #main.qa .morning-actions.fx-pairs a {font-size:10px}
+ #main.qa .morning-more {padding:2px 9px}
+ #main.qa .morning-more>div {column-gap:7px}
+ #main.qa .morning-more a {padding-inline:2px}
+}
+@media(max-width:360px){#main.qa .morning-main {flex-wrap:wrap}#main.qa .morning-rank {display:flex;gap:5px;align-items:center}}
+@media print{
+ #main.qa .morning {break-inside:avoid;scroll-margin:0}
+ #main.qa .morning-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #main.qa .morning a::after {content:none!important}
+}
+
+#main.qa .morning time {white-space:nowrap}

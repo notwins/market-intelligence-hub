@@ -115,7 +115,21 @@
       (list.length-count-stale?tag((list.length-count-stale)+' unavailable','warn'):'')+
       '<a href="#coverage">Check dates ↓</a>';
     $('results').hidden=false;
+    // Only initialise deep links once. A feed refresh must preserve the chosen filters.
+    const target=!restore && new URLSearchParams(location.search).get('view');
+    if (target==='strips'||target==='treasuries') {
+      const model=target==='strips';
+      state.basis=model?'model':'price';
+      if(!model)state.wanted=[...E.groups[0].members];
+      $('group').value=model?'all':'bond';
+      $('calendar').value=model?'us':'otc';
+      for(const button of $('basis').querySelectorAll('button'))
+        button.setAttribute('aria-pressed',String(button.value===state.basis));
+    }
     setDates(false,restore);
+    if ((target==='strips'||target==='treasuries')&&location.hash==='#performance-controls') {
+      requestAnimationFrame(()=>$('performance-controls').scrollIntoView());
+    }
     await getFinancials;
     drawFinancials();
     const valuations=valuationChart.update(prices,state.financials,list);

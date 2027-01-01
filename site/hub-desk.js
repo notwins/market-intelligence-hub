@@ -23,6 +23,8 @@
   const more = document.getElementById('qa-more');
   const simulator = document.querySelector('[data-credit-shortcut]');
   const borrowing = document.querySelector('[data-borrowing-shortcut]');
+  const morning = document.getElementById('morning-trading-desk');
+  const desk = morning ? Array.from(morning.querySelectorAll('[data-desk]')) : [];
   const frequentTitle = document.querySelector('.frequent-title');
   let links=frequent, expanded=false;
   const group = link => {
@@ -56,6 +58,18 @@
         else shown++;
       }
       if (!link.hidden) count++;
+    }
+    for (const item of desk) {
+      const words = ['morning trading desk',item.textContent,item.dataset.terms].join(' ').toLowerCase();
+      const relevant = selection==='all' || selection===item.dataset.desk || (selection==='pdf' && /pdf|one-pager/.test(words));
+      item.hidden = !relevant || !tokens.every(token=>words.includes(token));
+      if(!item.hidden)count+=item.querySelectorAll('a').length;
+    }
+    if(morning){
+      morning.hidden=!desk.some(item=>!item.hidden);
+      for(const group of morning.querySelectorAll('.morning-grid,.morning-more')){
+        group.hidden=![...group.children].some(item=>!item.hidden);
+      }
     }
     if (block) {
       block.hidden=!shown;
