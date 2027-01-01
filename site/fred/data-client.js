@@ -34,10 +34,10 @@
     if (!markets) markets = Promise.all(['fred-daily','fed-monthly'].map(name =>
       json(new URL('../'+name+'.json',base)).catch(()=>null)));
     const [daily,monthly] = await markets;
-    if (daily?.contractVersion !== 'fred-daily/1.0.0') return data;
+    if (daily?.contractVersion !== 'fred-daily/1.0.0' || daily.verified_provider_refresh!==true) return data;
     const byCode = new Map(daily.series.filter(s=>!s.derived).map(s=>[s.provider_series,s]));
     const average = monthly?.series?.find(s=>s.provider_series==='DGS10');
-    if (average?.points.length) byCode.set('GS10',average);
+    if (monthly?.verified_provider_refresh===true && monthly.daily_dataset_id===daily.id && average?.points.length) byCode.set('GS10',average);
     for (const row of data.datasets || Object.values(data.series||{})) {
       const item = byCode.get(row.id);
       if (!item?.points.length) continue;
@@ -45,6 +45,12 @@
       const points = item.points;
       const source = row.id==='GS10' ? monthly : daily;
       const last = points.at(-1)[0];
+      const nativeEnd=target.points.findLast(p=>Number.isFinite(p[1]))?.[0];
+      if(nativeEnd && nativeEnd>last) continue;
+      if(row.id!=='GS10'){
+        const available=new Map(points);
+        if(target.points.some(([d,v])=>d>=points[0][0]&&Number.isFinite(v)&&!Number.isFinite(available.get(d))))continue;
+      }
       // Keep any native pre-backfill history without mixing vintages inside
       // the shared window, including provider gaps.
       target.points = [...target.points.filter(p=>p[0]<points[0][0]), ...points];

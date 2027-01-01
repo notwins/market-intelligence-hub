@@ -55,9 +55,21 @@ def build(site):
         'Watchlist • Price History',reference,'Model',kind='Model')
     bonds='Bond Prices - Type JSON - 16-Nov-03.10'
     b=read(bonds);quotes=b['latest']
+    eod=read('fedinvest-eod')['observations']
+    official={isin:row['date'] for row in sorted(eod,key=lambda r:r['date'])
+              for isin,value in row['prices'] if isinstance(value,(float,int)) and value>0}
+    bond_details=[]
+    for issue in b['instruments']:
+        isin,ccy=issue['isin'],issue['currency']
+        q=quotes.get(issue['id'],{})
+        sides=' / '.join(side for side in ('bid','ask') if q.get(side) is not None)
+        basis=issue['source']+' · '+(sides or 'quote unavailable')
+        if ccy=='USD' and isin in official:
+            basis+=' · separate FedInvest EOD '+official[isin]
+        bond_details.append(dict(id=isin,unit=ccy+' per 100',basis=basis,date=q.get('date')))
     add('bonds','Bonds • indicative quotes',bonds+'.json',len(quotes),'of '+str(len(b['instruments']))+' listings',max(q['date'] for q in quotes.values()),
         'Bond price publisher','Daily 07:00 SGT','ISIN and currency. Bid and ask per 100, yield % with provider basis. Source observation time differs from retrieval. Revisions stay in history.',
-        'Master Pivot • Quick Access • Watchlist • Bonds',review,'Partial' if b['status']=='partial' else 'Dated',6,b['checked_at'])
+        'Master Pivot • Quick Access • Watchlist • Bonds',review,'Partial' if b['status']=='partial' else 'Dated',6,b['checked_at'],detail=bond_details)
     credit=read('credit-yields')
     for ccy in ('USD','SGD'):
         table=credit['feeds'][ccy]
@@ -104,18 +116,40 @@ def build(site):
         f"{sum(map(len,eps['series'].values())):,} events. Check each listing’s review date. Use disclosures only from the following session. Estimated TTM uses comparable fiscal periods or four directly reported USD per ADR quarters. Missing TTM resets availability. P/E needs positive TTM and the same session’s close.",
         'SI FCN • Historical IV • Group 1 PDFs',reference,'Partial',kind='Archive date',detail=details)
     idx=read('historical-statements/index')
-    filed=[r.get('filed') for i in idx['issuers'] for period in read('historical-statements/'+i).values() if isinstance(period,dict) for table in period.values() if isinstance(table,list) for r in table if isinstance(r,dict) and r.get('filed')]
+    issuers={i:read('historical-statements/'+i) for i in idx['issuers']}
+    filed=[r.get('filed') for doc in issuers.values() for period in doc.values() if isinstance(period,dict) for table in period.values() if isinstance(table,list) for r in table if isinstance(r,dict) and r.get('filed')]
+    directory=read('company-filings')['companies']
+    statement_details=[]
+    for issuer,doc in sorted(issuers.items()):
+        listings=[s for s,i in idx['listings'].items() if i==issuer]
+        gaps=[k for k in ['income','balance','cash'] if not doc.get('quarterly',{}).get(k)]
+        quarter='Quarterly · '+('missing '+', '.join(gaps) if gaps else 'three tables')
+        if doc.get('interim') and len(gaps)==3:quarter='Interim and annual reporting'
+        events=[r['filed'] for freq in ['quarterly','annual','interim'] for table in doc.get(freq,{}).values()
+                for r in table if isinstance(r,dict) and r.get('filed')]
+        filings=[r for co in directory if co['issuer']==issuer or set(co['listings']).intersection(
+                 {s+'-US' for s in listings}) for r in co['filings'].get('Quarterly',[]) if r.get('filing_date')]
+        filing=max(filings,key=lambda r:r['filing_date'],default={})
+        statement_details.append(dict(id=' / '.join(listings) or issuer,unit=doc['name'],basis=quarter,
+                                      date=max(events,default=None),source=filing.get('filing_url')))
     add('statements','Three statements','historical-statements/index.json',len(idx['issuers']),'issuers',max(filed,default=None),'Issuer filing archive','As filed',
-        str(len(idx['listings']))+' listing mappings. Period end, filing date, reporting currency and scale stay with each statement. Issuer accounts may be shared across classes.','Stocks • SI Beta 2 • Cross-Asset • Valuation',reference,'Partial',kind='Filing')
+        str(len(idx['listings']))+' listing mappings. '+str(sum('three tables' in d['basis'] for d in statement_details))+
+        ' issuers have all three quarterly tables. Dates show the most recent indexed filing per issuer. Reporting periods can differ by statement.',
+        'Stocks • SI Beta 2 • Cross-Asset • Valuation',reference,'Partial',kind='Filing',detail=statement_details)
     d=read('company-filings')
     add('filings','Company filing index','company-filings.json',len(d['companies']),'companies',d['checked'],'Company filings','Reviewed release','Check date only. Individual documents carry filing and fiscal dates.','Company research',reference,kind='Check')
     d=read('stocks-beta2-monthly-history')
     add('forward','Forward P/E • monthly','stocks-beta2-monthly-history.json',len(d['securities']),'securities',max(r[1] for r in d['months']),
         'BOS dated archive','Monthly archive','Report dates and quote dates differ. Forward estimates stay separate from trailing earnings and actual filings.','Stocks Beta 2 • Equity volatility',review,'Archive',kind='Report')
     d=read('master-v3')
+    mapped={(row['isin'],row['currency']) for row in d['records']}
+    mapped_bonds=[row for row in bond_details if (row['id'],row['unit'].split()[0]) in mapped]
+    fund_count=sum(x['category']=='Funds' and (x.get('lastPrice') or 0)>0 for x in d['records'])
     for key,label,rows_count in [('master','Master Pivot',len(d['records'])),('funds','Fund reference',sum(x['category']=='Funds' for x in d['records']))]:
         add(key,label,'master-v3.json',rows_count,'records',None,'Reference directory','Snapshot',
-            'Undated reference only. No verified NAV timestamp. Personal overrides remain in the browser. Match quoted bonds separately by ISIN and currency.','Master Pivot • Quick Access',review,'Undated',kind='Unknown')
+            ('Separate bond matches by ISIN and currency · '+str(len(mapped_bonds))+' listings. Original reference values remain undated.'
+              if key=='master' else f'{fund_count:,} positive undated last prices. {rows_count-fund_count:,} unavailable. No verified NAV timestamp. Require exact ISIN, class, currency and provider date.'),
+            'Master Pivot • Quick Access',review,'Undated',kind='Reference',detail=mapped_bonds if key=='master' else [])
     si=read('si-pricing-reference')
     add('si','SI • rounded references','si-pricing-reference.json',len(si['rows']),'references',si['source_date_range'][-1],
         'SI reference publisher','Reviewed release','Rounded historical indications. Tenor and coupon conventions require confirmation. No executable quotes or private trade history.','SI FCN • SI Beta 2 • V4',reference,'Archive')
@@ -123,14 +157,39 @@ def build(site):
     add('siBeta','SI Beta 2 • reference','si-beta2-watchlist2.json',len(si['rows']),'references',si['quoteDate'],'SI reference publisher','Reviewed release',
         'Use the reference date, tenor and product terms. Keep live underlying prices separate.','SI Beta 2 • SI FCN',reference,'Archive')
     d=read('fred/catalog')
+    direct={i['provider_series']:i for i in fed['series'] if not i['derived'] and i['frequency']=='daily'} if valid else {}
+    history=[]
+    for record in d['datasets']:
+        symbol=record['id']
+        shared=direct.get(symbol)
+        native=record['refresh_status']
+        label='Native retained' if native=='failed' else 'Native checked'
+        if shared and record['frequency'].lower().startswith('daily') and shared['points'][-1][0]>=(record.get('last') or ''):
+            label+=' · daily chart '+shared['id']+' through '+shared['points'][-1][0]
+        elif symbol=='GS10':
+            label+=' · monthly DGS10 mean is a separate calculation'
+        history.append(dict(id=symbol,unit=record['name'],basis=label,date=record.get('last')))
+    overlay=sum('Native retained' in h['basis'] and 'daily chart' in h['basis'] for h in history)
     add('fred','FRED Observatory','fred/catalog.json',d['dataset_count'],'datasets',d['snapshot'],'Observatory publisher','Wed 09:17 SGT',
-        f"{d['record_count']:,} records. {d['refresh']['checked_count']} checked, {d['refresh']['failed_count']} failed in this refresh. Each series retains its own observation dates and licence.",
-        'FRED Observatory • Macro','Series specific','Partial' if d['refresh']['failed_count'] else 'Dated',10,d['checked_at'],'Snapshot')
+        f"{d['record_count']:,} records. {d['refresh']['checked_count']} checked, {d['refresh']['failed_count']} native checks failed. {overlay} retained series also have a matched daily chart. Dates in the last column refer to native history.",
+        'FRED Observatory • Macro','Series specific','Partial' if d['refresh']['failed_count'] else 'Dated',10,d['checked_at'],'Snapshot',history)
     for key,label,file,field,unit,date in [('macro','Global macro','global-macro','countries','economies','checked'),('sgStats','Singapore statistics','sg-stats/catalog','series','series','retrievedOn')]:
         j=read(file)
         add(key,label,file+'.json',len(j[field]),unit,j[date],label+' publisher','As released',
             'Retrieval date shown. Reference periods, units and publication lags vary by series.','Macro • Research','Series specific',kind='Check')
     # Never embed sensitive paths, values, report text or source rows in the presentation manifest.
     assert len({r['key'] for r in rows})==len(rows)
-    (site/'data-depository.v1.json').write_text(json.dumps({'schema':1,'sources':rows},ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+    # Additional public inputs used by the existing readers, never another copy of the observations.
+    support={
+        'proxy':'data/temasek-2070-treasury-history.json',
+        'adjustments':'data/cross-asset-adjustments.json','zero':'data/cross-asset-zero-curve.json',
+        'peers':'data/nvda-peer-latest.json','accounts':'data/cross-asset-filings.json',
+        'grids':'tools/accumulator-quotes.js','spreads':'tools/accumulator-spread-quotes.js'}
+    clients={'schema':1,'market':'https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/',
+             'support':{key:{'path':path,'sha256':sha256((site/path).read_bytes()).hexdigest()}
+                        for key,path in support.items()},
+             'bonds':['treasury','sgs','bonds','fred-weekly-yields','proxy'],
+             'cross':['fx','fred-weekly-fx','adjustments','bonds','terms','zero','creditUSD','peers','accounts','statements'],
+             'nvda':['grids','spreads'],'desktop':['sgs','treasury','bonds','curve','fx']}
+    (site/'data-depository.v1.json').write_text(json.dumps({'schema':1,'sources':rows,'clients':clients},ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
 if __name__=='__main__':build(Path(__file__).resolve().parents[1]/'site')

@@ -652,7 +652,212 @@
       "checked": "2027-01-01T04:04:44Z",
       "kind": "Observation",
       "sha256": "9199effa316bd032972a0461107ca0164ed7ab30190717d66ff29cdee3a2ecf8",
-      "detail": []
+      "detail": [
+        {
+          "id": "US91282CJJ18",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US91282CJZ59",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US91282CMM00",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810FT08",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810PT97",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810PU60",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810PX00",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810QC53",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810QE10",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810QN19",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810QQ40",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TC27",
+          "unit": "USD per 100",
+          "basis": "WSJ · quote unavailable · separate FedInvest EOD 2026-12-30",
+          "date": null
+        },
+        {
+          "id": "US912810QW18",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TM09",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TW80",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TZ12",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RJ97",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RK60",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810UL07",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RM27",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RP57",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RQ31",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810UV88",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SA79",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SD19",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SF66",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SL35",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SZ21",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TL26",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US87973RAW07",
+          "unit": "USD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "AU000XCLWAP3",
+          "unit": "AUD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "SGXF47639806",
+          "unit": "SGD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "SG3261987691",
+          "unit": "SGD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "SGXF75438295",
+          "unit": "SGD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        }
+      ]
     },
     {
       "key": "creditUSD",
@@ -815,14 +1020,14 @@
       "date": "2026-12-31",
       "owner": "Filing event archive",
       "cadence": "Reviewed release",
-      "definition": "1,786 events. Check each listing’s review date. Use disclosures only from the following session. Estimated TTM uses comparable fiscal periods or four directly reported USD per ADR quarters. Missing TTM resets availability. P/E needs positive TTM and the same session’s close.",
+      "definition": "1,788 events. Check each listing’s review date. Use disclosures only from the following session. Estimated TTM uses comparable fiscal periods or four directly reported USD per ADR quarters. Missing TTM resets availability. P/E needs positive TTM and the same session’s close.",
       "consumers": "SI FCN • Historical IV • Group 1 PDFs",
       "rights": "Reference only",
       "status": "Partial",
       "age": 0,
       "checked": null,
       "kind": "Archive date",
-      "sha256": "5a8fc67934958b26c27e080b91c31cfe450bf28561897ceacccb451469562fd2",
+      "sha256": "52c47b14c51c4788b26a14f4e07825b05385f6f54d7cc310167fc223dcd6aff7",
       "detail": [
         {
           "id": "AAPL",
@@ -1466,11 +1671,11 @@
         {
           "id": "XOM",
           "unit": "NYSE · USD per share",
-          "count": 2,
+          "count": 4,
           "date": "2026-11-02",
           "through": "2026-12-31",
-          "source": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/0002115436-26-000020-index.htm",
-          "basis": "Unavailable · no comparable TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
+          "source": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm",
+          "basis": "Estimated TTM · period ended 2026-09-30 · reviewed through 2026-12-31"
         }
       ]
     },
@@ -1483,7 +1688,7 @@
       "date": "2026-12-01",
       "owner": "Issuer filing archive",
       "cadence": "As filed",
-      "definition": "153 listing mappings. Period end, filing date, reporting currency and scale stay with each statement. Issuer accounts may be shared across classes.",
+      "definition": "153 listing mappings. 69 issuers have all three quarterly tables. Dates show the most recent indexed filing per issuer. Reporting periods can differ by statement.",
       "consumers": "Stocks • SI Beta 2 • Cross-Asset • Valuation",
       "rights": "Reference only",
       "status": "Partial",
@@ -1491,7 +1696,533 @@
       "checked": null,
       "kind": "Filing",
       "sha256": "fb695de69a28f27faf1eec4c53cdf2f0ebed06fea9c46a764ea32e58e7a95b83",
-      "detail": []
+      "detail": [
+        {
+          "id": "005930 / SMSN LI / 005930.KS",
+          "unit": "Samsung Electronics",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-16",
+          "source": null
+        },
+        {
+          "id": "06082 / 6082.HK / 06082.HK",
+          "unit": "Biren Technology",
+          "basis": "Interim and annual reporting",
+          "date": "2026-09-17",
+          "source": "https://www1.hkexnews.hk/search/titlesearch.xhtml?category=0&lang=EN&market=SEHK&stockId=1000286044"
+        },
+        {
+          "id": "688256 / 688256.SS",
+          "unit": "Cambricon Technologies",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-24",
+          "source": "https://www.cninfo.com.cn/new/disclosure/stock?orgId=nssc1000595&stockCode=688256"
+        },
+        {
+          "id": "AAPL / AAPL US",
+          "unit": "Apple",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-03",
+          "source": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000020/0000320193-26-000020-index.htm"
+        },
+        {
+          "id": "ABBV / ABBV US",
+          "unit": "AbbVie Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-03",
+          "source": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000037/0001551152-26-000037-index.htm"
+        },
+        {
+          "id": "ALAB",
+          "unit": "Astera Labs",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-04",
+          "source": null
+        },
+        {
+          "id": "AMAT / AMAT US",
+          "unit": "Applied Materials Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-08-20",
+          "source": "https://www.sec.gov/Archives/edgar/data/6951/000162828026058235/0001628280-26-058235-index.htm"
+        },
+        {
+          "id": "AMD / AMD US",
+          "unit": "Advanced Micro Devices",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-04",
+          "source": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/0000002488-26-000191-index.htm"
+        },
+        {
+          "id": "AMGN / AMGN US",
+          "unit": "Amgen Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-04",
+          "source": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000155/0000318154-26-000155-index.htm"
+        },
+        {
+          "id": "AMZN / AMZN US",
+          "unit": "Amazon",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-30",
+          "source": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm"
+        },
+        {
+          "id": "ANET / ANET US",
+          "unit": "Arista Networks",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-04",
+          "source": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000254/0001596532-26-000254-index.htm"
+        },
+        {
+          "id": "ARM / ARM US",
+          "unit": "Arm Holdings",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-04",
+          "source": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000142/0001973239-26-000142-index.htm"
+        },
+        {
+          "id": "ASML / ASML US / ASML NA / ASML.AS",
+          "unit": "ASML",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-14",
+          "source": "https://www.sec.gov/Archives/edgar/data/937966/000162828026065813/0001628280-26-065813-index.htm"
+        },
+        {
+          "id": "AVGO / AVGO US",
+          "unit": "Broadcom",
+          "basis": "Quarterly · three tables",
+          "date": "2026-09-10",
+          "source": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm"
+        },
+        {
+          "id": "AXP / AXP US",
+          "unit": "American Express Co",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-23",
+          "source": "https://www.sec.gov/Archives/edgar/data/4962/000000496226000409/0000004962-26-000409-index.htm"
+        },
+        {
+          "id": "BABA / BABA US / 9988 HK / 9988.HK / 09988.HK",
+          "unit": "Alibaba Group",
+          "basis": "Quarterly · three tables",
+          "date": "2026-12-01",
+          "source": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926130115/0001104659-26-130115-index.htm"
+        },
+        {
+          "id": "BAC / BAC US",
+          "unit": "Bank of America Corp",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-30",
+          "source": "https://www.sec.gov/Archives/edgar/data/70858/000007085826000548/0000070858-26-000548-index.htm"
+        },
+        {
+          "id": "BRK/A / BRK/A US / BRK.A",
+          "unit": "Berkshire Hathaway Inc Class A",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-09",
+          "source": null
+        },
+        {
+          "id": "BRK/B / BRK/B US / BRK.B",
+          "unit": "Berkshire Hathaway Inc Class B",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-09",
+          "source": null
+        },
+        {
+          "id": "C / C US",
+          "unit": "Citigroup Inc",
+          "basis": "Quarterly · missing balance",
+          "date": "2026-11-05",
+          "source": "https://www.sec.gov/Archives/edgar/data/831001/000083100126000056/0000831001-26-000056-index.htm"
+        },
+        {
+          "id": "CAT / CAT US",
+          "unit": "Caterpillar Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-04",
+          "source": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000057/0000018230-26-000057-index.htm"
+        },
+        {
+          "id": "CBRS",
+          "unit": "Cerebras Systems",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-12",
+          "source": null
+        },
+        {
+          "id": "COST / COST US",
+          "unit": "Costco Wholesale Corp",
+          "basis": "Quarterly · three tables",
+          "date": "2026-06-03",
+          "source": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000051/0000909832-26-000051-index.htm"
+        },
+        {
+          "id": "CRWD / CRWD US",
+          "unit": "CrowdStrike Holdings Inc Class A",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-23",
+          "source": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/0001535527-26-000038-index.htm"
+        },
+        {
+          "id": "CRWV",
+          "unit": "CoreWeave",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-12",
+          "source": null
+        },
+        {
+          "id": "CSCO / CSCO US",
+          "unit": "Cisco Systems",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-17",
+          "source": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000185/0000858877-26-000185-index.htm"
+        },
+        {
+          "id": "CVX / CVX US",
+          "unit": "Chevron Corp",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-05",
+          "source": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000200/0000093410-26-000200-index.htm"
+        },
+        {
+          "id": "DELL / DELL US",
+          "unit": "Dell Technologies",
+          "basis": "Quarterly · three tables",
+          "date": "2026-09-08",
+          "source": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000046/0001571996-26-000046-index.htm"
+        },
+        {
+          "id": "GE / GE US",
+          "unit": "GE Aerospace",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-20",
+          "source": "https://www.sec.gov/Archives/edgar/data/40545/000004054526000064/0000040545-26-000064-index.htm"
+        },
+        {
+          "id": "GEV / GEV US",
+          "unit": "GE Vernova Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-28",
+          "source": "https://www.sec.gov/Archives/edgar/data/1996810/000199681026000163/0001996810-26-000163-index.htm"
+        },
+        {
+          "id": "GILD / GILD US",
+          "unit": "Gilead Sciences Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-30",
+          "source": "https://www.sec.gov/Archives/edgar/data/882095/000088209526000039/0000882095-26-000039-index.htm"
+        },
+        {
+          "id": "GOOGL / GOOGL US / GOOG US / GOOG",
+          "unit": "Alphabet",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-29",
+          "source": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm"
+        },
+        {
+          "id": "GS / GS US",
+          "unit": "The Goldman Sachs Group Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-02",
+          "source": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000532/0000886982-26-000532-index.htm"
+        },
+        {
+          "id": "HD / HD US",
+          "unit": "The Home Depot Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-20",
+          "source": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/0001628280-26-075287-index.htm"
+        },
+        {
+          "id": "HPE",
+          "unit": "Hewlett Packard Enterprise",
+          "basis": "Quarterly · three tables",
+          "date": "2026-09-03",
+          "source": null
+        },
+        {
+          "id": "IBM / IBM US",
+          "unit": "International Business Machines Corp",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-22",
+          "source": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000095/0000051143-26-000095-index.htm"
+        },
+        {
+          "id": "INTC / INTC US",
+          "unit": "Intel",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-30",
+          "source": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/0000050863-26-000191-index.htm"
+        },
+        {
+          "id": "JNJ / JNJ US",
+          "unit": "Johnson & Johnson",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-21",
+          "source": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000197/0000200406-26-000197-index.htm"
+        },
+        {
+          "id": "JPM / JPM US",
+          "unit": "JPMorgan Chase & Co",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-03",
+          "source": "https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/0001628280-26-069523-index.htm"
+        },
+        {
+          "id": "KO / KO US",
+          "unit": "Coca-Cola Co",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-28",
+          "source": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067844/0001628280-26-067844-index.htm"
+        },
+        {
+          "id": "LIN / LIN US",
+          "unit": "Linde PLC",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-29",
+          "source": "https://www.sec.gov/Archives/edgar/data/1707925/000162828026068079/0001628280-26-068079-index.htm"
+        },
+        {
+          "id": "LLY / LLY US",
+          "unit": "Eli Lilly and Co",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-29",
+          "source": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000108/0000059478-26-000108-index.htm"
+        },
+        {
+          "id": "LRCX / LRCX US",
+          "unit": "Lam Research Corp",
+          "basis": "Quarterly · missing income",
+          "date": "2026-10-22",
+          "source": "https://www.sec.gov/Archives/edgar/data/707549/000070754926000054/0000707549-26-000054-index.htm"
+        },
+        {
+          "id": "MA / MA US",
+          "unit": "Mastercard Inc Class A",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-29",
+          "source": "https://www.sec.gov/Archives/edgar/data/1141391/000114139126000124/0001141391-26-000124-index.htm"
+        },
+        {
+          "id": "META / META US",
+          "unit": "Meta Platforms",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-22",
+          "source": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/0001628280-26-066773-index.htm"
+        },
+        {
+          "id": "MRK / MRK US",
+          "unit": "Merck & Co Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-04",
+          "source": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000248/0000310158-26-000248-index.htm"
+        },
+        {
+          "id": "MRVL",
+          "unit": "Marvell Technology",
+          "basis": "Quarterly · three tables",
+          "date": "2026-08-28",
+          "source": null
+        },
+        {
+          "id": "MS / MS US",
+          "unit": "Morgan Stanley",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-05",
+          "source": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000293/0000895421-26-000293-index.htm"
+        },
+        {
+          "id": "MSFT / MSFT US",
+          "unit": "Microsoft",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-28",
+          "source": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/0001193125-26-436133-index.htm"
+        },
+        {
+          "id": "MU / MU US",
+          "unit": "Micron Technology",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-09",
+          "source": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/0000723125-26-000015-index.htm"
+        },
+        {
+          "id": "NFLX / NFLX US",
+          "unit": "Netflix Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-21",
+          "source": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000291/0001065280-26-000291-index.htm"
+        },
+        {
+          "id": "NVDA / NVDA US",
+          "unit": "NVIDIA",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-17",
+          "source": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm"
+        },
+        {
+          "id": "ORCL / ORCL US",
+          "unit": "Oracle",
+          "basis": "Quarterly · three tables",
+          "date": "2026-09-11",
+          "source": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/0001193125-26-389274-index.htm"
+        },
+        {
+          "id": "PANW / PANW US",
+          "unit": "Palo Alto Networks Inc",
+          "basis": "Quarterly · missing income",
+          "date": "2026-11-19",
+          "source": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000033/0001327567-26-000033-index.htm"
+        },
+        {
+          "id": "PG / PG US",
+          "unit": "Procter & Gamble Co",
+          "basis": "Quarterly · missing income",
+          "date": "2026-10-22",
+          "source": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000256/0000080424-26-000256-index.htm"
+        },
+        {
+          "id": "PLTR / PLTR US",
+          "unit": "Palantir Technologies Inc Ordinary Shares - Class A",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-03",
+          "source": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/0001321655-26-000048-index.htm"
+        },
+        {
+          "id": "PM / PM US",
+          "unit": "Philip Morris International Inc",
+          "basis": "Quarterly · missing income",
+          "date": "2026-10-23",
+          "source": "https://www.sec.gov/Archives/edgar/data/1413329/000162828026066976/0001628280-26-066976-index.htm"
+        },
+        {
+          "id": "QCOM",
+          "unit": "Qualcomm",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-04",
+          "source": null
+        },
+        {
+          "id": "RTX / RTX US",
+          "unit": "RTX Corp",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-20",
+          "source": "https://www.sec.gov/Archives/edgar/data/101829/000010182926000031/0000101829-26-000031-index.htm"
+        },
+        {
+          "id": "SHOP / SHOP US",
+          "unit": "Shopify Inc Class A",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-03",
+          "source": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000068/0001594805-26-000068-index.htm"
+        },
+        {
+          "id": "SHOP CN",
+          "unit": "Shopify Inc Class A",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-03",
+          "source": null
+        },
+        {
+          "id": "SKHY / SKHY US / 000660.KS",
+          "unit": "SK hynix",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-16",
+          "source": null
+        },
+        {
+          "id": "SMCI",
+          "unit": "Super Micro Computer",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-06",
+          "source": null
+        },
+        {
+          "id": "SNPS",
+          "unit": "Synopsys",
+          "basis": "Quarterly · three tables",
+          "date": "2026-08-26",
+          "source": null
+        },
+        {
+          "id": "SPCX / SPCX US",
+          "unit": "Space Exploration Technologies Corp Class A",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-22",
+          "source": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/0001628280-26-066880-index.htm"
+        },
+        {
+          "id": "TMO / TMO US",
+          "unit": "Thermo Fisher Scientific Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-30",
+          "source": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000179/0000097745-26-000179-index.htm"
+        },
+        {
+          "id": "TSLA / TSLA US",
+          "unit": "Tesla Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-22",
+          "source": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/0001628280-26-066775-index.htm"
+        },
+        {
+          "id": "TSM / TSM US / 2330.TW",
+          "unit": "TSMC",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-13",
+          "source": "https://investor.tsmc.com/english/financial-reports"
+        },
+        {
+          "id": "TXN / TXN US",
+          "unit": "Texas Instruments Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-23",
+          "source": "https://www.sec.gov/Archives/edgar/data/97476/000009747626000169/0000097476-26-000169-index.htm"
+        },
+        {
+          "id": "UNH / UNH US",
+          "unit": "UnitedHealth Group Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-03",
+          "source": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/0000731766-26-000266-index.htm"
+        },
+        {
+          "id": "V / V US",
+          "unit": "Visa Inc Class A",
+          "basis": "Quarterly · three tables",
+          "date": "2026-07-29",
+          "source": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000104/0001403161-26-000104-index.htm"
+        },
+        {
+          "id": "VRT",
+          "unit": "Vertiv",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-28",
+          "source": null
+        },
+        {
+          "id": "WFC / WFC US",
+          "unit": "Wells Fargo & Co",
+          "basis": "Quarterly · three tables",
+          "date": "2026-10-28",
+          "source": "https://www.sec.gov/Archives/edgar/data/72971/000007297126000327/0000072971-26-000327-index.htm"
+        },
+        {
+          "id": "WMT / WMT US",
+          "unit": "Walmart Inc",
+          "basis": "Quarterly · three tables",
+          "date": "2026-08-28",
+          "source": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/0000104169-26-000174-index.htm"
+        },
+        {
+          "id": "XOM / XOM US",
+          "unit": "ExxonMobil Holdings Corp",
+          "basis": "Quarterly · three tables",
+          "date": "2026-11-02",
+          "source": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/0002115436-26-000020-index.htm"
+        }
+      ]
     },
     {
       "key": "filings",
@@ -1540,15 +2271,220 @@
       "date": null,
       "owner": "Reference directory",
       "cadence": "Snapshot",
-      "definition": "Undated reference only. No verified NAV timestamp. Personal overrides remain in the browser. Match quoted bonds separately by ISIN and currency.",
+      "definition": "Separate bond matches by ISIN and currency · 34 listings. Original reference values remain undated.",
       "consumers": "Master Pivot • Quick Access",
       "rights": "Reuse unverified",
       "status": "Undated",
       "age": 0,
       "checked": null,
-      "kind": "Unknown",
+      "kind": "Reference",
       "sha256": "e1046f084f8389102727a1f5fe9cc06e81a8f9f76895dc141bc2e431181bfc4e",
-      "detail": []
+      "detail": [
+        {
+          "id": "US91282CJJ18",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US91282CJZ59",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US91282CMM00",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810FT08",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810PT97",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810PU60",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810PX00",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810QC53",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810QE10",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810QN19",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810QQ40",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TC27",
+          "unit": "USD per 100",
+          "basis": "WSJ · quote unavailable · separate FedInvest EOD 2026-12-30",
+          "date": null
+        },
+        {
+          "id": "US912810QW18",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TM09",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TW80",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TZ12",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RJ97",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RK60",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810UL07",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RM27",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RP57",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810RQ31",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810UV88",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SA79",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SD19",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SF66",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SL35",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810SZ21",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US912810TL26",
+          "unit": "USD per 100",
+          "basis": "WSJ · bid / ask · separate FedInvest EOD 2026-12-30",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "US87973RAW07",
+          "unit": "USD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "AU000XCLWAP3",
+          "unit": "AUD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "SGXF47639806",
+          "unit": "SGD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "SG3261987691",
+          "unit": "SGD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        },
+        {
+          "id": "SGXF75438295",
+          "unit": "SGD per 100",
+          "basis": "Bondsupermart · bid / ask",
+          "date": "2026-12-31"
+        }
+      ]
     },
     {
       "key": "funds",
@@ -1559,13 +2495,13 @@
       "date": null,
       "owner": "Reference directory",
       "cadence": "Snapshot",
-      "definition": "Undated reference only. No verified NAV timestamp. Personal overrides remain in the browser. Match quoted bonds separately by ISIN and currency.",
+      "definition": "3,870 positive undated last prices. 16 unavailable. No verified NAV timestamp. Require exact ISIN, class, currency and provider date.",
       "consumers": "Master Pivot • Quick Access",
       "rights": "Reuse unverified",
       "status": "Undated",
       "age": 0,
       "checked": null,
-      "kind": "Unknown",
+      "kind": "Reference",
       "sha256": "e1046f084f8389102727a1f5fe9cc06e81a8f9f76895dc141bc2e431181bfc4e",
       "detail": []
     },
@@ -1616,7 +2552,7 @@
       "date": "2026-12-30",
       "owner": "Observatory publisher",
       "cadence": "Wed 09:17 SGT",
-      "definition": "513,492 records. 14 checked, 141 failed in this refresh. Each series retains its own observation dates and licence.",
+      "definition": "513,492 records. 14 checked, 141 native checks failed. 17 retained series also have a matched daily chart. Dates in the last column refer to native history.",
       "consumers": "FRED Observatory • Macro",
       "rights": "Series specific",
       "status": "Partial",
@@ -1624,7 +2560,938 @@
       "checked": "2026-12-30T15:53:40.398021+08:00",
       "kind": "Snapshot",
       "sha256": "a5fd8712caaa3a68b504367a6b87b3b08feb52153ed0890b1fb5386c44dcc6d6",
-      "detail": []
+      "detail": [
+        {
+          "id": "BAMLC0A0CM",
+          "unit": "Investment grade OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLC0A1CAAA",
+          "unit": "AAA OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLC0A2CAA",
+          "unit": "AA OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLC0A3CA",
+          "unit": "A OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLC0A4CBBB",
+          "unit": "BBB OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLH0A0HYM2",
+          "unit": "High yield OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLH0A1HYBB",
+          "unit": "BB OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLH0A2HYB",
+          "unit": "B OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLH0A3HYC",
+          "unit": "CCC & lower OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "CLDACBM027SBOG",
+          "unit": "Construction lending",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "CORCCACBS",
+          "unit": "Card charge-offs",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "CORCREXFACBS",
+          "unit": "CRE charge-offs",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "CPIAUCNS",
+          "unit": "CPI headline · NSA",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "CPIAUCSL",
+          "unit": "CPI · headline",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "CPILFENS",
+          "unit": "CPI core · NSA",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "CPILFESL",
+          "unit": "CPI · core",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "CREACBM027SBOG",
+          "unit": "Total CRE lending",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "DEXSIUS",
+          "unit": "SGD per USD",
+          "basis": "Native retained · daily chart USD/SGD through 2026-12-24",
+          "date": "2026-11-06"
+        },
+        {
+          "id": "DEXSZUS",
+          "unit": "CHF per USD",
+          "basis": "Native retained · daily chart USD/CHF through 2026-12-24",
+          "date": "2026-11-06"
+        },
+        {
+          "id": "DFII10",
+          "unit": "Real yield 10Y",
+          "basis": "Native retained · daily chart TIPS 10Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS10",
+          "unit": "Treasury 10Y",
+          "basis": "Native retained · daily chart UST 10Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS2",
+          "unit": "Treasury 2Y",
+          "basis": "Native retained · daily chart UST 2Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS30",
+          "unit": "Treasury 30Y",
+          "basis": "Native retained · daily chart UST 30Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DPSACBW027SBOG",
+          "unit": "Bank deposits",
+          "basis": "Native retained",
+          "date": "2026-11-04"
+        },
+        {
+          "id": "DRALACBS",
+          "unit": "All bank loan arrears",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DRBLACBS",
+          "unit": "Business loan arrears",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DRCCLACBS",
+          "unit": "Credit card arrears",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DRCLACBS",
+          "unit": "Consumer arrears",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DRCRELEXFACBS",
+          "unit": "Bank CRE arrears",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DRCRELEXFOBS",
+          "unit": "CRE · other banks",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DRCRELEXFT100S",
+          "unit": "CRE · top 100 banks",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DROCLACBS",
+          "unit": "Other consumer arrears",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DRSFRMACBS",
+          "unit": "Mortgage arrears",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DRSREACBS",
+          "unit": "Property loan arrears",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "DRTSCILM",
+          "unit": "Business standards",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "DTWEXBGS",
+          "unit": "Broad dollar",
+          "basis": "Native retained",
+          "date": "2026-11-06"
+        },
+        {
+          "id": "EFFR",
+          "unit": "Effective fed funds",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "FDHBFIN",
+          "unit": "Foreign federal debt",
+          "basis": "Native retained",
+          "date": "2026-01-01"
+        },
+        {
+          "id": "GDP",
+          "unit": "Nominal GDP",
+          "basis": "Native retained",
+          "date": "2026-07-01"
+        },
+        {
+          "id": "GDPC1",
+          "unit": "Real GDP",
+          "basis": "Native retained",
+          "date": "2026-07-01"
+        },
+        {
+          "id": "GFDEGDQ188S",
+          "unit": "Federal debt / GDP",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "GS10",
+          "unit": "Treasury 10Y · monthly",
+          "basis": "Native retained · monthly DGS10 mean is a separate calculation",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "HOUST",
+          "unit": "Housing starts",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "ICSA",
+          "unit": "Initial claims",
+          "basis": "Native retained",
+          "date": "2026-11-07"
+        },
+        {
+          "id": "INDPRO",
+          "unit": "Industrial production",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "M2SL",
+          "unit": "M2 money supply",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "MORTGAGE30US",
+          "unit": "Mortgage rate 30Y",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "NFCI",
+          "unit": "Financial conditions",
+          "basis": "Native retained",
+          "date": "2026-11-06"
+        },
+        {
+          "id": "PAYEMS",
+          "unit": "Nonfarm payrolls",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "PCEPILFE",
+          "unit": "PCE · core",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "PERMIT",
+          "unit": "Housing permits",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "RRPONTSYD",
+          "unit": "Reverse repo",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "SAHMREALTIME",
+          "unit": "Sahm indicator",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "SMPACBM027SBOG",
+          "unit": "Multifamily lending",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "SNFACBM027SBOG",
+          "unit": "Nonresidential lending",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "SOFR",
+          "unit": "SOFR",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "STLFSI4",
+          "unit": "Financial stress",
+          "basis": "Native retained",
+          "date": "2026-11-06"
+        },
+        {
+          "id": "SUBLPDRCSC",
+          "unit": "Construction standards",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "SUBLPDRCSM",
+          "unit": "Multifamily standards",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "SUBLPDRCSN",
+          "unit": "CRE lending standards",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "T10Y2Y",
+          "unit": "10Y minus 2Y",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "T10Y3M",
+          "unit": "10Y minus 3M",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "T10YIE",
+          "unit": "Breakeven 10Y",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "TDSP",
+          "unit": "Debt-service ratio",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "THREEFYTP10",
+          "unit": "Term premium 10Y",
+          "basis": "Native retained",
+          "date": "2026-11-06"
+        },
+        {
+          "id": "UNRATE",
+          "unit": "Unemployment",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "WALCL",
+          "unit": "Fed assets",
+          "basis": "Native retained",
+          "date": "2026-11-11"
+        },
+        {
+          "id": "WRESBAL",
+          "unit": "Bank reserves",
+          "basis": "Native retained",
+          "date": "2026-11-11"
+        },
+        {
+          "id": "WTREGEN",
+          "unit": "Treasury cash",
+          "basis": "Native retained",
+          "date": "2026-11-11"
+        },
+        {
+          "id": "BAA10Y",
+          "unit": "Baa less 10Y Treasury",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLC0A0CMEY",
+          "unit": "IG corporate yield",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLC0A4CBBBEY",
+          "unit": "BBB corporate yield",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLCC0A0CMTRIV",
+          "unit": "IG bond total return",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLEMCBPIEY",
+          "unit": "EM corporate yield",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLEMCBPIOAS",
+          "unit": "EM corporate OAS",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLH0A0HYM2EY",
+          "unit": "HY corporate yield",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLH0A1HYBBEY",
+          "unit": "BB corporate yield",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BAMLHYH0A0HYM2TRIV",
+          "unit": "HY bond total return",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "BOPGSTB",
+          "unit": "Goods & services trade balance",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "BOPTEXP",
+          "unit": "Goods & services exports",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "BOPTIMP",
+          "unit": "Goods & services imports",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "BUSLOANS",
+          "unit": "Commercial & industrial loans",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "CCSA",
+          "unit": "Continuing jobless claims",
+          "basis": "Native retained",
+          "date": "2026-10-31"
+        },
+        {
+          "id": "CES0500000003",
+          "unit": "Average hourly earnings",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "CPATAX",
+          "unit": "Corporate profits after tax",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "CSUSHPINSA",
+          "unit": "US national home prices",
+          "basis": "Native retained",
+          "date": "2026-08-01"
+        },
+        {
+          "id": "DCOILWTICO",
+          "unit": "WTI crude oil",
+          "basis": "Native retained",
+          "date": "2026-11-11"
+        },
+        {
+          "id": "DCPF3M",
+          "unit": "Financial commercial paper · 3M",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DCPN3M",
+          "unit": "Nonfinancial commercial paper · 3M",
+          "basis": "Native retained",
+          "date": "2026-11-05"
+        },
+        {
+          "id": "DFII20",
+          "unit": "Real Treasury 20Y",
+          "basis": "Native retained · daily chart TIPS 20Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DFII30",
+          "unit": "Real Treasury 30Y",
+          "basis": "Native retained · daily chart TIPS 30Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DFII5",
+          "unit": "Real Treasury 5Y",
+          "basis": "Native retained · daily chart TIPS 5Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS1",
+          "unit": "Treasury 1Y",
+          "basis": "Native retained · daily chart UST 1Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS1MO",
+          "unit": "Treasury 1MO",
+          "basis": "Native retained · daily chart UST 1M through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS20",
+          "unit": "Treasury 20Y",
+          "basis": "Native retained · daily chart UST 20Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS3",
+          "unit": "Treasury 3Y",
+          "basis": "Native retained · daily chart UST 3Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS3MO",
+          "unit": "Treasury 3MO",
+          "basis": "Native retained · daily chart UST 3M through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS5",
+          "unit": "Treasury 5Y",
+          "basis": "Native retained · daily chart UST 5Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS6MO",
+          "unit": "Treasury 6MO",
+          "basis": "Native retained · daily chart UST 6M through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DGS7",
+          "unit": "Treasury 7Y",
+          "basis": "Native retained · daily chart UST 7Y through 2026-12-30",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "DJIA",
+          "unit": "Dow Jones Industrial Average",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "DSPIC96",
+          "unit": "Real disposable income",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "FDHBFRBN",
+          "unit": "Federal debt held by Fed",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "FDHBPIN",
+          "unit": "Federal debt held by private investors",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "FYGFDPUN",
+          "unit": "Federal debt held by public",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "FYOINT",
+          "unit": "Federal interest outlays",
+          "basis": "Native retained",
+          "date": "2026-09-30"
+        },
+        {
+          "id": "GFDEBTN",
+          "unit": "Gross federal debt",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "IEABC",
+          "unit": "Current-account balance",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "IIPUSASSQ",
+          "unit": "US external financial assets",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "IIPUSLIAQ",
+          "unit": "US external financial liabilities",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "IIPUSNETIQ",
+          "unit": "Net international investment position",
+          "basis": "Native retained",
+          "date": "2026-04-01"
+        },
+        {
+          "id": "IQ",
+          "unit": "Export prices",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "IR",
+          "unit": "Import prices",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "IRLTLT01CHM156N",
+          "unit": "Switzerland government 10Y",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "IRLTLT01DEM156N",
+          "unit": "Germany government 10Y",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "IRLTLT01GBM156N",
+          "unit": "UK government 10Y",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "IRLTLT01JPM156N",
+          "unit": "Japan government 10Y",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "ISRATIO",
+          "unit": "Inventories / sales",
+          "basis": "Native retained",
+          "date": "2026-08-01"
+        },
+        {
+          "id": "JTSJOL",
+          "unit": "Job openings",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "MTSDS133FMS",
+          "unit": "Federal surplus / deficit",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "MTSO133FMS",
+          "unit": "Federal outlays",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "MTSR133FMS",
+          "unit": "Federal receipts",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "NASDAQ100",
+          "unit": "Nasdaq-100",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "NASDAQBANK",
+          "unit": "Nasdaq Bank",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "NASDAQCOM",
+          "unit": "Nasdaq Composite",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "NASDAQXNDX",
+          "unit": "Nasdaq-100 total return",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "OPHNFB",
+          "unit": "Labour productivity",
+          "basis": "Native retained",
+          "date": "2026-07-01"
+        },
+        {
+          "id": "PCEC96",
+          "unit": "Real consumption",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "PCEPI",
+          "unit": "Headline PCE prices",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "PSAVERT",
+          "unit": "Personal saving rate",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "RRSFS",
+          "unit": "Real retail sales",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "SP500",
+          "unit": "S&P 500",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "T5YIE",
+          "unit": "5Y breakeven inflation",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "T5YIFR",
+          "unit": "5Y forward inflation compensation",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "TCU",
+          "unit": "Capacity utilisation",
+          "basis": "Native retained",
+          "date": "2026-09-01"
+        },
+        {
+          "id": "TREAST",
+          "unit": "Fed Treasury securities",
+          "basis": "Native retained",
+          "date": "2026-11-11"
+        },
+        {
+          "id": "ULCNFB",
+          "unit": "Unit labour costs",
+          "basis": "Native retained",
+          "date": "2026-07-01"
+        },
+        {
+          "id": "USREC",
+          "unit": "US recession indicator",
+          "basis": "Native retained",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "VIXCLS",
+          "unit": "VIX volatility",
+          "basis": "Native retained",
+          "date": "2026-11-12"
+        },
+        {
+          "id": "VXVCLS",
+          "unit": "3M equity volatility",
+          "basis": "Native retained",
+          "date": "2026-11-13"
+        },
+        {
+          "id": "NY_Auto",
+          "unit": "Auto balances 90+ days delinquent",
+          "basis": "Native checked",
+          "date": "2026-07-01"
+        },
+        {
+          "id": "NY_Student_Loan",
+          "unit": "Student loan balances 90+ days delinquent",
+          "basis": "Native checked",
+          "date": "2026-07-01"
+        },
+        {
+          "id": "NY_HELOC",
+          "unit": "HELOC balances 90+ days delinquent",
+          "basis": "Native checked",
+          "date": "2026-07-01"
+        },
+        {
+          "id": "AUCTION",
+          "unit": "10Y nominal note auctions · full published fields",
+          "basis": "Native checked",
+          "date": "2026-12-08"
+        },
+        {
+          "id": "TIC",
+          "unit": "Major foreign holders of Treasury securities",
+          "basis": "Native checked",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "CENSUS_GOODS_TRADE_COUNTRIES",
+          "unit": "U.S. goods imports, exports and balance by country or area",
+          "basis": "Native checked",
+          "date": "2026-10-01"
+        },
+        {
+          "id": "FED_TREASURY_STOCKS",
+          "unit": "Treasury securities by holder sector: amounts outstanding",
+          "basis": "Native checked",
+          "date": "2026-09-30"
+        },
+        {
+          "id": "FED_TREASURY_TRANSACTIONS_NSA",
+          "unit": "Treasury securities by sector: financial transactions, not seasonally adjusted",
+          "basis": "Native checked",
+          "date": "2026-09-30"
+        },
+        {
+          "id": "FED_TREASURY_TRANSACTIONS_SAAR",
+          "unit": "Treasury securities by sector: financial transactions, seasonally adjusted annual rate",
+          "basis": "Native checked",
+          "date": "2026-09-30"
+        },
+        {
+          "id": "TREASURY_DEBT_PENNY",
+          "unit": "Daily gross federal debt, public holdings and intragovernmental holdings",
+          "basis": "Native checked",
+          "date": "2026-12-28"
+        },
+        {
+          "id": "TREASURY_MSPD_MARKET",
+          "unit": "Month-end marketable Treasury security detail with maturity and outstanding amounts",
+          "basis": "Native checked",
+          "date": "2026-11-30"
+        },
+        {
+          "id": "TREASURY_MSPD_NONMARKET",
+          "unit": "Month-end nonmarketable Treasury security detail with maturity and outstanding amounts",
+          "basis": "Native checked",
+          "date": "2026-11-30"
+        },
+        {
+          "id": "TREASURY_MSPD_SUMMARY",
+          "unit": "Month-end federal debt by security type and public/intragovernmental holders",
+          "basis": "Native checked",
+          "date": "2026-11-30"
+        },
+        {
+          "id": "TREASURY_OFS2_20Y_ARCHIVE",
+          "unit": "Quarter-end estimated Treasury ownership, backfilled from official archived bulletins",
+          "basis": "Native checked",
+          "date": "2026-09-30"
+        },
+        {
+          "id": "TREASURY_OFS2_PUBLICATIONS",
+          "unit": "Estimated ownership of Treasury securities, all available machine-readable publications",
+          "basis": "Native retained",
+          "date": "2026-06-30"
+        }
+      ]
     },
     {
       "key": "macro",
@@ -1664,5 +3531,69 @@
       "sha256": "2fda180fcfaf2e6b2f6687efd0a0a3e8bacb717dcfd24ec804b3850cf3f5acc9",
       "detail": []
     }
-  ]
+  ],
+  "clients": {
+    "schema": 1,
+    "market": "https://raw.githubusercontent.com/notwins/market-intelligence-hub/market-prices/",
+    "support": {
+      "proxy": {
+        "path": "data/temasek-2070-treasury-history.json",
+        "sha256": "7944f33e74d51d2557f96ea6694268c507c808c935c29156000724ee9946dbf6"
+      },
+      "adjustments": {
+        "path": "data/cross-asset-adjustments.json",
+        "sha256": "efb00e87070e89e2160a1ae3ac1a9503ea3266579c0a97be4934fd074062c0eb"
+      },
+      "zero": {
+        "path": "data/cross-asset-zero-curve.json",
+        "sha256": "8b057e46513bc6d03fe61f282e36271d77737ca740abb0e9cab321fe787cc6e7"
+      },
+      "peers": {
+        "path": "data/nvda-peer-latest.json",
+        "sha256": "e384bcf4744822b3e22267f610d4247f068ce76d6120ab37fe65e4d8f25f5560"
+      },
+      "accounts": {
+        "path": "data/cross-asset-filings.json",
+        "sha256": "1a136e7921e6934435256c2ead5ca32f1708640ff2080827b9966a7ff01d9407"
+      },
+      "grids": {
+        "path": "tools/accumulator-quotes.js",
+        "sha256": "048456c161486ebfdf639b6c4d94ecc8456b1d9c502c1d68b3ffc2a0431af3f1"
+      },
+      "spreads": {
+        "path": "tools/accumulator-spread-quotes.js",
+        "sha256": "fe0f0a6a7ca31b81e9e2d8aec2461c2a47e027e5ccf3858701f51e452819cae4"
+      }
+    },
+    "bonds": [
+      "treasury",
+      "sgs",
+      "bonds",
+      "fred-weekly-yields",
+      "proxy"
+    ],
+    "cross": [
+      "fx",
+      "fred-weekly-fx",
+      "adjustments",
+      "bonds",
+      "terms",
+      "zero",
+      "creditUSD",
+      "peers",
+      "accounts",
+      "statements"
+    ],
+    "nvda": [
+      "grids",
+      "spreads"
+    ],
+    "desktop": [
+      "sgs",
+      "treasury",
+      "bonds",
+      "curve",
+      "fx"
+    ]
+  }
 }

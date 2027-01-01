@@ -54,6 +54,7 @@ for(const ticker of ['C','GD']){
   assert.match(D.assessment(rows,'2027-02-01','2027-01-05',100).reason,/Stale/);
 }
 for(const [ticker,annual,ytd,comp,period,filed,next,prior] of [
+  ['XOM',670,818,516,'2026-09-30','2026-11-02','2026-11-03',7.77],
   ['C',699,907,578,'2026-09-30','2026-11-05','2026-11-06',9.28],
   ['GD',1545,1283,1129,'2026-10-04','2026-10-30','2026-11-02',16.40],
   ['NEE',330,482,257,'2026-09-30','2026-10-21','2026-10-22',4.45]
@@ -98,6 +99,14 @@ const bonds={schema_version:1,instruments:[{isin:'TEST',currency:'USD',id:'one'}
 assert.equal(D.bond(bonds,'TEST','USD',a,'ask').value,98);
 assert.equal(D.bond(bonds,'TEST','USD',a,'bid').value,null);
 assert.equal(D.bond(bonds,'TEST','SGD',a,'ask').value,null);
+const testId='US912810TC27';
+const endDay={schema_version:1,observations:[{date:a,prices:[[testId,65.59375]]}]};
+assert.equal(D.treasuryPrice(endDay,testId,'USD',a).value,65.59375);
+assert.equal(D.treasuryPrice(endDay,testId,'SGD',a).value,null);
+assert.equal(D.treasuryPrice(endDay,testId,'USD',b).value,null);
+assert.equal(D.bond(bonds,testId,'USD',a,'bid').value,null);
+endDay.observations.push(endDay.observations[0]);
+assert.equal(D.treasuryPrice(endDay,testId,'USD',a).value,null);
 const m=matrix.prepare([{ticker:'NVDA',history:{rows:daily.map(([date,close])=>({date,close}))},trailing:[[b,8]],filingPE:[[b,5.5],[c,6]]}],{asOf:d});
 const pe=m.reports[0].metrics.find(x=>x.key==='pe');
 assert.deepEqual(pe.cells.slice(0,4),[{value:null},{value:8},{value:6,derived:true},{value:null}]);

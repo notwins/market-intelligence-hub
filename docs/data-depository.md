@@ -28,7 +28,16 @@ Load `market-data.js` before the existing readers. Use `MarketData.observe({metr
 | FX, rates and macro | refresh_market_history, daily and verified projections, FRED catalogue, SG statistics and macro publisher | Direct adapters and existing weekly and monthly readers. Observatory failures retain prior dates. |
 | Gold and benchmarks | Metals CSV, SPX history, exchange register | Provider cutoffs remain distinct. Keep ^GSPC separate from total return and gold spot separate from the manual register series. |
 | Research and news | Independent content repository | Existing schema 1 delivery unchanged. Catalogue reads metadata only. No cross-build or frozen edition rewrite. |
-| PDF and desktop | Browser matrix uses this reader. External renderers and desktop skins already consume selected public manifests. | External pinned bundles, desktop overrides, private caches and independent schedules are outside this UI deployment. No equivalence claim for those outputs. |
+| PDF and desktop | Group 1 uses the browser reader. Cross-Asset, Bond Prices and NVDA pricing use the edition reader. Desktop reads the catalogue, price register and linked domain files. | Renderer assets, local overrides, private caches and delivery stay outside the public site. |
+
+### Edition inputs
+
+The catalogue's versioned `clients` section identifies existing source files for each consumer. The standalone `scripts/depository_inputs.py` reader takes `cross`, `bonds` or `nvda`, a verified `--renderer` directory, `--date YYYY-MM-DD`, a shared private `--cache` for that edition and an individual `--output-dir`. Use `desktop` without a renderer for a read-only snapshot check. Never include cache or rendered files in the Pages artifact.
+
+* Run once per applicable profile. The first invocation pins the last successful Pages revision and the eligible market-prices revision at 09:00 Singapore time. Later profiles reuse those revisions. Keep the renderer-specific cutoff checks and release requirements. A rebuilt Pages digest is eligible only for the same file at the pinned revision.
+* `--preview SITE PRICES` uses local trees in an isolated cache for today's preview. It cannot populate a scheduled edition. Check the contract offline with `python scripts/test_depository_inputs.py`.
+* Keep a missing indicative quote blank even if `MarketData.observe` returns `treasury_eod` for that USD ISIN on that date. Par yields, model prices and desk sides have separate bases. The Observatory preserves native dates and checks a verified daily series for coverage before using it on a chart.
+* [ExxonMobil's Q3 disclosure](https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm) documents the one-for-one reorganisation. Estimate trailing diluted EPS from [FY 2025](https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm) plus current less prior comparable nine months. Use the new figure after 2 November 2026.
 
 ## Release and intake
 
