@@ -15,9 +15,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 12,
-      "checked": "2027-01-02T00:09:29.435871Z",
+      "checked": "2027-01-02T04:04:04.156081Z",
       "kind": "Observation",
-      "sha256": "731ec0e024defaa314e0142fa881389fa2f100fd0cb718a6fa83b9400577244c",
+      "sha256": "8ada01f7c904c112591ae3d433b41f3b8a8fa6f58f3b6152bb7e07c1a3c69da5",
       "detail": [
         {
           "id": "AUD/USD",
@@ -364,9 +364,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 6,
-      "checked": "2027-01-02T00:09:29.435871Z",
+      "checked": "2027-01-02T04:04:04.156081Z",
       "kind": "Observation",
-      "sha256": "731ec0e024defaa314e0142fa881389fa2f100fd0cb718a6fa83b9400577244c",
+      "sha256": "8ada01f7c904c112591ae3d433b41f3b8a8fa6f58f3b6152bb7e07c1a3c69da5",
       "detail": [
         {
           "id": "UST 1M",
@@ -461,9 +461,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 6,
-      "checked": "2027-01-02T00:09:29.435871Z",
+      "checked": "2027-01-02T04:04:04.156081Z",
       "kind": "Observation",
-      "sha256": "731ec0e024defaa314e0142fa881389fa2f100fd0cb718a6fa83b9400577244c",
+      "sha256": "8ada01f7c904c112591ae3d433b41f3b8a8fa6f58f3b6152bb7e07c1a3c69da5",
       "detail": [
         {
           "id": "TIPS 5Y",
@@ -554,9 +554,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 75,
-      "checked": "2027-01-02T00:09:29.435871Z",
+      "checked": "2027-01-02T04:04:04.156081Z",
       "kind": "Period",
-      "sha256": "da6b63919537f64f71658dc9ad25415b57494dccf3d61da5efae53e4adc3e470",
+      "sha256": "5eb18d92445dd21a07b70787bdb0e4f3d37897493c3cf259009ceacfa4694f25",
       "detail": []
     },
     {
@@ -649,9 +649,9 @@
       "rights": "Reuse unverified",
       "status": "Partial",
       "age": 6,
-      "checked": "2027-01-02T03:17:48Z",
+      "checked": "2027-01-02T04:03:43Z",
       "kind": "Observation",
-      "sha256": "5c18a28405248f70bf461ed3f109cfdb554ba4d4adaf8c7f5d110c74e64b695f",
+      "sha256": "6174c530e69eb429725c5d4d3e1382ef984344c10c0b7299f83133c12e81ac24",
       "detail": [
         {
           "id": "US91282CJJ18",
@@ -875,7 +875,7 @@
       "age": 6,
       "checked": null,
       "kind": "Observation",
-      "sha256": "147818d5ed9861ec41d7ede5b9fe69a872dc390b6467314d8b8e3edf7d815334",
+      "sha256": "8e487ec6bb466614fb673c9997347fa0f7f3341d18846408db8fc761b5817056",
       "detail": []
     },
     {
@@ -894,7 +894,7 @@
       "age": 6,
       "checked": null,
       "kind": "Observation",
-      "sha256": "147818d5ed9861ec41d7ede5b9fe69a872dc390b6467314d8b8e3edf7d815334",
+      "sha256": "8e487ec6bb466614fb673c9997347fa0f7f3341d18846408db8fc761b5817056",
       "detail": []
     },
     {
