@@ -15,9 +15,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 12,
-      "checked": "2027-01-02T04:04:04.156081Z",
+      "checked": "2027-01-02T05:43:26.380439Z",
       "kind": "Observation",
-      "sha256": "8ada01f7c904c112591ae3d433b41f3b8a8fa6f58f3b6152bb7e07c1a3c69da5",
+      "sha256": "229f24e30a31e189a9a5cb253f4f7c172b07d8afb3312fa1c1f740c3f2700c54",
       "detail": [
         {
           "id": "AUD/USD",
@@ -364,9 +364,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 6,
-      "checked": "2027-01-02T04:04:04.156081Z",
+      "checked": "2027-01-02T05:43:26.380439Z",
       "kind": "Observation",
-      "sha256": "8ada01f7c904c112591ae3d433b41f3b8a8fa6f58f3b6152bb7e07c1a3c69da5",
+      "sha256": "229f24e30a31e189a9a5cb253f4f7c172b07d8afb3312fa1c1f740c3f2700c54",
       "detail": [
         {
           "id": "UST 1M",
@@ -461,9 +461,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 6,
-      "checked": "2027-01-02T04:04:04.156081Z",
+      "checked": "2027-01-02T05:43:26.380439Z",
       "kind": "Observation",
-      "sha256": "8ada01f7c904c112591ae3d433b41f3b8a8fa6f58f3b6152bb7e07c1a3c69da5",
+      "sha256": "229f24e30a31e189a9a5cb253f4f7c172b07d8afb3312fa1c1f740c3f2700c54",
       "detail": [
         {
           "id": "TIPS 5Y",
@@ -554,9 +554,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 75,
-      "checked": "2027-01-02T04:04:04.156081Z",
+      "checked": "2027-01-02T05:43:26.380439Z",
       "kind": "Period",
-      "sha256": "5eb18d92445dd21a07b70787bdb0e4f3d37897493c3cf259009ceacfa4694f25",
+      "sha256": "ffcf70f843f65c90a25eaefefacbd09741b7fa9eec9d50ff0255912ff5ca3eb7",
       "detail": []
     },
     {
@@ -875,7 +875,7 @@
       "age": 6,
       "checked": null,
       "kind": "Observation",
-      "sha256": "8e487ec6bb466614fb673c9997347fa0f7f3341d18846408db8fc761b5817056",
+      "sha256": "27e4275a9035f54876d4aaa0bdc560d2dd2e8a4f1e18b6b5adc57aaa700e19fe",
       "detail": []
     },
     {
@@ -894,7 +894,7 @@
       "age": 6,
       "checked": null,
       "kind": "Observation",
-      "sha256": "8e487ec6bb466614fb673c9997347fa0f7f3341d18846408db8fc761b5817056",
+      "sha256": "27e4275a9035f54876d4aaa0bdc560d2dd2e8a4f1e18b6b5adc57aaa700e19fe",
       "detail": []
     },
     {

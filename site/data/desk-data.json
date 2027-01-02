@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "29a7c7c9a8c87c31ae73ef139ad030aad0abbd5a",
-  "built_at": "2027-01-02T05:39:20.009485+00:00",
+  "source_commit": "f36364afe59c02691a05dda81a6cf91fc96e7e22",
+  "built_at": "2027-01-02T13:44:51.957251+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -11780,8 +11780,7 @@
         }
       ],
       "news_ids": [
-        "01abf7dff787ccbf0cfb",
-        "c1969c13d95bb9973ad3"
+        "5635201acc126a8e1828"
       ],
       "research_href": "search.html?q=GOOGL"
     },
@@ -27907,9 +27906,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "cd85a5736ec3a718175f"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=TSLA"
     },
     {
@@ -30915,7 +30912,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2027-01-02T04:04:04.156081Z",
+      "checked_at": "2027-01-02T05:43:26.380439Z",
       "last_attempt": null,
       "history": [
         {
@@ -31052,7 +31049,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2027-01-02T04:04:04.156081Z",
+      "checked_at": "2027-01-02T05:43:26.380439Z",
       "last_attempt": null,
       "history": [
         {
@@ -31189,7 +31186,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2027-01-02T04:04:04.156081Z",
+      "checked_at": "2027-01-02T05:43:26.380439Z",
       "last_attempt": null,
       "history": [
         {
@@ -31326,7 +31323,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2027-01-02T04:04:04.156081Z",
+      "checked_at": "2027-01-02T05:43:26.380439Z",
       "last_attempt": null,
       "history": [
         {
@@ -31858,10 +31855,10 @@
   ],
   "news": [
     {
-      "id": "01abf7dff787ccbf0cfb",
-      "title": "Judge rejects Google, Meta, TikTok bid to block California youth social media law",
-      "href": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPNDZ4SUZuNVJpdktKR3BHbEFOc3Y4dWFMeGJ4cFFKWVp3dWpVbGdGdlEyenpKSkZleTFMcDBCdWY3REtqNXByMjg4MF9CalAxejYxZUVaV1d2cXQzaVFSeDBFYzJZMy1rc2hhZmNtWDR3bFRkVDduMm11Tmx5TUR1UUpxTGw0SVFfbGJOMnoxb1o1X0FCUGUyZV9KMU8wTWVUbzY3Nm9yRkFveFo1NG5VOEV1LVRvd0VKR2c?oc=5",
-      "published_at": "2026-12-30T22:52:00+00:00",
+      "id": "5635201acc126a8e1828",
+      "title": "India delays UPI market-share cap, easing path for PhonePe, Google Pay",
+      "href": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOTUtuenNTd3V4di1oRlJHTmwzenpkeFdmMXFCWlR6V2JFTGV0bmxLTFZxNXQyZGZwMFJnZE9aai1wYjVMZ2RfalRTdXEyamRyNjdnby0zeEFxcksxUndhYXB5d1JXQmZub3NWR1h5TTJwVWp0aXRSdXhyV19UcFU2dmJOazRyYlZUMjlxdXN1T3hnTjRCaWFuRUFwYzNQbFd5NEVnZ3Fxc3F6U2xwOF9yNTlR?oc=5",
+      "published_at": "2026-12-31T17:36:44+00:00",
       "tickers": [
         "GOOGL"
       ],
@@ -31880,33 +31877,9 @@
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "c1969c13d95bb9973ad3",
-      "title": "EXCLUSIVE: Anthropic saw unsuccessful hacking attempts around same time as Google AI breach, person says",
-      "href": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNX05MT29RcFNrRTZMVUxnZ1FTaTdaSnJVZFU3UVdwU0xqdUNmUVF6OU5Md3Q4aTBGU2dueVJNNGpkSEpMM3VNOWNZUUk5emltUXZnNzVnSkNNZzdKdUZHY1hna2p1UHA3VTd3MVEteVFIWW1XMUxac01qWnJ2a0ZpbjhLWlFtRTdheXJNcVhHdFdJOThEZlNKOU1jeS0xb2NGNHVMYjBTZ2p3Sm9ESFRzNmxFYmJ2eUs2aDNhQ1hlMG1MNlQwcDRKTlBGdnBZRUFyRGc?oc=5",
-      "published_at": "2026-12-30T18:34:00+00:00",
-      "tickers": [
-        "GOOGL"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "cd85a5736ec3a718175f",
-      "title": "US regulator expands Tesla door handle probe to 3.7 million vehicles",
-      "href": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOTzNHaTA0Z3l5bzByN0hiUFdJQThVQU56c1BCeS01MFZHQWhFY2lJYUlJVjBnX3o4SWptYkNwc3JCMm5Zc3ZaVjA3WUpoOHpFekp1RGxpQUlFWHUzaUZqTEc3NzdpV1FUSV8yNnZ2ako0NGhMYV9naU1VTVpzMjZ5X0J3bklmcFJVa3dQTmJObFFaNk9hRmQ3cGF5OHVIUjRiYW5oTFFlNTNlNnc?oc=5",
-      "published_at": "2026-12-29T17:05:25+00:00",
-      "tickers": [
-        "TSLA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2027-01-01T14:14:56+08:00",
+  "news_generated_at": "2027-01-02T13:43:25+08:00",
   "news_status": "ok",
   "calls": [
     {
