@@ -3,7 +3,22 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const FX=['USD/SGD','CHF/SGD','AUD/SGD','EUR/SGD','GBP/SGD','NZD/SGD','CNY/SGD','HKD/SGD','JPY/SGD','MYR/SGD','USD/CHF','USD/JPY','SGD/JPY','SGD/MYR'];
 function validate(d,frequency='daily'){if(d?.schemaVersion!==1||(frequency==='daily'?d.contractVersion!=='fred-daily/1.0.0':frequency!=='monthly'||!d.daily_dataset_id)||!Array.isArray(d.series)||!d.series.length)throw Error('Invalid daily feed');const ids=new Set();for(const s of d.series){if(ids.has(s.id)||!['fx','ust','tips'].includes(s.family)||s.frequency!==frequency||!Array.isArray(s.points)||!s.points.length)throw Error('Invalid series');ids.add(s.id);let last='';for(const p of s.points){if(!/^\d{4}-\d{2}-\d{2}$/.test(p[0])||p[0]<=last||!Number.isFinite(p[1])||(s.family==='fx'&&p[1]<=0))throw Error('Invalid dated value');last=p[0];}}return d;}
 function selected(s,start,end){return s.points.filter(p=>p[0]>=start&&p[0]<=end);}
-function csv(s,start,end,retrieved){return 'series,observation_date,value,unit,derived,retrieved_at\r\n'+selected(s,start,end).map(p=>[s.id,p[0],p[1],s.unit,!!s.derived,retrieved].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';}
+function csv(s,start,end,retrieved){
+ // Weekly FX and yields are independent files. A missing source time stays blank.
+ const stamp=(s.frequency==='weekly'?s.retrieved_at:retrieved)??'';
+ return 'series,observation_date,value,unit,derived,retrieved_at\r\n'+selected(s,start,end).map(p=>
+  [s.id,p[0],p[1],s.unit,!!s.derived,stamp].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')
+ ).join('\r\n')+'\r\n';
+}
+function weeklySource(label,data){
+ const d=new Date(data.retrieved_at);
+ const zone='Asia/Singapore';
+ const when=data.retrieved_at&&Number.isFinite(+d)
+  ? d.toLocaleDateString('en-GB',{timeZone:zone,day:'2-digit',month:'short',year:'2-digit'}).replaceAll(' ','-')+
+    ' '+d.toLocaleTimeString('en-GB',{timeZone:zone,hourCycle:'h23'})+' SGT'
+  : 'time unavailable';
+ return [label,data.retrieval_route,'retrieved '+when].filter(Boolean).join(' · ');
+}
 const formatValue=(s,value)=>value.toLocaleString('en-US',{minimumFractionDigits:s.family==='fx'?4:2,maximumFractionDigits:s.family==='fx'?6:3})+(s.family==='fx'?'':'%');
 // Use actual endpoints in the selected window. A relative exchange-rate
 // move and a basis-point change in a yield have different meanings.
@@ -169,7 +184,8 @@ async function load(event){
   const coverage = (globalThis.MarketData?.request||fetch)('data/fed-history-coverage.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
   if(frequency==='weekly'){
    const parts=await Promise.all(['fx','yields'].map(family=>FredWeekly.load(family,event?.type==='click')));
-   next={series:parts.flatMap(p=>p.series),retrieved_at:parts.map(p=>p.data.retrieved_at).sort().at(-1),frequency};
+   next={series:parts.flatMap(p=>p.series),frequency,
+    delivery:weeklySource('Weekly FX',parts[0].data)+' · '+weeklySource('Weekly yields',parts[1].data)};
   }else{
    const read=async path=>{
     const response=await (globalThis.MarketData?.request||fetch)(path,{cache:'no-cache',signal:AbortSignal.timeout(15000)});
@@ -183,11 +199,11 @@ async function load(event){
   }
   const health=await coverage;
   if(id!==requestId)return;
-  $('delivery').textContent=health
+  $('delivery').textContent=next.delivery||(health
     ? (health.status==='failed'?'Latest check failed. Showing retained history. ':'')+
       (health.status==='official_fallback'?'FRED delivery unavailable. ':'')+
       'Downloaded from '+health.retrieval_route+' · Last successful check '+new Date(health.last_success).toLocaleString('en-SG',{timeZone:'Asia/Singapore'})+' SGT'
-    : 'Check the coverage file for the latest retrieval status.';
+    : 'Check the coverage file for the latest retrieval status.');
   const choice=data?$('series').value:initial.get('series');
   data=next;
   const ids=new Set(data.series.map(s=>s.id));
