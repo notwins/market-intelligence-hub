@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_commit": "67b90f73f923974ac18589fec89027598bc8e99f",
-  "built_at": "2027-01-01T06:11:26.618076+00:00",
+  "source_commit": "c8ab3c409d314e66166aec26a1cc13cdbf2c7bc1",
+  "built_at": "2027-01-02T00:06:05.090517+00:00",
   "coverage": {
     "archive": "All legacy published research HTML in this checkout; companion assets remain attached. New independent editions are merged by ContentDelivery in the browser.",
     "chronology": "First added to the public repository; not a verified Pages upload time. Unknown introduction dates sort last. Source/research dates remain separate.",
@@ -8645,9 +8645,7 @@
           "additional_review": false
         }
       ],
-      "news_ids": [
-        "e56dc6b76fb4e66e0f46"
-      ],
+      "news_ids": [],
       "research_href": "search.html?q=NVDA"
     },
     {
@@ -11782,9 +11780,8 @@
         }
       ],
       "news_ids": [
-        "c1969c13d95bb9973ad3",
-        "abec09062a2fbb932539",
-        "9fc06981abfad6f02a9a"
+        "01abf7dff787ccbf0cfb",
+        "c1969c13d95bb9973ad3"
       ],
       "research_href": "search.html?q=GOOGL"
     },
@@ -27911,9 +27908,7 @@
         }
       ],
       "news_ids": [
-        "f41c9c03ba1d5dfd0f75",
-        "cd85a5736ec3a718175f",
-        "67cc6d90db41b9b1c81d"
+        "cd85a5736ec3a718175f"
       ],
       "research_href": "search.html?q=TSLA"
     },
@@ -30920,7 +30915,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS2",
       "source_series": "DGS2",
-      "checked_at": "2027-01-01T04:05:14.715488Z",
+      "checked_at": "2027-01-01T06:14:57.020179Z",
       "last_attempt": null,
       "history": [
         {
@@ -31057,7 +31052,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS5",
       "source_series": "DGS5",
-      "checked_at": "2027-01-01T04:05:14.715488Z",
+      "checked_at": "2027-01-01T06:14:57.020179Z",
       "last_attempt": null,
       "history": [
         {
@@ -31194,7 +31189,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS10",
       "source_series": "DGS10",
-      "checked_at": "2027-01-01T04:05:14.715488Z",
+      "checked_at": "2027-01-01T06:14:57.020179Z",
       "last_attempt": null,
       "history": [
         {
@@ -31331,7 +31326,7 @@
       "source": "Federal Reserve H.15 · FRED",
       "source_url": "https://fred.stlouisfed.org/series/DGS30",
       "source_series": "DGS30",
-      "checked_at": "2027-01-01T04:05:14.715488Z",
+      "checked_at": "2027-01-01T06:14:57.020179Z",
       "last_attempt": null,
       "history": [
         {
@@ -31863,10 +31858,10 @@
   ],
   "news": [
     {
-      "id": "c1969c13d95bb9973ad3",
-      "title": "EXCLUSIVE: Anthropic saw unsuccessful hacking attempts around same time as Google AI breach, person says",
-      "href": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNX05MT29RcFNrRTZMVUxnZ1FTaTdaSnJVZFU3UVdwU0xqdUNmUVF6OU5Md3Q4aTBGU2dueVJNNGpkSEpMM3VNOWNZUUk5emltUXZnNzVnSkNNZzdKdUZHY1hna2p1UHA3VTd3MVEteVFIWW1XMUxac01qWnJ2a0ZpbjhLWlFtRTdheXJNcVhHdFdJOThEZlNKOU1jeS0xb2NGNHVMYjBTZ2p3Sm9ESFRzNmxFYmJ2eUs2aDNhQ1hlMG1MNlQwcDRKTlBGdnBZRUFyRGc?oc=5",
-      "published_at": "2026-12-31T03:49:07+00:00",
+      "id": "01abf7dff787ccbf0cfb",
+      "title": "Judge rejects Google, Meta, TikTok bid to block California youth social media law",
+      "href": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPNDZ4SUZuNVJpdktKR3BHbEFOc3Y4dWFMeGJ4cFFKWVp3dWpVbGdGdlEyenpKSkZleTFMcDBCdWY3REtqNXByMjg4MF9CalAxejYxZUVaV1d2cXQzaVFSeDBFYzJZMy1rc2hhZmNtWDR3bFRkVDduMm11Tmx5TUR1UUpxTGw0SVFfbGJOMnoxb1o1X0FCUGUyZV9KMU8wTWVUbzY3Nm9yRkFveFo1NG5VOEV1LVRvd0VKR2c?oc=5",
+      "published_at": "2026-12-30T22:52:00+00:00",
       "tickers": [
         "GOOGL"
       ],
@@ -31887,34 +31882,10 @@
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     },
     {
-      "id": "f41c9c03ba1d5dfd0f75",
-      "title": "Musk says he cut off Anthropic at SpaceX, Tesla over 'tainted data' dispute",
-      "href": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPOGU0OFkwd29QRjd0blh2REdMOC1sZGItYWcyeU02NlZ3OEdWaHZIbU9DOUE3ZzZSa3k1Tm9EdGMtUm9JLVdiTDhVaE1IazFWc001WnJ5enl5c3V4ZnhpX2FHQmlFanJyc1NwaXpabVVMV3dIcWplRmdZemdxWmlUTUtKaXNxanFhMDhSMEdfRjF5WjVMRXhaYTgyOEQ1ZmxucVg1UHNGWHNuNXhCWkx0NS04VHVzNzRSYWlEN2J4SWUwU3Bw?oc=5",
-      "published_at": "2026-12-30T19:48:36+00:00",
-      "tickers": [
-        "TSLA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "abec09062a2fbb932539",
-      "title": "What we know about the hack that hit Google's AI models",
-      "href": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNWTdaVmd4RzI4R0ZPQkZrenJlenlXRllCVndsVmE3ZEVGMEU4MERQTzBJRkZLM280SENmbUctS2FBT1dlRDdqY0JpbmtmLWhDaFZjYjFlcWt3QU8wa2hYVktfdlAzcC1Cb3FpcE5YaHJXRUtLNzVLUUpJQ3FtbDJ0WGtMckJkejUwQVNUXzFkOXdtSlN1QndGV09pdw?oc=5",
-      "published_at": "2026-12-30T15:27:29+00:00",
-      "tickers": [
-        "GOOGL"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "9fc06981abfad6f02a9a",
-      "title": "Google says hacker stole code of two Gemini AI models in data breach",
-      "href": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPTl9XaktTYjRCMlNwZ3Y4LXdkREFPTXpUY0tjYWQycjlrc3A2S1gyd0JDM29QbmdJUWJPMUMxMTJtb1lfVVZnQlZreXJUMUIyTGlMSXNjLTA5VkhmLW9OOE1qQ2E1emJ4Sjc4dG5EMy0xekpObzFpVEkwZVljV1pKS3NjTnJ4b2wwSDExZV9kYkFSeGhUSVhTQTBWVTAzWnpwTG9YZlZnN2NFZDRjUHNqREhLSVRReTM5R2ZJMGpLdEdmTEZy?oc=5",
-      "published_at": "2026-12-29T22:13:28+00:00",
+      "id": "c1969c13d95bb9973ad3",
+      "title": "EXCLUSIVE: Anthropic saw unsuccessful hacking attempts around same time as Google AI breach, person says",
+      "href": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNX05MT29RcFNrRTZMVUxnZ1FTaTdaSnJVZFU3UVdwU0xqdUNmUVF6OU5Md3Q4aTBGU2dueVJNNGpkSEpMM3VNOWNZUUk5emltUXZnNzVnSkNNZzdKdUZHY1hna2p1UHA3VTd3MVEteVFIWW1XMUxac01qWnJ2a0ZpbjhLWlFtRTdheXJNcVhHdFdJOThEZlNKOU1jeS0xb2NGNHVMYjBTZ2p3Sm9ESFRzNmxFYmJ2eUs2aDNhQ1hlMG1MNlQwcDRKTlBGdnBZRUFyRGc?oc=5",
+      "published_at": "2026-12-30T18:34:00+00:00",
       "tickers": [
         "GOOGL"
       ],
@@ -31933,33 +31904,9 @@
       "source": "Reuters",
       "match_basis": "Explicit company ticker in saved headline metadata",
       "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "e56dc6b76fb4e66e0f46",
-      "title": "Nvidia's grip on AI market loosens as Huang's troubles persist",
-      "href": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPbUxBTk42UXJ6aEpXQVY2VEZwU1JreHNsaGZRUkt3MG8tSUNBTEZVOGZJOGFWSnllZTItYkhyLXdKZXpjSHVTdHUzQ2RNUVNOaGFKVUJKMHhna21WUU9QM0k3TVhCbDV1UU14SHR6RHZ6RVdJakpWSFBEZUxCMVg5X3dFU2syajRSZlE3QVFtZ2UyQm1fa3VzUFkwTXM?oc=5",
-      "published_at": "2026-12-29T17:03:00+00:00",
-      "tickers": [
-        "NVDA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
-    },
-    {
-      "id": "67cc6d90db41b9b1c81d",
-      "title": "US judge closes Musk, Tesla fund created through SEC settlement",
-      "href": "https://news.google.com/rss/articles/CBMitgFBVV95cUxONWxnWXVwQTJMRUtvV2VleU9vaGtPSTRPMGNDNFdWRXROcHI5NHhUenQ4V0NLTWs0Ql8wX3dlUVpTNmd0TEphSkRYRW82TmFsZjloTnJyeEdQU1RBT2kzYXk1WE9ncnRZOVl3Z2ZuNFBKLVk0aXA3amtNbkhrRDZ4RzF5YVlhX25FWkJXS1lBSmppdWZ6UkMxWlJ0YWlkdWJHcE42UnV2X2FxTmItckNpQjhacTdjUQ?oc=5",
-      "published_at": "2026-12-28T23:34:34+00:00",
-      "tickers": [
-        "TSLA"
-      ],
-      "source": "Reuters",
-      "match_basis": "Explicit company ticker in saved headline metadata",
-      "coverage": "publisher metadata in Google News RSS; article body not reproduced"
     }
   ],
-  "news_generated_at": "2026-12-31T13:53:03+08:00",
+  "news_generated_at": "2027-01-01T14:14:56+08:00",
   "news_status": "ok",
   "calls": [
     {

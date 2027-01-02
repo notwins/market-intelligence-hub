@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "status": "ok",
-  "last_attempt": "2027-01-01T18:50:49Z",
-  "last_success": "2027-01-01T18:50:49Z",
+  "last_attempt": "2027-01-02T00:09:50Z",
+  "last_success": "2027-01-02T00:09:50Z",
   "latest_observation_date": "2026-12-31",
   "source_url": "https://eservices.mas.gov.sg/statistics/fdanet/SgsBenchmarkIssuePrices.aspx",
   "message": "MAS checked; no new observation; history unchanged.",
