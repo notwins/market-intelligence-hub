@@ -24,11 +24,22 @@ function currentHeader(item, includeIssuerDetails){const q=currentQuote(item);re
 function movement(points,start,latest,ko,fixing){const point=points.find(p=>p[0]===start),base=fixing>0?fixing:point?.[1];if(!base||!latest)return null;const level=latest/base*100;return {base,level,change:level-100,koDistance:Number.isFinite(ko)?level-ko:null,fixing:fixing>0};}
 function mergeDaily(history,chunks,id){const result=new Map(history.daily);for(const chunk of chunks)for(const point of chunk.series[id]||[])result.set(...point);return [...result].sort((a,b)=>a[0].localeCompare(b[0]));}
 function selectPoints(history,daily,from,to){const firstDaily=daily[0]?.[0]||'9999',weekly=history.weekly.filter(p=>p[0]<firstDaily),firstWeekly=weekly[0]?.[0]||firstDaily;return [...history.monthly.filter(p=>p[0]<firstWeekly),...weekly,...daily].filter(p=>p[0]>=from&&p[0]<=to);}
+// Legacy daily_close files have no session tags. Never treat an explicit
+// test or nonregular observation as a close, even when its checksum matches.
+function requireDaily(record){
+ if(['test','isTest','is_test','testData','isTestData'].some(k=>record[k])||
+    ['session','sessionType','session_type'].some(k=>k in record&&!/^(regular|regular_close|daily_close)$/i.test(record[k]))||
+    /(^|[ _-])(test|overnight|extended|pre.?market|post.?market|after.?hours|intraday|provisional)([ _-]|$)/i.test(record.status))
+  throw Error('Unverified daily session');
+}
 function validateRef(ref){if(!ref||!/^[-a-zA-Z0-9_/.]+$/.test(ref.path)||ref.path.includes('..')||ref.path.startsWith('/')||!/^[a-f0-9]{64}$/.test(ref.sha256))throw Error('Invalid price file reference');}
 async function read(ref,monthly=false){validateRef(ref);
  if(!cache.has(ref.sha256))cache.set(ref.sha256,(async()=>{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+ref.path,{cache:monthly?'no-cache':'force-cache',signal:root.AbortSignal?.timeout(8000)});if(!r.ok)throw Error('Price file unavailable');const bytes=await r.arrayBuffer();const actual=[...new Uint8Array(await root.crypto.subtle.digest('SHA-256',bytes))].map(n=>n.toString(16).padStart(2,'0')).join('');if(actual!==ref.sha256)throw Error('Price integrity check failed');return JSON.parse(new TextDecoder().decode(bytes));})().catch(e=>{cache.delete(ref.sha256);throw e;}));return cache.get(ref.sha256);}
 async function refresh(force=false){if(loadPromise)return loadPromise;root.BOSEquity?.refresh(force);if(!force&&manifest&&Date.now()-lastCheck<300000)return;loadPromise=(async()=>{try{const r=await root.fetch((root.MARKET_PRICE_BASE||BASE)+'manifest.json',{cache:'no-cache',signal:root.AbortSignal?.timeout(8000)});if(!r.ok)throw Error('Closing-price feed unavailable');const next=await r.json();if(!['localhost','127.0.0.1','::1'].includes(root.location?.hostname)&&(next.public_display_approved!==true||!next.public_display_basis))throw Error('Public price feed awaits an approved source');if(next.schema_version!==1||next.mode!=='daily_close'||!next.months)throw Error('Unsupported price feed');
+ requireDaily(next);
  const [reg,snapshot]=await Promise.all([read(next.register),read(next.latest)]);
+ requireDaily(snapshot);
+ Object.values(snapshot.quotes||{}).forEach(requireDaily);
  if(!Array.isArray(reg.instruments)||reg.instruments.length!==next.count||new Set(reg.instruments.map(x=>x.id)).size!==next.count||Object.keys(snapshot.quotes||{}).length!==next.count||reg.instruments.some(x=>!snapshot.quotes[x.id]||!validatePoints([[snapshot.quotes[x.id].date,snapshot.quotes[x.id].close]])))throw Error('Price feed failed validation');
  if(manifest&&Date.parse(next.generated_at)<Date.parse(manifest.generated_at))throw Error('Older feed generation');
  if(register.some(item=>snapshot.quotes[item.id]?.date<quotes[item.id]?.date))throw Error('Older closing date');
@@ -46,9 +57,11 @@ async function history(item,from="0000-01-01",allowSaved=false){
  const request=(async()=>{
   const months=Object.entries(manifest.months).filter(([month])=>month>=from.slice(0,7));
   const base=await read(item.history);
+  requireDaily(base);
   if(base.id!==item.id||base.basis!==item.basis||!['daily','weekly','monthly'].every(k=>validatePoints(base[k])))throw Error('Historical series failed checks');
   const updates=months.map(async([month,ref])=>{
    const chunk=await read(ref,true);
+   requireDaily(chunk);
    if(chunk.month!==month||!chunk.series||Object.values(chunk.series).some(p=>!validatePoints(p)||p.some(([date])=>!date.startsWith(month+'-'))))throw Error('Price updates failed checks');
    return {chunk,sha256:ref.sha256};
   });
@@ -87,6 +100,7 @@ async function readRecentCloses(){
  const months = Object.entries(manifest.months).sort(([a], [b]) => a.localeCompare(b)).slice(-12);
  const chunks = await Promise.all(months.map(async ([month, ref]) => {
   const chunk = await read(ref,true);
+  requireDaily(chunk);
   if (chunk.month !== month || !chunk.series ||
       Object.values(chunk.series).some(points => !validatePoints(points) || points.some(([day]) => !day.startsWith(month+'-'))))
    throw Error('Monthly closing prices failed validation');

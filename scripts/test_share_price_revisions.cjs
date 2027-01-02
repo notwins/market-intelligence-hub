@@ -73,7 +73,31 @@ async function probe(failOld=false){
   events:f.counts().notifications-oldCounts.notifications,repaints:f.counts().paints-oldCounts.paints,
   close:p.currentQuote('TEST').close};
 }
+async function testSessions(){
+ // Even a checksum-valid nonregular snapshot must not replace the saved quote.
+ const f=fixture(false),{p,manifest:m}=f;
+ await p.refresh(true);
+ const prior=m.latest;
+ for(const flag of [{session:'overnight'},{session:'unknown'},{test:true},{status:'after_hours'},{status:'overnight'}]){
+  m.latest=f.file('flagged.json',{quotes:{test:{date:'2027-01-04',close:121,...flag}}});
+  await p.refresh(true);
+  assert.match(p.version().split('|')[3],/Unverified daily session/);
+  assert.equal(p.rawQuote('TEST').close,120);
+ }
+ m.latest=prior;
+ m.session='extended';await p.refresh(true);assert.match(p.version().split('|')[3],/Unverified daily session/);
+ delete m.session;
+ m.months['2026-12']=f.file('test.json',{month:'2026-12',isTest:true,series:{test:[['2026-12-31',121]]}});
+ await p.refresh(true);
+ await assert.rejects(p.series('TEST'),/Unverified daily session/);
+ await assert.rejects(p.recentCloses(),/Unverified daily session/);
+ const saved=await p.series('TEST',{allowSaved:true});
+ assert(saved.saved);assert.equal(saved.daily.at(-1)[0],'2026-11-30');
+ m.months['2026-12']=f.old;await p.refresh(true);
+ assert.equal((await p.series('TEST')).daily.at(-1)[1],120);
+}
 module.exports=async function testRevisions(){
+ await testSessions();
  for(const fail of [false,true]){
   const result=await probe(fail);
   assert.deepEqual(result,{changed:true,cardChanged:true,fresh:96,held:96,recent:96,comparison:96,record:96,correctHash:true,summary:true,healthy:true,orderStable:true,events:0,repaints:0,close:120});

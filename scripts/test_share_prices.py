@@ -10,6 +10,78 @@ from pathlib import Path
 from share_prices import write_snapshot, publish_manifest, load, merge, read_ref, validate_feed, upload, update, yahoo, import_events, UnverifiedProviderIdentity
 
 
+class DailySessionTests(unittest.TestCase):
+    # Offline fixtures. No market request, option mark or product fixing.
+    old = '2026-12-31T14:30:00Z'
+    regular = '2027-01-04T14:30:00Z'
+    overnight = '2027-01-04T02:05:00Z'
+    cutoff = '2027-01-04T22:00:00Z'
+    saved = [['2026-12-31', 100]]
+
+    def fetch(self, now, bars, flags=None, meta=None, exchange='NasdaqGS'):
+        def timestamp(iso):
+            return int(dt.datetime.fromisoformat(iso.replace('Z', '+00:00')).timestamp())
+
+        item = {'ticker': 'TEST', 'currency': 'USD', 'exchange': exchange, 'asset_type': 'equity'}
+        source = {'symbol': 'TEST', 'currency': 'USD', 'exchangeTimezoneName': 'America/New_York',
+                  'dataGranularity': '1d', 'currentTradingPeriod': {'regular': {
+                      'start': timestamp(self.regular), 'end': timestamp('2027-01-04T21:00:00Z')}}}
+        source.update(meta or {})
+        points = [(self.old, 100)] + bars
+        bar = {'meta': source, 'timestamp': [timestamp(k) for k, _ in points],
+               'indicators': {'quote': [{'close': [v for _, v in points]}]}, **(flags or {})}
+        data = {'chart': {'result': [bar]}}
+        with patch('share_prices.urllib.request.urlopen', return_value=io.BytesIO(json.dumps(data).encode())):
+            return yahoo(item, '2026-12-31', dt.datetime.fromtimestamp(timestamp(now), dt.timezone.utc))[0]
+
+    def test_holiday_overnight_and_feed_cutoff(self):
+        # Singapore 10:00 overnight reopening, 22:30 regular open, then 05:00 close, 06:00 feed.
+        bars = [('2027-01-01T14:30:00Z', 101), ('2027-01-02T14:30:00Z', 102),
+                ('2027-01-04T01:59:00Z', 103), (self.overnight, 104),
+                ('2027-01-04T13:30:00Z', 105), (self.regular, 106), ('2027-01-04T21:01:00Z', 107)]
+        for now in ['2027-01-02T19:00:00Z', '2027-01-04T01:59:00Z', self.overnight, self.regular,
+                    '2027-01-04T21:00:00Z', '2027-01-04T21:59:59Z']:
+            with self.subTest(now=now):
+                self.assertEqual(self.fetch(now, bars), self.saved)
+        expected = self.saved + [['2027-01-04', 106]]
+        self.assertEqual(self.fetch(self.cutoff, bars), expected)
+        self.assertEqual(self.fetch('2027-01-05T06:00:00Z', bars), expected)
+        self.assertEqual(self.fetch(self.cutoff, [(self.overnight, 108)]), self.saved)
+
+    def test_stale_or_absent_session_metadata(self):
+        for info in [None, {}, {'regular': {'end': 1798750800}}, {'regular': {'end': 1}}]:
+            with self.subTest(period=info):
+                for now in ['2027-01-04T15:00:00Z', self.cutoff]:
+                    self.assertEqual(self.fetch(now, [(self.regular, 101)],
+                                                meta={'currentTradingPeriod': info}), self.saved)
+        for info in [{'session': 'overnight'}, {'sessionType': None}, {'isTest': True},
+                     {'dataGranularity': None}, {'dataGranularity': '5m'}, {'exchangeTimezoneName': 'UTC'}]:
+            with self.subTest(meta=info), self.assertRaises(ValueError):
+                self.fetch(self.cutoff, [(self.regular, 101)], meta=info)
+        with self.assertRaises(ValueError):
+            self.fetch(self.cutoff, [(self.regular, 101)], flags={'test': True})
+        with self.assertRaises(ValueError):
+            self.fetch(self.cutoff, [(self.regular, 101), ('2027-01-04T21:00:00Z', 102)])
+
+    def test_usd_singapore_listing_keeps_its_market_hours(self):
+        meta = {'exchangeTimezoneName': 'Asia/Singapore', 'currentTradingPeriod': {}}
+        bars = [('2027-01-04T01:00:00Z', 101)]
+        self.assertEqual(self.fetch(self.cutoff, bars, meta=meta, exchange='SES'), self.saved + [['2027-01-04', 101]])
+        with self.assertRaises(ValueError):
+            self.fetch(self.cutoff, bars, flags={'test': True}, meta=meta, exchange='SES')
+
+    def test_short_day_and_daylight_saving(self):
+        zone = share_prices.ZoneInfo('America/New_York')
+        for date, hour in [('2026-12-24', 13), ('2027-07-06', 16), ('2027-11-26', 13)]:
+            with self.subTest(date=date):
+                end = dt.datetime.fromisoformat(date).replace(tzinfo=zone, hour=hour)
+                now = end.replace(hour=17)
+                period = {'end': end.timestamp()}
+                self.assertFalse(share_prices.us_daily_bar(end, now-dt.timedelta(seconds=1), period))
+                self.assertTrue(share_prices.us_daily_bar(end, now, period))
+                self.assertFalse(share_prices.us_daily_bar(end+dt.timedelta(seconds=1), now, period))
+
+
 class PriceFeedTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

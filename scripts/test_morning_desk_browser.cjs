@@ -42,8 +42,25 @@ const tests=async (p,width)=>{
   assert.equal(await group.locator('li:visible').count(),2);
   await p.locator('.hub-finder [data-category="all"]').click();
   assert.equal(await group.locator('li:visible').count(),6);
-  await group.locator('a[href*="funding=SGD"]').click();
-  await p.waitForFunction(()=>!document.querySelector('#funding-reference')?.disabled);
+  // Currency and source link must agree with the selected pair even on a slow connection.
+  let release;
+  const pending=new Promise(resolve=>{release=resolve;});
+  const hold=async route=>{await pending;await route.continue();};
+  const path='**/data/fred-latest.json*';
+  await p.route(path,hold);
+  try{
+    await group.locator('a[href*="funding=SGD"]').click();
+    await p.waitForURL('**/carry-trade.html?funding=SGD#funding-check',{waitUntil:'domcontentloaded'});
+    await funding('pair').waitFor();
+    assert.equal(await funding('pair').textContent(),'SGD per USD at entry');
+    assert.equal(await funding('source').evaluate(a=>new URL(a.href).searchParams.get('series')),'USD/SGD');
+    assert(await funding('reference').isDisabled());
+    assert.match(await funding('dates').textContent(),/Checking/);
+  }finally{
+    release();
+  }
+  await p.waitForFunction(()=>document.querySelector('#funding-reference:enabled'));
+  await p.unroute(path,hold);
   assert.equal(await funding('unit').inputValue(),'SGD');
   await p.locator('.hub-nav-settings').click();
   assert.equal(await p.locator('#hub-nav-options output').textContent(),'105%');
