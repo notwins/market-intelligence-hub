@@ -1,16 +1,16 @@
 {
   "briefings": {
-    "2026-12-30": {
-      "bonds": "geometry-paul-klees-red-balloon",
-      "earnings": "geometry-hilma-af-klints-old-age",
-      "economy": "geometry-el-lissitzkys-proun-s-k-study",
-      "news": "computing-raptor-lake-processor-layout"
-    },
     "2026-12-31": {
       "bonds": "geometry-el-lissitzkys-proun-s-k-study",
       "earnings": "geometry-hilma-af-klints-the-ten-largest-no-6",
       "economy": "markets-united-states-manufacturing-statistics",
-      "news": "engineering-steam-engine-cross-sections"
+      "news": "geometry-four-unit-exhibition-wpa-poster"
+    },
+    "2027-01-01": {
+      "bonds": "geometry-paul-klees-red-balloon",
+      "earnings": "geometry-el-lissitzkys-proun-93",
+      "economy": "markets-andrewss-united-states-railroad-map",
+      "news": "engineering-tesla-turbine-patent-drawing"
     }
   },
   "news": {
@@ -512,13 +512,13 @@
   "schema_version": 1,
   "topics": {
     "briefings": {
-      "2026-12-30": {
+      "2026-12-31": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
-        "news": "computing"
+        "news": "markets"
       },
-      "2026-12-31": {
+      "2027-01-01": {
         "bonds": "rates",
         "earnings": "markets",
         "economy": "economy",
