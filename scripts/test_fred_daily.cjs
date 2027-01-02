@@ -85,6 +85,19 @@ assert.match(F.rangeSummary(nominal,[['start',4],['end',4]]),/started and ended 
 assert.equal(F.rangeSummary(nominal,[['start',4]]),'');
 assert.match(F.rangeSummary({...sample,id:'VES/SGD'},sample.points),/denominations changed/);
 const csv=F.csv(sample,'2026-01-02','2026-01-03','2026-01-04T00:00:00Z');assert.ok(csv.includes('2026-01-03'));assert.ok(!csv.includes('2026-01-01'));
+// Verify the full weekly files independently, even if both arrived on one day.
+const W=require('../site/fred-weekly.js');
+for(const [family,id] of [['fx','USD/SGD'],['yields','UST 10Y']]){
+ const source=read('fred-weekly-'+family+'.json');
+ const series=W.series(source,family).find(s=>s.id===id);
+ const start=series.points[0][0],end=series.latest_observation;
+ const rows=F.csv(series,start,end,'2099-01-01T00:00:00Z').trimEnd().split('\r\n').slice(1);
+ assert.equal(rows.length,series.points.length);
+ assert(rows.every(r=>r.endsWith(',"'+source.retrieved_at+'"')));
+ const missing=F.csv({...series,retrieved_at:null},end,end,'2099-01-01T00:00:00Z');
+ assert(missing.trimEnd().endsWith(',""'));
+}
+assert(csv.trimEnd().endsWith(',"2026-01-04T00:00:00Z"'));
 assert.throws(()=>F.validate({...daily,series:[daily.series[0],daily.series[0]]}));
 assert.throws(()=>F.validate({...daily,series:[{...daily.series[0],points:[['2026-01-01',0]]}]}));
 console.log('Verified daily FRED contract, every same-date cross, latest readback, daily/weekly/yearly market baselines, area gaps and CSV export.');
