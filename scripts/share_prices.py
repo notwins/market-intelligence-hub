@@ -3,6 +3,7 @@ import argparse
 import concurrent.futures
 import csv
 import datetime as dt
+from functools import lru_cache
 import hashlib
 import io
 import json
@@ -154,6 +155,68 @@ REVIEWED_OVERLAPS = {
 }
 
 
+US_EQUITY_EXCHANGES = {'NYSE', 'NYSEArca', 'NYSE American', 'NasdaqGS', 'NasdaqGM', 'NasdaqCM',
+                       'NYQ', 'PCX', 'ASE', 'NMS', 'NGM', 'NCM'}
+
+
+@lru_cache(maxsize=32)
+def us_calendar(year):
+    """Regular US equity sessions. Match cross-asset-engine.js and NYSE holiday rules."""
+    def nth(month, weekday, n):
+        first = dt.date(year, month, 1)
+        return first + dt.timedelta(days=(weekday - first.weekday()) % 7 + 7 * (n - 1))
+
+    def observed(month, day):
+        date = dt.date(year, month, day)
+        return date + dt.timedelta(days={5: -1, 6: 1}.get(date.weekday(), 0))
+
+    # Gregorian Easter, minus two days for Good Friday.
+    a, (b, c) = year % 19, divmod(year, 100)
+    h = (19*a + b - b//4 - (b - (b+8)//25 + 1)//3 + 15) % 30
+    offset = (32 + 2*(b % 4) + 2*(c//4) - h - c % 4) % 7
+    month, zero_day = divmod(h + offset - 7*((a+11*h+22*offset)//451) + 114, 31)
+    friday = dt.date(year, month, zero_day + 1) - dt.timedelta(days=2)
+    may_end = dt.date(year, 5, 31)
+    thanksgiving = nth(11, 3, 4)
+    closed = {observed(1, 1), nth(1, 0, 3), nth(2, 0, 3), friday,
+              may_end - dt.timedelta(days=may_end.weekday()), observed(7, 4),
+              nth(9, 0, 1), thanksgiving, observed(12, 25)}
+    if year >= 2022:
+        closed.add(observed(6, 19))
+    if year == 2025:
+        closed.add(dt.date(2025, 1, 9))
+    early = {thanksgiving + dt.timedelta(days=1), dt.date(year, 7, 3), dt.date(year, 12, 24)}
+    return closed, early
+
+
+def us_daily_bar(stamp, local_now, period):
+    """Only a daily bar labelled by the core open or close can contribute a US close."""
+    date = stamp.date()
+    closed, early = us_calendar(date.year)
+    if date.weekday() >= 5 or date in closed or stamp > local_now:
+        return False
+    start = stamp.replace(hour=9, minute=30, second=0, microsecond=0)
+    end = start.replace(hour=13 if date in early else 16, minute=0)
+    if stamp not in (start, end):
+        return False
+    if date < local_now.date():
+        return True
+    # Even if currentTradingPeriod is stale or a half-day, never advance before
+    # the 17:00 New York gate used for completed sessions and YTD.
+    return (local_now.hour >= 17 and period.get('end') == end.timestamp()
+            and period.get('start', start.timestamp()) == start.timestamp())
+
+
+def check_daily_source(record):
+    # A daily endpoint may omit session tags. Explicit contrary evidence wins.
+    if (any(record.get(k) for k in ('test', 'isTest', 'is_test', 'testData', 'isTestData'))
+            or any(str(record[k]).lower() not in ('regular', 'regular_close', 'daily_close')
+                   for k in ('session', 'sessionType', 'session_type') if k in record)
+            or re.search(r'(^|[ _-])(test|overnight|extended|pre.?market|post.?market|after.?hours|intraday|provisional)([ _-]|$)',
+                         str(record.get('status', '')), re.I)):
+        raise ValueError('Unverified daily session')
+
+
 def yahoo(instrument, start, now):
     symbol = instrument['ticker']
     begin = int(dt.datetime.combine(dt.date.fromisoformat(start), dt.time(), UTC).timestamp())
@@ -177,15 +240,29 @@ def yahoo(instrument, start, now):
     if instrument.get('identity_name') and instrument['identity_name'].lower() not in meta.get('longName', meta.get('shortName', '')).lower():
         raise ValueError('Provider issuer-name mismatch')
     timezone = ZoneInfo(meta['exchangeTimezoneName'])
-    today = now.astimezone(timezone).date()
-    close_time = meta.get('currentTradingPeriod', {}).get('regular', {}).get('end')
-    prices = series['indicators']['quote'][0]['close']
+    local_now = now.astimezone(timezone)
+    today = local_now.date()
+    period = (meta.get('currentTradingPeriod') or {}).get('regular') or {}
+    close_time = period.get('end')
+    quote = series['indicators']['quote'][0]
+    stamps, prices = series.get('timestamp', []), quote['close']
+    exchange = instrument.get('exchange') or meta.get('fullExchangeName') or meta.get('exchangeName')
+    us = (exchange in US_EQUITY_EXCHANGES and instrument.get('asset_type') in
+          ('equity', 'ETF', 'equity_etf', 'bond_etf'))
+    for record in (payload, payload['chart'], series, meta, period, quote):
+        check_daily_source(record)
+    if us and (timezone.key != 'America/New_York' or meta.get('dataGranularity') != '1d' or len(stamps) != len(prices)):
+        raise ValueError('Unverified US daily series')
     points = {}
-    for timestamp, close in zip(series.get('timestamp', []), prices):
-        date = dt.datetime.fromtimestamp(timestamp, timezone).date()
-        # Never label a still-open session as a completed close. A delay buffer
-        # permits provider finalization; absent current-period evidence excludes today.
-        if date > today or date == today and (not close_time or now.timestamp() < close_time + 3600):
+    for timestamp, close in zip(stamps, prices):
+        stamp = dt.datetime.fromtimestamp(timestamp, timezone)
+        date = stamp.date()
+        if us:
+            if not us_daily_bar(stamp, local_now, period):
+                continue
+            if close is not None and date.isoformat() in points and points[date.isoformat()] != close:
+                raise ValueError('Conflicting US daily closes')
+        elif date > today or date == today and (not close_time or now.timestamp() < close_time + 3600):
             continue
         if close is not None:
             points[date.isoformat()] = close

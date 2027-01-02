@@ -79,7 +79,7 @@
     control('source').href='fred-feed.html?frequency=daily&series='+encodeURIComponent(id);
     control('pair').textContent=unit+' at entry';
     control('reference').disabled=!reference;
-    control('dates').textContent='Federal Reserve via FRED · '+
+    if (book!==undefined) control('dates').textContent='Federal Reserve via FRED · '+
       (reference?id+' '+fmt(reference.value,5)+' on '+date(reference.date):id+' unavailable')+' · '+
       (yield10?'10Y UST '+fmt(yield10.value,2)+'% on '+date(yield10.date):'10Y UST unavailable')+
       '. Reference levels only. A bond yield does not determine the one-year return.';
@@ -106,6 +106,6 @@
     render();
   };
   window.addEventListener('hashchange',reveal);
-  reveal(); render();
+  reveal(); refreshPair();
   snapshot.then(data=>{book=data;refreshPair();});
 })();
