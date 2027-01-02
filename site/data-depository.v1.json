@@ -15,9 +15,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 12,
-      "checked": "2027-01-01T06:14:57.020179Z",
+      "checked": "2027-01-02T00:09:29.435871Z",
       "kind": "Observation",
-      "sha256": "4c84169bc7e07c6eac2ab947c52ec4d134a4a4ab2f353dcc019afaa74be7cf84",
+      "sha256": "731ec0e024defaa314e0142fa881389fa2f100fd0cb718a6fa83b9400577244c",
       "detail": [
         {
           "id": "AUD/USD",
@@ -364,9 +364,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 6,
-      "checked": "2027-01-01T06:14:57.020179Z",
+      "checked": "2027-01-02T00:09:29.435871Z",
       "kind": "Observation",
-      "sha256": "4c84169bc7e07c6eac2ab947c52ec4d134a4a4ab2f353dcc019afaa74be7cf84",
+      "sha256": "731ec0e024defaa314e0142fa881389fa2f100fd0cb718a6fa83b9400577244c",
       "detail": [
         {
           "id": "UST 1M",
@@ -461,9 +461,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 6,
-      "checked": "2027-01-01T06:14:57.020179Z",
+      "checked": "2027-01-02T00:09:29.435871Z",
       "kind": "Observation",
-      "sha256": "4c84169bc7e07c6eac2ab947c52ec4d134a4a4ab2f353dcc019afaa74be7cf84",
+      "sha256": "731ec0e024defaa314e0142fa881389fa2f100fd0cb718a6fa83b9400577244c",
       "detail": [
         {
           "id": "TIPS 5Y",
@@ -525,9 +525,9 @@
       "key": "fred-weekly-yields",
       "title": "Yields • weekly",
       "path": "data/fred-weekly-yields.json",
-      "count": 2610,
+      "count": 2611,
       "unit": "weeks",
-      "date": "2026-12-24",
+      "date": "2026-12-30",
       "owner": "Federal Reserve via FRED",
       "cadence": "Weekly sample",
       "definition": "The date is the source session. Week ending is a period label. Missing values stay blank.",
@@ -535,9 +535,9 @@
       "rights": "Public • cite source",
       "status": "Dated",
       "age": 15,
-      "checked": "2026-12-29T00:05:07+00:00",
+      "checked": "2027-01-02T00:09:36+00:00",
       "kind": "Observation",
-      "sha256": "755cdae7620a1b22f38e810796fd4ef4cf39561114e38055bd7472d2ef00a673",
+      "sha256": "e720eac13235e83e0833e4c460de9efd2587c32a1cb32587aee69855c2d1670e",
       "detail": []
     },
     {
@@ -554,9 +554,9 @@
       "rights": "Public • cite source",
       "status": "Matched",
       "age": 75,
-      "checked": "2027-01-01T06:14:57.020179Z",
+      "checked": "2027-01-02T00:09:29.435871Z",
       "kind": "Period",
-      "sha256": "53a7b3cca64be4eccd27fb6d66fb8a7f54521e908391c583c180d2398e3eca7d",
+      "sha256": "da6b63919537f64f71658dc9ad25415b57494dccf3d61da5efae53e4adc3e470",
       "detail": []
     },
     {
@@ -649,9 +649,9 @@
       "rights": "Reuse unverified",
       "status": "Partial",
       "age": 6,
-      "checked": "2027-01-01T04:04:44Z",
+      "checked": "2027-01-02T00:08:52Z",
       "kind": "Observation",
-      "sha256": "9199effa316bd032972a0461107ca0164ed7ab30190717d66ff29cdee3a2ecf8",
+      "sha256": "15c1ef78d08b02f522c0df77a2c445e911e94df61a280bb09c4f48d2d1ee46a1",
       "detail": [
         {
           "id": "US91282CJJ18",
@@ -875,7 +875,7 @@
       "age": 6,
       "checked": null,
       "kind": "Observation",
-      "sha256": "11f95eae381d23109f0ace694170b9b6837269b970f7d6793c77c4a6b27ada86",
+      "sha256": "84e0cff3ade29df2cae1e05605ed122fd75e87e8c6b1abf8a4e01cc4e3748bb2",
       "detail": []
     },
     {
@@ -894,7 +894,7 @@
       "age": 6,
       "checked": null,
       "kind": "Observation",
-      "sha256": "11f95eae381d23109f0ace694170b9b6837269b970f7d6793c77c4a6b27ada86",
+      "sha256": "84e0cff3ade29df2cae1e05605ed122fd75e87e8c6b1abf8a4e01cc4e3748bb2",
       "detail": []
     },
     {
@@ -1008,7 +1008,7 @@
       "age": 6,
       "checked": null,
       "kind": "Observation",
-      "sha256": "f6951b2623d61f8d5691d4f0361d7768846efcb6b4d2e82845b37b8bcd006caf",
+      "sha256": "900b9acb1e61b4ffde41d78c0e1dbbd9567de40e8526d7c5f53a0ff7d6b5aa8b",
       "detail": []
     },
     {
